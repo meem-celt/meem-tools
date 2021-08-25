@@ -12,7 +12,7 @@ export class RevenueChartComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Output() public expandDashboardGraph = new EventEmitter();
 
   /* Dropdown Metric Options */
   dropdownMetrics = [
@@ -22,6 +22,7 @@ export class RevenueChartComponent implements OnInit {
   ]
 
   selectedMetric = this.dropdownMetrics[2];
+  selectedDimensionMetric: any;
   expand: boolean = false;
 
   lineGraph = true;
@@ -33,14 +34,9 @@ export class RevenueChartComponent implements OnInit {
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.graphHeight = '298px';
-    } else {
-      this.expand = true;
-      this.graphHeight = '598px';
-    }
-    this.expandDashboardGraph.emit({ component: 'revenue-chart', expand: this.expand });
+    this.expand = !this.expand;
+    this.expandDashboardGraph.emit();
+    this.graphHeight = this.expand ? '598px' : '298px';
   }
 
 

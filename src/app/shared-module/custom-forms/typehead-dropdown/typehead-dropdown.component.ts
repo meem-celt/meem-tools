@@ -79,7 +79,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-
   setValueOnRouteMatch() {
     if (this.fields.metaData['disableBasedOnRoute']) {
       let urls = Object.keys(this.fields.metaData)
@@ -377,6 +376,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if (selectedValue) {
+              this.setValue(null, true);
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }

@@ -10,6 +10,7 @@ import { TargetingUtlity } from './targeting.utility';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { WizardService } from '../../wizard/_service/wizard.service';
 import { Subscription } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-targeting',
@@ -71,7 +72,8 @@ export class TargetingComponent {
     private wizardService: WizardService,
     private fb: FormBuilder,
     private snackbarService: SnackbarService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private utilService: UtilsService) {
     this.wizardService.getEditModesTabsVisited().subscribe(result => {
       this.visitStateArr = result;
     })
@@ -445,19 +447,9 @@ export class TargetingComponent {
     }
   }
 
-  setToast(msg) {
+  setToast(msg,type) {
     this.formLoad.emit(true);
-    this.snackbarService.add({
-      msg: msg,
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
+    this.utilService.setToast(msg,type);
   }
 
   onSubmit(formWizard) {
@@ -469,11 +461,11 @@ export class TargetingComponent {
         if (result) {
           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
-          this.setToast('Goal targeting has been updated');
+          this.setToast('Goal targeting has been updated','success');
         }
       }, err => {
         this.disableUpdate.emit(false);
-        this.setToast('Goal targeting has not been updated');
+        this.setToast('Goal targeting has not been updated','error');
       });
     } else {
       if (formWizard) {
@@ -497,11 +489,11 @@ export class TargetingComponent {
                 window.location.reload();
               });
             } else {
-              this.setToast('Line item targeting has been updated');
+              this.setToast('Line item targeting has been updated','success');
             }
           }
         }, err => {
-          this.setToast('Line item targeting could not be updated');
+          this.setToast('Line item targeting could not be updated','error');
           this.disableUpdate.emit(false);
         });
       }

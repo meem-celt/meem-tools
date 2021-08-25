@@ -28,22 +28,19 @@ export class TopHorizontalChartComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Output() public expandDashboardGraph = new EventEmitter();
 
 
   currentYear = new Date().getFullYear();
   selectedYear = String(new Date().getFullYear()).concat(' (This year)');
   currencyFormat: string;
 
-  /* Dropdown Metric Options */
-  dropdownDimensions = [
-    { label: 'Advertiser', value: 'advertiser__name' },
-    { label: 'Brand', value: 'brand__name' },
-    { label: 'Agency', value: 'agency__name' },
-    { label: 'Salesperson', value: 'sales_person__user__name' }
-  ]
+  uiElement__name = 'top-horizontal-chart';
 
-  selectedDimension = this.dropdownDimensions[0];
+  /* Dropdown Metric Options */
+  dropdownDimensions = []
+  selectedDimension;
+  dimensionsLoaded: boolean = false;
 
   /* Filter Form */
   dateRangeOpen = false;
@@ -57,7 +54,7 @@ export class TopHorizontalChartComponent implements OnInit {
         "start_date": '',
         "end_date": ''
       },
-      "dimensions": [this.selectedDimension.value],
+      "dimensions": [],
       "dimension_filters": [],
       "metrics": [
         "delivered_revenue"
@@ -224,23 +221,26 @@ export class TopHorizontalChartComponent implements OnInit {
     // Set start and end dates
     this.defaultParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
     this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
+
+    // Get Dimension Filter Options
+    let params = 'label,value';
+    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+      this.dropdownDimensions = result;
+      this.selectedDimension = this.dropdownDimensions[0];
+      this.dimensionsLoaded = true;
+      this.changeDimension(this.dropdownDimensions[0]);
+    })
+
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.revenueGraphData.forEach(chart => {
-        chart.options.height = '358px';
-      })
-    } else {
-      this.expand = true;
-      this.revenueGraphData.forEach(chart => {
-        chart.options.height = '598px';
-      })
-    }
+    this.expand = !this.expand;
     this.resultArrived = false;
-    this.expandDashboardGraph.emit({ component: 'top-horizontal-chart', expand: this.expand });
     this.toggleMonthAndYear(true);
+    this.expandDashboardGraph.emit();
+    this.revenueGraphData.forEach(chart => {
+      chart.options.height = this.expand ? '598px' : '358px';
+    });
   }
 
   changeDimension(value) {
@@ -298,8 +298,8 @@ export class TopHorizontalChartComponent implements OnInit {
 
     let selectedYears = this.filterForm.controls['year-top-brand'].value;
 
-    selectedYears.sort((a,b) => b.value - a.value);
-    
+    selectedYears.sort((a, b) => b.value - a.value);
+
     // Make defaultParams for each of the years and call the API.
 
     for (let i = 0; i < selectedYears.length; i++) {
@@ -367,17 +367,17 @@ export class TopHorizontalChartComponent implements OnInit {
 
       /* If this is the first graph, add labels */
       if (this.revenueGraphData[index]['series'].length === 0) {
-        result.forEach(x => {if(x[this.selectedDimension.value]) { newGraphLabels.push(x[this.selectedDimension.value])}});
+        result.forEach(x => { if (x[this.selectedDimension.value]) { newGraphLabels.push(x[this.selectedDimension.value]) } });
         this.revenueGraphData[index]['labels'] = newGraphLabels;
       } else {
-        result.forEach(x => {if(x[this.selectedDimension.value]) { newGraphLabels.push(x[this.selectedDimension.value])}});
+        result.forEach(x => { if (x[this.selectedDimension.value]) { newGraphLabels.push(x[this.selectedDimension.value]) } });
         if (newGraphLabels.length > this.revenueGraphData[index]['labels'].length) {
           this.revenueGraphData[index]['labels'] = newGraphLabels;
         }
       }
 
       let revenueGraphList = [];
-      result.forEach(x => {if(x[this.selectedDimension.value]) { revenueGraphList.push(x['delivered_revenue__sum'])}});
+      result.forEach(x => { if (x[this.selectedDimension.value]) { revenueGraphList.push(x['delivered_revenue__sum']) } });
 
       /* Chart Ticks */
       let max_currency = Math.max.apply(null, revenueGraphList);

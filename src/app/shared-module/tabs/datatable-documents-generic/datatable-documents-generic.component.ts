@@ -1,6 +1,6 @@
-import { Component, OnInit, Input, ViewChild, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING, GENERIC_DOC_UPLOAD } from '../../upload-modal/uploadConstants';
+import { GENERIC_DOC_UPLOAD } from '../../upload-modal/uploadConstants';
 import { TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -28,6 +28,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   @Input() public meta;
   public uploadFormGroup: string = '';
   isGenericComponent = false;
+  isChannelsComponent = false;
   isScreenShotComponent = false;
   docTitle;
 
@@ -61,6 +62,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
         type: this.meta[i].type,
         formGroup: this.meta[i].uploadFormGroup,
         isGenericComponent : this.meta[i].isGenericComponent ? true : false,
+        isChannelsComponent : this.meta[i].isChannelsComponent ? true : false,
         isScreenShotComponent: this.meta[i].isScreenShotComponent ? true : false 
       }
       if (this.meta[i].docTitle) {
@@ -75,6 +77,11 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
     if (obj.isGenericComponent) {
       if (obj.isScreenShotComponent) {
         return this.service.getBaseURL(url + this.urlId).subscribe(result => {
+          obj.docs = [...result['results']];
+          this.documents.push(obj);
+        });
+      } else if (obj.isChannelsComponent) {
+        return this.service.getBaseURL(url + this.urlId + '/documents/').subscribe(result => {
           obj.docs = [...result['results']];
           this.documents.push(obj);
         });
@@ -95,8 +102,14 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   openUploadModal(col) {
     if (col.isGenericComponent) {
       this.isGenericComponent = true;
-      this.isScreenShotComponent = true;
-      this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[col.formGroup], 'isGenericComponent': this.isGenericComponent, 'isScreenShotComponent': this.isScreenShotComponent });
+      if (col.isScreenShotComponent) {
+        this.isScreenShotComponent = true;
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[col.formGroup], 'isGenericComponent': this.isGenericComponent, 'isScreenShotComponent': this.isScreenShotComponent });  
+      } 
+      if (col.isChannelsComponent) {
+        this.isChannelsComponent = true;
+        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': col.formGroup, 'isGenericComponent': true, 'isChannelsComponent': true });
+      }
     } else {
       this.isGenericComponent = false;
       this.isScreenShotComponent = false;
@@ -113,11 +126,21 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
 
   openFilePreviewModal(index, formIndex, form) {
     if (form.isGenericComponent) {
-      this.currentDocArray = [...this.documents[formIndex].docs];
-      this.currentFormGroup = GENERIC_DOC_UPLOAD[form.formGroup];
-      this.dataShare.setFilePreviewModalState({ state: true, index });
       this.isGenericComponent = true;
-      this.isScreenShotComponent = true;
+      if (form.isScreenShotComponent) {
+        this.currentDocArray = [...this.documents[formIndex].docs];
+        this.currentFormGroup = GENERIC_DOC_UPLOAD[form.formGroup];
+        this.dataShare.setFilePreviewModalState({ state: true, index });
+        this.isScreenShotComponent = true;
+        this.isChannelsComponent = false;
+      }
+      if (form.isChannelsComponent) {
+        this.currentDocArray = [...this.documents[formIndex].docs];
+        this.currentFormGroup = form.formGroup;
+        this.dataShare.setFilePreviewModalState({ state: true, index });
+        this.isScreenShotComponent = false;
+        this.isChannelsComponent = true;
+      }
     } else {
       this.isGenericComponent = false;
       this.isScreenShotComponent = false;

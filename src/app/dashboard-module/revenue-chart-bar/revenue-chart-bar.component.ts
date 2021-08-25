@@ -30,7 +30,7 @@ export class RevenueChartBarComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Output() public expandDashboardGraph = new EventEmitter();
 
   /* Dropdown Metric Options */
   dropdownMetrics = [
@@ -190,18 +190,12 @@ export class RevenueChartBarComponent implements OnInit {
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.defaultParams.report_parameters.pagination = { 'limit': 6, 'offset': 0 };
-      this.revenueGraphOptions.height = '298px';
-    } else {
-      this.expand = true;
-      this.defaultParams.report_parameters.pagination = { 'limit': 10, 'offset': 0 };
-      this.revenueGraphOptions.height = '598px';
-    }
+    this.expand = !this.expand;
+    this.defaultParams.report_parameters.pagination = { 'limit': this.expand ? 10 : 6, 'offset': 0 };
     this.resultArrived = false;
     this.changeDateRange();
-    this.expandDashboardGraph.emit({ component: 'revenue-bar-chart', expand: this.expand });
+    this.expandDashboardGraph.emit();
+    this.revenueGraphOptions.height = this.expand ? '598px' : '298px';
   }
 
   // Reset All Filters
@@ -290,18 +284,9 @@ export class RevenueChartBarComponent implements OnInit {
     for (let i = 0; i < selectedYears.length; i++) {
       let params = JSON.parse(JSON.stringify(this.defaultParams));
 
-      /* Check if the year is prior to current year */
-      let currentYear = new Date().getFullYear();
-
-      if (selectedYears[i].value < currentYear) {
-        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
-        params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
-      } else {
-        let today = new Date();
-        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
-        params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      }
-
+      params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+      params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
+      
       if (this.revenueGraphData.labels.length > 0 && i !== 0) {
         params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
       }

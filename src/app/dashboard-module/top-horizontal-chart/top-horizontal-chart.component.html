@@ -1,10 +1,10 @@
-<app-skelton-loader *ngIf="!initialLoad" height="420" mClass='my-12' backgroundColor="#2E3146"
+<app-skelton-loader *ngIf="!initialLoad" height="412" backgroundColor="#2E3146"
     backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div @top-half *ngIf="initialLoad" class="top-horizontal-chart d-flex" [ngClass]="expand ? 'full-height': ''">
     <div class="loadingAnim row options-row m-0">
         <div class="col-6 text-nowrap">
             <span class="pw-color sbh-14">Top:</span>
-            <app-dashboard-dropdown [disabled] = "disabled" [dashboardLarge]="true" [dropdownOptions]="dropdownDimensions" [defaultOption]="selectedDimension" (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
+            <app-dashboard-dropdown *ngIf="dimensionsLoaded" [disabled] = "disabled" [dashboardLarge]="true" [dropdownOptions]="dropdownDimensions" [defaultOption]="selectedDimension" (optionChanged)="changeDimension($event)"></app-dashboard-dropdown>
         </div>
         <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
             <app-date-toggler *ngIf="resultArrived" [default]="defaultParams.report_parameters.time_dimension === 'year' ? true : false" (isYearly)="toggleMonthAndYear($event)"></app-date-toggler>

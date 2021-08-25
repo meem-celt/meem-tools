@@ -5,6 +5,7 @@ export class Tab {
     modified_date: Date;
     is_deleted: boolean;
     name: string;
+    displayName: string;
     dataConfig: number;
     orderingNumber: number;
     isActive: boolean;

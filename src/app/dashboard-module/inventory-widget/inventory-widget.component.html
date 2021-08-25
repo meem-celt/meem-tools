@@ -1,4 +1,4 @@
-<app-skelton-loader *ngIf="!initialLoad" height = "196" mClass = 'my-12' backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<app-skelton-loader *ngIf="!initialLoad" height="196" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div @top-half *ngIf="initialLoad" class="inventory-widget">  
     <div class="loadingAnim row options-row m-0">
         <div class="col-6">
@@ -21,19 +21,19 @@
                 <div class="row m-0 t-14 w-color">
                     <span class="ml-3">{{impressions__sum}}</span>
                 </div>
-                <div class="row m-0 sub-text t-9 l-color text-uppercase pt-1">
+                <div class="row m-0 sub-text l-color text-uppercase pt-1">
                     <span class="oval purpley mr-2"></span>Impressions
                 </div>
                 <div class="row m-0 t-14 w-color pt-3">
                     <span class="ml-3">{{unconverted_code_serves__sum}}</span>
                 </div>
-                <div class="row m-0 sub-text t-9 l-color pt-1 text-uppercase">
+                <div class="row m-0 sub-text l-color pt-1 text-uppercase">
                     <span class="ash-gray oval mr-2"></span>Missed Impressions
                 </div>
                 <div class="row m-0 t-14 w-color pt-3">
                     <span class="ml-3">{{unfilled__sum}}</span>
                 </div>
-                <div class="row m-0 sub-text t-9 l-color pt-1 text-uppercase">
+                <div class="row m-0 sub-text l-color pt-1 text-uppercase">
                     <span class="barbie-pink oval mr-2"></span>Unfilled Inventory
                 </div>
             </div>
