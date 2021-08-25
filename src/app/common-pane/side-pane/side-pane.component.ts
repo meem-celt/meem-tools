@@ -476,10 +476,14 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   onSubmit() {
     if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
+      this.disabled = true;
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
         this.formValid = false;
         let msg = this.uploadError + ' ' + this.errorField;
         this.utilService.setToast(msg, Error);
+        setTimeout(() => {
+          this.disabled = false;
+        },this.utilService.getToasterTimeout('error'));
       } else {
         this.formValid = true;
       }
