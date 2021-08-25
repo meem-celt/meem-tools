@@ -28,7 +28,8 @@ export class Utility {
       url = urls.splice(0, urls.length - 1).join("/");
       return [url, urls[urls.length - 1]]
     } else {
-      return [null, null];
+      url = urls.join("/");
+      return [url, null];
     }
   }
 
