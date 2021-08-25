@@ -237,6 +237,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         let customConfigTypes = result[0]['meta'] && result[0]['meta']['customConfigTypes'] ? result[0]['meta']['customConfigTypes'] : [];
         if (customConfigTypes.includes(this.leadType)) {
           this.getData(result[0]['meta']['customTabConfigName']);
+          return;
         }
       }
       this.rowCount = {};
