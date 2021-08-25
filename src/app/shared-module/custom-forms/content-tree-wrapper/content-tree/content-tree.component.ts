@@ -20,8 +20,9 @@ export class ContentTreeComponent implements OnInit {
   @Input() searchString: string;
   @Input() clearAll: boolean;
   @Input() form: FormGroup;
+  @Input() tab: string;
+  @ViewChild(`tree`, { static: false }) treeComponent: TreeComponent
 
-  @ViewChild('tree', { static: false }) treeComponent: TreeComponent
   constructor(
     private service: ApiService,
     private highlight:  TexthighlightPipe
@@ -64,7 +65,17 @@ export class ContentTreeComponent implements OnInit {
   }
 
   isChecked(state) {
-    console.log(state, 'abcd');
+    let val = {...this.form.controls['contentTree'].value};
+    val[this.tab.toLowerCase()] = [];
+    Object.keys(state.selectedLeafNodeIds).forEach(node => {
+      let opt = this.nodes.find(opt => opt.id === node);
+      val[this.tab.toLowerCase()].push(opt);
+    })
+    this.form.controls['contentTree'].setValue(val)
+  }
+
+  setSelectedNodes() {
+    console.log(this.form.controls['contentTree'].value, this.treeState);
   }
 
   getNodes() {
@@ -74,6 +85,11 @@ export class ContentTreeComponent implements OnInit {
       this.nodes = cards;
       this.nodes = this.nodes.filter(node => !node.isHidden);
     });
+    if (this.form.controls['contentTree'].value) {
+      setTimeout(() => {
+        this.setSelectedNodes();
+      }, 100);
+    }
   }
 
   getChildNodes(level, id) {

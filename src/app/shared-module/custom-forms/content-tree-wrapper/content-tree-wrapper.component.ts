@@ -43,7 +43,10 @@ export class ContentTreeWrapperComponent implements OnInit {
   }
 
   loadTab(activeTab) {
-    this.active = activeTab.name;
-    this.activeControlType = activeTab.controlType;
+    this.activeControlType = '';
+    setTimeout(() => {
+      this.active = activeTab.name;
+      this.activeControlType = activeTab.controlType;
+    }, 100);
   }
 }
