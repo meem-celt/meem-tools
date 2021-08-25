@@ -61,7 +61,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   formValid = true;
   formFieldOrderingState: OrderingState[] = [];
   index: any;
-  errorField='';
+  errorField: string;
   uploadError: string;
   uploadDocumentRequiredFields = {};
   constructor(private dataShare: DataShareService,
@@ -459,6 +459,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   uploadDocumentRequired(values) {
     let flag = false;
+    this.errorField = '';
     Object.entries(this.uploadDocumentRequiredFields).forEach(
       ([key, value]) => {
         this.errorField += value;
