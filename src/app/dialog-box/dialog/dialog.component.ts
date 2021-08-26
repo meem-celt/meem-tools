@@ -1,7 +1,6 @@
 import { Component, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
-import { DialogModel } from '../model/dialog.modal';
-import { DialogBoxService } from '../service/dialog.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'dialog-box',
@@ -11,24 +10,32 @@ import { DialogBoxService } from '../service/dialog.service';
 export class DialogComponent {
   @ViewChild('confirmDialog') confirmDialog;
   modalRef: BsModalRef;
+  dialog;
+  isSubmit = false;
 
-  dialog: DialogModel;
-
-  constructor(private dialogBoxService: DialogBoxService,
-      private modalService: BsModalService) {
-    this.dialogBoxService.get().subscribe(dialog => {
-        if (dialog) {
+  constructor(private dataShareService: DataShareService, private modalService: BsModalService) {
+    this.dataShareService.getDialogBoxState().subscribe(dialog => {
+      if (dialog) {
+        if (dialog == 'close') {
+          if (this.modalRef) {
+            this.modalRef.hide();
+          }
+        } else {
           this.dialog = dialog;
+          this.isSubmit = false;
           setTimeout(() => {
-            this.modalRef = this.modalService.show(this.confirmDialog, {class: 'modal-dialog-centered modal-md'}); 
+            this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md'}); 
           }, 50);
         }
+      }
     });
   }
 
   closeable(isClose) {
     if (isClose || isClose === undefined) {
       this.modalRef.hide();
+    } else {
+      this.isSubmit = true;
     }
   }
 }

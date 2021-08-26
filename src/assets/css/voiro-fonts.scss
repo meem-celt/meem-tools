@@ -97,8 +97,24 @@
     color: $grayish-navy !important;
 }
 
+.failed-color, .flc-color {
+    color: $failed !important;
+}
+    
 .logan-color, .lg-color {
     color: $logan !important;
+}
+
+.failed-color, .f-color {
+    color: $failed !important;
+}
+
+.orange-peel-color, .op-color {
+    color: $orange-peel !important;
+}
+
+.live-green-color, .lgr-color {
+    color: $live-green !important;
 }
  
 // background-color
@@ -202,6 +218,15 @@
 
 .sub-header-40, .sbh-40 {
     font-size: 40px;
+	font-weight: 500;
+	font-stretch: normal;
+	font-style: normal;
+	line-height: normal;
+	letter-spacing: normal;
+}
+
+.sub-header-24, .sbh-24 {
+    font-size: 24px;
 	font-weight: 500;
 	font-stretch: normal;
 	font-style: normal;

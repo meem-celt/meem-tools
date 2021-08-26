@@ -2405,7 +2405,7 @@ main::after {
 }
 
 .dashboard-chart-wrapper {
-	padding: 16px;
+	padding: 10px 15px;
 	display: block;
 	flex-grow: 1;
     .ct-grid {
@@ -2485,13 +2485,13 @@ main::after {
 	}
 	.ct-chart-donut {
 		transform: scale(1.005,1.005);
-		.ct-series-a .ct-slice-donut-solid {
+		.ct-series.purpley .ct-slice-donut-solid {
 			fill: $purpley;
 		}
-		.ct-series-b .ct-slice-donut-solid {
+		.ct-series.ash-gray .ct-slice-donut-solid {
 			fill: $ash-gray;
 		}
-		.ct-series-c .ct-slice-donut-solid {
+		.ct-series.barbie-pink .ct-slice-donut-solid {
 			fill: $barbie-pink;
 		}
 	}
@@ -2520,6 +2520,45 @@ main::after {
 		}
 		.ct-series-a .ct-bar-top {
 			fill: $light-gray;	
+		}
+	}
+}
+
+.dashboard-pie-wrapper {
+	padding: 16px;
+	display: block;
+	flex-grow: 1;
+    .ct-grid {
+		stroke-width: 1px;
+		stroke-linecap: round;
+		stroke: #444968;
+		stroke-dasharray: 1, 8;
+	}
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+		color: #6c7499;
+	}
+	.ct-label.ct-vertical.ct-start {
+		width: 35px !important;
+	}
+	.ct-chart .ct-label.ct-horizontal {
+		text-anchor: middle;
+	}
+	.ct-chart-donut {
+		transform: scale(1.005,1.005);
+		.ct-series.failed .ct-slice-donut-solid {
+			fill: $failed;
+		}
+		.ct-series.orange-peel .ct-slice-donut-solid {
+			fill: $orange-peel;
+		}
+		.ct-series.live-green .ct-slice-donut-solid {
+			fill: $live-green;
 		}
 	}
 }
@@ -2586,6 +2625,16 @@ main::after {
 	height: 24px;
 	width: 24px;
 	margin: 15px 5px;
+}
+
+.chart-control-round {
+    border-radius: 50%;
+    background-color: #007bff;
+    height: 24px;
+    width: 24px;
+    margin: 15px 0px;
+    padding-right: 2px;
+    font-size: 8px;
 }
 
 .search-modal {
@@ -2873,10 +2922,10 @@ td > .btn-default {
   position: absolute;
   display: block;
   opacity: 0;
-  min-width: 1em;
+  min-width: 1px !important;
   min-height: 1em;
   background: rgba(34, 140, 255, 0.1);  
-  border: 1px solid $primary-blue;
+  border-left: 1px solid $primary-blue;
   border-radius: 3px;
   text-align: center;
   pointer-events: none;
@@ -2919,4 +2968,15 @@ td > .btn-default {
 	
 .modal-custom-width {
 	max-width: 720px !important;
+}
+
+.dashwrap {
+    padding-right: 20px !important;
+}
+
+@-moz-document url-prefix() {
+    html, html * {
+        scrollbar-color: #b5b5b5 #e5e5e5;
+        scrollbar-width: thin;
+    }
 }

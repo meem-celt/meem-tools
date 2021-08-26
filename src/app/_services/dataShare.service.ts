@@ -1,6 +1,7 @@
 import { BehaviorSubject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
+import { DialogModel } from "../dialog-box/model/dialog.modal";
 
 @Injectable()
 export class DataShareService {
@@ -38,6 +39,7 @@ export class DataShareService {
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
     private tabReload = new BehaviorSubject<string>('');
+    private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     public snackBarShow = new BehaviorSubject<{}>(null);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
@@ -45,6 +47,8 @@ export class DataShareService {
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
+    private dialogBox = new BehaviorSubject<{}>(null);
+    private isDocumentUploaded = new BehaviorSubject<number>(0);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -75,6 +79,12 @@ export class DataShareService {
     }
     setTabReload(state) {
         this.tabReload.next(state);
+    }
+    getNavTabReload() {
+        return this.navTabReload.asObservable();
+    }
+    setNavTabReload(state) {
+        this.navTabReload.next(state);
     }
     setDocumentsTab(state) {
         this.reloadData.next(state);
@@ -254,6 +264,14 @@ export class DataShareService {
         return this.dropDownData.asObservable();
     }
 
+    setDocumentUploadIndex(data) {
+        this.isDocumentUploaded.next(data);
+    }
+
+    getDocumentUploadIndex() {
+        return this.isDocumentUploaded.asObservable();
+    }
+
     getCurrentMonthAndYear() {
         const date = new Date();
         const currentYear = date.getFullYear();
@@ -429,5 +447,17 @@ export class DataShareService {
 
     getUploadDocsInfo() {
         return this.uploadDocsInfo.asObservable();
+    }
+        
+    showDialogBox(data: DialogModel) {
+        this.dialogBox.next(data);
+    }
+
+    closeDialogBox() {
+        this.dialogBox.next('close');
+    }
+
+    getDialogBoxState() {
+        return this.dialogBox.asObservable();
     }
 }    

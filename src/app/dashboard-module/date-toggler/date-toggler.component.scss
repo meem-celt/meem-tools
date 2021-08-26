@@ -11,13 +11,12 @@
         width: 54px;
         height: 18px;
         text-align: center;
-        padding: 3px 0;
+        padding: 2px 0;
         margin: 2px;
         &.active {
             color: white;
             height: 16px;
             border-radius: 13px;
-            padding: 3px 0;
             background-color: $toggler-active-bg;
         }
     }

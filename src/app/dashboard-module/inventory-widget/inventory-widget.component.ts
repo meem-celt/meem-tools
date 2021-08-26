@@ -90,11 +90,17 @@ export class InventoryWidgetComponent implements OnInit {
           result = [result];
         }
         result = result[0];
-        this.inventoryWidgetData.series = [
-          { 'name': 'filled inventory', data: result.impressions__sum },
-          { 'name': 'unconverted code serves', data: result.unconverted_code_serves__sum },
-          { 'name': 'unfilled inventory', data: result.unfilled__sum },
-        ]
+        let pieChartData = [];
+        if (result.impressions__sum && parseInt(result.impressions__sum) != 0) {
+          pieChartData.push({ 'name': 'filled inventory', 'data': result.impressions__sum, 'className': 'purpley' });
+        }
+        if (result.unconverted_code_serves__sum && parseInt(result.unconverted_code_serves__sum) != 0) {
+          pieChartData.push({ 'name': 'unconverted code serves', 'data': result.unconverted_code_serves__sum, 'className': 'ash-gray' });
+        }
+        if (result.unfilled__sum && parseInt(result.unfilled__sum) != 0) {
+          pieChartData.push({ 'name': 'unfilled inventory', 'data': result.unfilled__sum, 'className': 'barbie-pink' });
+        }
+        this.inventoryWidgetData.series = pieChartData;
         this.impressions__sum = result.impressions__sum;
         this.unfilled__sum = result.unfilled__sum;
         this.unconverted_code_serves__sum = result.unconverted_code_serves__sum

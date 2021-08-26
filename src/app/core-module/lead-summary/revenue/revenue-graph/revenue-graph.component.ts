@@ -30,7 +30,7 @@ export class RevenueGraphComponent implements OnChanges {
   currentMonth = true;
   currentMidDate: Date | number = new Date();
   previousMidDate: Date | number = subMonths(new Date(), 7);
-  nextMidDate: Date | number = addMonths(this.currentMidDate, this.expand ? 14 : 7);;
+  nextMidDate: Date | number = addMonths(this.currentMidDate, this.expand ? 14 : 7);
   previousAction: String;
   offset = 0;
 
@@ -211,6 +211,7 @@ export class RevenueGraphComponent implements OnChanges {
       }
       data = temp;
     }
+    data.sort((a, b) => parseFloat(b.booked) - parseFloat(a.booked));
     this.data = data.reverse();
   }
 

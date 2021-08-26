@@ -5,7 +5,7 @@
         (click)="isExpanded = !isExpanded"
         [disabled] = disabled
         id="button-basic" dropdownToggle type="button" class="btn t-12 cg-color p-0 ml-1 text-nowrap" aria-controls="dropdown-basic">
-        {{ defaultOption.label }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+        {{ defaultOption.label + (count && count > 0 ? ' (' + count + ')' : '') }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
         <ng-container *ngFor="let option of dropdownOptions">
