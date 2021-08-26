@@ -441,6 +441,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.isActionItemField = false;
     this.parentEntityData = [];
     this.getFormConfigurations(this.formName);
+    if (this.hasUploadComponent && this.isSave) {
+      this.dataShare.setUploadDocsInfo({ type: 'resetUpload' });
+      this.dataShare.setUploadModalReset(true);
+    }
   }
 
   onSubmit() {

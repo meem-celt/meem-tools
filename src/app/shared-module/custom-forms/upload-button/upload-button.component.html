@@ -2,7 +2,7 @@
     <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <button type="button" class="btn btn-upload ml-2" (click)="openUploadModal()"><span class="icon2-add ic-12 font-weight-bold pb-color"></span></button>
+        <button type="button" class="btn btn-upload ml-2" (click)="openUploadModal()" *ngIf="uploadDocsInfo && uploadDocsInfo.length > 0"><span class="icon2-add ic-12 font-weight-bold pb-color"></span></button>
     </label>
     <div [ngClass]="fields.metaData['insidePane'] ? 'pane-button' : 'normal-button'" class="upload-button-wrapper" *ngIf="uploadDocsInfo && uploadDocsInfo.length === 0"
     (click)="openUploadModal()">
@@ -12,36 +12,28 @@
             <div class="mt-3 t-14 pb-color">{{form.controls[fields.key].value}}</div>
         </div>
     </div>
-    <div *ngIf="uploadDocsInfo && uploadDocsInfo.length > 0" class="d-flex flex-row">
-        <div  class="col-6 p-0 m-0 supporting-doc-wrapper mb-3"  (click)="openFilePreviewModal(0)">
-            <div class="row m-0 h-100">
-                <div class="col-4 supporting-doc-inner-wrapper p-0">
-                    <span class="icon2-ro-doc file-icon"></span>
-                </div>
-                <div class="col-8 mt-2">
-                    <div class="text-nowrap sbh-10" appEllipses>{{uploadDocsInfo[0]['name']}}</div>
-                    <div class="t-10 mt-4">{{uploadDocsInfo[0]['created_date'] | date: "dd MMM '''yy" }}</div>
+    <div *ngIf="uploadDocsInfo && uploadDocsInfo.length > 0" style="max-height: 100px;overflow-y: scroll;">
+        <div *ngFor="let docs of uploadDocsInfo | slice:0:!isExpand ? 1 : uploadDocsInfo.length; let i=index" class="d-flex flex-row">
+            <div  class="col-6 p-0 m-0 supporting-doc-wrapper mb-3" (click)="openFilePreviewModal(i)">
+                <div class="row m-0 h-100">
+                    <div class="col-4 supporting-doc-inner-wrapper p-0">
+                        <span class="icon2-ro-doc file-icon"></span>
+                    </div>
+                    <div class="col-8 mt-2">
+                        <div class="text-nowrap sbh-10" appEllipses>{{docs['name']}}</div>
+                        <div class="t-10 mt-4">{{docs['created_date'] | date: "dd MMM '''yy" }}</div>
+                    </div>
                 </div>
             </div>
+            <div class="col-6 d-flex align-items-center" *ngIf=" uploadDocsInfo.length > 1 && !isExpand" style="height: 70px;" (click)="isFilePreview ? isExpand = !isExpand : openEditUploadModal()">
+                    <span class="link-btn primary-color t-12 fw-400 mx-2">+ {{ uploadDocsInfo.length -1 }} more</span>
+            </div>
         </div>
-        <div class="col-6 d-flex align-items-center" *ngIf=" uploadDocsInfo.length > 1" style="height: 70px;" (click)="openUploadModal()">
-                <span class="link-btn primary-color t-12 fw-400 mx-2">+ {{ uploadDocsInfo.length -1 }} more</span>
+        <div *ngIf="isExpand" (click)="isExpand = !isExpand" class="mt-2 m">
+            <span class="link-btn primary-color t-12 fw-400 mx-2">View Less</span>
         </div>
     </div>
-
-    <!-- <div *ngIf="dealGridDocuments.length > 0" class="row m-0 my-4">
-        <div (click)="openFilePreviewModal(i, 'uploadDealGrid')" *ngFor="let doc of dealGridDocuments; let i = index" class="col-12 p-0 m-0 supporting-doc-wrapper mb-3">
-            <div class="row m-0 h-100">
-                <div class="col-4 supporting-doc-inner-wrapper p-0">
-                    <span class="icon2-ro-doc file-icon"></span>
-                </div>
-                <div class="col-8 mt-2">
-                    <div class="text-nowrap sbh-10" appEllipses>{{doc['name']}}</div>
-                    <div class="t-10 mt-4">{{doc['created_date'] | date: "dd MMM '''yy" }}</div>
-                </div>
-            </div>
-        </div>
-    </div> -->
 </div>
 
-<app-file-preview [docs]="currentDocArray" [docFormGroup]="uploadFormGroup"></app-file-preview>
+<app-file-preview [docs]="currentDocArray" [docFormGroup]="uploadFormGroup" [isGenericComponent]="isGenericComponent"
+    [title]="docTitle" [isScreenShotComponent]="isScreenShotComponent"></app-file-preview>

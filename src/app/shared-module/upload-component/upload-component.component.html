@@ -19,8 +19,8 @@
         [ngClass]="i === activeIndex ? 'active-file' : ''">
         <div class="left-file-preview-inner">
             <div *ngIf="!editMode" class="file-icon-wrapper">
-                <img *ngIf="file.type.includes('image')" class="image-preview" [src]="file['url']" />
-                <span *ngIf="!file.type.includes('image')" class="icon2-ro-doc file-icon"></span>
+                <img *ngIf="file && file.type && file.type.includes('image')" class="image-preview" [src]="file['url']" />
+                <span *ngIf="file && file.type && !file.type.includes('image')" class="icon2-ro-doc file-icon"></span>
             </div>
             <div *ngIf="editMode" class="file-icon-wrapper">
                 <img *ngIf="checkIfImage(file.name)" class="image-preview" [src]="file['documentUrl']" />
