@@ -67,11 +67,21 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
           }
         });
         if (this.pageId) {
-          this.service.getAllGenericDocs(this.fields.url, this.pageId).subscribe(result => {
-            if (result && result.results) {
-              this.uploadDocsInfo = result.results;
+          if(this.isGenericComponent) {
+            this.service.getAllGenericDocs(this.fields.url, this.pageId).subscribe(result => {
+              if (result && result.results) {
+                this.uploadDocsInfo = result.results;
+              }
+            });
+          } else {
+            switch(this.uploadFormGroup) {
+              case 'uploadROLeadFormInsidePane':
+                this.service.getDocumentsArray('core/leadRoDoc/?lead=', this.pageId).subscribe(result => {
+                  this.uploadDocsInfo = result.results;
+                });
+              break;  
             }
-          });
+          }
         }
       }
     }
