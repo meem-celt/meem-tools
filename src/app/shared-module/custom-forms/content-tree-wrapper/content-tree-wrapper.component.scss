@@ -1,4 +1,4 @@
-@import 'voiro-color';
+@import "voiro-color";
 
 .tab-wrapper {
     border-bottom: 1px solid $section-border;
@@ -14,20 +14,20 @@
         text-transform: capitalize;
         cursor: pointer;
     }
-    
+
     .nav-link:first-of-type {
         padding: 8px 8px;
         margin-right: 8px;
     }
-    
+
     .nav-link-hover-light:hover {
         color: $white-color;
     }
-    
+
     .nav-link-hover-dark:hover {
         color: $dark-gray;
     }
-    
+
     .active {
         border: none;
         font-weight: 500;
@@ -36,9 +36,9 @@
         position: relative;
         color: $primary-blue !important;
     }
-    
+
     .nav-link.active::after {
-        transition: all .1s ease-in;
+        transition: all 0.1s ease-in;
         width: 90%;
         height: 4px;
         border-radius: 4px 4px 0 0;
@@ -61,5 +61,23 @@
     }
     .form-control {
         border-left: none;
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+    }
+    .content-tree-btn {
+        min-width: 80px;
+        height: 36px;
+        font-size: 14px;
+        font-weight: 500;
+        border-radius: 6px;
+        border: 1px solid $primary-blue;
+        color: $primary-blue;
+        &:hover {
+            background-color: $primary-blue;
+            color: $white-color;
+            .btn-icon {
+                color: $white-color;
+            }
+        }
     }
 }

@@ -2762,8 +2762,8 @@ main::after {
 
 	  .node-content-wrapper:hover,
 	  .node-content-wrapper-focused {
-		  border: 1px solid $primary-blue;
-		  border-radius: 6px;
+		  border: none;
+		  border-radius: 0;
 	  }
 	  
 	  .node-content-wrapper::before {

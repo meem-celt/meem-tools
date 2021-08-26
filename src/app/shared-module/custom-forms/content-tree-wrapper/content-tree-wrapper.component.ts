@@ -13,7 +13,7 @@ export class ContentTreeWrapperComponent implements OnInit {
 
   @Input() form: FormGroup;
 
-  page_name = "contentTree";
+  page_name = "contentTargeting";
   data: any;
   active: string;
   activeControlType: string;
@@ -39,7 +39,9 @@ export class ContentTreeWrapperComponent implements OnInit {
   }
 
   searchContentTargeting(ev) {
-    this.searchString = ev.target.value;
+    if (ev) {
+      this.searchString = ev.target.value;
+    }
   }
 
   loadTab(activeTab) {

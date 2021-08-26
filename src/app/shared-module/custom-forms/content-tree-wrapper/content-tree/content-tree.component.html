@@ -1,8 +1,8 @@
 <div class="content-tree">
     <tree-root #tree 
+        (select)="onNodeSelect($event)"
         [(state)]="treeState" 
         [nodes]="nodes" 
-        (stateChange)="isChecked($event)"
         [options]="options">
         <ng-template #treeNodeTemplate let-node let-index="index">
             <div class="radio m-0">

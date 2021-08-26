@@ -274,7 +274,6 @@ export class TargetingComponent {
   }
 
   processFormData(fields, preset_code: string) {
-   // console.log(this.formValues[preset_code],)
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;
@@ -343,9 +342,11 @@ export class TargetingComponent {
           this.isFormArray = false;
           if (formName === 'trackersAndUrl') {
             config.field = TargetingUtlity.processTrackerAndURL(config.fields, this.targetingData);
+          } else if (formName === 'contentTargeting') {
+            config.field = TargetingUtlity.processContentTargeting(config.fields, this.targetingData);
           } else {
             config.field = this.processFormData(config.fields, formName);
-          }
+          } 
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
@@ -446,6 +447,9 @@ export class TargetingComponent {
           || Boolean(this.form.value['estimatedReach'] ? this.form.value['estimatedReach'].length : false)
           || Boolean(this.form.value['clickThroughURL'] ? this.form.value['clickThroughURL'].length : false)
           || Boolean(this.form.value['trackerOption'] ? this.form.value['trackerOption'].length : false);
+      } else if (formName === 'contentTargeting') {
+        return Boolean(this.form.value['include'] ? this.form.value['include'].length : false)
+          || Boolean(this.form.value['exclude'] ? this.form.value['exclude'].length : false)
       } else {
         return this.isFormEmpty(this.allFormConfigurations[formName][0] ?this.allFormConfigurations[formName][0].fields: []);
       }
@@ -524,7 +528,7 @@ export class TargetingComponent {
     if (formFields) {
       let found = false;
       formFields.forEach(field => {
-        if (field.key === 'contentTree') {
+        if (field.metaData && field.metaData['isContentTargeting']) {
           return found = true;
         }
       })

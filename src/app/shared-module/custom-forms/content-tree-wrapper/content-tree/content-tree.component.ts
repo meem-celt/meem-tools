@@ -11,11 +11,11 @@ import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 })
 export class ContentTreeComponent implements OnInit {
 
-  treeState: ITreeState;
-
   level = 0;
   parent = 0;
   search: boolean = false;
+  selectedTreeList = [];
+  treeState: ITreeState;
 
   @Input() searchString: string;
   @Input() clearAll: boolean;
@@ -25,13 +25,13 @@ export class ContentTreeComponent implements OnInit {
 
   constructor(
     private service: ApiService,
-    private highlight:  TexthighlightPipe
+    private highlight: TexthighlightPipe
   ) { }
 
   nodes;
   options: ITreeOptions = {
     useCheckbox: true,
-    hasChildrenField: 'hasChildren',
+    hasChildrenField: 'has_children',
     getChildren: (node) => {
       return this.getChildNodes(node.data.level + 1, node.data.id);
     },
@@ -46,6 +46,13 @@ export class ContentTreeComponent implements OnInit {
       this.treeState = {
         ...this.treeState,
         selectedLeafNodeIds: {}
+      }
+    }
+    if (changes && changes.searchString) {
+      if (changes.searchString.currentValue.length > 0) {
+        this.getNodesWithSearch(this.searchString)
+      } else {
+        this.getNodes();
       }
     }
   }
@@ -64,18 +71,28 @@ export class ContentTreeComponent implements OnInit {
     })
   }
 
-  isChecked(state) {
-    let val = {...this.form.controls['contentTree'].value};
-    val[this.tab.toLowerCase()] = [];
-    Object.keys(state.selectedLeafNodeIds).forEach(node => {
-      let opt = this.nodes.find(opt => opt.id === node);
-      val[this.tab.toLowerCase()].push(opt);
+  onNodeSelect(event) {
+    this.selectedTreeList = Object.entries(event.treeModel.selectedLeafNodeIds)
+    .filter(([key, value]) => {
+      return (value === true);
     })
-    this.form.controls['contentTree'].setValue(val)
+    .map((id) => {
+      let node = event.treeModel.getNodeById(id[0]);
+      return { id: node.data.id, title: node.data.name };
+    });
+
+    this.form.controls[this.tab.toLowerCase()].setValue(this.selectedTreeList);
   }
 
   setSelectedNodes() {
-    console.log(this.form.controls['contentTree'].value, this.treeState);
+    let val = {};
+    this.form.controls[this.tab.toLowerCase()].value.forEach(node => {
+      val[node.id] = true;
+    })
+    this.treeState = {
+      ...this.treeState,
+      selectedLeafNodeIds: val
+    }
   }
 
   getNodes() {
@@ -85,11 +102,7 @@ export class ContentTreeComponent implements OnInit {
       this.nodes = cards;
       this.nodes = this.nodes.filter(node => !node.isHidden);
     });
-    if (this.form.controls['contentTree'].value) {
-      setTimeout(() => {
-        this.setSelectedNodes();
-      }, 100);
-    }
+    this.setSelectedNodes();
   }
 
   getChildNodes(level, id) {

@@ -39,6 +39,54 @@ export class GoalSummaryComponent implements AfterViewInit {
     }, 500);
   }
 
+  getContentTargetingTable(contentTableDetails) {
+    // Creates a display format for the frequencytable
+    let contentTableHTML = "";
+    let includedContent = [];
+    let excludedContent = [];
+    for (let key of Object.keys(contentTableDetails)) {
+      if (key.includes('include')) {
+        includedContent = contentTableDetails['include'];
+      }
+      if (key.includes('exclude')) {
+        excludedContent = contentTableDetails['exclude'];
+      }
+    }
+
+    if (includedContent) {
+      let presetList = []
+      includedContent.forEach(element => {
+        presetList.push(element.journeyPathString)
+      });
+      if (presetList && presetList.length > 0) {
+        contentTableHTML += `
+          <div class="row my-3">
+            <div class="col-6 sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
+            <div class="col-6">
+              ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
+            </div>
+          </div>`;
+      }
+    }
+
+    if (excludedContent) {
+      let presetList = []
+      excludedContent.forEach(element => {
+        presetList.push(element.journeyPathString)
+      });
+      if (presetList && presetList.length > 0) {
+        contentTableHTML += `
+          <div class="row my-3">
+            <div class="col-6 sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
+            <div class="col-6">
+              ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
+            </div>
+          </div>`;
+      }
+    }
+    return contentTableHTML;
+  }
+
   getFrequencyTable(frequencytableDetails) {
     // Creates a display format for the frequencytable
     let frequencyTableHTML = "";
@@ -382,6 +430,16 @@ export class GoalSummaryComponent implements AfterViewInit {
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+      } else if (key === "contentTargeting") {
+        let contentTable = this.getContentTargetingTable(goalDetails[key]);
+        if (contentTable) {
+          this.table.push({
+            "table": contentTable,
+            "code": key,
+            "displayName": 'Content'
+          });
+        }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
       } else {
         let temp = this.getGenericPresetTableData(key, goalDetails[key]);
         if (temp) {
