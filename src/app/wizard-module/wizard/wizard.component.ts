@@ -77,6 +77,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    document.querySelector("body").style.overflow = "hidden";
   }
 
   openModal() {
@@ -465,6 +466,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
+    document.querySelector("body").style.overflow = "auto";
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");

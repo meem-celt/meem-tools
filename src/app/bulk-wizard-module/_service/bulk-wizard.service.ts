@@ -4,7 +4,7 @@ import { Subject } from 'rxjs';
 @Injectable({
   providedIn: 'root'
 })
-export class WizardService {
+export class BulkWizardService {
   private bulkWizardToggle = new Subject<any>();
 
   constructor() { }

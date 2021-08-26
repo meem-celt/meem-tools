@@ -7,14 +7,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
-  selector: 'wizard',
-  templateUrl: './wizard.component.html',
-  styleUrls: ['./wizard.component.scss'],
+  selector: 'bulk-wizard',
+  templateUrl: './bulk-wizard.component.html',
+  styleUrls: ['./bulk-wizard.component.scss'],
   host: {
     class: 'h-100'
   }
 })
-export class WizardComponent implements OnInit, OnDestroy {
+export class BulkWizardComponent implements OnInit, OnDestroy {
   @Input() name: string;
   @Input() id;
   @Input() isConfigDisabled:Boolean;
@@ -50,33 +50,12 @@ export class WizardComponent implements OnInit, OnDestroy {
     private service: ApiService,
     private utilService: UtilsService,
     private dataShare: DataShareService) {
-      this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
-        if (result['isOpened']) {
-          this.dataShare.showDialogBox({
-            icon: "icon2-warning",
-            title: "Populate from Line Item",
-            message: "Would you like to populate the associated Line Item Metadata and Targeting?",
-            actions: [
-              {
-                text: "Cancel",
-                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                onClick: () => {}
-              }, {
-                text: "Populate",
-                class: "btn btn-primary sbh-14 btn-lg",
-                onClick: () => {
-                  this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
-                }
-              }
-            ]
-          });
-        }
-      })
   }
 
   ngOnInit(): void {
     this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    document.querySelector("body").style.overflow = "hidden";
   }
 
   openModal() {
@@ -465,6 +444,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
+    document.querySelector("body").style.overflow = "auto";
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");

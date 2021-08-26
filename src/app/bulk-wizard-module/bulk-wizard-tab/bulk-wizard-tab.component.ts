@@ -1,11 +1,11 @@
 import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
-  selector: 'wizard-tab',
-  templateUrl: './wizard-tab.component.html',
-  styleUrls: ['./wizard-tab.component.scss']
+  selector: 'bulk-wizard-tab',
+  templateUrl: './bulk-wizard-tab.component.html',
+  styleUrls: ['./bulk-wizard-tab.component.scss']
 })
-export class WizardTabComponent implements OnInit {
+export class BulkWizardTabComponent implements OnInit {
 
 @Input() public activeTabIndex: number;
 @Input() public name: string;

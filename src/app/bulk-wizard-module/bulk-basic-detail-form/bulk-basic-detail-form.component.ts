@@ -3,11 +3,11 @@ import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
-  selector: 'wizard-basic-detail-form',
-  templateUrl: './basic-detail-form.component.html',
-  styleUrls: ['./basic-detail-form.component.scss']
+  selector: 'bulk-wizard-basic-detail-form',
+  templateUrl: './bulk-basic-detail-form.component.html',
+  styleUrls: ['./bulk-basic-detail-form.component.scss']
 })
-export class BasicDetailFormComponent implements OnChanges {
+export class BulkBasicDetailFormComponent implements OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
 

@@ -74,6 +74,7 @@ export class WizardComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    document.querySelector("body").style.overflow = "hidden";
   }
 
   getCaptionDetails(type) {
@@ -191,6 +192,7 @@ export class WizardComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    document.querySelector("body").style.overflow = "auto";
     this.wizardStateSubscription.unsubscribe();
   }
 
