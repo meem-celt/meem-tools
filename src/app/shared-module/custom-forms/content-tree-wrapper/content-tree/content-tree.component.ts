@@ -45,6 +45,7 @@ export class ContentTreeComponent implements OnInit {
     if (changes && changes.clearAll && changes.clearAll.currentValue === true) {
       this.treeState = {
         ...this.treeState,
+        expandedNodeIds: {},
         selectedLeafNodeIds: {}
       }
     }
@@ -78,19 +79,28 @@ export class ContentTreeComponent implements OnInit {
     })
     .map((id) => {
       let node = event.treeModel.getNodeById(id[0]);
-      return { id: node.data.id, title: node.data.name };
+      if (node) {
+        return node.data;
+      } else {
+        return {}
+      }
     });
-
     this.form.controls[this.tab.toLowerCase()].setValue(this.selectedTreeList);
   }
 
   setSelectedNodes() {
     let val = {};
+    let expandedNodeIds = {}
     this.form.controls[this.tab.toLowerCase()].value.forEach(node => {
       val[node.id] = true;
+      node['journey_list'].forEach(item => {
+        expandedNodeIds[item] = true;
+      })
     })
+
     this.treeState = {
       ...this.treeState,
+      expandedNodeIds,
       selectedLeafNodeIds: val
     }
   }

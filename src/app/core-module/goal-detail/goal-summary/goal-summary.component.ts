@@ -61,8 +61,8 @@ export class GoalSummaryComponent implements AfterViewInit {
       if (presetList && presetList.length > 0) {
         contentTableHTML += `
           <div class="row my-3">
-            <div class="col-6 sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
-            <div class="col-6">
+            <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
+            <div class="col-7">
               ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
             </div>
           </div>`;
@@ -77,8 +77,8 @@ export class GoalSummaryComponent implements AfterViewInit {
       if (presetList && presetList.length > 0) {
         contentTableHTML += `
           <div class="row my-3">
-            <div class="col-6 sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
-            <div class="col-6">
+            <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
+            <div class="col-7">
               ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
             </div>
           </div>`;
