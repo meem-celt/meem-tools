@@ -48,7 +48,6 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   }
 
   ngAfterViewInit() {
-    this.getDocsInfo();
     if (this.fields && this.fields.metaData) {
       this.isGenericComponent = this.fields.metaData['isGenericComponent'] ? true : false;
       this.isChannelsComponent = this.fields.metaData['isChannelsComponent'] ? true : false;
@@ -56,6 +55,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       this.docTitle = this.fields.metaData['docTitle'] ? this.fields.metaData['docTitle'] : '';
       this.isFilePreview = this.fields.metaData['isFilePreview'] ? true : false;
     }
+    this.getDocsInfo();
   }
 
   getDocsInfo() {
@@ -75,7 +75,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
             });
           } else {
             switch(this.uploadFormGroup) {
-              case 'uploadROLeadFormInsidePane':
+              case 'uploadROLeadForm':
                 this.service.getDocumentsArray('core/leadRoDoc/?lead=', this.pageId).subscribe(result => {
                   this.uploadDocsInfo = result.results;
                 });
@@ -91,7 +91,6 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,
-      'insidePane': this.fields.metaData['insidePane'] ? true : false,
       'isChannelsComponent': this.fields.metaData['isChannelsComponent'] ? true : false,
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isUploadFromSidePane': this.pageId ? true : false,
@@ -103,7 +102,6 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,
-      'insidePane': this.fields.metaData['insidePane'] ? true : false,
       'isChannelsComponent': this.fields.metaData['isChannelsComponent'] ? true : false,
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isUploadFromSidePane': this.pageId ? true : false,
