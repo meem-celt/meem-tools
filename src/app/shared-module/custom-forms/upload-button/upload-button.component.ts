@@ -125,6 +125,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy() {
     if (this.routeSub) {
       this.routeSub.unsubscribe();
+      this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: [] });
     }
   }
 }
