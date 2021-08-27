@@ -10,6 +10,7 @@ import { DataShareService } from '../_services/dataShare.service';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
+import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component'
 // import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 
 @Component({
@@ -82,6 +83,13 @@ export class HeaderComponent implements OnInit {
   openCreateWizard(config) {
     if (config && config.type) {
       switch (config.type) {
+        case 'singleEntityFormWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardMainComponent, {
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          });
+          break;
         case 'formWizard':
           localStorage.removeItem(config.sessionStorage);
           this.modalService.show(WizardComponent, {
