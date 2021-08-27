@@ -306,7 +306,6 @@ export class RevenueChartBarComponent implements OnInit {
       if (this.revenueGraphData.labels.length > 0 && i !== 0) {
         params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
       }
-      console.log(params);
       await this.getData(params, selectedYears[i]);
     }
   }

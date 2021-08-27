@@ -282,7 +282,6 @@ export class RevenueChartLineComponent implements OnInit {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
       }
-      console.log(params);
       this.getData(params, selectedYears[i], selectedYears.length);
     }
   }
