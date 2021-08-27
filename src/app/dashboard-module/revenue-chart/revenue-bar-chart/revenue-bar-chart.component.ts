@@ -187,7 +187,8 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() },
+        metaData: { 'isProgrammatic': true }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
@@ -270,7 +271,8 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() },
+        metaData: { 'isProgrammatic': true }
       }),
       new MultiSelectCheckboxDropdownSmallField({
         key: 'dimension-bar',
@@ -356,21 +358,19 @@ export class RevenueBarChartComponent implements OnInit {
       let params = JSON.parse(JSON.stringify(this.defaultParams));
 
       /* Check if the year is prior to current year */
-      let currentYear = new Date().getFullYear();
-      if(selectedYears[i].name === "Last 1 Year"){
+      if (selectedYears[i].name === "Last 1 Year") {
         let today = new Date();
         let year = selectedYears[i].value;
-        let month = this.lastYear.getMonth()+2;
-        params.report_parameters.date_range.start_date = year +'-'+month +'-01';
-        params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+        let month = this.lastYear.getMonth() + 2;
+        let utcDate = today.getUTCDate();
+        params.report_parameters.date_range.start_date = year + '-' + month + '-' + (utcDate - 1);
+        let start_date = new Date(params.report_parameters.date_range.start_date)
+        let end_date = addMonths(start_date, +12);
+        params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' + (utcDate);
       }
-      else if (selectedYears[i].value < currentYear) {
+      else {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
-      } else {
-        let today = new Date();
-        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
-        params.report_parameters.date_range.end_date = new Date(today.getTime() - today.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       }
       if (this.revenueGraphData.labels.length > 0 && i !== 0) {
         params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
@@ -431,7 +431,8 @@ export class RevenueBarChartComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() },
+        metaData: { 'isProgrammatic': true }
       })
     ];
 
