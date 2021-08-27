@@ -45,7 +45,11 @@ export class ApprovalButtonComponent implements OnInit {
   adServerConfig;
   isLeadApprovalSubmit = false;
   typeName = 'lead';
+  // For Button Dropdown
+  buttonGroup = [{ name: 'Revoke Approvals' }, { name: 'Approve' }];
+  isApprovalRequired: boolean;
   @Output() ifExist = new EventEmitter<{}>();
+  lineItemsCount: Boolean;
 
   private routeSub: Subscription;
 
@@ -70,6 +74,12 @@ export class ApprovalButtonComponent implements OnInit {
 
     this.preferences.getPreferences().subscribe(result => {
       this.adServerConfig = result[result.findIndex(x => x['name'] === "adserver_details_config")]['value'];
+    });
+    this.dataShare.getApprovalRequiredStatus().subscribe(result => {
+      if (result) {
+        this.loaded = false;
+        this.checkForLeadApproval();
+      }
     });
   }
 
@@ -100,14 +110,14 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   async checkForLeadApproval() {
-    this.loaded = true;
     await this.checkForApprovalStatus().then(isApprovalRequired => {
+      this.isApprovalRequired = isApprovalRequired;
       if (isApprovalRequired) {
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
           if (isApproval > -1) {
             this.isSubmitToCreateDeal = false;
-            this.ifExist.emit({'type': "isSubmitToCreateDeal", value : this.isSubmitToCreateDeal});
+            this.ifExist.emit({ 'type': "isSubmitToCreateDeal", value: this.isSubmitToCreateDeal });
             const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
             if (isCheckTypeForApprovals > -1) {
               let params = {};
@@ -117,7 +127,8 @@ export class ApprovalButtonComponent implements OnInit {
               this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
                 if (result) {
                   this.isApproval = result > 0 ? true : false;
-                  this.ifExist.emit({'type': "isApproval", value : this.isApproval});
+                  this.loaded = result > 0 ? true : false;
+                  this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
                   this.buttonText = 'Submit For Approval';
                   this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
                   this.submitText = 'Submit';
@@ -136,7 +147,8 @@ export class ApprovalButtonComponent implements OnInit {
         this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
           if (result) {
             this.isApproval = result > 0 ? true : false;
-            this.ifExist.emit({'type': "isApproval", value : this.isApproval});       
+            this.loaded = result > 0 ? true : false;
+            this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
             this.buttonText = 'Revoke Approvals';
             this.cancelText = 'Cancel';
             this.submitText = 'Revoke';
@@ -151,9 +163,10 @@ export class ApprovalButtonComponent implements OnInit {
     this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
       if (result) {
         this.isApproval = result > 0 ? true : false;
-        this.ifExist.emit({'type': "isApproval", value : this.isApproval});
+        this.loaded = result > 0 ? true : false;
+        this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
         this.isSubmitToCreateDeal = isSubmitToCreateDeal;
-        this.ifExist.emit({'type': "isSubmitToCreateDeal", value : this.isSubmitToCreateDeal});
+        this.ifExist.emit({ 'type': "isSubmitToCreateDeal", value: this.isSubmitToCreateDeal });
         this.buttonText = buttonText;
         this.confirmModalText = confirmModalText;
         this.submitText = 'Submit';
@@ -277,7 +290,7 @@ export class ApprovalButtonComponent implements OnInit {
         {
           text: 'Cancel',
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: this.submitText,
           class: "btn btn-primary sbh-14 btn-lg",
@@ -289,7 +302,7 @@ export class ApprovalButtonComponent implements OnInit {
       ]
     });
   }
-  
+
   setToast(msg) {
     this.snackbarService.add({
       msg: msg,
@@ -384,14 +397,14 @@ export class ApprovalButtonComponent implements OnInit {
   revokeApprovals() {
     this.isSubmit = true;
     this.api.revokeLeadApprovals(this.pageId).subscribe(res => {
-      if(res) {
+      if (res) {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked');
         this.checkForLeadApproval();
       }
     }, err => {
-      if(err) {
+      if (err) {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked');
@@ -448,9 +461,10 @@ export class ApprovalButtonComponent implements OnInit {
                 } else {
                   this.isApproval = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
                 }
-                this.ifExist.emit({'type': "isApproval", value : this.isApproval});
+                this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
                 pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
-                this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
+                //  this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
+                this.isApprovalRequired = pushData.adServers.length > 1 ? false : true;
                 this.loaded = true;
                 this.buttonText = 'Push To Adserver';
                 this.confirmModalText = pushData.adServers.length === 1 ? `Are you sure you want to push this campaign to ${pushData.adServers[0]} Ad Server?` : 'Are you sure you want to push this campaign to Ad Server?';
@@ -475,6 +489,14 @@ export class ApprovalButtonComponent implements OnInit {
           }
         }
       });
+    }
+  }
+
+  openSidePaneorModal(option: string) {
+    if (option === 'Approve') {
+      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.pageId, 'name': 'Test Lead', 'page': 'leadDetails', 'tab': 'approvalPane' });
+    } else {
+      this.openConfirmModal();
     }
   }
 

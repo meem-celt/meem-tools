@@ -14,20 +14,26 @@ export class LeadSummaryPaneComponent implements OnInit {
   @Input() leadId;
   @Input() paneTab;
   contextName = 'Lead';
-  tab='leadSummary';
+  tab = 'leadSummary';
   loaded = false;
   isApprovalTab = false;
+  showLeadSummary: boolean = true;
   editConfig: {};
 
-  constructor(
-    private dataShare:DataShareService, 
-    private router: Router, 
-    private utilService: UtilsService,
-    private service:ApiService) { }
+  constructor(private dataShare: DataShareService,
+    private router: Router,
+    private service: ApiService, 
+    private utilService: UtilsService) {
+    this.dataShare.getApprovalPane().subscribe(result => {
+      if (result['page'] === 'leadDetails') {
+        this.showLeadSummary = false;
+      }
+    });
+  }
 
   ngOnInit(): void {
-    this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
-      if(res) {
+    this.service.getLead(this.leadId, { fields: 'name' }).subscribe(res => {
+      if (res) {
         setTimeout(() => {
           this.name = res.name;
           this.loaded = true;
@@ -37,14 +43,14 @@ export class LeadSummaryPaneComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.paneTab && changes.paneTab.currentValue !== undefined) {
+    if (changes && changes.paneTab && changes.paneTab.currentValue !== undefined) {
       this.tab = changes.paneTab.currentValue;
     }
-    if(changes && changes.leadId && changes.leadId.currentValue !== undefined) {
-      this.service.getApprovalStatusByLead(changes.leadId.currentValue ).subscribe(res => {
-           if(res && !res.no_approval_required) {
-             this.isApprovalTab = true;
-           }
+    if (changes && changes.leadId && changes.leadId.currentValue !== undefined) {
+      this.service.getApprovalStatusByLead(changes.leadId.currentValue).subscribe(res => {
+        if (res && !res.no_approval_required) {
+          this.isApprovalTab = true;
+        }
       });
     }
   }

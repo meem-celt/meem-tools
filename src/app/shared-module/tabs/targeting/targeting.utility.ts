@@ -534,6 +534,57 @@ export class TargetingUtlity {
         return submissionData;
     }
 
+    public static getSubmissionDataForAdTargeting(targetingId, activePresetType, allFormConfigurations, currentForm, currentFormValues, formWizard = false, service: ApiService = null) {
+        let dayOfWeekMapping;
+        if (service) {
+            service.getWeekDays().subscribe(result => {
+                dayOfWeekMapping = result;
+            });
+        }
+        let submissionData = {};
+        if (targetingId) {
+            submissionData['campaign_ad_target_id'] = targetingId;
+        }
+        submissionData['targetingJSON'] = {};
+        activePresetType.forEach(preset => {
+            if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
+                if (!allFormConfigurations[preset.form__name][0].isArray) {
+                    submissionData['targetingJSON'][preset.form__name] = {};
+                    allFormConfigurations[preset.form__name][0].fields.forEach(form => {
+                        const key = form.key;
+                        let values = [];
+                        if (currentForm.value[key]) {
+                            currentForm.value[key].filter(val => {
+                                if (formWizard) {
+                                    values.push(val);
+                                } else {
+                                    if (val.hasOwnProperty('id')) {
+                                        values.push(val['id']);
+                                    }
+                                }
+                            });
+                        }
+                        submissionData['targetingJSON'][preset.form__name] = values;
+                    });
+                } else {
+                    submissionData['targetingJSON'][preset.form__name] = [];
+                    const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : [];
+                    let valueArr = [];
+                    formValues.forEach(value => {
+                        if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
+                            if (value['eventId'].hasOwnProperty('eventId')) {
+                                value['eventId'] = value['eventId'].id;
+                            }
+                            valueArr.push(value);
+                        }
+                    });
+                    submissionData['targetingJSON'][preset.form__name] = valueArr;
+                }
+            }
+        });
+        return submissionData;
+    }
+
     setData(currentForm, key, param, formWizard, values) {
         if (currentForm.value[key]) {
             currentForm.value[key].filter(val => {

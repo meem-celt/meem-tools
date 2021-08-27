@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
@@ -121,13 +121,15 @@ export class WizardComponent implements OnInit, OnDestroy {
   setWizardData() {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
-        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=${this.wizardData['meta'] && this.wizardData['meta']['useCustomDepth'] ? this.wizardData['meta']['useCustomDepth'] : 1}`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
         })
       } else {
-        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+        this.service
+        .getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=${this.wizardData['meta'] && this.wizardData['meta']['useCustomDepth'] ? this.wizardData['meta']['useCustomDepth'] : 1}`)
+        .subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
@@ -507,7 +509,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   checkForValidation() {
     let isValid = true;
     this.detailFormFields = JSON.parse(localStorage.getItem('currentFormFields'));
-    isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields);
+    isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields, []);
     this.cdr.detectChanges();
     return isValid;
   }

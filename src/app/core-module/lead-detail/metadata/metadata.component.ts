@@ -5,6 +5,7 @@ import { FormatNumberPipe } from 'src/app/_pipes/formatNumber/format-number.pipe
 import { TruncatePipe } from 'src/app/_pipes/truncate/truncate.pipe';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
     selector: 'metadata',
@@ -16,7 +17,8 @@ import { Router } from '@angular/router';
 export class LeadMetadataComponent implements OnChanges{
   @Input() id: number;
   @Input() data_dict;
-  @Input() leadUpdated=false;
+  @Input() leadUpdated = false;
+  @Input() name: string;
   @Output() public expandEvent = new EventEmitter<Boolean>();
   @Output() public elementCount = new EventEmitter<number>();
   @ViewChild('icon', { static: false }) icon: ElementRef;
@@ -25,16 +27,32 @@ export class LeadMetadataComponent implements OnChanges{
     expandMetaData = false;
     end = 11;
     count: number;
+
+    paneKey: string;
+    leadClickName: string;
+    leadClickId: string;
+    summaryPaneTab;
+    leadApprovalToggle: boolean;
+
     constructor(private service: ApiService,
                 private datePipe: FormatDatePipe,
                 private numberPipe: FormatNumberPipe,
                 private truncatePipe: TruncatePipe,
-                private changeDetector : ChangeDetectorRef,
-                private router: Router) {
+                private changeDetector: ChangeDetectorRef,
+                private router: Router,
+                private dataShare: DataShareService) {
                   document.documentElement.style.setProperty('--cards-columns-count', '4');
+                  this.dataShare.getApprovalPane().subscribe(result => {
+                    if (this.router.url === result['activeURL']) {
+                         this.leadApprovalToggle = result['isOpened'];
+                         this.leadClickId = result['id'];
+                         this.leadClickName = result['name'];
+                         this.summaryPaneTab = result['tab'];
+                    }
+                  });
     }
     ngOnChanges(changes: SimpleChanges) {
-      if(this.data_dict){
+      if (this.data_dict) {
         this.count = Object.keys(this.data_dict).length;
         this.changeDetector.detectChanges();
       }
@@ -98,5 +116,9 @@ export class LeadMetadataComponent implements OnChanges{
 
     goTo(url) {
       this.router.navigateByUrl(url);
-    } 
+    }
+
+    toggleApprovalPane() {
+      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.id, 'page': 'leadDetails' , 'tab': 'approvalPane'});
+    }
 }

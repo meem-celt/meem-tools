@@ -49,6 +49,7 @@ export class AppConfig {
     public readonly advertiser = this.gethost() + 'core/advertiser/';
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
+    public readonly ad = this.gethost() + 'core/ad/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';

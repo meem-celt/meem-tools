@@ -48,6 +48,7 @@ export class DataShareService {
     private reloadData = new BehaviorSubject<boolean>(false);
     private dialogBox = new BehaviorSubject<{}>(null);
     private currentForm = new BehaviorSubject<{}>(null);
+    private checkApprovalStatus = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -448,5 +449,11 @@ export class DataShareService {
     }
     setCurrentForm(state) {
         this.currentForm.next(state);
+    }
+    getApprovalRequiredStatus() {
+        return this.checkApprovalStatus.asObservable();
+    }
+    setApprovalRequiredStatus(state) {
+        this.checkApprovalStatus.next(state);
     }
 }

@@ -2,7 +2,10 @@
     <div class="d-flex justify-content-between align-items-start px-4 mt-4">
         <div class="d-flex flex-column w-75">
             <div class="sbh-20 d-color ts6 cursor" appEllipses placement="left">{{ name }}</div>
-            <div class="sbh-10 d-color text-uppercase op5 mt-2 ts6">{{ 'Lead' | clientNameConvention | async }} | {{ leadId }}</div>
+            <div class="sbh-10 d-color text-uppercase op5 mt-2 ts6">{{ 'Lead' | clientNameConvention | async }} | {{
+                leadId }}</div>
+        </div>
+        <div class="cursor mt-1" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
         </div>
         <!-- Open Edit Pane -->
         <div class="cursor mt-1" (click)="openEditPaneTrigger()"><span
@@ -13,9 +16,14 @@
 
     <div class="pane-tabs mt-3 mx-4">
         <div class="mt-4 t-14 pb-2 d-flex justify-content-start">
-            <span class="cursor ts6" [ngClass]="tab=== 'leadSummary' ? 'active': 'cove-gray-color'" (click)="tab='leadSummary'">{{ 'Lead' | clientNameConvention | async }} Summary</span>
-            <span class="pl-5 cursor ts6" *appPageComponentAction="'submitForApprovals'"
-            [ngClass]="tab=== 'approvalPane' ? 'active': 'cove-gray-color'" (click)="tab='approvalPane'">Approvals</span>
+            <span class="cursor ts6" [ngClass]="tab=== 'leadSummary' ? 'active': 'cove-gray-color'"
+                (click)="tab='leadSummary'" *ngIf="showLeadSummary">{{ 'Lead' | clientNameConvention | async }}
+                Summary</span>
+            <span [ngClass]="showLeadSummary ? 'pl-md-5' : 'pl-1'">
+                <span class="cursor ts6" *appPageComponentAction="'submitForApprovals'"
+                    [ngClass]="tab=== 'approvalPane' ? 'active': 'cove-gray-color'" (click)="tab='approvalPane'">
+                    Approvals
+                </span></span>
         </div>
     </div>
 
