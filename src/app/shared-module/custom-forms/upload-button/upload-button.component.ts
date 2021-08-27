@@ -34,7 +34,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       if (result['type']) {
         switch (result['type']) {
           case ('getDocsInfo'):
-            this.uploadDocsInfo = [...this.uploadDocsInfo, ...result['value']];
+            this.uploadDocsInfo = result['value'];
             break;
           case ('reloadUpload'):
             this.getDocsInfo();
@@ -91,6 +91,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,
+      'insidePane': this.fields.metaData['insidePane'] && !this.pageId ? true : false,
       'isChannelsComponent': this.fields.metaData['isChannelsComponent'] ? true : false,
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isUploadFromSidePane': this.pageId ? true : false,
@@ -102,6 +103,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,
+      'insidePane': this.fields.metaData['insidePane'] ? true : false,
       'isChannelsComponent': this.fields.metaData['isChannelsComponent'] ? true : false,
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isUploadFromSidePane': this.pageId ? true : false,
