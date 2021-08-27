@@ -1,6 +1,7 @@
 <div class="content-tree">
     <tree-root #tree 
         (select)="onNodeSelect($event)"
+        (deselect)="onNodeSelect($event)"
         [(state)]="treeState" 
         [nodes]="nodes" 
         [options]="options">

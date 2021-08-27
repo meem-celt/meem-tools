@@ -5,31 +5,33 @@
         {{ d.displayName }}
     </a>
 </div>
-
 <span [ngSwitch]="activeControlType">
-    <div class="col-12" *ngSwitchCase="'contentTargeting'">
-        <div class="row mt-2">
-            <div class="col-6 offset-6 p-0 d-flex justify-content-end">
-                <button (click)="clearAll = true" class="btn link-btn t-12">Clear All</button>
-            </div>
-        </div>
-        <div class="row mt-2 mx-0 search-row">
-            <div class="input-group">
-                <div class="input-group-prepend h-100">
-                    <button [ngClass]="setPrependColor ? 'bg-white' : ''" class="btn btn-default"
-                        style="margin-left: 2px;">
-                        <i class="icon ic-12 icon2-search"></i>
-                    </button>
+    <ng-template [ngSwitchCase]="'contentTargeting'">
+        <div class="col-12" >
+            <div class="row mt-2">
+                <div class="col-6 offset-6 p-0 d-flex justify-content-end">
+                    <button (click)="clearAll = true" class="btn link-btn t-12">Clear All</button>
                 </div>
-                <input type="hidden" />
-                <input (focus)="setPrependColor = true" (blur)="setPrependColor = false" (keyup.enter)="searchContentTargeting($event)"
-                    class="form-control pl-0 t-10 sg-color h-100" type="text" placeholder="Start typing to search" />
-                <button (click)="searchContentTargeting(searchString)" class="btn ml-3 content-tree-btn">Search</button>
+            </div>
+            <div class="row mt-2 mx-0 search-row">
+                <div class="input-group">
+                    <div class="input-group-prepend h-100">
+                        <button [ngClass]="setPrependColor ? 'bg-white' : ''" class="btn btn-default"
+                            style="margin-left: 2px;">
+                            <i class="icon ic-12 icon2-search"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" />
+                    <input (focus)="setPrependColor = true" (blur)="setPrependColor = false"
+                        (keyup.enter)="searchContentTargeting($event)" class="form-control pl-0 t-10 sg-color h-100"
+                        type="text" placeholder="Start typing to search" />
+                    <button (click)="searchContentTargeting(searchString)" class="btn ml-3 content-tree-btn">Search</button>
+                </div>
             </div>
         </div>
         <div class="row mt-4 mx-0 tree-wrapper">
             <app-content-tree [tab]="active" [form]="form" [searchString]="searchString" [clearAll]="clearAll">
             </app-content-tree>
         </div>
-    </div>
+    </ng-template>
 </span>

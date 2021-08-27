@@ -2764,6 +2764,8 @@ main::after {
 	  .node-content-wrapper-focused {
 		  border: none;
 		  border-radius: 0;
+		  box-shadow: none;
+		  background: none;
 	  }
 	  
 	  .node-content-wrapper::before {
