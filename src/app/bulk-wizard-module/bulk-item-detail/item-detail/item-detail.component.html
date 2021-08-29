@@ -1,0 +1,36 @@
+<div class="pane-tabs mt-3 px-3 d-flex justify-content-between">
+    <div class="t-14 pb-2 l-color d-flex justify-content-start" *ngIf="wizardTabs.length > 0">
+        <span *ngFor="let wizardTab of wizardTabs" class="cursor mr-4" (click)="showData(wizardTab.orderingNumber);" 
+            [ngClass]="activeTabIndex == wizardTab.orderingNumber ? 'active': ''">
+            {{ wizardTab.displayName }}
+        </span>
+    </div>
+    <div class="t-14 p-0 l-color d-flex justify-content-end">
+        <span class="cursor icon2-delete" (click)="deleteItem()"></span>
+    </div>
+</div>
+<div *ngIf="activeWizardTab" [ngSwitch]="activeWizardTab.controlType" class="" style="height: calc(100% - 40px);">
+    <div *ngSwitchCase="'basicDetailsComponent'" class="d-flex h-100 overflow-auto p-3">
+        <div class="col-6 p-0 h-100">
+            <app-common-form [form]="form" [formName]="activeWizardTab.formGroup" [externalData]="processedData"
+                [id]="id" [submit]="submit" (processedValues)="saveProcessedData($event)"
+                (values)="submitForm($event)" [acceptExternalData]="true"></app-common-form>
+        </div>
+        <div class="col-6 p-0 h-100"></div>
+    </div>
+    <!-- <app-rate-details *ngSwitchCase="'rateDetailsComponent'"></app-rate-details> -->
+    <app-targeting *ngSwitchCase="'lineItemTargetingComponent'"
+            [insideWizard]="true"
+            [presetShowDropDown]="true"
+            [submitTrigger]="submit"
+            (targetingDataChange)="submitForm($event)"
+            (processedTargetingDataChange)="saveProcessedData($event)">
+        </app-targeting>
+</div>
+<div class="overlay" *ngIf="!loaded">
+    <div class="d-flex justify-content-center" >
+        <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
+            <span class="sr-only">Loading...</span>
+        </div>
+    </div>
+</div>

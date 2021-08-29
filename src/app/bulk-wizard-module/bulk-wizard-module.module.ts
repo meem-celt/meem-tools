@@ -6,7 +6,11 @@ import { BulkWizardTabComponent } from './bulk-wizard-tab/bulk-wizard-tab.compon
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { BulkWizardService } from './_service/bulk-wizard.service';
 import { BulkBasicDetailFormComponent } from './bulk-basic-detail-form/bulk-basic-detail-form.component';
-import { NgxFileDropModule } from 'ngx-file-drop';
+import { BulkItemDetailComponent } from './bulk-item-detail/bulk-item-detail.component';
+import { ItemListComponent } from './bulk-item-detail/item-list/item-list.component';
+import { BulkCardComponent } from './bulk-item-detail/item-list/card/card.component';
+import { ItemDetailComponent } from './bulk-item-detail/item-detail/item-detail.component';
+// import { GoalListingComponent } from './bulk-goal-creation/goal-listing/goal-listing.component';
 import { CoreModule } from '../core-module/core.module';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 
@@ -14,14 +18,17 @@ import { SnackbarModule } from '../snackbar/snackbar.module';
   declarations: [
     BulkWizardComponent,
     BulkWizardTabComponent,
-    BulkBasicDetailFormComponent
+    BulkBasicDetailFormComponent,
+    BulkItemDetailComponent,
+    ItemListComponent,
+    BulkCardComponent,
+    ItemDetailComponent
   ],
   imports: [
     CommonModule,
     SharedModuleModule,
     SnackbarModule,
     ModalModule.forRoot(),
-    NgxFileDropModule,
     CoreModule
   ],
   providers: [BulkWizardService],

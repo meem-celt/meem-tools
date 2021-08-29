@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'bulk-wizard-basic-detail-form',

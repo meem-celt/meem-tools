@@ -29,11 +29,17 @@
         <div class="border-bottom"></div>
         <div class="row p-0" [style.height]="title ? 'calc(100% - 110px)' : 'calc(100% - 70px)'" style="overflow-y: auto">
             <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
-                <div class="h-100" [ngSwitch]="activeWizardTab.name" >
-                    <bulk-wizard-basic-detail-form *ngSwitchCase="'basic details - package'" [id]="id"
+                <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
+                    <bulk-wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
                         (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup"
                         [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="isFormValid=$event;"></bulk-wizard-basic-detail-form>
+                    <bulk-wizard-item-detail *ngSwitchCase="'lineItemBulkWizard'" [submit]="submit"
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
+                        [id]="id" [tabConfig]="activeWizardTab"></bulk-wizard-item-detail>
+                        <!-- [changeTabFlag]="changeTabFlag" [tabConfig]="activeWizardTab"  
+                        (tabNotmoved)="jump=$event;"  -->
+                        <!-- (overrideSubmitURL)="overrideSubmitURL($event)" -->
                 </div>
             </div>
         </div>
@@ -48,11 +54,11 @@
                 Next
                 <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
             </button>
-            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled"
+            <!-- <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">
                 <span *ngIf="!id">Create {{ wizardTitle }}</span>
                 <span *ngIf="id">Edit {{ wizardTitle }}</span>
-            </button>
+            </button> -->
         </div>
     </div>
 </div>

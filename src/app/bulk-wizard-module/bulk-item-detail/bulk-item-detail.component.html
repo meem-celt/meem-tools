@@ -1,0 +1,19 @@
+<div class="d-flex w-100 h-100">
+    <div class="col-3 p-0 h-100 overflow-auto border-right">
+        <!-- [lead]="lead" -->
+        <bulk-item-list [lineItems]="processedData" [itemSelected]="lineItemSelected" (addLineItem)="addLineItem();"
+            (lineItemSelection)="lineItemSelection($event);"></bulk-item-list>
+    </div>
+    <!-- <div class="col-3 p-0 h-100 border-right">
+        <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" 
+                [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" [tabConfig]="tabConfig"
+                [bulkOperationType]="bulkOperationType" (valueUpdate)="updateStorage($event)" 
+                (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;">
+        </wizard-goal-listing>
+    </div> -->
+    <div class="col-9 p-0 h-100">
+        <!-- (valueUpdated)="updateStorage($event)" -->
+        <bulk-wizard-detail [data]="data[lineItemSelected]" (deleteLineItem)="deleteLineItem()" [tabConfig]="tabConfig"
+            [processedData]="processedData[lineItemSelected]" [id]="lineItemSelected"></bulk-wizard-detail>
+    </div>
+</div>
