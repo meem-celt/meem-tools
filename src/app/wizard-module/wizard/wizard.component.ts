@@ -254,16 +254,24 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   updateWizard() {
     let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+    let default_Key = this.wizardData.meta.defaultKey;
     if (wizard.switchKey) {
-      wizard.switchKey.key = this.displayData.leadType.name.toLowerCase() + '_' + wizard.switchKey.defaultKey;
-      let params = wizard.wizard_params;
-      if (!wizard.hasOwnProperty(wizard.switchKey.key)) {
-        wizard[wizard.switchKey.key] = wizard[wizard.switchKey.value];
-      }
-      let ele = params.keys.find(element => element !== wizard.switchKey.key);
+      let switchKey = this.displayData.leadType.name.toLowerCase() + '_' + default_Key;
+      let switchVal = wizard.switchKey.value;
+      wizard['switchKey'] = { key: switchKey, value: switchVal, defaultKey: default_Key};
+      wizard[switchKey] = switchVal;
+      let lookupKeys = { 'keys': this.wizardData.meta.lookupKeys }
+      let ele = lookupKeys.keys.find(element => element !== switchKey);
       if (wizard.hasOwnProperty(ele)) {
         delete wizard[ele];
       }
+      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+    }
+    else if (wizard.hasOwnProperty(default_Key)) {
+      let switch_Key = this.displayData.leadType.name.toLowerCase() + '_' + default_Key;
+      let val = wizard[default_Key];
+      wizard[switch_Key] = val;
+      wizard['switchKey'] = { key: switch_Key, value: val, defaultKey: default_Key };
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
     }
   }
