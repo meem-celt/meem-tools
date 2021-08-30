@@ -34,18 +34,10 @@
                         (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup"
                         [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="isFormValid=$event;"></single-entity-basic-detail-form>
-                    <!-- <wizard-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
+                    <single-entity-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
-                    </wizard-delivery-details-form>
-                    <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
-                        [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
-                        (tabNotmoved)="jump=$event;" (emitOverrideTitle)="title=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
-                    </wizard-bulk-goal-creation>
-                 <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
-                        [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
-                    <wizard-targeting 
+                    </single-entity-delivery-details-form>
+                    <single-entity-targeting 
                         *ngSwitchCase="'targetingComponent'" 
                         (valueUpdated)="changeTab($event)"
                         [submit]="submit"
@@ -53,7 +45,7 @@
                         [targetingData]="displayData" 
                         [targetingType]="targetingType"
                         [tabMeta]="activeWizardTab.meta">
-                    </wizard-targeting> -->
+                    </single-entity-targeting>
                 </div>
             </div>
         </div>
