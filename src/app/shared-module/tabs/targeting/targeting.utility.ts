@@ -43,7 +43,7 @@ export class TargetingUtlity {
     public static processContentTargeting(fields, targetingData) {
         fields.forEach(field => {
             const key = field.key;
-            field.value = targetingData['contentTargeting'][key];
+            field.value = targetingData['contentTargeting'] ? targetingData['contentTargeting'][key] : '';
         })
     }
 
@@ -390,7 +390,7 @@ export class TargetingUtlity {
                         const key = form.key;
                         let values = [];
                         if (key === 'allowedCities' || key === 'deniedCities' || key === 'allowedRegions' || key === 'deniedRegions') {
-                            if (currentForm.value[key]) {
+                            if (currentForm.value[key] && Array.isArray(currentForm.value[key])) {
                                 currentForm.value[key].filter(val => {
                                     if (formWizard) {
                                         values.push(val);

@@ -12,6 +12,7 @@ import { bottomHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAni
 export class ContentTreeWrapperComponent implements OnInit {
 
   @Input() form: FormGroup;
+  @Input() insideWizard;
 
   page_name = "contentTargeting";
   data: any;

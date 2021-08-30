@@ -91,12 +91,14 @@ export class ContentTreeComponent implements OnInit {
   setSelectedNodes() {
     let val = {};
     let expandedNodeIds = {}
-    this.form.controls[this.tab.toLowerCase()].value.forEach(node => {
-      val[node.id] = true;
-      node['journey_list'].forEach(item => {
-        expandedNodeIds[item] = true;
+    if (this.form.controls[this.tab.toLowerCase()] && this.form.controls[this.tab.toLowerCase()].value) {
+      this.form.controls[this.tab.toLowerCase()].value.forEach(node => {
+        val[node.id] = true;
+        node['journey_list'].forEach(item => {
+          expandedNodeIds[item] = true;
+        })
       })
-    })
+    }
 
     this.treeState = {
       ...this.treeState,

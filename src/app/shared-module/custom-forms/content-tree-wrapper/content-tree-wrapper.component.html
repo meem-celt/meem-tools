@@ -29,7 +29,7 @@
                 </div>
             </div>
         </div>
-        <div class="row mt-4 mx-0 tree-wrapper">
+        <div [ngClass]="insideWizard ? 'tree-wrapper-wizard' : 'tree-wrapper'" class="row mt-4 mx-0">
             <app-content-tree [tab]="active" [form]="form" [searchString]="searchString" [clearAll]="clearAll">
             </app-content-tree>
         </div>
