@@ -26,6 +26,8 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   docTitle;
   private routeSub: Subscription;
 
+  loaded: boolean = false;
+
 
   constructor(private dataShare: DataShareService,
     private service: ApiService,
@@ -71,19 +73,28 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
             this.service.getAllGenericDocs(this.fields.url, this.pageId).subscribe(result => {
               if (result && result.results) {
                 this.uploadDocsInfo = result.results;
+                this.loaded = true;
               }
             });
           } else {
             switch(this.uploadFormGroup) {
               case 'uploadROLeadForm':
+              case 'uploadROLeadFormInsidePane':
                 this.service.getDocumentsArray('core/leadRoDoc/?lead=', this.pageId).subscribe(result => {
                   this.uploadDocsInfo = result.results;
+                  this.loaded = true;
                 });
               break;  
             }
           }
+        } else {
+          this.loaded = true;
         }
+      } else {
+        this.loaded = true; 
       }
+    } else {
+      this.loaded = true;
     }
   }
 
