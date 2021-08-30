@@ -402,7 +402,7 @@ export class TargetingUtlity {
                                 });
                             }
                         } else {
-                            if (currentForm.value[key] && preset.form__name != 'contentTargeting') {
+                            if (currentForm.value[key] && Array.isArray(currentForm.value[key]) && preset.form__name != 'contentTargeting') {
                                 currentForm.value[key].filter(val => {
                                     if (formWizard) {
                                         values.push(val);
