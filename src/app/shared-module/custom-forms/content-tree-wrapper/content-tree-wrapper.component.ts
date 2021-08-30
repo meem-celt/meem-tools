@@ -44,6 +44,8 @@ export class ContentTreeWrapperComponent implements OnInit {
   searchContentTargeting(ev) {
     if (ev) {
       this.searchString = ev.target.value;
+    } else {
+      this.searchString = (<HTMLInputElement>document.getElementById('searchField')).value;
     }
   }
 

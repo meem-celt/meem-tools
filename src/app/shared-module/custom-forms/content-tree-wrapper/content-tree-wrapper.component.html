@@ -22,7 +22,7 @@
                         </button>
                     </div>
                     <input type="hidden" />
-                    <input appFieldFocus (focus)="setPrependColor = true" (blur)="setPrependColor = false"
+                    <input appFieldFocus id="searchField" (focus)="setPrependColor = true" (blur)="setPrependColor = false"
                         (keyup.enter)="searchContentTargeting($event)" class="form-control pl-0 t-10 sg-color h-100"
                         type="text" placeholder="Start typing to search" />
                     <button (click)="searchContentTargeting(searchString)" class="btn ml-3 content-tree-btn">Search</button>

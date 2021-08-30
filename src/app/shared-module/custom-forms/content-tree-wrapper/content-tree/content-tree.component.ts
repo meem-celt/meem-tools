@@ -15,6 +15,7 @@ export class ContentTreeComponent implements OnInit {
   parent = 0;
   search: boolean = false;
   selectedTreeList = [];
+  deselectedTreeList = [];
   treeState: ITreeState;
 
   @Input() searchString: string;
@@ -70,6 +71,27 @@ export class ContentTreeComponent implements OnInit {
     this.service.getVPShareElements(params).then(cards => {
       this.nodes = cards;
     })
+  }
+
+  onNodeDeselect(event) {
+    this.deselectedTreeList = Object.entries(event.treeModel.selectedLeafNodeIds)
+    .filter(([key, value]) => {
+      return (value === false);
+    })
+    .map((id) => {
+      let node = event.treeModel.getNodeById(id[0]);
+      if (node) {
+        return node.data.id;
+      } else {
+        return {}
+      }
+    });
+
+    // Remove values and set to form
+    let formValue = this.form.controls[this.tab.toLowerCase()].value;
+    formValue = formValue.filter(item => !this.deselectedTreeList.includes(item.id));
+
+    this.form.controls[this.tab.toLowerCase()].setValue(formValue);
   }
 
   onNodeSelect(event) {
