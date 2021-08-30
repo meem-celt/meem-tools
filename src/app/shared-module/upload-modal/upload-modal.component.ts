@@ -78,10 +78,7 @@ export class UploadModalComponent {
         this.isChannelsComponent = result['isChannelsComponent'];
         this.isScreenshotComponent = result['isScreenShotComponent'];
         this.isUploadFromSidePane = result['isUploadFromSidePane'];
-        this.openModal(this.formGroupName);
-        if (Array.isArray(result['docs'])) {
-          this.createDocsForm(result);
-        }
+        this.openModal(this.formGroupName, result);
       } else if (result['isOpened'] === true && this.closedFromPane) {
         // Modal was closed without uploading anything
         this.formGroupName = result['formGroupName'];
@@ -95,7 +92,7 @@ export class UploadModalComponent {
           this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
         } else {
           if (this.overallForm.length === 0) {
-            this.openModal(this.formGroupName);
+            this.openModal(this.formGroupName, result);
           } else {
             this.copyOverFields();
             this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
@@ -468,9 +465,12 @@ export class UploadModalComponent {
 
 
   // Get the formGroupName as a parameter, cross-reference with constants file and get the form group configuration.
-  openModal(formGroupName) {
+  openModal(formGroupName, resultDocs) {
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
+        if (Array.isArray(resultDocs['docs'])) {
+          this.createDocsForm(resultDocs);
+        }
         this.view_name = result.results[0]['view_name'];
         this.url = result.results[0]['url'];
         this.meta = result.results[0]['meta'];
