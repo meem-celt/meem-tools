@@ -44,3 +44,13 @@
         }
     }
 }
+
+.field-btn-upload {
+    &.btn-upload {
+        padding: 0;
+        span {
+            border: 1px solid;
+            vertical-align: top;
+        }
+    }
+}
