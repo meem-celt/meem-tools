@@ -58,6 +58,10 @@
         border-right: none;
         border-top-left-radius: 6px;
         border-bottom-left-radius: 6px;
+        .field-focus {
+            border: 1px solid $primary-blue;
+            border-right: none;
+        }
     }
     .form-control {
         border-left: none;

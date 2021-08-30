@@ -33,8 +33,10 @@ export class ContentTreeWrapperComponent implements OnInit {
 
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
-      this.data = result[0].tab;
-      this.loadTab(this.data[0])
+      if (result && Array.isArray(result) && result[0]) {
+        this.data = result[0].tab;
+        this.loadTab(this.data[0]);
+      }
     });
   }
 
