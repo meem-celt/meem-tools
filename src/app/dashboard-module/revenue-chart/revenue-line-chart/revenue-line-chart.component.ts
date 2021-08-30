@@ -338,7 +338,7 @@ export class RevenueLineChartComponent implements OnInit {
         let year = selectedYears[i].value;
         let month = this.lastYear.getMonth() + 2;
         let utcDate = today.getUTCDate();
-        params.report_parameters.date_range.start_date = year + '-' + month + '-' +(utcDate-1);
+        params.report_parameters.date_range.start_date = year + '-' + month +'-01';
         let start_date = new Date(params.report_parameters.date_range.start_date)
         let end_date = addMonths(start_date,+12);
         params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' +(utcDate);
