@@ -373,7 +373,7 @@ export class UploadModalComponent {
             });
           }
         } else {
-          if ((this.insidePane && this.navigateId) || !this.insidePane) {
+          if ((this.insidePane && this.navigateId) || !this.insidePane || this.isUploadFromSidePane) {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
                 this.successUpload = this.successUpload + 1;
