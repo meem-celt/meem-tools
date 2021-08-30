@@ -412,7 +412,7 @@ export class TargetingUtlity {
                                         }
                                     }
                                 });
-                            } else if (preset.form__name === 'contentTargeting') {
+                            } else if (preset.form__name === 'contentTargeting' && Array.isArray(currentForm.value[key])) {
                                 currentForm.value[key].filter(val => {
                                     values.push(val);
                                 });
