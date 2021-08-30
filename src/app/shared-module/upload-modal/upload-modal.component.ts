@@ -135,7 +135,7 @@ export class UploadModalComponent {
       this.editMode = false;
     } else if (this.modalRef && this.insidePane) {
       this.modalService.hide(1);
-      this.closedFromPane = true;
+      this.closedFromPane = false;
 
       this.files = [...this.copiedFiles];
       this.documentIds = [...this.copiedDocumentIds];
@@ -468,13 +468,9 @@ export class UploadModalComponent {
   openModal(formGroupName, resultDocs) {
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
-        if (Array.isArray(resultDocs['docs'])) {
-          this.createDocsForm(resultDocs);
-        }
         this.view_name = result.results[0]['view_name'];
         this.url = result.results[0]['url'];
         this.meta = result.results[0]['meta'];
-
         // Filter out form fields
         if (this.formFields.length == 0) {
           this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
@@ -487,6 +483,9 @@ export class UploadModalComponent {
               this.formFields = this.formFields.filter(el => el.key !== key)
             });
           }
+        }
+        if (Array.isArray(resultDocs['docs'])) {
+          this.createDocsForm(resultDocs);
         }
       }
     });
@@ -597,27 +596,26 @@ export class UploadModalComponent {
     this.navigateIdSubscription.unsubscribe();
     this.uploadSubscription.unsubscribe();
     this.resetSubscription.unsubscribe();
+    this.closedFromPane = false;
     this.dataShare.setUploadDocsInfo({ type: 'resetUpload' });
   }
 
   createDocsForm(result) {
     this.hide = true;
     this.editMode = true;
-    setTimeout(() => {
-      let docs = [...result['docs']]
-      this.files = [...result['docs']];
-      docs.forEach(doc => {
-        let newForm: FormGroup = this.fieldCS.toFormGroup([]);
-        newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
-        let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
-        formFields = this.fieldCS.toFormFieldObjects(formFields);
-        this.fieldCS.setValueToFormControl(newForm, this.formFields, doc);
-        this.documentIds.push(doc['id']);
-        this.overallForm.push(newForm);
-      })
-      this.activeFileIndex = result['currentDoc'];
-      this.initFileIndexOnEdit = result['currentDoc'];
-      this.hide = false;
-    }, 2000);
+    let docs = [...result['docs']]
+    this.files = [...result['docs']];
+    docs.forEach(doc => {
+      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
+      formFields = this.fieldCS.toFormFieldObjects(formFields);
+      this.fieldCS.setValueToFormControl(newForm, this.formFields, doc);
+      this.documentIds.push(doc['id']);
+      this.overallForm.push(newForm);
+    })
+    this.activeFileIndex = result['currentDoc'];
+    this.initFileIndexOnEdit = result['currentDoc'];
+    this.hide = false;
   }
 }
