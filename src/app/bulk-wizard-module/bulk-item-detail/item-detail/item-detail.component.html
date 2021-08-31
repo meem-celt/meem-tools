@@ -26,10 +26,10 @@
     <app-bulk-rate-details *ngSwitchCase="'rateDetailsComponent'" [id]="id" [submit]="submit"
         (formValid)="setValidation(activeWizardTab.controlType, $event)" [externalData]="processedData"
         (processedValues)="saveProcessedData($event)"></app-bulk-rate-details>
-    <!-- <app-bulk-targeting *ngSwitchCase="'lineItemTargetingComponent'"
-        [insideWizard]="true" [preset]="preset" [targetingData]="processedData"
+    <app-bulk-targeting *ngSwitchCase="'lineItemTargetingComponent'"
+        [insideWizard]="true" [preset]="preset" [targetingData]="processedData['targetingJSON']"
         [submitTrigger]="submit" (targetingDataChange)="submitForm($event)"
-        (processedTargetingDataChange)="saveProcessedData($event)"></app-bulk-targeting> -->
+        (processedTargetingDataChange)="saveProcessedData($event)"></app-bulk-targeting>
 </div>
 <div class="overlay" *ngIf="!loaded">
     <div class="d-flex justify-content-center" >
