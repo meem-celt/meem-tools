@@ -512,7 +512,7 @@ export class ApprovalButtonComponent implements OnInit {
     if (msg === 'success') {
       switch (this.buttonText) {
         case ('Push To DAM'):
-          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully', 'success');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully', 'success');
           break;
         default:
           this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully', 'success');
@@ -521,7 +521,7 @@ export class ApprovalButtonComponent implements OnInit {
     } else {
       switch (this.buttonText) {
         case ('Push To DAM'):
-          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM', 'error');
           break;
         default:
           this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
