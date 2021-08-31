@@ -43,12 +43,13 @@ export class ContentTreeComponent implements OnInit {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.clearAll && changes.clearAll.currentValue !== changes.clearAll.previousValue) {
+    if (changes && changes.clearAll && changes.clearAll.currentValue !== changes.clearAll.previousValue && changes.clearAll.previousValue !== undefined) {
       this.treeState = {
         ...this.treeState,
         expandedNodeIds: {},
         selectedLeafNodeIds: {}
-      }
+      };
+      this.form.controls[this.tab.toLowerCase()].setValue([]);
     }
     if (changes && changes.searchString) {
       if (changes.searchString.currentValue.length > 0) {
@@ -90,6 +91,8 @@ export class ContentTreeComponent implements OnInit {
     // Remove values and set to form
     let formValue = this.form.controls[this.tab.toLowerCase()].value;
     formValue = formValue.filter(item => !this.deselectedTreeList.includes(item.id));
+
+    console.log(formValue, 'abcd');
 
     this.form.controls[this.tab.toLowerCase()].setValue(formValue);
   }
