@@ -169,6 +169,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       }, () => {
         this.isSubmit = false;
         this.utilService.setToast('Notify to team failed','error');
+        this.dataShare.closeDialogBox();
       });
     }
   }
@@ -194,6 +195,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       }, () => {
         this.isSubmit = false;
         this.utilService.setToast('Notify to team failed','error');
+        this.dataShare.closeDialogBox();
       });
     }
   }
@@ -211,6 +213,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       }, (error) => {
         this.isSubmit = false;
         this.utilService.setToast(error.error.message,'error');
+        this.dataShare.closeDialogBox();
       });
     }
   }
