@@ -68,9 +68,9 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
             this.pageId = params['id'];
           }
         });
-        if (this.pageId) {
+        if (this.pageId || this.form['recordId']) {
           if(this.isGenericComponent) {
-            this.service.getAllGenericDocs(this.fields.url, this.pageId).subscribe(result => {
+            this.service.getAllGenericDocs(this.fields.url, this.form['recordId'] || this.pageId).subscribe(result => {
               if (result && result.results) {
                 this.uploadDocsInfo = result.results;
                 this.loaded = true;
@@ -80,7 +80,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
             switch(this.uploadFormGroup) {
               case 'uploadROLeadForm':
               case 'uploadROLeadFormInsidePane':
-                this.service.getDocumentsArray('core/leadRoDoc/?lead=', this.pageId).subscribe(result => {
+                this.service.getDocumentsArray('core/leadRoDoc/?lead=', this.form['recordId'] || this.pageId).subscribe(result => {
                   this.uploadDocsInfo = result.results;
                   this.loaded = true;
                 });
