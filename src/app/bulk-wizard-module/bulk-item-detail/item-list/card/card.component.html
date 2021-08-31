@@ -12,4 +12,8 @@
             <span class="sbh-12 ts6 mt-1">Line Item Value</span>
         </div>
     </div>
+    <div class="sbh-14">
+        <span [class]="validation ? 'icon2-check' : 'icon2-pending'"></span>
+        <span class="d-color op5 ml-2">{{ validation ? 'Complete' : 'Pending' }}</span>
+    </div>
 </div>

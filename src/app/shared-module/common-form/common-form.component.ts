@@ -26,6 +26,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() externalData: any;
   @Input() acceptExternalData: boolean;
   @Input() dataManagedExternal: boolean = false;
+  @Input() dataResetExternal: boolean = false;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -154,7 +155,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
           Object.assign(data, data['customFields']);
           delete data['customFields'];
         } 
-        if (this.dataManagedExternal) {
+        if (this.dataResetExternal) {
+          combineData = Object.assign({}, data);
+        } else if (this.dataManagedExternal) {
           combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)), data);
         } else {
           combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)));

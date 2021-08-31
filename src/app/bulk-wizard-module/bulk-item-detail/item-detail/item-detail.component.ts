@@ -9,17 +9,24 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class ItemDetailComponent implements OnInit, OnChanges {
   @Output() public deleteLineItem = new EventEmitter<void>();
+  @Output() public duplicateLineItem = new EventEmitter<void>();
+  @Output() public updateData = new EventEmitter<string>();
+  @Output() public updateSubmit = new EventEmitter<void>();
   @Input() data;
   @Input() processedData;
+  @Input() validations;
   @Input() tabConfig;
   @Input() id: number;
+  @Input() submit;
 
   form: FormGroup;
-  submit = 0;
   wizardTabs: any;
   activeWizardTab: any;
   activeTabIndex = 0;
   loaded = false;
+  preset = 'LineItemTargetingPreset';
+  isReset = false;
+  isUpdate = false;
 
   constructor(private service: ApiService) { }
 
@@ -27,37 +34,44 @@ export class ItemDetailComponent implements OnInit, OnChanges {
     this.getTabs(this.tabConfig.controlType + '_' + this.tabConfig.name);
   }
 
-  getTabs(pageName) {
-    this.service.getTabConfiguration(pageName).subscribe((result) => {
-      if (Array.isArray(result) && result.length > 0) {
-        this.wizardTabs = result[0].tab;
-        this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-        this.loaded = true;
-      }
-    });
-  }
-
   ngOnChanges(changes: SimpleChanges) {
-    // if (changes.id && changes.id.currentValue) {
-    //   this.id = changes.id.currentValue;
-    //   this.submit += 1;
-    // }
+    if (changes.submit && changes.submit.currentValue) {
+      this.submit = changes.submit.currentValue;
+    }
+    if (changes.id && changes.id.currentValue) {
+      this.id = changes.id.currentValue;
+    }
     if (changes.data && changes.data.currentValue) {
       this.data = changes.data.currentValue;
     }
     if (changes.processedData && changes.processedData.currentValue) {
       this.processedData = changes.processedData.currentValue;
     }
+    if (changes.validations && changes.validations.currentValue) {
+      this.validations = changes.validations.currentValue;
+    }
+  }
+
+  getTabs(pageName) {
+    this.service.getTabConfiguration(pageName).subscribe((result) => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.wizardTabs = result[0].tab;
+        this.activeWizardTab = this.wizardTabs[0];
+        this.loaded = true;
+      }
+    });
   }
 
   submitForm(event) {
     let dataArr = JSON.parse(sessionStorage.getItem("wizardLineItems"));
-    dataArr[this.id] = event;
+    Object.assign(dataArr[this.id], event);
     sessionStorage.setItem("wizardLineItems", JSON.stringify(dataArr));
+    this.updateData.emit('saveData');
   }
 
   saveProcessedData(event) {
     let dataArr = JSON.parse(sessionStorage.getItem("wizardProcessedLineItems"));
+
     // let changedFieldsArrArr = JSON.parse(sessionStorage.getItem("fieldsProcessedLineItems"));
     // if (!dataArr) {
     //   dataArr = [];
@@ -66,16 +80,18 @@ export class ItemDetailComponent implements OnInit, OnChanges {
     //   changedFieldsArrArr = [];
     // }
     // changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
-    dataArr[this.id] = event;
-    // Object.assign(data, event);
+    Object.assign(dataArr[this.id], event);
+    console.log(dataArr);
     sessionStorage.setItem("wizardProcessedLineItems", JSON.stringify(dataArr));
     // sessionStorage.setItem("fieldsProcessedLineItems", JSON.stringify(changedFieldsArr));
+
+    this.updateData.emit('saveProcessedData');
   }
 
   showData(index) {
     if (this.activeTabIndex != index) {
+      this.updateSubmit.emit();
       this.loaded = false;
-      this.submit += 1;
   
       setTimeout(() => {
         this.activeTabIndex = index;
@@ -87,5 +103,17 @@ export class ItemDetailComponent implements OnInit, OnChanges {
 
   deleteItem() {
     this.deleteLineItem.emit();
+  }
+
+  duplicateItem() {
+    this.duplicateLineItem.emit();
+  }
+  
+  setValidation(form: string, event: boolean) {
+    this.validations[form] = event;
+    let dataArr = JSON.parse(sessionStorage.getItem("wizardValidations"));
+    Object.assign(dataArr[this.id][form], event);
+    sessionStorage.setItem("wizardValidations", JSON.stringify(dataArr));
+    this.updateData.emit('validation');
   }
 }

@@ -34,12 +34,9 @@
                         (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup"
                         [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="isFormValid=$event;"></bulk-wizard-basic-detail-form>
-                    <bulk-wizard-item-detail *ngSwitchCase="'lineItemBulkWizard'" [submit]="submit"
+                    <bulk-wizard-item-detail *ngSwitchCase="'lineItemBulkWizard'"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
                         [id]="id" [tabConfig]="activeWizardTab"></bulk-wizard-item-detail>
-                        <!-- [changeTabFlag]="changeTabFlag" [tabConfig]="activeWizardTab"  
-                        (tabNotmoved)="jump=$event;"  -->
-                        <!-- (overrideSubmitURL)="overrideSubmitURL($event)" -->
                 </div>
             </div>
         </div>

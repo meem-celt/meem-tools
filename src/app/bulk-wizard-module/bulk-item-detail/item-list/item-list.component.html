@@ -5,7 +5,8 @@
         <div *ngFor="let lineItem of lineItems; let i = index;"
             class="p-3 d-flex align-items-center justify-content-between cursor item"
             (click)="selection(i);" [ngClass]="i === itemSelected ? 'active': ''">
-            <bulk-wizard-lineItem-card [data]="lineItem" class="w-100"></bulk-wizard-lineItem-card>
+            <bulk-wizard-lineItem-card [data]="lineItem" [validation]="validations[i]['overall']" 
+                class="w-100"></bulk-wizard-lineItem-card>
             <div class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
         </div>
     </div>

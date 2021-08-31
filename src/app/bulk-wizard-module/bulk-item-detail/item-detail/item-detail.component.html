@@ -1,31 +1,35 @@
 <div class="pane-tabs mt-3 px-3 d-flex justify-content-between">
-    <div class="t-14 pb-2 l-color d-flex justify-content-start" *ngIf="wizardTabs.length > 0">
-        <span *ngFor="let wizardTab of wizardTabs" class="cursor mr-4" (click)="showData(wizardTab.orderingNumber);" 
-            [ngClass]="activeTabIndex == wizardTab.orderingNumber ? 'active': ''">
-            {{ wizardTab.displayName }}
-        </span>
+    <div class="t-14 pb-2 l-color d-flex justify-content-start" *ngIf="wizardTabs && wizardTabs.length > 0">
+        <ng-container *ngFor="let wizardTab of wizardTabs; let i = index">
+            <span class="cursor" (click)="showData(i);" 
+                [ngClass]="activeTabIndex == i ? 'active': ''">
+                {{ wizardTab.displayName }}
+            </span>
+            <span [class]="(validations[wizardTab.controlType] ? 'icon2-check': 'icon2-pending') + ' mt-1 ml-1 mr-4'"></span>
+        </ng-container>
     </div>
     <div class="t-14 p-0 l-color d-flex justify-content-end">
         <span class="cursor icon2-delete" (click)="deleteItem()"></span>
+        <span class="cursor icon2-duplicate ml-3" (click)="duplicateItem()"></span>
     </div>
 </div>
-<div *ngIf="activeWizardTab" [ngSwitch]="activeWizardTab.controlType" class="" style="height: calc(100% - 40px);">
+<div *ngIf="activeWizardTab" [ngSwitch]="activeWizardTab.controlType" class="" style="height: calc(100% - 40px); overflow-y: auto;">
     <div *ngSwitchCase="'basicDetailsComponent'" class="d-flex h-100 overflow-auto p-3">
         <div class="col-6 p-0 h-100">
             <app-common-form [form]="form" [formName]="activeWizardTab.formGroup" [externalData]="processedData"
-                [id]="id" [submit]="submit" (processedValues)="saveProcessedData($event)"
-                (values)="submitForm($event)" [acceptExternalData]="true"></app-common-form>
+                [id]="id" [submit]="submit" (processedValues)="saveProcessedData($event)" [dataResetExternal]="true"
+                (isFormValid)="setValidation(activeWizardTab.controlType, $event)" (values)="submitForm($event)" 
+                [acceptExternalData]="true"></app-common-form>
         </div>
         <div class="col-6 p-0 h-100"></div>
     </div>
-    <!-- <app-rate-details *ngSwitchCase="'rateDetailsComponent'"></app-rate-details> -->
-    <app-targeting *ngSwitchCase="'lineItemTargetingComponent'"
-            [insideWizard]="true"
-            [presetShowDropDown]="true"
-            [submitTrigger]="submit"
-            (targetingDataChange)="submitForm($event)"
-            (processedTargetingDataChange)="saveProcessedData($event)">
-        </app-targeting>
+    <app-bulk-rate-details *ngSwitchCase="'rateDetailsComponent'" [id]="id" [submit]="submit"
+        (formValid)="setValidation(activeWizardTab.controlType, $event)" [externalData]="processedData"
+        (processedValues)="saveProcessedData($event)"></app-bulk-rate-details>
+    <!-- <app-bulk-targeting *ngSwitchCase="'lineItemTargetingComponent'"
+        [insideWizard]="true" [preset]="preset" [targetingData]="processedData"
+        [submitTrigger]="submit" (targetingDataChange)="submitForm($event)"
+        (processedTargetingDataChange)="saveProcessedData($event)"></app-bulk-targeting> -->
 </div>
 <div class="overlay" *ngIf="!loaded">
     <div class="d-flex justify-content-center" >

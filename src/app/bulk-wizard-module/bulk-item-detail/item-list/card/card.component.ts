@@ -7,6 +7,7 @@ import { Component, Input } from '@angular/core';
 })
 export class BulkCardComponent {
   @Input() data: any;
+  @Input() validation: boolean;
 
   constructor() { }
 }
