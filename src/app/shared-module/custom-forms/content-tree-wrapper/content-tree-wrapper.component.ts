@@ -54,6 +54,7 @@ export class ContentTreeWrapperComponent implements OnInit {
     setTimeout(() => {
       this.active = activeTab.name;
       this.activeControlType = activeTab.controlType;
+      this.searchString = '';
     }, 100);
   }
 }

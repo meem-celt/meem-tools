@@ -43,7 +43,7 @@ export class ContentTreeComponent implements OnInit {
   }
 
   ngOnChanges(changes) {
-    if (changes && changes.clearAll && changes.clearAll.currentValue === true) {
+    if (changes && changes.clearAll && changes.clearAll.currentValue !== changes.clearAll.previousValue) {
       this.treeState = {
         ...this.treeState,
         expandedNodeIds: {},
