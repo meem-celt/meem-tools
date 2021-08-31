@@ -298,7 +298,7 @@ export class WizardMainComponent implements OnInit {
         postUrlObj['url'] = postUrlObj['url'].replace('responseFromApi', this.responseFromApi);
       }
       if (newPostFormData) {
-        if(this.id) {
+        if(this.id && !isTargetingComponent) {
           await this.service.putFormDataBaseURL(postUrlObj['url'], this.id, newPostFormData).toPromise().then(result => {
             if (result) {
               response = result;
@@ -308,13 +308,13 @@ export class WizardMainComponent implements OnInit {
               if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
                 this.navigationId = response[postUrlObj['setNavigationKey']];
               }
-              this.utilService.setToast(postUrlObj['successMessage'] ? postUrlObj['successMessage'] : `${this.wizardTitle} created successfully`, 'success');
+              this.utilService.setToast(postUrlObj['successMessage'] ? postUrlObj['successMessage'].replace('created','updated') : `${this.wizardTitle} updated successfully`, 'success');
               return response;
             }
           }, (error) => {
             isError = true;
             this.isFormSubmitted = false;
-            this.utilService.setToast(postUrlObj['errorMessage'] ? postUrlObj['errorMessage'] : `${this.wizardTitle} could not be created`, 'error');
+            this.utilService.setToast(postUrlObj['errorMessage'] ? postUrlObj['errorMessage'].replace('created','updated') : `${this.wizardTitle} could not be updated`, 'error');
             return response;
           });
         } else {
@@ -327,7 +327,7 @@ export class WizardMainComponent implements OnInit {
               if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
                 this.navigationId = response[postUrlObj['setNavigationKey']];
               }
-              this.utilService.setToast(postUrlObj['successMessage'] ? postUrlObj['successMessage'].replace('created','updated') : `${this.wizardTitle} updated successfully`, 'success');
+              this.utilService.setToast(postUrlObj['successMessage'] ? postUrlObj['successMessage'] : `${this.wizardTitle} created successfully`, 'success');
               if (index === customPostUrlLength - 1 && this.navigationId) {
                 setTimeout(() => {
                   this.ngOnDestroy();
@@ -341,7 +341,7 @@ export class WizardMainComponent implements OnInit {
           }, (error) => {
             isError = true;
             this.isFormSubmitted = false;
-            this.utilService.setToast(postUrlObj['errorMessage'] ? postUrlObj['errorMessage'].replace('created','updated') : `${this.wizardTitle} could not be updated`, 'error');
+            this.utilService.setToast(postUrlObj['errorMessage'] ? postUrlObj['errorMessage'] : `${this.wizardTitle} could not be created`, 'error');
             return response;
           });
         }
@@ -379,6 +379,7 @@ export class WizardMainComponent implements OnInit {
       } else {
         submitFormData = data;
       }
+      submitFormData['metric'] = 6;
       this.changeParamForSubmit(submitFormData);
       if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['customPostUrl']) {
         let customPostUrl = this.wizardData['meta']['customPostUrl'];
