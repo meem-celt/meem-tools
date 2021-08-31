@@ -281,7 +281,7 @@ export class UploadModalComponent {
     let routes = this.router.url.split('/');
     this.pageId = routes[routes.length - 1];
 
-    if (this.insidePane) {
+    if (this.insidePane && this.navigateId) {
       lead = this.navigateId;
     } else {
       lead = localStorage.getItem('leadId');
