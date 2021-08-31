@@ -20,6 +20,7 @@ export class UploadModalComponent {
   url: string = '';
   meta: any;
   formGroupName: string = '';
+  parentRecordId: number;
 
   formFields = [];
   editMode: boolean = false;
@@ -47,7 +48,7 @@ export class UploadModalComponent {
   isGenericComponent;
   isScreenshotComponent;
   isChannelsComponent;
-  isUploadFromSidePane;
+  isSidePaneEditMode;
 
   // Copy for maintaining state of modal.
   copiedFiles = [];
@@ -74,15 +75,16 @@ export class UploadModalComponent {
           this.insidePane = true;
         }
         this.formGroupName = result['formGroupName'];
+        this.parentRecordId = result['recordId'];
         this.isGenericComponent = result['isGenericComponent'];
         this.isChannelsComponent = result['isChannelsComponent'];
         this.isScreenshotComponent = result['isScreenShotComponent'];
-        this.isUploadFromSidePane = result['isUploadFromSidePane'];
+        this.isSidePaneEditMode = result['isSidePaneEditMode'];
         this.openModal(this.formGroupName, result);
       } else if (result['isOpened'] === true && this.closedFromPane) {
         // Modal was closed without uploading anything
         this.formGroupName = result['formGroupName'];
-        if (result['isUploadFromSidePane']) {
+        if (result['isSidePaneEditMode']) {
           if (result['docs']) {
             this.createDocsForm(result);
           } else {
@@ -122,6 +124,7 @@ export class UploadModalComponent {
   }
 
   closeModalWithoutReload(isReset = false) {
+    this.editMode = false;
     if (this.modalRef && !this.insidePane) {
       this.activeFileIndex = 0;
       this.initFileIndexOnEdit = 0;
@@ -132,7 +135,6 @@ export class UploadModalComponent {
       this.overallForm = new FormArray([]);
       this.closedFromPane = false;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
-      this.editMode = false;
     } else if (this.modalRef && this.insidePane) {
       this.modalService.hide(1);
       this.closedFromPane = false;
@@ -217,10 +219,8 @@ export class UploadModalComponent {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
               form = new FormData();
-              if (!this.pageId) {
-                let routes = this.router.url.split('/');
-                this.pageId = routes[routes.length - 1];
-              }
+              let routes = this.router.url.split('/');
+              this.pageId = routes[routes.length - 1];
               form.append('title', doc['title']);
               form.append('campaign', this.pageId);
             } else if (this.isChannelsComponent) {
@@ -278,6 +278,8 @@ export class UploadModalComponent {
     let form;
     this.successUpload = 0;
     this.overallForm.setErrors({ 'invalid': true });
+    let routes = this.router.url.split('/');
+    this.pageId = routes[routes.length - 1];
 
     if (this.insidePane) {
       lead = this.navigateId;
@@ -288,7 +290,7 @@ export class UploadModalComponent {
     // Upload each of the files.
     if (this.overallForm.value.length > 0) {
       this.uploadOverallFormLength = this.overallForm.value.length;
-      if (!this.isUploadFromSidePane) {
+      if (!this.isSidePaneEditMode) {
         this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
       }
       this.overallForm.value.forEach((doc, index) => {
@@ -332,10 +334,6 @@ export class UploadModalComponent {
         }
         if (this.isGenericComponent) {
           if (this.isScreenshotComponent) {
-            if (!this.pageId) {
-              let routes = this.router.url.split('/');
-              this.pageId = routes[routes.length - 1];
-            }
             form.append('campaign', this.pageId);
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
@@ -348,12 +346,8 @@ export class UploadModalComponent {
               }
             });
           } else if (this.isChannelsComponent) {
-            if ((this.insidePane && this.navigateId) || !this.insidePane || this.isUploadFromSidePane) {
-              if (!this.pageId) {
-                let routes = this.router.url.split('/');
-                this.pageId = routes[routes.length - 1];
-              }
-              this.service.uploadChannelsDocuments(this.url, this.insidePane ? localStorage.getItem(this.meta['storeKeyInLocalStorage']) : this.pageId, form).subscribe(result => {
+            if ((this.insidePane && this.navigateId) || !this.insidePane || this.isSidePaneEditMode) {
+              this.service.uploadChannelsDocuments(this.url, this.isSidePaneEditMode ? this.parentRecordId: localStorage.getItem(this.meta['storeKeyInLocalStorage']), form).subscribe(result => {
                 if (result) {
                   this.successUpload = this.successUpload + 1;
                 }
@@ -363,8 +357,6 @@ export class UploadModalComponent {
               this.closeModalForUpload();
             }
           } else {
-            let routes = this.router.url.split('/');
-            this.pageId = routes[routes.length - 1];
             this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
               if (result) {
                 this.successUpload = this.successUpload + 1;
@@ -373,7 +365,7 @@ export class UploadModalComponent {
             });
           }
         } else {
-          if ((this.insidePane && this.navigateId) || !this.insidePane || this.isUploadFromSidePane) {
+          if ((this.insidePane && this.navigateId) || !this.insidePane || this.isSidePaneEditMode) {
             this.service.uploadDocuments(this.url, form).subscribe(result => {
               if (result) {
                 this.successUpload = this.successUpload + 1;
@@ -394,7 +386,7 @@ export class UploadModalComponent {
     if (this.uploadOverallFormLength && this.successUpload && (this.successUpload === this.uploadOverallFormLength)) {
       this.utilService.setToast(edit ? 'Document metadata has been edited.' : 'Document successfully uploaded.', 'success');
       this.uploadOverallFormLength = 0;
-      if (this.isUploadFromSidePane) {
+      if (this.isSidePaneEditMode) {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
       }
       this.closeModal();

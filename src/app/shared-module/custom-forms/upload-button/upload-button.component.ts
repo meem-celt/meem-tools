@@ -102,10 +102,11 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,
-      'insidePane': this.fields.metaData['insidePane'] && !this.pageId ? true : false,
+      'recordId': this.form['recordId'],
+      'insidePane': this.fields.metaData['insidePane'] ? true : false,
       'isChannelsComponent': this.fields.metaData['isChannelsComponent'] ? true : false,
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
-      'isUploadFromSidePane': this.pageId ? true : false,
+      'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': undefined
     });
   }
@@ -114,10 +115,11 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,
+      'recordId': this.form['recordId'],
       'insidePane': this.fields.metaData['insidePane'] ? true : false,
       'isChannelsComponent': this.fields.metaData['isChannelsComponent'] ? true : false,
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
-      'isUploadFromSidePane': this.pageId ? true : false,
+      'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
       'docs': this.uploadDocsInfo,
       'currentDoc': 0,
     });
