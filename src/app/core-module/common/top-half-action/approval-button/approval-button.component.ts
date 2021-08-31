@@ -138,8 +138,8 @@ export class ApprovalButtonComponent implements OnInit {
          this.setSubmitForApproval()
       } else {
         this.pageConfig.getPageComponentActions().subscribe(result => {
-          const isRevokeApprovals = result.findIndex(el => el.name === "isRevokeApprovals");
-          if (isRevokeApprovals > - 1) {
+          const isApproval = result.findIndex(el => el.name === "submitForApprovals");
+          if (isApproval > - 1) {
             this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
               if (result) {
                 this.isApproval = result > 0 ? true : false;
