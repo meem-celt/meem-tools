@@ -126,7 +126,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   }
 
   openFilePreviewModal(index) {
-    if(this.uploadDocsInfo.length === 1) {
+    if(this.uploadDocsInfo.length === 1 && !this.isFilePreview) {
       this.openEditUploadModal();
     }
     if (this.uploadDocsInfo && this.uploadDocsInfo[index] && this.uploadDocsInfo[index].hasOwnProperty('id') && this.isFilePreview) {

@@ -386,9 +386,9 @@ export class UploadModalComponent {
     if (this.uploadOverallFormLength && this.successUpload && (this.successUpload === this.uploadOverallFormLength)) {
       this.utilService.setToast(edit ? 'Document metadata has been edited.' : 'Document successfully uploaded.', 'success');
       this.uploadOverallFormLength = 0;
-      if (this.isSidePaneEditMode) {
+      // if (this.isSidePaneEditMode) {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
-      }
+      // }
       this.closeModal();
     }
   }

@@ -2,7 +2,7 @@
     <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex">
         <span>{{ fields.label + ' (' + (uploadDocsInfo && uploadDocsInfo.length) + ')'}}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <button type="button" class="btn field-btn-upload btn-upload ml-2" (click)="openUploadModal()" *ngIf="uploadDocsInfo && uploadDocsInfo.length > 0"><span class="icon2-add p-1 font-weight-bold rounded-circle pb-color"></span></button>
+        <button type="button" class="btn field-btn-upload btn-upload ml-2" (click)="openUploadModal()" *ngIf="uploadDocsInfo && uploadDocsInfo.length > 0"><span class="icon2-add ic-10 p-2 rounded-circle pb-color"></span></button>
     </label>
     <div [ngClass]="fields.metaData['insidePane'] ? 'pane-button' : 'normal-button'" class="upload-button-wrapper" *ngIf="uploadDocsInfo && uploadDocsInfo.length === 0"
     (click)="openUploadModal()">
