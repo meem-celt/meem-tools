@@ -11,7 +11,10 @@ import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'app-wizard-main',
   templateUrl: './wizard-main.component.html',
-  styleUrls: ['./wizard-main.component.scss']
+  styleUrls: ['./wizard-main.component.scss'],
+  host: {
+    class: 'h-100'
+  }
 })
 export class WizardMainComponent implements OnInit {
   @Input() name: string;
