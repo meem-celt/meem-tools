@@ -92,7 +92,11 @@ export class ContentTreeComponent implements OnInit {
     let formValue = this.form.controls[this.tab.toLowerCase()].value;
     formValue = formValue.filter(item => !this.deselectedTreeList.includes(item.id));
 
-    console.log(formValue, 'abcd');
+    let allNodes = formValue.map(item => item.id);
+    let parentNodeIds = formValue.map(item => item.parent);
+    let commonParentNodeIds = allNodes.filter(item => parentNodeIds.includes(item));
+  
+    formValue = formValue.filter(item => !commonParentNodeIds.includes(item.id));
 
     this.form.controls[this.tab.toLowerCase()].setValue(formValue);
   }
@@ -110,7 +114,17 @@ export class ContentTreeComponent implements OnInit {
         return {}
       }
     });
-    this.form.controls[this.tab.toLowerCase()].setValue(this.selectedTreeList);
+
+    // Remove values and set to form
+    let formValue = this.selectedTreeList;
+
+    let allNodes = formValue.map(item => item.id);
+    let parentNodeIds = formValue.map(item => item.parent);
+    let commonParentNodeIds = allNodes.filter(item => parentNodeIds.includes(item));
+  
+    formValue = formValue.filter(item => !commonParentNodeIds.includes(item.id));
+
+    this.form.controls[this.tab.toLowerCase()].setValue(formValue);
   }
 
   setSelectedNodes() {
