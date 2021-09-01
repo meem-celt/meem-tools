@@ -209,6 +209,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         if (res) {
           this.isSubmit = false;
           this.utilService.setToast(res.message,'success');
+          this.dataShare.closeDialogBox();
         }
       }, (error) => {
         this.isSubmit = false;
