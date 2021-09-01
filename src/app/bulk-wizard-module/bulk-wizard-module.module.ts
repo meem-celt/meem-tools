@@ -15,6 +15,7 @@ import { BulkRateDetailsComponent } from './bulk-item-detail/item-detail/bulk-ra
 import { RateCardTreeComponent } from './bulk-item-detail/item-detail/bulk-rate-details/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './bulk-item-detail/item-detail/bulk-rate-details/rate-matrix-modal/rate-matrix-modal.component';
 import { BulkTargetingComponent } from './bulk-item-detail/item-detail/bulk-targeting/bulk-targeting.component';
+import { TrackerPartComponent } from './bulk-item-detail/item-detail/bulk-targeting/tracker-part/tracker-part.component'
 import { BulkReviewDetailFormComponent } from './bulk-review-detail/bulk-review-detail.component';
 import { CoreModule } from '../core-module/core.module';
 import { SnackbarModule } from '../snackbar/snackbar.module';
@@ -33,6 +34,7 @@ import { TreeModule } from '@circlon/angular-tree-component';
     RateCardTreeComponent,
     RateMatrixModalComponent,
     BulkTargetingComponent,
+    TrackerPartComponent,
     BulkReviewDetailFormComponent
   ],
   imports: [

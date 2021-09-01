@@ -909,7 +909,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             } else if (this.rowAction.key === DatatableConfig.LINEITEM) {
               this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             } else if (this.rowAction.key === DatatableConfig.LEAD_DETAILS) {
-              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, });
+              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
+            } else if (this.rowAction.key === DatatableConfig.PACKAGES) {
+              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'isPackage': true });
             } else if (this.rowAction.key === DatatableConfig.TICKETS) {
               this.dataShare.toggleTicketsPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             }

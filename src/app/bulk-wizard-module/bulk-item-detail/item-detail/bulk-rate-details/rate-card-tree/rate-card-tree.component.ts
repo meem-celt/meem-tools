@@ -86,31 +86,33 @@ export class RateCardTreeComponent implements OnInit {
 
 
   preselectRateCard(path) {
-    let expandedNodeIds = {};
-
-    path.forEach((node) => {
-      if (node.id !== path[0].id) {
-        expandedNodeIds[node.id] = true;
-      }
-    })
-
-
-    this.treeState = {
-      ...this.treeState,
-      focusedNodeId: path[0],
-      expandedNodeIds
-    }
-
-    setTimeout(() => {
-      if (!this.executed) {
-        this.executed = true;
-        if (document.getElementById(`radio-${path[0].id}`)) {
-          this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0]);
-          let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
-          elem.checked = true;
+    if (Array.isArray(path)) {
+      let expandedNodeIds = {};
+  
+      path.forEach((node) => {
+        if (node.id !== path[0].id) {
+          expandedNodeIds[node.id] = true;
         }
+      })
+  
+  
+      this.treeState = {
+        ...this.treeState,
+        focusedNodeId: path[0],
+        expandedNodeIds
       }
-    }, 1500);
+  
+      setTimeout(() => {
+        if (!this.executed) {
+          this.executed = true;
+          if (document.getElementById(`radio-${path[0].id}`)) {
+            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0]);
+            let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
+            elem.checked = true;
+          }
+        }
+      }, 1500);
+    }
   }
 
   getInnerHTML(data, index) {

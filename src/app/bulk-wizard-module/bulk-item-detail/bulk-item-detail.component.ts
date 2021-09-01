@@ -10,9 +10,12 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class BulkItemDetailComponent implements OnInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public submitUpdated = new EventEmitter<void>();
   @Output() public isValid = new EventEmitter<boolean>();
+  @Output() public lineItemUrl = new EventEmitter<string>();
   @Input() tabConfig: any;
   @Input() id: number;
+  @Input() submit: number;
 
   data: any = [];
   processedData: any = [];
@@ -21,7 +24,6 @@ export class BulkItemDetailComponent implements OnInit {
   serialNumber = 1;
   name: string;
   template: string;
-  submit = 0;
   tabs: any;
 
   constructor(private service: ApiService,
@@ -33,25 +35,35 @@ export class BulkItemDetailComponent implements OnInit {
     this.service.getTabConfiguration(this.tabConfig.controlType + '_' + this.tabConfig.name).subscribe((result) => {
       if (Array.isArray(result) && result.length > 0) {
         this.tabs = result[0].tab;
+        this.lineItemUrl.emit(result[0].url);
       }
 
       this.template = this.tabConfig.meta['nameTemplate'];
       this.name = JSON.parse(sessionStorage.getItem("wizardProcessed"))['name'];
   
-      if (this.id) {
+      if (sessionStorage.getItem("wizardLineItems")) {
+        this.data = JSON.parse(sessionStorage.getItem("wizardLineItems"));
+        this.processedData = JSON.parse(sessionStorage.getItem("wizardProcessedLineItems"));
+        this.validations = JSON.parse(sessionStorage.getItem("wizardValidations"));
+        this.serialNumber = this.processedData.length + 1;
+      } else if (this.id) {
   
       } 
       
-      if (this.data.length < 1) {
+      if (this.processedData.length < 1) {
         this.data.push({
-          'lineItemName': this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString())
+          'name': this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString())
         });
         this.processedData.push({
-          'lineItemName': this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString())
+          'name': this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString())
         });
         let validation = { 'overall': false };
         for (let i = 0; i < this.tabs.length; i++) {
-          validation[this.tabs[i]['controlType']] = false;
+          if (this.tabs[i]['controlType'] == 'lineItemTargetingComponent') {
+            validation[this.tabs[i]['controlType']] = true;
+          } else {
+            validation[this.tabs[i]['controlType']] = false;
+          }
         }
         this.validations.push(validation)
         this.serialNumber++;
@@ -68,12 +80,18 @@ export class BulkItemDetailComponent implements OnInit {
       for (let i = 0; i < this.validations.length; i++) {
         let valid = true;
 
-        for (let i = 0; i < this.tabs.length; i++) {
-          valid = valid && this.validations[i][this.tabs[i]['controlType']];
+        for (let j = 0; j < this.tabs.length; j++) {
+          if (this.tabs[j]['controlType'] == 'lineItemTargetingComponent') {
+            this.validations[i][this.tabs[j]['controlType']] = true;
+          }
+
+          valid = valid && this.validations[i][this.tabs[j]['controlType']];
         }
 
         if (valid) {
           this.validations[i]['overall'] = true;
+        } else {
+          this.validations[i]['overall'] = false;
         }
       }
       
@@ -98,14 +116,18 @@ export class BulkItemDetailComponent implements OnInit {
 
   addLineItem() {
     this.data.push({
-      'lineItemName': this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString())
+      'name': this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString())
     });
     this.processedData.push({
-      'lineItemName': this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString())
+      'name': this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString())
     });
     let validation = { 'overall': false };
     for (let i = 0; i < this.tabs.length; i++) {
-      validation[this.tabs[i]['controlType']] = false;
+      if (this.tabs[i]['controlType'] == 'lineItemTargetingComponent') {
+        validation[this.tabs[i]['controlType']] = true;
+      } else {
+        validation[this.tabs[i]['controlType']] = false;
+      }
     }
     this.validations.push(validation)
     sessionStorage.setItem("wizardLineItems", JSON.stringify(this.data));
@@ -156,7 +178,7 @@ export class BulkItemDetailComponent implements OnInit {
   updateData(type: string) {
     if (type == 'saveData') {
       this.data = JSON.parse(sessionStorage.getItem("wizardLineItems"));
-    } else if ('saveProcessedData') {
+    } else if (type == 'saveProcessedData') {
       this.processedData = JSON.parse(sessionStorage.getItem("wizardProcessedLineItems"));
     } else {
       this.validations = JSON.parse(sessionStorage.getItem("wizardValidations"));
@@ -165,15 +187,16 @@ export class BulkItemDetailComponent implements OnInit {
   }
 
   updateSubmit() {
+    this.submitUpdated.emit();
     this.submit += 1;
   }
 
   duplicateLineItem() {
-    let newItemData = Object.create(this.data[this.lineItemSelected]);
-    let newItemProcessedData = Object.create(this.processedData[this.lineItemSelected]);
-    let newValidations = Object.create(this.validations[this.lineItemSelected]);
-    newItemData['lineItemName'] = this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString());
-    newItemProcessedData['lineItemName'] = this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString());
+    let newItemData = Object.assign({}, this.data[this.lineItemSelected]);
+    let newItemProcessedData = Object.assign({}, this.processedData[this.lineItemSelected]);
+    let newValidations = Object.assign({}, this.validations[this.lineItemSelected]);
+    newItemData['name'] = this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString());
+    newItemProcessedData['name'] = this.template.replace('{package}', this.name).replace('{serial}', this.serialNumber.toString());
     this.data.push(newItemData);
     this.processedData.push(newItemProcessedData);
     this.validations.push(newValidations);

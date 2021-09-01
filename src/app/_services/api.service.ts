@@ -95,6 +95,9 @@ export class ApiService {
   getLeadMetadata(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/get_meta/', { headers: this.headers });
   }
+  getPackageMetadata(id): Observable<any> {
+    return this.http.get<any>(this.config.package + id + '/get_meta/', { headers: this.headers });
+  }
 
   getLeadCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
@@ -425,6 +428,15 @@ export class ApiService {
       url = this.config.lead + url + '/?';
     } else {
       url = this.config.lead + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
+  }
+
+  getPackage(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.package + url + '/?';
+    } else {
+      url = this.config.package + '?';
     }
     return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
   }

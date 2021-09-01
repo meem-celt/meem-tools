@@ -81,7 +81,6 @@ export class ItemDetailComponent implements OnInit, OnChanges {
     // }
     // changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
     Object.assign(dataArr[this.id], event);
-    console.log(dataArr);
     sessionStorage.setItem("wizardProcessedLineItems", JSON.stringify(dataArr));
     // sessionStorage.setItem("fieldsProcessedLineItems", JSON.stringify(changedFieldsArr));
 
@@ -106,13 +105,19 @@ export class ItemDetailComponent implements OnInit, OnChanges {
   }
 
   duplicateItem() {
-    this.duplicateLineItem.emit();
+    this.updateSubmit.emit();
+
+    setTimeout(() => {
+      this.duplicateLineItem.emit();
+    }, 50);
   }
   
   setValidation(form: string, event: boolean) {
-    this.validations[form] = event;
+    setTimeout(() => {
+      this.validations[form] = event;
+    }, 50);
     let dataArr = JSON.parse(sessionStorage.getItem("wizardValidations"));
-    Object.assign(dataArr[this.id][form], event);
+    dataArr[this.id][form] = event;
     sessionStorage.setItem("wizardValidations", JSON.stringify(dataArr));
     this.updateData.emit('validation');
   }

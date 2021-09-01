@@ -213,6 +213,13 @@ export class UtilsService {
             }
           });
           switch (editConfig['type']) {
+            case 'bulkWizard':
+              localStorage.removeItem(editConfig['sessionStorage']);
+              this.modalService.show(BulkWizardComponent, {
+                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
+              });
+              break;
             case 'formWizard':
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(WizardComponent, {

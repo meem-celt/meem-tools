@@ -77,7 +77,6 @@ export class BulkRateDetailsComponent implements OnInit {
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
     }
-    console.log(changes);
     if (changes.id && changes.id.currentValue) {
       this.id = changes.id.currentValue;
 
@@ -195,19 +194,21 @@ export class BulkRateDetailsComponent implements OnInit {
       .subscribe(change => {
         let val = {rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value};
         if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
-          this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
-            if (this.selectedRateCard && this.selectedRateCard['divider']) {
-              this.selectedRateCard['divider'] = result['divider'];
-              if (val['quantity'] || val['quantity'] === 0) {
-                this.form.get('original_value').setValue((this.form.get('originalRate').value * val['quantity']) / this.selectedRateCard['divider']);
-              }
-              if (val['rate']) {
-                this.form.get('value').setValue((val['rate'] * val['quantity']) / this.selectedRateCard['divider']);
-              } else {
-                this.form.get('value').setValue((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']);
-              }
-            } 
-          })
+          if (this.selectedRateCardJourney && this.selectedRateCardJourney[0]) {
+            this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
+              if (this.selectedRateCard && this.selectedRateCard['divider']) {
+                this.selectedRateCard['divider'] = result['divider'];
+                if (val['quantity'] || val['quantity'] === 0) {
+                  this.form.get('original_value').setValue((this.form.get('originalRate').value * val['quantity']) / this.selectedRateCard['divider']);
+                }
+                if (val['rate']) {
+                  this.form.get('value').setValue((val['rate'] * val['quantity']) / this.selectedRateCard['divider']);
+                } else {
+                  this.form.get('value').setValue((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']);
+                }
+              } 
+            });
+          }
         }
     })
 

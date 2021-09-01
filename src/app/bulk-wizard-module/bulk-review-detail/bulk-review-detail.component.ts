@@ -16,5 +16,6 @@ export class BulkReviewDetailFormComponent implements OnInit {
   ngOnInit() {
     this.data = JSON.parse(sessionStorage.getItem("wizardLineItems"));
     this.processedData = JSON.parse(sessionStorage.getItem("wizardProcessedLineItems"));
+    console.log(this.processedData);
   }
 }

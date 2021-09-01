@@ -23,6 +23,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   wizardTitle: string;
   wizardTabs: any;
   initialValue: any;
+  lineItemUrl: string;
   wizardRedirectionURL: string;
   displayData = {};
   activeWizardTab: any;
@@ -43,6 +44,9 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   changeTabFlag = 0;
   sessionStorageUpdate = false;
   modalSubscription;
+  successCount = 0;
+  errorCount = 0;
+  LineItemCount = 0;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
@@ -116,7 +120,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.updateDisplayData();
     setTimeout(() => {
       this.loaded = true;
-      this.initializeMetadataHandler();
     }, 1000);
   }
 
@@ -124,103 +127,33 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.changeTabFlag = jump;
     this.submit += 1;
     this.jump += jump;
+    if (this.activeTabIndex != 0) {
+      setTimeout(() => {
+        this.changeTab(true);
+      }, 50);
+    }
     setTimeout(() => {
       this.changeTabFlag = 0;
     }, 1500);
   }
 
-  initializeMetadataHandler() {
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated && this.id) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      if (wizard && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]) {
-        if (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id']) {
-          this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-        } else {
-          this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']];
-        }
-      }
-    }
-  }
-
-  populateFromMetadataHandler(value) {
-    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-
-    switch (value['key']) {
-      case 'lineItem':
-        this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
-          let formattedResult = {};
-          let obj = {};
-          Object.keys(result).forEach(key => {
-            if (result.hasOwnProperty(key) 
-                  && result[key] !== null 
-                  && result[key] !== undefined
-                  && key !== 'name') {
-              obj[key] = result[key];
-            }
-          });
-          formattedResult = {...formattedResult, ...obj};
-          delete formattedResult['id'];
-          wizard = { ...wizard, ...formattedResult };
-          wizardProcessed = { ...wizardProcessed, ...formattedResult };
-          sessionStorage.setItem("wizard", JSON.stringify(wizard));
-          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-
-          // move tabs
-          this.changeTab(true);
-          this.jump = this.jump - 1;
-          this.handleTabChanged(1);
-        })
-        break;
-      default:
-        this.jump = this.jump - 1;
-        break;
-    }
-
-    this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-    this.updateDisplayData();
-  }
-
-  checkMetadataValueChange() {
-    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal")) {
-      if (this.initialValue === (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']] && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'])) {
-        this.populated = true;
-      } else if (this.initialValue === (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']] && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']])) {
-        this.populated = true;
-      } else {
-        this.populated = false;
-      }
-    }  
-  }
-
   changeTab($event) {
-    this.checkMetadataValueChange();
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      this.dataShare.setPopulateMetadataModal({ 'isOpened': true, 'id': wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'] });
-      this.populated = true;
+    this.tabChangeFlag = false;
+    this.loaded = false;
+    this.changeTabFlag = 0;
+    this.activeTabIndex = this.jump;
+    this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
+      this.title = this.activeWizardTab.meta['title'];
     } else {
-      if (this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
-        this.submitWizard();
-      } else {
-        this.tabChangeFlag = false;
-        this.loaded = false;
-        this.changeTabFlag = 0;
-        this.activeTabIndex = this.jump;
-        this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-        if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
-          this.title = this.activeWizardTab.meta['title'];
-        } else {
-          this.title = null;
-        }
-
-        setTimeout(() => {
-          this.tabChangeFlag = true;
-          this.loaded = true;
-        });
-      }
+      this.title = null;
     }
+
+    setTimeout(() => {
+      this.tabChangeFlag = true;
+      this.loaded = true;
+    });
+      
     this.updateDisplayData();
   }
 
@@ -257,12 +190,13 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       this.isFormSubmitted = true;
       let url = this.wizardData['url'];
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-      if (this.id) {
-        // Pass ID as parameter in body
-        let putFormData = {id: parseInt(this.id, 0)};
+      data['is_package_public'] = data['is_package_public'] == 9 ? false : true;
 
+      
+      if (this.id) {
+        let putFormData = {id: parseInt(this.id, 0)};
         let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-        fieldsProcessed.push('targetingJSON');
+        
         if(fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
           fieldsProcessed.forEach(key => {
               if(data.hasOwnProperty(key)) {
@@ -270,17 +204,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
               }
           });
         }
-        // let putFormData = JSON.parse(data);
-        // putFormData = { ...putFormData, id: parseInt(this.id, 0) };
         
-        // include id in url
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
           url = url + this.id;
         }
-
-        // if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
-        //   this.removeKeyValueFromPatchData(putFormData);
-        // }
   
         if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
           this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
@@ -310,12 +237,11 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
             this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
               if (result) {
                 this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
+                this.lineItemSubmitWizard();
+                this.ngOnDestroy();
+                this.router.navigate([this.wizardRedirectionURL]).then(() => {
+                  window.location.reload();
+                });
               }
             }, (error) => {
               this.isFormSubmitted = false;
@@ -325,12 +251,11 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
             this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
               if (result) {
                 this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
+                this.lineItemSubmitWizard();
+                this.ngOnDestroy();
+                this.router.navigate([this.wizardRedirectionURL]).then(() => {
+                  window.location.reload();
+                });
               }
             }, (error) => {
               this.isFormSubmitted = false;
@@ -342,12 +267,11 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
             this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
               if (result) {
                 this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
+                this.lineItemSubmitWizard();
+                this.ngOnDestroy();
+                this.router.navigate([this.wizardRedirectionURL]).then(() => {
+                  window.location.reload();
+                });
               }
             }, (error) => {
               this.isFormSubmitted = false;
@@ -357,12 +281,11 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
             this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
               if (result) {
                 this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
+                this.lineItemSubmitWizard();
+                this.ngOnDestroy();
+                this.router.navigate([this.wizardRedirectionURL]).then(() => {
+                  window.location.reload();
+                });
               }
             }, (error) => {
               this.isFormSubmitted = false;
@@ -397,12 +320,11 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
               this.utilService.setToast(`${this.wizardTitle} created successfully`,'success');
-              setTimeout(() => {
-                this.ngOnDestroy();
-                this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                  window.location.reload();
-                });
-              }, 5000);
+              this.lineItemSubmitWizard();
+              this.ngOnDestroy();
+              this.router.navigate([this.wizardRedirectionURL]).then(() => {
+                window.location.reload();
+              });
             }
           }, (error) => {
             this.isFormSubmitted = false;
@@ -412,16 +334,61 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
               this.utilService.setToast(`${this.wizardTitle} created successfully`,'success');
-              setTimeout(() => {
-                this.ngOnDestroy();
-                this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                  window.location.reload();
-                });
-              }, 5000);
+              this.lineItemSubmitWizard();
+              this.ngOnDestroy();
+              this.router.navigate([this.wizardRedirectionURL]).then(() => {
+                window.location.reload();
+              });
             }
           }, (error) => {
             this.isFormSubmitted = false;
             this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
+          });
+        }
+      }
+    }
+  }
+
+  lineItemSubmitWizard() {
+    if (this.lineItemUrl) {
+      const dataArr = JSON.parse(sessionStorage.getItem('wizardProcessedLineItems'));
+      this.LineItemCount = dataArr.length;
+
+      for (let i = 0; i < dataArr.length; i++) {
+        const data = dataArr[i];
+        let url = this.lineItemUrl;
+        
+        if (data['id']) {
+          let putFormData = {id: parseInt(this.id, 0)};
+          
+          if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
+            url = url + this.id;
+          }
+    
+          if (this.wizardData['meta']['usePatchForEdit']) {
+            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+              }
+            }, (error) => {
+              this.isFormSubmitted = false;
+            });
+          } else {
+            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
+              if (result) {
+              }
+            }, (error) => {
+              this.isFormSubmitted = false;
+            });
+          }
+            
+        } else {
+          let postFormData = data;
+
+          this.service.postBaseURL(url, postFormData).subscribe(result => {
+            if (result) {
+            }
+          }, (error) => {
+            this.isFormSubmitted = false;
           });
         }
       }
@@ -437,6 +404,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     return putFormData;
   }
 
+  submitUpdated() {
+    this.submit += 1;
+  }
+
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
     event.preventDefault();
@@ -448,6 +419,9 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");
+    sessionStorage.removeItem("wizardLineItems");
+    sessionStorage.removeItem("wizardProcessedLineItems");
+    sessionStorage.removeItem("wizardValidations");
     this.dataShare.setTabChanged(true);
     this.modalService.hide(12);
   }
