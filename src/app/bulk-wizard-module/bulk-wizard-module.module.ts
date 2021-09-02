@@ -21,6 +21,14 @@ import { CoreModule } from '../core-module/core.module';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { TreeModule } from '@circlon/angular-tree-component';
 import { BulkGoalCreationComponent } from './bulk-goal-creation/bulk-goal-creation.component';
+import { GoalDetailComponent } from './bulk-goal-creation/goal-detail/goal-detail.component';
+import { GoalListingComponent } from './bulk-goal-creation/goal-listing/goal-listing.component';
+import { GoalNameComponent } from './bulk-goal-creation/goal-listing/goal-name/goal-name.component';
+import { GoalStatusComponent } from './bulk-goal-creation/goal-listing/goal-status/goal-status.component';
+import { LineItemsComponent } from './bulk-goal-creation/line-items/line-items.component';
+import { CardComponent } from './bulk-goal-creation/line-items/card/card.component';
+import { NgxFileDropModule } from 'ngx-file-drop';
+
 
 @NgModule({
   declarations: [
@@ -37,7 +45,13 @@ import { BulkGoalCreationComponent } from './bulk-goal-creation/bulk-goal-creati
     BulkTargetingComponent,
     TrackerPartComponent,
     BulkReviewDetailFormComponent,
-    BulkGoalCreationComponent
+    BulkGoalCreationComponent,
+    GoalDetailComponent,
+    GoalListingComponent,
+    GoalNameComponent,
+    GoalStatusComponent,
+    LineItemsComponent,
+    CardComponent
   ],
   imports: [
     CommonModule,
@@ -47,7 +61,8 @@ import { BulkGoalCreationComponent } from './bulk-goal-creation/bulk-goal-creati
     CoreModule,
     TreeModule,
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    NgxFileDropModule
   ],
   providers: [BulkWizardService],
   exports: [BulkWizardComponent],

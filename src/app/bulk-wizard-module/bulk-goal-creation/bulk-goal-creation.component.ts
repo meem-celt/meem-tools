@@ -248,7 +248,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   getFormName(leadType, adserver) {
     if (this.adServerList.length > 0 && leadType && adserver) {
-      return "bulkUploadPerGoalBasicDetail".concat("_", this.adServerList.find(el => el['id'] === adserver)['name'], "_", leadType);
+      return "bulkUploadPerGoalBasicDetail".concat("_", this.adServerList.find(el => el['id'] === adserver['id'])['name'], "_", leadType);
     }
   }
 
@@ -262,14 +262,24 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
 
   getBulkOperationData(leadId, leadType) {
+    let data = [];
     this.setFormGroupConfig(leadType);
     if (this.adServerList !== null && Object.keys(this.formGroupConfigAdServer).length === this.adServerList.length) {
-      
+      this.api.getLineItemCore(this.api.toQueryParams({'lead': leadId, 'fields': 'id,name,rate,startDate,endDate,discount,delivered_revenue,booked_revenue,quantity,value', 'noPagination': "true"})).subscribe(lineItems => {
+        data = lineItems;
+        data.forEach(lineItem => {
+          
+        });
+      });
     } else {
       setTimeout(() => {
         this.getBulkOperationData(leadId, leadType);
       }, 200);
     }
+  }
+
+  getGoalsAndTargeting() {
+    
   }
 
 }
