@@ -4,8 +4,8 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "contact",
         "dataUrl": {
-            "Birthday": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday__range={0}&depth=1&ordering=birthday,first_name",
-            "Marriage Anniversary": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary__range={0}&depth=1&ordering=marriage_anniversary,first_name"
+            "Birthday": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday__day__range={0}&birthday__month__range={2}&depth=1&ordering=birthday,first_name",
+            "Marriage Anniversary": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary__day__range={0}&marriage_anniversary__month__range={2}&depth=1&ordering=marriage_anniversary,first_name"
         },
         "showIcon": true,
         "empty_state": "No events to show.",
@@ -39,7 +39,7 @@ export const listPieWidgetConfig = {
         "view": "list",
         "highlighter": true,
         "content_type": "dsrmeeting",
-        "dataUrl": "core/dsrmeeting/?fields=id,display_entity_name,customerType,meetingDateTime,contacts&sales_person={1}&meetingDateTime__range={0}&depth=2&ordering=meetingDateTime",
+        "dataUrl": "core/dsrmeeting/?fields=id,display_entity_name,customerType,meetingDateTime,contacts&sales_person_custom_filter={1}&meetingDateTime__range={0}&depth=2&ordering=meetingDateTime",
         "showIcon": false,
         "empty_state": "No meetings scheduled.",
         "data": {

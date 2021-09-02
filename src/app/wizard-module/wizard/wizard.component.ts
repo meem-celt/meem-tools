@@ -24,7 +24,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   wizardTabs: any;
   initialValue: any;
   wizardRedirectionURL: string;
-  displayData = {};
+  displayData: any;
   activeWizardTab: any;
   server: string = '';
   activeTabIndex: number = 0;
@@ -247,6 +247,25 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   updateDisplayData() {
     this.displayData = JSON.parse(sessionStorage.getItem('wizard'));
+    if (this.displayData && this.displayData.leadType) {
+      this.updateWizard();
+    }
+  }
+
+  updateWizard() {
+    let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+    if (wizard.switchKey) {
+      wizard.switchKey.key = this.displayData.leadType.name.toLowerCase() + '_' + wizard.switchKey.defaultKey;
+      let params = wizard.wizard_params;
+      if (!wizard.hasOwnProperty(wizard.switchKey.key)) {
+        wizard[wizard.switchKey.key] = wizard[wizard.switchKey.value];
+      }
+      let ele = params.keys.find(element => element !== wizard.switchKey.key);
+      if (wizard.hasOwnProperty(ele)) {
+        delete wizard[ele];
+      }
+      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+    }
   }
 
   get keyValue() {

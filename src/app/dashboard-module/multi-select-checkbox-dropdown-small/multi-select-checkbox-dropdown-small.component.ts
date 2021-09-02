@@ -45,10 +45,22 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
     } else if (this.fields.key.includes('year')) {
       let currentYear = new Date().getFullYear();
       this.options = [];
-      for (let i = 1; i <= 5; i++) {
-        this.options.push({ 'id': i, 'name': String(currentYear - i+1), 'value': currentYear - i+1, 'disabled': false });
+      if (this.fields && this.fields.metaData && !this.fields.metaData.isProgrammatic) {
+        for (let i = 0; i <= 5; i++) {
+          if (currentYear - i + 1 === currentYear) {
+            let current_year = String(new Date().getFullYear()).concat(' (This year)');
+            this.options.push({ 'id': i + 1, 'name': current_year, 'value': currentYear - i + 1 });
+          } else {
+            this.options.push({ 'id': i + 1, 'name': String(currentYear - i + 1), 'value': currentYear - i + 1 });
+          }
+        }
+        this.options.splice(0, 0, this.firstOption);
+      } else {
+        for (let i = 1; i <= 5; i++) {
+          this.options.push({ 'id': i, 'name': String(currentYear - i + 1), 'value': currentYear - i + 1 });
+        }
+        this.options.splice(0, 0, this.firstOption);
       }
-      this.options.splice(0, 0, this.firstOption);
     } else if (this.fields.key.includes('dimension')) {
       /* Dimension Filter Options */
       let dimensionFilterOptions = [
