@@ -49,8 +49,8 @@
                 <div class="p-1 ml-3 id-box t-10" *ngIf="adServer">{{ adServer }}</div>
             </div>
             <div class="d-flex" *ngFor="let state of pageDetails.data.object_state">
-                <i class="live_badge ml-3 " *ngIf="state.name ===  'Live'"></i>
-                <div class="px-1 t-12 live font-weight-bold" *ngIf="state.name ===  'Live'">LIVE</div>
+                <i class="live_badge ml-3 " *ngIf="state.key ===  'live'"></i>
+                <div class="px-1 t-12 live font-weight-bold" *ngIf="state.key ===  'live'">LIVE</div>
             </div> 
         </div>
     
@@ -71,7 +71,7 @@
         <div class="p-1 ml-1 h-24 w-color text-nowrap overflow-hidden header" appEllipses #title>
             {{ pageDetails.data.name }}</div>
         <div class="p-1 ml-3 id-box t-10 text-center" [hidden]="sticky">{{ pageDetails.data.id }}</div>
-        <div class="d-flex" *ngIf="!pageDetails.data.isHidden && !sticky">
+        <div class="d-flex" *ngIf="!pageDetails.data.isHidden && isActive && !sticky">
             <i class="live_badge ml-3 "></i>
             <div class="px-1 t-12 live font-weight-bold">ACTIVE</div>
         </div>

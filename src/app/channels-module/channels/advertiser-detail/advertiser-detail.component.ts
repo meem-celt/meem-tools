@@ -31,7 +31,7 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
+  metaDataParams = { 'fields': 'id,name,logoImage,tags,object_state', 'depth': '1' };
   channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPersons', 'depth': '2' };
 
   dataSubscription: any;
