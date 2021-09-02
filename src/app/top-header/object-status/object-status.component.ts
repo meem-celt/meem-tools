@@ -12,6 +12,9 @@ export class ObjectStatusComponent implements OnChanges {
   data: any;
 
   filter = {'fields': 'leadStatusWidget', 'noPagination': 'true'};
+  objectState: any;
+  isActive: boolean;
+  status: any;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) { }
@@ -28,6 +31,15 @@ export class ObjectStatusComponent implements OnChanges {
     this.service.getLead('', this.filter).subscribe(
       (result) => {
         if (result.length > 0) {
+          if (result['data'] && result['data']['lead'] && result['data']['lead']['object_state'] ) {
+            this.objectState = result['data']['lead']['object_state'];
+            this.objectState.forEach(element => {
+              if (element.key == "live") {
+                this.isActive = true;
+                this.status = element.name;
+              }
+            });
+          }
           this.data = result[0]['leadStatusWidget'];
           this.cdr.detectChanges();
         }
