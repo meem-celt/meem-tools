@@ -376,7 +376,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if (selectedValue) {
-              this.setValue(null, true);
+              if (!this.form['isEditForm']) {
+                if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
+                  this.setValue(null, true);
+                } else {
+                  this.form.controls[this.fields.key].markAsTouched();
+                }
+              }
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
@@ -386,6 +392,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
                 && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
+                if(selectedValue && !selectedValue.hasOwnProperty('id') && !isNaN(selectedValue)) {
+                  this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue });
+                }
               }
             }
           }
