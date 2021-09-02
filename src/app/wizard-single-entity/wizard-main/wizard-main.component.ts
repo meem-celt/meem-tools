@@ -7,6 +7,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { SingleEntityWizardService } from '../single-entity-service/single-entity-wizard.service';
 
 @Component({
   selector: 'app-wizard-main',
@@ -19,8 +20,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class WizardMainComponent implements OnInit {
   @Input() name: string;
   @Input() id;
-  @Input() errorMessage: string;
-  @Input() isConfigDisabled;
+  @Input() isConfigDisabled:Boolean;
+  @Input() errorMessage;
 
   wizardTitle: string;
   wizardTabs: any;
@@ -52,7 +53,15 @@ export class WizardMainComponent implements OnInit {
     private router: Router,
     private service: ApiService,
     private utilService: UtilsService,
-    private dataShare: DataShareService) { }
+    private dataShare: DataShareService,
+    private wizardService: SingleEntityWizardService) {
+      this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
+        if(result['isMetaDataSet']) {
+          this.dataShare.closeDialogBox();
+           this.populateFromMetadataHandler(result['value']);
+        }
+      });
+  }
 
   ngOnInit(): void {
     this.getTabs(this.name);
@@ -117,7 +126,7 @@ export class WizardMainComponent implements OnInit {
     this.updateDisplayData();
     setTimeout(() => {
       this.loaded = true;
-      this.initializeMetadataHandler();
+      this.wizardService.initializeMetadataHandler(this.initialValue,this.activeWizardTab,this.populated,this.id);
     }, 1000);
   }
 
@@ -130,56 +139,28 @@ export class WizardMainComponent implements OnInit {
     }, 1500);
   }
 
-  initializeMetadataHandler() {
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated && this.id) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      if (wizard && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]) {
-        if (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id']) {
-          this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-        } else {
-          this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']];
-        }
-      }
-    }
-  }
+
 
   populateFromMetadataHandler(value) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-
-    switch (value['key']) {
-      case 'lineItem':
-        this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
-          let formattedResult = {};
-          let obj = {};
-          Object.keys(result).forEach(key => {
-            if (result.hasOwnProperty(key)
-              && result[key] !== null
-              && result[key] !== undefined
-              && key !== 'name') {
-              obj[key] = result[key];
-            }
-          });
-          formattedResult = { ...formattedResult, ...obj };
-          delete formattedResult['id'];
-          wizard = { ...wizard, ...formattedResult };
-          wizardProcessed = { ...wizardProcessed, ...formattedResult };
-          sessionStorage.setItem("wizard", JSON.stringify(wizard));
-          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-
+    if(wizard && Object.keys(wizard).length > 0  && this.activeWizardTab && this.activeWizardTab.meta) {
+      switch (value['key']) {
+        case 'lineItem':
           // move tabs
+          this.initialValue = wizard ? wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'] : '';
+          this.updateDisplayData();
+          this.checkMetadataValueChange();
           this.changeTab(true);
           this.jump = this.jump - 1;
           this.handleTabChanged(1);
-        })
-        break;
-      default:
-        this.jump = this.jump - 1;
-        break;
+          break;
+        default:
+          this.initialValue = wizard ? wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'] : '';
+          this.updateDisplayData();
+          this.jump = this.jump - 1;
+          break;
+      }
     }
-
-    this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-    this.updateDisplayData();
   }
 
   checkMetadataValueChange() {
@@ -192,37 +173,42 @@ export class WizardMainComponent implements OnInit {
       } else {
         this.populated = false;
       }
-    }
+    }  
   }
 
   changeTab($event) {
-    this.checkMetadataValueChange();
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      this.dataShare.setPopulateMetadataModal({ 'isOpened': true, 'id': wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'] });
-      this.populated = true;
-    } else {
-      if (this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
-        this.submitWizard();
+    if(this.wizardTabs) {
+      this.checkMetadataValueChange();
+      if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated) {
+        let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+        this.wizardService.getPopulateMetadataModal({ 'isOpened': true, 'id': wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'] })
+        this.populated = true;
       } else {
-        this.tabChangeFlag = false;
-        this.loaded = false;
-        this.changeTabFlag = 0;
-        this.activeTabIndex = this.jump;
-        this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-        if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
-          this.title = this.activeWizardTab.meta['title'];
+        if (this.wizardTabs && this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
+          this.submitWizard();
         } else {
-          this.title = null;
+          this.tabChangeFlag = false;
+          this.loaded = false;
+          this.changeTabFlag = 0;
+          this.activeTabIndex = this.jump;
+          this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
+          if(this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal")) {
+            this.initialValue = '';
+          }
+          if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
+            this.title = this.activeWizardTab.meta['title'];
+          } else {
+            this.title = null;
+          }
+  
+          setTimeout(() => {
+            this.tabChangeFlag = true;
+            this.loaded = true;
+          });
         }
-
-        setTimeout(() => {
-          this.tabChangeFlag = true;
-          this.loaded = true;
-        });
       }
+      this.updateDisplayData();
     }
-    this.updateDisplayData();
   }
 
   updateDisplayData() {
@@ -407,6 +393,7 @@ export class WizardMainComponent implements OnInit {
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");
     this.dataShare.setTabChanged(true);
+    this.populated = false;
     this.modalService.hide(12);
   }
 }
