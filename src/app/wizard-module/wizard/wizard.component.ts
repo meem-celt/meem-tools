@@ -247,32 +247,22 @@ export class WizardComponent implements OnInit, OnDestroy {
 
   updateDisplayData() {
     this.displayData = JSON.parse(sessionStorage.getItem('wizard'));
-    if (this.displayData && this.displayData.leadType) {
-      this.updateWizard();
-    }
   }
 
-  updateWizard() {
-    let wizard = JSON.parse(sessionStorage.getItem('wizard'));
-    let default_Key = this.wizardData.meta.defaultKey;
-    if (wizard.switchKey) {
-      let switchKey = this.displayData.leadType.name.toLowerCase() + '_' + default_Key;
-      let switchVal = wizard.switchKey.value;
-      wizard['switchKey'] = { key: switchKey, value: switchVal, defaultKey: default_Key};
-      wizard[switchKey] = switchVal;
-      let lookupKeys = { 'keys': this.wizardData.meta.lookupKeys }
-      let ele = lookupKeys.keys.find(element => element !== switchKey);
-      if (wizard.hasOwnProperty(ele)) {
-        delete wizard[ele];
+  get getFormGroup() {
+    if (this.wizardData && this.wizardData.meta && this.wizardData.meta.dynamicFormLoading
+      && this.activeWizardTab.formGroup.includes(this.wizardData.meta.dynamicFormLoading.formGroup)) {
+      let dynamicFormLoading = this.wizardData.meta.dynamicFormLoading;
+      if (dynamicFormLoading.storageType && dynamicFormLoading.storageType === "sessionStorage") {
+        let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
+        let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
+        this.activeWizardTab.formGroup = formGroup.split(' ').join('_');
+        return this.activeWizardTab.formGroup;
+      } else {
+        return this.activeWizardTab.formGroup;
       }
-      sessionStorage.setItem("wizard", JSON.stringify(wizard));
-    }
-    else if (wizard.hasOwnProperty(default_Key)) {
-      let switch_Key = this.displayData.leadType.name.toLowerCase() + '_' + default_Key;
-      let val = wizard[default_Key];
-      wizard[switch_Key] = val;
-      wizard['switchKey'] = { key: switch_Key, value: val, defaultKey: default_Key };
-      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+    } else {
+      return this.activeWizardTab.formGroup;
     }
   }
 

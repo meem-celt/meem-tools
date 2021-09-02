@@ -548,6 +548,21 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
+    if(this.fields.metaData && this.fields.metaData.dynamicFormLoading){
+      this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
+    }
+  }
+
+  setValuesForDynamicFormLoading(formData) {
+    if (formData.storageType == "sessionStorage" && sessionStorage.getItem(formData.storageKey)) {
+      let displayData = JSON.parse(sessionStorage.getItem(formData.storageKey));
+      formData.lookupKeys.map(ele => {
+        if (displayData.hasOwnProperty(ele)) {
+          displayData[ele] = '';
+        }
+      });
+      sessionStorage.setItem(formData.storageKey, JSON.stringify(displayData));
+    }
   }
 
   @HostListener('scroll') scroll() {
