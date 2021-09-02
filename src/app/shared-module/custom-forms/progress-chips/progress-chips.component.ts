@@ -25,6 +25,8 @@ export class ProgressChipsComponent implements AfterViewInit {
       if (!val) {
         this.active = 0;
         this.hoverIndex = 0;
+      } else if(this.fields.value === val) {
+        this.setActiveChip();
       }
     });
     this.getOptions();

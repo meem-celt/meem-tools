@@ -7,6 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { format } from 'date-fns';
+import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'app-side-pane',
   templateUrl: './side-pane.component.html',
@@ -57,16 +58,24 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
-
+  formValid = true;
   formFieldOrderingState: OrderingState[] = [];
-
+  index: any;
+  errorField: string;
+  uploadError: string;
+  uploadDocumentRequiredFields = {};
   constructor(private dataShare: DataShareService,
     private router: Router,
     private fieldCS: FieldControlService,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private snackbarService: SnackbarService,
-    private fb: FormBuilder) { }
+    private fb: FormBuilder,
+    private utilService: UtilsService) {
+    this.dataShare.getDocumentUploadIndex().subscribe(index => {
+        this.index = index;
+      });
+     }
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
@@ -153,6 +162,11 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
     if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
       this.hasUploadComponent = true;
+      if(formData[0]['meta']['uploadDocumntRequiredFields']){
+        this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
+        let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
+        this.uploadError = result.errorLabel;
+      }
     }
     if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['uploadFormGroup']) {
       this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
@@ -440,10 +454,41 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.parentEntityData = [];
     this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
+    this.dataShare.setDocumentUploadIndex(0);
+  }
+
+  uploadDocumentRequired(values) {
+    let flag = false;
+    this.errorField = '';
+    Object.entries(this.uploadDocumentRequiredFields).forEach(
+      ([key, value]) => {
+        this.errorField += value;
+        if (values.hasOwnProperty(key) && values[key] && typeof values[key] === 'object' && values[key].name) {
+          if (values[key].name === value) {
+            flag = true;
+          } else {
+            return false;
+          }
+        }
+      });
+      return flag;
   }
 
   onSubmit() {
-    if (this.form.valid) {
+    if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
+      this.disabled = true;
+      if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
+        this.formValid = false;
+        let msg = this.uploadError + ' ' + this.errorField;
+        this.utilService.setToast(msg, 'error');
+        setTimeout(() => {
+          this.disabled = false;
+        },this.utilService.getToasterTimeout('error'));
+      } else {
+        this.formValid = true;
+      }
+    }
+    if (this.form.valid && this.formValid) {
       this.disabled = true;
       let values;
       let patchData;

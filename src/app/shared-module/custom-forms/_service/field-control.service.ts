@@ -259,6 +259,38 @@ export class FieldControlService {
     return formFields;
   }
 
+  getRequestParams(params,formControls,fieldKey,submissionData) {
+    let data = [];
+    let obj;
+    if (formControls[fieldKey].value) {
+      formControls[fieldKey].value.map(el => { data.push((el.id).toString()); });
+      if (data.length > 0) {
+        Object.keys(params[fieldKey]['paramKeys']).forEach((key) => {
+          obj = {};
+          if (params[fieldKey]['paramKeys'][key]['key_alias'] === "") {
+            obj[fieldKey] = data;
+          } else {
+            obj[params[fieldKey]['paramKeys'][key]['key_alias']] = data;
+          }
+          if (params[fieldKey]['query_parameter']) {
+            submissionData[fieldKey] = data;
+          }
+          if (submissionData.hasOwnProperty(key)) {
+            let data = JSON.parse(submissionData[key]);
+            let object = {
+              ...data,
+              ...obj
+            };
+            submissionData[key] = JSON.stringify(object);
+          } else {
+            submissionData[key] = JSON.stringify(obj);
+          }
+        });
+      }
+    }
+    return submissionData;
+  }
+
   getValidValue(value) {
     let data = {};
     Object.keys(value).forEach(key => {
@@ -370,6 +402,23 @@ export class FieldControlService {
     return formFields;
   }
 
+  switchFormFieldValues(formFields: any[], populateKey) {
+    if (sessionStorage.getItem('wizard')) {
+      let obj = {};
+      let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+      if (wizard.switchKey) {
+        obj[wizard.switchKey.key] = parseInt(wizard.switchKey.value);
+        obj[populateKey] = parseInt(wizard.switchKey.value);
+        let fields = this.populateValuesToFormFields(formFields, obj);
+        return fields;
+      } else {
+        return formFields;
+      }
+    } else {
+      return formFields;
+    }
+  }
+  
   populateFormData(formFields: any[], leadFormData: any = {}) {
     for (let i = 0; i < formFields.length; i++) {
       if (formFields[i]['key'] in leadFormData) {
