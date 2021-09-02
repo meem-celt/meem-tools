@@ -35,11 +35,16 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   adServerFilters = "";
 
+  adServerList: [] = null;
+
+  formGroupConfigAdServer: any = {};
+
   constructor(private api: ApiService,
     private snackbarService: SnackbarService) { }
 
   ngAfterViewInit() {
     this.isValid.emit(true);
+    this.setAdserversList();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -98,7 +103,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('activeAdServers')
       && this.tabConfig.meta['activeAdServers'].hasOwnProperty(leadType)) {
       this.adServerFilters = this.tabConfig.meta['activeAdServers'][leadType];
-      console.log(this.adServerFilters)
     }
   }
 
@@ -135,30 +139,31 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.setAdServerFilters(data['leadType']['name']);
       this.overridePageTitle(data['leadType']['name']);
       this.overrideType(data['leadType']['name']);
+      this.getBulkOperationData(data['lead'], data['leadType']['name']);
     }
 
-    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
-      this.data = data['lineItems'];
-      this.processedData = processedData['lineItems'];
-    } else {
-      if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
-        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
-        this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
-          if (result.results) {
-            this.data = JSON.parse(JSON.stringify(result.results));
-            this.processedData = JSON.parse(JSON.stringify(result.results));
-            this.data.forEach(element => {
-              Object.assign(element, { 'goals': [] });
-            });
-            this.processedData.forEach(element => {
-              Object.assign(element, { 'goals': [] });
-            });
-            Object.assign(data, { 'lineItems': this.data });
-            Object.assign(processedData, { 'lineItems': this.processedData });
-          }
-        });
-      }
-    }
+    // if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
+    //   this.data = data['lineItems'];
+    //   this.processedData = processedData['lineItems'];
+    // } else {
+    //   if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
+    //     const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+    //     this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
+    //       if (result.results) {
+    //         this.data = JSON.parse(JSON.stringify(result.results));
+    //         this.processedData = JSON.parse(JSON.stringify(result.results));
+    //         this.data.forEach(element => {
+    //           Object.assign(element, { 'goals': [] });
+    //         });
+    //         this.processedData.forEach(element => {
+    //           Object.assign(element, { 'goals': [] });
+    //         });
+    //         Object.assign(data, { 'lineItems': this.data });
+    //         Object.assign(processedData, { 'lineItems': this.processedData });
+    //       }
+    //     });
+    //   }
+    // }
   }
 
   update() {
@@ -235,8 +240,36 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     this.swapLineItemSelected = $event;
   }
 
-  getBulkOperationData() {
+  setAdserversList() {
+    this.api.getBaseURL('core/adServer/?fields=id,name&isActive=true&noPagination=true&name__in='.concat(this.adServerFilters)).subscribe(result => {
+      this.adServerList = result;
+    });
+  }
 
+  getFormName(leadType, adserver) {
+    if (this.adServerList.length > 0 && leadType && adserver) {
+      return "bulkUploadPerGoalBasicDetail".concat("_", this.adServerList.find(el => el['id'] === adserver)['name'], "_", leadType);
+    }
+  }
+
+  setFormGroupConfig(leadType) {
+    this.adServerList.forEach(adServer => {
+      this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(result => {
+        Object.assign(this.formGroupConfigAdServer, {[adServer['name']]: result});
+      })
+    });
+  }
+
+
+  getBulkOperationData(leadId, leadType) {
+    this.setFormGroupConfig(leadType);
+    if (this.adServerList !== null && Object.keys(this.formGroupConfigAdServer).length === this.adServerList.length) {
+      
+    } else {
+      setTimeout(() => {
+        this.getBulkOperationData(leadId, leadType);
+      }, 200);
+    }
   }
 
 }
