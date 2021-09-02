@@ -48,6 +48,7 @@ export class WizardMainComponent implements OnInit {
   modalSubscription;
   responseFromApi;
   navigationId;
+  apiCount = 0;
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private router: Router,
@@ -274,68 +275,85 @@ export class WizardMainComponent implements OnInit {
     }
   }
 
-  async createEditWizardData(postUrlObj, postFormData, index, customPostUrlLength) {
+  toNavigate(customPostUrlLength,isError) {
+    if (this.apiCount === customPostUrlLength && this.navigationId && !isError) {
+      this.apiCount = 0;
+      this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+       this.ngOnDestroy();
+       // setTimeout(() => {
+
+       //   this.router.navigate([this.wizardRedirectionURL, this.navigationId]).then(() => {
+       //     window.location.reload();
+       //   });
+       // }, 5000);
+     }
+  }
+
+  async createEditWizardData(metaDataURL, submitFormData, customPostUrlLength) {
     let response;
     let isError = false;
-    if (postUrlObj) {
-      let newPostFormData;
-      const getKeyFromResponse = postUrlObj['getKeyFromResponse'];
-      let excludingKeysFromJSON = postUrlObj['excludingKeysFromJSON'];
-      let includingKeysFromJSON = postUrlObj['includingKeysFromJSON'];
-      let isTargetingComponent = postUrlObj['isTargetingComponent'];
+    if (metaDataURL) {
+      let newSubmitFormData;
+      if(metaDataURL['checkToBypassAPI']) {
+        const data = JSON.parse(sessionStorage.getItem("wizard"));
+        let searchKey = metaDataURL['checkToBypassAPI']['key'];
+        let mappedKey = metaDataURL['checkToBypassAPI']['mappedKey'];
+        if(searchKey && data[searchKey] && typeof(data[searchKey]) === 'object') {
+          if(data[searchKey].hasOwnProperty(mappedKey) && data[searchKey][mappedKey] === metaDataURL['checkToBypassAPI']['value']) {
+            isError = false;
+            this.toNavigate(customPostUrlLength,isError);
+            return;
+          }
+        }
+      }
+      const getKeyFromResponse = metaDataURL['getKeyFromResponse'];
+      let excludingKeysFromJSON = metaDataURL['exlcudeKeys'];
+      let includingKeysFromJSON = metaDataURL['inlcudeKeys'];
+      let isTargetingComponent = metaDataURL['isTargetingComponent'];
       if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
-        newPostFormData = Object.entries(postFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+        newSubmitFormData = Object.entries(submitFormData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
       }
       if (includingKeysFromJSON && Array.isArray(includingKeysFromJSON)) {
-        newPostFormData = Object.entries(postFormData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
+        newSubmitFormData = Object.entries(submitFormData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
         if (isTargetingComponent) {
-          newPostFormData = newPostFormData['targetingJSON'];
+          newSubmitFormData = newSubmitFormData['targetingJSON'];
         }
       }
       if (getKeyFromResponse && this.responseFromApi) {
-        postUrlObj['url'] = postUrlObj['url'].replace('responseFromApi', this.responseFromApi);
+        metaDataURL['url'] = eval(metaDataURL['url']);
       }
-      if (newPostFormData) {
+      if (newSubmitFormData) {
         if(this.id && !isTargetingComponent) {
-          await this.service.putFormDataBaseURL(postUrlObj['url'], this.id, newPostFormData).toPromise().then(result => {
+          await this.service.putFormDataBaseURL(metaDataURL['url'], this.id, newSubmitFormData).toPromise().then(result => {
             if (result) {
               response = result;
-              this.setKeysBasedOnAPIResponse(response,postUrlObj);
-              this.utilService.setToast(postUrlObj['successMessage'] ? postUrlObj['successMessage'].replace('created','updated') : `${this.wizardTitle} updated successfully`, 'success');
+              this.setKeysBasedOnAPIResponse(response,metaDataURL);
+              this.utilService.setToast(metaDataURL['successMessage'] ? metaDataURL['successMessage'].replace('created','updated') : `${this.wizardTitle} updated successfully`, 'success');
               return response;
             }
           }, (error) => {
             isError = true;
             this.isFormSubmitted = false;
-            this.utilService.setToast(postUrlObj['errorMessage'] ? postUrlObj['errorMessage'].replace('created','updated') : `${this.wizardTitle} could not be updated`, 'error');
+            this.utilService.setToast(metaDataURL['errorMessage'] ? metaDataURL['errorMessage'].replace('created','updated') : `${this.wizardTitle} could not be updated`, 'error');
             return response;
           });
         } else {
-          await this.service.postBaseURL(postUrlObj['url'], newPostFormData).toPromise().then(result => {
+          await this.service.postBaseURL(metaDataURL['url'], newSubmitFormData).toPromise().then(result => {
             if (result) {
               response = result;
-              this.setKeysBasedOnAPIResponse(response,postUrlObj);
-              this.utilService.setToast(postUrlObj['successMessage'] ? postUrlObj['successMessage'] : `${this.wizardTitle} created successfully`, 'success');
+              this.setKeysBasedOnAPIResponse(response,metaDataURL);
+              this.utilService.setToast(metaDataURL['successMessage'] ? metaDataURL['successMessage'] : `${this.wizardTitle} created successfully`, 'success');
               return response;
             }
           }, (error) => {
             isError = true;
             this.isFormSubmitted = false;
-            this.utilService.setToast(postUrlObj['errorMessage'] ? postUrlObj['errorMessage'] : `${this.wizardTitle} could not be created`, 'error');
+            this.utilService.setToast(metaDataURL['errorMessage'] ? metaDataURL['errorMessage'] : `${this.wizardTitle} could not be created`, 'error');
             return response;
           });
         }
       }
-      if (index === customPostUrlLength - 1 && this.navigationId && !isError) {
-       this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
-        this.ngOnDestroy();
-        // setTimeout(() => {
-
-        //   this.router.navigate([this.wizardRedirectionURL, this.navigationId]).then(() => {
-        //     window.location.reload();
-        //   });
-        // }, 5000);
-      }
+      this.toNavigate(customPostUrlLength,isError)
     }
     return response;
   }
@@ -363,11 +381,24 @@ export class WizardMainComponent implements OnInit {
       }
       submitFormData['metric'] = 6;
       this.changeParamForSubmit(submitFormData);
-      if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['customPostUrl']) {
-        let customPostUrl = this.wizardData['meta']['customPostUrl'];
-        await (customPostUrl.reduce(async (urlFn, postUrlObj, index) => {
+      if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['api_urls']) {
+        let api_urls = this.wizardData['meta']['api_urls'];
+        const apiURLSequence = [... new Set(api_urls.map(el => el.orderingSequence))];
+        this.apiCount = 0;
+        await (apiURLSequence.reduce(async (urlFn, urlCount, index) => {
           await urlFn;
-          await this.createEditWizardData(postUrlObj, submitFormData, index, customPostUrl.length);
+          if(urlCount > 1) {
+            let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index+1);
+            apiOrderingSeqArr.forEach(element => {
+              this.apiCount += 1;
+              this.createEditWizardData(element, submitFormData, api_urls.length);
+            });
+          } else {
+            if(urlCount === 1) {
+              this.apiCount += 1;
+              await this.createEditWizardData(api_urls[0], submitFormData, api_urls.length);
+            }
+          }
         }, Promise.resolve(0)));
       }
     }
