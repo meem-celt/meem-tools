@@ -279,7 +279,16 @@ export class WizardMainComponent implements OnInit {
     }
   }
 
-  async set(postUrlObj, postFormData, index, customPostUrlLength) {
+  setKeysBasedOnAPIResponse(response,postUrlObj) {
+    if (response && postUrlObj['setKeyFromResponse'] && postUrlObj['setResponseKey']) {
+      this.responseFromApi = response[postUrlObj['setResponseKey']];
+    }
+    if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
+      this.navigationId = response[postUrlObj['setNavigationKey']];
+    }
+  }
+
+  async createEditWizardData(postUrlObj, postFormData, index, customPostUrlLength) {
     let response;
     let isError = false;
     if (postUrlObj) {
@@ -305,12 +314,7 @@ export class WizardMainComponent implements OnInit {
           await this.service.putFormDataBaseURL(postUrlObj['url'], this.id, newPostFormData).toPromise().then(result => {
             if (result) {
               response = result;
-              if (response && postUrlObj['setKeyFromResponse'] && postUrlObj['setResponseKey']) {
-                this.responseFromApi = response[postUrlObj['setResponseKey']];
-              }
-              if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
-                this.navigationId = response[postUrlObj['setNavigationKey']];
-              }
+              this.setKeysBasedOnAPIResponse(response,postUrlObj);
               this.utilService.setToast(postUrlObj['successMessage'] ? postUrlObj['successMessage'].replace('created','updated') : `${this.wizardTitle} updated successfully`, 'success');
               return response;
             }
@@ -324,21 +328,8 @@ export class WizardMainComponent implements OnInit {
           await this.service.postBaseURL(postUrlObj['url'], newPostFormData).toPromise().then(result => {
             if (result) {
               response = result;
-              if (response && postUrlObj['setKeyFromResponse'] && postUrlObj['setResponseKey']) {
-                this.responseFromApi = response[postUrlObj['setResponseKey']];
-              }
-              if (response && postUrlObj['setNavigation'] && postUrlObj['setNavigationKey']) {
-                this.navigationId = response[postUrlObj['setNavigationKey']];
-              }
+              this.setKeysBasedOnAPIResponse(response,postUrlObj);
               this.utilService.setToast(postUrlObj['successMessage'] ? postUrlObj['successMessage'] : `${this.wizardTitle} created successfully`, 'success');
-              if (index === customPostUrlLength - 1 && this.navigationId) {
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, this.navigationId]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
-              }
               return response;
             }
           }, (error) => {
@@ -350,12 +341,14 @@ export class WizardMainComponent implements OnInit {
         }
       }
       if (index === customPostUrlLength - 1 && this.navigationId && !isError) {
-        setTimeout(() => {
-          this.ngOnDestroy();
-          this.router.navigate([this.wizardRedirectionURL, this.navigationId]).then(() => {
-            window.location.reload();
-          });
-        }, 5000);
+       this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+        this.ngOnDestroy();
+        // setTimeout(() => {
+
+        //   this.router.navigate([this.wizardRedirectionURL, this.navigationId]).then(() => {
+        //     window.location.reload();
+        //   });
+        // }, 5000);
       }
     }
     return response;
@@ -388,7 +381,7 @@ export class WizardMainComponent implements OnInit {
         let customPostUrl = this.wizardData['meta']['customPostUrl'];
         await (customPostUrl.reduce(async (urlFn, postUrlObj, index) => {
           await urlFn;
-          await this.set(postUrlObj, submitFormData, index, customPostUrl.length);
+          await this.createEditWizardData(postUrlObj, submitFormData, index, customPostUrl.length);
         }, Promise.resolve(0)));
       }
     }
