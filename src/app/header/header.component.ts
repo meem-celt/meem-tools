@@ -10,6 +10,7 @@ import { DataShareService } from '../_services/dataShare.service';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
+import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
 // import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 
 @Component({
@@ -86,6 +87,13 @@ export class HeaderComponent implements OnInit {
           localStorage.removeItem(config.sessionStorage);
           this.modalService.show(WizardComponent, {
             id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          });
+          break;
+        case 'bulkWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(BulkWizardComponent, {
+            id: 14, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
             ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
           });
           break;

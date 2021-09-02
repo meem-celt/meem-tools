@@ -20,6 +20,7 @@ import { BulkReviewDetailFormComponent } from './bulk-review-detail/bulk-review-
 import { CoreModule } from '../core-module/core.module';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { TreeModule } from '@circlon/angular-tree-component';
+import { BulkGoalCreationComponent } from './bulk-goal-creation/bulk-goal-creation.component';
 
 @NgModule({
   declarations: [
@@ -35,7 +36,8 @@ import { TreeModule } from '@circlon/angular-tree-component';
     RateMatrixModalComponent,
     BulkTargetingComponent,
     TrackerPartComponent,
-    BulkReviewDetailFormComponent
+    BulkReviewDetailFormComponent,
+    BulkGoalCreationComponent
   ],
   imports: [
     CommonModule,

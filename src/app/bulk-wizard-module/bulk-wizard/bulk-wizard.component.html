@@ -38,6 +38,11 @@
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" [tabConfig]="activeWizardTab"
                         (submitUpdated)="submitUpdated()" (lineItemUrl)="lineItemUrl = $event"></bulk-wizard-item-detail>
                     <bulk-wizard-review-detail *ngSwitchCase="'reviewDetailsComponent'"></bulk-wizard-review-detail>
+                    <bulk-wizard-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
+                        [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
+                        (tabNotmoved)="jump=$event;" (emitOverrideTitle)="title=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
+                    </bulk-wizard-goal-creation>
                 </div>
             </div>
         </div>
