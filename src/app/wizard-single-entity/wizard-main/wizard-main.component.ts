@@ -127,7 +127,7 @@ export class WizardMainComponent implements OnInit {
     this.updateDisplayData();
     setTimeout(() => {
       this.loaded = true;
-      this.wizardService.initializeMetadataHandler(this.initialValue,this.activeWizardTab,this.populated,this.id);
+      this.initialValue = this.wizardService.initializeMetadataHandler(this.initialValue,this.activeWizardTab,this.populated,this.id);
     }, 1000);
   }
 
@@ -193,8 +193,12 @@ export class WizardMainComponent implements OnInit {
           this.changeTabFlag = 0;
           this.activeTabIndex = this.jump;
           this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-          if(this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal")) {
-            this.initialValue = '';
+          if(this.id) {
+            this.initialValue = this.wizardService.initializeMetadataHandler(this.initialValue,this.activeWizardTab,this.populated,this.id);
+          } else {
+            if(this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal")) {
+              this.initialValue = '';
+            }
           }
           if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
             this.title = this.activeWizardTab.meta['title'];

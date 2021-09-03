@@ -60,6 +60,9 @@ export class SingleEntityWizardService {
             sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
             this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
             this.dataShare.closeDialogBox();
+          },err => {
+             this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
+            this.dataShare.closeDialogBox();
           });
         }
         break;
@@ -77,6 +80,7 @@ export class SingleEntityWizardService {
         }
       }
     }
+    return initialValue;
   }
 
 }
