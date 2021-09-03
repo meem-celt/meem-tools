@@ -50,7 +50,7 @@ export class RevenueFiltersComponent implements OnInit {
       this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
         result.results.forEach((formConfig) => {
           let config = formConfig;
-          if(config.meta && config.meta.request_params){
+          if(config.meta && config.meta.hasOwnProperty('request_params')){
             this.params = config.meta.request_params;
           }
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
