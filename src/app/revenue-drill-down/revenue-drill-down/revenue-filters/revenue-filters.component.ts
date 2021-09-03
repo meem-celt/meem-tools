@@ -50,7 +50,9 @@ export class RevenueFiltersComponent implements OnInit {
       this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
         result.results.forEach((formConfig) => {
           let config = formConfig;
-          this.params = config.meta.request_params;
+          if(config.meta && config.meta.request_params){
+            this.params = config.meta.request_params;
+          }
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
           this.formFields.forEach(el => {
@@ -166,7 +168,7 @@ export class RevenueFiltersComponent implements OnInit {
             submissionData['orgId'] = this.form.controls[field.key].value.id;
           }
         }
-        if (this.params.hasOwnProperty(field.key) && field['metaData']) {
+        if (this.params && this.params.hasOwnProperty(field.key) && field['metaData']) {
           let data = this.fieldCS.getRequestParams(this.params, this.form.controls, field.key, submissionData);
           submissionData = data;
         }
