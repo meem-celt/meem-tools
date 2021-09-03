@@ -28,6 +28,9 @@ import { GoalStatusComponent } from './bulk-goal-creation/goal-listing/goal-stat
 import { LineItemsComponent } from './bulk-goal-creation/line-items/line-items.component';
 import { CardComponent } from './bulk-goal-creation/line-items/card/card.component';
 import { NgxFileDropModule } from 'ngx-file-drop';
+import { DatatableSummaryComponent } from './datatable-summary/datatable-summary.component';
+import { SummaryComponent } from './datatable-summary/summary/summary.component';
+import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.component';
 
 
 @NgModule({
@@ -51,7 +54,10 @@ import { NgxFileDropModule } from 'ngx-file-drop';
     GoalNameComponent,
     GoalStatusComponent,
     LineItemsComponent,
-    CardComponent
+    CardComponent,
+    DatatableSummaryComponent,
+    SummaryComponent,
+    MetaGridComponent
   ],
   imports: [
     CommonModule,

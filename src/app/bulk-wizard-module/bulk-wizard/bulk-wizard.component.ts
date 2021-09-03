@@ -127,11 +127,11 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.changeTabFlag = jump;
     this.submit += 1;
     this.jump += jump;
-    if (this.activeTabIndex != 0) {
-      setTimeout(() => {
-        this.changeTab(true);
-      }, 50);
-    }
+    // if (this.activeTabIndex != 0) {
+    //   setTimeout(() => {
+    //     this.changeTab(true);
+    //   }, 50);
+    // }
     setTimeout(() => {
       this.changeTabFlag = 0;
     }, 1500);

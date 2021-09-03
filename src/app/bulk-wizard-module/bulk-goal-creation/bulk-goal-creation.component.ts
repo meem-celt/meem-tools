@@ -44,11 +44,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   ngAfterViewInit() {
     this.isValid.emit(true);
-    this.setAdserversList();
+    // this.setAdserversList();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
+      console.log("updated")
       this.update();
     }
     if (changes.lead && changes.lead.currentValue) {
@@ -139,31 +140,31 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.setAdServerFilters(data['leadType']['name']);
       this.overridePageTitle(data['leadType']['name']);
       this.overrideType(data['leadType']['name']);
-      this.getBulkOperationData(data['lead'], data['leadType']['name']);
+      // this.getBulkOperationData(data['lead'], data['leadType']['name']);
     }
 
-    // if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
-    //   this.data = data['lineItems'];
-    //   this.processedData = processedData['lineItems'];
-    // } else {
-    //   if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
-    //     const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
-    //     this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
-    //       if (result.results) {
-    //         this.data = JSON.parse(JSON.stringify(result.results));
-    //         this.processedData = JSON.parse(JSON.stringify(result.results));
-    //         this.data.forEach(element => {
-    //           Object.assign(element, { 'goals': [] });
-    //         });
-    //         this.processedData.forEach(element => {
-    //           Object.assign(element, { 'goals': [] });
-    //         });
-    //         Object.assign(data, { 'lineItems': this.data });
-    //         Object.assign(processedData, { 'lineItems': this.processedData });
-    //       }
-    //     });
-    //   }
-    // }
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
+      this.data = data['lineItems'];
+      this.processedData = processedData['lineItems'];
+    } else {
+      if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
+        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+        this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
+          if (result.results) {
+            this.data = JSON.parse(JSON.stringify(result.results));
+            this.processedData = JSON.parse(JSON.stringify(result.results));
+            this.data.forEach(element => {
+              Object.assign(element, { 'goals': [] });
+            });
+            this.processedData.forEach(element => {
+              Object.assign(element, { 'goals': [] });
+            });
+            Object.assign(data, { 'lineItems': this.data });
+            Object.assign(processedData, { 'lineItems': this.processedData });
+          }
+        });
+      }
+    }
   }
 
   update() {
