@@ -402,23 +402,6 @@ export class FieldControlService {
     return formFields;
   }
 
-  switchFormFieldValues(formFields: any[], populateKey) {
-    if (sessionStorage.getItem('wizard')) {
-      let obj = {};
-      let wizard = JSON.parse(sessionStorage.getItem('wizard'));
-      if (wizard.switchKey) {
-        obj[wizard.switchKey.key] = parseInt(wizard.switchKey.value);
-        obj[populateKey] = parseInt(wizard.switchKey.value);
-        let fields = this.populateValuesToFormFields(formFields, obj);
-        return fields;
-      } else {
-        return formFields;
-      }
-    } else {
-      return formFields;
-    }
-  }
-  
   populateFormData(formFields: any[], leadFormData: any = {}) {
     for (let i = 0; i < formFields.length; i++) {
       if (formFields[i]['key'] in leadFormData) {
