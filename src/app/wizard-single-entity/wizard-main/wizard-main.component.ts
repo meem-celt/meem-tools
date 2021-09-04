@@ -383,7 +383,6 @@ export class WizardMainComponent implements OnInit {
       } else {
         submitFormData = data;
       }
-      submitFormData['metric'] = 6;
       this.changeParamForSubmit(submitFormData);
       if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['api_urls']) {
         let api_urls = this.wizardData['meta']['api_urls'];
