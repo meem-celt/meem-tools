@@ -182,7 +182,7 @@ export class WizardMainComponent implements OnInit {
       this.checkMetadataValueChange();
       if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated) {
         let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-        this.wizardService.getPopulateMetadataModal({ 'isOpened': true, 'id': wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'] })
+        this.wizardService.getPopulateMetadataModal({ 'isOpened': true, 'id': wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'] , 'meta' : this.activeWizardTab.meta})
         this.populated = true;
       } else {
         if (this.wizardTabs && this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
