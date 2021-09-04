@@ -164,24 +164,25 @@ export class TargetingComponent {
     this.service.getTabMenuList(this.preset).subscribe(result => {
       if (result && result.length > 0) {
         this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-        const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
-        this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
+        const presets = this.activePresetType.map(f => f.code).filter(f => f.length > 0);
+        this.firstTabToLoadInfo['preset'] = this.activePresetType[0].code;
         this.firstTabToLoadInfo['name'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
         let lastItem = presets.length;
         for (let i = 0; i < presets.length; i++) {
           const preset = presets[i];
-          const presetFormId =  this.activePresetType.filter(f => f.form__name === preset)[0].form;
+          const presetFormId =  this.activePresetType.filter(f => f.code === preset)[0].form;
+          const presetForm = this.activePresetType.filter(f => f.code === preset)[0].form__name;
           if (preset) {
-            this.getFormConfiguration(preset, presetFormId, i == lastItem - 1 ? true : false);
+            this.getFormConfiguration(presetForm , preset, presetFormId, i == lastItem - 1 ? true : false);
           }
         }
       }
     });
   }
 
-  getFormConfiguration(form_name,form__id, isLastForm) {
-    if (form_name && form_name != '') {
-      this.service.getFormGroupConfigurationByFormNameAndId(form_name,form__id).subscribe(result => {
+  getFormConfiguration(form_code, form_name,form__id, isLastForm) {
+    if (form_name && form_name != '' && form_code && form_code !== '') {
+      this.service.getFormGroupConfigurationByFormNameAndId(form_code,form__id).subscribe(result => {
         this.formLoaderCounter += 1;
         if (result && result.results) {
           this.allFormConfigurations[form_name] = result.results;
@@ -257,7 +258,7 @@ export class TargetingComponent {
   }
 
   getActiveTab() {
-    return this.activePresetType.filter(el => el.form__name === this.activeTabName)[0];
+    return this.activePresetType.filter(el => el.code === this.activeTabName)[0];
   }
 
   getFormValues(preset) {
@@ -269,7 +270,6 @@ export class TargetingComponent {
   }
 
   processFormData(fields, preset_code: string) {
-   // console.log(this.formValues[preset_code],)
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;

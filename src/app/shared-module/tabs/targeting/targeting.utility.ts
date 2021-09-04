@@ -376,10 +376,10 @@ export class TargetingUtlity {
         }
         submissionData['targetingJSON'] = {};
         activePresetType.forEach(preset => {
-            if (allFormConfigurations[preset.form__name] && typeof(allFormConfigurations[preset.form__name][0] === 'object') && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
-                if (!allFormConfigurations[preset.form__name][0].isArray) {
-                    submissionData['targetingJSON'][preset.form__name] = {};
-                    allFormConfigurations[preset.form__name][0].fields.forEach(form => {
+            if (allFormConfigurations[preset.code] && typeof(allFormConfigurations[preset.code][0] === 'object') && allFormConfigurations[preset.code][0].form[0].name === preset.form__name) {
+                if (!allFormConfigurations[preset.code][0].isArray) {
+                    submissionData['targetingJSON'][preset.code] = {};
+                    allFormConfigurations[preset.code][0].fields.forEach(form => {
                         const key = form.key;
                         let values = [];
                         if(key === 'allowedCities' || key === 'deniedCities' || key === 'allowedRegions' || key === 'deniedRegions') {
@@ -407,11 +407,11 @@ export class TargetingUtlity {
                                 });
                             }
                         }
-                        submissionData['targetingJSON'][preset.form__name][key] = values;
+                        submissionData['targetingJSON'][preset.code][key] = values;
                     });
                 } else {
-                    submissionData['targetingJSON'][preset.form__name] = {};
-                    if (preset.form__name === 'keyValueTargeting') {
+                    submissionData['targetingJSON'][preset.code] = {};
+                    if (preset.code === 'keyValueTargeting') {
                         let keyValueArr = [];
                         if (keyValuesTargeting) {
                             keyValuesTargeting.forEach(element => {
@@ -436,11 +436,11 @@ export class TargetingUtlity {
                                 });
                             }
                         }
-                        submissionData['targetingJSON'][preset.form__name] = keyValueArr;
+                        submissionData['targetingJSON'][preset.code] = keyValueArr;
                     }
-                    else if (preset.form__name === 'videoPositionTargeting') {
+                    else if (preset.code === 'videoPositionTargeting') {
                         let targetedPositions = [];
-                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
+                        const formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
                         if (Object.keys(formValues).some(key => formValues[key] !== undefined)) {
                             if (formWizard) {
                                 targetedPositions = formValues;
@@ -462,8 +462,8 @@ export class TargetingUtlity {
                                 });
                             }
                         }
-                        submissionData['targetingJSON'][preset.form__name]['targetedPositions'] = targetedPositions;
-                    } else if (preset.form__name === 'dayPartTargeting') {
+                        submissionData['targetingJSON'][preset.code]['targetedPositions'] = targetedPositions;
+                    } else if (preset.code === 'dayPartTargeting') {
                         let dayPartValue = { 'timeZone': '', 'dayParts': [] };
                         if (timeZoneValue) {
                             dayPartValue.timeZone = timeZoneValue;
@@ -502,9 +502,9 @@ export class TargetingUtlity {
                                 });
                             } 
                         }
-                        submissionData['targetingJSON'][preset.form__name] = dayPartValue;
+                        submissionData['targetingJSON'][preset.code] = dayPartValue;
                     } else {
-                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
+                        const formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
                         let valueArr = [];
                         formValues.forEach(value => {
                             if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
@@ -514,7 +514,7 @@ export class TargetingUtlity {
                                 valueArr.push(value);
                             }
                         });
-                        submissionData['targetingJSON'][preset.form__name] = valueArr;
+                        submissionData['targetingJSON'][preset.code] = valueArr;
                     }
                 }
             }
