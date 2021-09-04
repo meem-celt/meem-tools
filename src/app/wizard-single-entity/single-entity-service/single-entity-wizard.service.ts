@@ -44,20 +44,9 @@ export class SingleEntityWizardService {
           if(value['meta'] && value['meta'].hasOwnProperty('populateMetadataModal')) {
             const populateMetadataModal = value['meta']['populateMetadataModal'];
             if(wizard && wizard.hasOwnProperty(populateMetadataModal['lookUpKey'])) {
-               let formName = populateMetadataModal['form'] + wizard[populateMetadataModal['lookUpKey']]['name'];
-               this.service.getFormGroupConfiguration(formName).subscribe((result) => {
-                let mappingKeys = [];
-                if(result && result.results && result.results[0]) {
-                  if(result.results[0].fields) {
-                    let fields = result.results[0].fields;
-                    mappingKeys = fields.map(el => el.key);
-                    mappingKeys.push('targetingJSON');
-                    this.getLineItemData(value,wizard,wizardProcessed,mappingKeys);
-                  }
-                }
-              },err => {
-                this.getLineItemData(value,wizard,wizardProcessed);
-              });
+               const serverName = wizard[populateMetadataModal['lookUpKey']]['name'];              
+                const mappingKeys = populateMetadataModal[serverName];
+                this.getLineItemData(value,wizard,wizardProcessed,mappingKeys);
             }
           } else {
             this.getLineItemData(value,wizard,wizardProcessed);
