@@ -49,6 +49,7 @@ export class WizardMainComponent implements OnInit {
   responseFromApi;
   navigationId;
   apiCount = 0;
+  isDisabled = false;
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private router: Router,
@@ -132,6 +133,7 @@ export class WizardMainComponent implements OnInit {
   }
 
   handleTabChanged(jump) {
+    this.isDisabled = true;
     this.changeTabFlag = jump;
     this.submit += 1;
     this.jump += jump;
@@ -188,6 +190,7 @@ export class WizardMainComponent implements OnInit {
         if (this.wizardTabs && this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
           this.submitWizard();
         } else {
+          this.isDisabled = false;
           this.tabChangeFlag = false;
           this.loaded = false;
           this.changeTabFlag = 0;

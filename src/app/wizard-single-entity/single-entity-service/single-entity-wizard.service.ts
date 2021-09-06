@@ -17,6 +17,7 @@ export class SingleEntityWizardService {
         icon: "icon2-warning",
         title: "Populate from Line Item",
         message: "Would you like to populate the associated Line Item Metadata and Targeting?",
+        isBackdropDisabled : true,
         actions: [
           {
             text: "Cancel",
