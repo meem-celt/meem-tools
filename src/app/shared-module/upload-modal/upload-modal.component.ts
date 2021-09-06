@@ -72,7 +72,7 @@ export class UploadModalComponent {
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       //Emptying the files for new records during upload
-      if(!this.editMode && !result['isSidePaneEditMode']) {
+      if(!this.editMode) {
         this.files = [];
       }
       if (result['isOpened'] === true && !this.closedFromPane) {
@@ -170,6 +170,9 @@ export class UploadModalComponent {
 
   copyOverFields() {
     this.copiedFiles = [...this.copiedFiles,...this.files];
+    if(this.editMode && !this.isSidePaneEditMode && this.isNewRecord) { //logic for editing files in new record
+      this.copiedFiles = [...this.files];
+    }
     this.copiedDocumentIds = [...this.documentIds];
     this.copiedFormValue = this.overallForm.value;
     // this.files = []
@@ -209,6 +212,10 @@ export class UploadModalComponent {
 
   editForm() {
     if (this.isNewRecord) {//Edit logic for new records
+      // this.files.forEach((file, index) => {
+      //   this.files[index] = {...this.files[index], ...this.overallForm.value[index]};
+      //   this.copiedFiles[index] = {...this.copiedFiles[index], ...this.overallForm.value[index]};
+      // })
       this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
       this.closeModalForUpload();
       return;
@@ -632,6 +639,9 @@ export class UploadModalComponent {
     this.editMode = true;
     let docs = [...result['docs']]
     this.files = [...result['docs']];
+    if(this.editMode && !this.isSidePaneEditMode && this.isNewRecord) { //logic for editing files in new record
+      this.files = [...this.copiedFiles]
+    }
     this.overallForm = new FormArray([]);
     docs.forEach(doc => {
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
