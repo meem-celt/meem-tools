@@ -29,7 +29,7 @@
                     <span class="link-btn primary-color t-12 fw-400 mx-2">+ {{ uploadDocsInfo.length -1 }} more</span>
             </div>
         </div>
-        <div *ngIf="isExpand" (click)="isExpand = !isExpand" class="mt-2 m">
+        <div *ngIf="isExpand && uploadDocsInfo && uploadDocsInfo.length > 1" (click)="isExpand = !isExpand" class="mt-2 m">
             <span class="link-btn primary-color t-12 fw-400 mx-2">View Less</span>
         </div>
     </div>
