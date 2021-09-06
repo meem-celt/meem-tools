@@ -371,7 +371,8 @@ export class UploadModalComponent {
             });
           } else if (this.isChannelsComponent) {
             if ((this.insidePane && this.navigateId) || !this.insidePane || this.isSidePaneEditMode) {
-              this.service.uploadChannelsDocuments(this.url, this.isSidePaneEditMode ? this.parentRecordId: localStorage.getItem(this.meta['storeKeyInLocalStorage']), form).subscribe(result => {
+              const id = !isNaN(Number(this.parentRecordId))? this.parentRecordId: (!isNaN(Number(this.pageId))? this.pageId: localStorage.getItem(this.meta['storeKeyInLocalStorage']));
+              this.service.uploadChannelsDocuments(this.url, id, form).subscribe(result => {
                 if (result) {
                   this.successUpload = this.successUpload + 1;
                 }

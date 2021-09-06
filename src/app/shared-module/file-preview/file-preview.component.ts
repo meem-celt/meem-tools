@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-file-preview',
@@ -30,7 +31,8 @@ export class FilePreviewComponent {
     private modalService: BsModalService,
     private service: ApiService,
     private utilService: UtilsService,
-    private clientNameConventionService: ClientNameConventionService
+    private clientNameConventionService: ClientNameConventionService,
+    private router: Router,
   ) {
     this.stateSubscription = this.dataShare.getFilePreviewModalState().subscribe(result => {
       if (result['state'] === true) {
@@ -56,13 +58,16 @@ export class FilePreviewComponent {
 
   openEditModal() {
     this.closeModal();
+    let routes = this.router.url.split('/');
+    const pageId = routes[routes.length - 1];
     this.dataShare.setUploadModal({ 
       'isOpened': true, 
       'formGroupName': this.docFormGroup, 
       'docs': [...this.docs], 
       'currentDoc': this.currentDoc, 
       'isGenericComponent': this.isGenericComponent, 
-      'isScreenShotComponent': this.isScreenShotComponent
+      'isScreenShotComponent': this.isScreenShotComponent,
+      'recordId':  pageId
     });
   }
 
