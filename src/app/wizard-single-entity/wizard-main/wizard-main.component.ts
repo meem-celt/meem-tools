@@ -7,7 +7,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { SingleEntityWizardService } from '../single-entity-service/single-entity-wizard.service';
+import { MetaDataAutoPopulateService } from '../single-entity-service/metadata-auto-populate.service';
 
 @Component({
   selector: 'app-wizard-main',
@@ -56,7 +56,7 @@ export class WizardMainComponent implements OnInit {
     private service: ApiService,
     private utilService: UtilsService,
     private dataShare: DataShareService,
-    private wizardService: SingleEntityWizardService) {
+    private wizardService: MetaDataAutoPopulateService) {
       this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
         if(result['isMetaDataSet']) {
           this.dataShare.closeDialogBox();

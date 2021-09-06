@@ -5,7 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Injectable({
   providedIn: 'root'
 })
-export class SingleEntityWizardService {
+export class MetaDataAutoPopulateService {
   modalSubscription;
   isMetaDataPopulate;
   constructor(private dataShare: DataShareService,
@@ -17,7 +17,7 @@ export class SingleEntityWizardService {
         icon: "icon2-warning",
         title: "Populate from Line Item",
         message: "Would you like to populate the associated Line Item Metadata and Targeting?",
-        isBackdropDisabled : true,
+        isBackdropDisabled: true,
         actions: [
           {
             text: "Cancel",
@@ -27,7 +27,7 @@ export class SingleEntityWizardService {
             text: "Populate",
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
-              return this.populateFromMetadata({ 'id': result['id'], 'key': result['key'], 'meta' : result['meta'] });
+              return this.populateFromMetadata({ 'id': result['id'], 'key': result['key'], 'meta': result['meta'] });
             }
           }
         ]
@@ -38,26 +38,26 @@ export class SingleEntityWizardService {
   populateFromMetadata(value) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
     let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    
+
     switch (value['key']) {
       case 'lineItem':
         if (Object.keys(wizard).length > 0) {
-          if(value['meta'] && value['meta'].hasOwnProperty('populateMetadataModal')) {
+          if (value['meta'] && value['meta'].hasOwnProperty('populateMetadataModal')) {
             const populateMetadataModal = value['meta']['populateMetadataModal'];
-            if(wizard && wizard.hasOwnProperty(populateMetadataModal['lookUpKey'])) {
-               const serverName = wizard[populateMetadataModal['lookUpKey']]['name'];              
-                const mappingKeys = populateMetadataModal[serverName];
-                this.getLineItemData(value,wizard,wizardProcessed,mappingKeys);
+            if (wizard && wizard.hasOwnProperty(populateMetadataModal['lookUpKey'])) {
+              const serverName = wizard[populateMetadataModal['lookUpKey']]['name'];
+              const mappingKeys = populateMetadataModal[serverName];
+              this.getLineItemData(value, wizard, wizardProcessed, mappingKeys);
             }
           } else {
-            this.getLineItemData(value,wizard,wizardProcessed);
+            this.getLineItemData(value, wizard, wizardProcessed);
           }
         }
         break;
     }
   }
 
-  initializeMetadataHandler(initialValue, activeWizardTab , populated, id) {
+  initializeMetadataHandler(initialValue, activeWizardTab, populated, id) {
     if (activeWizardTab && activeWizardTab.hasOwnProperty("meta") && activeWizardTab.meta && activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !populated && id) {
       let wizard = JSON.parse(sessionStorage.getItem("wizard"));
       if (wizard && wizard[activeWizardTab.meta['populateMetadataModal']['key']]) {
@@ -71,7 +71,7 @@ export class SingleEntityWizardService {
     return initialValue;
   }
 
-  getLineItemData(value,wizard,wizardProcessed,mappingKeys?) {
+  getLineItemData(value, wizard, wizardProcessed, mappingKeys?) {
     this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
       let formattedResult = {};
       let obj = {};
@@ -80,13 +80,13 @@ export class SingleEntityWizardService {
           && result[key] !== null
           && result[key] !== undefined
           && key !== 'name') {
-            if(mappingKeys && mappingKeys.length > 0) {
-                 if(mappingKeys.indexOf(key) > -1) {
-                  obj[key] = result[key];
-                 }
-            } else {
+          if (mappingKeys && mappingKeys.length > 0) {
+            if (mappingKeys.indexOf(key) > -1) {
               obj[key] = result[key];
-            }  
+            }
+          } else {
+            obj[key] = result[key];
+          }
         }
       });
       formattedResult = { ...formattedResult, ...obj };
@@ -97,8 +97,8 @@ export class SingleEntityWizardService {
       sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
-    },err => {
-       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
+    }, err => {
+      this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
     });
   }
