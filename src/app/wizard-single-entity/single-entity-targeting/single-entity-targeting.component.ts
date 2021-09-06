@@ -13,6 +13,7 @@ export class SingleEntityTargetingComponent implements OnInit {
   @Input() tabMeta;
 
   @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public targetingLoad = new EventEmitter<boolean>();
   server: string;
   data: any;
   isTargeting = false;
@@ -27,6 +28,7 @@ export class SingleEntityTargetingComponent implements OnInit {
       if(this.data['server']['name'] === 'Fixed') {
          this.isTargeting = false;
          this.valueUpdated.emit(true);
+         this.targetingLoad.emit(true);
       } else {
         this.isTargeting = true;
         this.server = this.data['server']['name'];

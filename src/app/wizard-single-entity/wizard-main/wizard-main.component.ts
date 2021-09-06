@@ -419,6 +419,9 @@ export class WizardMainComponent implements OnInit {
     return putFormData;
   }
 
+  onTargetingLoad($event) {
+    this.isFormSubmitted = false;
+  }
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
     event.preventDefault();

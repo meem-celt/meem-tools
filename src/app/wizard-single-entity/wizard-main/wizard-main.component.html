@@ -44,7 +44,8 @@
                         [id]="id"
                         [targetingData]="displayData" 
                         [targetingType]="targetingType"
-                        [tabMeta]="activeWizardTab.meta">
+                        [tabMeta]="activeWizardTab.meta"
+                        (targetingLoad)="onTargetingLoad($event)">
                     </single-entity-targeting>
                 </div>
             </div>
@@ -55,7 +56,7 @@
                 <span class="mr-1 icon2-chevron-left ic-10 btn-icon"></span>
                 Previous
             </button>
-            <button (click)="handleTabChanged(1)" type="button" [disabled]="!isFormValid || isDisabled" class="btn wizard-btn ml-auto"
+            <button (click)="handleTabChanged(1);isFormSubmitted = true" type="button" [disabled]="!isFormValid || isDisabled" class="btn wizard-btn ml-auto"
                 *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
                 Next
                 <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
