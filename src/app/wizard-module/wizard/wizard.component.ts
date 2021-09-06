@@ -1,11 +1,11 @@
 import { Component, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { BulkService } from 'src/app/bulk-wizard-module/_service/bulkprocess.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { BulkService } from '../_service/bulkprocess.service';
 @Component({
   selector: 'wizard',
   templateUrl: './wizard.component.html',

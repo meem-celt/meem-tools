@@ -1,3 +1,5 @@
+import { storage } from "firebase";
+import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 
 export class BulkService {
@@ -8,32 +10,46 @@ export class BulkService {
 
     }
 
-    process(data, path) {
-        if (path.length === 0) {
-            if (Array.isArray(data)) {
-                this.processSingleData(data);
-            }
-        } else {
-            const key = path.splice(0, 1);
-            this.process(data[key], key);
+  process(data, path) {
+    if (path.length === 0) {
+      if (Array.isArray(data)) {
+        data.forEach(element => {
+          
+          this.processSingleData(element);
+        });
+      }
+    } else {
+      const key = path.splice(0, 1);
+      if (key.length >= 1) {
+        if (Array.isArray(data)) {
+          data.forEach(element => {
+            this.process(element[key[0]], path);
+          });
         }
+        else {
+          this.process(data[key[0]], path);
+        }
+      }
     }
+  }
 
 
-    processData(config, data) {
-        this.data = data;
-        this.config = config;
-        if (this.config && this.config.hasOwnProperty("arrayPath")) {
-            const arrayPath = this.config['arrayPath'].split("."); // lineItem.goals
-            const firstKey = arrayPath.splice(0, 1);
-            this.process(this.data[firstKey], arrayPath);
-        }
-    }
+  processData(config, data) {
+      this.data = data;
+      this.config = config;
+      if (this.config && this.config.hasOwnProperty("arrayPath")) {
+          const arrayPath = this.config['arrayPath'].split("."); // lineItem.goals
+          const firstKey = arrayPath.splice(0, 1);
+          if (firstKey.length >= 0){
+            this.process(this.data[firstKey[0]], arrayPath);
+          } 
+      }
+  }
 
     getDataFromObject(singleData, dataConfig) {
         let localData;
         if (singleData && dataConfig) {
-            let excludingKeysFromJSON = dataConfig['exlcudeKeys'];
+            let excludingKeysFromJSON = dataConfig['excludeKeys'];
             let includingKeysFromJSON = dataConfig['inlcudeKeys'];
             // let isTargetingComponent = dataConfig['isTargetingComponent'];
             if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
@@ -64,10 +80,12 @@ export class BulkService {
               if(urlCount > 1) {
                 let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index+1);
                 apiOrderingSeqArr.forEach(element => {
+                  singleData = this.appendAdditionalData(element, singleData);
                   response = this.createEditWizardData(element, singleData, response);
                 });
               } else {
                 if(urlCount === 1) {
+                  singleData = this.appendAdditionalData(api_urls[0], singleData);
                   response = await this.createEditWizardData(api_urls[0], singleData, response);
                 }
               }
@@ -109,5 +127,28 @@ export class BulkService {
           } 
         }
       }
+
+  appendAdditionalData(config, data: any) {
+    if (config && config.hasOwnProperty('appendKeysFromStorage')) {
+      let fieldsConfig = config['appendKeysFromStorage']
+      let resultData = {}
+      let value;
+      fieldsConfig.forEach(element => {
+        if (element && "storageType" in element && "storageKey" in element && "drilldown_key" in element && "data_key" in element)
+          value = Utility.fetchFieldValueFromStorage(element["drilldown_key"], element["storageKey"], element["storageType"])
+
+        resultData = Object.assign(resultData, {[element["data_key"]]: value, "goalOptions": [1,2,3,4]}) //discard goalOptions
+      });
+      if (Array.isArray(data)) {
+        data.forEach(element => {
+          element = Object.assign(element, resultData)
+        });
+      }
+      else {
+        data = Object.assign(data, resultData)
+      }
+    }
+    return data
+  }
 
 }
