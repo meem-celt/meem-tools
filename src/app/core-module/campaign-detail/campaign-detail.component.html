@@ -45,3 +45,7 @@
 <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle" ></app-lead-goal-pane>
 </div>
+
+<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-side-pane [formName]="'editCampaign'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
+</div>
