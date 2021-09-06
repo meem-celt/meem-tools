@@ -190,7 +190,6 @@ export class WizardMainComponent implements OnInit {
         if (this.wizardTabs && this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
           this.submitWizard();
         } else {
-          this.isDisabled = false;
           this.tabChangeFlag = false;
           this.loaded = false;
           this.changeTabFlag = 0;
@@ -212,6 +211,7 @@ export class WizardMainComponent implements OnInit {
           setTimeout(() => {
             this.tabChangeFlag = true;
             this.loaded = true;
+            this.isDisabled = false;
           });
         }
       }
