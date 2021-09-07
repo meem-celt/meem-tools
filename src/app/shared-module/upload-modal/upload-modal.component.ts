@@ -189,10 +189,7 @@ export class UploadModalComponent {
       this.closedFromPane = false;
       this.uploadOverallFormLength = 0;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
-
-      if (this.insidePane === false) {
-        this.dataShare.setDocumentsTab(true);
-      }
+      this.dataShare.setDocumentsTab(true);
       this.editMode = false;
     }
     this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId });
