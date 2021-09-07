@@ -648,6 +648,9 @@ export class UploadModalComponent {
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
       formFields = this.fieldCS.toFormFieldObjects(formFields);
+      if(doc['roDate']) {
+        doc.roDate = String(doc.roDate);
+      }
       this.fieldCS.setValueToFormControl(newForm, this.formFields, doc);
       this.documentIds.push(doc['id']);
       this.overallForm.push(newForm);
