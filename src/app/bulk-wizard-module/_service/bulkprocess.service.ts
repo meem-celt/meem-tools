@@ -82,11 +82,17 @@ export class BulkService {
                 apiOrderingSeqArr.forEach(element => {
                   singleData = this.appendAdditionalData(element, singleData);
                   response = this.createEditWizardData(element, singleData, response);
+                  if("result" in response){
+                    response = response["result"]
+                  }
                 });
               } else {
-                if(urlCount === 1) {
+                if (urlCount === 1) {
                   singleData = this.appendAdditionalData(api_urls[0], singleData);
                   response = await this.createEditWizardData(api_urls[0], singleData, response);
+                  if("result" in response){
+                    response = response["result"]
+                  }
                 }
               }
             }, Promise.resolve(0)));
@@ -97,6 +103,9 @@ export class BulkService {
 
       async createEditWizardData(metaDataURL, submitFormData, previousResponse) {
         if (metaDataURL) {
+          if("parseURL" in metaDataURL && "url" in metaDataURL && metaDataURL["parseURL"]){
+              metaDataURL["url"] = eval(metaDataURL["url"]);
+          }
           if(metaDataURL['checkToBypassAPI']) {
             const data = JSON.parse(sessionStorage.getItem("wizard"));
             let searchKey = metaDataURL['checkToBypassAPI']['key'];
@@ -112,16 +121,16 @@ export class BulkService {
 
           if (newSubmitFormData) {
               if (newSubmitFormData) {
-                  await this.apiService.postBaseURL(metaDataURL['url'], newSubmitFormData).toPromise().then(result => {
-                    return {'status': true, 'result': result};
+                  return await this.apiService.postBaseURL(metaDataURL['url'], newSubmitFormData).toPromise().then(result => {
+                      return {'status': true, 'result': result};
                   }, error => {
-                      return {'status': false, 'result': error}
+                      return {'status': false, 'result': error};
                   });
               } else if (newSubmitFormData ) {
-                await this.apiService.putFormDataBaseURL(metaDataURL['url'], previousResponse['id'], newSubmitFormData).toPromise().then(result => {
-                    return {'status': true, 'result': result};
+                return await this.apiService.putFormDataBaseURL(metaDataURL['url'], previousResponse['id'], newSubmitFormData).toPromise().then(result => {
+                      return {'status': true, 'result': result};
                   }, error => {
-                      return {'status': false, 'result': error}
+                      return {'status': false, 'result': error};
                   });
               }
           } 
@@ -137,7 +146,7 @@ export class BulkService {
         if (element && "storageType" in element && "storageKey" in element && "drilldown_key" in element && "data_key" in element)
           value = Utility.fetchFieldValueFromStorage(element["drilldown_key"], element["storageKey"], element["storageType"])
 
-        resultData = Object.assign(resultData, {[element["data_key"]]: value, "goalOptions": [1,2,3,4]}) //discard goalOptions
+        resultData = Object.assign(resultData, {[element["data_key"]]: value})
       });
       if (Array.isArray(data)) {
         data.forEach(element => {
