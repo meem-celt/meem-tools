@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Injectable({
   providedIn: 'root'
@@ -44,10 +45,11 @@ export class MetaDataAutoPopulateService {
         if (Object.keys(wizard).length > 0) {
           if (value['meta'] && value['meta'].hasOwnProperty('populateMetadataModal')) {
             const populateMetadataModal = value['meta']['populateMetadataModal'];
+            const mappingObj = value['meta']['populateMetadataModal']['mappingKeys'];
             if (wizard && wizard.hasOwnProperty(populateMetadataModal['lookUpKey'])) {
               const serverName = wizard[populateMetadataModal['lookUpKey']]['name'];
               const mappingKeys = populateMetadataModal[serverName];
-              this.getLineItemData(value, wizard, wizardProcessed, mappingKeys);
+              this.getLineItemData(value, wizard, wizardProcessed, mappingKeys, mappingObj);
             }
           } else {
             this.getLineItemData(value, wizard, wizardProcessed);
@@ -71,7 +73,7 @@ export class MetaDataAutoPopulateService {
     return initialValue;
   }
 
-  getLineItemData(value, wizard, wizardProcessed, mappingKeys?) {
+  getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
     this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
       let formattedResult = {};
       let obj = {};
@@ -89,6 +91,11 @@ export class MetaDataAutoPopulateService {
           }
         }
       });
+      if(mappingObj && typeof(mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
+        let newMappingObj = Utility.renameKeyWithNewName(mappingObj, obj)
+        obj = { ...obj, ...newMappingObj };
+      }
+
       formattedResult = { ...formattedResult, ...obj };
       delete formattedResult['id'];
       wizard = { ...wizard, ...formattedResult };
