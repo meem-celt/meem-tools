@@ -99,48 +99,59 @@ export class ApprovalButtonComponent implements OnInit {
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
+  setSubmitForApproval() {
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      const isApproval = result.findIndex(el => el.name === "submitForApprovals");
+      if (isApproval > -1) {
+        this.isSubmitToCreateDeal = false;
+        this.ifExist.emit({'type': "isSubmitToCreateDeal", value : this.isSubmitToCreateDeal});
+        const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
+        if (isCheckTypeForApprovals > -1) {
+          let params = {};
+          if (result[isCheckTypeForApprovals] && result[isCheckTypeForApprovals].name) {
+            params = { "lineitem_type__in": result[isCheckTypeForApprovals].name.split('=')[1] };
+          }
+          this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
+            if (result) {
+              this.isApproval = result > 0 ? true : false;
+              this.ifExist.emit({'type': "isApproval", value : this.isApproval});
+              this.buttonText = this.utilService.setClientNameConvention('Submit For Approval');
+              this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText' ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
+              this.setSubmitApprovalConfirmModalText();
+            }
+          });
+        } else {
+          let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+          this.setApprovalButton(false, this.utilService.setClientNameConvention('Submit For Approval'), confirmModalText);
+        }
+      } else {
+        let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?'
+        this.setApprovalButton(true, this.utilService.setClientNameConvention('Submit For Approval') !== 'Submit For Approval' ? this.utilService.setClientNameConvention('Submit For Approval') : 'Submit', confirmModalText);
+      }
+    });
+  }
+
   async checkForLeadApproval() {
     this.loaded = true;
     await this.checkForApprovalStatus().then(isApprovalRequired => {
       if (isApprovalRequired) {
+         this.setSubmitForApproval()
+      } else {
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const isApproval = result.findIndex(el => el.name === "submitForApprovals");
-          if (isApproval > -1) {
-            this.isSubmitToCreateDeal = false;
-            this.ifExist.emit({'type': "isSubmitToCreateDeal", value : this.isSubmitToCreateDeal});
-            const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
-            if (isCheckTypeForApprovals > -1) {
-              let params = {};
-              if (result[isCheckTypeForApprovals] && result[isCheckTypeForApprovals].name) {
-                params = { "lineitem_type__in": result[isCheckTypeForApprovals].name.split('=')[1] };
+          if (isApproval > - 1) {
+            this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+              if (result) {
+                this.isApproval = result > 0 ? true : false;
+                this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
+                this.buttonText = 'Revoke Approvals';
+                this.cancelText = 'Cancel';
+                this.submitText = 'Revoke';
+                this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
               }
-              this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
-                if (result) {
-                  this.isApproval = result > 0 ? true : false;
-                  this.ifExist.emit({'type': "isApproval", value : this.isApproval});
-                  this.buttonText = 'Submit For Approval';
-                  this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
-                  this.submitText = 'Submit';
-                }
-              });
-            } else {
-              let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
-              this.setApprovalButton(false, 'Submit For Approval', confirmModalText);
-            }
+            });
           } else {
-            let confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?'
-            this.setApprovalButton(true, 'Submit', confirmModalText);
-          }
-        });
-      } else {
-        this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-          if (result) {
-            this.isApproval = result > 0 ? true : false;
-            this.ifExist.emit({'type': "isApproval", value : this.isApproval});       
-            this.buttonText = 'Revoke Approvals';
-            this.cancelText = 'Cancel';
-            this.submitText = 'Revoke';
-            this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
+            this.setSubmitForApproval();
           }
         });
       }
@@ -155,8 +166,8 @@ export class ApprovalButtonComponent implements OnInit {
         this.isSubmitToCreateDeal = isSubmitToCreateDeal;
         this.ifExist.emit({'type': "isSubmitToCreateDeal", value : this.isSubmitToCreateDeal});
         this.buttonText = buttonText;
-        this.confirmModalText = confirmModalText;
-        this.submitText = 'Submit';
+        this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText' ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
+        this.setSubmitApprovalConfirmModalText();
       }
     });
   }
@@ -201,7 +212,7 @@ export class ApprovalButtonComponent implements OnInit {
             }
             if (res['errors'].length === 0 && res['warnings'].length === 0) {
               this.checkIfLeadHasError();
-              this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully');
+              this.setSubmitForApprovalToaster('success');
               this.checkForLeadApproval();
             }
           }
@@ -210,7 +221,7 @@ export class ApprovalButtonComponent implements OnInit {
         if (err) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
-          this.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted');
+          this.setSubmitForApprovalToaster('error');
           this.loaded = false;
           this.checkForLeadApproval();
         }
@@ -269,10 +280,10 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   confirmModalDiscard() {
-    this.modalService.hide(22);
+    this.dataShare.closeDialogBox();
   }
 
-  openApprovalConfirmModal() {
+  openConfirmModal() {
     this.dataShare.showDialogBox({
       icon: 'icon2-warning',
       title: this.submitText + ' Confirmation',
@@ -294,10 +305,6 @@ export class ApprovalButtonComponent implements OnInit {
     });
   }
   
-  openConfirmModal() {
-    this.modalService.show(this.closeConfirmModal, { id: 22, class: 'modal-dialog-centered modal-md' });
-  }
-
   setToast(msg) {
     this.snackbarService.add({
       msg: msg,
@@ -350,7 +357,7 @@ export class ApprovalButtonComponent implements OnInit {
           let isGoalPushStarted = false;
           let isError = false;
           this.isSubmit = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           if (result.flag) {
             this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
@@ -382,7 +389,7 @@ export class ApprovalButtonComponent implements OnInit {
           }
         }
       }, () => {
-        this.modalService.hide(22);
+        this.dataShare.closeDialogBox();
         this.isSubmit = false;
         this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');
       });
@@ -411,6 +418,7 @@ export class ApprovalButtonComponent implements OnInit {
     switch (this.buttonText) {
       case ('Submit For Approval'):
       case ('Submit'):
+      case (this.utilService.setClientNameConvention('Submit For Approval')):
         this.submitApprovalForLead();
         break;
       case ('Approve'):
@@ -432,7 +440,7 @@ export class ApprovalButtonComponent implements OnInit {
 
   setConfigurationError() {
     this.isSubmit = false;
-    this.modalService.hide(22);
+    this.dataShare.closeDialogBox();
     this.setToast('There is some problem with configuration. Please Check configuration');
   }
 
@@ -472,7 +480,7 @@ export class ApprovalButtonComponent implements OnInit {
                   this.adServer = { type: pushData.adServers[0], 'name': `Push to ${pushData.adServers[0]}` }
                 }
                 this.cancelText = 'No';
-                this.submitText = 'Yes';
+                this.submitText = 'Push';
                 this.icon = 'icon2-pushed';
               }
             }, err => {
@@ -483,6 +491,42 @@ export class ApprovalButtonComponent implements OnInit {
           }
         }
       });
+    }
+  }
+
+  setSubmitApprovalConfirmModalText() {
+    switch (this.buttonText) {
+      case ('Push To DAM'):
+        this.confirmModalText = 'Are you sure you want to push the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items to DAM?';
+        break;
+      case ('Submit'):
+        this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and line items under it ?';
+        break;
+      default:
+        this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
+        break;
+    }
+  }
+
+  setSubmitForApprovalToaster(msg) {
+    if (msg === 'success') {
+      switch (this.buttonText) {
+        case ('Push To DAM'):
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully', 'success');
+          break;
+        default:
+          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully', 'success');
+          break;
+      }
+    } else {
+      switch (this.buttonText) {
+        case ('Push To DAM'):
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM', 'error');
+          break;
+        default:
+          this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
+          break;
+      }
     }
   }
 
