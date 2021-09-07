@@ -60,6 +60,11 @@ export class GoalDetailComponent implements OnInit {
         this.getGoalTargetingData();
       }
     });
+    this.dataShare.getReloadTargeting().subscribe(result => {
+      if(result) {
+        this.getSummaryData();
+      }
+    });
   }
 
   ngOnInit() {
