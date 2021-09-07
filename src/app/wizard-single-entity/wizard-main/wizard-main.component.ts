@@ -286,6 +286,7 @@ export class WizardMainComponent implements OnInit {
     if (this.apiCount === customPostUrlLength && this.navigationId && !isError) {
       this.apiCount = 0;
       this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+      this.dataShare.setReloadtargeting(true);
        this.ngOnDestroy();
        // setTimeout(() => {
 

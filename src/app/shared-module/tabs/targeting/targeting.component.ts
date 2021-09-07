@@ -86,9 +86,23 @@ export class TargetingComponent {
     })
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
+
+    this.dataShare.getReloadTargeting().subscribe(result => {
+      if(result) {
+        this.loaded = false;
+        this.isLoadOnce = false;
+        this.formReloaded = false;
+        this.initializeData();
+        this.getActivePreset();
+      }
+    });
   }
 
   ngOnInit() {
+    this.initializeData();
+  }
+
+  initializeData() {
     this.route.params.subscribe(params => {
       this.targetingId = params['id'];
     });

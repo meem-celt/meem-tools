@@ -92,6 +92,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           this.loadTabFromSubscription(result);
         }
       });
+
+      this.dataShare.getReloadTargeting().subscribe(result => {
+        if(result) {
+          this.formAction('reset')
+        }
+      });
   }
 
   ngAfterViewInit() {
