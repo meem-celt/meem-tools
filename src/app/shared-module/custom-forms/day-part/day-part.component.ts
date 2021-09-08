@@ -4,6 +4,7 @@ import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
 import { Snack } from 'src/app/snackbar/model/snack.model';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 
 @Component({
@@ -39,7 +40,7 @@ export class DayPartComponent implements OnInit {
   sortedFormFields = [];
 
   constructor(private fb: FormBuilder, private fieldCS: FieldControlService,
-     private cdr : ChangeDetectorRef, private dataShare: DataShareService) {
+     private cdr : ChangeDetectorRef, private dataShare: DataShareService, private utilService:UtilsService) {
     this.dataShare.getTargetingReset().subscribe(res => {
       if (res['isReset'] && res['formName'] === 'dayPartTargeting') {
         this.timeZoneForm.controls['timeZone'].setValue(res['data'].timeZone)
@@ -177,10 +178,10 @@ export class DayPartComponent implements OnInit {
       this.dayPartValues.push(obj);
       this.dayTimeValues.emit(this.dayPartValues);
     } else {
+      if(this.deadLockErrorMessage !== 'Please resolve the deadlock error first') {
       this.deadLockErrorMessage = 'Please resolve the deadlock error first';
-      const snackMsg: Snack = {'msg':'Please resolve the deadlock error first',
-      'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'};
-      this.dataShare.setSnackbarShow(snackMsg);
+      this.utilService.setToast(this.deadLockErrorMessage,'error');
+      }
     }
   }
 
@@ -199,9 +200,10 @@ export class DayPartComponent implements OnInit {
       this.removeItem(index,formIndex);
     } else {
       if(this.excludeTimeIdArr[formIndex].errorMessage && this.excludeTimeIdArr[formIndex].errorMessage !== ''  ) {
-        this.deadLockErrorMessage = 'Please resolve the deadlock error first';
-        this.dataShare.setSnackbarShow({'msg':'Please resolve the deadlock error first',
-        'action': [{'text' : 'Dismiss',color: '#6C7499'}],'color': '#2F325A;','iconClass': 'icon2-warning'});
+        if(this.deadLockErrorMessage !== 'Please resolve the deadlock error first') {
+          this.deadLockErrorMessage = 'Please resolve the deadlock error first';
+          this.utilService.setToast(this.deadLockErrorMessage,'error');
+        }
       } else {
         this.removeItem(index,formIndex);
       }
@@ -595,9 +597,7 @@ export class DayPartComponent implements OnInit {
 
   setSnackBAr(msg) {
     if (msg !== '') {
-      this.dataShare.setSnackbarShow({
-        'msg': msg,'timeout': 2000, 'action': [{ 'text': 'Dismiss', color: '#6C7499' }], 'color': '#2F325A;', 'iconClass': 'icon2-warning'
-      });
+      this.utilService.setToast(msg,'error');
     }
   }
 

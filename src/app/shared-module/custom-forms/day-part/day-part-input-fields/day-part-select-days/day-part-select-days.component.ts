@@ -94,22 +94,50 @@ export class DayPartSelectDaysComponent  {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
-    this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
-      this.options = result.results;
-      this.valueDropDown = this.form.controls[this.fields.key].value;
-      this.fetchDropdOwnData = true;
-      if (this.isMetaDataId && this.data) {
-        let filterIdsArr = [];
-        this.metaData.map(id => {
-          let res = result.results.find(o => o.id === id);
-          filterIdsArr.push(res[this.fields.metaData.param]);
-        });
-        this.data.includeControlValues = filterIdsArr;
-        this.data.existingValue = 'true';
-        this.isMetaDataId = false;
-        this.valueChange.emit(this.data);
+    let urlArr = [
+      {
+        id: 0,
+        name: "MONDAY"
+      },
+      {
+        id: 1,
+        name: "TUESDAY"
+      },
+      {
+        id: 2,
+        name: "WEDNESDAY"
+      },
+      {
+        id: 3,
+        name: "THURSDAY"
+      },
+      {
+        id: 4,
+        name: "FRIDAY"
+      },
+      {
+        id: 5,
+        name: "SATURDAY"
+      },
+      {
+        id: 6,
+        name: "SUNDAY"
       }
-    });
+    ]
+    this.options = urlArr;
+    this.valueDropDown = this.form.controls[this.fields.key].value;
+    this.fetchDropdOwnData = true;
+    if (this.isMetaDataId && this.data) {
+      let filterIdsArr = [];
+      this.metaData.map(id => {
+        let res = urlArr.find(o => o.id === id);
+        filterIdsArr.push(res[this.fields.metaData.param]);
+      });
+      this.data.includeControlValues = filterIdsArr;
+      this.data.existingValue = 'true';
+      this.isMetaDataId = false;
+      this.valueChange.emit(this.data);
+    }
   }
 
   search(search) {
