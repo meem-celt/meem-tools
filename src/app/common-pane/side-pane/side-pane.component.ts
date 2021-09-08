@@ -413,7 +413,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
         } else if (this.formMeta && this.formMeta['redirectUrl']) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
-        } else {
+        }  else if (this.formMeta && this.formMeta['selfReloadTab']) {
+          this.dataShare.setTabReload(this.formMeta['reloadTab']);
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
+        }else {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
         }
       }
