@@ -323,7 +323,7 @@ export class GoalSummaryComponent implements AfterViewInit {
               presetList.push(element.name)
           });
           const filteredArr = presetList.reduce((acc, current) => {
-            const x = acc.find(item => item.id === current.id);
+            const x = acc.find(item => item === current);
             if (!x) {
               return acc.concat([current]);
             } else {
