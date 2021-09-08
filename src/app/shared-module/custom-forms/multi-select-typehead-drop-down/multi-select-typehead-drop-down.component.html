@@ -7,7 +7,7 @@
     </label>
     <div (clickOutside)="show = false;">
         <div id="textarea" (click)="show = !show; search('')"
-            [ngStyle]="width"
+            [style]="width"
             class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea>
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
                 class="badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">

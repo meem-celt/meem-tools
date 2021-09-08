@@ -55,6 +55,8 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       }
     });
 
+    this.getData();
+
     // Recall the tags
     setTimeout(() => {
       this.calculateTagsShowAble();
