@@ -131,7 +131,6 @@ export class UploadModalComponent {
   }
 
   closeModalWithoutReload(isReset = false) {
-    this.editMode = false;
     if (this.modalRef && !this.insidePane) {
       this.activeFileIndex = 0;
       this.initFileIndexOnEdit = 0;
@@ -161,11 +160,15 @@ export class UploadModalComponent {
       if (isReset) {
         this.formFields = [];
         this.files = [];
+        this.copiedFiles = [];
+        this.copiedFormValue = [];
         this.documentIds = [];
         this.overallForm = new FormArray([]);
-        this.copyOverFields();
+        this.dataShare.setUploadDocsInfo({ type: 'resetUpload' });
+        // this.copyOverFields();
       }
     }
+    this.editMode = false;
   }
 
   copyOverFields() {
@@ -441,7 +444,10 @@ export class UploadModalComponent {
 
   handleFileUpload(files) {
     this.files = [...this.files, files];
-
+    this.formFields.forEach(form => {
+      form.value = '';
+    })
+    
     this.hide = true;
 
     setTimeout(() => {
