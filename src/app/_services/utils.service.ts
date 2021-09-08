@@ -228,8 +228,7 @@ export class UtilsService {
   addEntityTab(entityDetails) {
     if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
       && entityDetails['meta']['show_datatable']) {
-      const tab = entityDetails;
-      this.dataShare.setEntityTab(tab);
+      this.dataShare.setEntityTab(entityDetails);
     }
   }
 }

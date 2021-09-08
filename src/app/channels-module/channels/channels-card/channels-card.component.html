@@ -2,15 +2,15 @@
     <div class="text-capitalize t-14 pw-color card-header loadingAnim">{{ name }}</div>
     <div class="d-flex flex-grow-1 loadingAnim">
         <div class="col-4 left p-0">
-            <div class="d-flex flex-column number-col" style="cursor: pointer;" (click)="getDynamicTab(name)">
+            <div class="d-flex flex-column number-col cursor" (click)="getDynamicTab(name)">
                 <span class="t-12 pw-color">{{ data.total_count }}</span>
                 <span class="text-uppercase sbh-10 cg-color text-nowrap">Total {{ name }}</span>
             </div>
-            <div class="d-flex flex-column number-col" style="cursor: pointer;" (click)="getDynamicTab(objectStates['activeChannelKey']['key'])">
+            <div class="d-flex flex-column number-col cursor" (click)="getDynamicTab(objectStates['activeChannelKey']['key'])">
                 <span class="t-12 pw-color">{{ objectStates.activeChannelKey.count }}</span>
                 <span class="text-uppercase sbh-10 cg-color text-nowrap">Active {{ name }}</span>
             </div>
-            <div class="d-flex flex-column number-col b-none" style="cursor: pointer;" (click)="getDynamicTab(objectStates['newlyAddedKey']['key'])">
+            <div class="d-flex flex-column number-col b-none cursor" (click)="getDynamicTab(objectStates['newlyAddedKey']['key'])">
                 <span class="t-12 pw-color">{{ objectStates.newlyAddedKey.count }}</span>
                 <span class="text-uppercase sbh-10 cg-color text-nowrap">Newly Added</span>
             </div>
