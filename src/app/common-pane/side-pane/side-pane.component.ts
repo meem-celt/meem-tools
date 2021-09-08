@@ -409,14 +409,11 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (this.isActionItemPane) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
         } else if (this.formMeta && this.formMeta['reloadTab']) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url});
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
         } else if (this.formMeta && this.formMeta['redirectUrl']) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
-        }  else if (this.formMeta && this.formMeta['selfReloadTab']) {
-          this.dataShare.setTabReload(this.formMeta['reloadTab']);
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url });
-        }else {
+        } else {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
         }
       }
