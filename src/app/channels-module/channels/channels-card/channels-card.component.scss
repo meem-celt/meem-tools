@@ -1,4 +1,4 @@
-@import 'voiro-color';
+@import "voiro-color";
 
 .card {
     min-height: 272px;
@@ -7,7 +7,7 @@
     .left {
         border-right: 1px solid $border-color;
         div {
-            height: calc(100%/3);
+            height: calc(100% / 3);
         }
         .number-col {
             padding: 16px;
@@ -29,4 +29,8 @@
     max-width: 30px;
     min-height: 30px;
     max-height: 30px;
+}
+
+span:hover {
+    color: white !important;
 }

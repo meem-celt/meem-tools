@@ -48,6 +48,8 @@ export class DataShareService {
     private reloadData = new BehaviorSubject<boolean>(false);
     private dialogBox = new BehaviorSubject<{}>(null);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
+    private entityTab = new BehaviorSubject<{}>(null);
+    private entityTabReload = new BehaviorSubject<{}>(null);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -450,5 +452,21 @@ export class DataShareService {
 
     getDialogBoxState() {
         return this.dialogBox.asObservable();
+    }
+
+    setEntityTab(state) {
+        this.entityTab.next(state);
+    }
+
+    getEntityTab() {
+        return this.entityTab.asObservable();
+    }
+
+    toggleWidgets(state) {
+        this.entityTabReload.next(state);
+    }
+
+    getToggleWidgets() {
+        return this.entityTabReload.asObservable();
     }
 }    

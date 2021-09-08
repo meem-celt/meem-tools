@@ -702,4 +702,13 @@ export class ApiService {
   getListPieWidgetDataNext(url: string) {
     return this.http.get(url, { headers: this.headers });
   }
+
+  getWidgetTabConfigurations(name) {
+    return this.http.get<any>(this.config.widgetTabConfig + '?name=' + name , { headers: this.headers });
+  }
+
+  getObjectStateCount(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?object_state__key=' + key , { headers: this.headers });
+  }
+
 }

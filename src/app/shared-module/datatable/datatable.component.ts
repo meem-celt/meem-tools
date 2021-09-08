@@ -375,7 +375,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.downloadAble = result.download;
         this.filterAble = result.filters;
         this.columnSelectionAble = result.columnSelection;
-        this.uiElement = result.ui_element.name;
+        if (result.ui_element) {
+          this.uiElement = result.ui_element.name;
+        }
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         // Logic to make sure meta column is always the last column
         let meta_column = this.columns.find(column => column.columnType === 'meta');
