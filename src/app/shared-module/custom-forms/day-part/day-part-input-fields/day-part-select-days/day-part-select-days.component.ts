@@ -162,16 +162,20 @@ export class DayPartSelectDaysComponent  {
   }
 
   setValue(value) {
-    const index = this.valueDropDown.findIndex(v => v.id === value.id);
-    if (index > -1) {
-      return;
-    }
     let val = [];
     if (this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
-    this.dayChange.emit(value);
-    val.push(value);
+    const index = val.findIndex(v => v.id === value.id);
+    if (index > -1) {
+      val.splice(index, 1);
+      const textareaIndex = this.textareaTags.findIndex(v => v.id === value.id);
+      if (textareaIndex > -1) {
+        this.textareaTags.splice(textareaIndex, 1);
+      }
+    } else {
+      val.push(value);
+    }
     this.updateValue(val);
     this.calculateTagsShowAble();
   }
