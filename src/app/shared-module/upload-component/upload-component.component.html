@@ -27,8 +27,8 @@
                 <span *ngIf="!checkIfImage(file.name)" class="icon2-ro-doc file-icon"></span>
             </div>
             <div class="file-details-wrapper">
-                <div *ngIf="!file['title']" style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>{{ file.name }}</div>
-                <div *ngIf="file['title']" style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>{{ file.title }}</div>
+                <div *ngIf="!file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file.name }}</div>
+                <div *ngIf="file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file.title }}</div>
                 <div *ngIf="!editMode" class="cg-color t-10">{{ file.size | fileSize }}</div>
                 <div *ngIf="editMode" class="cg-color t-10">{{ (file.documentSize || file.size) | fileSize }}</div>
                 <div *ngIf="form && form['controls'][i]" class="mt-3 t-10 cg-color">
