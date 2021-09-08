@@ -1,6 +1,8 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'app-day-part-select-days',
@@ -27,10 +29,16 @@ export class DayPartSelectDaysComponent  {
   @Output() dayRemove = new EventEmitter();
   dropDownOpen = false;
   fetchDropdOwnData = false;
+  private subject: Subject<any> = new Subject();
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
 
+  ngOnInit() {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchText = searchTextValue.target.value;
+    });
+  }
   ngAfterViewInit() {
     this.getData();
     if (this.form.controls[this.fields.key].value) {
@@ -190,5 +198,10 @@ export class DayPartSelectDaysComponent  {
     val.splice(index, 1);
     this.textareaTags.splice(indexTextareaTags, 1);
     this.updateValue(val);
+  }
+
+  getFilterCount(filterData) {
+    const length = filterData[0] !== -1 ? filterData.length : 0;
+    return length;
   }
 }
