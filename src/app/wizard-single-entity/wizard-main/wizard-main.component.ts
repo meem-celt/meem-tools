@@ -212,6 +212,9 @@ export class WizardMainComponent implements OnInit {
             this.tabChangeFlag = true;
             this.loaded = true;
             this.isDisabled = false;
+            if(this.activeTabIndex !==(this.wizardTabs.length - 1)) {
+              this.isFormSubmitted = false;
+            }
           });
         }
       }
