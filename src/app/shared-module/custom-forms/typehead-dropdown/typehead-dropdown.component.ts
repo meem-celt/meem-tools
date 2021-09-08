@@ -554,14 +554,16 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValuesForDynamicFormLoading(formData) {
-    if (formData.storageType == "sessionStorage" && sessionStorage.getItem(formData.storageKey)) {
-      let displayData = JSON.parse(sessionStorage.getItem(formData.storageKey));
-      formData.lookupKeys.map(ele => {
-        if (displayData.hasOwnProperty(ele)) {
-          displayData[ele] = '';
-        }
+    if (formData.storageType == "sessionStorage" && formData.storageKey) {
+      formData.storageKey.forEach(element => {
+        let displayData = JSON.parse(sessionStorage.getItem(element));
+        formData.lookupKeys.map(ele => {
+          if (displayData.hasOwnProperty(ele)) {
+            delete displayData[ele] ;
+          }
+        });
+        sessionStorage.setItem(element, JSON.stringify(displayData));
       });
-      sessionStorage.setItem(formData.storageKey, JSON.stringify(displayData));
     }
   }
 
