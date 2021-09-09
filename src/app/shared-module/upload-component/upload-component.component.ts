@@ -15,6 +15,8 @@ export class UploadComponent implements OnChanges {
   @Input() form: any;
   @Input() initFileIndex: number;
   @Input() inputFilesArray: any;
+  @Input() activeFormIndex: number;
+  @Input() copiedFiles;
 
   // Emitter is called whenever there is a change in the files array.
   @Output() public fileUploaded = new EventEmitter<any>();
@@ -40,7 +42,7 @@ export class UploadComponent implements OnChanges {
 
           this.filesArray.push(file);
           // Increment active index, switch context to new file.
-          this.activeIndex = this.activeIndex + 1;
+          this.activeIndex = this.filesArray.length;
           this.setActiveTab(this.activeIndex);
           this.fileUploaded.emit(file);
         });

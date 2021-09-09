@@ -107,7 +107,8 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       'isChannelsComponent': this.fields.metaData['isChannelsComponent'] ? true : false,
       'isGenericComponent': this.fields.metaData['isGenericComponent'] ? true : false,
       'isSidePaneEditMode': this.form['isEditForm'] ? true : false,
-      'docs': undefined
+      'docs': undefined,
+      'createMode': true
     });
   }
 

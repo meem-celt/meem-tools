@@ -36,6 +36,7 @@ export class UploadModalComponent {
   closedFromPane: boolean = false;
   deleteId = null;
   uploadOverallFormLength: number;
+  activeFormIndex: number;
 
   overallForm = new FormArray([]);
 
@@ -72,9 +73,13 @@ export class UploadModalComponent {
   ) {
     this.uploadSubscription = this.dataShare.getUploadModal().subscribe(result => {
       //Emptying the files for new records during upload
+      if(result['createMode']) {
+        this.editMode = false;
+      }
       if(!this.editMode) {
         this.files = [];
       }
+
       if (result['isOpened'] === true && !this.closedFromPane) {
         if (result['insidePane'] === true) {
           this.insidePane = true;
@@ -428,6 +433,11 @@ export class UploadModalComponent {
   setActiveFileIndex(index) {
     this.hide = true;
     this.activeFileIndex = index;
+    if(this.editMode) {
+      this.activeFormIndex = index;
+    } else {
+      this.activeFormIndex = index + this.copiedFiles.length;
+    }
     setTimeout(() => {
       this.hide = false;
     }, 600);
