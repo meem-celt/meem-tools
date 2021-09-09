@@ -95,7 +95,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
       this.dataShare.getReloadTargeting().subscribe(result => {
         if(result) {
-          this.formAction('reset')
+         this.isAction = true;
         }
       });
   }
