@@ -30,8 +30,7 @@ export class BulkService {
                 }
             }
         }
-        console.log(data)
-        sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+
     }
 
     
@@ -183,6 +182,12 @@ export class BulkService {
             statusObject["icon"] = "icon2-failed";
         }
         singleData = Object.assign(singleData, statusObject);
+
+        setTimeout(() => {
+            sessionStorage.setItem("wizard", JSON.stringify(this.data));
+            sessionStorage.setItem("wizardProcessed", JSON.stringify(this.data));
+            console.log(this.data)
+        }, 200);
         return singleData;
     }
 
