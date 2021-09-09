@@ -561,6 +561,7 @@ export class TargetingComponent {
       this.isInvalid = true;
     } else {
       this.isInvalid = false;
+      this.formLoad.emit(true);
     }
   }
 

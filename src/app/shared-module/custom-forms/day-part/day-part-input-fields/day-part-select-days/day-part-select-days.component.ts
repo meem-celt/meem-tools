@@ -169,11 +169,13 @@ export class DayPartSelectDaysComponent  {
     const index = val.findIndex(v => v.id === value.id);
     if (index > -1) {
       val.splice(index, 1);
+      this.dayRemove.emit(value.name);
       const textareaIndex = this.textareaTags.findIndex(v => v.id === value.id);
       if (textareaIndex > -1) {
         this.textareaTags.splice(textareaIndex, 1);
       }
     } else {
+      this.dayChange.emit(value);
       val.push(value);
     }
     this.updateValue(val);
