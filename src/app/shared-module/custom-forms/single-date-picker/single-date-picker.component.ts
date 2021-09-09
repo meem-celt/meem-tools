@@ -24,7 +24,6 @@ export class SingleDatePickerComponent implements AfterViewInit {
   disabledValue: string;
   setHeight: string = 'h40';
   minDate: any;
-  valueEntered: boolean = true;
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
@@ -150,10 +149,5 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.fields.disabled = true;
       this.setDisabledValue();
     }
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

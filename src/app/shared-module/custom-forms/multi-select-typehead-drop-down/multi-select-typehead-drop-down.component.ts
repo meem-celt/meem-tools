@@ -430,7 +430,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.calculateTagsShowAble();
     }
     this.form.controls[this.fields.key].markAsTouched();
-    this.checkForUserInput();
   }
 
   isSelect(id) {
@@ -460,7 +459,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.calculateTagsShowAble();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].markAsDirty();
-    this.checkForUserInput();
   }
 
   refreshDropdownData() {
@@ -474,26 +472,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && objScrollHeight !== 0) {
       this.getData();
-    }
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    if (this.form.controls[this.fields.key].value) {
-      if (this.form.controls[this.fields.key].value.length < 1) {
-        if (this.fields.showIsRequired) {
-          this.form.setErrors({ 'customError': 'This is a mandatory field' });
-          this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-          this.cdr.detectChanges();
-        }
-      }
-    }
-    else {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-        this.cdr.detectChanges();
-      }
     }
   }
 }

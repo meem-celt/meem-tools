@@ -275,7 +275,6 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       }
     }
     this.form.controls[this.fields.key].setValue(values);
-    this.checkForUserInput(event);
   };
 
   @HostListener('scroll') scroll() {
@@ -291,10 +290,5 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       return true;
     }
     return false;
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

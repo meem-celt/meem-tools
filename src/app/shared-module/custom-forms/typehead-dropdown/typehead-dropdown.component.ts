@@ -550,7 +550,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
-    this.checkForUserInput();
   }
 
   @HostListener('scroll') scroll() {
@@ -598,11 +597,5 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     } else {
       return false;
     }
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    this.fieldCS.checkInput(this.form, this.fields);
-    this.cdr.detectChanges();
   }
 }

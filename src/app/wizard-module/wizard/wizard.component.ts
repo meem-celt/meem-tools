@@ -44,38 +44,35 @@ export class WizardComponent implements OnInit, OnDestroy {
   changeTabFlag = 0;
   sessionStorageUpdate = false;
   modalSubscription;
-  detailForm: any;
-  detailFormFields: any;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private router: Router,
     private service: ApiService,
     private utilService: UtilsService, private fieldCS: FieldControlService,
-    private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
-    this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
-      if (result['isOpened']) {
-        this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Populate from Line Item",
-          message: "Would you like to populate the associated Line Item Metadata and Targeting?",
-          actions: [
-            {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => { }
-            }, {
-              text: "Populate",
-              class: "btn btn-primary sbh-14 btn-lg",
-              onClick: () => {
-                this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
+    private dataShare: DataShareService) {
+      this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
+        if (result['isOpened']) {
+          this.dataShare.showDialogBox({
+            icon: "icon2-warning",
+            title: "Populate from Line Item",
+            message: "Would you like to populate the associated Line Item Metadata and Targeting?",
+            actions: [
+              {
+                text: "Cancel",
+                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                onClick: () => {}
+              }, {
+                text: "Populate",
+                class: "btn btn-primary sbh-14 btn-lg",
+                onClick: () => {
+                  this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
+                }
               }
-            }
-          ]
-        });
-      }
-    });
-    this.dataShare.getCurrentForm().subscribe(result => this.detailForm = result);
+            ]
+          });
+        }
+      })
   }
 
   ngOnInit(): void {
@@ -148,24 +145,12 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
-    if (jump === 1) {
-      let valid = this.checkForValidation();
-      if (valid) {
-        this.changeTabFlag = jump;
-        this.submit += 1;
-        this.jump += jump;
-        setTimeout(() => {
-          this.changeTabFlag = 0;
-        }, 1500);
-      }
-    } else {
-      this.changeTabFlag = jump;
-      this.submit += 1;
-      this.jump += jump;
-      setTimeout(() => {
-        this.changeTabFlag = 0;
-      }, 1500);
-    }
+    this.changeTabFlag = jump;
+    this.submit += 1;
+    this.jump += jump;
+    setTimeout(() => {
+      this.changeTabFlag = 0;
+    }, 1500);
   }
 
   initializeMetadataHandler() {
@@ -292,8 +277,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   }
 
   submitWizard() {
-    let valid = this.checkForValidation();
-    if (valid) {
+    if (this.wizardData && this.wizardData['url']) {
       if (this.wizardData && this.wizardData['url']) {
         this.isFormSubmitted = true;
         let url = this.wizardData['url'];
@@ -504,14 +488,6 @@ export class WizardComponent implements OnInit, OnDestroy {
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
     event.preventDefault();
-  }
-
-  checkForValidation() {
-    let isValid = true;
-    this.detailFormFields = JSON.parse(localStorage.getItem('currentFormFields'));
-    isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields, []);
-    this.cdr.detectChanges();
-    return isValid;
   }
 
   ngOnDestroy() {

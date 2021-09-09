@@ -50,7 +50,6 @@ export class MultiSelectCheckboxComponent implements AfterViewInit {
     }
     this.selectedItems[object_id] = event.target.checked;
     this.form.controls[this.fields.key].setValue(this.id_list.toString());
-    this.checkForUserInput();
   };
 
   setValue(value) {
@@ -83,15 +82,5 @@ export class MultiSelectCheckboxComponent implements AfterViewInit {
     //   return true;
     // }
     // return false;
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    if (this.form.controls[this.fields.key].value.length < 1) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-      }
-    }
   }
 }

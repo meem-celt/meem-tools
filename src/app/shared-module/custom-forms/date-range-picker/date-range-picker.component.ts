@@ -184,11 +184,4 @@ export class DateRangePickerComponent implements AfterViewInit {
   get isSameComponent() {
     return this.fields.controlType === InputFieldConfig.datepickerRange;
   }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    this.fieldCS.checkInput(this.form, this.fields);
-    this.cdr.detectChanges();
-  }
-
 }

@@ -14,8 +14,6 @@ import { Subscription } from 'rxjs';
 export class BasicDetailsComponent implements OnInit {
 
   @Output() public formValid = new EventEmitter<boolean>();
-  @Output() public currentForm = new EventEmitter<any>();
-  @Output() public currentFormFields = new EventEmitter<any>();
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
@@ -38,7 +36,6 @@ export class BasicDetailsComponent implements OnInit {
     private service: ApiService,
   ) {
     this.form = this.fieldCS.toFormGroup([]);
-    this.dataShare.setCurrentForm(this.form);
     this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
       if (state['currentIndex'] === this.localIndex) {
         this.onSubmit();
@@ -97,15 +94,11 @@ export class BasicDetailsComponent implements OnInit {
 
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
-      this.currentForm.emit(this.form);
-      this.currentFormFields.emit(this.fields);
     });
 
     this.form.statusChanges.subscribe(res => {
       if (this.form.errors && Object.keys(this.form.errors).length > 0) {
         this.formValid.emit(false);
-        this.currentForm.emit(this.form);
-        this.currentFormFields.emit(this.fields);
       }
     });
   }

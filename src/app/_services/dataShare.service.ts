@@ -47,7 +47,6 @@ export class DataShareService {
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
     private dialogBox = new BehaviorSubject<{}>(null);
-    private currentForm = new BehaviorSubject<{}>(null);
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
@@ -443,12 +442,6 @@ export class DataShareService {
 
     getDialogBoxState() {
         return this.dialogBox.asObservable();
-    }
-    getCurrentForm() {
-        return this.currentForm.asObservable();
-    }
-    setCurrentForm(state) {
-        this.currentForm.next(state);
     }
     getApprovalRequiredStatus() {
         return this.checkApprovalStatus.asObservable();

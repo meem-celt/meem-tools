@@ -7,7 +7,6 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { format } from 'date-fns';
-import { ViewportScroller } from '@angular/common';
 @Component({
   selector: 'app-side-pane',
   templateUrl: './side-pane.component.html',
@@ -58,7 +57,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
-  private vps: ViewportScroller;
   saved = false;
 
   formFieldOrderingState: OrderingState[] = [];
@@ -446,7 +444,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    this.checkForValidation();
     if (this.form.valid) {
       this.disabled = true;
       let values;
