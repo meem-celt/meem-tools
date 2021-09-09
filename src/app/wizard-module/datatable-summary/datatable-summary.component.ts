@@ -20,6 +20,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   bulkOperationType: string;
 
   constructor() {
+    this.loadData();
     this.setBulkOperationType();
   }
 
