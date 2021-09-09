@@ -19,6 +19,7 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
   @Output() keyChange = new EventEmitter();
   disableForm = false;
   fetchDropdOwnData = false;
+  update = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
@@ -91,9 +92,6 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
         if (this.form['_parent']['positionSelectedId']) {
           const excludedName = this.form['_parent']['positionSelectedId'];
           let params = {};
-          if (excludedName.length > 0) {
-            params['name!'] = excludedName.join(', ');
-          }
           this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
             this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
             this.fetchDropdOwnData = true;
@@ -103,29 +101,11 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
       if (this.fields.key === 'midrollIndex') {
         if (this.form['_parent']['Midroll']) {
           const excludedName = this.form['_parent']['Midroll'];
-          if (excludedName.length > 0) {
-            if (excludedName.includes("0")) {
-              this.options = [];
-            } else {
-              let params = {};
-              if (excludedName.length > 0) {
-                params['index__in!'] = excludedName.join(',');
-                if (!params['index__in!'].includes('0')) {
-                  params['index__in!'] = params['index__in!'].concat(',0');
-                }
-              }
-              this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
-                this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
-                this.fetchDropdOwnData = true;
-              });
-            }
-          } else {
-            let params = {};
-            this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
-              this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id !== id));
-              this.fetchDropdOwnData = true;
-            });
-          }
+          let params = {};
+          this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params) + '&fields=name,id')).subscribe((result) => {
+            this.options = this.options.filter(o => result.results.some(({ id, name }) => o.id === id && o.name === o.name));
+            this.fetchDropdOwnData = true;
+          });
         }
       }
     }
@@ -140,6 +120,9 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
         this.disableForm = true;
       } else if (this.fields.key === 'midrollIndex' && this.form['positionSelected'] === 'MIDROLL') {
         this.disableForm = false;
+        if(!this.form.controls[this.fields.key].value) {
+          this.valueDropDown = '';
+        }
         if (!this.form['_parent']['Midroll']) {
           if (this.form.value.midrollIndex) {
             this.form['_parent']['Midroll'] = [this.form.value.midrollIndex];
@@ -169,6 +152,11 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
       this.options = result.results;
       this.fetchDropdOwnData = true;
       if (this.fields.key === 'midrollIndex') {
+        if(!this.form['positionSelected']) {
+          this.valueDropDown = { 'index': 0, 'name': 'Any' };
+          this.form.controls[this.fields.key].setValue(parseInt("0"));
+          this.disableForm = true;
+        }
         if (this.options) {
           if (typeof this.form.controls[this.fields.key].value === "string") {
             this.form.controls[this.fields.key].setValue(parseInt(this.form.controls[this.fields.key].value));
@@ -220,4 +208,4 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
     return false;
   }
 
-}
+} 
