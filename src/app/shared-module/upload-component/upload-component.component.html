@@ -23,8 +23,8 @@
                 <span *ngIf="file && file.type && !file.type.includes('image')" class="icon2-ro-doc file-icon"></span>
             </div>
             <div *ngIf="editMode" class="file-icon-wrapper">
-                <img *ngIf="checkIfImage(file.name)" class="image-preview" [src]="file['documentUrl || url']" />
-                <span *ngIf="!checkIfImage(file.name)" class="icon2-ro-doc file-icon"></span>
+                <img *ngIf="checkIfImage(file.documentName || file.name)" class="image-preview" [src]="file['file'] || file['url'] || file['documentUrl']" />
+                <span *ngIf="!checkIfImage(file.documentName || file.name)" class="icon2-ro-doc file-icon"></span>
             </div>
             <div class="file-details-wrapper">
                 <div *ngIf="!file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file.name }}</div>
