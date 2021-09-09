@@ -232,7 +232,7 @@ export class ApiService {
   }
 
   putFormDataBaseURL(url, id, data): Observable<any> {
-    return this.http.put<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
+    return this.http.put<any>(this.config.baseUrl + url + (id ? id  + '/': '') , data, { headers: new HttpHeaders() });
   }
 
   patchFormDataBaseURL(url, id, data): Observable<any> {
