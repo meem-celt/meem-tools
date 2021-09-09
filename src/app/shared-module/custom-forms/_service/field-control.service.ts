@@ -650,32 +650,67 @@ export class FieldControlService {
     return formData;
   }
 
-  checkForValidation(form: any, fields: any) {
+  checkForValidation(form: any, fields: any, formArrayNames: any) {
     let valid = true;
     const fieldsWithError = [];
     fields.forEach(field => {
       if (field.required) {
-        if (Array.isArray(form.controls[field.key].value)) {
-          if (field.controlType == 'datepickerRangeWithTimepicker') {
-            form.controls[field.key].value.forEach(element => {
-              if (isNaN(element.getDate())) {
+        if (form.controls[field.key]) {
+          if (Array.isArray(form.controls[field.key].value)) {
+            if (field.controlType == 'datepickerRangeWithTimepicker') {
+              form.controls[field.key].value.forEach(element => {
+                if (isNaN(element.getDate())) {
+                  valid = false;
+                  form.controls[field.key].setErrors({ 'customError': 'This is a mandatory field' });
+                  fieldsWithError.push(field);
+                }
+              });
+            }
+            if (form.controls[field.key].value.length <= 0) {
+              valid = false;
+              form.controls[field.key].setErrors({ 'customError': 'This is a mandatory field' });
+              fieldsWithError.push(field);
+            }
+          } else {
+            if (form.controls[field.key]) {
+              if (!form.controls[field.key].value) {
                 valid = false;
                 form.controls[field.key].setErrors({ 'customError': 'This is a mandatory field' });
                 fieldsWithError.push(field);
               }
-            });
-          }
-          if (form.controls[field.key].value.length <= 0) {
-            valid = false;
-            form.controls[field.key].setErrors({ 'customError': 'This is a mandatory field' });
-            fieldsWithError.push(field);
+            }
           }
         } else {
-          if (!form.getRawValue()[field.key]) {
-            valid = false;
-            form.controls[field.key].setErrors({ 'customError': 'This is a mandatory field' });
-            fieldsWithError.push(field);
-          }
+          // Checking for Form Arrays
+          formArrayNames.forEach(name => {
+            if (form.controls[name].controls[0].controls[field.key]) {
+              if (Array.isArray(form.controls[name].controls[0].controls[field.key].value)) {
+                if (field.controlType == 'datepickerRangeWithTimepicker') {
+                  form.controls[name].controls[0].controls[field.key].value.forEach(element => {
+                    if (isNaN(element.getDate())) {
+                      valid = false;
+                      form.controls[name].controls[0].controls[field.key].setErrors({ 'customError': 'This is a mandatory field' });
+                      fieldsWithError.push(field);
+                    }
+                  });
+                }
+                if (form.controls[name].controls[0].controls[field.key].value.length <= 0) {
+                  valid = false;
+                  form.controls[name].controls[0].controls[field.key].setErrors({ 'customError': 'This is a mandatory field' });
+                  fieldsWithError.push(field);
+                }
+              } else {
+                if (form.controls[name].controls[0].controls[field.key]) {
+                  if (!form.controls[name].controls[0].controls[field.key].value) {
+                    valid = false;
+                    form.controls[name].controls[0].controls[field.key].setErrors({ 'customError': 'This is a mandatory field' });
+                    fieldsWithError.push(field);
+                  }
+                }
+              }
+            }
+
+          });
         }
       } else {
         if (form.controls[field.key]) {
@@ -683,6 +718,16 @@ export class FieldControlService {
             valid = false;
             fieldsWithError.push(field);
           }
+        } else {
+          // Checking for Form Arrays
+          formArrayNames.forEach(name => {
+            if (form.controls[name].controls[0].controls[field.key]) {
+              if (form.controls[name].controls[0].controls[field.key].errors) {
+                valid = false;
+                fieldsWithError.push(field);
+              }
+            }
+          });
         }
       }
     });

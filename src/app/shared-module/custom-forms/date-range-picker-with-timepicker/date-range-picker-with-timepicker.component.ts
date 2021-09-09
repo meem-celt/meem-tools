@@ -112,6 +112,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     } else {
       console.error("daterange time picker error", event);
       this.checkForUserInput();
+      this.cdr.detectChanges();
     }
   }
 
@@ -143,5 +144,6 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   // Function to Check Whether User has Entered Value
   checkForUserInput() {
     this.fieldCS.checkInput(this.form, this.fields);
+    this.cdr.detectChanges();
   }
 }
