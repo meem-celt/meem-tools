@@ -76,7 +76,7 @@ export class WizardFormPaneComponent {
 
   checkForValidation() {
     let isValid = true;
-    isValid = this.fieldCS.checkForValidation(this.form, this.fields, []);
+    isValid = this.fieldCS.checkForValidation(this.form, this.fields);
     return isValid;
   }
 }

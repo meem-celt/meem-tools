@@ -203,7 +203,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
   }
 
   checkForValidation() {
-    this.fieldCS.checkForValidation(this.reportFilterForm, this.reportFields, []);
+    this.fieldCS.checkForValidation(this.reportFilterForm, this.reportFields);
   }
 
 }

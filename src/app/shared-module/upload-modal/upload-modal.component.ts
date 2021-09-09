@@ -606,7 +606,7 @@ export class UploadModalComponent {
     if (this.formFields.length > 0 && this.overallForm.controls.length > 0) {
       for (let index in this.overallForm.controls) {
         let form: any = this.overallForm.controls[index];
-        isValid = this.fieldCS.checkForValidation(form, this.formFields, []);
+        isValid = this.fieldCS.checkForValidation(form, this.formFields);
       }
     } else {
       this.fileLoaded = false;

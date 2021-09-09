@@ -63,9 +63,6 @@ export class TargetingComponent {
   showPresetDropDown = false;
   disabled = false;
   isLoadOnce = false;
-  overallFields = [];
-  overallForm = [];
-  formArrayNames = [];
 
 
   constructor(private service: ApiService,
@@ -89,6 +86,7 @@ export class TargetingComponent {
     })
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
+    this.dataShare.setCurrentForm(this.form);
   }
 
   ngOnInit() {
@@ -232,7 +230,7 @@ export class TargetingComponent {
             this.targetingData["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
           }
           this.getFormValues(form_name);
-          if (this.targetingData && !this.targetingData.hasOwnProperty(form_name)) {
+          if(this.targetingData && !this.targetingData.hasOwnProperty(form_name)) {
             let fields = this.allFormConfigurations[form_name][0] ? this.allFormConfigurations[form_name][0].fields.map(el => el.key) : [];
             if (!this.formValues[form_name]) {
               this.formValues[form_name] = {};
@@ -355,7 +353,6 @@ export class TargetingComponent {
           if (!this.form.controls[this.formArrayName]) {
             this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(config, config.fields, this.formArrayName, this.formValues), this.formArrayName);
           }
-          this.formArrayNames.push(this.formArrayName);
         }
         else if (config) {
           this.isFormArray = false;
@@ -368,13 +365,7 @@ export class TargetingComponent {
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
       };
-      this.overallFields.push(this.formFields);
-      this.overallForm.push(this.form);
     }
-    if (formName === 'trackersAndUrl') {
-      this.pushToCurrentFormfield();
-    }
-
   }
 
   onTabSelect(form_name, name) {
@@ -476,13 +467,13 @@ export class TargetingComponent {
     }
   }
 
-  setToast(msg, type) {
+  setToast(msg,type) {
     this.formLoad.emit(true);
-    this.utilService.setToast(msg, type);
+    this.utilService.setToast(msg,type);
   }
 
   onSubmit(formWizard) {
-    if (this.targetingType === 'goal') {
+    if (this.targetingType === 'goal' ) {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
@@ -490,11 +481,11 @@ export class TargetingComponent {
         if (result) {
           this.disableUpdate.emit(false);
           this.targetingDataChange.emit(true);
-          this.setToast('Goal targeting has been updated', 'success');
+          this.setToast('Goal targeting has been updated','success');
         }
       }, err => {
         this.disableUpdate.emit(false);
-        this.setToast('Goal targeting has not been updated', 'error');
+        this.setToast('Goal targeting has not been updated','error');
       });
     } else if (this.preset === "proposalLineItemTargetingPreset") {
       this.disableUpdate.emit(true);
@@ -547,11 +538,11 @@ export class TargetingComponent {
                 window.location.reload();
               });
             } else {
-              this.setToast('Line item targeting has been updated', 'success');
+              this.setToast('Line item targeting has been updated','success');
             }
           }
         }, err => {
-          this.setToast('Line item targeting could not be updated', 'error');
+          this.setToast('Line item targeting could not be updated','error');
           this.disableUpdate.emit(false);
         });
       }
@@ -629,12 +620,6 @@ export class TargetingComponent {
         }
       });
     }
-  }
-
-  pushToCurrentFormfield() {
-    localStorage.setItem('currentFormFields', JSON.stringify(this.overallFields));
-    localStorage.setItem('currentFormArrayNames', JSON.stringify(this.formArrayNames));
-    this.dataShare.setCurrentForm(this.overallForm);
   }
 
   ngOnDestroy() {
