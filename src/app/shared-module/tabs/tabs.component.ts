@@ -73,7 +73,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   showMax: number = 2;
   initialLoaded: boolean;
   initialTabLoaded: boolean = false;
-
+  load = true;
   // Entity Tab
   entityTabData: any;
   isEntityTabExpanded = false;
@@ -580,7 +580,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       }
       this.getTabCount();
-      if (this.data && this.data[0]) {
+      if (this.data && this.data[0] && this.load) {
         this.loadTab(this.data[0]);
       }
       this.isShowAble = this.result[0].isShowAble;
@@ -645,6 +645,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (this.showEntityTab) {
       if (this.result && this.result[0] && this.result[0].tab) {
         this.result[0].tab.push(this.entityTabData);
+        this.load = false;
         this.getTabs();
         this.selectedTabOption = this.entityTabData;
       }
