@@ -1,4 +1,3 @@
-import { storage } from "firebase";
 import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 
@@ -6,9 +5,7 @@ export class BulkService {
     config: any;
     data: any;
 
-    constructor(private apiService: ApiService) {
-
-    }
+    constructor(private apiService: ApiService) { }
 
     process(data, path) {
         if (path.length === 0) {
@@ -33,7 +30,7 @@ export class BulkService {
 
     }
 
-    
+
     processData(config, data) {
         this.data = data;
         this.config = config;
@@ -45,7 +42,7 @@ export class BulkService {
             }
         }
     }
-    
+
     getDataFromObject(singleData, dataConfig) {
         let localData;
         if (singleData && dataConfig) {
@@ -58,16 +55,15 @@ export class BulkService {
             if (includingKeysFromJSON && Array.isArray(includingKeysFromJSON)) {
                 localData = Object.entries(singleData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
                 // if (isTargetingComponent) {
-                    //     newSubmitFormData = newSubmitFormData['targetingJSON'];
-                    // }
-                }
+                //     newSubmitFormData = newSubmitFormData['targetingJSON'];
+                // }
             }
-            
-            return localData
         }
-        
-        
-        
+        return localData
+    }
+
+
+
     async processSingleData(singleData) {
         let response;
         if (this.config && this.config.hasOwnProperty('api_urls')) {
@@ -81,9 +77,9 @@ export class BulkService {
                     let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index + 1);
                     apiOrderingSeqArr.forEach(element => {
                         singleData = this.appendAdditionalData(element, singleData);
-                        response = this.createEditWizardData(element, singleData, response).then(result =>{
+                        response = this.createEditWizardData(element, singleData, response).then(result => {
                             if ("result" in result) {
-                                singleData = this.updateProcessedData(singleData, result, index+1, api_urls.length);
+                                singleData = this.updateProcessedData(singleData, result, index + 1, api_urls.length);
                                 response = response["result"];
                             }
                         });
@@ -94,7 +90,7 @@ export class BulkService {
                         singleData = this.appendAdditionalData(api_urls[0], singleData);
                         response = await this.createEditWizardData(api_urls[0], singleData, response);
                         if ("result" in response) {
-                            singleData = this.updateProcessedData(singleData, response, index+1, api_urls.length)
+                            singleData = this.updateProcessedData(singleData, response, index + 1, api_urls.length)
                             response = response["result"]
                         }
                     }
@@ -110,7 +106,7 @@ export class BulkService {
         if (metaDataURL) {
             if ("parseURL" in metaDataURL && "url" in metaDataURL && metaDataURL["parseURL"] && previousResponse) {
                 url = eval(metaDataURL["url"]);
-            }else{
+            } else {
                 url = metaDataURL["url"];
             }
             if (metaDataURL['checkToBypassAPI']) {
@@ -159,26 +155,26 @@ export class BulkService {
         return data
     }
 
-    updateProcessedData(singleData, result, currentIndex=0, total=0) {
+    updateProcessedData(singleData, result, currentIndex = 0, total = 0) {
         let statusObject
-        if (!("bulkcreationstatus" in singleData)){
+        if (!("bulkcreationstatus" in singleData)) {
             statusObject = {
                 "bulkcreationstatus": {
                     "icon": "",
                     "completed": currentIndex,
                     "total": total,
-                    "text": String(currentIndex)+"/"+String(total)
+                    "text": String(currentIndex) + "/" + String(total)
                 }
             };
             singleData = Object.assign(singleData, statusObject)
         }
         statusObject = singleData["bulkcreationstatus"];
         statusObject["total"] = total;
-        statusObject["text"] =  String(currentIndex)+"/"+String(total);
+        statusObject["text"] = String(currentIndex) + "/" + String(total);
         statusObject["completed"] = currentIndex;
-        if(result && "status" in result && result["status"]){
+        if (result && "status" in result && result["status"]) {
             statusObject["icon"] = "icon2-ready";
-        }else{
+        } else {
             statusObject["icon"] = "icon2-failed";
         }
         singleData = Object.assign(singleData, statusObject);

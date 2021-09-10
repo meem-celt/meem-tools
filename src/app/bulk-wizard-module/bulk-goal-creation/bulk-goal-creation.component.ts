@@ -1,4 +1,6 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -39,12 +41,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
 
   formGroupConfigAdServer: any = {};
 
+  loader = true;
+
   constructor(private api: ApiService,
-    private snackbarService: SnackbarService) { }
+    private snackbarService: SnackbarService,
+    private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
     this.isValid.emit(true);
-    // this.setAdserversList();
+    this.setAdserversList();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -84,13 +89,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
     
     this.overridePageTitle(data['leadType']['name']);
     this.overrideType(data['leadType']['name']);
-    this.overrideURL(data['leadType']['name'])
+    this.overrideURL(data['leadType']['name']);
+    this.setFormGroupConfig(data['leadType']['name']);
     this.api.getBaseURL(this.existingBulkOperationURL.concat(leadID)).subscribe(result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
             && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
-        sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": result['raw'] })));
-        sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": result['processed'] })));
-        this.loadData();
+        this.firstLoad(result, data['leadType']['name'], data, processedData);
       } else {
         this.loadData();
       }
@@ -98,6 +102,24 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       console.log(error);
       this.loadData();
     });
+  }
+
+  firstLoad(result, leadType, data, processedData) {
+    if (this.adServerList && this.formGroupConfigAdServer && Object.keys(this.formGroupConfigAdServer).length === this.adServerList.length) {
+      this.processData(result['raw']).then(output => {
+        sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
+      });
+      this.processData(result['processed']).then(output => {
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": output })));
+        setTimeout(() => {
+          this.loadData();
+        }, 500);
+      });
+    } else {
+      setTimeout(() => {
+        this.firstLoad(result, leadType, data, processedData);
+      }, 500);
+    }
   }
 
   setAdServerFilters(leadType) {
@@ -133,6 +155,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   }
 
   loadData() {
+    this.loader = false;
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
@@ -254,33 +277,51 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   }
 
   setFormGroupConfig(leadType) {
-    this.adServerList.forEach(adServer => {
-      this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(result => {
-        Object.assign(this.formGroupConfigAdServer, {[adServer['name']]: result});
-      })
-    });
-  }
-
-
-  getBulkOperationData(leadId, leadType) {
-    let data = [];
-    this.setFormGroupConfig(leadType);
-    if (this.adServerList !== null && Object.keys(this.formGroupConfigAdServer).length === this.adServerList.length) {
-      this.api.getLineItemCore(this.api.toQueryParams({'lead': leadId, 'fields': 'id,name,rate,startDate,endDate,discount,delivered_revenue,booked_revenue,quantity,value', 'noPagination': "true"})).subscribe(lineItems => {
-        data = lineItems;
-        data.forEach(lineItem => {
-          
-        });
+    if (this.adServerList) {
+      this.adServerList.forEach(adServer => {
+        this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(result => {
+          Object.assign(this.formGroupConfigAdServer, {[adServer['name']]: result});
+        })
       });
     } else {
       setTimeout(() => {
-        this.getBulkOperationData(leadId, leadType);
+        this.setFormGroupConfig(leadType);
       }, 200);
     }
   }
 
-  getGoalsAndTargeting() {
-    
+
+
+  async processData(data) {
+    let output = [];
+    data.forEach(async element => {
+      let temp = [];
+      await element['goals'].forEach(el => {
+        temp.push(this.formValidataion(el));
+      });
+      Object.assign(element, { 'goals': temp });
+      output.push(element);
+    });
+    return output;
   }
 
+  formValidataion(value) { 
+    if (value && value.hasOwnProperty('server')) {
+      let current_adserver;
+      if (Number.isInteger(value['server'])) {
+        current_adserver = this.adServerList.filter(el => el['id'] === value['server']);
+      } else {
+        current_adserver = this.adServerList.filter(el => el['name'] === value['server']['name']);
+      }
+      if (current_adserver.length > 0) {
+        current_adserver = current_adserver[0];
+        let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
+        fields = this.fieldCS.populateValuesToFormFields(fields, value);
+        let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
+        this.fieldCS.setValueToFormControl(formGroup, fields, value);
+        return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
+                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': value['server']});
+      }
+    }
+  }
 }
