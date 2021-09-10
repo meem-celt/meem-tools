@@ -85,6 +85,12 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
                   this.loaded = true;
                 });
               break;  
+              case 'uploadTicketDocs':
+                this.service.getDocumentsArray('core/ticketAttachments/?ticket=', this.form['recordId'] || this.pageId).subscribe(result => {
+                  this.uploadDocsInfo = result.results;
+                  this.loaded = true;
+                });
+              break;
             }
           }
         } else {
