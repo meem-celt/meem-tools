@@ -9,37 +9,43 @@ import { Utility } from 'src/app/_helper/utils';
 export class MetaDataAutoPopulateService {
   modalSubscription;
   isMetaDataPopulate;
+  isModalOpen  = false;
   constructor(private dataShare: DataShareService,
     private service: ApiService) { }
 
   getPopulateMetadataModal(result) {
     if (result['isOpened']) {
-      return this.dataShare.showDialogBox({
-        icon: "icon2-warning",
-        title: "Populate from Line Item",
-        message: "Would you like to populate the associated Line Item Metadata and Targeting?",
-        isBackdropDisabled: true,
-        actions: [
-          {
-            text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-            onClick: () => { this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': { 'id': result['id'], 'key': result['key'] } }); }
-          }, {
-            text: "Populate",
-            class: "btn btn-primary sbh-14 btn-lg",
-            onClick: () => {
-              return this.populateFromMetadata({ 'id': result['id'], 'key': result['key'], 'meta': result['meta'] });
+      if(!this.isModalOpen) {
+        this.isModalOpen = true;
+        return this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Populate from Line Item",
+          message: "Would you like to populate the associated Line Item Metadata and Targeting?",
+          isBackdropDisabled: true,
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { 
+                this.isModalOpen = false;
+                this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': { 'id': result['id'], 'key': result['key'] } }); }
+            }, {
+              text: "Populate",
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.isModalOpen = false;
+                return this.populateFromMetadata({ 'id': result['id'], 'key': result['key'], 'meta': result['meta'] });
+              }
             }
-          }
-        ]
-      });
+          ]
+        });
+      }
     }
   }
 
   populateFromMetadata(value) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
     let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-
     switch (value['key']) {
       case 'lineItem':
         if (Object.keys(wizard).length > 0) {
@@ -47,7 +53,7 @@ export class MetaDataAutoPopulateService {
             const populateMetadataModal = value['meta']['populateMetadataModal'];
             const mappingObj = value['meta']['populateMetadataModal']['mappingKeys'];
             if (wizard && wizard.hasOwnProperty(populateMetadataModal['lookUpKey'])) {
-              const serverName = wizard[populateMetadataModal['lookUpKey']]['name'];
+              const serverName = wizard && wizard[populateMetadataModal['lookUpKey']] &&  wizard[populateMetadataModal['lookUpKey']]['name'] ? wizard[populateMetadataModal['lookUpKey']]['name'] : '';
               const mappingKeys = populateMetadataModal[serverName];
               this.getLineItemData(value, wizard, wizardProcessed, mappingKeys, mappingObj);
             }
@@ -81,7 +87,7 @@ export class MetaDataAutoPopulateService {
         if (result.hasOwnProperty(key)
           && result[key] !== null
           && result[key] !== undefined
-          && key !== 'name') {
+         ) {
           if (mappingKeys && mappingKeys.length > 0) {
             if (mappingKeys.indexOf(key) > -1) {
               obj[key] = result[key];

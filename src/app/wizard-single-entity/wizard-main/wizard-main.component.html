@@ -33,7 +33,7 @@
                     <single-entity-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
                         (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup"
                         [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
-                        (isFormValid)="isFormValid=$event;"></single-entity-basic-detail-form>
+                        (isFormValid)="isFormValid=$event;" (outputFormListener)="listenForChange($event)"></single-entity-basic-detail-form>
                     <single-entity-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
                     </single-entity-delivery-details-form>

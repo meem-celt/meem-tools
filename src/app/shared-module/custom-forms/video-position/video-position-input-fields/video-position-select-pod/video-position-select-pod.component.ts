@@ -38,14 +38,19 @@ export class VideoPositionSelectPodComponent implements AfterViewInit {
         }
       }
     }
-    if (this.fields.key === 'midrollIndex' && this.form['positionSelected'] === 'MIDROLL') {
-      if (this.form.value.midrollIndex && !this.form['_parent']['Midroll']) {
-        this.form['_parent']['Midroll'] = [this.form.value.midrollIndex];
-      } else {
-        if (this.form.value.midrollIndex && !this.form['_parent']['Midroll'].includes(this.form.value.midrollIndex)) {
-          this.form['_parent']['Midroll'].push(this.form.value.midrollIndex);
+    if (this.fields.key === 'midrollIndex') {
+      if (this.form['positionSelected'] === 'MIDROLL') {
+        if (this.form.value.midrollIndex && !this.form['_parent']['Midroll']) {
+          this.form['_parent']['Midroll'] = [this.form.value.midrollIndex];
+        } else {
+          if (this.form.value.midrollIndex && !this.form['_parent']['Midroll'].includes(this.form.value.midrollIndex)) {
+            this.form['_parent']['Midroll'].push(this.form.value.midrollIndex);
+          }
         }
       }
+      this.form.controls['positionType'].valueChanges.subscribe(() => {
+        this.getData();
+      });
     }
 
     this.search('');

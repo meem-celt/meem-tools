@@ -8,6 +8,8 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MetaDataAutoPopulateService } from '../single-entity-service/metadata-auto-populate.service';
+import { debounceTime } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
 
 @Component({
   selector: 'app-wizard-main',
@@ -60,7 +62,8 @@ export class WizardMainComponent implements OnInit {
       this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
         if(result['isMetaDataSet']) {
           this.dataShare.closeDialogBox();
-           this.populateFromMetadataHandler(result['value']);
+          this.populateFromMetadataHandler(result['value']);
+          this.checkMetadataValueChange();
         }
       });
   }
@@ -183,11 +186,6 @@ export class WizardMainComponent implements OnInit {
   changeTab($event) {
     if(this.wizardTabs) {
       this.checkMetadataValueChange();
-      if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated) {
-        let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-        this.wizardService.getPopulateMetadataModal({ 'isOpened': true, 'id': wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'] , 'meta' : this.activeWizardTab.meta})
-        this.populated = true;
-      } else {
         if (this.wizardTabs && this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
           this.submitWizard();
         } else {
@@ -217,7 +215,6 @@ export class WizardMainComponent implements OnInit {
               this.isFormSubmitted = false;
             }
           });
-        }
       }
       this.updateDisplayData();
     }
@@ -440,5 +437,45 @@ export class WizardMainComponent implements OnInit {
     this.dataShare.setTabChanged(true);
     this.populated = false;
     this.modalService.hide(12);
+  }
+
+  checkForMetaDataPopulate(change, wizard, wizardProcessed) {
+    let obj = {
+      'lineItem': change[0],
+      'server': change[1]
+    }
+    wizard = { ...wizard, ...obj };
+    wizardProcessed = { ...wizardProcessed, ...obj };
+    sessionStorage.setItem("wizard", JSON.stringify(wizard));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+    this.wizardService.getPopulateMetadataModal({ 'isOpened': true, 'id': obj.lineItem['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta });
+  }
+  listenForChange(event) {
+    if(this.activeWizardTab && this.activeWizardTab.meta['populateMetadataModal']) {
+      const lookUpKeys = this.activeWizardTab.meta['populateMetadataModal']['lookUpKeys'];
+      if(lookUpKeys && lookUpKeys.length > 0) {
+        let lookUpkeysChangeListner = [];
+        lookUpkeysChangeListner = lookUpKeys.map(el => {if(el && event && event.controls && event.controls[el] ) { return event.controls[el].valueChanges.pipe()}});
+        if (event && event.controls.hasOwnProperty('lineItem') && event.controls.hasOwnProperty('server')) {
+          // Subscribe to form changes to set rates.
+          combineLatest(lookUpkeysChangeListner)
+            .pipe(debounceTime(500))
+            .subscribe((change) => {
+              console.log(change)
+              let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+              let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+              if (wizard) {
+                if (Object.keys(wizard).length === 0) {
+                  this.checkForMetaDataPopulate(change, wizard, wizardProcessed);
+                } else {
+                  if (change[0] && change[1] && (JSON.stringify(wizard['lineItem']) !== JSON.stringify(change[0]) || JSON.stringify(wizard['server']) !== JSON.stringify(change[1]) )) {
+                    this.checkForMetaDataPopulate(change, wizard, wizardProcessed);
+                  }
+                }
+              }
+            });
+        }
+      }      
+    }
   }
 }

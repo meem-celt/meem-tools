@@ -9,6 +9,7 @@ import { FormGroup } from '@angular/forms';
 export class SingleEntityBasicDetailFormComponent {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
+  @Output() public outputFormListener = new EventEmitter<boolean>();
 
   @Input() id: number;
   @Input() formName: string;
