@@ -26,7 +26,6 @@ export class TodayComponent implements OnInit {
   getTodayData() {
     const minDigitLocal = this.minDigit;
     this.service.getTodaySection().subscribe(result => {
-      console.log(result);
       Object.keys(result).forEach((obj, value) => {
         if (this.data.hasOwnProperty(obj)) {
           this.data[obj].value = value;
