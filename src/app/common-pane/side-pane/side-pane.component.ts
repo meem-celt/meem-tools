@@ -399,6 +399,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (this.isSavePressed) {
           if (this.formMeta && this.formMeta['redirectUrl']) {
             this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id });
+          } else if (this.formMeta && this.formMeta['reloadTab']) {
+            this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url});
+            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url});
+            this.dataShare.setTabReload(this.formMeta['reloadTab']);
           } else {
             this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id });
           }

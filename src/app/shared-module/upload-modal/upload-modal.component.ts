@@ -305,7 +305,7 @@ export class UploadModalComponent {
     this.overallForm.setErrors({ 'invalid': true });
     let routes = this.router.url.split('/');
     this.pageId = routes[routes.length - 1];
-    this.isNewRecord = !isNaN(Number(this.pageId))? false: true;
+    this.isNewRecord = (!isNaN(Number(this.pageId)) || !isNaN(Number(this.parentRecordId)))? false: true;
 
     if (this.isNewRecord) { //Submit logic for new records
       if(uploadAfterCreation) {
@@ -382,17 +382,13 @@ export class UploadModalComponent {
               }
             });
           } else if (this.isChannelsComponent) {
-            if ((this.insidePane && this.navigateId) || !this.insidePane || this.isSidePaneEditMode) {
-              const id = !isNaN(Number(this.parentRecordId))? this.parentRecordId: (!isNaN(Number(this.pageId))? this.pageId: localStorage.getItem(this.meta['storeKeyInLocalStorage']));
-              this.service.uploadChannelsDocuments(this.url, id, form).subscribe(result => {
-                if (result) {
-                  this.successUpload = this.successUpload + 1;
-                }
-                this.checkIfAllDocsUploaded();
-              });
-            } else {
-              this.closeModalForUpload();
-            }
+            const id = !isNaN(Number(this.parentRecordId))? this.parentRecordId: (!isNaN(Number(this.pageId))? this.pageId: localStorage.getItem(this.meta['storeKeyInLocalStorage']));
+            this.service.uploadChannelsDocuments(this.url, id, form).subscribe(result => {
+              if (result) {
+                this.successUpload = this.successUpload + 1;
+              }
+              this.checkIfAllDocsUploaded();
+            });
           } else {
             this.service.uploadGenericDocs(this.url, this.pageId, form).subscribe(result => {
               if (result) {

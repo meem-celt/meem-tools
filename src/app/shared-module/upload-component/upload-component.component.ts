@@ -42,7 +42,7 @@ export class UploadComponent implements OnChanges {
 
           this.filesArray.push(file);
           // Increment active index, switch context to new file.
-          this.activeIndex = this.filesArray.length;
+          this.activeIndex = this.filesArray.length - 1;
           this.setActiveTab(this.activeIndex);
           this.fileUploaded.emit(file);
         });
