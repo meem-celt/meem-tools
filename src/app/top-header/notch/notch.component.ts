@@ -12,6 +12,7 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { addDays, eachDayOfInterval } from 'date-fns';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-notch',
@@ -94,7 +95,8 @@ export class NotchComponent {
   @ViewChild('bookedArrow') bookedArrow: ElementRef;
 
   constructor(private service: ApiService,
-    private preference: PrefrencesService, private renderer: Renderer2) {
+    private preference: PrefrencesService, private renderer: Renderer2,private utils: UtilsService) {
+      this.resultData = new Notch();
       this.screenWidth = window.screen.width;
       this.preference.getPreferences().subscribe(result => {
         this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -144,7 +146,13 @@ export class NotchComponent {
 
   getData() {
     this.service.getNotchData().subscribe((result) => {
-      this.resultData = result;
+      Object.keys(result).forEach((obj)=>{
+        if(obj==='new_campaigns'){  
+          this.resultData.new_campaigns.value = result['new_campaigns'];
+        }else{
+          this.resultData[obj] = result[obj];
+        }
+      });    
       this.getWidth();
       let max_curreny = Math.max.apply(null, [this.resultData.delivered_revenue, this.resultData.booked_revenue, this.resultData.target]);
       max_curreny = NumberFormat.nFormatter(max_curreny, 0, this.currencyFormat);
@@ -233,6 +241,15 @@ export class NotchComponent {
         this.targetArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
       }
     }
+  }
+
+  getDynamicTab(objectState) {
+    let element = objectState.toLowerCase();
+    this.service.getWidgetTabConfigurations(element).subscribe(config => {
+      if (config.results.length > 0) {
+        this.utils.addEntityTab(config.results[0]);
+      }
+    });
   }
 }
 

@@ -34,3 +34,8 @@
 .icon {
     color: #676976
 }
+
+.cursor:hover span{
+    color: white !important;
+    transform: scale(1.05);
+}

@@ -654,7 +654,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   // Remove Entity Tab
   removeEntityTab() {
-    if (this.result && this.result[0] && this.result[0].tab && this.entityTabData && this.result[0].tab.length) {
+    if (this.result && this.result[0] && this.result[0].tab && this.entityTabData && this.result[0].tab.length>0) {
       this.result[0].tab.forEach(element => {
         if (element == this.entityTabData) {
           this.result[0].tab.splice(this.result[0].tab.indexOf(element), 1);

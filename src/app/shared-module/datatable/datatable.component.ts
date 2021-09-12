@@ -351,9 +351,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
               this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
               this.dataURL = this.customConfig['url'];
             }
-          } else {
+          }
+          else {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
-            this.dataURL = result.dataURL;
+            //append date to URL
+            if (result['meta'] && result['meta']['appendToQueryParams'] && result['meta']['param']) {
+              this.dataURL = this.tableApiURL;
+            } else {
+              this.dataURL = result.dataURL;
+            }
           }
         }
         this.dataTableTitle = result.name;
