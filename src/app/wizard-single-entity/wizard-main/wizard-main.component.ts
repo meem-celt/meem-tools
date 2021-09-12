@@ -440,16 +440,13 @@ export class WizardMainComponent implements OnInit {
   }
 
   checkForMetaDataPopulate(change, wizard, wizardProcessed) {
-    let obj = {
-      'lineItem': change[0],
-      'server': change[1]
-    }
-    wizard = { ...wizard, ...obj };
-    wizardProcessed = { ...wizardProcessed, ...obj };
+    wizard = { ...wizard, ...change };
+    wizardProcessed = { ...wizardProcessed, ...change };
     sessionStorage.setItem("wizard", JSON.stringify(wizard));
     sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-    this.wizardService.getPopulateMetadataModal({ 'isOpened': true, 'id': obj.lineItem['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta });
+    this.wizardService.getPopulateMetadataModal({ 'isOpened': true, 'id': change.lineItem['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta });
   }
+
   listenForChange(event) {
     if(this.activeWizardTab && this.activeWizardTab.meta['populateMetadataModal']) {
       const lookUpKeys = this.activeWizardTab.meta['populateMetadataModal']['lookUpKeys'];
@@ -461,15 +458,14 @@ export class WizardMainComponent implements OnInit {
           combineLatest(lookUpkeysChangeListner)
             .pipe(debounceTime(500))
             .subscribe((change) => {
-              console.log(change)
               let wizard = JSON.parse(sessionStorage.getItem("wizard"));
               let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
               if (wizard) {
                 if (Object.keys(wizard).length === 0) {
-                  this.checkForMetaDataPopulate(change, wizard, wizardProcessed);
+                  this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed);
                 } else {
                   if (change[0] && change[1] && (JSON.stringify(wizard['lineItem']) !== JSON.stringify(change[0]) || JSON.stringify(wizard['server']) !== JSON.stringify(change[1]) )) {
-                    this.checkForMetaDataPopulate(change, wizard, wizardProcessed);
+                    this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed);
                   }
                 }
               }
