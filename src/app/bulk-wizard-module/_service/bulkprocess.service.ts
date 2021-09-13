@@ -1,11 +1,16 @@
 import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
+import { DataShareService } from "src/app/_services/dataShare.service";
+import { BulkWizardService } from "./bulk-wizard.service";
 
 export class BulkService {
     config: any;
     data: any;
+    dataShare = new DataShareService;
 
-    constructor(private apiService: ApiService) { }
+    constructor(private apiService: ApiService) {
+
+        }
 
     process(data, path) {
         if (path.length === 0) {
@@ -27,7 +32,6 @@ export class BulkService {
                 }
             }
         }
-
     }
 
 
@@ -181,8 +185,7 @@ export class BulkService {
 
         setTimeout(() => {
             sessionStorage.setItem("wizard", JSON.stringify(this.data));
-            sessionStorage.setItem("wizardProcessed", JSON.stringify(this.data));
-            console.log(this.data)
+            this.dataShare.setBulkUploadDatatableSummaryStatus(true);
         }, 200);
         return singleData;
     }

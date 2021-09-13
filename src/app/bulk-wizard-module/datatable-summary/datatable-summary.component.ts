@@ -1,11 +1,12 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Output, AfterViewInit } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'wizard-datatable-summary',
   templateUrl: './datatable-summary.component.html',
   styleUrls: ['./datatable-summary.component.scss']
 })
-export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
+export class DatatableSummaryComponent implements OnChanges, AfterViewInit, OnInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
 
@@ -19,8 +20,14 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   activeDTTabData: any;
   bulkOperationType: string;
 
-  constructor() {
+  constructor(private dataShare: DataShareService) {
     this.setBulkOperationType();
+    this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe(result => {
+      console.log({result})
+      if (result) {
+        this.loadData();
+      }
+    });
   }
 
   setBulkOperationType() {
@@ -31,6 +38,17 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
     if (!changes.submit.firstChange) {
       this.valueUpdated.emit(true);
     }
+  }
+
+
+  ngOnInit(){
+    // this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe()
+    // this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe(result => {
+    //   console.log({result})
+    //   if (result) {
+    //     this.loadData();
+    //   }
+    // });
   }
 
   ngAfterViewInit() {
