@@ -530,7 +530,7 @@ export class ListPieWidgetComponent implements OnInit {
     } else if (isSameDay(date, tomorrow)) {
       return '';
     } else {
-      return format(date, "dd MMM'\''") + format(date, " yy");
+      return format(date, "dd MMM '\''") + format(date, "yy");
     }
   }
 
@@ -597,7 +597,7 @@ export class ListPieWidgetComponent implements OnInit {
     if (value[args1] == '' || value[args1] == null) {
       return '';
     } else {
-      return format(new Date(value[args1]), "dd MMM'\''") + format(new Date(value[args1]), " yy");
+      return format(new Date(value[args1]), "dd MMM '\''") + format(new Date(value[args1]), "yy");
     }
   }
 
@@ -610,7 +610,7 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   specialDate(value: Array<string>, args1: string): string {
-    return format(new Date(value[value[args1].toLowerCase().replace(" ", "_")]), "dd MMM'\''") + format(new Date(value[value[args1].toLowerCase().replace(" ", "_")]), " yy");
+    return format(new Date(value[value[args1].toLowerCase().replace(" ", "_")]), "dd MMM '\''") + format(new Date(value[value[args1].toLowerCase().replace(" ", "_")]), "yy");
   }
 
   dropdownEvent1(event) {
