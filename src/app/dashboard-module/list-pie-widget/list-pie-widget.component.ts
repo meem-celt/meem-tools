@@ -108,9 +108,6 @@ export class ListPieWidgetComponent implements OnInit {
     this.dropdownCount = 0;
     let date1: any;
     let date2: any;
-    let month1: any;
-    let month2: any;
-    let months = '';
     let dates = '';
     let status = '';
     let statusTitle = '';
@@ -180,15 +177,13 @@ export class ListPieWidgetComponent implements OnInit {
         date1 = date1.toISOString();
         date2 = date2.toISOString();
       } else {
-        month1 = date1.getMonth()+1;
-        month2 = date2.getMonth()+1;
-        date1 = format(date1, 'dd');
-        date2 = format(date2, 'dd');
+        date1 = format(date1, "dd'-'MM");
+        date2 = format(date2, "dd'-'MM");
       }
     }
 
     dates = date1 + ',' + date2;
-    months = month1 + ',' + month2;
+    
     if (this.config['view'] == 'both') {
       if (statusTitle == 'Overdue' && this.selectedOption2['value'] == 'today') {
         this.data = [];
@@ -216,7 +211,7 @@ export class ListPieWidgetComponent implements OnInit {
       }
     } else {
       if (this.type == 'special_dates') {
-        let url = this.config['dataUrl'][this.selectedOption4['value']].replace("{0}", dates).replace("{2}", months).replace("{1}", this.user);
+        let url = this.config['dataUrl'][this.selectedOption4['value']].replace("{0}", dates).replace("{1}", this.user);
         await this.service.getListPieWidgetData(url).toPromise().then((result) => {
           this.dropdownCount = result["recordsTotal"];
           let newData = result["results"];
