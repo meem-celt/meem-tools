@@ -190,7 +190,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     console.log("submit")
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta')) {
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-      let bulkService = new BulkService(this.service);
+      let bulkService = new BulkService(this.service, this.dataShare);
       bulkService.processData(this.activeWizardTab.meta, data);
     }
   }
@@ -433,6 +433,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("wizardProcessedLineItems");
     sessionStorage.removeItem("wizardValidations");
     this.dataShare.setTabChanged(true);
-    this.modalService.hide(12);
+    this.modalService.hide(14);
   }
 }

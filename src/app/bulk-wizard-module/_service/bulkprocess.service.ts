@@ -1,16 +1,13 @@
 import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
-import { BulkWizardService } from "./bulk-wizard.service";
 
 export class BulkService {
     config: any;
     data: any;
-    dataShare = new DataShareService;
 
-    constructor(private apiService: ApiService) {
-
-        }
+    constructor(private apiService: ApiService,
+       private dataShare: DataShareService) { }
 
     process(data, path) {
         if (path.length === 0) {

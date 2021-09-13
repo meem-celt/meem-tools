@@ -278,8 +278,8 @@ export class WizardComponent implements OnInit, OnDestroy {
     console.log("submit")
     if (this.wizardData && this.wizardData) {
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-      let bulkService = new BulkService(this.service);
-      bulkService.processData(this.activeWizardTab.meta, data);
+      // let bulkService = new BulkService(this.service);
+      // bulkService.processData(this.activeWizardTab.meta, data);
     }
   }
 
