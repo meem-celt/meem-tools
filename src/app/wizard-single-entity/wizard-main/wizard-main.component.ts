@@ -150,9 +150,11 @@ export class WizardMainComponent implements OnInit {
 
   populateFromMetadataHandler(value) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    const lookUpKey =  this.activeWizardTab.meta['populateMetadataModal']['key'];
     if(wizard && Object.keys(wizard).length > 0  && this.activeWizardTab && this.activeWizardTab.meta) {
       switch (value['key']) {
         case 'lineItem':
+        case lookUpKey: 
           // move tabs
           this.initialValue = wizard && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']] ? wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'] : null;
           this.updateDisplayData();
@@ -439,25 +441,26 @@ export class WizardMainComponent implements OnInit {
     this.modalService.hide(12);
   }
 
-  checkForMetaDataPopulate(change, wizard, wizardProcessed , isMetaPopulate ? ) {
+  checkForMetaDataPopulate(change, wizard, wizardProcessed , lookUpKey , isMetaPopulate ?) {
     wizard = { ...wizard, ...change };
     wizardProcessed = { ...wizardProcessed, ...change };
     sessionStorage.setItem("wizard", JSON.stringify(wizard));
     sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-    if(isMetaPopulate && change.lineItem) {
-      this.wizardService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'id': change.lineItem['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta});
+    if(isMetaPopulate && change[lookUpKey]) {
+      this.wizardService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'id': change[lookUpKey]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta, 'lookUpKey' :lookUpKey});
     } else {
-      this.wizardService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta});
+      this.wizardService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta, 'lookUpKey' :lookUpKey});
     }
   }
 
   listenForChange(event) {
-    if(this.activeWizardTab && this.activeWizardTab.meta['populateMetadataModal']) {
+    if (this.activeWizardTab && this.activeWizardTab.meta['populateMetadataModal']) {
       const lookUpKeys = this.activeWizardTab.meta['populateMetadataModal']['lookUpKeys'];
-      if(lookUpKeys && lookUpKeys.length > 0) {
+      const lookUpKey = this.activeWizardTab.meta['populateMetadataModal']['key'];
+      if (lookUpKeys && lookUpKeys.length > 0) {
         let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => {if(el && event && event.controls && event.controls[el] ) { return event.controls[el].valueChanges.pipe()}});
-        if (event && event.controls.hasOwnProperty('lineItem') && event.controls.hasOwnProperty('server')) {
+        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+        if (event && event.controls.hasOwnProperty(lookUpKey) && event.controls.hasOwnProperty('server')) {
           // Subscribe to form changes to set rates.
           combineLatest(lookUpkeysChangeListner)
             .pipe(debounceTime(500))
@@ -466,25 +469,25 @@ export class WizardMainComponent implements OnInit {
               let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
               if (wizard) {
                 if (Object.keys(wizard).length === 0) {
-                  this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed ,true);
+                  this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
                 } else {
-                  if (change[0] && change[1] && (JSON.stringify(wizard['lineItem']) !== JSON.stringify(change[0] ) || JSON.stringify(wizard['server']) !== JSON.stringify(change[1]) )) {
-                    if(this.id && wizard['lineItem'] && change[0]['id'] === wizard['lineItem'].id) {
-                     event.value['lineItem'] = null;
-                     this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed,false);
+                  if (change[0] && change[1] && (JSON.stringify(wizard[lookUpKey]) !== JSON.stringify(change[0]) || JSON.stringify(wizard['server']) !== JSON.stringify(change[1]))) {
+                    if (this.id && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
+                      event.value[lookUpKey] = null;
+                      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
                     } else {
-                      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, true);
-                    } 
+                      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
+                    }
                   } else {
-                    if(change[0] === null && change[1]) {
-                      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed,false);
+                    if (change[0] === null && change[1]) {
+                      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
                     }
                   }
                 }
               }
             });
         }
-      }      
+      }
     }
   }
 }
