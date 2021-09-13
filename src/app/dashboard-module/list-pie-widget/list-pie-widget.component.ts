@@ -5,7 +5,6 @@ import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, compareAsc, isPast, differenceInDays, differenceInSeconds } from 'date-fns';
 import { environment } from 'src/environments/environment';
 
@@ -64,8 +63,7 @@ export class ListPieWidgetComponent implements OnInit {
   fetchNext = false;
 
   constructor(
-    private service: ApiService,
-    private formatDatePipe: FormatDatePipe
+    private service: ApiService
   ) { 
   }
 
@@ -532,7 +530,7 @@ export class ListPieWidgetComponent implements OnInit {
     } else if (isSameDay(date, tomorrow)) {
       return '';
     } else {
-      return this.formatDatePipe.transform(date.toString());
+      return format(date, "dd MMM'\''") + format(date, " yy");
     }
   }
 
@@ -599,7 +597,7 @@ export class ListPieWidgetComponent implements OnInit {
     if (value[args1] == '' || value[args1] == null) {
       return '';
     } else {
-      return this.formatDatePipe.transform(new Date(value[args1]).toString());
+      return format(new Date(value[args1]), "dd MMM'\''") + format(new Date(value[args1]), " yy");
     }
   }
 
@@ -612,7 +610,7 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   specialDate(value: Array<string>, args1: string): string {
-    return this.formatDatePipe.transform(new Date(value[value[args1].toLowerCase().replace(" ", "_")]).toString());
+    return format(new Date(value[value[args1].toLowerCase().replace(" ", "_")]), "dd MMM'\''") + format(new Date(value[value[args1].toLowerCase().replace(" ", "_")]), " yy");
   }
 
   dropdownEvent1(event) {
