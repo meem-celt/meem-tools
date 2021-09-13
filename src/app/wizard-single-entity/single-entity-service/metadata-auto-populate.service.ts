@@ -40,6 +40,14 @@ export class MetaDataAutoPopulateService {
           ]
         });
       }
+    } else {
+      if(!this.isModalOpen) {
+        this.isModalOpen = true;
+        this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value':  {'key': result['key'], 'meta': result['meta'] } });
+        setTimeout(res => {
+          this.isModalOpen = false;
+        },2000)
+      }
     }
   }
 
