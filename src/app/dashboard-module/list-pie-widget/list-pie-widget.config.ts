@@ -4,8 +4,8 @@ export const listPieWidgetConfig = {
         "highlighter": false,
         "content_type": "contact",
         "dataUrl": {
-            "Birthday": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday_day_month_range={0}&depth=1",
-            "Marriage Anniversary": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary_day_month_range={0}&depth=1"
+            "Birthday": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,birthday&birthday_day_month_range={0}&depth=1&ordering=birthday__month,birthday__day,first__name",
+            "Marriage Anniversary": "core/contact/?fields=id,name,advertiser__name,primary_phone,primary_email,marriage_anniversary&marriage_anniversary_day_month_range={0}&depth=1&ordering=marriage_anniversary__month,marriage_anniversary__day,first__name"
         },
         "showIcon": true,
         "empty_state": "No events to show.",
