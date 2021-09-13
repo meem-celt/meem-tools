@@ -456,6 +456,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.service.getBaseURL(dynamicSetValueMeta['url'].concat(this.service.toQueryParams(filters))).subscribe(result => {
         if (result && result.results && result.results[0]) {
           this.setValue(result.results[0], true);
+          if(this.fields.metaData['disableByDefault']) {
+            this.form.controls[this.fields.key].disable();
+          }
         }
       });
     }
