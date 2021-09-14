@@ -15,6 +15,10 @@
     <app-side-pane [formName]="paneKey" *ngIf="addButtonToggle" appPaneClose></app-side-pane>
 </div>
 
+<div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle"></app-lead-goal-pane>
+</div>
+
 <div class="side-pane"
 [ngClass]="leadApprovalToggle ? 'side-pane-open' : 'side-pane-close'">
 <app-lead-summary-pane [name]="leadClickName" [leadId]="leadClickId" [paneTab]="summaryPaneTab" *ngIf="leadApprovalToggle"></app-lead-summary-pane>
