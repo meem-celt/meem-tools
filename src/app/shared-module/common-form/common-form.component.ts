@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, AfterViewInit } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { InputFieldConfig } from '../_config/input-field.config';
@@ -85,7 +86,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
     if (changes.externalData && changes.externalData.currentValue) {
       if (!changes.externalData.firstChange && this.formName) {
         this.externalData = changes.externalData.currentValue;
-        if (JSON.stringify(changes.externalData.previousValue) !== JSON.stringify(changes.externalData.currentValue)) {
+        if (!Utility.deepEqual(changes.externalData.previousValue, changes.externalData.currentValue)) {
           this.setDataToExistingForm(this.externalData, true);
         }
       } else {
@@ -161,7 +162,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
           combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)), data);
         } else {
           combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)));
-        }       
+        }
         this.fieldCS.populateValuesToFormFields(this.fields, combineData);
         this.fields.forEach(el => {
           if (data.hasOwnProperty(el) 
