@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Output, AfterViewInit } from '@angular/core';
+import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Output, AfterViewInit, OnDestroy } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './datatable-summary.component.html',
   styleUrls: ['./datatable-summary.component.scss']
 })
-export class DatatableSummaryComponent implements OnChanges, AfterViewInit, OnInit {
+export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
 
@@ -14,6 +14,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit, OnIn
   @Input() submit: any;
   @Input() summaryKeys: [];
   data: any = [];
+  overallData: any;
   height = '600px';
   limit = 14;
   activeGoalData: any;
@@ -22,6 +23,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit, OnIn
 
   constructor(private dataShare: DataShareService) {
     this.setBulkOperationType();
+
     this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe(result => {
       if (result) {
         this.loadData();
@@ -39,17 +41,6 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit, OnIn
     }
   }
 
-
-  ngOnInit(){
-    // this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe()
-    // this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe(result => {
-    //   console.log({result})
-    //   if (result) {
-    //     this.loadData();
-    //   }
-    // });
-  }
-
   ngAfterViewInit() {
     this.isValid.emit(true);
     setTimeout(() => {
@@ -64,6 +55,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit, OnIn
     this.data = [];
     if (this.activeDTTabData && this.activeDTTabData.hasOwnProperty('meta') && this.activeDTTabData['meta'].hasOwnProperty('dataSource')) {
       let data = JSON.parse(sessionStorage.getItem("wizard"));
+      this.overallData = data;
       switch (this.activeDTTabData.meta.dataSource) {
         case "goalExisting":
           if (data && data.hasOwnProperty('lineItems')) {

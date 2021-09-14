@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
@@ -9,7 +9,7 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './bulk-goal-creation.component.html',
   styleUrls: ['./bulk-goal-creation.component.scss']
 })
-export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
+export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
   @Output() public tabNotmoved = new EventEmitter<number>();
@@ -46,6 +46,17 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
     private fieldCS: FieldControlService) { }
+
+  ngOnInit() {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+
+    if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
+      this.setAdServerFilters(data['leadType']['name']);
+      this.overridePageTitle(data['leadType']['name']);
+      this.overrideType(data['leadType']['name']);
+      // this.getBulkOperationData(data['lead'], data['leadType']['name']);
+    }
+  }
 
   ngAfterViewInit() {
     this.isValid.emit(true);
