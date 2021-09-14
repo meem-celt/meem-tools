@@ -440,7 +440,11 @@ export class UploadModalComponent {
   }
 
   handleFileRemoved(index) {
-    this.overallForm.removeAt(index);
+    let formIndex = index;
+    if(this.copiedFormValue.length !== this.overallForm.length) {
+      formIndex += this.copiedFormValue.length;
+    }
+    this.overallForm.removeAt(formIndex);
     this.files.splice(index, 1);
     if (this.insidePane && this.currentUploadIndex>1) {
       this.currentUploadIndex = this.currentUploadIndex - 1;
@@ -594,7 +598,6 @@ export class UploadModalComponent {
           break;
       }
     }
-    this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
   }
 
   openDeleteModal(event) {
@@ -626,6 +629,7 @@ export class UploadModalComponent {
   }
 
   showDeleteSuccessToast() {
+    this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
     this.utilService.setToast('Document deleted successfully.', 'success');
     this.closeModal();
   }
