@@ -9,7 +9,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MetaDataAutoPopulateService } from '../single-entity-service/metadata-auto-populate.service';
 import { debounceTime } from 'rxjs/operators';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-wizard-main',
@@ -52,6 +52,7 @@ export class WizardMainComponent implements OnInit {
   navigationId;
   apiCount = 0;
   isDisabled = false;
+  changeListnerSubscriber: Subscription;
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
     private router: Router,
@@ -63,7 +64,6 @@ export class WizardMainComponent implements OnInit {
         if(result['isMetaDataSet']) {
           this.dataShare.closeDialogBox();
           this.populateFromMetadataHandler(result['value']);
-          this.checkMetadataValueChange();
         }
       });
   }
@@ -187,7 +187,6 @@ export class WizardMainComponent implements OnInit {
 
   changeTab($event) {
     if(this.wizardTabs) {
-      this.checkMetadataValueChange();
         if (this.wizardTabs && this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
           this.submitWizard();
         } else {
@@ -439,6 +438,8 @@ export class WizardMainComponent implements OnInit {
     this.dataShare.setTabChanged(true);
     this.populated = false;
     this.modalService.hide(12);
+    this.changeListnerSubscriber.unsubscribe();
+    this.modalSubscription.unsubscribe();
   }
 
   checkForMetaDataPopulate(change, wizard, wizardProcessed , lookUpKey , isMetaPopulate ?) {
@@ -478,7 +479,7 @@ export class WizardMainComponent implements OnInit {
         });
         if (event && isListnerFormValid) {
           // Subscribe to form changes to set rates.
-          combineLatest(lookUpkeysChangeListner)
+          this.changeListnerSubscriber = combineLatest(lookUpkeysChangeListner)
             .pipe(debounceTime(500))
             .subscribe((change) => {
               let wizard = JSON.parse(sessionStorage.getItem("wizard"));
