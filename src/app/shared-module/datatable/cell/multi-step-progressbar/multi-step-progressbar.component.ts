@@ -1,19 +1,22 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, AfterViewInit, OnChanges, SimpleChange, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'app-multi-step-progressbar',
   templateUrl: './multi-step-progressbar.component.html',
   styleUrls: ['./multi-step-progressbar.component.scss']
 })
-export class MultiStepProgressbarComponent implements OnInit {
+export class MultiStepProgressbarComponent {
 
-  @Input() stepRatio : string;
-  @Input() iconMeta : string= "";
-  @Input() progressBarPercentage: number;
+  @Input() cellColumn: any;
+  @Input() cellValue: any;
+  
   constructor() { }
 
-
-  ngOnInit(): void {
+  get progressBarPercentage() {
+    if (this.cellValue && this.cellValue.hasOwnProperty('text')) {
+      return eval(this.cellValue.text) * 100;
+    } else {
+      return 0;
+    }
   }
-
 }

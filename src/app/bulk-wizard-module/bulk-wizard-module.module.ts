@@ -31,6 +31,7 @@ import { NgxFileDropModule } from 'ngx-file-drop';
 import { DatatableSummaryComponent } from './datatable-summary/datatable-summary.component';
 import { SummaryComponent } from './datatable-summary/summary/summary.component';
 import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.component';
+import { OverallLoaderComponent } from './datatable-summary/overall-loader/overall-loader.component';
 
 
 @NgModule({
@@ -57,7 +58,8 @@ import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.compo
     CardComponent,
     DatatableSummaryComponent,
     SummaryComponent,
-    MetaGridComponent
+    MetaGridComponent,
+    OverallLoaderComponent
   ],
   imports: [
     CommonModule,

@@ -38,8 +38,7 @@
         </div>
     </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'" 
-        [ngClass]="endAction ? 'end-date' : ''" class="cell-status" 
-        [stepRatio]="currentStepRatio" [progressBarPercentage]="currentPercentage">
+        [ngClass]="endAction ? 'end-date' : ''" class="cell-status" [cellValue]="cellValue">
     </app-multi-step-progressbar>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">

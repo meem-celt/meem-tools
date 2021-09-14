@@ -1,8 +1,6 @@
 <div class="col-12 p-0 d-flex h-100 overflow-hidden">
     <div class="col-9 p-0 border-right" *ngIf="bulkOperationType">
-        <div class="sbh-14 d-color border-bottom">
-            <div class="p-3">Review {{ bulkOperationType }}</div>
-        </div>
+        <bulk-wizard-overall-loader class="mt-2" [data]="overallData"></bulk-wizard-overall-loader>
         <div class="p-3">
             <app-tabs 
                 (outputData)="activeGoalData=$event;"

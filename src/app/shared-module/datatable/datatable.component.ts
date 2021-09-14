@@ -193,6 +193,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     } else {
       this.limit = this.expand ? 20 : 10;
     }
+    if (changes.externalData && changes.externalData.currentValue) {
+      this.externalData = changes.externalData.currentValue;
+      this.fetch(this.offset);
+    }
   }
 
 

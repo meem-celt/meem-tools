@@ -123,8 +123,14 @@ export class BulkService {
             }
             let newSubmitFormData = this.getDataFromObject(submitFormData, metaDataURL);
 
-            if (newSubmitFormData) {
+            if (newSubmitFormData && !newSubmitFormData.hasOwnProperty('id')) {
                 return await this.apiService.postBaseURL(url, newSubmitFormData).toPromise().then(result => {
+                    return { 'status': true, 'result': result };
+                }, error => {
+                    return { 'status': false, 'result': error };
+                });
+            } else {
+                return await this.apiService.putFormDataBaseURL(url, newSubmitFormData['id'], newSubmitFormData).toPromise().then(result => {
                     return { 'status': true, 'result': result };
                 }, error => {
                     return { 'status': false, 'result': error };
@@ -139,8 +145,9 @@ export class BulkService {
             let resultData = {}
             let value;
             fieldsConfig.forEach(element => {
-                if (element && "storageType" in element && "storageKey" in element && "drilldown_key" in element && "data_key" in element)
+                if (element && "storageType" in element && "storageKey" in element && "drilldown_key" in element && "data_key" in element) {
                     value = Utility.fetchFieldValueFromStorage(element["drilldown_key"], element["storageKey"], element["storageType"])
+                }
 
                 resultData = Object.assign(resultData, { [element["data_key"]]: value, "goalOptions": [1, 2, 3, 4] }) //discard goalOptions
             });
@@ -174,9 +181,9 @@ export class BulkService {
         statusObject["text"] = String(currentIndex) + "/" + String(total);
         statusObject["completed"] = currentIndex;
         if (result && "status" in result && result["status"]) {
-            statusObject["icon"] = "icon2-ready";
+            statusObject["icon"] = "<span class='icon2-ready' style='font-size: 14px;><span class='path1'></span><span class='path2'></span></span><span class='ml-2 d-color t-10'>Completed</span>";
         } else {
-            statusObject["icon"] = "icon2-failed";
+            statusObject["icon"] = "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color t-10'>Failed</span>";
         }
         singleData = Object.assign(singleData, statusObject);
 
