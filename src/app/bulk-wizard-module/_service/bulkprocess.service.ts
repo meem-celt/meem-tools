@@ -31,6 +31,17 @@ export class BulkService {
         }
     }
 
+    changeParamForSubmit(config, formData) {
+        if (config && "changeParamForSubmit" in config && config['changeParamForSubmit']) {
+          config['changeParamForSubmit'].forEach(el => {
+            if ("value" in el && "key" in el && el["key"] in formData){
+            formData[el['value']] = formData[el['key']]
+            delete formData[el['key']];
+            }
+          });
+        }
+        return formData;
+      }
 
     processData(config, data) {
         this.data = data;
@@ -104,6 +115,7 @@ export class BulkService {
 
     async createEditWizardData(metaDataURL, submitFormData, previousResponse) {
         let url;
+        submitFormData = this.changeParamForSubmit(this.config, submitFormData)
         if (metaDataURL) {
             if ("parseURL" in metaDataURL && "url" in metaDataURL && metaDataURL["parseURL"] && previousResponse) {
                 url = eval(metaDataURL["url"]);
