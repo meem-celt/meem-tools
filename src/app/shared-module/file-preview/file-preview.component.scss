@@ -3,6 +3,7 @@
 .file-preview-modal {
     .col-8 {
         background-color: $pale-white-background-color;
+        border-radius: 6px 0px 0px 6px;
         .viewer-wrapper {
             padding: 22px 106px 51px 106px;
         }
@@ -50,12 +51,12 @@
 
     .nav-oval-left {
         top: 402px;
-        left: 2px;
+        left: -20px;
         padding: 10px 14px;
     }
     .nav-oval-right {
         top: 402px;
-        right: 2px;
+        right: -20px;
         padding: 10px 17px;
     }
 }
