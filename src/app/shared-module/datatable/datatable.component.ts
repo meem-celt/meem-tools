@@ -182,6 +182,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.fetch(0);
       }
     }
+    if(changes.externalData){
+      this.fetch(this.offset)
+    }
 
     if (changes.minHeight && changes.minHeight.currentValue) {
       this.minHeight = changes.minHeight.currentValue;
