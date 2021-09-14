@@ -130,6 +130,8 @@ export class FilePreviewComponent {
       case 'uploadTicketDocs':
         this.title = 'Ticket Attachment';
         break;
+      default:
+        this.title = 'Document';
     }
   }
 
