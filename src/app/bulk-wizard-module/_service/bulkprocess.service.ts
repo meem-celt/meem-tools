@@ -164,14 +164,14 @@ export class BulkService {
                     "icon": "",
                     "completed": currentIndex,
                     "total": total,
-                    "text": String(currentIndex) + "/" + String(total)
+                    "text":  currentIndex.toString() + "/" + total.toString()
                 }
             };
             singleData = Object.assign(singleData, statusObject)
         }
         statusObject = singleData["bulkcreationstatus"];
         statusObject["total"] = total;
-        statusObject["text"] = String(currentIndex) + "/" + String(total);
+        statusObject["text"] = currentIndex.toString() + "/" + total.toString();
         statusObject["completed"] = currentIndex;
         if (result && "status" in result && result["status"]) {
             statusObject["icon"] = "icon2-ready";
