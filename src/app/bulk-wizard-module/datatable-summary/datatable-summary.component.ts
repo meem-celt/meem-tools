@@ -27,6 +27,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
     this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe(result => {
       if (result) {
         this.loadData();
+        this.getOverallData();
       }
     });
   }
@@ -82,4 +83,17 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
     }
 
   }
+
+  getOverallData() {
+    this.overallData = [];
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    if (data && data.hasOwnProperty('lineItems')) {
+      data['lineItems'].forEach(lineItems => {
+        if (lineItems && lineItems.hasOwnProperty('goals')) {
+          this.overallData.push(...lineItems['goals']);
+        }
+      });
+    }
+  }
+
 }
