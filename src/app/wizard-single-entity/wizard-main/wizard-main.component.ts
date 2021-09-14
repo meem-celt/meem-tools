@@ -150,7 +150,7 @@ export class WizardMainComponent implements OnInit {
 
   populateFromMetadataHandler(value) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    const lookUpKey =  this.activeWizardTab.meta['populateMetadataModal']['key'];
+    const lookUpKey =  this.activeWizardTab && this.activeWizardTab.meta ? this.activeWizardTab.meta['populateMetadataModal']['key'] : '';
     if(wizard && Object.keys(wizard).length > 0  && this.activeWizardTab && this.activeWizardTab.meta) {
       switch (value['key']) {
         case 'lineItem':
@@ -453,14 +453,30 @@ export class WizardMainComponent implements OnInit {
     }
   }
 
+  checkValueForMetaPopulate(event,change,wizard,wizardProcessed,lookUpKey) {
+    if (this.id && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
+      event.value[lookUpKey] = null;
+      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+    } else {
+      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
+    }
+  }
+
   listenForChange(event) {
     if (this.activeWizardTab && this.activeWizardTab.meta['populateMetadataModal']) {
       const lookUpKeys = this.activeWizardTab.meta['populateMetadataModal']['lookUpKeys'];
       const lookUpKey = this.activeWizardTab.meta['populateMetadataModal']['key'];
+      let isListnerFormValid = true;
       if (lookUpKeys && lookUpKeys.length > 0) {
         let lookUpkeysChangeListner = [];
         lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
-        if (event && event.controls.hasOwnProperty(lookUpKey) && event.controls.hasOwnProperty('server')) {
+        lookUpKeys.some(el => {
+          if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
+            isListnerFormValid = false;
+            return isListnerFormValid;
+          }
+        });
+        if (event && isListnerFormValid) {
           // Subscribe to form changes to set rates.
           combineLatest(lookUpkeysChangeListner)
             .pipe(debounceTime(500))
@@ -471,17 +487,25 @@ export class WizardMainComponent implements OnInit {
                 if (Object.keys(wizard).length === 0) {
                   this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
                 } else {
-                  if (change[0] && change[1] && (JSON.stringify(wizard[lookUpKey]) !== JSON.stringify(change[0]) || JSON.stringify(wizard['server']) !== JSON.stringify(change[1]))) {
-                    if (this.id && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
-                      event.value[lookUpKey] = null;
-                      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
-                    } else {
-                      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
-                    }
-                  } else {
-                    if (change[0] === null && change[1]) {
-                      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
-                    }
+                  switch (change.length) {
+                    case (2):
+                      if (change[0] && change[1] && (JSON.stringify(wizard[lookUpKey]) !== JSON.stringify(change[0]) || JSON.stringify(wizard['server']) !== JSON.stringify(change[1]))) {
+                        this.checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey);
+                      } else {
+                        if (change[0] === null && change[1]) {
+                          this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+                        }
+                      }
+                      break;
+                    case (1):
+                      if (change[0] && (JSON.stringify(wizard[lookUpKey]) !== JSON.stringify(change[0]))) {
+                        this.checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey);
+                      } else {
+                        if (change[0] === null) {
+                          this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+                        }
+                      }
+                      break;
                   }
                 }
               }
