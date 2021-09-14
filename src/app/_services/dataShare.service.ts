@@ -445,14 +445,11 @@ export class DataShareService {
     }
 
     setBulkUploadDatatableSummaryStatus(status: boolean){
-        console.log({status})
         this.reloadBulkUploadDatatableSummaryStatus.next(status);
     }
 
     getBulkUploadDatatableSummaryStatus(){
-        console.log("Get DataShare")
         return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
-
     }
 
 

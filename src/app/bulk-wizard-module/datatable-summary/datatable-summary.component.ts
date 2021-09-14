@@ -23,7 +23,6 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit, OnIn
   constructor(private dataShare: DataShareService) {
     this.setBulkOperationType();
     this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe(result => {
-      console.log({result})
       if (result) {
         this.loadData();
       }
