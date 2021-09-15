@@ -344,6 +344,7 @@ export class WizardMainComponent implements OnInit {
           }, (error) => {
             isError = true;
             this.isFormSubmitted = false;
+            this.isDisabled = false;
             this.utilService.setToast(metaDataURL['errorMessage'] ? metaDataURL['errorMessage'].replace('created','updated') : `${this.wizardTitle} could not be updated`, 'error');
             return response;
           });
@@ -358,6 +359,7 @@ export class WizardMainComponent implements OnInit {
           }, (error) => {
             isError = true;
             this.isFormSubmitted = false;
+            this.isDisabled = false;
             this.utilService.setToast(metaDataURL['errorMessage'] ? metaDataURL['errorMessage'] : `${this.wizardTitle} could not be created`, 'error');
             return response;
           });
@@ -423,7 +425,7 @@ export class WizardMainComponent implements OnInit {
   }
 
   onTargetingLoad($event) {
-    this.isFormSubmitted = false;
+    this.isFormSubmitted = $event ? false : true;
   }
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
