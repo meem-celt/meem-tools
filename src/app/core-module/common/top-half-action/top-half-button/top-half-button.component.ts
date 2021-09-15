@@ -192,10 +192,9 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
             this.utilService.setToast("Notification email sent successfully",'success');
           }
         }
-      }, () => {
+      }, (error) => {
         this.isSubmit = false;
-        this.utilService.setToast('Notify to team failed','error');
-        this.dataShare.closeDialogBox();
+        this.utilService.setToast(error.error.message,'error');
       });
     }
   }
