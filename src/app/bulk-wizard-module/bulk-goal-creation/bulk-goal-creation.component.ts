@@ -102,7 +102,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.overrideType(data['leadType']['name']);
     this.overrideURL(data['leadType']['name']);
     this.setFormGroupConfig(data['leadType']['name']);
-    this.api.getBaseURL(this.existingBulkOperationURL.concat(leadID)).subscribe(result => {
+    this.api.getBaseURL(eval(this.existingBulkOperationURL)).subscribe(result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
             && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
         this.firstLoad(result, data['leadType']['name'], data, processedData);
@@ -327,9 +327,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (current_adserver.length > 0) {
         current_adserver = current_adserver[0];
         let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
+        console.log(Object.assign({}, fields))
         fields = this.fieldCS.populateValuesToFormFields(fields, value);
+        console.log(Object.assign({}, fields))
         let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
+        console.log(Object.assign({}, formGroup))
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
+        console.log(Object.assign({}, formGroup))
         return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
                 {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': value['server']});
       }
