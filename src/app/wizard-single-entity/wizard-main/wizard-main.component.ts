@@ -375,11 +375,11 @@ export class WizardMainComponent implements OnInit {
       this.isFormSubmitted = true;
       let submitFormData;
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+      let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
       if (this.id) {
         // Pass ID as parameter in body
         submitFormData = { id: parseInt(this.id, 0) };
 
-        let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
         fieldsProcessed.push('targetingJSON');
         if (fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
           fieldsProcessed.forEach(key => {
@@ -390,6 +390,8 @@ export class WizardMainComponent implements OnInit {
         }
       } else {
         submitFormData = data;
+        fieldsProcessed.push('targetingJSON');
+        Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
       }
       this.changeParamForSubmit(submitFormData);
       if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['api_urls']) {
