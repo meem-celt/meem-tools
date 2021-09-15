@@ -113,7 +113,7 @@ export class ApprovalTabComponent implements OnInit {
           }
         }, err => {
           this.isLeadApproving = false;
-          this.modalService.hide(22);
+          this.dataShare.closeDialogBox();
           this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved','error');
         });
       } else {

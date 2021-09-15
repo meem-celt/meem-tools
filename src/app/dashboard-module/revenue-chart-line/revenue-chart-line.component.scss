@@ -19,7 +19,7 @@
             padding: 0 8px;
         }
         .dr-col-sm {
-            width: 90px;
+            width: 111px;
             padding-right: 8px;
         }
         .expand-btn {
@@ -65,6 +65,31 @@
         display: block;
         padding: 16px;
         flex-grow: 1;
+    }
+    .graph-previous-date-range {
+        cursor: pointer;
+        position: absolute;
+        z-index: 999;
+        opacity: 0.5;
+        top: 50%;
+        left: 0%;
+        margin-left: 5px;
+        transform: translate(0, -50%);
+        &:hover {
+            opacity: 1;  
+        }
+    }
+    .graph-next-date-range {
+        cursor: pointer;
+        position: absolute;
+        opacity: 0.5;
+        top: 50%;
+        right: 20px;
+        margin-right: 5px;
+        transform: translate(0, -50%);
+        &:hover {
+          opacity: 1;  
+        }
     }
 }
 

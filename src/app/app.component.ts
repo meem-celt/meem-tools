@@ -10,7 +10,7 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
-declare var userpilotInitiator: any;
+declare var userpilotInitiatorSDK: any;
 declare var userpilotSettings: any;
 declare var hotjar: any;
 
@@ -62,7 +62,7 @@ export class AppComponent {
           this.callFCMService();
           this.fullStoryUser();
           this.userPilot();
-          userpilotInitiator().reload();
+          userpilotInitiatorSDK.reload();
           this.loadHotjar();
         }
 
@@ -207,11 +207,12 @@ export class AppComponent {
       const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
       if (userPiloKey && UserPilotEnabled) {
         this.service.getUserProfileDetails().subscribe(result => {
-          userpilotSettings.token = userPiloKey;
-          userpilotInitiator().identify(result.id, { name: result.first_name, email: result.email, created_at: result.last_login });
+          userpilotInitiatorSDK.init();
+          userpilotSettings = { token: userPiloKey };
+          userpilotInitiatorSDK.identify(result.id, { name: result.first_name, email: result.email, created_at: result.last_login });
         });
       } else {
-        userpilotSettings.token = undefined;
+        userpilotSettings = { token: undefined };
       }
     });
   }

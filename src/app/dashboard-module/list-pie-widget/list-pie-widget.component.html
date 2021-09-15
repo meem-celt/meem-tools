@@ -61,7 +61,7 @@
                         </span>
                     </div>
                     <div [class]="config['data']['sub-title']['class']" *ngIf="config['data']['sub-title']['function_tooltip']">
-                        <span [tooltip]="dynamicFunction(config['data']['sub-title']['function_tooltip'], item, config['data']['sub-title']['dataKey'])" placement="right">
+                        <span [tooltip]="dynamicFunction(config['data']['sub-title']['function_tooltip'], item, config['data']['sub-title']['dataKey'])" placement="bottom">
                             {{ dynamicFunction(config['data']['sub-title']['function_view'], item, config['data']['sub-title']['dataKey']) }}
                         </span>
                     </div>
