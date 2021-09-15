@@ -380,7 +380,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
               if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
-                this.form.controls[this.fields.key].setValue(null);
+                this.setValue(null);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
                 && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
