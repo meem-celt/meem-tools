@@ -16,7 +16,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	loaded = false;
 	deliveryData: JSON;
-	stateData = {"On Track": 0, "Over Performing": 0, "At Risk": 0};
+	stateData = {"on_track": 0, "over_performing": 0, "at_risk": 0};
 	originalOrder = (): number => {return 0;}
 	bookedRevenue = 0;
 	deliveredRevenue = 0;
@@ -58,19 +58,28 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		const queryString = '&'.concat(this.param, '=', id.toString());
 		this.service.getGoalDeliveryData(queryString)
 			.subscribe((result: any) => {
+				if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
+					result.goals.map(obj => {
+						Object.keys(obj).forEach((key, value) => {
+							if (key == 'state' && this.stateData.hasOwnProperty(obj[key])) {
+								this.stateData[obj[key]] += 1;
+							}
+						})
+					});
+				}
 				this.deliveryData = result;
 				this.loaded = true;
 			});
 	}
 
 	getStateColor(object: any) {
-		if (object.key == 'At Risk') {
+		if (object.key == 'at_risk') {
 			return '#ff5252';
 		}
-		if (object.key == 'On Track') {
+		if (object.key == 'on_track') {
 			return '#979797';
 		}
-		if (object.key == 'Over Performing') {
+		if (object.key == 'over_performing') {
 			return '#ffd740';
 		}
 	}
@@ -113,5 +122,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		}, () => {
 
 		});
+	}
+
+	getCapitalize(key: string){
+		return key.toUpperCase().split('_').join(' ');
 	}
 }

@@ -16,6 +16,7 @@ export class StatusHTMLPipe implements PipeTransform {
     }
   transform(value: any): any {
     let html = '';
+    value  = this.appendSubText(value);
     switch(value.type) {
       case "progressBar":
         const rightValue = NumberFormat.nFormatter(value['right'], 2, this.currencyFormat);
@@ -48,32 +49,26 @@ export class StatusHTMLPipe implements PipeTransform {
                     <span class="path6"></span>
                   </span>
                 </i>
-                <div class="ml-2">
-                    <span class="t-12 d-color"> `+ value['text'] +` </span>
+                <div class="d-flex flex-column ml-2">
+                  <span class="t-12 d-color"> `+ value['text'] +` </span>
+                  <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
                 </div>
             </div>
         `
         break;
-      
-        case "approvals":
-          html = `
-              <div class="d-flex align-items-center" style="margin-left: 1px;">
-              <div>
-                <i class="icon">
-                  <span class=" `+ value['icon'] + `" style="font-size: 12px;"></span>
-                </i>
-              </div>
-              <div class="d-flex flex-column ml-2">
-                  <span class="t-12 d-color"> `+ value['text'] +` </span>
-                  <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
-              </div>
-            </div>
-          `
-          break;   
     }    
     return this.sanitized.bypassSecurityTrustHtml(html);
   }
 
+  appendSubText(value){
+    if(value['text']!=='Pending Approval' && value.hasOwnProperty('sub-text') && value['sub-text']){
+      value['sub-text'] = '';
+    }else if(!value.hasOwnProperty('sub-text')){
+      value['sub-text'] = '';
+    }
+    return value;
+  }
+  
   checkNaN(value) {
     if (value.toString().toLowerCase() == 'nan' || !value || value == NaN) {
       return 0;

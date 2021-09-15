@@ -46,9 +46,9 @@ export class CampaignSummaryPaneComponent implements OnChanges {
     // Reset all data
     this.data = [];
     this.count = 0;
-
-    this.service.getCampaignSummary(this.filters).subscribe(result => {
-      this.data = result;
+    let url = '';
+    this.service.getCampaign(url,this.filters).subscribe(result => {
+      this.data = result.results;
       this.loaded = true;
       this.count = this.data.length;
     });
@@ -58,27 +58,43 @@ export class CampaignSummaryPaneComponent implements OnChanges {
     this.subject.next(searchTextValue)
   }
 
-  getBackGroundColor(data: any) {
-    if (data.state == "Paused") {
-      return "#e4e7ff";
-    }
-    else if (data.state == "Live") {
-      return "#ddfaed";
-    }
-    else if (data.state == "Completed") {
-      return "#eeeff5";
+  getStateColor(data: [], type: string) {
+    if (data.length > 0) {
+      if (data.find((code: any) => code.key === 'live')) {
+        if (type == 'fontColor') {
+          return "#00a359";
+        } else {
+          return "#ddfaed";
+        }
+      }
+      else if (data.find((code: any) => code.key === 'paused')) {
+        if (type == 'fontColor') {
+          return "#051bc8";
+        } else {
+          return "#e4e7ff";
+        }
+      }
+      else if (data.find((code: any) => code.key === 'completed')) {
+        if (type == 'fontColor') {
+          return "#636681";
+        } else {
+          return "#eeeff5";
+        }
+      }
     }
   }
 
-  getTextColor(data: any) {
-    if (data.state == "Paused") {
-      return "#051bc8";
-    }
-    else if (data.state == "Live") {
-      return "#00a359";
-    }
-    else if (data.state == "Completed") {
-      return "#636681";
+  getStateBorder(data: []) {
+    if (data.length > 0) {
+      if (data.find((code: any) => code.key === 'at_risk')) {
+        return 'solid 1px #ff5252';
+      }
+      else if (data.find((code: any) => code.key === 'on_track')) {
+        return 'solid 1px #1f2232';
+      }
+      else if (data.find((code: any) => code.key === 'over_performing')) {
+        return 'solid 1px #ffd740';
+      }
     }
   }
 
