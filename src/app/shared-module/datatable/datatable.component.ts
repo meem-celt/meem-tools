@@ -371,6 +371,25 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
         this.rowAction = result.rowAction;
 
+        let searchFields = '';
+        this.columns.filter(column => column.isSearchable === true && column.isSerializerField === false).forEach(column => {
+          if (column.override_search_field) {
+            searchFields += ',$' + column.override_search_field.replace('.', '__');
+          } else if (column.override_data_key) {
+            searchFields += ',$' + column.override_data_key.replace('.', '__');
+          } else {
+            searchFields += ',$' + column.dataKey.replace('.', '__');
+          }
+        });
+        if (searchFields) {
+          searchFields = searchFields.substring(1);
+          this.filters['search_fields'] = searchFields;
+        } else {
+          if (this.filters['search_fields']) {
+            delete this.filters['search_fields'];
+          }
+        }
+
         this.searchShowable = result.search;
         this.downloadAble = result.download;
         this.filterAble = result.filters;
