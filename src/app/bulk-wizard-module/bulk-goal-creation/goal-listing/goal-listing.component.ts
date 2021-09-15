@@ -221,8 +221,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
     this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
     .subscribe((result) => {
       if (result) {
-        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result));
-        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)));
+        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), {'lineItem': this.data['id']});
+        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), {'lineItem': this.data['id']});
         this.getGoals().push(this.getRawPushGoalData(adserver, rawData));
         this.addProcessGoal(adserver, processedData);
       }
