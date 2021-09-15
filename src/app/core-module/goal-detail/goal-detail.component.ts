@@ -65,24 +65,26 @@ export class GoalDetailComponent implements OnInit {
         this.getSummaryData();
       }
     });
+    this.dataShare.getReloadTargeting().subscribe(result => {
+      if (result) {
+        this.metaDataLoaded = false;
+        this.route.params.subscribe(params => {
+          this.goalId = params['id'];
+          this.loaded = false;
+          this.metaDataLoaded = false;
+          this.getGoalDetailsData();
+        });
+      }
+    });
   }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.goalId = params['id'];
     });
-    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
-      .subscribe((result: any) => {
-        this.goalDetails = result;
-        this.breadcrumbService.addBreadcrumb({type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
-        this.campainId = result.campaign.id;
-        this.getData();
-        this.getMetaData(this.goalId);
-        this.counter = '1';
-      });
-
-      this.getGoalTargetingData();
-      this.getSummaryData();
+    this.getGoalDetailsData();
+    this.getGoalTargetingData();
+    this.getSummaryData();
   }
 
   onExpandDeliveryStatus(event) {
@@ -91,6 +93,18 @@ export class GoalDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+
+  getGoalDetailsData() {
+    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
+      .subscribe((result: any) => {
+        this.goalDetails = result;
+        this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
+        this.campainId = result.campaign.id;
+        this.getData();
+        this.getMetaData(this.goalId);
+        this.counter = '1';
+      });
   }
 
   getData() {
