@@ -667,6 +667,7 @@ export class UploadModalComponent {
       this.fieldCS.setValueToFormControl(newForm, this.formFields, doc);
       this.documentIds.push(doc['id']);
       this.overallForm.push(newForm);
+      this.overallForm.patchValue(this.copiedFormValue);
     })
     this.activeFileIndex = result['currentDoc'];
     this.initFileIndexOnEdit = result['currentDoc'];
