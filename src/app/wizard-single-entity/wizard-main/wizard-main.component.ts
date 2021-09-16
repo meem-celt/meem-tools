@@ -189,6 +189,7 @@ export class WizardMainComponent implements OnInit {
   changeTab($event) {
     if (this.wizardTabs) {
       if (this.wizardTabs && this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
+        this.jump -= 1;
         this.submitWizard();
       } else {
         this.tabChangeFlag = false;
