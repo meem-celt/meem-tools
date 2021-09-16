@@ -59,10 +59,11 @@ export class LeadGoalPaneComponent {
     this.service.getGoalTargetingData(this.id)
       .subscribe((result: any) => {
         if (result) {
+          this.goalSummaryCount = Object.keys(result).length;
           this.goalSummary = result;
           this.goalSummaryLoaded = true;
         }
-      })
+      });
   }
 
   openEditPaneTrigger() {
