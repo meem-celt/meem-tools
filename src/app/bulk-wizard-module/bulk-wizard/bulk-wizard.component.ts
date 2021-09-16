@@ -48,6 +48,8 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   successCount = 0;
   errorCount = 0;
   LineItemCount = 0;
+  isProcessing = false;
+  isCentPercentComplete = false;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,
@@ -61,6 +63,12 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
     document.querySelector("body").style.overflow = "hidden";
+  }
+
+
+  isAtCentPecent(value){
+    this.isProcessing = !value;
+    this.isCentPercentComplete=value;
   }
 
   openModal() {
@@ -124,9 +132,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
-  test(event) {
-    console.log(event)
-  }
 
   handleTabChanged(jump) {
     this.changeTabFlag = jump;
@@ -192,6 +197,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   submitWizard() {
     console.log("submit")
+    this.isProcessing = true;
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta')) {
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
       let bulkService = new BulkService(this.service, this.dataShare);
