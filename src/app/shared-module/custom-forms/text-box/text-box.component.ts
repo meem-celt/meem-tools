@@ -67,6 +67,9 @@ export class TextBoxComponent implements AfterViewInit {
       switch (this.fields.metaData.type) {
         case 'number':
           this.form.controls[this.fields.key].setValue(Number(event.target.value));
+          if (this.form.controls[this.fields.key] && this.fields.metaData.hasOwnProperty('wizardKey')) {
+            this.setParamsToSwitchFields(event.target.value, this.fields.metaData, this.fields.key);
+          }
           break;
       }
     } else {
@@ -128,6 +131,18 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
+  disableFormOnNameMatch() {
+    this.isValueExist = true;
+    this.form.setErrors({ 'incorrect': true });
+    this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
+  }
+
+  enableFormOnNameMatch() {
+    this.isValueExist = false;
+    this.form.setErrors(null);
+    this.form.controls[this.fields.key].setErrors(null);
+  }
+
   checkForValueAndSetErrors(value) {
     if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
       if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
@@ -148,16 +163,12 @@ export class TextBoxComponent implements AfterViewInit {
           url += '&' + this.service.toQueryParams(this.params);
         }
         this.service.getBaseURL(url).subscribe(result => {
-          if (result.results) {
-            if (result.results.length > 0) {
-              this.isValueExist = true;
-              this.form.setErrors({ 'incorrect': true });
-              this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
-            } else {
-              this.isValueExist = false;
-              this.form.setErrors(null);
-              this.form.controls[this.fields.key].setErrors(null);
-            }
+          if((typeof(result) === 'boolean') || (typeof(result) === 'object' && result.results && result.results.length > 0)) {
+              if(result) {
+                this.disableFormOnNameMatch();
+              } else {
+                this.enableFormOnNameMatch();
+              }
           }
         });
       }
@@ -187,6 +198,26 @@ export class TextBoxComponent implements AfterViewInit {
             this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(res);
           }
         }
+      }
+    }
+  }
+
+  setParamsToSwitchFields(val, metaData, fieldKey) {
+    if (metaData.hasOwnProperty('wizardKey')) {
+      let displayData = JSON.parse(sessionStorage.getItem('wizard'));
+      let key = displayData.leadType.name.toLowerCase() + '_' + this.fields.key;
+      let data = { key: key, value: val, defaultKey: this.fields.key };
+      let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+      if (val > 0) {
+        wizard[metaData.wizardKey] = data;
+        wizard[fieldKey] = parseInt(val);
+        let keys = { 'keys': metaData.lookupKeys }
+        wizard['wizard_params'] = keys
+        sessionStorage.setItem('wizard', JSON.stringify(wizard));
+      } else {
+        delete wizard[metaData.wizardKey];
+        delete wizard[fieldKey];
+        sessionStorage.setItem('wizard', JSON.stringify(wizard));
       }
     }
   }
