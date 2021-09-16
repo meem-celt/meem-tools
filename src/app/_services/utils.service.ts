@@ -5,6 +5,7 @@ import { ApiService } from './api.service';
 import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
 import { PageComponentActionsService } from './pageConfig.service';
@@ -170,6 +171,13 @@ export class UtilsService {
       case 'lineItemWizard':
         localStorage.removeItem(config.sessionStorage);
         this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
+        break;
+      case 'creativesModal':
+        localStorage.removeItem(config.sessionStorage);
+        this.modalService.show(CreativesModalComponent, {
+          id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
+          ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true }
+        });
         break;
       case 'documentUpload':
         this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });

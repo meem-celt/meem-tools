@@ -1,0 +1,129 @@
+import { Injectable } from '@angular/core';
+import { SnackbarService } from '../snackbar/service/snackbar.service';
+import { ApiService } from './api.service';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class CreativesService {
+    constructor(
+        private snackbarService: SnackbarService,
+        private service: ApiService
+    ) { }
+
+    // Submission data for creatives
+    handleSubmissionForCreatives(formData, urlId, file) {
+        let submissionData = { ...formData };
+
+        submissionData['campaignAdTarget'] = Number(urlId);
+
+        // Delete eventId and URL
+        delete submissionData['eventId'];
+        delete submissionData['url'];
+
+        Object.keys(submissionData).forEach(key => {
+            if (Array.isArray(submissionData[key]) && key !== 'trackers') {
+                submissionData[key] = submissionData[key].map(item => item.id);
+            }
+        })
+
+        // Handle insertion point
+        submissionData['insertionPoint'] = submissionData['insertionPoint']['id'];
+
+        switch (submissionData['type']) {
+            case 'Standard':
+                submissionData['type'] = 'standard';
+                break;
+            case 'Third-Party Ad':
+                submissionData['type'] = 'thirdparty';
+                break;
+            case 'Placeholder':
+                submissionData['type'] = 'spotPlaceholder';
+                break;
+        }
+
+        let adData = {
+            name: submissionData['name'],
+            campaignAdTarget: submissionData['campaignAdTarget'],
+            adOptions: submissionData['adOptions']
+        }
+
+        //Step 1 : Create the Ad
+        this.service.createAd(adData).toPromise().then(result => {
+            submissionData['omsAd'] = result['id'];
+            submissionData['trackers'] = [];
+
+            // Step 2 : Create the trackers needed.
+            formData['trackers'].forEach(tracker => {
+                let obj = {
+                    event: tracker['eventId']['id'],
+                    url: tracker['url'],
+                    omsAd: submissionData['omsAd']
+                }
+                this.service.createVPOMSAdTracker(obj).toPromise().then(result => {
+                    submissionData['trackers'].push(result.id);
+                }).catch(error => {
+                    return false;
+                })
+            })
+
+            // Step 3 : Create the creative
+            if (submissionData['type'] === 'standard') {
+                let form = new FormData();
+                // Step 3.1 : Create the creative asset (if standard)
+                form.append('creativeFile', file.file, submissionData['name']);
+                this.service.createVPAsset(form).toPromise().then(result => {
+                    submissionData['asset'] = result['id'];
+                    // Step 3.2 : Create the creatives
+                    let creativeData = {
+                        clickDestinationUri: submissionData['clickDestinationUri'],
+                        omsAd: submissionData['omsAd'],
+                        asset: submissionData['asset'],
+                        type: submissionData['type'],
+                        insertionPoint: submissionData['insertionPoint']
+                    };
+                    this.service.createVPCreative(creativeData).toPromise().then(result => {
+                        this.addSnackbar("Creative created successfully");
+                    }).catch(error => {
+                        this.addSnackbar("Creative could not be created");
+                        return false;
+                    })
+                })
+            } else if (submissionData['type'] === 'thirdparty') {
+                // Step 3.1 : Prep the data for third-party 
+                let creativeData = {
+                    vastUri: submissionData['vastUri'],
+                    omsAd: submissionData['omsAd'],
+                    type: submissionData['type'],
+                    insertionPoint: submissionData['insertionPoint'],
+                    vpaidStrict: submissionData['vpaidStrict'],
+                    vpaidCountdown: submissionData['vpaidCountdown']
+                };
+                this.service.createVPCreative(creativeData).toPromise().then(result => {
+                    this.addSnackbar("Creative created successfully");
+                }).catch(error => {
+                    this.addSnackbar("Creative could not be created");
+                    return false;
+                })
+            }
+        }).catch(error => {
+            return false;
+        })
+
+        return true;
+    }
+
+    addSnackbar(msg) {
+        this.snackbarService.add({
+            msg,
+            action: [
+              {
+                text: "Close",
+                onClick: () => {
+                  this.snackbarService.clear();
+                }
+              }],
+            timeout: 2000
+          });
+    }
+}

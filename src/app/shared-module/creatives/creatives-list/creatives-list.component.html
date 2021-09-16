@@ -1,0 +1,42 @@
+<div class="creatives-list m-0">
+    <div *ngIf="files.length > 0">
+        <div (click)="setActiveFileIndex(i)" *ngFor="let file of files; let i = index" class="left-file-preview"
+            [ngClass]="i === activeFileIndex ? 'active-file' : ''">
+            <div class="left-file-preview-inner">
+                <div class="file-icon-wrapper">
+                    <span
+                        [ngClass]="{
+                            'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Third-Party Ad', 
+                            'icon2-creatives': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Placeholder', 
+                            'icon2-image': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Standard'
+                        }"
+                        class="file-icon">
+                    </span>
+                </div>
+                <div class="file-details-wrapper">
+                    <div style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>
+                        {{ overallForm && overallForm.controls[i].controls['name']['value']}}
+                    </div>
+                    <div *ngIf="overallForm && overallForm.controls[i].controls['name']['value'] === 'Standard'" class="row m-0">
+                        <div class="cg-color t-10 mr-2">{{ file['imgDimensions'] ? file['imgDimensions'] + ' | ': ''}}
+                        </div>
+                        <div class="cg-color t-10">{{ file.file.size | fileSize }}</div>
+                    </div>
+                    <div *ngIf="overallForm && overallForm['controls'][i]" class="mt-3 t-10 cg-color">
+                        <span *ngIf="overallForm['controls'][i]['valid'] && !file['isSubmitted']"><span
+                                class="ic-10 icon2-check mr-1 badge-incomplete-pending"></span>Details Complete. Pending</span>
+                        <span *ngIf="!overallForm['controls'][i]['valid']"><span
+                                class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
+                        <span *ngIf="overallForm['controls'][i]['valid'] && file['isSubmitted'] && file['isSaved']"><span
+                                class="ic-10 icon2-check mr-1 badge-complete"></span>Saved</span>
+                        <span *ngIf="overallForm['controls'][i]['valid'] && file['isSubmitted'] && !file['isSaved']"><span
+                                class="ic-10 icon2-error mr-1 badge-error"></span>Saved</span>
+                    </div>
+                </div>
+            </div>
+            <span (click)="handleFileRemoved(i)" class="remove-oval">---</span>
+            <span *ngIf="i === activeFileIndex"
+                class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
+        </div>
+    </div>
+</div>

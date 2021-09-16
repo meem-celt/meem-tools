@@ -1,0 +1,204 @@
+import { Component, ViewChild, Input } from '@angular/core';
+import { FormArray, FormGroup } from '@angular/forms';
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
+import { CreativesService } from 'src/app/_services/creatives.service';
+import { ActivatedRoute } from '@angular/router';
+@Component({
+  selector: 'creatives-modal',
+  templateUrl: './creatives-modal.component.html',
+  styleUrls: ['./creatives-modal.component.scss']
+})
+export class CreativesModalComponent {
+
+  @Input() showHeader: boolean = false;
+
+  modalRef: BsModalRef;
+
+  /* Creatives Modal Variables */
+  dataTableHeight: string;
+  files = [];
+  activeFileIndex: number = 0;
+  hide: boolean = false;
+  tabs = [];
+  urlId = '';
+
+  /* Form Variables */
+  overallForm = new FormArray([]);
+  formFields = [];
+  formGroupName = "createAd";
+
+
+  @ViewChild('creativesModal', { static: true }) creativesModal;
+
+  constructor(
+    private service: ApiService,
+    private fieldCS: FieldControlService,
+    private dataShare: DataShareService,
+    private modalService: BsModalService,
+    private route: ActivatedRoute,
+    private creativesService: CreativesService
+  ) { }
+
+
+  ngOnInit(): void {
+    // this.getTabs(this.name);
+    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    this.route.params.subscribe(params => {
+      if ('id' in params) {
+        this.urlId = params["id"];
+      }
+    });
+    this.loadForm(this.formGroupName);
+  }
+
+  loadForm(formGroupName) {
+    this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
+      if (Array.isArray(result['results'])) {
+        // Set the tabs needed
+        this.tabs = result.results[0]['meta']['tabs'];
+
+        // Filter out form fields
+        if (this.formFields.length == 0) {
+          this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
+        }
+      }
+    });
+
+    this.service.getCreatives(this.urlId).subscribe(result => {
+      this.loadExistingCreatives(result.results);
+    })
+  }
+
+  handleCreativeAdd(event) {
+    this.hide = true;
+
+    let obj = {
+      'type': null,
+      'file': null,
+      'isSubmitted': false,
+      'isSaved': false,
+    }
+
+    if (event instanceof File) {
+      obj.type = 'file';
+      obj.file = event;
+    } else {
+      obj.type = event;
+      obj.file = null;
+    }
+
+    this.files.push(obj);
+
+    setTimeout(() => {
+      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+
+      if (event instanceof File) {
+        newForm.controls['name'].setValue(event['name'].split('.')[0]);
+        newForm.controls['type'].setValue('Standard');
+      } else {
+        newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
+        switch (event) {
+          case 'link':
+            newForm.controls['type'].setValue('Third-Party Ad');
+            break;
+          case 'placeholder':
+            newForm.controls['type'].setValue('Placeholder');
+            break;
+        }
+      }
+
+      this.overallForm.push(newForm);
+      this.activeFileIndex = this.overallForm.length - 1;
+      this.hide = false;
+    }, 500);
+  }
+
+  handleFileIndexChanged(event) {
+    this.hide = true;
+    setTimeout(() => {
+      this.activeFileIndex = event;
+      this.hide = false;
+    }, 500);
+  }
+
+  closeModal() {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.ngOnDestroy();
+          }
+        }
+      ]
+    });
+  }
+
+  handleFormSubmit() {
+    let urlId = '';
+
+    this.route.params.subscribe(params => {
+      if ('id' in params) {
+        urlId = params["id"];
+      }
+    });
+
+    let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex]);
+    this.files[this.activeFileIndex]['isSubmitted'] = true;
+    if (!data) {
+      this.files[this.activeFileIndex]['isSaved'] = false;
+    } else {
+      this.files[this.activeFileIndex]['isSaved'] = true;
+    }
+  }
+
+  /* Load Existing Creatives for Edit Flow */
+  loadExistingCreatives(creatives) {
+
+    creatives.forEach(creative => {
+      let obj = {
+        'type': null,
+        'file': null,
+        'isSubmitted': true,
+        'isSaved': true,
+      }      
+      let targetingJSON = JSON.parse(creative.targetingJSON);
+
+      switch (targetingJSON.type) {
+        case 'standard':
+          obj.type = 'file';
+          break;
+        case 'thirdparty':
+          obj.type = 'link';
+          break;
+        case 'spotPlaceholder':
+          obj.type = 'placeholder';
+      }
+      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, creative);
+      formFields = this.fieldCS.toFormFieldObjects(formFields);
+      this.fieldCS.setValueToFormControl(newForm, this.formFields, creative);
+
+      this.files.push(creative);
+      this.overallForm.push(newForm);
+    })
+  }
+
+  ngOnDestroy() {
+    document.documentElement.style.setProperty('--height', this.dataTableHeight);
+    this.modalService.hide(12);
+  }
+}

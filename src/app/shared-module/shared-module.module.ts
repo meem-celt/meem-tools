@@ -20,6 +20,7 @@ import { StatusHTMLPipe } from './_pipes/status-html/status-html.pipe';
 import { DateRangePickerComponent } from './custom-forms/date-range-picker/date-range-picker.component';
 import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/typehead-dropdown.component';
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
+// import { BooleanCheckboxComponent } from './custom-forms/boolean-checkbox/boolean-checkbox.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
 import { TagsComponent } from './custom-forms/tags/tags.component';
 import { DictToArrayPipe } from 'src/app/_pipes/dictToArray/dict-to-array.pipe';
@@ -144,6 +145,17 @@ import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
+
+/* Creatives Components */ 
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
+import { CreativesEmptyStateComponent } from '../shared-module/creatives/creatives-empty-state/creatives-empty-state.component';
+import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
+import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
+import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
+import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
+import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -176,6 +188,7 @@ import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
     EllipsesDirective,
     ArrayExpandDirective,
     SimpleDropdownComponent,
+    BooleanCheckboxComponent,
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
@@ -267,7 +280,15 @@ import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
-    FormatTimePipe
+    FormatTimePipe,
+    CreativesEmptyStateComponent,
+    CreativesFooterComponent,
+    CreativesLinksComponent,
+    CreativesListComponent,
+    CreativesPreviewComponent,
+    CreativesModalComponent,
+    CreativesSearchComponent,
+    CreativesWizardTabComponent
   ],
   imports: [
     CommonModule,
@@ -293,6 +314,7 @@ import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
     TabsComponent,
     FilterComponent,
     InputFieldsComponent,
+    UploadComponent,
     MultiSelectCheckboxDropdownSmallComponent,
     FormatNumberPipe,
     FilterComponent,

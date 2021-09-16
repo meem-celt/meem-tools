@@ -1,0 +1,50 @@
+import { Component, Input, SimpleChanges } from '@angular/core';
+import { FormArray } from '@angular/forms'
+import { FieldControlService } from '../../custom-forms/_service/field-control.service';
+
+@Component({
+  selector: 'creatives-wizard-tab',
+  templateUrl: './creatives-wizard-tab.component.html',
+  styleUrls: ['./creatives-wizard-tab.component.scss']
+})
+export class CreativesWizardTabComponent {
+
+  @Input() form;
+  @Input() activeFileIndex = 0;
+  @Input() formFields;
+  @Input() files = [];
+  @Input() tabs = [];
+  @Input() hide: boolean = false;
+
+  tab = "mainTab";
+  formArrayName = "trackers";
+  array: FormArray;
+
+  constructor(
+    private fieldCS: FieldControlService
+  ) { }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes && changes.form && changes.form.currentValue !== undefined) {
+      this.array = new FormArray([]);
+      if (!this.form.get(this.formArrayName) && this.formArrayName) {
+        this.form.addControl(this.formArrayName, this.array);
+        this.addItem();
+      }
+    }
+  }
+
+
+  addItem() {
+    this.array = this.form.get(this.formArrayName) as FormArray;
+    if (this.formFields) {
+      let formFields = this.formFields.filter(field => field.metaData['tab'] === "trackers");
+      this.array.push(this.fieldCS.toFormGroup(formFields));
+    }
+  }
+
+  deleteItem(index) {
+    this.array = this.form.get(this.formArrayName) as FormArray;
+    this.array.removeAt(index)
+  }
+}

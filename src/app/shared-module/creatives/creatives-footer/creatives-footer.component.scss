@@ -1,0 +1,15 @@
+@import 'voiro-color';
+
+.creatives-footer {
+    height: 54px;
+    padding: 14px;
+    border-top: 1px solid #dee2e6;
+    .footer-btn {
+        padding: 0;
+        font-size: 14px;
+        font-weight: 500;
+    }
+    .active {
+        color: $primary-blue;
+    }
+}

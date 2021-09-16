@@ -1,0 +1,34 @@
+<ng-container [ngSwitch]="type">
+    <div *ngSwitchCase="'Standard'">
+        <label class="text-uppercase ts6">Creative Preview</label>
+        <div class="image-preview-wrapper">
+            <span class="image-icon icon2-image"></span>
+            <div class="d-color t-14 mt-2" appEllipses>
+                {{ form && form.controls['name']['value'] }}
+            </div>
+            <div class="d-flex mt-1">
+                <div *ngIf="checkIfImage(file.file.name)" class="cg-color t-10 mr-2">{{ file['imgDimensions'] }} | </div>
+                <div class="cg-color t-10">{{ file.file.size | fileSize }}</div>
+            </div>
+        </div>
+    </div>
+    <div *ngSwitchCase="'Third-Party Ad'">
+        <ng-container *ngFor="let field of formFields">
+            <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'Third-Party Ad'" [fields]="field"
+                [form]="form">
+            </app-input-fields>
+        </ng-container>
+    </div>
+    <div *ngSwitchCase="'Placeholder'">
+        <label class="text-uppercase ts6">Add File or Link</label>
+        <div class="row m-0">
+            <button (click)="handleLinkClick('link')" type="button" class="btn btn-link p-0 mr-2 shadow-none">
+                <span class="add sbh-14">+ Add Link</span>
+            </button>
+            <button (click)="file.click()" type="button" class="btn btn-link p-0 mr-2 shadow-none">
+                <span class="add sbh-14">+ Add File</span>
+            </button>
+            <input (change)="handleFileUpload(file.files[0])" [hidden]="true" type="file" accept="*" #file>
+        </div>
+    </div>
+</ng-container>
