@@ -290,11 +290,11 @@ export class WizardMainComponent implements OnInit {
       let successMessage = this.id && metaDataURL['successMessage'] ? metaDataURL['successMessage'].replace('created', 'updated') : metaDataURL['successMessage'];
       let errorMessage = this.id && metaDataURL['errorMessage'] ? metaDataURL['errorMessage'].replace('created', 'updated') : metaDataURL['errorMessage'];
       if (this.navigationId && !isError) {
+        this.dataShare.setReloadtargeting(true);
         this.utilService.setToast(successMessage ? successMessage : this.id ? `${this.wizardTitle} updated successfully` : `${this.wizardTitle} created successfully`, 'success');
         this.apiCount = 0;
         this.isApiLoader = false;
         this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
-        this.dataShare.setReloadtargeting(true);
         this.ngOnDestroy();
       } else {
         this.utilService.setToast(errorMessage ? errorMessage : this.id ? `${this.wizardTitle} could not be updated` : `${this.wizardTitle} could not be created`, 'error');
