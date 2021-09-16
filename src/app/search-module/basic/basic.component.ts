@@ -150,10 +150,7 @@ export class BasicComponent implements AfterViewInit {
 				model['SearchResultLength'] = 3;
 				let searchFields = '';
 				if (model['basic_search_fields_dataKeys']) {
-					model['basic_search_fields_dataKeys'].split(',').forEach(field => {
-						searchFields += ',$' + field;
-					});
-					searchFields = '&search_fields=' + searchFields.substring(1);
+					searchFields = '&search_fields=' + model['basic_search_fields_dataKeys'];
 				}
 				const searchTerm = model.url + "search=" + this.searchInput.value + "&length=3" + searchFields;
 				this.api.getBaseURL(searchTerm).subscribe(result => {
