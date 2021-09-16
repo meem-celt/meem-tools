@@ -117,7 +117,7 @@ export class TargetingComponent {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.targetingData) {
+    if (changes.targetingData && !changes.targetingData.previousValue) {
       if (this.targetingType === 'goal' && this.adServer) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
