@@ -148,7 +148,7 @@ export class ListPieWidgetComponent implements OnInit {
           view = 'my_team=true';
           break;
         case 'created by me':
-          view = this.type == 'tickets' ? 'reporter=' + this.reporter : 'created_by=' + this.user;
+          view = this.type == 'tickets' ? 'source=' + this.reporter : 'created_by=' + this.user;
           break;
       }
     } else {
