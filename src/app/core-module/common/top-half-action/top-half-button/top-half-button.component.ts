@@ -195,6 +195,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
       }, (error) => {
         this.isSubmit = false;
         this.utilService.setToast(error.error.message,'error');
+        this.dataShare.closeDialogBox();
       });
     }
   }
@@ -208,7 +209,6 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
         if (res) {
           this.isSubmit = false;
           this.utilService.setToast(res.message,'success');
-          this.dataShare.closeDialogBox();
         }
       }, (error) => {
         this.isSubmit = false;
