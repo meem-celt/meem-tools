@@ -35,7 +35,11 @@
     color: #676976
 }
 
-.cursor:hover span{
+.bgcolor:hover span{
     color: white !important;
+    transform: scale(1.05);
+}
+
+.cursor:hover span {
     transform: scale(1.05);
 }

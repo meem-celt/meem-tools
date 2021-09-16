@@ -14,9 +14,12 @@ export class TodayComponent implements OnInit {
   minDigit = 2;
   data: TodaySummary;
   loaded = false;
-  
+  date: Date;
+  today: string;
   constructor(private service: ApiService,  private utils: UtilsService) { 
     this.data = new TodaySummary();
+    this.date = new Date();
+    this.today = format(this.date, 'yyyy-MM-dd');
   }
 
   ngOnInit() {
@@ -25,19 +28,24 @@ export class TodayComponent implements OnInit {
 
   getTodayData() {
     const minDigitLocal = this.minDigit;
-    this.service.getTodaySection().subscribe(result => {
-      Object.keys(result).forEach((obj, value) => {
-        if (this.data.hasOwnProperty(obj)) {
-          this.data[obj].value = value;
-        }
-      });
+    Object.keys(this.data).forEach((obj: any) => {
+      let today = this.today;
+      if (this.data[obj].objecState && this.data[obj].objectStateKey) {
+        this.service.getObjectStateCount(this.data[obj].url, this.data[obj].objectStateKey).subscribe(result => {
+          this.data[obj].value = result;
+        })
+      } else {
+        this.service.getCountOnDateRange(this.data[obj].url, today).subscribe(result => {
+          this.data[obj].value = result;
+        })
+      }
       this.loaded = true;
       for (const key in this.data) {
         if (minDigitLocal < this.data[key].toString().length) {
           this.minDigit = this.data[key].toString().length;
         }
       }
-    });
+    })
   }
 
   getNumberToMinDigit(number) {
@@ -45,12 +53,12 @@ export class TodayComponent implements OnInit {
   }
 
   getDynamicTab(objectState) {
-    const date = new Date();
-    const today = format(date, 'yyyy-MM-dd');
     let element = objectState.toLowerCase();
     this.service.getWidgetTabConfigurations(element).subscribe(config => {
-      if (config.results.length > 0) {
-        config.results[0].countEndPoint = config.results[0].countEndPoint + today;
+      if (config.results.length > 0 && config.results[0].countEndPoint.includes('dateRange')) {
+        config.results[0].countEndPoint = config.results[0].countEndPoint.replace('{dateRange}', this.today);
+        this.utils.addEntityTab(config.results[0]);
+      } else if (config.results.length > 0 && config.results[0].countEndPoint.includes('object_state__key')) {
         this.utils.addEntityTab(config.results[0]);
       }
     });
