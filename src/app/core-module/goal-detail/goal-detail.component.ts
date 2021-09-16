@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-goal-detail',
@@ -46,26 +47,26 @@ export class GoalDetailComponent implements OnInit {
   contextualPageName: string;
 
   dataSubscription: any;
+  reloadSubscription: Subscription;
+  tabLoadSubscription: Subscription;
+  revenueReconcileSubscription: Subscription;
+
 
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe,
     private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService,
     private pageConfig : PageComponentActionsService ) {
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
+    this.revenueReconcileSubscription = this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.revenueReconcilationToggle = result['isOpened'];
       }
     });
-    this.dataShare.getTabChanged().subscribe(result => {
+    this.tabLoadSubscription = this.dataShare.getTabChanged().subscribe(result => {
       if(result) {
         this.getGoalTargetingData();
       }
     });
-    this.dataShare.getReloadTargeting().subscribe(result => {
-      if(result) {
-        this.getSummaryData();
-      }
-    });
-    this.dataShare.getReloadTargeting().subscribe(result => {
+
+    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
       if (result) {
         this.metaDataLoaded = false;
         this.route.params.subscribe(params => {
@@ -73,6 +74,7 @@ export class GoalDetailComponent implements OnInit {
           this.loaded = false;
           this.metaDataLoaded = false;
           this.getGoalDetailsData();
+          this.getSummaryData();
         });
       }
     });
@@ -221,5 +223,8 @@ export class GoalDetailComponent implements OnInit {
 
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
+    this.tabLoadSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
+    this.revenueReconcileSubscription.unsubscribe();
   }
 }

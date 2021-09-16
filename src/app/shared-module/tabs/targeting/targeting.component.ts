@@ -59,6 +59,7 @@ export class TargetingComponent {
   targetingId;
   localIndex = 2;
   rightClickSubscription: Subscription;
+  reloadSubscription: Subscription;
   rightClickState = {};
   showPresetDropDown = false;
   disabled = false;
@@ -87,7 +88,7 @@ export class TargetingComponent {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
-    this.dataShare.getReloadTargeting().subscribe(result => {
+    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
       if(result) {
         this.loaded = false;
         this.isLoadOnce = false;
@@ -635,6 +636,7 @@ export class TargetingComponent {
 
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
     this.snackbarService.clear();
   }
 }
