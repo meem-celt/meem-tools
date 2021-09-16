@@ -20,7 +20,7 @@ import { StatusHTMLPipe } from './_pipes/status-html/status-html.pipe';
 import { DateRangePickerComponent } from './custom-forms/date-range-picker/date-range-picker.component';
 import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/typehead-dropdown.component';
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
-// import { BooleanCheckboxComponent } from './custom-forms/boolean-checkbox/boolean-checkbox.component';
+import { BooleanCheckboxComponent } from './custom-forms/boolean-checkbox/boolean-checkbox.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
 import { TagsComponent } from './custom-forms/tags/tags.component';
 import { DictToArrayPipe } from 'src/app/_pipes/dictToArray/dict-to-array.pipe';

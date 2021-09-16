@@ -30,4 +30,5 @@ export namespace InputFieldConfig {
     export const textArea:string = 'textArea';
     export const contact:string = 'contact';
     export const timeArray = [singleDatePicker, singleDatePickerWithTimePicker, comboDatepicker, monthRangePicker, monthPicker, datepickerRangeWithTimepicker]
+    export const booleanCheckbox:string = 'booleanCheckbox';
 }

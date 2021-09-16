@@ -194,7 +194,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
     }
 
-    if (this.activeControlType === 'datatableDocuments') {
+    if (this.activeControlType === 'datatableDocuments' || this.activeControlType === 'creativesModal') {
       this.isSummaryPaneHidden.emit(true);
     } else {
       this.isSummaryPaneHidden.emit(false);

@@ -32,7 +32,7 @@ import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
 import { format, parse } from 'date-fns';
-
+import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 
 @Injectable()
 export class FieldControlService {
@@ -197,6 +197,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.contact):
         control = new ContactField(field);
+        break;
+      case (InputFieldConfig.booleanCheckbox):
+        control = new BooleanCheckboxField(field);
         break;
       default:
         control = null;
