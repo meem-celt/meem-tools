@@ -9,6 +9,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
+  @Output() public centPercentage = new EventEmitter<boolean>();
 
   @Input() pageName: any;
   @Input() submit: any;

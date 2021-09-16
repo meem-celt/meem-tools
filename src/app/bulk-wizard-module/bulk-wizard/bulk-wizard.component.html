@@ -40,7 +40,7 @@
                     <bulk-wizard-review-detail *ngSwitchCase="'reviewDetailsComponent'"></bulk-wizard-review-detail>
                     <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" (centPercentage)="test($event)"></wizard-datatable-summary>
                     <bulk-wizard-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
                         [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  

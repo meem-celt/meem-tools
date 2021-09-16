@@ -124,6 +124,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
+  test(event) {
+    console.log(event)
+  }
+
   handleTabChanged(jump) {
     this.changeTabFlag = jump;
     this.submit += 1;
