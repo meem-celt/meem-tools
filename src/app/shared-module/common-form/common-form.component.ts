@@ -1,5 +1,6 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, AfterViewInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, AfterViewInit, OnDestroy } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
@@ -10,7 +11,7 @@ import { InputFieldConfig } from '../_config/input-field.config';
   templateUrl: './common-form.component.html',
   styleUrls: ['./common-form.component.scss']
 })
-export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
+export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnDestroy {
   @Output() public values = new EventEmitter<any>();
   @Output() public processedValues = new EventEmitter<any>();
   @Output() public closed = new EventEmitter<boolean>();
@@ -49,6 +50,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   formFieldOrderingState: OrderingState[] = [];
 
   formAPI: any;
+  formValueChangeSubscriprion: Subscription;
 
   constructor(private fieldCS: FieldControlService,
       private api: ApiService, private fb: FormBuilder) { }
@@ -59,7 +61,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.form.valueChanges.subscribe(() => {
+    this.formValueChangeSubscriprion = this.form.valueChanges.subscribe(() => {
       this.outputFormGroup.emit(this.form);
       this.isFormValid.emit(this.form.valid);
     });
@@ -330,5 +332,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
 
   trackByFn(index, field) {
     return field.key;
+  }
+
+  ngOnDestroy() {
+    this.formValueChangeSubscriprion.unsubscribe();
   }
 }
