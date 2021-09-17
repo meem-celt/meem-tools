@@ -173,10 +173,12 @@ export class UtilsService {
         this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
         break;
       case 'creativesModal':
+        const activeRoute = this.router.url.split('/');
+        const urlId = activeRoute[activeRoute.length - 1];
         localStorage.removeItem(config.sessionStorage);
         this.modalService.show(CreativesModalComponent, {
           id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
-          ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true }
+          ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, urlId }
         });
         break;
       case 'documentUpload':

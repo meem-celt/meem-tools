@@ -24,7 +24,7 @@
                     </div>
                     <div *ngIf="overallForm && overallForm['controls'][i]" class="mt-3 t-10 cg-color">
                         <span *ngIf="overallForm['controls'][i]['valid'] && !file['isSubmitted']"><span
-                                class="ic-10 icon2-check mr-1 badge-incomplete-pending"></span>Details Complete. Pending</span>
+                                class="ic-10 icon2-check mr-1 badge-incomplete-pending"></span>Details Complete. Pending Save.</span>
                         <span *ngIf="!overallForm['controls'][i]['valid']"><span
                                 class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
                         <span *ngIf="overallForm['controls'][i]['valid'] && file['isSubmitted'] && file['isSaved']"><span

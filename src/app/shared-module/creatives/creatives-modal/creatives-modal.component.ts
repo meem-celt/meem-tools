@@ -14,6 +14,7 @@ import { ActivatedRoute } from '@angular/router';
 export class CreativesModalComponent {
 
   @Input() showHeader: boolean = false;
+  @Input() urlId: string = '';
 
   modalRef: BsModalRef;
 
@@ -23,7 +24,6 @@ export class CreativesModalComponent {
   activeFileIndex: number = 0;
   hide: boolean = false;
   tabs = [];
-  urlId = '';
 
   /* Form Variables */
   overallForm = new FormArray([]);

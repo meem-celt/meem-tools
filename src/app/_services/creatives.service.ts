@@ -105,6 +105,19 @@ export class CreativesService {
                     this.addSnackbar("Creative could not be created");
                     return false;
                 })
+            } else {
+                // Step 3.1 : Prep the data for third-party 
+                let creativeData = {
+                    omsAd: submissionData['omsAd'],
+                    type: submissionData['type'],
+                    insertionPoint: submissionData['insertionPoint']
+                };
+                this.service.createVPCreative(creativeData).toPromise().then(result => {
+                    this.addSnackbar("Creative created successfully");
+                }).catch(error => {
+                    this.addSnackbar("Creative could not be created");
+                    return false;
+                })
             }
         }).catch(error => {
             return false;
@@ -117,13 +130,13 @@ export class CreativesService {
         this.snackbarService.add({
             msg,
             action: [
-              {
-                text: "Close",
-                onClick: () => {
-                  this.snackbarService.clear();
-                }
-              }],
+                {
+                    text: "Close",
+                    onClick: () => {
+                        this.snackbarService.clear();
+                    }
+                }],
             timeout: 2000
-          });
+        });
     }
 }

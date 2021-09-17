@@ -10,7 +10,12 @@
         <div class="row m-0 creatives-wizard-tab-form-well">
             <div *ngIf="tab === 'mainTab'" class="col-6">
                 <ng-container *ngFor="let field of formFields">
-                    <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'mainTab'" [fields]="field"
+                    <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'mainTab' && field.metaData['type'] !== 'thirdparty'" [fields]="field"
+                        [form]="form">
+                    </app-input-fields>
+                    <app-input-fields 
+                        *ngIf="form.controls['type'].value === 'Third-Party Ad' && field.metaData['tab'] === 'mainTab' && field.metaData['type'] === 'thirdparty'" 
+                        [fields]="field"
                         [form]="form">
                     </app-input-fields>
                 </ng-container>
@@ -22,9 +27,8 @@
                         <div [formGroupName]="i">
                             <div class="row m-0 d-flex justify-content-between align-items-center">
                                 <ng-container *ngFor="let field of formFields">
-                                    <app-input-fields
-                                        *ngIf="field.metaData && field.metaData['tab'] === 'trackers'" [fields]="field"
-                                        [form]="a">
+                                    <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'trackers'"
+                                        [fields]="field" [form]="a">
                                     </app-input-fields>
                                 </ng-container>
                                 <div class="hover-options-text ml-2 cursor" (click)="deleteItem(i)">
@@ -46,12 +50,8 @@
                 </ng-container>
             </div>
             <div class="col-6">
-                <creatives-preview
-                    [form]="form"
-                    [formFields]="formFields"
-                    [file]="files[activeFileIndex]"    
-                    [type]="form.controls['type'].value"
-                ></creatives-preview>
+                <creatives-preview [form]="form" [formFields]="formFields" [file]="files[activeFileIndex]"
+                    [type]="form.controls['type'].value"></creatives-preview>
             </div>
         </div>
     </div>
