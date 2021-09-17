@@ -741,4 +741,13 @@ export class ApiService {
   createVPCreative(data): Observable<any> {
     return this.http.post<any>(this.config.adservers + 'vp_creative/', data, { headers: this.headers })
   }
+
+  getVPCreative(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_creative/?depth=1&omsAd=' + id, { headers: this.headers })
+  }
+
+  getVPTracker(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_oms_ad_tracker/?depth=1&omsAd=' + id, { headers: this.headers })
+  }
+
 }

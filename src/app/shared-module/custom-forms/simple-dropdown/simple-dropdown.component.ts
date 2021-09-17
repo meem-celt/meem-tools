@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -12,13 +12,16 @@ export class SimpleDropdownComponent implements AfterViewInit {
   operatorValue;
   options = [{'name': 'IS'},{'name': 'IS NOT'}];
   show = false;
-  constructor() { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData['hasCustomOptions']) {
       this.options = this.fields.metaData['customOptions'];
       if (this.form['isEditForm'] && !this.form.controls[this.fields.key].value) {
         this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
+      } else if (this.form.controls[this.fields.key].value && !this.form.controls[this.fields.key].value['id']) {
+        let opt = this.options.find(opt => opt['id'] === this.form.controls[this.fields.key].value);
+        this.setValue(opt);
       }
     }
     if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
@@ -46,6 +49,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(opt);
     }
     this.show = false;
+    this.cdr.detectChanges();
   }
 
   isSelect(opt) {
