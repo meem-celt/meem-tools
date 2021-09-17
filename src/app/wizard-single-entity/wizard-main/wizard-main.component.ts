@@ -71,6 +71,7 @@ export class WizardMainComponent implements OnInit {
 
   ngOnInit(): void {
     this.getTabs(this.name);
+    this.dataShare.setReloadtargeting(false);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
   }
 
@@ -88,7 +89,9 @@ export class WizardMainComponent implements OnInit {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
-            this.dataShare.setReloadtargeting(true);
+              if (this.id) {
+                this.dataShare.setReloadtargeting(true);
+              }
             this.ngOnDestroy();
           }
         }
