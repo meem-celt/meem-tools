@@ -291,8 +291,10 @@ export class WizardMainComponent implements OnInit {
       let successMessage = this.id && metaDataURL['successMessage'] ? metaDataURL['successMessage'].replace('created', 'updated') : metaDataURL['successMessage'];
       let errorMessage = this.id && metaDataURL['errorMessage'] ? metaDataURL['errorMessage'].replace('created', 'updated') : metaDataURL['errorMessage'];
       if (this.navigationId && !isError) {
-        this.dataShare.setReloadtargeting(true);
         setTimeout(() => {
+          if(this.id) {
+            this.dataShare.setReloadtargeting(true);
+          }
           this.utilService.setToast(successMessage ? successMessage : this.id ? `${this.wizardTitle} updated successfully` : `${this.wizardTitle} created successfully`, 'success');
         },500);
         this.apiCount = 0;
@@ -445,6 +447,7 @@ export class WizardMainComponent implements OnInit {
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");
     this.dataShare.setTabChanged(true);
+    this.dataShare.setReloadtargeting(false);
     this.populated = false;
     this.modalService.hide(12);
     this.changeListnerSubscriber.unsubscribe();
