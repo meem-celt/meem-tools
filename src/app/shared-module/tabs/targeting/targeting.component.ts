@@ -89,7 +89,7 @@ export class TargetingComponent {
     this.form = this.fieldCS.toFormGroup([]);
 
     this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
-      if(result) {
+      if(result && this.router && this.router.url && this.router.url.split('/').includes('goalDetail')) {
         this.loaded = false;
         this.isLoadOnce = false;
         this.formReloaded = false;
