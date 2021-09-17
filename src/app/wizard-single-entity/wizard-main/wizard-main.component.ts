@@ -89,9 +89,7 @@ export class WizardMainComponent implements OnInit {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
-              if (this.id) {
-                this.dataShare.setReloadtargeting(true);
-              }
+            this.dataShare.setReloadtargeting(true);
             this.ngOnDestroy();
           }
         }
