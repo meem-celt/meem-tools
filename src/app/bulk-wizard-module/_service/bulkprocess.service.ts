@@ -60,15 +60,18 @@ export class BulkService {
         if (singleData && dataConfig) {
             let excludingKeysFromJSON = dataConfig['excludeKeys'];
             let includingKeysFromJSON = dataConfig['inlcudeKeys'];
-            // let isTargetingComponent = dataConfig['isTargetingComponent'];
+            let sendNodeData = dataConfig['sendNodeData'] ? dataConfig['sendNodeData'] : false;
             if (excludingKeysFromJSON && Array.isArray(excludingKeysFromJSON)) {
                 localData = Object.entries(singleData).filter(entery => !excludingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
             }
             if (includingKeysFromJSON && Array.isArray(includingKeysFromJSON)) {
                 localData = Object.entries(singleData).filter(entery => includingKeysFromJSON.includes(entery[0])).reduce((accum, [k, v]) => { accum[k] = v; return accum; }, {});
-                // if (isTargetingComponent) {
-                //     newSubmitFormData = newSubmitFormData['targetingJSON'];
-                // }
+            }
+            if (sendNodeData) {
+                const key = Object.keys(localData);
+                if (key.length === 1) {
+                    localData = localData[key[0]];
+                }
             }
         }
         return localData
