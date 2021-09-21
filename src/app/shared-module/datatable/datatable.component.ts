@@ -1038,7 +1038,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   async createEntity() {
-    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
+    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable) {
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
         if (config && config.type) {
@@ -1094,10 +1094,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       this.isCreateFromDatatable = false;
       const config = 'create' + this.footerTitle.replace(/\s/g, "") + 'FromDatatable';
-      this.pageConfig.getPageComponentActions().subscribe(result => {
-        const isCreateEntityFromDatatable = result.findIndex(el => el.name === config);
+      this.pageConfig.getPageComponentActions().subscribe(async result => {
+        const isCreateEntityFromDatatable = result.findIndex(el => el.name === config); 
         if (isCreateEntityFromDatatable > -1) {
-          this.isCreateFromDatatable = true;
+          if (this.footerTitle) {
+            const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
+            if(config && config.hasOwnProperty('id')) {
+              const isHidden = await this.utilService.isCreateButtonHidden(config, this.activeUrl);
+              this.isCreateFromDatatable = isHidden ? false : true;
+            }
+          } else {
+            this.isCreateFromDatatable = true;
+          }
         }
       });
     }
