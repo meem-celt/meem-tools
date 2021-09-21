@@ -240,4 +240,30 @@ export class UtilsService {
       }
     });
   }
+
+  async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
+    let isDisabled = false;
+    const activeRoute = this.router.url.split('/');
+    const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
+    if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
+      let meta = buttonConfig['meta']['checkIfHidden'];
+      const routerlist = meta['routerList'];
+      if (routerlist) {
+        let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
+        if ((matchRoute && matchRoute.length > 0)) {
+          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+            if (res && res.results && res.results.length === 0) {
+              isDisabled = true;
+            }
+            return isDisabled;
+          }, err => {
+            if (err) {
+              isDisabled = false;
+            }
+          });
+        }
+      }
+    }
+    return isDisabled;
+  }
 }

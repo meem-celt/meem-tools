@@ -59,7 +59,7 @@ export class CreateButtonComponent implements OnInit {
       url = urls.splice(0, urls.length - 1).join("/");
     }
     this.activeUrl = url;
-    this.pageConfig.getButtonConfig(url).subscribe(result => {
+    this.pageConfig.getButtonConfig(url).subscribe(async result => {
       if(result) {
         let buttonConfig = [];
         result.reverse().forEach(el => {
@@ -69,7 +69,7 @@ export class CreateButtonComponent implements OnInit {
           }
         });
         if (buttonConfig.length > 0) {
-          this.createConfig = buttonConfig;
+          this.createConfig = buttonConfig;          
           this.createConfig.forEach(element => {
             this.clientNameService.getClientNameConventions().subscribe(result => {
               if (result && Array.isArray(result)) {
@@ -81,6 +81,7 @@ export class CreateButtonComponent implements OnInit {
               return element;
             })
           });
+          this.checkIfButtonConfigHidden();
         } else {
           this.createConfig = [];
         }
@@ -106,5 +107,15 @@ export class CreateButtonComponent implements OnInit {
         this.isConfigDisabled = false;
       }
     }
+  }
+
+  async checkIfButtonConfigHidden() {
+    this.createConfig = await this.createConfig.reduce(async (urlFn, createButtonConfig)  => {
+      let result = await this.utilService.isCreateButtonHidden(createButtonConfig, this.activeUrl);
+      if(result) {
+        return urlFn;
+      }
+        return (await urlFn).concat(createButtonConfig);
+    }, []);
   }
 } 
