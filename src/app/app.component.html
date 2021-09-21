@@ -32,3 +32,8 @@
 </div>
 
 <app-side-pane-common></app-side-pane-common>
+
+<div class="position-fixed w-100 h-100 pane-spinner align-items-center" [ngClass]="loading ? 'd-flex' : 'd-none'">
+    <span class="position-absolute spinner-border text-primary" [style.height]="loaderSize + 'rem'" [style.width]="loaderSize + 'rem'"
+        [ngStyle]="{'left': 'calc(' + loaderPosition + '% - ' + (loaderSize / 2) + 'rem)'}"></span>
+</div>

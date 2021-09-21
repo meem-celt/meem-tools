@@ -194,6 +194,7 @@ export class UploadModalComponent {
     this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId }); 
     this.navigateId = '';
     this.dataShare.closeDialogBox();
+    this.dataShare.setLoaderState({ loading: false });
   }
 
   closeModalForUpload() {
@@ -207,6 +208,7 @@ export class UploadModalComponent {
   }
 
   editForm() {
+    this.dataShare.setLoaderState({ loading: true });
     let lead = localStorage.getItem('leadId');
     let form;
 
@@ -278,10 +280,15 @@ export class UploadModalComponent {
           });
         }
       })
+    } else {
+      this.dataShare.setLoaderState({ loading: false });
     }
   }
 
   submitForm() {
+    if (!this.insidePane) {
+      this.dataShare.setLoaderState({ loading: true });
+    }
     let lead;
     let form;
     this.successUpload = 0;

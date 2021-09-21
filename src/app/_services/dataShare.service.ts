@@ -48,6 +48,7 @@ export class DataShareService {
     private reloadData = new BehaviorSubject<boolean>(false);
     private dialogBox = new BehaviorSubject<{}>(null);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
+    private loader = new BehaviorSubject<{}>({ loading: false });
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -451,4 +452,12 @@ export class DataShareService {
     getDialogBoxState() {
         return this.dialogBox.asObservable();
     }
-}    
+
+    setLoaderState(state) {
+        this.loader.next(state);
+    }
+
+    getLoaderState() {
+        return this.loader.asObservable();
+    }
+}

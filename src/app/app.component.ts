@@ -36,6 +36,9 @@ export class AppComponent {
   parentEntityId;
   isConfigDisabled = false;
   errorMessage;
+  loading = false;
+  loaderPosition = 50;
+  loaderSize = 4;
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -111,7 +114,6 @@ export class AppComponent {
         this.errorMessage = result['errorMessage'];
       }
     });
-
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (result) {
        if(result['isActionItemPane']) {
@@ -121,6 +123,28 @@ export class AppComponent {
         this.paneKey = result['key'];
         this.isActionItemPane = result['isActionItemPane'];
        }
+      }
+    });
+    this.dataShare.getLoaderState().subscribe(result => {
+      if (result) {
+        this.loading = result['loading'];
+        if (result['loading']) {
+          if (!result['loaderPosition']) {
+            this.loaderPosition = 50;
+          } else if (result['loaderPosition'] == 'left') {
+            this.loaderPosition = 40;
+          } else if (result['loaderPosition'] == 'right') {
+            this.loaderPosition = 85;
+          } else {
+            this.loaderPosition = 50;
+          }
+
+          if (result['loaderSize']) {
+            this.loaderSize = result['loaderSize'];
+          } else {
+            this.loaderSize = 4;
+          }
+        }
       }
     });
     this.showSnackBar();

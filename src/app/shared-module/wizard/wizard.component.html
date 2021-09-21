@@ -40,6 +40,7 @@
                         [first]="activeTabIndex === 0 ? true : false"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
                         [name]="activeTabFormName"
+                        [disable]="disable"
                         [controlType]="activeTab['controlType']">
                     </app-wizard-form-pane>
                 </div>
@@ -47,6 +48,7 @@
                     <app-wizard-summary-pane
                         [id]="id"
                         (lineItemCreated)="handleCreateSuccess($event)"
+                        (formSubmitted)="formSubmitted($event)"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
                         [wizardTitle]="wizardTitle"
                         [createAnother]="createAnother"

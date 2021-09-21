@@ -51,6 +51,7 @@ export class RateDetailsComponent implements OnInit {
     private wizardService: WizardService,
     private service: ApiService,
   ) {
+    this.dataShare.setLoaderState({ loading: true });
     this.form = this.fieldCS.toFormGroup([]);
 
     this.wizardService.getEditModesTabsVisited().subscribe(result => {
@@ -122,6 +123,7 @@ export class RateDetailsComponent implements OnInit {
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {
+        this.dataShare.setLoaderState({ loading: false });
         this.formLoaded = true;
       }, 1200);
     } else {
@@ -250,6 +252,7 @@ export class RateDetailsComponent implements OnInit {
       }
     }
     setTimeout(() => {
+      this.dataShare.setLoaderState({ loading: false });
       this.formLoaded = true;
     }, 1200);
     this.setFormValues();

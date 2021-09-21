@@ -486,13 +486,24 @@ export class TargetingComponent {
               this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
               this.wizardService.setClearDisplayData(true);
               this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-                window.location.reload();
+                if (this.wizardService.edit) {
+                  this.utilService.setToast('Line item updated successfully','success');
+                } else {
+                  this.utilService.setToast('Line item created successfully','success');
+                }
               });
             } else {
               this.setToast('Line item targeting has been updated','success');
             }
           }
         }, err => {
+          if (this.insideWizard) {
+            if (this.wizardService.edit) {
+              this.utilService.setToast('Line item updated successfully','success');
+            } else {
+              this.utilService.setToast('Line item created successfully','success');
+            }
+          }
           this.setToast('Line item targeting could not be updated','error');
           this.disableUpdate.emit(false);
         });
