@@ -160,16 +160,25 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.checkForCustomFields();
       this.checkForAdditionalFields();
     });
-    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
-      this.hasUploadComponent = true;
-      if(formData[0]['meta']['uploadDocumntRequiredFields']){
-        this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
-        let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
-        this.uploadError = result.errorLabel;
+    if (formData && formData[0] && formData[0]['meta']) {
+      if (formData[0]['meta']['hasUploadComponent']) {
+        this.hasUploadComponent = true;
+        if (formData[0]['meta']['uploadFormGroup']) {
+          this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
+        } else {
+          this.uploadFormGroup = '';
+        }
+        if(formData[0]['meta']['uploadDocumntRequiredFields']){
+          this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
+          let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
+          this.uploadError = result.errorLabel;
+        } else {
+          this.uploadDocumentRequiredFields = {};
+          this.uploadError = '';
+        }
+      } else {
+        this.hasUploadComponent = false;
       }
-    }
-    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['uploadFormGroup']) {
-      this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
     }
     this.dynamicValueChangeListener(formData);
   }
