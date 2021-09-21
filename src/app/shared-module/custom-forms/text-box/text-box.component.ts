@@ -56,6 +56,7 @@ export class TextBoxComponent implements AfterViewInit {
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
     if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
+    this.setValueOnRouteMatch();
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
@@ -232,6 +233,33 @@ export class TextBoxComponent implements AfterViewInit {
           this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
         }
       });
+    }
+  }
+
+  setValueOnRouteMatch() {
+    if (this.fields.metaData['setValueOnRouteMatch'] && !this.form['isEditForm']) {
+      let urls = Object.keys(this.fields.metaData)
+      urls = urls.filter(el => el !== 'setValueOnRouteMatch');
+      // URL to Match 
+      let urlToMatch;
+      urlToMatch = this.route.url.split('/');
+      let id = urlToMatch.pop();
+      urlToMatch = urlToMatch.join('/');
+      if (urls.includes(urlToMatch)) {
+        let url = `${this.fields.metaData[urlToMatch]['url']}${this.fields.metaData[urlToMatch]['param']}=${id}`;
+        if (url.includes('?createRightPane')) {
+          url = url.slice(0, url.indexOf('?createRightPane'));
+        }
+        this.service.getBaseURL(url).subscribe(data => {
+          if (data && data.results && data.results[0] && data.results[0]) {
+            if (data.results[0].hasOwnProperty('name')) {
+              this.form.controls[this.fields.key].setValue(data.results[0].name);
+              this.checkIfAlreadyExist(data.results[0].name);
+              this.fields.disabled = true;
+            }
+          }
+        });
+      }
     }
   }
 }
