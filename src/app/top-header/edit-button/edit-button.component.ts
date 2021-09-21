@@ -38,7 +38,7 @@ export class EditButtonComponent implements AfterViewInit {
 
   config(url) {
     this.activeUrl = url;
-    this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
+    this.pageConfig.getButtonConfig('isEdit').subscribe(async result => {
       if (result) {
         let buttonConfig = [];
         result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
@@ -47,6 +47,10 @@ export class EditButtonComponent implements AfterViewInit {
             this.setFormType(buttonConfig);
           }
           this.editConfig = buttonConfig[0];
+          let routes = this.router.url.split('/');
+          let id = routes[routes.length - 1];
+          this.isEditDisabled = await this.utilService.checkIfEnityEditEnabled(id,this.activeUrl);
+          console.log(this.isEditDisabled)
         } else {
           this.editConfig = null;
         }

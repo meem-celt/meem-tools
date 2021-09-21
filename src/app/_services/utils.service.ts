@@ -266,4 +266,33 @@ export class UtilsService {
     }
     return isDisabled;
   }
+
+  async checkIfEnityEditEnabled(id, url) {
+    let isConfigDisabled = false;
+    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
+      if (result) {
+        let buttonConfig = [];
+        let editConfig = {};
+
+        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
+        if (buttonConfig.length > 0) {
+          editConfig = buttonConfig[0];
+        } else {
+          editConfig = null;
+        }
+        if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
+          await this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
+            if (res && res.results && res.results.length > 0) {
+              isConfigDisabled = true;
+            }
+          }, err => {
+            if (err) {
+              isConfigDisabled = false;
+            }
+          });
+        }
+      }
+    });
+    return isConfigDisabled;
+  }
 }
