@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise } from 'rxjs/operators';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -36,10 +37,11 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   fetchSearchData = false;
   @ViewChild('scrollBottom') private scrollBottom: ElementRef;
   constructor(private service: ApiService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) {
   }
 
-  ngAfterViewInit() {
+  async ngAfterViewInit() {
     // this.getData();
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
@@ -77,6 +79,10 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       }, []);
       this.form.controls[this.fields.key].setValue(filteredArr);
       this.valueDropDown = filteredArr;
+    }
+    const value = await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+    if(value) {
+      this.setValue(value);
     }
     this.cdr.detectChanges();
   }
@@ -397,7 +403,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
       this.cdr.detectChanges();
-      this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
+      if(this.scrollBottom) {
+        this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
+      }
       this.valueChange.emit(excludedata);
     }
     this.updateValue(val);

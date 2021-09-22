@@ -6,6 +6,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -28,10 +29,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   constructor(private service: ApiService,
     private route: Router,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) {
   }
 
-  ngAfterViewInit() {
+  async ngAfterViewInit() {
 
     // If lookup exists, URL is set by other fields. Do not make the initial call.
     // if (this.fields.metaData && !this.fields.metaData['lookUp']) {
@@ -54,6 +56,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
+    const value = await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+    if(value) {
+      this.form.controls[this.fields.key].setValue(value);
+    }
     this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())
