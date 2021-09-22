@@ -142,7 +142,7 @@ export class AppComponent {
           if (result['loaderSize']) {
             this.loaderSize = result['loaderSize'];
           } else {
-            this.loaderSize = 4;
+            this.loaderSize = 3;
           }
         }
       }
