@@ -10,6 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
 export class BasicDetailFormComponent implements OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
+  @Output() public outputFormListener = new EventEmitter<boolean>();
 
   @Input() id: number;
   @Input() formName: string;

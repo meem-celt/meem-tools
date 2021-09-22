@@ -119,9 +119,6 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     formData.forEach(fields => {
       if(!this.initialLoad) {
         this.initialLoad = true;
-        // if (this.id === undefined || this.id === null) {
-        //   this.loader = false;
-        // }
         this.title = fields.title;
       }
       if (fields.isMainForm) {
