@@ -46,11 +46,10 @@ export class EditButtonComponent implements AfterViewInit {
           if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['isSetConfigType']) {
             this.setFormType(buttonConfig);
           }
-          this.editConfig = buttonConfig[0];
           let routes = this.router.url.split('/');
           let id = routes[routes.length - 1];
           this.isEditDisabled = await this.utilService.checkIfEnityEditEnabled(id,this.activeUrl);
-          console.log(this.isEditDisabled)
+          this.editConfig = buttonConfig[0];
         } else {
           this.editConfig = null;
         }
