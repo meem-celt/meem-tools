@@ -1,10 +1,10 @@
-<div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!leadFormLoaded && !leadDetails">
-  <div class="d-flex text-center align-items-center">
+<div class="position-absolute w-100 h-100 pane-spinner">
+  <div class="d-flex text-center align-items-center flex-column">
     <span class="spinner-border text-primary align-middle"></span>
     <span class="p-3 t-12 ts6 d-color ">Fetching {{ 'Lead' | clientNameConvention | async }} Details</span>
   </div>
 </div>
-<div class="ml-4" *ngIf="leadFormLoaded && leadDetails">
+<div class="ml-4" *ngIf="false">
   <div class="d-flex flex-row">
     <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3 typeIcon"
       [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" placement="top"

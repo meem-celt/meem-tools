@@ -19,18 +19,4 @@
     left: 0;
     overflow: hidden;
     z-index: 2000;
-
-    span {
-        &.spinner-left {
-            left: calc(40% - 1rem)
-        }
-
-        &.spinner-center {
-            left: calc(50% - 1rem)
-        }
-
-        &.spinner-right {
-            left: calc(85% - 1rem)
-        }
-    }
 }
