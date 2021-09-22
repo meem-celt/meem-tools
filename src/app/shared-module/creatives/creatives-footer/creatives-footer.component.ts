@@ -1,11 +1,11 @@
-import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input } from '@angular/core';
 
 @Component({
   selector: 'creatives-footer',
   templateUrl: './creatives-footer.component.html',
   styleUrls: ['./creatives-footer.component.scss']
 })
-export class CreativesFooterComponent implements OnInit {
+export class CreativesFooterComponent {
 
   @Input() form;
 
@@ -14,14 +14,4 @@ export class CreativesFooterComponent implements OnInit {
 
   constructor() { }
 
-  ngOnInit(): void {
-  }
-
-  closeModal() {
-    this.close.emit(true);
-  }
-
-  submitData() {
-    this.submit.emit(true);
-  }
 }
