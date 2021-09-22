@@ -35,8 +35,7 @@
             </div>
             <hr class="my-2 mb-3">
         </div> 
-        <div *ngIf="!isAnotherTab"><span *ngTemplateOutlet="mainTab"></span></div>
-        <div [ngClass]="tab === 'mainTab' ? 'd-block' : 'd-none'">
+        <div *ngIf="!isAnotherTab || tab === 'mainTab'">
             <div *ngTemplateOutlet="mainTab"></div>
         </div>
         

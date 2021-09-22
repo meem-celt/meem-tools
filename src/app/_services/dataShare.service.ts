@@ -46,6 +46,7 @@ export class DataShareService {
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private uploadDocsInfo = new BehaviorSubject<[]>([]);
     private dialogBox = new BehaviorSubject<{}>(null);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
     private loader = new BehaviorSubject<{}>({ loading: false });
@@ -441,6 +442,14 @@ export class DataShareService {
         return this.isCampaignPushAdServer.asObservable();
     }
 
+    setUploadDocsInfo(state) {
+        this.uploadDocsInfo.next(state);
+    }
+
+    getUploadDocsInfo() {
+        return this.uploadDocsInfo.asObservable();
+    }
+        
     showDialogBox(data: DialogModel) {
         this.dialogBox.next(data);
     }

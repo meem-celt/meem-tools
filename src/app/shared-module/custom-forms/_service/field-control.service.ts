@@ -330,6 +330,8 @@ export class FieldControlService {
               const endKey = field.metaData['range_keys']['end_date'];
               if (value && value[startKey] && value[endKey]) {
                 formGroup.controls[field['key']].setValue(value[startKey].concat(",", value[endKey]));
+              } else if(value && value[field['key']]) {
+                formGroup.controls[field['key']].setValue(value[field['key']]);
               }
             }
             break;
