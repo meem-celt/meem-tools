@@ -120,7 +120,6 @@ export class UploadModalComponent {
         this.routeURL = result['navigationUrl'];
         this.navigateId = result['navigateId'];
         this.submitForm();
-        this.fileLoaded = true;
       }
     })
 
@@ -435,7 +434,6 @@ export class UploadModalComponent {
       this.overallForm.push(newForm);
       this.hide = false;
     }, 500);
-    this.fileLoaded = true;
     this.cdr.detectChanges();
   }
 

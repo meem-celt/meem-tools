@@ -65,7 +65,6 @@ export class ImageUploadComponent implements AfterViewInit {
         this.dataShare.setSnackbarShow(snackMsg);
       }
     }
-    this.checkForValidation();
   }
 
   imageCropped(event: ImageCroppedEvent) {
