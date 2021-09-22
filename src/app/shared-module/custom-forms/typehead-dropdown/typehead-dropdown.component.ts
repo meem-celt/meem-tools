@@ -33,7 +33,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     private utilsService: UtilsService) {
   }
 
-  async ngAfterViewInit() {
+  ngAfterViewInit() {
 
     // If lookup exists, URL is set by other fields. Do not make the initial call.
     // if (this.fields.metaData && !this.fields.metaData['lookUp']) {
@@ -56,10 +56,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
-    const value = await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
-    if(value) {
-      this.form.controls[this.fields.key].setValue(value);
-    }
+    const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+    value().then(data => {
+      if(data) {
+        this.form.controls[this.fields.key].setValue(data);
+        this.setValueOnChange();}
+    });
     this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())

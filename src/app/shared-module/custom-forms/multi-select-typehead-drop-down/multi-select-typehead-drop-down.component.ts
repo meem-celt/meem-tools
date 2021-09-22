@@ -41,7 +41,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     private utilsService: UtilsService) {
   }
 
-  async ngAfterViewInit() {
+  ngAfterViewInit() {
     // this.getData();
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
@@ -80,10 +80,10 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(filteredArr);
       this.valueDropDown = filteredArr;
     }
-    const value = await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
-    if(value) {
-      this.setValue(value);
-    }
+    const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+    value().then(data => {
+      if(data) {this.setValue(data);}
+    });
     this.cdr.detectChanges();
   }
   
