@@ -194,6 +194,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
       };
       this.loader = false;
       this.form['isEditForm'] = true;
+      this.form['recordId'] = this.id;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         // Append custom fields to results
         if (result.hasOwnProperty('customFields')) {
@@ -398,6 +399,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (this.isSavePressed) {
           if (this.formMeta && this.formMeta['redirectUrl']) {
             this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id });
+          } else if (this.formMeta && this.formMeta['reloadTab']) {
+            this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url});
+            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url});
+            this.dataShare.setTabReload(this.formMeta['reloadTab']);
           } else {
             this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id });
           }
@@ -408,7 +413,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (this.isActionItemPane) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
         } else if (this.formMeta && this.formMeta['reloadTab']) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId' : id });
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url});
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
         } else if (this.formMeta && this.formMeta['redirectUrl']) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
@@ -455,6 +460,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
     this.dataShare.setDocumentUploadIndex(0);
+    if (this.hasUploadComponent && this.isSave) {
+      this.dataShare.setUploadDocsInfo({ type: 'resetUpload' });
+      this.dataShare.setUploadModalReset(true);
+    }
   }
 
   uploadDocumentRequired(values) {

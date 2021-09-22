@@ -14,6 +14,8 @@
                         <app-upload-component 
                             [editMode]="editMode"
                             [initFileIndex]="initFileIndexOnEdit"
+                            [activeFormIndex]="activeFormIndex"
+                            [copiedFiles]="copiedFiles"
                             [form]="overallForm"
                             [inputFilesArray]="files"
                             (currentFileIndex)="setActiveFileIndex($event)" 
@@ -25,7 +27,7 @@
                     <!-- Form Column -->
                     <div *ngIf="files.length > 0 && overallForm.length > 0 && !this.hide" class="col-7">
                         <div class="sbh-14 d-color mb-3">Document Details</div>
-                            <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFileIndex]">
+                            <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="overallForm.controls[activeFormIndex]">
                             </app-input-fields>
                     </div>
                 </div>
