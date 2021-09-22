@@ -392,6 +392,8 @@ export class UploadModalComponent {
           }
         }
       });
+    } else {
+      this.closeModal();
     }
   }
 
