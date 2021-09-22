@@ -37,7 +37,7 @@
                     </div>
                     <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
                         (input)="search($event.target.value);" autocomplete="off" appPrefixFocus appFieldFocus
-                        searchFocus (blur)="checkForUserInput()">
+                        searchFocus>
                 </div>
                 <div class="mb-2 pl-1" style="height:200px; overflow-y: auto;" id="multi-select-typehead-scroll"
                     (scroll)="scroll()">
@@ -54,7 +54,7 @@
                             *ngFor="let option of options; let i = index;">
                             <input class="custom-control-input " type="checkbox" id="item{{option.id}}"
                                 [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
-                                (change)="setValue(option);checkForUserInput();" [checked]="isSelect(option.id)"
+                                (change)="setValue(option);" [checked]="isSelect(option.id)"
                                 [disabled]="fields.disabled">
                             <label class="align-items-center d-flex  custom-control-label t-12 cursor"
                                 for="item{{option.id}}" [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
@@ -71,7 +71,7 @@
                 <div style="height: 240px; overflow-y: auto;" #scrollBottom>
                     <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
                         <span class="text">{{ val.name}}</span>
-                        <a (click)="$event.stopPropagation();delete(val.id);checkForUserInput();"
+                        <a (click)="$event.stopPropagation();delete(val.id);"
                             class="ml-2 table-delete-btn"><span class="icon2-cross text"></span></a>
                     </span>
                 </div>
