@@ -1,7 +1,7 @@
-import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener } from '@angular/core';
+import { Component, ViewChild, Output, EventEmitter, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges, OnChanges, HostListener, OnDestroy } from '@angular/core';
 import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-datatable';
 import { debounceTime } from 'rxjs/operators';
-import { Subject } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
 
 import { Sorting } from './header-cell/header-cell.component';
@@ -26,7 +26,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./datatable.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class CommonDatatableComponent implements AfterViewInit, OnChanges {
+export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
   @Output() public outputData = new EventEmitter<any>();
@@ -109,6 +109,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   isConfigDisabled = false;
   activeUrl;
 
+  reloadSubscription: Subscription;
+
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
@@ -121,7 +123,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
     // };
-    this.dataShare.getToggleReloadDatatable().subscribe(result => {
+    this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
         this.tableConfig();
         this.resetTable();
@@ -1152,5 +1154,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.dataShare.closeDialogBox();
       alert("Either Configurations missing or check for error");
     });
+  }
+
+  ngOnDestroy() {
+     this.reloadSubscription.unsubscribe();
   }
 }

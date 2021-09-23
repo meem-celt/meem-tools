@@ -10,13 +10,13 @@ export class DataShareService {
     private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
-    private toggleUploadModal = new BehaviorSubject<{}>({'isOpened': false, 'formGroupName': null});
+    private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
-    private toggleDialogFormModal = new BehaviorSubject<{}>({'isOpened': false, 'editObject': null, 'formGroupName': null});
+    private toggleDialogFormModal = new BehaviorSubject<{}>({ 'isOpened': false, 'editObject': null, 'formGroupName': null });
     private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
@@ -32,12 +32,12 @@ export class DataShareService {
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
-    private togglePopulateMetadataModal = new BehaviorSubject<{}>({'isOpened': false, 'id': null, 'key': null});
+    private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
-    private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
+    private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName': null });
     private tabReload = new BehaviorSubject<string>('');
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
@@ -50,6 +50,7 @@ export class DataShareService {
     private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
+    private reloadTargeting = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -425,7 +426,7 @@ export class DataShareService {
     getTicketsPane() {
         return this.ticketsPane.asObservable();
     }
-    
+
     toggleErrorHandlingVisible(state) {
         this.isErrorHandlingVisible.next(state);
     }
@@ -470,6 +471,11 @@ export class DataShareService {
         return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
     }
 
+    setReloadtargeting(state) {
+        this.reloadTargeting.next(state);
+    }
 
-
-}    
+    getReloadTargeting() {
+        return this.reloadTargeting.asObservable();
+    }
+}

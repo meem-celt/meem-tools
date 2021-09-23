@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-goal-detail',
@@ -46,18 +47,35 @@ export class GoalDetailComponent implements OnInit {
   contextualPageName: string;
 
   dataSubscription: any;
+  reloadSubscription: Subscription;
+  tabLoadSubscription: Subscription;
+  revenueReconcileSubscription: Subscription;
+
 
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe,
     private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService,
     private pageConfig : PageComponentActionsService ) {
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
+    this.revenueReconcileSubscription = this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.revenueReconcilationToggle = result['isOpened'];
       }
     });
-    this.dataShare.getTabChanged().subscribe(result => {
+    this.tabLoadSubscription = this.dataShare.getTabChanged().subscribe(result => {
       if(result) {
         this.getGoalTargetingData();
+      }
+    });
+
+    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
+      if (result) {
+        this.metaDataLoaded = false;
+        this.route.params.subscribe(params => {
+          this.goalId = params['id'];
+          this.loaded = false;
+          this.metaDataLoaded = false;
+          this.getGoalDetailsData();
+          this.getSummaryData();
+        });
       }
     });
   }
@@ -66,18 +84,9 @@ export class GoalDetailComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.goalId = params['id'];
     });
-    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
-      .subscribe((result: any) => {
-        this.goalDetails = result;
-        this.breadcrumbService.addBreadcrumb({type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
-        this.campainId = result.campaign.id;
-        this.getData();
-        this.getMetaData(this.goalId);
-        this.counter = '1';
-      });
-
-      this.getGoalTargetingData();
-      this.getSummaryData();
+    this.getGoalDetailsData();
+    this.getGoalTargetingData();
+    this.getSummaryData();
   }
 
   onExpandDeliveryStatus(event) {
@@ -86,6 +95,18 @@ export class GoalDetailComponent implements OnInit {
 
   expandView() {
     this.expand = !this.expand;
+  }
+
+  getGoalDetailsData() {
+    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
+      .subscribe((result: any) => {
+        this.goalDetails = result;
+        this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
+        this.campainId = result.campaign.id;
+        this.getData();
+        this.getMetaData(this.goalId);
+        this.counter = '1';
+      });
   }
 
   getData() {
@@ -202,5 +223,8 @@ export class GoalDetailComponent implements OnInit {
 
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
+    this.tabLoadSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
+    this.revenueReconcileSubscription.unsubscribe();
   }
 }

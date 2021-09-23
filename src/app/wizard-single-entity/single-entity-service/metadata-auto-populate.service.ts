@@ -1,0 +1,129 @@
+import { Injectable } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Utility } from 'src/app/_helper/utils';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class MetaDataAutoPopulateService {
+  modalSubscription;
+  isMetaDataPopulate;
+  isModalOpen  = false;
+  constructor(private dataShare: DataShareService,
+    private service: ApiService) { }
+
+  getPopulateMetadataModal(result) {
+    if (result['isOpened']) {
+      if(!this.isModalOpen) {
+        this.isModalOpen = true;
+        return this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Populate from Line Item",
+          message: "Would you like to populate the associated Line Item Metadata and Targeting?",
+          isBackdropDisabled: true,
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { 
+                this.isModalOpen = false;
+                this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': { 'id': result['id'], 'key': result['key'], 'lookUpKey': result['lookUpKey'] } }); }
+            }, {
+              text: "Populate",
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.isModalOpen = false;
+                return this.populateFromMetadata({ 'id': result['id'], 'key': result['key'], 'meta': result['meta'],'lookUpKey': result['lookUpKey'] });
+              }
+            }
+          ]
+        });
+      }
+    } else {
+      if(!this.isModalOpen) {
+        this.isModalOpen = true;
+        this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value':  {'key': result['key'], 'meta': result['meta'],'lookUpKey': result['lookUpKey'] } });
+        setTimeout(res => {
+          this.isModalOpen = false;
+        },2000)
+      }
+    }
+  }
+
+  populateFromMetadata(value) {
+    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    switch (value['key']) {
+      case 'lineItem':
+      case value['lookUpKey']:  
+        if (Object.keys(wizard).length > 0) {
+          if (value['meta'] && value['meta'].hasOwnProperty('populateMetadataModal')) {
+            const populateMetadataModal = value['meta']['populateMetadataModal'];
+            const mappingObj = value['meta']['populateMetadataModal']['mappingKeys'];
+            if (wizard && wizard.hasOwnProperty(populateMetadataModal['lookUpKey'])) {
+              const serverName = wizard && wizard[populateMetadataModal['lookUpKey']] &&  wizard[populateMetadataModal['lookUpKey']]['name'] ? wizard[populateMetadataModal['lookUpKey']]['name'] : '';
+              const mappingKeys = populateMetadataModal[serverName];
+              this.getLineItemData(value, wizard, wizardProcessed, mappingKeys, mappingObj);
+            }
+          } else {
+            this.getLineItemData(value, wizard, wizardProcessed);
+          }
+        }
+        break;
+    }
+  }
+
+  initializeMetadataHandler(initialValue, activeWizardTab, populated, id) {
+    if (activeWizardTab && activeWizardTab.hasOwnProperty("meta") && activeWizardTab.meta && activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !populated && id) {
+      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+      if (wizard && wizard[activeWizardTab.meta['populateMetadataModal']['key']]) {
+        if (wizard[activeWizardTab.meta['populateMetadataModal']['key']]['id']) {
+          initialValue = wizard[activeWizardTab.meta['populateMetadataModal']['key']]['id'];
+        } else {
+          initialValue = wizard[activeWizardTab.meta['populateMetadataModal']['key']];
+        }
+      }
+    }
+    return initialValue;
+  }
+
+  getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
+    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
+      let formattedResult = {};
+      let obj = {};
+      Object.keys(result).forEach(key => {
+        if (result.hasOwnProperty(key)
+          && result[key] !== null
+          && result[key] !== undefined
+         ) {
+          if (mappingKeys && mappingKeys.length > 0) {
+            if (mappingKeys.indexOf(key) > -1) {
+              obj[key] = result[key];
+            }
+          } else {
+            obj[key] = result[key];
+          }
+        }
+      });
+      if(mappingObj && typeof(mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
+        let newMappingObj = Utility.renameKeyWithNewName(mappingObj, obj)
+        obj = { ...obj, ...newMappingObj };
+      }
+
+      formattedResult = { ...formattedResult, ...obj };
+      delete formattedResult['id'];
+      wizard = { ...wizard, ...formattedResult };
+      wizardProcessed = { ...wizardProcessed, ...formattedResult };
+      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+      sessionStorage.setItem("fieldsProcessed", JSON.stringify([]));
+      this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
+      this.dataShare.closeDialogBox();
+    }, err => {
+      this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
+      this.dataShare.closeDialogBox();
+    });
+  }
+
+}

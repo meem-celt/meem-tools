@@ -56,13 +56,14 @@ export class LeadGoalPaneComponent {
   }
  
   getTargetingData() {
-    this.service.getGoalDetailSummary(this.id)
+    this.service.getGoalTargetingData(this.id)
       .subscribe((result: any) => {
         if (result) {
+          this.goalSummaryCount = Object.keys(result).length;
           this.goalSummary = result;
           this.goalSummaryLoaded = true;
         }
-      })
+      });
   }
 
   openEditPaneTrigger() {

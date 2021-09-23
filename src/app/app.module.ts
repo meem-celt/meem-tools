@@ -65,6 +65,7 @@ import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-hand
 import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
+import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 
 @NgModule({
   declarations: [
@@ -112,7 +113,8 @@ import { CoreModule } from './core-module/core.module';
     WizardModule,
     BulkWizardModule,
     ErrorsHandlerModule,
-    CoreModule
+    CoreModule,
+    WizardSingleEntityModule
   ],
   providers: [
     ApiService,

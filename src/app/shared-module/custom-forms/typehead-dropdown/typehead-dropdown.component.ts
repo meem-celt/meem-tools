@@ -88,12 +88,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       let urlToMatch;
       urlToMatch = this.route.url.split('/');
       let id = urlToMatch.pop();
-      urlToMatch = urlToMatch.join('/')
+      urlToMatch = urlToMatch.join('/');
       if (urls.includes(urlToMatch)) {
         let url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${id}`;
         if (this.fields.metaData[urlToMatch]['id']) {
           url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
         } 
+        if (url.includes('?createRightPane')) {
+          url = url.slice(0, url.indexOf('?createRightPane'));
+        }
         this.service.getBaseURL(url).subscribe(data => {
           if (data && data.results && data.results[0] && data.results[0]) {
             if (data.results[0].hasOwnProperty('id')) {
@@ -379,7 +382,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if (selectedValue) {
-              this.setValue(null, true);
+              if (!this.form['isEditForm']) {
+                if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
+                  this.setValue(null, true);
+                } else {
+                  this.form.controls[this.fields.key].markAsTouched();
+                }
+              }
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
@@ -389,6 +398,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
                 && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
+                if(selectedValue && !selectedValue.hasOwnProperty('id') && !isNaN(selectedValue)) {
+                  this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue });
+                }
               }
             }
           }
@@ -447,6 +459,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.service.getBaseURL(dynamicSetValueMeta['url'].concat(this.service.toQueryParams(filters))).subscribe(result => {
         if (result && result.results && result.results[0]) {
           this.setValue(result.results[0], true);
+          if(this.fields.metaData['disableByDefault']) {
+            this.form.controls[this.fields.key].disable();
+          }
         }
       });
     }

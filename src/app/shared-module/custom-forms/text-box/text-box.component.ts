@@ -1,7 +1,9 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',
@@ -14,7 +16,8 @@ export class TextBoxComponent implements AfterViewInit {
   isValueExist = false;
   params = {};
 
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
+    private route: Router) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -52,6 +55,7 @@ export class TextBoxComponent implements AfterViewInit {
     });
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
+    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
@@ -93,7 +97,7 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
-  checkIfAlreadyExist(value) {
+  checkIfAlreadyExist(value?) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
       if (this.fields.metaData && this.fields.metaData.editValue) {
@@ -109,7 +113,7 @@ export class TextBoxComponent implements AfterViewInit {
         if (this.fields.metaData && this.fields.metaData['checkForExistingValue'] && this.fields.value) {
           if (this.fields.metaData['name']) {
             this.params['name'] = this.form.controls[this.fields.key].value;
-            this.service.getAssociationsCount(this.fields.metaData['name'], this.params).subscribe(res => {
+            this.service.getAssociationsCount(this.fields.metaData['name'], this.params['name']).subscribe(res => {
               if (res > 0) {
                 this.fields.metaData['editValue'] = this.fields.value;
                 this.isValueExist = false;;
@@ -126,6 +130,18 @@ export class TextBoxComponent implements AfterViewInit {
       // if form is opened in create state
       this.checkForValueAndSetErrors(value);
     }
+  }
+
+  disableFormOnNameMatch() {
+    this.isValueExist = true;
+    this.form.setErrors({ 'incorrect': true });
+    this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
+  }
+
+  enableFormOnNameMatch() {
+    this.isValueExist = false;
+    this.form.setErrors(null);
+    this.form.controls[this.fields.key].setErrors(null);
   }
 
   checkForValueAndSetErrors(value) {
@@ -148,16 +164,10 @@ export class TextBoxComponent implements AfterViewInit {
           url += '&' + this.service.toQueryParams(this.params);
         }
         this.service.getBaseURL(url).subscribe(result => {
-          if (result.results) {
-            if (result.results.length > 0) {
-              this.isValueExist = true;
-              this.form.setErrors({ 'incorrect': true });
-              this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
-            } else {
-              this.isValueExist = false;
-              this.form.setErrors(null);
-              this.form.controls[this.fields.key].setErrors(null);
-            }
+          if ((typeof (result) === 'boolean' && result) || (typeof (result) === 'object' && result.results && result.results.length > 0)) {
+            this.disableFormOnNameMatch();
+          } else {
+            this.enableFormOnNameMatch();
           }
         });
       }

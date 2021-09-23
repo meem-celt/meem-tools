@@ -7,6 +7,7 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { WizardMainComponent } from 'src/app/wizard-single-entity/wizard-main/wizard-main.component';
 
 @Component({
   selector: 'app-edit-button',
@@ -66,6 +67,13 @@ export class EditButtonComponent implements AfterViewInit {
         }
       });
       switch (config.type) {
+        case 'singleEntityFormWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardMainComponent, {
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
+          });
+          break;
         case 'formWizard':
           localStorage.removeItem(config.sessionStorage);
           this.modalService.show(WizardComponent, {

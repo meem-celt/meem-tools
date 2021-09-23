@@ -34,6 +34,7 @@ export class CampaignDetailComponent {
     goalPaneToggle = false;
 
     dataSubscription: any;
+    editButtonToggle = false;
 
     constructor(private route: ActivatedRoute,
         private service: ApiService,
@@ -52,6 +53,12 @@ export class CampaignDetailComponent {
                 this.goalClickId = result['id'];
             }
         });
+
+        this.dataShare.getToggleEditPaneState().subscribe(result => {
+            if (this.router.url === result['activeURL']) {
+              this.editButtonToggle = result['isOpened'];
+            }
+          });
     }
 
     ngAfterViewInit() {
@@ -112,6 +119,11 @@ export class CampaignDetailComponent {
         }
 
         return width;
+    }
+
+    reloadPage(event) {
+        this.getBaseData();
+        this.getMetaData();
     }
 
     ngOnDestroy() {

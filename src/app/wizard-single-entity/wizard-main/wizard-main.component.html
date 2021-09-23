@@ -1,0 +1,85 @@
+<div class="wizard-modal wizard-bg h-100" *ngIf="activeWizardTab && loaded" [ngClass]="isApiLoader ? 'cursor-disabled' : ''">
+    <div class="header bw-color">
+        <div class="row m-0">
+            <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+            <div *ngIf="id" class="col-11 p-0 h-24">
+                <span>Edit {{ wizardTitle }}</span>
+                <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
+                    {{ errorMessage }}
+                </span>
+            </div>
+            <div class="col-1 p-0">
+                <button type="button" class="close ml-auto" aria-label="Close" (click)="openModal()">
+                    <img src="./assets/icons/ModalCross.svg" />
+                </button>
+            </div>
+        </div>
+        <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
+            <div class="col pl-0" *ngFor="let wizardTab of wizardTabs">
+                <app-wizard-tab-single-entity [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
+                    [order]="wizardTab.orderingNumber">
+                </app-wizard-tab-single-entity>
+            </div>
+        </div>
+    </div>
+    <div class="modal-body bw-color rounded p-0">
+        <div class="sbh-14 p-3" *ngIf="title">
+            {{ title }}
+        </div>
+        <div class="border-bottom"></div>
+        <div class="overlay" *ngIf="isApiLoader">
+            <div class="d-flex justify-content-center">
+                <div class="d-flex flex-column">
+                    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                    </div>
+                    <span class="d-color sbh-16 mt-3 ml-n4">Please Wait ...</span>
+                </div>
+            </div>
+        </div>
+        <div class="row p-0" [style.height]="title ? 'calc(100% - 110px)' : 'calc(100% - 70px)'" style="overflow-y: scroll">
+            <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
+                <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
+                    <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
+                        (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup"
+                        [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
+                        (isFormValid)="isFormValid=$event;" (outputFormListener)="listenForChange($event)"></wizard-basic-detail-form>
+                    <single-entity-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
+                        (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
+                    </single-entity-delivery-details-form>
+                    <single-entity-targeting 
+                        *ngSwitchCase="'targetingComponent'" 
+                        (valueUpdated)="changeTab($event)"
+                        [submit]="submit"
+                        [id]="id"
+                        [targetingData]="displayData" 
+                        [targetingType]="targetingType"
+                        [tabMeta]="activeWizardTab.meta"
+                        (targetingLoad)="onTargetingLoad($event)">
+                    </single-entity-targeting>
+                </div>
+            </div>
+        </div>
+        <div class="footer row m-0 p-4 border-top ">
+            <button type="button" [disabled]="activeTabIndex===0 || isFormSubmitted || isDisabled" (click)="handleTabChanged(-1);isDisabled=true;isFormSubmitted=true;" class="btn wizard-btn prev-btn"
+                [style.visibility]="activeTabIndex > 0 ? 'visible' : 'hidden'">
+                <span class="mr-1 icon2-chevron-left ic-10 btn-icon"></span>
+                Previous
+            </button>
+            <button (click)="handleTabChanged(1);isFormSubmitted = true" type="button" [disabled]="!isFormValid || isDisabled" class="btn wizard-btn ml-auto"
+                *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
+                Next
+                <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
+            </button>
+            <button (click)="handleTabChanged(1);isFormSubmitted = true" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled"
+                *ngIf="activeTabIndex===(wizardTabs.length - 1)">
+                <span *ngIf="!id">Create {{ wizardTitle }}</span>
+                <span *ngIf="id">Edit {{ wizardTitle }}</span>
+            </button>
+        </div>
+    </div>
+</div>
+<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded">
+    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
+        <span class="sr-only">Loading...</span>
+    </div>
+</div>
