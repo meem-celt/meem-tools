@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -35,7 +36,8 @@ export class DateRangePickerComponent implements AfterViewInit {
   isDatePickerRange = false;
 
   constructor(private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private service: ApiService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default date-range-picker-text',
@@ -107,6 +109,7 @@ export class DateRangePickerComponent implements AfterViewInit {
         this.datepicker.hide();
       }
      });
+    this.setByDefaultValue();
     this.cdr.detectChanges();
   }
 
@@ -176,6 +179,32 @@ export class DateRangePickerComponent implements AfterViewInit {
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
+    }
+  }
+
+  setByDefaultValue() {
+    if (this.fields && this.fields.key && this.fields.metaData && this.fields.metaData['setDefaultData'] && this.form && this.form.controls[this.fields.key] && !this.form['isEditForm']) {
+      let meta = this.fields.metaData['setDefaultData'];
+      if (this.form.controls[meta['lookUpKey']]) {
+        this.form.controls[meta['lookUpKey']].valueChanges.subscribe(val => {
+          if (val && !this.form.controls[this.fields.key].value) {
+            const lookUpId = this.form.controls[meta['lookUpKey']].value.id;
+            this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
+              if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['start_date']) {
+                this.form.controls[this.fields.key].setValue(res.results[0][meta['range_keys']['start_date']] + "," + res.results[0][meta['range_keys']['start_date']]);
+                this.getDateValue();
+                if (meta['isDisabled']) {
+                  this.setDisabledValue();
+                  this.fields.disabled = true;
+                  this.form.controls[this.fields.key].disable();
+                }
+              }
+            });
+          } else {
+            this.form.controls[this.fields.key].setValue(null);
+          }
+        });
+      }
     }
   }
 
