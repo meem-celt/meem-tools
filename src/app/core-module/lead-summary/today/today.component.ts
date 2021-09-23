@@ -30,7 +30,7 @@ export class TodayComponent implements OnInit {
     const minDigitLocal = this.minDigit;
     Object.keys(this.data).forEach((obj: any) => {
       let today = this.today;
-      if (this.data[obj].objecState && this.data[obj].objectStateKey) {
+      if (this.data[obj].objectState && this.data[obj].objectStateKey) {
         this.service.getObjectStateCount(this.data[obj].url, this.data[obj].objectStateKey).subscribe((result:number) => {
           this.data[obj].value = result;
         })
