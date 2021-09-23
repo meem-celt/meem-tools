@@ -31,7 +31,7 @@ export class TodayComponent implements OnInit {
     Object.keys(this.data).forEach((obj: any) => {
       let today = this.today;
       if (this.data[obj].objecState && this.data[obj].objectStateKey) {
-        this.service.getObjectStateCount(this.data[obj].url, this.data[obj].objectStateKey).subscribe(result => {
+        this.service.getObjectStateCount(this.data[obj].url, this.data[obj].objectStateKey).subscribe((result:number) => {
           this.data[obj].value = result;
         })
       } else {
