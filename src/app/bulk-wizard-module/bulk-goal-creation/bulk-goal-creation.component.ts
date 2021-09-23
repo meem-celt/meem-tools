@@ -327,13 +327,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (current_adserver.length > 0) {
         current_adserver = current_adserver[0];
         let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
-        console.log(Object.assign({}, fields))
         fields = this.fieldCS.populateValuesToFormFields(fields, value);
-        console.log(Object.assign({}, fields))
         let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
-        console.log(Object.assign({}, formGroup))
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
-        console.log(Object.assign({}, formGroup))
         return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
                 {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': value['server']});
       }
