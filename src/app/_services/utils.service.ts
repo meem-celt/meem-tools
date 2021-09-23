@@ -243,8 +243,7 @@ export class UtilsService {
 
   async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
-    const activeRoute = this.router.url.split('/');
-    const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
+    const id = entityId ? entityId : this.getIdFroRoute();
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
       let meta = buttonConfig['meta']['checkIfHidden'];
       const routerlist = meta['routerList'];
@@ -294,5 +293,11 @@ export class UtilsService {
       }
     });
     return isConfigDisabled;
+  }
+
+  
+  getIdFroRoute() {
+    const routes = this.router.url.split('/');
+    return routes[routes.length - 1];
   }
 }
