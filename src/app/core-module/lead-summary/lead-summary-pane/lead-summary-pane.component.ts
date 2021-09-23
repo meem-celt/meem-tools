@@ -13,8 +13,9 @@ export class LeadSummaryPaneComponent implements OnInit {
   @Input() name;
   @Input() leadId;
   @Input() paneTab;
+  @Input() isPackage = false;
   contextName = 'Lead';
-  tab='leadSummary';
+  tab = 'leadSummary';
   loaded = false;
   isApprovalTab = false;
   editConfig: {};
@@ -26,26 +27,43 @@ export class LeadSummaryPaneComponent implements OnInit {
     private service:ApiService) { }
 
   ngOnInit(): void {
-    this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
-      if(res) {
-        setTimeout(() => {
-          this.name = res.name;
-          this.loaded = true;
-        }, 100);
-      }
-    });
+    if (this.isPackage) {
+      this.contextName = 'Package';
+      this.service.getPackage(this.leadId, { fields:'name' }).subscribe(res => {
+        if(res) {
+          setTimeout(() => {
+            this.name = res.name;
+            this.loaded = true;
+          }, 100);
+        }
+      });
+    } else {
+      this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
+        if(res) {
+          setTimeout(() => {
+            this.name = res.name;
+            this.loaded = true;
+          }, 100);
+        }
+      });
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.paneTab && changes.paneTab.currentValue !== undefined) {
-      this.tab = changes.paneTab.currentValue;
+    if(changes.isPackage && changes.isPackage.currentValue) {
+      this.isPackage = changes.isPackage.currentValue;
     }
-    if(changes && changes.leadId && changes.leadId.currentValue !== undefined) {
-      this.service.getApprovalStatusByLead(changes.leadId.currentValue ).subscribe(res => {
-           if(res && !res.no_approval_required) {
-             this.isApprovalTab = true;
-           }
-      });
+    if (!this.isPackage) {
+      if(changes.paneTab && changes.paneTab.currentValue) {
+        this.tab = changes.paneTab.currentValue;
+      }
+      if(changes.leadId && changes.leadId.currentValue) {
+        this.service.getApprovalStatusByLead(changes.leadId.currentValue ).subscribe(res => {
+             if(res && !res.no_approval_required) {
+               this.isApprovalTab = true;
+             }
+        });
+      }
     }
   }
 

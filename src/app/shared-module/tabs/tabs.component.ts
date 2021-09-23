@@ -565,7 +565,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       }
     } else {
       if (!this.initialLoaded) {
-        const tabs = document.getElementById('dynamicTabs');
+        const tabs = document.getElementById('dynamicTabs' + this.pageName);
         if (!tabs) {
           this.getTabs();
           this.initialLoaded = true;

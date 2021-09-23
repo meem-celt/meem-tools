@@ -1,0 +1,88 @@
+<div class="wizard-modal wizard-bg h-100" *ngIf="activeWizardTab && loaded">
+    <div class="header bw-color">
+        <div class="row m-0">
+            <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+            <div *ngIf="id" class="col-11 p-0 h-24">
+                <span>Edit {{ wizardTitle }}</span>
+                <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
+                    {{ errorMessage }}
+                </span>
+            </div>
+            <div class="col-1 p-0">
+                <button type="button" class="close ml-auto" aria-label="Close" (click)="openModal()">
+                    <img src="./assets/icons/ModalCross.svg" />
+                </button>
+            </div>
+        </div>
+        <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
+            <div class="col pl-0" *ngFor="let wizardTab of wizardTabs">
+                <bulk-wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
+                    [order]="wizardTab.orderingNumber">
+                </bulk-wizard-tab>
+            </div>
+        </div>
+    </div>
+    <div class="modal-body bw-color rounded p-0">
+        <div class="sbh-14 p-3" *ngIf="title">
+            {{ title }}
+        </div>
+        <div class="border-bottom" *ngIf="activeWizardTab.controlType !== 'datatableWithSummary'"></div>
+        <div class="row p-0" [style.height]="title ? 'calc(100% - 110px)' : 'calc(100% - 70px)'" style="overflow-y: auto">
+            <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
+                <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
+                    <bulk-wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
+                        (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup"
+                        [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
+                        (isFormValid)="isFormValid=$event;"></bulk-wizard-basic-detail-form>
+                    <bulk-wizard-item-detail *ngSwitchCase="'lineItemBulkWizard'" [submit]="submit" [id]="id"
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" [tabConfig]="activeWizardTab"
+                        (submitUpdated)="submitUpdated()" (lineItemUrl)="lineItemUrl = $event"></bulk-wizard-item-detail>
+                    <bulk-wizard-review-detail *ngSwitchCase="'reviewDetailsComponent'"></bulk-wizard-review-detail>
+                    <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
+                        [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
+                    <bulk-wizard-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
+                        [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
+                        (tabNotmoved)="jump=$event;" (emitOverrideTitle)="title=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
+                    </bulk-wizard-goal-creation>
+                </div>
+            </div>
+        </div>
+        <div class="footer row m-0 p-4 border-top ">
+            <button type="button" [disabled]="activeTabIndex===0||isProcessing" (click)="handleTabChanged(-1)" class="btn wizard-btn prev-btn"
+                [style.visibility]="activeTabIndex > 0 ? 'visible' : 'hidden'">
+                <span class="mr-1 icon2-chevron-left ic-10 btn-icon"></span>
+                Previous
+            </button>
+            <button (click)="handleTabChanged(1)" type="button" [disabled]="!isFormValid||isProcessing" class="btn wizard-btn ml-auto"
+                *ngIf="activeTabIndex!==(wizardTabs.length - 1)">
+                Next
+                <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
+            </button>
+            <button (click)="submitWizard()" type="button" [disabled]="!isFormValid||isProcessing" class="btn wizard-btn ml-auto"
+                *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(!isCentPercentComplete&&!isProcessing)">
+                Create
+            </button>
+            <button (click)="ngOnDestroy()" type="button" [disabled]="!isFormValid||isProcessing" class="btn wizard-btn ml-auto"
+                *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(isCentPercentComplete||isProcessing)">
+                Finish
+            </button>
+            <!-- <button (click)="submitWizard()" type="button" class="btn wizard-btn ml-auto" 
+                [disabled]="isFormSubmitted || isConfigDisabled" *ngIf="activeTabIndex===(wizardTabs.length - 1)">
+                <span *ngIf="!id">Create {{ wizardTitle }}</span>
+                <span *ngIf="id">Edit {{ wizardTitle }}</span>
+            </button> -->
+        </div>
+        <!-- <div class="d-flex align-items-center justify-content-center h-100 p-absolute" *ngIf="isFormSubmitted">
+            <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
+                <span class="sr-only">Loading...</span>
+            </div>
+        </div> -->
+    </div>
+</div>
+<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded">
+    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
+        <span class="sr-only">Loading...</span>
+    </div>
+</div>

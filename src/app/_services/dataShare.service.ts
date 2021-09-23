@@ -1,4 +1,4 @@
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
 import { DialogModel } from "../dialog-box/model/dialog.modal";
@@ -47,6 +47,7 @@ export class DataShareService {
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
+    private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
 
@@ -460,4 +461,15 @@ export class DataShareService {
     getDialogBoxState() {
         return this.dialogBox.asObservable();
     }
+
+    setBulkUploadDatatableSummaryStatus(status: boolean){
+        this.reloadBulkUploadDatatableSummaryStatus.next(status);
+    }
+
+    getBulkUploadDatatableSummaryStatus(){
+        return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
+    }
+
+
+
 }    

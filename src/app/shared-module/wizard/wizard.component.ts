@@ -11,7 +11,7 @@ import { WizardService } from './_service/wizard.service';
   templateUrl: './wizard.component.html',
   styleUrls: ['./wizard.component.scss']
 })
-export class WizardComponent implements OnInit {
+export class WizardComponent {
   modalRef1: BsModalRef;
   modalRef2: BsModalRef;
   wizardStateSubscription: Subscription;
@@ -63,6 +63,9 @@ export class WizardComponent implements OnInit {
         this.createAnother = state['createAnother'];
         this.isConfigDisabled = state['isConfigDisabled'];
         this.errorMessage = state['errorMessage'];
+        document.querySelector("body").style.overflow = "hidden";
+      } else {
+        document.querySelector("body").style.overflow = "auto";
       }
     })
     
@@ -73,8 +76,6 @@ export class WizardComponent implements OnInit {
     })
   }
 
-  ngOnInit(): void {
-  }
 
   getCaptionDetails(type) {
     if (type === 'lineItemWizard') {
@@ -191,6 +192,7 @@ export class WizardComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    document.querySelector("body").style.overflow = "auto";
     this.wizardStateSubscription.unsubscribe();
   }
 

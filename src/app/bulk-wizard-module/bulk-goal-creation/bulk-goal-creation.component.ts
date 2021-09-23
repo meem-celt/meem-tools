@@ -1,0 +1,342 @@
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { ApiService } from 'src/app/_services/api.service';
+
+@Component({
+  selector: 'bulk-wizard-goal-creation',
+  templateUrl: './bulk-goal-creation.component.html',
+  styleUrls: ['./bulk-goal-creation.component.scss']
+})
+export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnInit {
+  @Output() public valueUpdated = new EventEmitter<boolean>();
+  @Output() public isValid = new EventEmitter<boolean>();
+  @Output() public tabNotmoved = new EventEmitter<number>();
+  @Output() public emitOverrideTitle = new EventEmitter<string>();
+  @Output() public overrideSubmitURL = new EventEmitter<string>();
+  @Input() submit: number;
+  @Input() tabConfig: any;
+  @Input() tabID: number;
+  @Input() changeTabFlag: number;
+  @Input() lead: number;
+
+  data: any = [];
+  processedData: any = [];
+  lineItemSelected = 0;
+  swapLineItemSelected;
+  lineItemChanged = 0;
+  selectedGoalDelete = false;
+  overrideTitle = "Goal";
+  bulkOperationType: string;
+  existingBulkOperationURL: string;
+
+  adServer = undefined;
+  selectedGoalIndex = undefined;
+  existing = undefined;
+
+  adServerFilters = "";
+
+  adServerList: [] = null;
+
+  formGroupConfigAdServer: any = {};
+
+  loader = true;
+
+  constructor(private api: ApiService,
+    private snackbarService: SnackbarService,
+    private fieldCS: FieldControlService) { }
+
+  ngOnInit() {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+
+    if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
+      this.setAdServerFilters(data['leadType']['name']);
+      this.overridePageTitle(data['leadType']['name']);
+      this.overrideType(data['leadType']['name']);
+      // this.getBulkOperationData(data['lead'], data['leadType']['name']);
+    }
+  }
+
+  ngAfterViewInit() {
+    this.isValid.emit(true);
+    this.setAdserversList();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
+      console.log("updated")
+      this.update();
+    }
+    if (changes.lead && changes.lead.currentValue) {
+      this.changeLeadDetection(changes.lead.currentValue);
+    }
+  }
+
+  changeLeadDetection(leadId) {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0 && data['lineItems'][0].hasOwnProperty('id')) {
+      const lineItemID = data['lineItems'][0]['id'];
+      this.api.getBaseURL('core/lineItem/'.concat(lineItemID.toString(), '/?fields=lead')).subscribe(result => {
+        if (result && result.hasOwnProperty('lead') && result['lead'] !== leadId) {
+          delete data['lineItems'];
+          delete processedData['lineItems'];
+          sessionStorage.setItem("wizard", JSON.stringify(data));
+          sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
+          this.loadExistingData(leadId);
+        } else {
+          this.loadData();
+        }
+      });
+    } else {
+      this.loadExistingData(leadId);
+    }
+  }
+
+  loadExistingData(leadID) {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    
+    this.overridePageTitle(data['leadType']['name']);
+    this.overrideType(data['leadType']['name']);
+    this.overrideURL(data['leadType']['name']);
+    this.setFormGroupConfig(data['leadType']['name']);
+    this.api.getBaseURL(eval(this.existingBulkOperationURL)).subscribe(result => {
+      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
+            && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
+        this.firstLoad(result, data['leadType']['name'], data, processedData);
+      } else {
+        this.loadData();
+      }
+    }, error => {
+      console.log(error);
+      this.loadData();
+    });
+  }
+
+  firstLoad(result, leadType, data, processedData) {
+    if (this.adServerList && this.formGroupConfigAdServer && Object.keys(this.formGroupConfigAdServer).length === this.adServerList.length) {
+      this.processData(result['raw']).then(output => {
+        sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
+      });
+      this.processData(result['processed']).then(output => {
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": output })));
+        setTimeout(() => {
+          this.loadData();
+        }, 500);
+      });
+    } else {
+      setTimeout(() => {
+        this.firstLoad(result, leadType, data, processedData);
+      }, 500);
+    }
+  }
+
+  setAdServerFilters(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('activeAdServers')
+      && this.tabConfig.meta['activeAdServers'].hasOwnProperty(leadType)) {
+      this.adServerFilters = this.tabConfig.meta['activeAdServers'][leadType];
+    }
+  }
+
+  overridePageTitle(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideTitle')
+      && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
+      this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
+      this.emitOverrideTitle.emit("Add ".concat(this.overrideTitle));
+      sessionStorage.setItem("bulkOperationType", this.overrideTitle);
+    }
+  }
+
+  overrideType(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideType')
+      && this.tabConfig.meta['overrideType'].hasOwnProperty(leadType)) {
+      this.bulkOperationType = this.tabConfig.meta['overrideType'][leadType]['type'];
+      this.existingBulkOperationURL = this.tabConfig.meta['overrideType'][leadType]['existingURL'];
+    }
+  }
+
+  overrideURL(leadType) {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideSubmitURL')
+      && this.tabConfig.meta['overrideSubmitURL'].hasOwnProperty(leadType)) {
+      const url = this.tabConfig.meta['overrideSubmitURL'][leadType];
+      this.overrideSubmitURL.emit(url);
+    }
+  }
+
+  loadData() {
+    this.loader = false;
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+
+    if (data && data.hasOwnProperty('leadType') && data['leadType'].hasOwnProperty('name')) {
+      this.setAdServerFilters(data['leadType']['name']);
+      this.overridePageTitle(data['leadType']['name']);
+      this.overrideType(data['leadType']['name']);
+      // this.getBulkOperationData(data['lead'], data['leadType']['name']);
+    }
+
+    if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
+      this.data = data['lineItems'];
+      this.processedData = processedData['lineItems'];
+    } else {
+      if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
+        const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
+        this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
+          if (result.results) {
+            this.data = JSON.parse(JSON.stringify(result.results));
+            this.processedData = JSON.parse(JSON.stringify(result.results));
+            this.data.forEach(element => {
+              Object.assign(element, { 'goals': [] });
+            });
+            this.processedData.forEach(element => {
+              Object.assign(element, { 'goals': [] });
+            });
+            Object.assign(data, { 'lineItems': this.data });
+            Object.assign(processedData, { 'lineItems': this.processedData });
+          }
+        });
+      }
+    }
+  }
+
+  update() {
+    if (this.adServer == undefined && this.selectedGoalIndex == undefined && this.existing == undefined) {
+      this.updateStorage(true);
+    } else {
+      this.adServer = null;
+      this.selectedGoalIndex = null;
+      this.existing = null;
+    }
+  }
+
+  updateGoalSelected(event) {
+    this.adServer = event['adserver'];
+    this.selectedGoalIndex = event['index'];
+    this.existing = event['existing'];
+  }
+
+  updateStorage(event) {
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    Object.assign(data, { 'lineItems': this.data });
+    sessionStorage.setItem("wizard", JSON.stringify(data));
+    this.updateStorageProcessed();
+    if (this.swapLineItemSelected >= 0 && (this.lineItemSelected !== this.swapLineItemSelected)) {
+      this.updateGoalSelected({ 'adserver': undefined, 'index': undefined });
+      this.lineItemSelected = this.swapLineItemSelected;
+    }
+    if (event && (this.changeTabFlag === -1 || this.changeTabFlag === 1)) {
+      setTimeout(() => {
+        this.checkAllStatus();
+      }, 200);
+    } else {
+      this.loadData();
+    }
+
+  }
+
+  checkAllStatus() {
+    let allGoals = [].concat.apply([], this.data.map(el => el.goals));
+    let status = [...new Set(allGoals.map(el => el.formValidationStatus))];
+    if (status.length === 1 && status[0].toString().toLowerCase() === 'completed') {
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
+      this.valueUpdated.emit(true);
+      // this.isValid.emit(Boolean(status[0]));
+    } else if (allGoals.length === 0 && this.changeTabFlag === -1) {
+      this.tabNotmoved.emit(1 + this.changeTabFlag);
+      this.valueUpdated.emit(true);
+    } else {
+      this.tabNotmoved.emit(1);
+      this.snackbarService.add({
+        html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
+        msg: 'forms is incomplete',
+        action: [
+          {
+            text: "Close",
+            onClick: () => {
+              this.snackbarService.clear();
+            }
+          }],
+        timeout: 4000
+      });
+    }
+  }
+
+  updateStorageProcessed() {
+    let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    Object.assign(processedData, { 'lineItems': this.processedData });
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
+  }
+
+  lineItemSelection($event) {
+    this.updateGoalSelected({ 'adserver': undefined, 'index': undefined });
+    this.lineItemChanged += 1;
+    this.swapLineItemSelected = $event;
+  }
+
+  setAdserversList() {
+    this.api.getBaseURL('core/adServer/?fields=id,name&isActive=true&noPagination=true&name__in='.concat(this.adServerFilters)).subscribe(result => {
+      this.adServerList = result;
+    });
+  }
+
+  getFormName(leadType, adserver) {
+    if (this.adServerList.length > 0 && leadType && adserver) {
+      return "bulkUploadPerGoalBasicDetail".concat("_", this.adServerList.find(el => el['id'] === adserver['id'])['name'], "_", leadType);
+    }
+  }
+
+  setFormGroupConfig(leadType) {
+    if (this.adServerList) {
+      this.adServerList.forEach(adServer => {
+        this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(result => {
+          Object.assign(this.formGroupConfigAdServer, {[adServer['name']]: result});
+        })
+      });
+    } else {
+      setTimeout(() => {
+        this.setFormGroupConfig(leadType);
+      }, 200);
+    }
+  }
+
+
+
+  async processData(data) {
+    let output = [];
+    data.forEach(async element => {
+      let temp = [];
+      await element['goals'].forEach(el => {
+        temp.push(this.formValidataion(el));
+      });
+      Object.assign(element, { 'goals': temp });
+      output.push(element);
+    });
+    return output;
+  }
+
+  formValidataion(value) { 
+    if (value && value.hasOwnProperty('server')) {
+      let current_adserver;
+      if (Number.isInteger(value['server'])) {
+        current_adserver = this.adServerList.filter(el => el['id'] === value['server']);
+      } else {
+        current_adserver = this.adServerList.filter(el => el['name'] === value['server']['name']);
+      }
+      if (current_adserver.length > 0) {
+        current_adserver = current_adserver[0];
+        let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
+        console.log(Object.assign({}, fields))
+        fields = this.fieldCS.populateValuesToFormFields(fields, value);
+        console.log(Object.assign({}, fields))
+        let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
+        console.log(Object.assign({}, formGroup))
+        this.fieldCS.setValueToFormControl(formGroup, fields, value);
+        console.log(Object.assign({}, formGroup))
+        return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
+                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': value['server']});
+      }
+    }
+  }
+}

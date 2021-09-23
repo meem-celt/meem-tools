@@ -2,16 +2,16 @@
     <div class="d-flex justify-content-between align-items-start px-4 mt-4">
         <div class="d-flex flex-column w-75">
             <div class="sbh-20 d-color ts6 cursor" appEllipses placement="left">{{ name }}</div>
-            <div class="sbh-10 d-color text-uppercase op5 mt-2 ts6">{{ 'Lead' | clientNameConvention | async }} | {{ leadId }}</div>
+            <div class="sbh-10 d-color text-uppercase op5 mt-2 ts6">{{ contextName | clientNameConvention | async }} | {{ leadId }}</div>
         </div>
         <!-- Open Edit Pane -->
-        <div class="cursor mt-1" (click)="openEditPaneTrigger()"><span
+        <div class="cursor mt-1" (click)="openEditPaneTrigger()" *ngIf="!isPackage"><span
             class="icon2-edit fs-16 cove-gray-color ic-12"></span></div>
         <div class="cursor mt-1" (click)="closeNav()"><span
                 class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
     </div>
 
-    <div class="pane-tabs mt-3 mx-4">
+    <div class="pane-tabs mt-3 mx-4" *ngIf="!isPackage">
         <div class="mt-4 t-14 pb-2 d-flex justify-content-start">
             <span class="cursor ts6" [ngClass]="tab=== 'leadSummary' ? 'active': 'cove-gray-color'" (click)="tab='leadSummary'">{{ 'Lead' | clientNameConvention | async }} Summary</span>
             <span class="pl-5 cursor ts6" *appPageComponentAction="'submitForApprovals'"
@@ -19,11 +19,11 @@
         </div>
     </div>
 
-    <div class="" *ngIf="tab === 'leadSummary'">
-        <app-lead-pane [leadId]="leadId" [leadName]="name"></app-lead-pane>
+    <div class="" *ngIf="tab === 'leadSummary' || isPackage">
+        <app-lead-pane [leadId]="leadId" [leadName]="name" [isPackage]="isPackage"></app-lead-pane>
     </div>
 
-    <div *ngIf="tab === 'approvalPane'">
+    <div *ngIf="tab === 'approvalPane' && !isPackage">
         <app-approval-tab [leadId]="leadId"></app-approval-tab>
     </div>
 </div>

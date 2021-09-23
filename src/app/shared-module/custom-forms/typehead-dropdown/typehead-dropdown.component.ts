@@ -155,7 +155,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValuesForLookUp(value, lookUp) {
-    if (value && value.hasOwnProperty('id') && value.id) {
+    if (value && ((value.hasOwnProperty('id') && value.id) || Number.isInteger(value))) {
+      if (Number.isInteger(value)) {
+        value = {'id': value };
+      }
       let param = {};
       if (lookUp['param']) {
         param[lookUp['param']] = value.id;
@@ -202,7 +205,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         // set meeting type and customer type
         if (!this.form['isEditForm']) {
           if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
-            this.form.controls[this.fields.key].setValue('');
+            this.setValue('');
           } else {
             this.form.controls[this.fields.key].markAsTouched();
           }
@@ -210,7 +213,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         if (lookUp['url']) {
           this.service.getBaseURL(lookUp['url']).subscribe(data => {
             if (data && data.results && data.results[0] && JSON.stringify(data.results[0].id) !== JSON.stringify(this.form.controls[this.fields.key].value.id)) {
-              this.form.controls[this.fields.key].setValue(data.results[0]);
+              this.setValue(data.results[0]);
             }
           });
         }
@@ -223,7 +226,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       } else {
         this.fields.disabled = true;
       }
-      this.form.controls[this.fields.key].setValue('');
+      this.setValue('');
       this.form.controls[this.fields.key].enable();
       this.setUrlByOtherField(lookUp, '');
     }
@@ -381,7 +384,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
               if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
-                this.form.controls[this.fields.key].setValue(null);
+                this.setValue(null);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
                 && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {

@@ -1,4 +1,6 @@
 import { format } from 'date-fns';
+import { storage } from 'firebase';
+import { data } from 'jquery';
 
 export class Utility {
   static validURL(str) {
@@ -151,4 +153,39 @@ export class Utility {
       return lead;
     }
   }
+
+  static fetchFieldValueFromStorage(key, storageKey, storageType, form=null) {
+    if (storageType) {
+      let value;
+      switch (storageType) {
+        case "localStorage":
+          value = JSON.parse(localStorage.getItem(storageKey));
+          break;
+        case "sessionStorage":
+          value = JSON.parse(sessionStorage.getItem(storageKey));
+          break;
+        case "form":
+          if (form && storageKey && (storageKey in form.controls)){
+            value = form.controls[storageKey].value;
+            break;
+          }
+      }
+      if (value && key) {
+        value = value[key];
+      }
+      if (value && value.hasOwnProperty("id") && value['id']) {
+        value = value['id'];
+      }
+      return value;
+    }
+  }
+
+  static deepEqual(x, y) {
+    return (x && y && typeof x === 'object' && typeof y === 'object') ?
+      (Object.keys(x).length === Object.keys(y).length) &&
+        Object.keys(x).reduce(function(isEqual, key) {
+          return isEqual && this.deepEqual(x[key], y[key]);
+        }, true) : (x === y);
+  }
+
 }

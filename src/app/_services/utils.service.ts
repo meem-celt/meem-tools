@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
+import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
 import { PageComponentActionsService } from './pageConfig.service';
 
@@ -157,6 +158,13 @@ export class UtilsService {
 
   setCreateEntityForm(config) {
     switch (config.type) {
+      case 'bulkWizard':
+        localStorage.removeItem(config.sessionStorage);
+        this.modalService.show(BulkWizardComponent, {
+          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+        });
+        break;
       case 'formWizard':
         localStorage.removeItem(config.sessionStorage);
         this.modalService.show(WizardComponent, {
@@ -205,6 +213,13 @@ export class UtilsService {
             }
           });
           switch (editConfig['type']) {
+            case 'bulkWizard':
+              localStorage.removeItem(editConfig['sessionStorage']);
+              this.modalService.show(BulkWizardComponent, {
+                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
+              });
+              break;
             case 'formWizard':
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(WizardComponent, {

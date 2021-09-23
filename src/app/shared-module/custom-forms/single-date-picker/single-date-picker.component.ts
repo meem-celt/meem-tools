@@ -59,11 +59,18 @@ export class SingleDatePickerComponent implements AfterViewInit {
 
     this.setDefaultValue();
 
-     if (this.fields.metaData && this.fields.metaData['minDate']) {
-       this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
-         this.minDate = new Date(result);
-       })
-     }
+    if (this.fields.metaData && this.fields.metaData['minDate']) {
+      switch (this.fields.metaData['minDate']) {
+        case "today":
+          this.minDate = new Date();
+          break;
+        default:
+          this.form.controls[this.fields.metaData['minDate']].valueChanges.subscribe(result => {
+            this.minDate = new Date(result);
+          });
+          break;
+      }
+    }
     this.checkForDisabledField();
     this.cdr.detectChanges();
   }

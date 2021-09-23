@@ -29,6 +29,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   isUpdated = false;
   cellRef: ElementRef;
   reference_period;
+  currentStepRatio = "1/2"; //Need to replace this with a value from sessionData
+  currentPercentage = "30";
 ​
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,

@@ -387,6 +387,11 @@ export class FieldControlService {
               }
             }
             break;
+          case (InputFieldConfig.typeheadDropdown):
+            if (formGroup.controls[field['key']].value === undefined) {
+              formGroup.controls[field['key']].setValue(field['value']);
+            }
+            break;
           default:
             formGroup.controls[field['key']].setValue(field['value']);
             break;

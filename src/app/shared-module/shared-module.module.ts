@@ -144,6 +144,7 @@ import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
+import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -267,7 +268,8 @@ import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
-    FormatTimePipe
+    FormatTimePipe,
+    MultiStepProgressbarComponent
   ],
   imports: [
     CommonModule,
