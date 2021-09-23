@@ -7,7 +7,7 @@
         <div class="d-flex align-items-center t-10 header mr-3 ts6"
           *ngFor="let data of stateData | keyvalue : originalOrder">
           <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
-          <span class="ml-2">{{getCapitalize(data.key)}} ({{data.value}})</span>
+          <span class="ml-2">{{utils.getStrWithoutUnderscores(data.key)}} ({{data.value}})</span>
         </div>
       </div>
       <div class="d-flex flex-row align-items-center" *ngIf="goalPushComponent">

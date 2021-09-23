@@ -16,7 +16,6 @@ export class StatusHTMLPipe implements PipeTransform {
     }
   transform(value: any): any {
     let html = '';
-    value  = this.appendSubText(value);
     switch(value.type) {
       case "progressBar":
         const rightValue = NumberFormat.nFormatter(value['right'], 2, this.currencyFormat);
@@ -51,7 +50,7 @@ export class StatusHTMLPipe implements PipeTransform {
                 </i>
                 <div class="d-flex flex-column ml-2">
                   <span class="t-12 d-color"> `+ value['text'] +` </span>
-                  <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
+                  <span class="t-10 l-color"> `+ this.checkUndefined(value['sub-text']) +` </span>
                 </div>
             </div>
         `
@@ -60,15 +59,6 @@ export class StatusHTMLPipe implements PipeTransform {
     return this.sanitized.bypassSecurityTrustHtml(html);
   }
 
-  appendSubText(value){
-    if(value['text']!=='Pending Approval' && value.hasOwnProperty('sub-text') && value['sub-text']){
-      value['sub-text'] = '';
-    }else if(!value.hasOwnProperty('sub-text')){
-      value['sub-text'] = '';
-    }
-    return value;
-  }
-  
   checkNaN(value) {
     if (value.toString().toLowerCase() == 'nan' || !value || value == NaN) {
       return 0;

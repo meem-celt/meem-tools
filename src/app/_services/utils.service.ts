@@ -225,4 +225,8 @@ export class UtilsService {
       }
     });
   }
+
+  getStrWithoutUnderscores(key: string){
+		return key.toUpperCase().split('_').join(' ');
+	}
 }

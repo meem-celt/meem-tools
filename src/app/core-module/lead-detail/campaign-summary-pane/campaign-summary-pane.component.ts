@@ -98,6 +98,15 @@ export class CampaignSummaryPaneComponent implements OnChanges {
     }
   }
 
+  getObjectState(data: any) {
+    if (data.length > 0) {
+      let index = data.findIndex((obj: any) => obj.key === 'live' || obj.key === 'paused' || obj.key === 'completed');
+      if (index > -1) {
+        return data[index].name;
+      }
+    }
+  }
+
   getFilterCount(filterData) {
     const length = filterData[0] !== -1 ? filterData.length : 0;
     return length;

@@ -2,6 +2,7 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-goal-delivery-status',
@@ -11,7 +12,7 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
 })
 export class GoalDeliveryStatusComponent implements OnInit {
 
-  constructor(private service: ApiService, private router: Router) { }
+  constructor(private service: ApiService, private router: Router,private utils: UtilsService) { }
   @Output() public expandEvent = new EventEmitter<Boolean>();
   deliveryData = {};
   stateData = { "on_track": '#979797', "over_performing": '#ffd740', "at_risk": '#ff5252' };
@@ -59,7 +60,4 @@ export class GoalDeliveryStatusComponent implements OnInit {
     return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
   }
 
-  getCapitalize(key: string){
-		return key.toUpperCase().split('_').join(' ');
-	}
 }

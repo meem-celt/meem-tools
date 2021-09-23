@@ -41,8 +41,8 @@
         <div class="col-4">
           <div class="row">
             <div class="state-pill sbh-8 d-color d-flex flex-wrap justify-content-center align-items-center"
-              [style.background]="getStateColor(item['object_state'],'background')" [style.color]="getStateColor(item['object_state'],'fontColor')">
-              {{ item.object_state[1].name }}
+              [style.background]="getStateColor(item['object_state'],'background')" [style.color]="getStateColor(item['object_state'],'fontColor')" *ngIf="item.object_state">
+              {{ getObjectState(item.object_state) }}
             </div>
           </div>
         </div>
