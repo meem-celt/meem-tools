@@ -12,7 +12,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class GoalDeliveryStatusComponent implements OnInit {
 
-  constructor(private service: ApiService, private router: Router,private utils: UtilsService) { }
+  constructor(private service: ApiService, private router: Router,public utils: UtilsService) { }
   @Output() public expandEvent = new EventEmitter<Boolean>();
   deliveryData = {};
   stateData = { "on_track": '#979797', "over_performing": '#ffd740', "at_risk": '#ff5252' };

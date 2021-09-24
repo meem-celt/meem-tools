@@ -28,7 +28,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	includePushAdServer = ['campaignDetail'];
 	goalPushProgress;
 	constructor(private service: ApiService, private dataShare: DataShareService,
-		private router: Router, private errorsHandling : ErrorHandlingService, private utils: UtilsService) {}
+		private router: Router, private errorsHandling : ErrorHandlingService, public utils: UtilsService) {}
     
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
