@@ -226,7 +226,7 @@ export class UtilsService {
     });
   }
 
-  getStrWithoutUnderscores(key: string){
-		return key.toUpperCase().split('_').join(' ');
-	}
+  getStrWithoutUnderscores(key: string) {
+    return key.toUpperCase().split('_').join(' ');
+  }
 }
