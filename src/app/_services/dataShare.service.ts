@@ -46,9 +46,11 @@ export class DataShareService {
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
     private dialogBox = new BehaviorSubject<{}>(null);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
+    private checkApprovalStatus = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -67,6 +69,12 @@ export class DataShareService {
     }
     getWizardId() {
         return this.wizardId.asObservable();
+    }
+    getNotificationPermissino() {
+        return this.hasNotificationPermissions.asObservable();
+    }
+    setNotificationPermission(state) {
+        this.hasNotificationPermissions.next(state);
     }
     getUploadModal() {
         return this.toggleUploadModal.asObservable();
@@ -459,5 +467,11 @@ export class DataShareService {
 
     getDialogBoxState() {
         return this.dialogBox.asObservable();
+    }
+    getApprovalRequiredStatus() {
+        return this.checkApprovalStatus.asObservable();
+    }
+    setApprovalRequiredStatus(state) {
+        this.checkApprovalStatus.next(state);
     }
 }    

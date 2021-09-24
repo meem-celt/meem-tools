@@ -3,12 +3,15 @@ import { AngularFireMessaging } from '@angular/fire/messaging';
 import { BehaviorSubject } from 'rxjs';
 import { NotiticationShare } from './notitificationShare.service';
 import { ApiService } from './api.service';
+import { DataShareService } from './dataShare.service';
 @Injectable()
 export class MessagingService {
   currentToken = null;
+  hasPermission: boolean = false;
 
   currentMessage = new BehaviorSubject(null);
   constructor(private angularFireMessaging: AngularFireMessaging,
+    private dataShare: DataShareService,
     private notitficationShare: NotiticationShare,
     private api: ApiService) {
     this.angularFireMessaging.messages.subscribe(
@@ -22,10 +25,12 @@ export class MessagingService {
   requestPermission() {
     this.angularFireMessaging.requestToken.subscribe(
       (token) => {
+        this.dataShare.setNotificationPermission(true);
         this.currentToken = token;
         this.registerDevice(token);
       },
       (err) => {
+        this.dataShare.setNotificationPermission(false);
         console.error('Unable to get permission to notify.', err);
       }
     );
@@ -54,7 +59,7 @@ export class MessagingService {
   receiveMessage() {
     this.angularFireMessaging.messages.subscribe(
       (payload) => {
-        // console.log("new message received. ", payload);
+        console.log("new message received. ", payload);
         // this.currentMessage.next(payload);
         this.notification(payload['data']);
       })
@@ -64,6 +69,9 @@ export class MessagingService {
     switch(data.type){
       case 'reportjob':
         this.notitficationShare.setReports(data);
+        break;
+      case 'campaignPushStatus':
+        alert(data.body);
         break;
     }
   }

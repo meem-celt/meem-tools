@@ -8,14 +8,12 @@ importScripts('https://www.gstatic.com/firebasejs/7.21.0/firebase-messaging.js')
 // Initialize the Firebase app in the service worker by passing in the
 // messagingSenderId.
 firebase.initializeApp({
-  apiKey: "AIzaSyDHUlTJIMI6FbklAzBuIBY9TWA_pI1Q6io",
-  authDomain: "phoenix-30fa6.firebaseapp.com",
-  databaseURL: "https://phoenix-30fa6.firebaseio.com",
-  projectId: "phoenix-30fa6",
-  storageBucket: "phoenix-30fa6.appspot.com",
-  messagingSenderId: "129485828959",
-  appId: "1:129485828959:web:c20d39c442944adcdffcea",
-  measurementId: "G-VVT5E4T695"
+  apiKey: "AIzaSyBhnb6lhqBAewNudYs-Ef3U9mi958U_QW4",
+  authDomain: "phoenix-9f134.firebaseapp.com",
+  projectId: "phoenix-9f134",
+  storageBucket: "phoenix-9f134.appspot.com",
+  messagingSenderId: "590571301682",
+  appId: "1:590571301682:web:f207aac28a51ad73efc52b"
 });
 
 // Retrieve an instance of Firebase Messaging so that it can handle background
@@ -23,15 +21,21 @@ firebase.initializeApp({
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage(function (payload) {
-
   console.log('[firebase-messaging-sw.js] Received background message ', payload);
   // Customize notification here
-  var notificationTitle = payload.data.customTitle; //payload.data.title; //or payload.notification or whatever your payload is
+  var notificationTitle = payload.data.customTitle;
   var notificationOptions = {
     body: payload.data.message,
     icon: "https://firebasestorage.googleapis.com/v0/b/fcm-on-web.appspot.com/o/icons8-notification-96(1).png",
-    data: payload.data, //the url which we gonna use later
+    data: payload.data, 
   };
+
+  if (notificationOptions.data && notificationOptions.data.type) {
+    switch (notificationOptions.data.type) {
+      case 'campaignPushStatus':
+        url += `core/campaignDetail/${data.campaignId}`;
+    }
+  }
 
   return self.registration.showNotification(notificationTitle,
     notificationOptions);
@@ -45,7 +49,14 @@ self.addEventListener('notificationclick', function (event) {
     if (data.content_type === 'reportjob') {
       url += 'phoenix/core?'
     }
+    if (data.content_type === '')
     url += 'notificationType='.concat(data.content_type);
+  }
+  if (data && data.type) {
+    switch (data.type) {
+      case 'campaignPushStatus':
+        url += `core/campaignDetail/${data.campaignId}`;
+    }
   }
   if (data && data.notification_id) {
     url += '&notificationId='.concat(data.notification_id);
