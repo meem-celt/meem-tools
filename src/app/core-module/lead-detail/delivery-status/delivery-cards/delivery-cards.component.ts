@@ -15,10 +15,12 @@ export class DeliveryCardsComponent implements AfterViewInit {
 
   @Input() public deliveryData: any;
   @Input() public goalPushComponent;
+
   @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
   @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
   rightScrollEnds = true;
   leftScrollEnds = true;
+  hasNotificationPermissions: boolean = false;
   topData = [];
   bottomData = [];
   constructor(private router:Router,
@@ -27,8 +29,13 @@ export class DeliveryCardsComponent implements AfterViewInit {
     private errorsHandling : ErrorHandlingService) {
   }
   ngAfterViewInit() {
-    //Called after ngAfterContentInit when the component's view has been initialized. Applies to components only.
-    //Add 'implements AfterViewInit' to the class.
+		// Check if notifications permission has been granted or not
+    // this.dataShare.getNotificationPermission().subscribe(result => {
+		// 	if (result) {
+		// 		this.hasNotificationPermissions = true;
+		// 	}
+		// })
+
     if (this.deliveryData) {
       this.fullLength = this.deliveryData.length;
       this.midLength = Math.round(this.deliveryData.length / 2);

@@ -26,6 +26,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	goalPushComponent = false;
 	includePushAdServer = ['campaignDetail'];
 	goalPushProgress;
+
 	constructor(private service: ApiService, private dataShare: DataShareService,
 		private router: Router, private errorsHandling : ErrorHandlingService) {}
     

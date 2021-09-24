@@ -70,7 +70,7 @@ export class DataShareService {
     getWizardId() {
         return this.wizardId.asObservable();
     }
-    getNotificationPermissino() {
+    getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();
     }
     setNotificationPermission(state) {
