@@ -20,28 +20,21 @@ export class DeliveryCardsComponent implements AfterViewInit {
   @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
   rightScrollEnds = true;
   leftScrollEnds = true;
-  hasNotificationPermissions: boolean = false;
   topData = [];
   bottomData = [];
-  constructor(private router:Router,
+  constructor(private router: Router,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
-    private errorsHandling : ErrorHandlingService) {
+    private errorsHandling: ErrorHandlingService) {
   }
   ngAfterViewInit() {
-		// Check if notifications permission has been granted or not
-    // this.dataShare.getNotificationPermission().subscribe(result => {
-		// 	if (result) {
-		// 		this.hasNotificationPermissions = true;
-		// 	}
-		// })
 
     if (this.deliveryData) {
       this.fullLength = this.deliveryData.length;
       this.midLength = Math.round(this.deliveryData.length / 2);
       if (this.fullLength > 8) {
         this.rightScrollEnds = false;
-      } 
+      }
     }
     const data = Object.assign([], this.deliveryData);
     this.topData = Object.assign([], data.slice(0, this.midLength));
@@ -83,11 +76,11 @@ export class DeliveryCardsComponent implements AfterViewInit {
     }
   }
 
-  navigateGoalDetail(event, goal){
+  navigateGoalDetail(event, goal) {
     event.stopPropagation();
     // this.router.navigate(['core/goalDetail/'+goal.id]);
 
-    this.dataShare.toggleGoalPane({'isOpened': true, 'id': goal.id, 'activeURL': this.router.url});
+    this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': goal.id, 'activeURL': this.router.url });
   }
 
   openErrorState() {

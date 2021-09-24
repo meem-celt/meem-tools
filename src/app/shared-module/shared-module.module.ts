@@ -144,6 +144,8 @@ import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
+import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
+
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -267,7 +269,8 @@ import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
-    FormatTimePipe
+    FormatTimePipe,
+    NotificationsPermissionsComponent
   ],
   imports: [
     CommonModule,
@@ -341,7 +344,8 @@ import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
-    FormatTimePipe
+    FormatTimePipe,
+    NotificationsPermissionsComponent
   ],
   providers: [
     FormatNumberPipe,
