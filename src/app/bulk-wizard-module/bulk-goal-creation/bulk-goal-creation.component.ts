@@ -65,7 +65,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue && !changes.submit.firstChange) {
-      console.log("updated")
       this.update();
     }
     if (changes.lead && changes.lead.currentValue) {
@@ -290,7 +289,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   setFormGroupConfig(leadType) {
     if (this.adServerList) {
       this.adServerList.forEach(adServer => {
-        this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(result => {
+        this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(async result => {
+          const extraFields = await this.fieldCS.getDynamicField(result.results[0].fields, this.api);
+          if (extraFields && extraFields.length > 0) {
+            result.results[0].fields.push(...extraFields);
+          }
           Object.assign(this.formGroupConfigAdServer, {[adServer['name']]: result});
         })
       });

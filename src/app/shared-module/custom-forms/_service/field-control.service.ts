@@ -32,6 +32,7 @@ import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
 import { format, parse } from 'date-fns';
+import { ApiService } from 'src/app/_services/api.service';
 
 
 @Injectable()
@@ -654,4 +655,42 @@ export class FieldControlService {
     });
     return formData;
   }
+
+  getDynamicFormName(field, value) {
+    let additionalFormName = "";
+    if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
+      additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
+    }
+    if (value.hasOwnProperty('name')) {
+      additionalFormName += field['key'].toString().concat('_', value['name'].toString());
+    } else {
+      additionalFormName += field['key'].toString().concat('_', value.toString());
+    }
+    return additionalFormName;
+  }
+
+  async getDynamicField(fields, apiService: ApiService) {
+    let additionalFields = [];
+    const dynamicFields = fields.filter(field => field.isDynamic);
+    additionalFields = await dynamicFields.reduce(async (urlFn, field)  => {
+      let result = await this.getFormFields(field, apiService);
+      if(result) {
+        return result;
+      }
+        return (await urlFn).concat(field);
+    }, []);
+    return additionalFields
+  }
+
+  async getFormFields(field, apiService) {
+    if (!field['metaData']['additionalFieldName']) {
+      return;
+    }
+    return await apiService.getFormGroupConfiguration(field['metaData']['additionalFieldName']).toPromise().then(result => {
+      if (result && result.results.length > 0 && result.results[0].hasOwnProperty('fields') && result.results[0].fields.length > 0) {
+        return result.results[0].fields;
+      }
+    });
+  }
+  
 }
