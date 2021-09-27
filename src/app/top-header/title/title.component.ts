@@ -42,13 +42,15 @@ export class TitleComponent {
 
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       this.pageDetailsLoaded = false;
-      this.objectState = result['data']['object_state'];
-      this.objectState.forEach(element => {
-        if (element.key == "live" || element.key == 'active') {
-          this.isActive = true;
-          this.status = element.name;
-        }
-      });
+      if (result['data'] && result['data']['object_state']) {
+        this.objectState = result['data']['object_state'];
+        this.objectState.forEach(element => {
+          if (element.key == "live" || element.key == 'active') {
+            this.isActive = true;
+            this.status = element.name;
+          }
+        });
+      }
       setTimeout(() => {
         this.setPageDetailsData(result);
       }, 500);
