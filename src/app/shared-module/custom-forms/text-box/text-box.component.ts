@@ -1,8 +1,11 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { Subscription, combineLatest } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
@@ -15,6 +18,7 @@ export class TextBoxComponent implements AfterViewInit {
   @Input() form: FormGroup;
   isValueExist = false;
   params = {};
+  changeListnerSubscriberForText: Subscription;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
     private route: Router) { }
@@ -57,6 +61,7 @@ export class TextBoxComponent implements AfterViewInit {
     this.changeLabelBasedOnLeadCurrency();
     if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
     this.setValueOnRouteMatch();
+    this.setValueBasedOnKeysValue();
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
@@ -239,4 +244,47 @@ export class TextBoxComponent implements AfterViewInit {
       }
     }
   }
-}
+
+  setValueBasedOnKeysValue() {
+    if(this.fields && this.fields.metaData && this.fields.metaData['setValueBasedOnKeysValue']) {
+      const lookUpKeys = this.fields.metaData['setValueBasedOnKeysValue']['lookUpKeys'];
+      let isListnerFormValid = true;
+      if (lookUpKeys && lookUpKeys.length > 0) {
+        let lookUpkeysChangeListner = [];
+        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && this.form && this.form.controls && this.form.controls[el]) { return this.form.controls[el].valueChanges.pipe() } });
+        lookUpKeys.some(el => {
+          if (el && this.form && this.form.controls && !this.form.controls.hasOwnProperty(el)) {
+            isListnerFormValid = false;
+            return isListnerFormValid;
+          }
+        });
+        if (this.form && isListnerFormValid) {
+          this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner)
+          .pipe(debounceTime(500))
+          .subscribe((change) => {
+            if(change) {
+              let isChangeDataValid = true;
+              change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
+              if(this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
+                let data = {};
+                if(isChangeDataValid) {
+                  lookUpKeys.forEach(element => {
+                    data[element] = this.form.controls[element].value;
+                 });
+                 const value = VoiroUtility.rateCalcForGoal(data);
+                 if(value) {
+                   this.form.controls[this.fields.key].setValue(value);
+                 }
+                }
+              }
+            }
+          });
+        }
+      }
+    }
+  }
+
+  ngOnDestroy() {
+  
+  }
+} 

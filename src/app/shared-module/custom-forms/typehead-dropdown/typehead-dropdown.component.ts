@@ -330,7 +330,14 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setDefaultValueSelf() {
     if (this.fields.metaData && this.fields.metaData['initialDefaultValueSelf'] && this.fields.metaData['initialDefaultValueSelfURL']
       && !this.form['isEditForm']) {
-      this.service.getBaseURL("core/users/me/?fields=id,name").subscribe(result => {
+      let fields = "id,name";
+      fields = this.fields.metaData["extraParams"] ? fields + ',' + this.fields.metaData["extraParams"].join() : fields;
+      this.service.getBaseURL("core/users/me/?fields=" + fields).subscribe(result => {
+        if(this.fields.metaData['lookUpKey']) {
+          if (result && (!result.hasOwnProperty(this.fields.metaData['lookUpKey']) || (result.hasOwnProperty(this.fields.metaData['lookUpKey']) && !result[this.fields.metaData['lookUpKey']]) )) {
+            return;
+          }
+        }
         if (result && result.hasOwnProperty('id') && result.hasOwnProperty('name')) {
           const url = this.fields.metaData['initialDefaultValueSelfURL'];
           this.service.getBaseURL(url + result['id']).subscribe(data => {
