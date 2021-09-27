@@ -5,17 +5,11 @@ import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Outpu
   templateUrl: './overall-loader.component.html',
   styleUrls: ['./overall-loader.component.scss']
 })
-export class OverallLoaderComponent implements OnChanges {
+export class OverallLoaderComponent {
   @Output() public progressBarCompleted = new EventEmitter<boolean>();
   @Input() data: any;
   completionPercentage = 0;
   constructor() { }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.data && changes.data.currentValue) {
-      console.log(changes.data.currentValue);
-    }
-  }
 
   get percentageCompleted() {
     if (Array.isArray(this.data)) {

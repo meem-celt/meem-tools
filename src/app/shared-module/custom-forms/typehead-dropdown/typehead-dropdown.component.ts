@@ -40,8 +40,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
-
-      console.log(this.fields);
     }
 
     this.setInitialValueDynamically();
