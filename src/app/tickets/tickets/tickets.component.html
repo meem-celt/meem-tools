@@ -42,14 +42,14 @@
 </div>
 
 <!--Add Tickets Pane -->
-<div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+<!-- <div class="side-pane" [ngClass]="addButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [formName]="paneKey" *ngIf="addButtonToggle" appPaneClose></app-side-pane>
-</div>
+</div> -->
 
 <!--Edit Tickets Pane -->
-<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+<!-- <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-side-pane [id]="ticketClickId" [formName]="'editTicket'" *ngIf="editButtonToggle" appPaneClose></app-side-pane>
-</div>
+</div> -->
 
 <!--- Tickets Summary Pane -->
 <div class="side-pane" [ngClass]="ticketPaneToggle ? 'side-pane-open' : 'side-pane-close'">

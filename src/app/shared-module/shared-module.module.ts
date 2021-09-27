@@ -136,6 +136,7 @@ import { RouterModule } from '@angular/router';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
+import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
 import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-tooltip.component';
@@ -145,6 +146,8 @@ import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timel
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
+import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
+import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -260,6 +263,7 @@ import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progr
     LeadMetadataComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
+    DummyTabComponent,
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
     ClientNameConventionPipe,
@@ -269,7 +273,9 @@ import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progr
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     FormatTimePipe,
-    MultiStepProgressbarComponent
+    MultiStepProgressbarComponent,
+    ContentTreeWrapperComponent,
+    ContentTreeComponent
   ],
   imports: [
     CommonModule,

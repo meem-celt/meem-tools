@@ -23,10 +23,10 @@ export class HeaderComponent implements OnInit {
 
   displayPicture: string = '';
   logo: string = '';
-  name:string = '';
+  name: string = '';
   ovalBgColor: string = '';
-  @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
-  @ViewChild('scrollElement', {static: false}) scrollElement: ElementRef;
+  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
+  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
   constructor(private authService: AuthenticationService,
@@ -147,8 +147,8 @@ export class HeaderComponent implements OnInit {
 
   checkForErrors() {
     let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
-    if(errorsTable) {
-     this.errorsHandling.clear();
+    if (errorsTable) {
+      this.errorsHandling.clear();
     }
   }
 }

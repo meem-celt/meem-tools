@@ -19,23 +19,23 @@ export class TargetingComponent implements OnInit {
   preset: string;
 
   constructor() { }
-  
+
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('wizard'));
     if (this.data && this.data.hasOwnProperty('server')) {
-      if(this.data['server']['name'] === 'Fixed') {
-         this.isTargeting = false;
-         this.valueUpdated.emit(true);
+      if (this.data['server']['name'] === 'Fixed') {
+        this.isTargeting = false;
+        this.valueUpdated.emit(true);
       } else {
         this.isTargeting = true;
         this.server = this.data['server']['name'];
-     }
+      }
     }
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.submit && changes.submit.currentValue !== undefined) {
-      if(!this.isTargeting) {
+    if (changes && changes.submit && changes.submit.currentValue !== undefined) {
+      if (!this.isTargeting) {
         this.valueUpdated.emit(true);
       }
     }
@@ -57,7 +57,7 @@ export class TargetingComponent implements OnInit {
     sessionStorage.setItem("wizard", JSON.stringify(data));
     setTimeout(() => {
       this.valueUpdated.emit(true);
-    },500);
+    }, 500);
   }
 
   saveProcessedData(event) {

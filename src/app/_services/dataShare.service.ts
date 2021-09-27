@@ -51,6 +51,7 @@ export class DataShareService {
     private dialogBox = new BehaviorSubject<{}>(null);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
     private reloadTargeting = new BehaviorSubject<boolean>(false);
+    private checkApprovalStatus = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -477,5 +478,12 @@ export class DataShareService {
 
     getReloadTargeting() {
         return this.reloadTargeting.asObservable();
+    }
+
+    getApprovalRequiredStatus() {
+        return this.checkApprovalStatus.asObservable();
+    }
+    setApprovalRequiredStatus(state) {
+        this.checkApprovalStatus.next(state);
     }
 }

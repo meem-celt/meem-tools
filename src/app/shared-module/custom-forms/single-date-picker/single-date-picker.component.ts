@@ -1,10 +1,11 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, EventEmitter, Output } from '@angular/core';
-import { FormGroup }        from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { addMinutes } from 'date-fns';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { FieldControlService } from '../_service/field-control.service';
 @Component({
   selector: 'app-single-date-picker',
   templateUrl: './single-date-picker.component.html',
@@ -23,16 +24,17 @@ export class SingleDatePickerComponent implements AfterViewInit {
   disabledValue: string;
   setHeight: string = 'h40';
   minDate: any;
+  valueEntered: boolean = true;
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef) {
-      this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
-      this._bsDatePicker.isAnimated = true;
-      this._bsDatePicker.adaptivePosition = true;
-      this._bsDatePicker.showWeekNumbers = false;
-      this._bsDatePicker.minMode = 'day';
-      this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
-      this._bsDatePicker.customTodayClass = 'custom-today-class';
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    this._bsDatePicker.dateInputFormat = 'DD MMM \'YY';
+    this._bsDatePicker.isAnimated = true;
+    this._bsDatePicker.adaptivePosition = true;
+    this._bsDatePicker.showWeekNumbers = false;
+    this._bsDatePicker.minMode = 'day';
+    this._bsDatePicker.containerClass = 'theme-default single-date-picker-text';
+    this._bsDatePicker.customTodayClass = 'custom-today-class';
   }
   ngAfterViewInit() {
     this.getHeight();
@@ -98,10 +100,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   setDefaultValue() {
-    if(this.fields.metaData && this.fields.metaData.defaultValue && !this.form['isEditForm']) {
-      if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
-         const defaultValue = new Date();
-         // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
+    if (this.fields.metaData && this.fields.metaData.defaultValue && !this.form['isEditForm']) {
+      if (this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+        const defaultValue = new Date();
+        // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
         // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
         this.onValueChange(defaultValue);
       }
@@ -114,10 +116,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.cdr.detectChanges();
     }
   }
-  
+
   onValueChange(event) {
     let value = null
-    if(event && !isNaN(event.getTime())){
+    if (event && !isNaN(event.getTime())) {
       if (typeof event === 'string') {
         event = new Date(event);
       }
@@ -129,7 +131,7 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }, 100);
     }
   }
-  
+
 
   closeable(event) {
     this.datepickerOpen = false;
@@ -155,5 +157,10 @@ export class SingleDatePickerComponent implements AfterViewInit {
       this.fields.disabled = true;
       this.setDisabledValue();
     }
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

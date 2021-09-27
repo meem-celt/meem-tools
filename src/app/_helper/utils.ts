@@ -24,6 +24,39 @@ export class Utility {
     return finalResult;
   }
 
+  static getIdAndUrl(url) {
+    const urls = url.split("/");
+    if (Number.isInteger(Number(urls[urls.length - 1]))) {
+      url = urls.splice(0, urls.length - 1).join("/");
+      return [url, urls[urls.length - 1]]
+    } else {
+      url = urls.join("/");
+      return [url, null];
+    }
+  }
+
+  static calculateMetadataTableWidth(count) {
+    let width = 'pl-0 ';
+    if (count >= 12 && count <= 14) {
+      document.documentElement.style.setProperty('--cards-columns-count', '5');
+      width += 'col-8';
+    }
+    else if (count >= 15 && count <= 17) {
+      document.documentElement.style.setProperty('--cards-columns-count', '6');
+      width += 'col-9';
+    }
+    else if (count >= 18 && count <= 20) {
+      document.documentElement.style.setProperty('--cards-columns-count', '7');
+      width += 'col-10';
+    }
+    else if (count >= 21 && count <= 23) {
+      document.documentElement.style.setProperty('--cards-columns-count', '8');
+      width += 'col-12';
+    }
+    return width;
+  }
+
+
   static getTitleCase(string) {
     return string
       .replace(/([a-z])([A-Z])/g, function (allMatches, firstMatch, secondMatch) {

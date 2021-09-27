@@ -30,6 +30,8 @@ export class ReportFormComponent implements OnInit, OnChanges {
   page: string = 'globalReportPane';
   sumbitted = false;
 
+  isValid = true;
+
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService) { }
@@ -125,12 +127,13 @@ export class ReportFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
+    this.checkForValidation();
     if (this.reportFilterForm.valid) {
       this.sumbitted = true;
       let params = {};
       const formData = this.fieldCS.toValues(this.reportFields, this.reportFilterForm.value);
       let reportParams = formData;
-      
+
       if (formData && formData['startDate']) {
         params['date_range'] = { 'start_date': formData['startDate'] };
       }
@@ -197,6 +200,10 @@ export class ReportFormComponent implements OnInit, OnChanges {
       return true;
     }
     return !this.reportFilterForm.valid;
+  }
+
+  checkForValidation() {
+    this.fieldCS.checkForValidation(this.reportFilterForm, this.reportFields, []);
   }
 
 }

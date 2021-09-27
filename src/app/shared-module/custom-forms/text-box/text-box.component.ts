@@ -14,6 +14,7 @@ export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   isValueExist = false;
+  valueEntered = true;
   params = {};
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,

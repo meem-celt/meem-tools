@@ -75,7 +75,7 @@
                 </div>
             </div>
             <br *ngIf="presetShowDropDown">
-            <div class="form-elements" [ngClass]="insideWizard ? 'h-100': 'targeting-form-height'" >
+            <div class="form-elements" [ngClass]="{'h-100': insideWizard, 'targeting-form-height': !insideWizard, 'overflow-hidden' : isContentTreeTargeting(formFields)}" >
                 <div class="p-3 h-100">
                     <div class="h-100 overflow-y" *ngIf="isFormArray">
                         <div *ngIf="formFields">
@@ -91,7 +91,10 @@
                             </app-form-array>
                         </div>
                     </div>
-                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields)">
+                    <div class="" *ngIf="!isFormArray && isContentTreeTargeting(formFields)">
+                        <app-content-tree-wrapper [insideWizard]="insideWizard" [form]="form"></app-content-tree-wrapper>
+                    </div>
+                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields) && !isContentTreeTargeting(formFields)">
                         <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
                             (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
                     </div>

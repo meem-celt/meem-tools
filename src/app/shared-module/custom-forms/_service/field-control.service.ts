@@ -252,7 +252,7 @@ export class FieldControlService {
       } else {
         let split_field = field['key'].split('__');
         // Max depth is 1
-        if(values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
+        if (values.hasOwnProperty(split_field[0]) && values[split_field[0]] && values[split_field[0]].hasOwnProperty(split_field[1])) {
           field['value'] = values[split_field[0]][split_field[1]];
         }
       }
@@ -315,11 +315,11 @@ export class FieldControlService {
         switch (field['controlType']) {
           case (InputFieldConfig.singleDatePicker):
             if (value) {
-              if (value[field['key']] && typeof(value[field['key']]) === 'string' && value[field['key']].includes('T')) {
+              if (value[field['key']] && typeof (value[field['key']]) === 'string' && value[field['key']].includes('T')) {
                 value[field['key']] = new Date(value[field['key']]).toISOString().split('T')[0];
                 formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
               } else {
-                if(value[field['key']]) {
+                if (value[field['key']]) {
                   formGroup.controls[field['key']].setValue(parse(value[field['key']], 'yyyy-MM-dd', new Date()));
                 }
               }
@@ -494,13 +494,13 @@ export class FieldControlService {
             }
           }
           break;
-          default:
-            if (field['metaData']['forAPI']) {
-              values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
-            } else {
-              values[field['key']] = formValue[field['key']];
-            }
-            break;
+        default:
+          if (field['metaData']['forAPI']) {
+            values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
+          } else {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
       }
     });
     return values;
@@ -511,13 +511,13 @@ export class FieldControlService {
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
-            if ('customFieldForPost' in field['metaData']) {
-              values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
-            } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
-              values[field['key']] = formValue[field['key']]['id'];
-            } else if (formValue[field['key']] && typeof formValue[field['key']] === 'string') {
-              values[field['key']] = formValue[field['key']];
-            }
+          if ('customFieldForPost' in field['metaData']) {
+            values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
+          } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
+            values[field['key']] = formValue[field['key']]['id'];
+          } else if (formValue[field['key']] && typeof formValue[field['key']] === 'string') {
+            values[field['key']] = formValue[field['key']];
+          }
           break;
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
@@ -530,7 +530,7 @@ export class FieldControlService {
                 dates = dates.split(",");
               }
               if (dates.length === 2 && dates[0] && new Date(dates[0]) && dates[0].toString() !== "Invalid Date" &&
-                    dates[1] && new Date(dates[1]) && dates[1].toString() !== "Invalid Date") {
+                dates[1] && new Date(dates[1]) && dates[1].toString() !== "Invalid Date") {
                 let temp = {};
                 if ('start_dateTime' in field['metaData']['range_keys']) {
                   temp[field['metaData']['range_keys']['start_dateTime'] as string] = format(new Date(dates[0]), "yyyy-MM-dd'T'HH:mm:ss");
@@ -566,7 +566,7 @@ export class FieldControlService {
           }
           break;
         case (InputFieldConfig.singleDatePicker):
-          if(field['key'] && formValue &&  formValue[field['key']]) {
+          if (field['key'] && formValue && formValue[field['key']]) {
             values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
           }
           break;
@@ -589,7 +589,7 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.imageUpload):
           if (formValue[field['key']] && typeof formValue[field['key']] != "string") {
-            values[field['key']] = formValue[field['key']];  
+            values[field['key']] = formValue[field['key']];
           }
           break;
         default:
@@ -660,12 +660,12 @@ export class FieldControlService {
         case (InputFieldConfig.typeheadDropdown):
           if ('metaData' in field && 'additional_keys' in field.metaData) {
             field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
-          }         
+          }
           break;
         case (InputFieldConfig.simpleDropDown):
           if ('metaData' in field && 'additional_keys' in field.metaData) {
             field.metaData['additional_keys'].forEach(addnlKey => keys.push(addnlKey));
-          }          
+          }
           break;
       }
     });

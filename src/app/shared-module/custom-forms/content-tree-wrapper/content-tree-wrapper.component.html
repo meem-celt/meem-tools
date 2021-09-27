@@ -1,0 +1,37 @@
+<div class="tab-wrapper d-flex justify-content-start" @bottom-half>
+    <a *ngFor="let d of data" class="nav-link loadingAnim nav-link-hover-dark"
+        [ngClass]="[active == d.name ? 'active': '']" id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
+        aria-selected="true" (click)="loadTab(d)">
+        {{ d.displayName }}
+    </a>
+</div>
+<span [ngSwitch]="activeControlType">
+    <ng-template [ngSwitchCase]="'contentTargeting'">
+        <div class="col-12" >
+            <div class="row mt-2">
+                <div class="col-6 offset-6 p-0 d-flex justify-content-end">
+                    <button (click)="clearAll = !clearAll" class="btn link-btn t-12">Clear All</button>
+                </div>
+            </div>
+            <div class="row mt-2 mx-0 search-row">
+                <div class="input-group">
+                    <div class="input-group-prepend h-100" [ngClass]="setPrependColor ? 'field-focus' : ''">
+                        <button class="btn btn-default"
+                            style="margin-left: 2px;">
+                            <i class="icon ic-12 icon2-search"></i>
+                        </button>
+                    </div>
+                    <input type="hidden" />
+                    <input appFieldFocus id="searchField" (focus)="setPrependColor = true" (blur)="setPrependColor = false"
+                        (keyup.enter)="searchContentTargeting($event)" class="form-control pl-0 t-10 sg-color h-100"
+                        type="text" placeholder="Start typing to search" />
+                    <button (click)="searchContentTargeting(searchString)" class="btn ml-3 content-tree-btn">Search</button>
+                </div>
+            </div>
+        </div>
+        <div [ngClass]="insideWizard ? 'tree-wrapper-wizard' : 'tree-wrapper'" class="row mt-4 mx-0">
+            <app-content-tree [tab]="active" [form]="form" [searchString]="searchString" [clearAll]="clearAll">
+            </app-content-tree>
+        </div>
+    </ng-template>
+</span>

@@ -2779,6 +2779,73 @@ main::after {
 	min-height: 50vh;
 }   
 
+/* Content Tree Targeting */
+.content-tree {
+	.node-content-wrapper, .tree-children {
+		position: relative;
+	  }
+	  
+	  .node-content-wrapper::before, .tree-children::after {
+		content: "";
+		position: absolute;
+	  }
+
+	  .tree-children {
+		  padding-left: 52px;
+	  }
+
+	  .node-content-wrapper {
+		  height: 20px;
+		  margin-bottom: 16px;
+	  }
+
+	  .node-content-wrapper:hover,
+	  .node-content-wrapper-focused {
+		  border: none;
+		  border-radius: 0;
+		  box-shadow: none;
+		  background: none;
+	  }
+	  
+	  .node-content-wrapper::before {
+		border-bottom: 1px solid lightgrey;
+		border-left: 1px solid lightgrey;
+		border-bottom-left-radius: 6px;
+		height: 38px;
+		top: -28px;
+		width: 42px;
+		left: -75px;
+	  }
+	  
+	  .tree-node-level-1 > tree-node-wrapper > .node-wrapper > .node-content-wrapper::before {
+		display: none;
+	  }
+	  
+	  .tree-node-leaf > .node-wrapper > .node-content-wrapper::before {
+		width: 25px;
+	  }
+	  
+	  .tree-children::after {
+		border-left: 1px solid lightgrey;
+		height: 100%;
+		top: -15px;
+		left: -15px;
+	  }
+
+	  tree-node-checkbox {
+		padding: 2px 4px 2px 2px;
+	  }
+	  
+	  tree-node:last-child > .tree-node > .tree-children::after {
+		border-left: none;
+	  }
+	  
+	  .toggle-children {
+		z-index: 1;
+		opacity: 0.5;
+	  }	
+}
+
 /* Rate Card Tree */
 .rate-card-tree {
 	.node-content-wrapper, .tree-children {

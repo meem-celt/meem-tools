@@ -20,7 +20,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   @Input() isActionItemPane;
   @Input() name;
   @Input() parentEntityId;
-  @Input() isConfigDisabled:Boolean;
+  @Input() isConfigDisabled: Boolean;
   @Input() errorMessage;
   title: string = "";
   subTitle;
@@ -88,7 +88,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.formName && changes.formName.currentValue) {
+    if (changes.formName && changes.formName.currentValue && changes.formName.currentValue !== changes.formName.previousValue) {
       if (!this.form) {
         this.initialLoad = false;
         this.loader = false;
@@ -103,7 +103,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
 
   getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
     });
@@ -436,7 +436,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         {
           text: "Cancel",
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
@@ -602,8 +602,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
               customFields[field.key] = values[field.key].map(item => item.id);
             } else {
               customFields[field.key] = values[field.key];
-            } 
-            patchData.delete(field.key);
+            }
+          patchData.delete(field.key);
         }
       });
       patchData.append('customFields', JSON.stringify(customFields));
@@ -622,36 +622,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
         }
       }]
     });
-  }
-
-  checkForValidation() {
-    let isValid = true;
-    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
-      isValid = false;
-    } else {
-      this.fields.some(res => {
-        if (res.required) {
-          if (Array.isArray(this.form.getRawValue()[res.key])) {
-            if (this.form.getRawValue()[res.key].length <= 0) {
-              isValid = false;
-            }
-          } else {
-            if (this.form.getRawValue()[res.key]) {
-              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-                isValid = false;
-              }
-            } else {
-              isValid = false;
-            }
-          }
-        } else {
-          if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-            isValid = false;
-          }
-        }
-      });
-    }
-    return isValid;
   }
 
 

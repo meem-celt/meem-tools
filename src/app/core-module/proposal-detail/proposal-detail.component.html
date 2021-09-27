@@ -31,13 +31,13 @@
         <div class="d-flex w-100">
             <app-skelton-loader class="w-54" *ngIf="!metaDataLoaded" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
             <metadata class="" [data_dict]="metaData" *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event)
-                (expandEvent)="expandMetaData = $event;" [ngClass]="expandMetaData? calculateMetadataTableWidth(): 'w-54 mr-2'">
+                (expandEvent)="expandMetaData = $event;" [ngClass]="expandMetaData? Utility.calculateMetadataTableWidth(count): 'w-54 mr-2'">
             </metadata>
             <delivery-status  *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal'" (expandEvent)="expandDeliveryStatus = $event;"
                 [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
         </div>
     </div>
-    <div class="bottom-half d-flex w-100 " appBottomHalf>
+    <div class="bottom-half d-flex w-100" id="tabs" appBottomHalf>
         <app-tabs class="w-100" [pageName]="page" (expandTable)="expandTableView=$event;"></app-tabs>
   </div>
 </div>

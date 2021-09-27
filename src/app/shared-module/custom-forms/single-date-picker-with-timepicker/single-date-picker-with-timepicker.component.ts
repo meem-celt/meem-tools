@@ -4,6 +4,7 @@ import { addMinutes } from 'date-fns';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-single-date-picker-with-timepicker',
@@ -29,18 +30,19 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   setHeight: string = 'h40';
   onValueChangeDate: any;
   showDropDown = false;
+  valueEntered: boolean=true;
 
   constructor(private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef) {
-      this.bsConfig = Object.assign({},
-        {
-          containerClass: `theme-default single-date-picker-text`,
-          dateInputFormat: 'DD MMM \'YY hh:mm a',
-          isAnimated: true,
-          adaptivePosition: true,
-          showWeekNumbers: false,
-          customTodayClass: 'custom-today-class'
-        });
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    this.bsConfig = Object.assign({},
+      {
+        containerClass: `theme-default single-date-picker-text`,
+        dateInputFormat: 'DD MMM \'YY hh:mm a',
+        isAnimated: true,
+        adaptivePosition: true,
+        showWeekNumbers: false,
+        customTodayClass: 'custom-today-class'
+      });
   }
 
   ngAfterViewInit() {
@@ -80,7 +82,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    if(event && !isNaN(event.getTime())){
+    if (event && !isNaN(event.getTime())) {
       if (typeof event === 'string') {
         event = new Date(event);
       }
@@ -101,7 +103,12 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     return this.fields.controlType === InputFieldConfig.singleDatePickerWithTimePicker;
   }
 
-  get placeHolderValue () {
+  get placeHolderValue() {
     return this.preselect ? this.preselect : null;
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

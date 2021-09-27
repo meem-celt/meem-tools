@@ -30,10 +30,10 @@ export class RadioComponent implements AfterViewInit {
           if (this.fields.metaData['useName']) {
             this.form.controls[this.fields.key].setValue(option[0].name);
           } else {
-            this.form.controls[this.fields.key].setValue(option[0].id); 
+            this.form.controls[this.fields.key].setValue(option[0].id);
           }
         }
-      } 
+      }
     });
   }
 
@@ -42,9 +42,23 @@ export class RadioComponent implements AfterViewInit {
     if (this.fields.metaData['useName']) {
       this.form.controls[this.fields.key].setValue(option.name);
     } else {
-      this.form.controls[this.fields.key].setValue(option.id); 
+      this.form.controls[this.fields.key].setValue(option.id);
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
+    this.checkForUserInput();
+  }
+
+  // Function to Check Whether User has Entered Value
+  checkForUserInput() {
+    if (!this.form.controls[this.fields.key].value) {
+      if (this.fields.showIsRequired) {
+        this.form.setErrors({ 'customError': 'This is a mandatory field' });
+        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
+      }
+    } else {
+      this.form.controls[this.fields.key].setErrors(null);
+    }
   }
 }
+

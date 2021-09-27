@@ -18,52 +18,41 @@ export class LeadSummaryPaneComponent implements OnInit {
   tab = 'leadSummary';
   loaded = false;
   isApprovalTab = false;
+  showLeadSummary: boolean = true;
   editConfig: {};
 
-  constructor(
-    private dataShare:DataShareService, 
-    private router: Router, 
-    private utilService: UtilsService,
-    private service:ApiService) { }
+  constructor(private dataShare: DataShareService,
+    private router: Router,
+    private service: ApiService, 
+    private utilService: UtilsService) {
+    this.dataShare.getApprovalPane().subscribe(result => {
+      if (result['page'] === 'leadDetails') {
+        this.showLeadSummary = false;
+      }
+    });
+  }
 
   ngOnInit(): void {
-    if (this.isPackage) {
-      this.contextName = 'Package';
-      this.service.getPackage(this.leadId, { fields:'name' }).subscribe(res => {
-        if(res) {
-          setTimeout(() => {
-            this.name = res.name;
-            this.loaded = true;
-          }, 100);
-        }
-      });
-    } else {
-      this.service.getLead(this.leadId, { fields:'name' }).subscribe(res => {
-        if(res) {
-          setTimeout(() => {
-            this.name = res.name;
-            this.loaded = true;
-          }, 100);
-        }
-      });
-    }
+    this.service.getLead(this.leadId, { fields: 'name' }).subscribe(res => {
+      if (res) {
+        setTimeout(() => {
+          this.name = res.name;
+          this.loaded = true;
+        }, 100);
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.isPackage && changes.isPackage.currentValue) {
-      this.isPackage = changes.isPackage.currentValue;
+    if (changes && changes.paneTab && changes.paneTab.currentValue !== undefined) {
+      this.tab = changes.paneTab.currentValue;
     }
-    if (!this.isPackage) {
-      if(changes.paneTab && changes.paneTab.currentValue) {
-        this.tab = changes.paneTab.currentValue;
-      }
-      if(changes.leadId && changes.leadId.currentValue) {
-        this.service.getApprovalStatusByLead(changes.leadId.currentValue ).subscribe(res => {
-             if(res && !res.no_approval_required) {
-               this.isApprovalTab = true;
-             }
-        });
-      }
+    if (changes && changes.leadId && changes.leadId.currentValue !== undefined) {
+      this.service.getApprovalStatusByLead(changes.leadId.currentValue).subscribe(res => {
+        if (res && !res.no_approval_required) {
+          this.isApprovalTab = true;
+        }
+      });
     }
   }
 

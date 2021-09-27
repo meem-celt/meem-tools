@@ -16,7 +16,7 @@ import { DTMeta, RowAction } from './_models/datatable.model';
 import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
+import { Utility } from 'src/app/_helper/utils';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -1079,13 +1079,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getButtonConfigForDatatable() {
-    let url = this.router.url.split("?")[0];
-    const urls = url.split("/");
-    if (Number.isInteger(Number(urls[urls.length - 1]))) {
-      url = urls.splice(0, urls.length - 1).join("/");
-    }
-    this.activeUrl = url;
-    this.pageConfig.getButtonConfig(url).subscribe(result => {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    this.pageConfig.getButtonConfig(this.activeUrl).subscribe(result => {
       if (result) {
         result.reverse().forEach(el => {
           if (el['meta'] && el['meta']['isCreateFromDatatable']) {
