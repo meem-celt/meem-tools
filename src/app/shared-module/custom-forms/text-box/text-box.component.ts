@@ -255,8 +255,4 @@ export class TextBoxComponent implements AfterViewInit {
       }
     }
   }
-
-  ngOnDestroy() {
-  
-  }
 } 
