@@ -123,6 +123,10 @@ export class TargetingComponent {
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
         this.formLoaderCounter = 0;
         this.form = this.fieldCS.toFormGroup([]);
+      } else if (this.preset === "proposalLineItemTargetingPreset") {
+        this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
+        this.formLoaderCounter = 0;
+        this.form = this.fieldCS.toFormGroup([]);
       } else {
         // If navigated from another tab, make sure local changes are taken.
         if (this.rightClickState['nextIndex'] === this.localIndex && this.visitStateArr[this.localIndex]) {
@@ -513,7 +517,7 @@ export class TargetingComponent {
   }
 
   onSubmit(formWizard) {
-    if (this.targetingType === 'goal') {
+    if (this.targetingType === 'goal' ) {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
@@ -526,6 +530,21 @@ export class TargetingComponent {
       }, err => {
         this.disableUpdate.emit(false);
         this.setToast('Goal targeting has not been updated','error');
+      });
+    } else if (this.preset === "proposalLineItemTargetingPreset") {
+      this.disableUpdate.emit(true);
+      let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
+        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
+      // submit for proposalLineItem
+      this.service.postProposalLineItemTargeting(this.targetingId, submissionData['targetingJSON']).subscribe(result => {
+        if (result) {
+          this.disableUpdate.emit(false);
+          this.targetingDataChange.emit(true);
+          this.setToast('Proposal LineItem targeting has been updated');
+        }
+      }, err => {
+        this.disableUpdate.emit(false);
+        this.setToast('Proposal LineItem targeting has not been updated');
       });
     } else {
       if (formWizard) {
@@ -613,7 +632,7 @@ export class TargetingComponent {
 
   resetForm() {
     this.formReloaded = false;
-    if (this.targetingType === 'goal') {
+    if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset") {
       this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
         this.targetingData = result;
         this.form = this.fieldCS.toFormGroup([]);
