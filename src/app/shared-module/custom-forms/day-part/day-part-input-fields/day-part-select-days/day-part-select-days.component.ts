@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { InputFieldConfig } from 'src/app/shared-module/_config/input-field.config';
 
 @Component({
   selector: 'app-day-part-select-days',
@@ -102,43 +103,13 @@ export class DayPartSelectDaysComponent  {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
-    let urlArr = [
-      {
-        id: 0,
-        name: "MONDAY"
-      },
-      {
-        id: 1,
-        name: "TUESDAY"
-      },
-      {
-        id: 2,
-        name: "WEDNESDAY"
-      },
-      {
-        id: 3,
-        name: "THURSDAY"
-      },
-      {
-        id: 4,
-        name: "FRIDAY"
-      },
-      {
-        id: 5,
-        name: "SATURDAY"
-      },
-      {
-        id: 6,
-        name: "SUNDAY"
-      }
-    ]
-    this.options = urlArr;
+    this.options = InputFieldConfig.weekArray;
     this.valueDropDown = this.form.controls[this.fields.key].value;
     this.fetchDropdOwnData = true;
     if (this.isMetaDataId && this.data) {
       let filterIdsArr = [];
       this.metaData.map(id => {
-        let res = urlArr.find(o => o.id === id);
+        let res = (InputFieldConfig.weekArray).find(o => o.id === id);
         filterIdsArr.push(res[this.fields.metaData.param]);
       });
       this.data.includeControlValues = filterIdsArr;

@@ -88,12 +88,15 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       let urlToMatch;
       urlToMatch = this.route.url.split('/');
       let id = urlToMatch.pop();
-      urlToMatch = urlToMatch.join('/')
+      urlToMatch = urlToMatch.join('/');
       if (urls.includes(urlToMatch)) {
         let url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${id}`;
         if (this.fields.metaData[urlToMatch]['id']) {
           url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
         } 
+        if (url.includes('?createRightPane')) {
+          url = url.slice(0, url.indexOf('?createRightPane'));
+        }
         this.service.getBaseURL(url).subscribe(data => {
           if (data && data.results && data.results[0] && data.results[0]) {
             if (data.results[0].hasOwnProperty('id')) {
@@ -453,6 +456,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.service.getBaseURL(dynamicSetValueMeta['url'].concat(this.service.toQueryParams(filters))).subscribe(result => {
         if (result && result.results && result.results[0]) {
           this.setValue(result.results[0], true);
+          if(this.fields.metaData['disableByDefault']) {
+            this.form.controls[this.fields.key].disable();
+          }
         }
       });
     }
@@ -557,6 +563,23 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
+    if(this.fields.metaData && this.fields.metaData.dynamicFormLoading){
+      this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
+    }
+  }
+
+  setValuesForDynamicFormLoading(formData) {
+    if (formData.storageType == "sessionStorage" && formData.storageKey) {
+      formData.storageKey.forEach(element => {
+        let displayData = JSON.parse(sessionStorage.getItem(element));
+        formData.lookupKeys.map(ele => {
+          if (displayData.hasOwnProperty(ele)) {
+            delete displayData[ele] ;
+          }
+        });
+        sessionStorage.setItem(element, JSON.stringify(displayData));
+      });
+    }
   }
 
   @HostListener('scroll') scroll() {

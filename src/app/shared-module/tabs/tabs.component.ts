@@ -62,6 +62,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   documentsGenericMeta;
   documentReloadSubscription;
   tabReloadSubscription;
+  reloadSubscription;
 
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -93,7 +94,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       });
 
-      this.dataShare.getReloadTargeting().subscribe(result => {
+      this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
         if(result) {
          this.isAction = true;
         }
@@ -601,5 +602,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   ngOnDestroy() {
     this.documentReloadSubscription.unsubscribe();
     this.tabReloadSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
   }
 }

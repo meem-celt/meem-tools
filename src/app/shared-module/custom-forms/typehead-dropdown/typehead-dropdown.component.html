@@ -1,4 +1,5 @@
-<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
+<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown 
+[ngClass]="fields.metaData && fields.metaData['isHidden'] ? 'd-none': 'd-block'">
     <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
@@ -35,7 +36,9 @@
                 <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
                     <div class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)"
                         [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">
-                     {{opt.name}}
+                        {{ checkForCustomNameField ? (opt[fields.metaData['customNameField']].charAt(0).toUpperCase() +
+                        opt[fields.metaData['customNameField']].slice(1) | clientNameConvention | async) : (opt.name.charAt(0).toUpperCase() + opt.name.slice(1) |
+                        clientNameConvention | async) }}
                     </div>
                 </div>
                 <div class="spinner text-center" *ngIf="!fetchDropdOwnData">

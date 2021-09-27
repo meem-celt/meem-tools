@@ -66,3 +66,7 @@
 button:disabled, button[disabled]{
     cursor:not-allowed !important;
 }
+
+.cursor-disabled {
+    pointer-events: none !important;
+}

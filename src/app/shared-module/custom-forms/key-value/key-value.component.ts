@@ -20,35 +20,7 @@ export class KeyValueComponent implements OnInit {
   formArr = [];
   isFirstSectionDel = false;
 
-  constructor(private fieldCS: FieldControlService, private fb: FormBuilder, private dataShare: DataShareService) { 
-    this.dataShare.getTargetingReset().subscribe(res => {
-      if (res['isReset'] && res['formName'] === 'keyValueTargeting' ) {
-        this.formArr.forEach(form => {
-          this.form.removeControl(form.id);
-          this.formArr = this.formArr.filter((item) => item.id !== form.id);
-        });
-        let dataLength = res['data'].length;
-        for(let i=0 ;i <= dataLength-1; i++) {
-          res['data'][i].forEach((item,index) => {
-            if(index === 0) {
-              this.addSection();
-              Object.keys(item).forEach(key => {
-                this.formArr[i].data[index].controls[key].setValue(item[key]);
-              });
-            } else {
-              let id = this.formArr[i].id;
-              this.addItem(id);
-              Object.keys(item).forEach(key => {
-                this.formArr[i].data[index].controls[key].setValue(item[key]);
-              });
-            }           
-          });
-        }
-        this.keyValues.emit(this.formArr);
-        this.dataShare.toggleTargetingReset({ 'isReset': false, 'data': res['data'], 'formName': res['formName'] });
-      }
-    });
-  }
+  constructor(private fieldCS: FieldControlService, private fb: FormBuilder, private dataShare: DataShareService) { }
 
   ngOnInit() {
     Object.keys(this.form.value).map(el => {

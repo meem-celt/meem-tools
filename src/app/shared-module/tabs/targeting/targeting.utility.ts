@@ -449,6 +449,13 @@ export class TargetingUtlity {
                                     let videoPosition = { 'positionType': '', 'podPositions': [] };
                                     if (!Object.values(value).includes('')) {
                                         if (value.podPositions && value.midrollIndex) {
+                                        let isPositionTypeExist = false;
+                                        let positionIndex = 0;
+                                        targetedPositions.some((el,index) => { if (el && el['positionType'] === value.positionType.id && el['midrollIndex'] ===  parseInt(value.midrollIndex)) { isPositionTypeExist = true; positionIndex = index; return isPositionTypeExist } });
+                                         if(isPositionTypeExist) {
+                                            targetedPositions[positionIndex]['midrollIndex'] = parseInt(value.midrollIndex);
+                                            targetedPositions[positionIndex]['podPositions'] = [...targetedPositions[positionIndex]['podPositions'], ...(value.podPositions.map(el => el.id))];
+                                         } else {
                                             videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
                                             videoPosition.positionType = value.positionType.id;
                                             if (value.podPositions) {
@@ -456,8 +463,9 @@ export class TargetingUtlity {
                                                     videoPosition['podPositions'].push(el.id);
                                                 });
                                             }
-                                        }
-                                        targetedPositions.push(videoPosition);
+                                         }
+                                         targetedPositions.push(videoPosition);
+                                        }            
                                     }
                                 });
                             }

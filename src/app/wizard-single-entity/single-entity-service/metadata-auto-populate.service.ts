@@ -28,13 +28,13 @@ export class MetaDataAutoPopulateService {
               class: "btn btn-light btn-lg sbh-14 d-color mr-2",
               onClick: () => { 
                 this.isModalOpen = false;
-                this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': { 'id': result['id'], 'key': result['key'] } }); }
+                this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': { 'id': result['id'], 'key': result['key'], 'lookUpKey': result['lookUpKey'] } }); }
             }, {
               text: "Populate",
               class: "btn btn-primary sbh-14 btn-lg",
               onClick: () => {
                 this.isModalOpen = false;
-                return this.populateFromMetadata({ 'id': result['id'], 'key': result['key'], 'meta': result['meta'] });
+                return this.populateFromMetadata({ 'id': result['id'], 'key': result['key'], 'meta': result['meta'],'lookUpKey': result['lookUpKey'] });
               }
             }
           ]
@@ -43,7 +43,7 @@ export class MetaDataAutoPopulateService {
     } else {
       if(!this.isModalOpen) {
         this.isModalOpen = true;
-        this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value':  {'key': result['key'], 'meta': result['meta'] } });
+        this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value':  {'key': result['key'], 'meta': result['meta'],'lookUpKey': result['lookUpKey'] } });
         setTimeout(res => {
           this.isModalOpen = false;
         },2000)
@@ -56,6 +56,7 @@ export class MetaDataAutoPopulateService {
     let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     switch (value['key']) {
       case 'lineItem':
+      case value['lookUpKey']:  
         if (Object.keys(wizard).length > 0) {
           if (value['meta'] && value['meta'].hasOwnProperty('populateMetadataModal')) {
             const populateMetadataModal = value['meta']['populateMetadataModal'];
@@ -116,6 +117,7 @@ export class MetaDataAutoPopulateService {
       wizardProcessed = { ...wizardProcessed, ...formattedResult };
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
       sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+      sessionStorage.setItem("fieldsProcessed", JSON.stringify([]));
       this.dataShare.setPopulateMetadataModal({ 'isMetaDataSet': true, 'value': value });
       this.dataShare.closeDialogBox();
     }, err => {

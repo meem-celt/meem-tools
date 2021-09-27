@@ -59,6 +59,7 @@ export class TargetingComponent {
   targetingId;
   localIndex = 2;
   rightClickSubscription: Subscription;
+  reloadSubscription: Subscription;
   rightClickState = {};
   showPresetDropDown = false;
   disabled = false;
@@ -87,8 +88,8 @@ export class TargetingComponent {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
-    this.dataShare.getReloadTargeting().subscribe(result => {
-      if(result) {
+    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
+      if(result && this.router && this.router.url && this.router.url.split('/').includes('goalDetail')) {
         this.loaded = false;
         this.isLoadOnce = false;
         this.formReloaded = false;
@@ -116,7 +117,7 @@ export class TargetingComponent {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.targetingData) {
+    if (changes.targetingData && !changes.targetingData.previousValue) {
       if (this.targetingType === 'goal' && this.adServer) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
@@ -289,6 +290,10 @@ export class TargetingComponent {
     return formName.includes(this.activeTabName);
   }
 
+  isShowTabRequired(formName) {
+    return this.allFormConfigurations[formName] && this.allFormConfigurations[formName][0] && this.allFormConfigurations[formName][0].meta && this.allFormConfigurations[formName][0].meta['showIsRequired'];
+  }
+
   getActiveTab() {
     return this.activePresetType.filter(el => el.code === this.activeTabName)[0];
   }
@@ -408,6 +413,27 @@ export class TargetingComponent {
     return isFormValid;
   }
 
+  checkIfFormValueRequired(formName, isFormValid) {
+    if (this.isShowTabRequired(formName)) {
+      switch (this.insideWizard) {
+        case (undefined):
+          if (isFormValid) {
+            this.disableUpdate.emit(false);
+          } else {
+            this.disableUpdate.emit(true);
+          }
+          break;
+        case (this.insideWizard):
+          if (isFormValid) {
+            this.formLoad.emit(true);
+          } else {
+            this.formLoad.emit(false);
+          }
+          break;
+      }
+    }
+  }
+
   showFormMarker(formName) {
     let isFormValid = false;
     if (this.allFormConfigurations[formName][0] && this.allFormConfigurations[formName][0].isArray) {
@@ -474,7 +500,9 @@ export class TargetingComponent {
           || Boolean(this.form.value['clickThroughURL'] ? this.form.value['clickThroughURL'].length : false)
           || Boolean(this.form.value['trackerOption'] ? this.form.value['trackerOption'].length : false);
       } else {
-        return this.isFormEmpty(this.allFormConfigurations[formName][0] ?this.allFormConfigurations[formName][0].fields: []);
+        isFormValid = this.isFormEmpty(this.allFormConfigurations[formName][0] ? this.allFormConfigurations[formName][0].fields : []);
+        this.checkIfFormValueRequired(formName,isFormValid);
+        return isFormValid;
       }
     }
   }
@@ -608,6 +636,7 @@ export class TargetingComponent {
 
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
     this.snackbarService.clear();
   }
 }
