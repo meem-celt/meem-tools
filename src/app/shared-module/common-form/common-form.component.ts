@@ -283,6 +283,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
+            if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
+                return;
+            }
             if (value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
                 || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value)))) {
               // this.form.controls[field['key']].setValue(value);
@@ -295,17 +298,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
                 this.removeKeysFromStorage.emit(keys);
               }
               this.addMore = "";
-              let additionalFormName = "";
-              if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
-                additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
-              }
-              if (value.hasOwnProperty('name')) {
-                additionalFormName += field['key'].toString().concat('_', value['name'].toString());
-              } else {
-                additionalFormName += field['key'].toString().concat('_', value.toString());
-              }
-
-              this.getFormConfigurations(additionalFormName);
+              this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value));
             }
           });
         }
