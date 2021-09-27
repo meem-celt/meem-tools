@@ -357,9 +357,9 @@ export class FieldControlService {
                   let startMins = value[startTime].split(':')[1];
                   let startSecs = value[startTime].split(':')[2];
 
-                  startDate.setHours(startHours);
-                  startDate.setMinutes(startMins);
-                  startDate.setSeconds(startSecs);
+                  startDate.setUTCHours(startHours);
+                  startDate.setUTCMinutes(startMins);
+                  startDate.setUTCSeconds(startSecs);
                 }
 
                 endDate = new Date(value[endKey]);
@@ -368,9 +368,9 @@ export class FieldControlService {
                   let endMins = value[endTime].split(':')[1];
                   let endSecs = value[endTime].split(':')[2];
 
-                  endDate.setHours(endHours);
-                  endDate.setMinutes(endMins);
-                  endDate.setSeconds(endSecs);
+                  endDate.setUTCHours(endHours);
+                  endDate.setUTCMinutes(endMins);
+                  endDate.setUTCSeconds(endSecs);
                 }
               }
               if (startDate && endDate) {

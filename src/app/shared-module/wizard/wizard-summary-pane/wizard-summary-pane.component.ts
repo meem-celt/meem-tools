@@ -88,17 +88,20 @@ export class WizardSummaryPaneComponent {
 
   setTimeString() {
     if (this.lineItemdata['startDate'] && this.lineItemdata['endDate']) {
-      let startDate = parse(this.lineItemdata['startDate'], 'yyyy-MM-dd', new Date());
-      let startTime = parse(this.lineItemdata['startTime'] ? this.lineItemdata['startTime'] : '00:00:00', 'HH:mm:ss', new Date())
-      startDate.setHours(startTime.getHours());
-      startDate.setMinutes(startTime.getMinutes());  
-  
-      let endDate = parse(this.lineItemdata['endDate'], 'yyyy-MM-dd', new Date());
-      let endTime = parse(this.lineItemdata['endTime'] ? this.lineItemdata['endTime'] : '00:00:00', 'HH:mm:ss', new Date())
-      endDate.setHours(endTime.getHours());
-      endDate.setMinutes(endTime.getMinutes());    
 
-      this.lineItemDate = new Date(startDate.getTime()).toISOString() + "," + new Date(endDate.getTime()).toISOString()
+
+
+      let startDate = new Date(this.lineItemdata['startDate']);
+      let startTime = parse(this.lineItemdata['startTime'] ? this.lineItemdata['startTime'] : '00:00:00', 'HH:mm:ss', new Date())
+      startDate.setUTCHours(startTime.getHours());
+      startDate.setUTCMinutes(startTime.getMinutes());  
+  
+      let endDate = new Date(this.lineItemdata['endDate']);
+      let endTime = parse(this.lineItemdata['endTime'] ? this.lineItemdata['endTime'] : '00:00:00', 'HH:mm:ss', new Date())
+      endDate.setUTCHours(endTime.getHours());
+      endDate.setUTCMinutes(endTime.getMinutes());    
+
+      this.lineItemDate = startDate + "," + endDate
     } else {
       this.lineItemDate = this.lineItemdata['lineItemDateRange'];
     }

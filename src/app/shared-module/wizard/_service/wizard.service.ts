@@ -48,11 +48,11 @@ export class WizardService {
                 case 'lineItemDateRange':
                     let dates = formValue[key];
 
-                    value['startDate'] = format(new Date(dates[0]), 'yyyy-MM-dd');
-                    value['startTime'] = format(new Date(dates[0]), 'HH:mm:ss');
+                    value['startDate'] = dates[0].split('T')[0];
+                    value['startTime'] = dates[0].split('T')[1];
 
-                    value['endDate'] = format(new Date(dates[1]), 'yyyy-MM-dd');
-                    value['endTime'] = format(new Date(dates[1]), 'HH:mm:ss');
+                    value['endDate'] = dates[1].split('T')[0];
+                    value['endTime'] = dates[1].split('T')[1];
 
                     break;
                 case 'name':
