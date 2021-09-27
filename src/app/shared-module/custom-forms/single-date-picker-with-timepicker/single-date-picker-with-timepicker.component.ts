@@ -30,7 +30,6 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   setHeight: string = 'h40';
   onValueChangeDate: any;
   showDropDown = false;
-  valueEntered: boolean=true;
 
   constructor(private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
@@ -105,10 +104,5 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
 
   get placeHolderValue() {
     return this.preselect ? this.preselect : null;
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

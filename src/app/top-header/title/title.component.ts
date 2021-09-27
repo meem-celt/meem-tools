@@ -12,7 +12,7 @@ export class TitleComponent {
   pageDetails;
   @Input() sticky;
   excludedRoutes = ['campaignDetail'];
-  includeChannelLoader = ['advertiser','brand','agency'];
+  includeChannelLoader = ['advertiser', 'brand', 'agency'];
   includeStatusRoutes = ['leadDetail'];
   channelLoader = false;
   isLeadStatus = false
@@ -24,8 +24,11 @@ export class TitleComponent {
   ]
 
   selectedDrilldown = this.drilldownOptions[0];
+  objectState: any;
+  isActive = false;
+  status: any;
 
-  constructor(private dataShare: DataShareService,private router: Router,route:ActivatedRoute) { 
+  constructor(private dataShare: DataShareService, private router: Router, route: ActivatedRoute) {
     this.setLoaderState();
     router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
@@ -39,15 +42,22 @@ export class TitleComponent {
 
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       this.pageDetailsLoaded = false;
+      this.objectState = result['data']['object_state'];
+      this.objectState.forEach(element => {
+        if (element.key == "live" || element.key == 'active') {
+          this.isActive = true;
+          this.status = element.name;
+        }
+      });
       setTimeout(() => {
         this.setPageDetailsData(result);
-      },500);
+      }, 500);
     });
   }
 
   setPageDetailsData(data) {
     this.pageDetails = data;
-    if(this.pageDetails.page || this.pageDetails.title) {
+    if (this.pageDetails.page || this.pageDetails.title) {
       this.pageDetailsLoaded = true;
     }
   }

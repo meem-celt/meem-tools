@@ -82,9 +82,4 @@ export class DiscountCalculatorComponent implements AfterContentInit {
       });
     }
   }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    this.fieldCS.checkInput(this.form, this.fields);
-  }
 }

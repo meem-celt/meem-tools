@@ -12,11 +12,9 @@
             [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':form.get(fields.key).errors?.customError }"
             [type]="'number'" class="form-control input-field discount-field"
             [disabled]="!fields.metaData['discountMode']" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}"
-            (input)="handleDiscountChange($event)" (blur)="checkForUserInput()" />
-        <div [ngClass]="{'pl-0' : !fields.metaData['discountMode'], 'error':form.get(fields.key).errors?.customError }"
-            class="input-group-append h-40">
+            (input)="handleDiscountChange($event)" />
+        <div [ngClass]="!fields.metaData['discountMode'] ? 'pl-0' : ''" class="input-group-append h-40">
             %
         </div>
     </div>
-    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

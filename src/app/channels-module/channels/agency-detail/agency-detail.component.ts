@@ -30,7 +30,7 @@ export class AgencyDetailComponent implements OnInit {
   agencyLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
+  metaDataParams = { 'fields': 'id,name,logoImage,tags,object_state', 'depth': '1' };
   channelsMetaParams = { 'fields': 'masterAgency', 'depth': '1' };
 
   dataSubscription: any;

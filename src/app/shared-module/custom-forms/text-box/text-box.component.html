@@ -1,5 +1,5 @@
 <div [hidden]="fields.metaData.hidden" [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" [id]="fields.key+'label'" class="text-uppercase ts6">
+    <label [id]="fields.key+'label'" class="text-uppercase ts6">
         <div class="d-flex align-items-center">{{ fields.label }}<app-label-tooltip [fields]="fields" [form]="form">
             </app-label-tooltip><span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></div>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>

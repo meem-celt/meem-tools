@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -11,8 +11,7 @@ import { FieldControlService } from '../../custom-forms/_service/field-control.s
 })
 export class WizardFormPaneComponent {
 
-  form: any;
-  fields: any;
+  form: FormGroup;
   formValid: boolean = false;
   nextClicked: boolean = false;
   isUpdate: boolean = false;
@@ -49,34 +48,12 @@ export class WizardFormPaneComponent {
     this.formValid = status;
   }
 
-  getForm(form) {
-    this.form = form;
-  }
-
-  getFormFields(fields) {
-    this.fields = fields;
-    localStorage.setItem('currentFormFields', JSON.stringify(fields));
-  }
-
   handleTabChanged(dir) {
-    let valid = this.checkForValidation();
-    // if (this.formValid) {
     if (dir === 'r') {
-      if (valid) {
-        this.nextClicked = true;
-        this.tabChanged.emit(dir);
-      }
+      this.nextClicked = true;
     } else {
       this.nextClicked = false;
-      this.tabChanged.emit(dir);
     }
-
-    // }
-  }
-
-  checkForValidation() {
-    let isValid = true;
-    isValid = this.fieldCS.checkForValidation(this.form, this.fields, []);
-    return isValid;
+    this.tabChanged.emit(dir);
   }
 }

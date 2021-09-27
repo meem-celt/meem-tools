@@ -30,7 +30,6 @@ export class ReportFormComponent implements OnInit, OnChanges {
   page: string = 'globalReportPane';
   sumbitted = false;
 
-  isValid = true;
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
@@ -127,7 +126,6 @@ export class ReportFormComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    this.checkForValidation();
     if (this.reportFilterForm.valid) {
       this.sumbitted = true;
       let params = {};
@@ -200,10 +198,6 @@ export class ReportFormComponent implements OnInit, OnChanges {
       return true;
     }
     return !this.reportFilterForm.valid;
-  }
-
-  checkForValidation() {
-    this.fieldCS.checkForValidation(this.reportFilterForm, this.reportFields, []);
   }
 
 }

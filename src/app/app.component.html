@@ -17,7 +17,7 @@
 </div>
 
 <div class="side-pane" *ngIf="editButtonToggle" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [formName]="paneKey" [id]="editID" *ngIf="editButtonToggle" (closed)="editButtonToggle=false;" appPaneClose></app-side-pane>
+    <app-side-pane [formName]="paneKey" [id]="editID" *ngIf="editButtonToggle" [isConfigDisabled]="isConfigDisabled" [errorMessage]="errorMessage" (closed)="editButtonToggle=false;" appPaneClose></app-side-pane>
 </div>
 
 <!-- Upload Modal -->

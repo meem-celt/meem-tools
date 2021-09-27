@@ -43,8 +43,6 @@ export class WizardComponent implements OnInit, OnDestroy {
   changeTabFlag = 0;
   sessionStorageUpdate = false;
   modalSubscription;
-  detailForm: any;
-  detailFormFields: any;
 
   constructor(private modalService: BsModalService,
     private snackBarService: SnackbarService,

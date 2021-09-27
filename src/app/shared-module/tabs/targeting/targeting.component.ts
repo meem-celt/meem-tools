@@ -696,7 +696,6 @@ export class TargetingComponent {
   pushToCurrentFormfield() {
     localStorage.setItem('currentFormFields', JSON.stringify(this.overallFields));
     localStorage.setItem('currentFormArrayNames', JSON.stringify(this.formArrayNames));
-    this.dataShare.setCurrentForm(this.overallForm);
   }
 
   ngOnDestroy() {

@@ -4,7 +4,6 @@ import { Subscription } from 'rxjs';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { InputFieldConfig } from '../_config/input-field.config';
 
@@ -56,7 +55,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   formValueChangeSubscriprion: Subscription;
 
   constructor(private fieldCS: FieldControlService,
-      private api: ApiService, private fb: FormBuilder,private dataShare: DataShareService) { }
+      private api: ApiService, private fb: FormBuilder) { }
 
 
   ngOnInit() {
@@ -141,8 +140,6 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
-      this.dataShare.setCurrentForm(this.form);
-      localStorage.setItem('currentFormFields', JSON.stringify(this.fields));
     });
     this.dynamicValueChangeListener(formData);
   }

@@ -19,9 +19,8 @@
         <span class="t-12 w-color ml-2"> {{ data['text'] }} </span>
       </div>
     </span>
-  
-    <div *ngIf="data.type == 'approvals'" class="d-flex align-items-center">
-        <span class="{{ data['icon'] }}" style="font-size: 16px;"></span>
-        <span class="t-12 w-color ml-2"> {{ data['text'] }} </span>
-    </div>
   </div>
+  <div *ngIf="isActive" class="d-flex align-items-center">
+    <span class="{{ data['icon'] }} t-16"></span>
+    <span class="t-12 w-color ml-2"> {{ status }} </span>
+</div>

@@ -26,8 +26,6 @@ export class WizardSummaryPaneComponent {
   @Output() public lineItemCreated = new EventEmitter<{}>();
 
   form: FormGroup;
-  detailForm: any;
-  detailFormFields: any;
 
   addButtonToggle: any;
   loadTargeting: boolean;
@@ -67,7 +65,6 @@ export class WizardSummaryPaneComponent {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
     this.wizardService.setSubmitted(false);
-    this.dataShare.getCurrentForm().subscribe(result => this.detailForm = result);
   }
 
   ngOnChanges(changes) {
@@ -144,74 +141,50 @@ export class WizardSummaryPaneComponent {
   }
 
   saveWizardItem(createAnother) {
-    let valid = this.checkForValidation();
-    if (valid) {
-      this.disabled = true;
-      let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata, this.id);
-      this.wizardService.setSubmitted(true);
-      let title;
-      if (this.wizardTitle.includes('Create')) {
-        title = this.wizardTitle.replace('Create ', '').toLowerCase();
-      } else if (this.wizardTitle.includes('Edit')) {
-        title = this.wizardTitle.replace('Edit ', '').toLowerCase();
-      }
-      title = title.charAt(0).toUpperCase() + title.slice(1);
-      if (!this.id) {
-        this.service.createLineItem(formatted_data).subscribe(result => {
-          if (result) {
-            this.utilService.setToast(`${title} created successfully`, 'success');
-            setTimeout(() => {
-              let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother };
-              this.lineItemCreated.emit(obj);
-            }, 2500);
-          }
-        }, error => {
-          console.log(error);
-          this.disabled = false;
-          this.utilService.setToast(`${this.wizardTitle} could not be created`, 'error');
-          this.router.navigate(['core']);
-        });
-      } else {
-        this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
-          if (result) {
-            this.utilService.setToast(`${title} updated successfully`, 'success');
-            setTimeout(() => {
-              let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother }
-              this.lineItemCreated.emit(obj);
-            }, 2500);
-          }
-        }, error => {
-          //this.disabled = false;
-          this.utilService.setToast(`${title} could not be updated`, 'success');
-          this.router.navigate(['core']);
-        });
-      }
+    this.disabled = true;
+    let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata, this.id);
+    this.wizardService.setSubmitted(true);
+    let title;
+    if (this.wizardTitle.includes('Create')) {
+      title = this.wizardTitle.replace('Create ', '').toLowerCase();
+    } else if (this.wizardTitle.includes('Edit')) {
+      title = this.wizardTitle.replace('Edit ', '').toLowerCase();
+    }
+    title = title.charAt(0).toUpperCase() + title.slice(1);
+    if (!this.id) {
+      this.service.createLineItem(formatted_data).subscribe(result => {
+        if (result) {
+          this.utilService.setToast(`${title} created successfully`, 'success');
+          setTimeout(() => {
+            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother };
+            this.lineItemCreated.emit(obj);
+          }, 2500);
+        }
+      }, error => {
+        console.log(error);
+        this.disabled = false;
+        this.utilService.setToast(`${this.wizardTitle} could not be created`, 'error');
+        this.router.navigate(['core']);
+      });
+    } else {
+      this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
+        if (result) {
+          this.utilService.setToast(`${title} updated successfully`, 'success');
+          setTimeout(() => {
+            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother }
+            this.lineItemCreated.emit(obj);
+          }, 2500);
+        }
+      }, error => {
+        //this.disabled = false;
+        this.utilService.setToast(`${title} could not be updated`, 'success');
+        this.router.navigate(['core']);
+      });
     }
   }
 
 
   loadTargetingComponent() {
     this.loadTargeting = true;
-  }
-
-  checkForValidation() {
-    let overallValid = true;
-    let isValid = true;
-    const fieldsWithError = [];
-    this.detailFormFields = JSON.parse(localStorage.getItem('currentFormFields'));
-    this.formArrayNames = JSON.parse(localStorage.getItem('currentFormArrayNames'));
-    if (this.detailForm.length > 1) {
-      this.detailForm.forEach(form => {
-        this.detailFormFields.forEach(fields => {
-          isValid = this.fieldCS.checkForValidation(form, fields, this.formArrayNames);
-          if (!isValid) {
-            overallValid = isValid;
-          }
-        });
-      });
-    } else {
-      isValid = this.fieldCS.checkForValidation(this.detailForm, this.detailFormFields, []);
-    }
-    return overallValid;
   }
 }

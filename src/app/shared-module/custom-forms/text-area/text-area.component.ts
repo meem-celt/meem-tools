@@ -61,9 +61,4 @@ export class TextAreaComponent implements AfterViewInit {
       });
     }
   }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    this.fieldCS.checkInput(this.form, this.fields);
-  }
 }

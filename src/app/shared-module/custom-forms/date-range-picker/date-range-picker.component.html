@@ -1,6 +1,6 @@
 <div [formGroup]="form" class="form-group has-feedback">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
-    <label class="control-label text-uppercase ts6" [id]="fields.key+'label'" [attr.for]="fields.key"
+    <label class="control-label text-uppercase ts6" [attr.for]="fields.key"
         *ngIf="fields.showLabel && isSameComponent">{{fields.label}} <span class="px-1 danger-color"
             *ngIf="fields.showIsRequired">*</span></label>
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">
@@ -9,8 +9,7 @@
             [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDaterangepicker [(bsValue)]="preselect"
             value="{{ getDateValue() | dateRangeFormat }}" [bsConfig]="bsConfig" (keypress)="$event.preventDefault()"
             (onHidden)="closeable(true)" (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)"
-            #dp="bsDaterangepicker" [maxDate]="maxDate" #datePickerRange appFieldFocus autocomplete="off"
-            (blur)="checkForUserInput()" />
+            #dp="bsDaterangepicker" [maxDate]="maxDate" #datePickerRange appFieldFocus autocomplete="off"/>
         <div [ngClass]="{'input-focus-blue' : datepickerOpen, 'error-button':form.get(fields.key).errors?.customError }"
             class="input-group-btn d-flex align-items-center h-100">
             <button class="btn btn-default" (click)="datePickerRange.click()" >
@@ -27,5 +26,4 @@
             </button>
         </div>
     </div>
-    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>
