@@ -58,6 +58,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
+  saved = false;
+
   formValid = true;
   formFieldOrderingState: OrderingState[] = [];
   index: any;
@@ -160,16 +162,25 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.checkForCustomFields();
       this.checkForAdditionalFields();
     });
-    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
-      this.hasUploadComponent = true;
-      if(formData[0]['meta']['uploadDocumntRequiredFields']){
-        this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
-        let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
-        this.uploadError = result.errorLabel;
+    if (formData && formData[0] && formData[0]['meta']) {
+      if (formData[0]['meta']['hasUploadComponent']) {
+        this.hasUploadComponent = true;
+        if (formData[0]['meta']['uploadFormGroup']) {
+          this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
+        } else {
+          this.uploadFormGroup = '';
+        }
+        if(formData[0]['meta']['uploadDocumntRequiredFields']){
+          this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
+          let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
+          this.uploadError = result.errorLabel;
+        } else {
+          this.uploadDocumentRequiredFields = {};
+          this.uploadError = '';
+        }
+      } else {
+        this.hasUploadComponent = false;
       }
-    }
-    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['uploadFormGroup']) {
-      this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
     }
     this.dynamicValueChangeListener(formData);
   }
@@ -194,7 +205,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
       };
       this.loader = false;
       this.form['isEditForm'] = true;
-      this.form['recordId'] = this.id;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         // Append custom fields to results
         if (result.hasOwnProperty('customFields')) {
@@ -396,13 +406,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
     } else {
       // If upload component is there, redirection has to happen after documents are uploaded.
       if (this.hasUploadComponent) {
-        if (this.isSavePressed) {
+        if (this.isSavePressed && this.saved) {
           if (this.formMeta && this.formMeta['redirectUrl']) {
             this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id });
-          } else if (this.formMeta && this.formMeta['reloadTab']) {
-            this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url});
-            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url});
-            this.dataShare.setTabReload(this.formMeta['reloadTab']);
           } else {
             this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id });
           }
@@ -413,7 +419,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         if (this.isActionItemPane) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
         } else if (this.formMeta && this.formMeta['reloadTab']) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url});
+          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
         } else if (this.formMeta && this.formMeta['redirectUrl']) {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
@@ -421,6 +427,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
         }
       }
+      this.saved = false;
     }
     setTimeout(() => {
       this.dataShare.setUploadModalReset(true);
@@ -460,10 +467,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
     this.dataShare.setDocumentUploadIndex(0);
-    if (this.hasUploadComponent && this.isSave) {
-      this.dataShare.setUploadDocsInfo({ type: 'resetUpload' });
-      this.dataShare.setUploadModalReset(true);
-    }
   }
 
   uploadDocumentRequired(values) {
@@ -557,6 +560,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           // if (this.isSavePressed) {
           this.dataShare.toggleReloadDatatable(true);
           // }
+          this.saved = true;
           this.closeNav();
           this.reset();
           this.disabled = false;
@@ -573,10 +577,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
               localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
             }
             this.dataShare.toggleReloadDatatable(true);
+            this.saved = true;
             this.closeNav(result.id);
           } else {
             if (this.isAnotherButton) {
               this.dataShare.toggleReloadDatatable(true);
+              this.saved = true;
               this.closeNav(result.id);
             }
           }
@@ -622,6 +628,36 @@ export class SidePaneComponent implements OnInit, OnChanges {
         }
       }]
     });
+  }
+
+  checkForValidation() {
+    let isValid = true;
+    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
+      isValid = false;
+    } else {
+      this.fields.some(res => {
+        if (res.required) {
+          if (Array.isArray(this.form.getRawValue()[res.key])) {
+            if (this.form.getRawValue()[res.key].length <= 0) {
+              isValid = false;
+            }
+          } else {
+            if (this.form.getRawValue()[res.key]) {
+              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+                isValid = false;
+              }
+            } else {
+              isValid = false;
+            }
+          }
+        } else {
+          if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+            isValid = false;
+          }
+        }
+      });
+    }
+    return isValid;
   }
 
 
@@ -696,36 +732,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
         }
       });
     }
-  }
-
-  checkForValidation() {
-    let isValid = true;
-    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
-      isValid = false;
-    } else {
-      this.fields.some(res => {
-        if (res.required) {
-          if (Array.isArray(this.form.getRawValue()[res.key])) {
-            if (this.form.getRawValue()[res.key].length <= 0) {
-              isValid = false;
-            }
-          } else {
-            if (this.form.getRawValue()[res.key]) {
-              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-                isValid = false;
-              }
-            } else {
-              isValid = false;
-            }
-          }
-        } else {
-          if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-            isValid = false;
-          }
-        }
-      });
-    }
-    return isValid;
   }
 
   toggleChevron($event) {
