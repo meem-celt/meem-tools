@@ -1,6 +1,7 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core'
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core'
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 
@@ -15,7 +16,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	loaded = false;
-	deliveryData: JSON;
+	deliveryData = {};
 	stateData = {"On Track": 0, "Over Performing": 0, "At Risk": 0};
 	originalOrder = (): number => {return 0;}
 	bookedRevenue = 0;
@@ -27,8 +28,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	includePushAdServer = ['campaignDetail'];
 	goalPushProgress;
 
-	constructor(private service: ApiService, private dataShare: DataShareService,
-		private router: Router, private errorsHandling : ErrorHandlingService) {}
+	constructor(private service: ApiService, 
+		private dataShare: DataShareService,
+		private notificationShare: NotificationShare,
+		private router: Router, 
+		private errorsHandling : ErrorHandlingService) {}
     
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
@@ -53,6 +57,14 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				},500);
 			}
 		});
+		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
+			// Handle the changes to the result.
+			this.deliveryData['goals'].forEach(goal => {
+				if (goal.id === result['goal_id']) {
+					goal.status = result['status'];
+				}
+			})
+		})
 	}
 
 	getData(id) {
@@ -85,16 +97,22 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		return Math.round((bookedRevenue/deliveredRevenue) * 100).toString().concat("%");
 	}
 
+	refreshCampaignPushStatus() {
+		this.service.getCampaignPushStatus(this.id, '').subscribe(result => {
+			this.deliveryData['goals'] = result;
+		})
+	}
+
 	getCampaignPushStatus(id) {
 		let context = 'campaign';
 		this.service.getCampaignORProposalPushStatus(context, id).subscribe(campaignData => {
               if(campaignData && campaignData.campaignPushStatus) {
 				   if(campaignData.campaignPushStatus === 'NOT PUSHED') {
 					this.getData(id)
-					this.loaded = true;;
+					this.loaded = true;
 				   } else {
-					this.loaded = true;;   
-					this.deliveryData = campaignData.details
+					this.loaded = true; 
+					this.deliveryData['goals'] = campaignData.details
 				   }
 				   campaignData.details.forEach(goal => {
 					 if(goal.errors && goal.errors.length > 0) {

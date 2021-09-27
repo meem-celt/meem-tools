@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AngularFireMessaging } from '@angular/fire/messaging';
 import { BehaviorSubject } from 'rxjs';
-import { NotiticationShare } from './notitificationShare.service';
+import { NotificationShare } from './notitificationShare.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 @Injectable()
@@ -12,7 +12,7 @@ export class MessagingService {
   currentMessage = new BehaviorSubject(null);
   constructor(private angularFireMessaging: AngularFireMessaging,
     private dataShare: DataShareService,
-    private notitficationShare: NotiticationShare,
+    private notificationShare: NotificationShare,
     private api: ApiService) {
     this.angularFireMessaging.messages.subscribe(
       (_messaging: AngularFireMessaging) => {
@@ -97,10 +97,10 @@ export class MessagingService {
   notification(data) {
     switch(data.type){
       case 'reportjob':
-        this.notitficationShare.setReports(data);
+        this.notificationShare.setReports(data);
         break;
       case 'campaignPushStatus':
-        alert(data.body);
+        this.notificationShare.setCampaignPushNotification(data);
         break;
     }
   }

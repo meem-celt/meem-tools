@@ -412,12 +412,12 @@ export class ApprovalButtonComponent implements OnInit {
       } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
         context = 'campaign';
       }
+      this.dataShare.closeDialogBox();
       this.api.pushCampaignORProposalToAdServer(context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           let isGoalPushStarted = false;
           let isError = false;
           this.isSubmit = false;
-          this.dataShare.closeDialogBox();
           if (result.flag) {
             this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
