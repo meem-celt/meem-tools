@@ -19,6 +19,7 @@ export class LeadGoalPaneComponent {
   metaLoaded = false;
   goalSummaryLoaded = false;
   editConfig: {};
+  isButtonDisabled: Boolean = true;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -31,6 +32,7 @@ export class LeadGoalPaneComponent {
         this.getMeta();
         this.getBaseData();
         this.getTargetingData();
+        this.checkIfEditEnabled();
       }
     }
 
@@ -64,6 +66,10 @@ export class LeadGoalPaneComponent {
           this.goalSummaryLoaded = true;
         }
       });
+  }
+
+  async checkIfEditEnabled() {
+    this.isButtonDisabled = await this.utilService.checkIfEnityEditEnabled(this.id,'/core/goalDetail');
   }
 
   openEditPaneTrigger() {

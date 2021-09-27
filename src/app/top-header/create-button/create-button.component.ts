@@ -66,7 +66,7 @@ export class CreateButtonComponent implements OnInit {
         });
         buttonConfig = this.getButtonsAfterChecks(buttonConfig);
         if (buttonConfig.length > 0) {
-          this.createConfig = buttonConfig;
+          this.createConfig = buttonConfig;          
           this.createConfig.forEach(element => {
             this.clientNameService.getClientNameConventions().subscribe(result => {
               if (result && Array.isArray(result)) {
@@ -78,6 +78,7 @@ export class CreateButtonComponent implements OnInit {
               return element;
             })
           });
+          this.checkIfButtonConfigHidden();
         } else {
           this.createConfig = [];
         }
@@ -126,4 +127,14 @@ export class CreateButtonComponent implements OnInit {
       }
     }
   }
-}
+
+  async checkIfButtonConfigHidden() {
+    this.createConfig = await this.createConfig.reduce(async (urlFn, createButtonConfig)  => {
+      let result = await this.utilService.isCreateButtonHidden(createButtonConfig, this.activeUrl);
+      if(result) {
+        return urlFn;
+      }
+        return (await urlFn).concat(createButtonConfig);
+    }, []);
+  }
+} 
