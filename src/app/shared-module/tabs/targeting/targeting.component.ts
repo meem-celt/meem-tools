@@ -64,8 +64,6 @@ export class TargetingComponent {
   showPresetDropDown = false;
   disabled = false;
   isLoadOnce = false;
-  overallFields = [];
-  overallForm = [];
   formArrayNames = [];
 
 
@@ -317,7 +315,7 @@ export class TargetingComponent {
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
         const key = field.key;
-        field.value = this.formValues[preset_code][key] ? this.formValues[preset_code][key] : this.formValues[preset_code];
+        field.value = this.formValues[preset_code][key];
       }
     });
     return fields;
@@ -391,13 +389,7 @@ export class TargetingComponent {
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
       };
-      this.overallFields.push(this.formFields);
-      this.overallForm.push(this.form);
     }
-    if (formName === 'trackersAndUrl') {
-      this.pushToCurrentFormfield();
-    }
-
   }
 
   onTabSelect(form_name, name) {
@@ -693,10 +685,6 @@ export class TargetingComponent {
     }
   }
 
-  pushToCurrentFormfield() {
-    localStorage.setItem('currentFormFields', JSON.stringify(this.overallFields));
-    localStorage.setItem('currentFormArrayNames', JSON.stringify(this.formArrayNames));
-  }
 
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
