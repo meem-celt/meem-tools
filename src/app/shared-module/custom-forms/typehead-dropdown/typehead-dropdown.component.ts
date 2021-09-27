@@ -3,10 +3,8 @@ import { FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
-import { FieldControlService } from '../_service/field-control.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -29,7 +27,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   constructor(private service: ApiService,
     private route: Router,
-    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
+    private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) {
   }
 
   ngAfterViewInit() {
@@ -57,6 +56,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
+    const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+    value().then(data => {
+      if(data) {
+        this.form.controls[this.fields.key].setValue(data);
+        this.setValueOnChange();}
+    });
     this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())

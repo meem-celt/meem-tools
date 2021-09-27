@@ -315,4 +315,19 @@ export class UtilsService {
     const routes = this.router.url.split('/');
     return routes[routes.length - 1];
   }
+
+  async setInitialValueFromDropdown(fields,form) {
+    let value;
+    if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
+      let url = fields.url ? fields.url : '';
+      if(url && form && form.controls && !form.controls[fields.key].value) {
+        await this.service.getBaseURL(fields.url).toPromise().then(res => {
+          if (res && res.results && res.results.length > 0) {
+            value = res.results[0];
+          }
+        });   
+      }
+    }
+    return value;
+  }
 }
