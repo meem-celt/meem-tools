@@ -690,6 +690,36 @@ export class FieldControlService {
     return formData;
   }
 
+  checkForValidation(form: any, fields: any, formArrayNames: any) {
+    let isValid = true;
+    if (form.errors && Object.keys(form.errors).length > 0) {
+      isValid = false;
+    } else {
+      fields.some(res => {
+        if (res.required) {
+          if (Array.isArray(form.getRawValue()[res.key])) {
+            if (form.getRawValue()[res.key].length <= 0) {
+              isValid = false;
+            }
+          } else {
+            if (form.getRawValue()[res.key]) {
+              if (form.controls[res.key].errors && Object.keys(form.controls[res.key].errors).length > 0) {
+                isValid = false;
+              }
+            } else {
+              isValid = false;
+            }
+          }
+        } else {
+          if (form.controls[res.key].errors && Object.keys(form.controls[res.key].errors).length > 0) {
+            isValid = false;
+          }
+        }
+      });
+    }
+    return isValid;
+  }
+
   getDynamicFormName(field, value) {
     let additionalFormName = "";
     if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {

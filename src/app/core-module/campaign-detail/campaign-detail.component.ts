@@ -101,6 +101,11 @@ export class CampaignDetailComponent {
         this.count = count;
     }
 
+    reloadPage(event) {
+        this.getBaseData();
+        this.getMetaData();
+    }
+
     ngOnDestroy() {
         this.dataSubscription.unsubscribe();
     }

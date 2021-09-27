@@ -33,6 +33,7 @@ export class UploadModalComponent {
   closedFromPane: boolean = false;
   deleteId = null;
   uploadOverallFormLength: number;
+  activeFormIndex: number;
 
   overallForm = new FormArray([]);
 
