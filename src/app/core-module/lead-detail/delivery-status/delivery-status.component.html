@@ -18,8 +18,8 @@
         </div>
         <span class="sbh-14 w-color mx-3" *ngIf="goalPushComponent">{{goalPushProgress}}</span>
       </div>
-      <div class="d-flex mx-3 flex-row align-items-center" *ngIf="!goalPushComponent">
-          <a [tooltip]="'Refresh to get the latest push status'" class="cursor refresh-btn t-12">
+      <div [tooltip]="'Refresh to get the latest push status'" class="d-flex mx-3 flex-row align-items-center" *ngIf="!goalPushComponent">
+          <a class="cursor refresh-btn t-12">
             <span class="icon2-sync ic-12 mr-2 align-middle"></span>
             <span class="">Refresh Status</span>
           </a>

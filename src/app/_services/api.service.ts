@@ -701,4 +701,12 @@ export class ApiService {
   getListPieWidgetDataNext(url: string) {
     return this.http.get(url, { headers: this.headers });
   }
+
+  registerDevice(data) {
+    return this.http.post<any>(this.config.notifications + 'register', data, { headers: this.headers })
+  }
+  
+  deregisterDevice(data) {
+    return this.http.post<any>(this.config.notifications + 'deregister', data, { headers: this.headers })
+  }
 }

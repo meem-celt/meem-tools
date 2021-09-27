@@ -27,7 +27,8 @@ export class MessagingService {
       (token) => {
         this.dataShare.setNotificationPermission(true);
         this.currentToken = token;
-        this.registerDevice(token);
+        this.registerDeviceWithFCM(token);
+        this.registerDeviceWithPhoenix;
       },
       (err) => {
         this.dataShare.setNotificationPermission(false);
@@ -43,7 +44,35 @@ export class MessagingService {
     }
   }
 
-  registerDevice(token) {
+  registerDeviceWithPhoenix() {
+    this.api.getUserProfileDetails().subscribe(result => {
+      let data = {
+        'topic': result['email'],
+        'token': this.currentToken
+      }
+      this.api.registerDevice(data).subscribe(result => {
+        console.log(`Device registered with Phoenix.`);
+      }, error => {
+        console.log(`Device could not be registered with Phoenix.`);
+      });
+    })
+  }
+
+  deregisterDeviceWithPhoenix() {
+    this.api.getUserProfileDetails().subscribe(result => {
+      let data = {
+        'topic': result['email'],
+        'token': this.currentToken
+      }
+      this.api.deregisterDevice(data).subscribe(result => {
+        console.log(`Device registered with Phoenix.`);
+      }, error => {
+        console.log(`Device could not be registered with Phoenix.`);
+      });
+    })
+  }
+
+  registerDeviceWithFCM(token) {
     let fcm = {
       'registration_id' : token,
       'active': true,
