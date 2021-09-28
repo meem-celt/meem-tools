@@ -62,6 +62,7 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
+    this.checkIfAlreadyExistWithinParentEntiy();
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
@@ -100,6 +101,23 @@ export class TextBoxComponent implements AfterViewInit {
           }
         });
       });
+    }
+  }
+
+  checkIfAlreadyExistWithinParentEntiy() {
+    if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
+      if (this.fields.metaData['checkForExistingValueParent']) {
+        if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]) {
+          const parentEntity = this.fields.metaData['checkForExistingValueParent'];
+          this.form.controls[parentEntity].valueChanges.subscribe(res => {
+            if (res && this.form.controls[this.fields.key].value) {
+              if (this.form.controls[parentEntity].touched) {
+                this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
+              }
+            }
+          });
+        }
+      }
     }
   }
 
