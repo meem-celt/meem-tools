@@ -36,6 +36,7 @@ export class WizardService {
                 case 'roDoc':
                 case 'billable_metric':
                 case 'brand':
+                case 'lineItem_bulk_upload_config': 
                     if(formValue[key]) {
                         value[key] = formValue[key].id;
                     }
@@ -63,7 +64,7 @@ export class WizardService {
                 case 'originalRate':
                 case 'quantity':
                 case 'rate':
-                case 'lineitem_type':
+                case 'lineitem_type':   
                     value[key] = formValue[key];
                     break;
                 default:
