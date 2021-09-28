@@ -62,6 +62,7 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
+    this.checkIfAlreadyExistWithinParentEntiy();
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
@@ -100,6 +101,23 @@ export class TextBoxComponent implements AfterViewInit {
           }
         });
       });
+    }
+  }
+
+  checkIfAlreadyExistWithinParentEntiy() {
+    if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
+      if (this.fields.metaData['checkForExistingValueParent']) {
+        if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]) {
+          const parentEntity = this.fields.metaData['checkForExistingValueParent'];
+          this.form.controls[parentEntity].valueChanges.subscribe(res => {
+            if (res && this.form.controls[this.fields.key].value) {
+              if (this.form.controls[parentEntity].touched) {
+                this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
+              }
+            }
+          });
+        }
+      }
     }
   }
 
@@ -271,8 +289,9 @@ export class TextBoxComponent implements AfterViewInit {
                   lookUpKeys.forEach(element => {
                     data[element] = this.form.controls[element].value;
                  });
-                 const value = VoiroUtility.rateCalcForGoal(data);
+                 let value = VoiroUtility.rateCalcForGoal(data);
                  if(value) {
+                   value = this.fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace'] ? value.toFixed(this.fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace']) : value;
                    this.form.controls[this.fields.key].setValue(value);
                  }
                 }
@@ -282,9 +301,5 @@ export class TextBoxComponent implements AfterViewInit {
         }
       }
     }
-  }
-
-  ngOnDestroy() {
-  
   }
 } 
