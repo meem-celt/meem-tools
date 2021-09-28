@@ -189,14 +189,21 @@ export class BulkService {
             if (typeof newData[key] === "object" && !Array.isArray(newData[key])) {
                 if (newData[key].hasOwnProperty('id')) {
                     newData[key] = newData[key]['id'];
-                } else if (Array.isArray(newData[key])) {
+                } 
+            } else if (Array.isArray(newData[key])) {
+                    let values = [];
                     newData[key].forEach(element => {
-                        this.getProcessedData(element);
+                        if (typeof newData[key] === "object" && !Array.isArray(newData[key]) 
+                                && element.hasOwnProperty('id')) {
+                            values.push(element["id"]);
+                        } else {
+                            values.push(element);
+                        }
                     });
+                    newData[key] = values;
                 } else {
                     newData[key] = newData[key];
                 }
-            }
         });
         return newData;
     }
@@ -231,5 +238,5 @@ export class BulkService {
         }, 200);
         return singleData;
     }
-    
+
 }
