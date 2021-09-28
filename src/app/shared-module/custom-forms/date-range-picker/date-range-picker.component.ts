@@ -183,6 +183,14 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
   }
 
+  checkIfDisabled() {
+    if(this.fields && this.fields.metaData && this.fields.metaData['isDisabled']) {
+      this.setDisabledValue();
+      this.fields.disabled = true;
+      this.form.controls[this.fields.key].disable();
+    }
+  }
+
   setByDefaultValue() {
     if (this.fields && this.fields.key && this.fields.metaData && this.fields.metaData['setDefaultData'] && this.form && this.form.controls[this.fields.key] && !this.form['isEditForm']) {
       let meta = this.fields.metaData['setDefaultData'];
@@ -194,11 +202,7 @@ export class DateRangePickerComponent implements AfterViewInit {
               if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {
                 this.form.controls[this.fields.key].setValue(res.results[0][meta['range_keys']['start_date']] + "," + res.results[0][meta['range_keys']['end_date']]);
                 this.getDateValue();
-                if (meta['isDisabled']) {
-                  this.setDisabledValue();
-                  this.fields.disabled = true;
-                  this.form.controls[this.fields.key].disable();
-                }
+                this.checkIfDisabled();
               }
             });
           } else {
