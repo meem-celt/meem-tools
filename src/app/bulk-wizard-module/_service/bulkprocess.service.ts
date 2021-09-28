@@ -1,3 +1,4 @@
+import { single } from "rxjs/operators";
 import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
@@ -81,6 +82,7 @@ export class BulkService {
 
     async processSingleData(singleData) {
         let response;
+        let processData;
         if (this.config && this.config.hasOwnProperty('api_urls')) {
             const api_urls = this.config['api_urls'];
             // let submitData = this.getDataFromObject(singleData, url)
@@ -92,7 +94,8 @@ export class BulkService {
                     let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index + 1);
                     apiOrderingSeqArr.forEach(element => {
                         singleData = this.appendAdditionalData(element, singleData);
-                        response = this.createEditWizardData(element, singleData, response).then(result => {
+                        processData = this.getProcessedData(singleData);
+                        response = this.createEditWizardData(element, processData, response).then(result => {
                             if ("result" in result) {
                                 singleData = this.updateProcessedData(singleData, result, index + 1, api_urls.length);
                                 response = response["result"];
@@ -103,7 +106,8 @@ export class BulkService {
                 } else {
                     if (urlCount === 1 && api_urls.length >= 1) {
                         singleData = this.appendAdditionalData(api_urls[0], singleData);
-                        response = await this.createEditWizardData(api_urls[0], singleData, response);
+                        processData = this.getProcessedData(singleData);
+                        response = await this.createEditWizardData(api_urls[0], processData, response);
                         if ("result" in response) {
                             singleData = this.updateProcessedData(singleData, response, index + 1, api_urls.length)
                             response = response["result"]
@@ -164,7 +168,7 @@ export class BulkService {
                     value = Utility.fetchFieldValueFromStorage(element["drilldown_key"], element["storageKey"], element["storageType"])
                 }
 
-                resultData = Object.assign(resultData, { [element["data_key"]]: value, "goalOptions": [1, 2, 3, 4] }) //discard goalOptions
+                resultData = Object.assign(resultData, { [element["data_key"]]: value})
             });
             if (Array.isArray(data)) {
                 data.forEach(element => {
@@ -176,6 +180,25 @@ export class BulkService {
             }
         }
         return data
+    }
+
+    getProcessedData(data) {
+        let newData = {};
+        Object.assign(newData, data);
+        Object.keys(newData).forEach(key => {
+            if (typeof newData[key] === "object" && !Array.isArray(newData[key])) {
+                if (newData[key].hasOwnProperty('id')) {
+                    newData[key] = newData[key]['id'];
+                } else if (Array.isArray(newData[key])) {
+                    newData[key].forEach(element => {
+                        this.getProcessedData(element);
+                    });
+                } else {
+                    newData[key] = newData[key];
+                }
+            }
+        });
+        return newData;
     }
 
     updateProcessedData(singleData, result, currentIndex = 0, total = 0) {
@@ -208,5 +231,5 @@ export class BulkService {
         }, 200);
         return singleData;
     }
-
+    
 }

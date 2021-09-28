@@ -135,15 +135,17 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   handleTabChanged(jump) {
     this.changeTabFlag = jump;
+    this.isProcessing = true;  
     this.submit += 1;
     this.jump += jump;
     // if (this.activeTabIndex != 0) {
-    //   setTimeout(() => {
-    //     this.changeTab(true);
-    //   }, 50);
-    // }
-    setTimeout(() => {
-      this.changeTabFlag = 0;
+      //   setTimeout(() => {
+        //     this.changeTab(true);
+        //   }, 50);
+        // }
+        setTimeout(() => {
+          this.isProcessing = false;
+          this.changeTabFlag = 0;
     }, 1500);
   }
 
@@ -199,7 +201,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     console.log("submit")
     this.isProcessing = true;
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta')) {
-      const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
+      const data = JSON.parse(sessionStorage.getItem('wizard'));
       let bulkService = new BulkService(this.service, this.dataShare);
       bulkService.processData(this.activeWizardTab.meta, data);
     }
