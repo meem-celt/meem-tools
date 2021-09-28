@@ -243,8 +243,9 @@ export class TextBoxComponent implements AfterViewInit {
                   lookUpKeys.forEach(element => {
                     data[element] = this.form.controls[element].value;
                  });
-                 const value = VoiroUtility.rateCalcForGoal(data);
+                 let value = VoiroUtility.rateCalcForGoal(data);
                  if(value) {
+                   value = this.fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace'] ? value.toFixed(this.fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace']) : value;
                    this.form.controls[this.fields.key].setValue(value);
                  }
                 }
