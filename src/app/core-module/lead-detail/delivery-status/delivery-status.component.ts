@@ -58,12 +58,10 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			}
 		});
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
-			// Handle the changes to the result.
-			this.deliveryData['goals'].forEach(goal => {
-				if (goal.id === result['goal_id']) {
-					goal.status = result['status'];
-				}
-			})
+			// Verify the notification is for the same campaign
+			if (result['id'] === this.id) {
+				this.refreshCampaignPushStatus();
+			}
 		})
 	}
 

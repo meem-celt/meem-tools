@@ -711,6 +711,6 @@ export class ApiService {
   }
 
   getCampaignPushStatus(id, fields) {
-    return this.http.get<any>(this.config.campaignSummary + id + '/campaign_push_status/?fields=' + fields, { headers:this.headers })
+    return this.http.get<any>(this.config.campaignSummary + id + '/getPushStatus/?fields=' + fields, { headers:this.headers })
   }
 }
