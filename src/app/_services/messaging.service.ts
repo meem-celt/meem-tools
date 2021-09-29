@@ -99,7 +99,7 @@ export class MessagingService {
       case 'reportjob':
         this.notificationShare.setReports(data);
         break;
-      case 'campaignPushStatus':
+      case 'campaignPushNotification':
         this.notificationShare.setCampaignPushNotification(data);
         break;
     }
