@@ -2,7 +2,7 @@
     <div class="col-3">
         <div class="d-flex justify-content-between">
             <div class="sbh-14 d-color">{{ statusText }}</div>
-            <div class="sbh-14 d-color">{{ percentageCompleted }} %</div>
+            <div class="sbh-14 d-color">{{ percentageCompleted | number : '1.2-2' }} %</div>
         </div>
         <div class="w-100 mt-2">
             <div class="progress" style="height:4px; pointer-events: none; background-color: #d4d9f0;">
