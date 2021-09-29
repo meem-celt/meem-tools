@@ -53,7 +53,7 @@ self.addEventListener('notificationclick', function (event) {
   }
   if (data && data.type) {
     switch (data.type) {
-      case 'campaignPushNotification':
+      case 'campaignStatusTrigger':
         url += `core/campaignDetail/${data.campaignId}`;
     }
   }

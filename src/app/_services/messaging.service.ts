@@ -88,7 +88,7 @@ export class MessagingService {
   receiveMessage() {
     this.angularFireMessaging.messages.subscribe(
       (payload) => {
-        console.log("new message received. ", payload);
+        // console.log("new message received. ", payload);
         // this.currentMessage.next(payload);
         this.notification(payload['data']);
       })
@@ -99,7 +99,7 @@ export class MessagingService {
       case 'reportjob':
         this.notificationShare.setReports(data);
         break;
-      case 'campaignPushNotification':
+      case 'campaignStatusTrigger':
         this.notificationShare.setCampaignPushNotification(data);
         break;
     }
