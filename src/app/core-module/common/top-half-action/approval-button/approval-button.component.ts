@@ -516,7 +516,7 @@ export class ApprovalButtonComponent implements OnInit {
         const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
         if (isPushToAdServer > -1) {
           if (this.pageId) {
-            this.api.getCampaignORProposalPushStatus(context, this.pageId).subscribe(pushData => {
+            this.api.getCampaignPushStatus(context, this.pageId).subscribe(pushData => {
               if (pushData && pushData.details) {
                 this.campaignData = pushData;
                 if (context === 'campaign') {

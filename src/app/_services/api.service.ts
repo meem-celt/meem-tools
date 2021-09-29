@@ -710,7 +710,11 @@ export class ApiService {
     return this.http.post<any>(this.config.notifications + 'deregister', data, { headers: this.headers })
   }
 
-  getCampaignPushStatus(id, fields) {
-    return this.http.get<any>(this.config.campaignSummary + id + '/getPushStatus/?fields=' + fields, { headers:this.headers })
+  getCampaignPushStatus(context, id) {
+    if (context === 'campaign') {
+      return this.http.get<any>(this.config.campaignSummary + id + '/getPushStatus/', { headers:this.headers })
+    } else {
+      this.getCampaignORProposalPushStatus(context, id);
+    }
   }
 }

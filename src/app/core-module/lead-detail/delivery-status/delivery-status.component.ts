@@ -17,8 +17,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	loaded = false;
 	deliveryData = {};
-	stateData = {"On Track": 0, "Over Performing": 0, "At Risk": 0};
-	originalOrder = (): number => {return 0;}
+	stateData = { "On Track": 0, "Over Performing": 0, "At Risk": 0 };
+	originalOrder = (): number => { return 0; }
 	bookedRevenue = 0;
 	deliveredRevenue = 0;
 	expandDeliveryStatus: Boolean;
@@ -28,33 +28,34 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	includePushAdServer = ['campaignDetail'];
 	goalPushProgress;
 
-	constructor(private service: ApiService, 
+	constructor(private service: ApiService,
 		private dataShare: DataShareService,
 		private notificationShare: NotificationShare,
-		private router: Router, 
-		private errorsHandling : ErrorHandlingService) {}
-    
+		private router: Router,
+		private errorsHandling: ErrorHandlingService) { }
+
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
-					this.getCampaignPushStatus(changes.id.currentValue);
+					this.id = changes.id.currentValue;
+					this.refreshCampaignPushStatus();
 				} else {
 					this.goalPushComponent = false;
 					this.componentStatus = 'Goal Delivery Status';
 					this.getData(changes.id.currentValue)
 				}
-			});				
+			});
 		}
 	}
 
 	ngAfterViewInit() {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
-            if(result && this.id) {
+			if (result && this.id) {
 				this.loaded = false;
 				setTimeout(() => {
-					this.getCampaignPushStatus(this.id);
-				},500);
+					this.refreshCampaignPushStatus();
+				}, 500);
 			}
 		});
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
@@ -91,44 +92,36 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		this.expandEvent.emit(this.expandDeliveryStatus);
 	}
 
-	getPercentage(bookedRevenue, deliveredRevenue){
-		return Math.round((bookedRevenue/deliveredRevenue) * 100).toString().concat("%");
+	getPercentage(bookedRevenue, deliveredRevenue) {
+		return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
 	}
 
 	refreshCampaignPushStatus() {
-		this.service.getCampaignPushStatus(this.id, '').subscribe(result => {
-			this.deliveryData['goals'] = result;
-		})
-	}
-
-	getCampaignPushStatus(id) {
 		let context = 'campaign';
-		this.service.getCampaignORProposalPushStatus(context, id).subscribe(campaignData => {
-              if(campaignData && campaignData.campaignPushStatus) {
-				   if(campaignData.campaignPushStatus === 'NOT PUSHED') {
-					this.getData(id)
+		this.service.getCampaignPushStatus(context, this.id).subscribe(campaignData => {
+			if (campaignData && campaignData.campaignPushStatus) {
+				if (campaignData.campaignPushStatus === 'NOT PUSHED') {
+					this.getData(this.id)
 					this.loaded = true;
-				   } else {
-					this.loaded = true; 
-					this.deliveryData['goals'] = campaignData.details
-				   }
-				   campaignData.details.forEach(goal => {
-					 if(goal.errors && goal.errors.length > 0) {
+				} else {
+					this.loaded = true;
+					this.deliveryData['goals'] = campaignData.goals
+				}
+				campaignData.goals.forEach(goal => {
+					if (goal.errors && goal.errors.length > 0) {
 						let data = {
 							"name": goal.name,
 							"type": 'Goal',
 							"id": goal.id, "lastModified": new Date(), "errorsCount": goal.errors.length, "errorDetails": goal.errors,
 							"url": "core/goalDetail/" + goal.id
-						  }
-						  this.errorsHandling.add(data);
-					 }
-				   });
-				   this.goalPushProgress = Math.round((campaignData.successCount/(campaignData.details).length)*100) + '%';
-				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
-				   this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
-			  }
-		}, () => {
-
-		});
+						}
+						this.errorsHandling.add(data);
+						this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount).length) * 100) + '%';
+						this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
+						this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
+					}
+				});
+			}
+		})
 	}
 }
