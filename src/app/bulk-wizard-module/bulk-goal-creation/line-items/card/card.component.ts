@@ -9,21 +9,23 @@ import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 })
 export class CardComponent {
   @Input() data: any;
-  revenueType = [];
-  exhaustedValue = 0
+  revenueTypes = [];
 
   constructor(private api: ApiService) {
     this.api.getDealType().subscribe(result => {
       if("results" in result){
-        this.revenueType = result["results"];
-        if (this.data && this.data.hasOwnProperty('goals')) {
-          this.exhaustedValue = this.data['goals'].map(el => VoiroUtility.rateCalcForGoal(el, this.revenueType)).reduce((a, b) => a + b, 0);
-        }
-        else{
-          this.exhaustedValue = 0;
-        }
+        this.revenueTypes = result["results"];
       }
     })
   }
+  
+  get exhaustedValue() {
+    if (this.data && this.data.hasOwnProperty('goals') && this.revenueTypes) {
+      return this.data['goals'].map(el => VoiroUtility.rateCalcForGoal(el, this.revenueTypes)).reduce((a, b) => a + b, 0);
+    }
+    return 0;
+  }
+
+  
   
 }
