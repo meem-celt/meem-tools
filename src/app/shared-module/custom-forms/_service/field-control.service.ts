@@ -352,26 +352,29 @@ export class FieldControlService {
                 startTime = field.metaData['range_keys']['start_time'];
                 endKey = field.metaData['range_keys']['end_date'];
                 endTime = field.metaData['range_keys']['end_time'];
-                startDate = new Date(value[startKey]);
-                if (value[startTime]) {
-                  let startHours = value[startTime].split(':')[0];
-                  let startMins = value[startTime].split(':')[1];
-                  let startSecs = value[startTime].split(':')[2];
-
-                  startDate.setHours(startHours);
-                  startDate.setMinutes(startMins);
-                  startDate.setSeconds(startSecs);
+                if (value.hasOwnProperty(startKey)) {
+                  startDate = new Date(value[startKey]);
+                  if (value[startTime]) {
+                    let startHours = value[startTime].split(':')[0];
+                    let startMins = value[startTime].split(':')[1];
+                    let startSecs = value[startTime].split(':')[2];
+  
+                    startDate.setHours(startHours);
+                    startDate.setMinutes(startMins);
+                    startDate.setSeconds(startSecs);
+                  }
                 }
+                if (value.hasOwnProperty(endKey)) {
+                  endDate = new Date(value[endKey]);
+                  if (value[endTime]) {
+                    let endHours = value[endTime].split(':')[0];
+                    let endMins = value[endTime].split(':')[1];
+                    let endSecs = value[endTime].split(':')[2];
 
-                endDate = new Date(value[endKey]);
-                if (value[endTime]) {
-                  let endHours = value[endTime].split(':')[0];
-                  let endMins = value[endTime].split(':')[1];
-                  let endSecs = value[endTime].split(':')[2];
-
-                  endDate.setHours(endHours);
-                  endDate.setMinutes(endMins);
-                  endDate.setSeconds(endSecs);
+                    endDate.setHours(endHours);
+                    endDate.setMinutes(endMins);
+                    endDate.setSeconds(endSecs);
+                  }
                 }
               }
               if (startDate && endDate) {
