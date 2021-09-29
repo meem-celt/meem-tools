@@ -25,14 +25,49 @@
     -moz-osx-font-smoothing: grayscale;
   }
   
-  
-  .icon3-marriage-anniversary:before {
+  .icon3-warning-circle .path1:before {
+    content: "\e721";
+    color: rgb(255, 152, 0);
+  }
+  .icon3-warning-circle .path2:before {
+    content: "\e722";
+    margin-left: -1em;
+    color: rgb(255, 255, 255);
+  }
+  .icon3-warning-circle .path3:before {
+    content: "\e723";
+    margin-left: -1em;
+    color: rgb(255, 255, 255);
+  }
+  .icon3-rejected:before {
+    content: "\e720";
+    color: #fd0f36;
+  }
+  .icon3-warning .path1:before {
+    content: "\e719";
+    color: rgb(255, 82, 82);
+  }
+  .icon3-warning .path2:before {
+    content: "\e71a";
+    margin-left: -1em;
+    color: rgb(255, 255, 255);
+  }
+  .icon3-warning .path3:before {
+    content: "\e71b";
+    margin-left: -1em;
+    color: rgb(255, 255, 255);
+  }
+  .icon3-wedding:before {
     content: "\e718";
     color: #5569ff;
   }
   .icon3-birthday:before {
     content: "\e717";
     color: #ffaf4d;
+  }
+  .icon3-bulk-add:before {
+    content: "\e716";
+    color: #8990ad;
   }
   .icon3-info:before {
     content: "\e715";
@@ -101,6 +136,10 @@
     margin-left: -1em;
     color: rgb(255, 255, 255);
   }
+  .icon3-dropdown:before {
+    content: "\e700";
+    color: #e5e7ef;
+  }
   .icon3-stats-dots:before {
     content: "\e701";
   }
@@ -110,8 +149,5 @@
   .icon3-ticket:before {
     content: "\e703";
   }
-  .icon3-dropdown:before {
-    content: "\e700";
-    color: #e5e7ef;
-  }
+  
   

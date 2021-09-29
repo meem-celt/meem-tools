@@ -8,6 +8,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
 import { PageComponentActionsService } from './pageConfig.service';
+import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +21,7 @@ export class UtilsService {
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private pageConfig: PageComponentActionsService,
+    private errorsHandling: ErrorHandlingService
   ) { }
 
   checkForClientNameConvention() {
@@ -83,6 +85,60 @@ export class UtilsService {
         }],
       timeout: this.getToasterTimeout(msgType)
     });
+  }
+
+  setErrors(res) {
+    if (res.hasOwnProperty('errors')) {
+      if (res['errors'].length > 0) {
+        let error = res.errors[0];
+        let data = {
+          "name": error.name,
+          "type": error.type,
+          "id": error.id,
+          "errorsCount": error.length,
+          "lastModified": new Date(),
+          "errorDetails": error.errorDetails,
+          "url": this.getDetailPageUrl(error.type,error.id),
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('warnings')) {
+      if (res['warnings'].length > 0) {
+        let warning = res.warnings[0];
+        let data = {
+          "name": warning.name,
+          "type": warning.type,
+          "id": warning.id,
+          "errorsCount": warning.length,
+          "lastModified": new Date(),
+          "errorDetails": warning.errorDetails,
+          "url": this.getDetailPageUrl(warning.type,warning.id),
+          "errorType": 'warnings'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+  }
+
+  removeError(id){
+    this.errorsHandling.remove(id);
+  }
+
+  getDetailPageUrl(type,id) {
+    let coreurl = "core/{page}/" + id;
+    let channelurl = "channels/{page}/" + id;
+    switch(type){
+      case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
+      case 'campaignAndTarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
+      case 'lead': coreurl = coreurl.replace('{page}','leadDetail'); return coreurl;
+      case 'lineItem': coreurl = coreurl.replace('{page}','lineItemDetail'); return coreurl;
+      case 'proposal': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
+      case 'advertiser': channelurl = channelurl.replace('{page}','advertiser'); return channelurl;
+      case 'brand': channelurl = channelurl.replace('{page}','brand'); return channelurl;
+      case 'agency': channelurl = channelurl.replace('{page}','agency'); return channelurl;
+    }
   }
 
   async disableCreateorEditButton(buttonConfig, activeUrl, entityId ?: any) {
