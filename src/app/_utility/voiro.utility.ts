@@ -1,15 +1,25 @@
 import { DateRange } from "./DateRange";
 
 export class VoiroUtility {
-    public static rateCalcForGoal(data) {
-        let original_value, startDate, endDate;
+    public static rateCalcForGoal(data, revenueTypes=[]) {
+        let original_value, startDate, endDate, local_divider;
         if (!data.hasOwnProperty('revenueType') || !data['revenueType']) {
             return 0;
         }
         let revenueType = data.revenueType.name;
         let calculated_rate = data.rate;
         let quantity = data.quantity;
-        let local_divider = data.revenueType.hasOwnProperty('unitCostDivider') ? data.revenueType.unitCostDivider : 1;
+        if (typeof data.revenueType == "object" && "revenueType" in data && data.revenueType.hasOwnProperty('unitCostDivider')) {
+            local_divider = data.revenueType['unitCostDivider']
+        } else if (typeof data.revenueType == "number" && "revenueType" in data && typeof revenueTypes == "object") {
+            const revenueTypeObj = revenueTypes.filter(item => item["id"]===data.revenueType)
+            if (revenueTypeObj) {
+                local_divider = revenueTypeObj[0]['unitCostDivider'];
+            };
+        } else {
+            local_divider = 1;
+        }
+
 
         if (data.hasOwnProperty('booked_revenue')) {
             return data['booked_revenue'] ? data['booked_revenue'] : 0;
