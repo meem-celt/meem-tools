@@ -212,7 +212,7 @@ export class ApiService {
   }
 
   getDealType(id=null): Observable<any> {
-    return this.http.get<any>(this.config.dealType + (id ? id  + '/': '/'), { headers: this.headers });
+    return this.http.get<any>(this.config.dealType + (id ? id  + '/': ''), { headers: this.headers });
   }
 
   getFormGroupConfiguration(name): Observable<any> {
