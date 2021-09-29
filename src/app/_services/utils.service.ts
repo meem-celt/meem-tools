@@ -87,7 +87,7 @@ export class UtilsService {
     });
   }
 
-  setErrors(res) {
+  setErrors(res: any, title?: string) {
     if (res.hasOwnProperty('errors')) {
       if (res['errors'].length > 0) {
         let error = res.errors[0];
@@ -95,10 +95,10 @@ export class UtilsService {
           "name": error.name,
           "type": error.type,
           "id": error.id,
-          "errorsCount": error.length,
+          "errorsCount": error.errorDetails.length,
           "lastModified": new Date(),
           "errorDetails": error.errorDetails,
-          "url": this.getDetailPageUrl(error.type,error.id),
+          "url": this.getDetailPageUrl(error.type, error.id),
           "errorType": 'errors'
         }
         this.errorsHandling.add(data);
@@ -111,11 +111,35 @@ export class UtilsService {
           "name": warning.name,
           "type": warning.type,
           "id": warning.id,
-          "errorsCount": warning.length,
+          "errorsCount": warning.errorDetails.length,
           "lastModified": new Date(),
           "errorDetails": warning.errorDetails,
-          "url": this.getDetailPageUrl(warning.type,warning.id),
+          "url": this.getDetailPageUrl(warning.type, warning.id),
           "errorType": 'warnings'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('non_field_errors')) {
+      if (res['non_field_errors'].length > 0) {
+        let data = {
+          "name": title?title:'Error',
+          "errorsCount": res['non_field_errors'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.non_field_errors,
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('field_errors')) {
+      if (res['field_errors'].length > 0) {
+        let data = {
+          "name": title?title:'Error',
+          "errorsCount": res['field_errors'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.field_errors,
+          "errorType": 'errors'
         }
         this.errorsHandling.add(data);
       }

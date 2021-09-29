@@ -569,7 +569,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
-          this.utilService.setErrors(error);
+          this.utilService.setErrors(error,this.title);
           this.disabled = false;
           this.showSnackBar(this.errorSnackbarMessage);
         });
@@ -593,7 +593,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
-          this.utilService.setErrors(error);
+          this.utilService.setErrors(error,this.title);
           this.disabled = false;
           this.showSnackBar(this.errorSnackbarMessage);
         });
