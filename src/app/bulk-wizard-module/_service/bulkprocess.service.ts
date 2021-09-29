@@ -6,27 +6,37 @@ import { DataShareService } from "src/app/_services/dataShare.service";
 export class BulkService {
     config: any;
     data: any;
+    rawData : any;
 
     constructor(private apiService: ApiService,
        private dataShare: DataShareService) { }
 
-    process(data, path) {
+    process(data, rawData, path) {
         if (path.length === 0) {
             if (Array.isArray(data)) {
-                data.forEach(element => {
-                    element = this.processSingleData(element);
+                data.forEach((element, index) => {
+                    this.processSingleData(element, rawData[index]).then(processedRawData => {
+                        let validRawData = false;
+                        if ((Object.keys(element).includes("name") && Object.keys(rawData[index]).includes("name") && element["name"] == rawData[index]["name"])
+                            || (Object.keys(element).includes("id") && Object.keys(rawData[index]).includes("id") && element["id"] == rawData[index]["id"])) {
+                            validRawData = true;
+                        }
+                        if (validRawData) {
+                            rawData[index] = processedRawData;
+                        }
+                    })
                 });
             }
         } else {
             const key = path.splice(0, 1);
             if (key.length >= 1) {
                 if (Array.isArray(data)) {
-                    data.forEach(element => {
-                        this.process(element[key[0]], path);
+                    data.forEach((element, index) => {
+                        this.process(element[key[0]], rawData[index][key[0]], path);
                     });
                 }
                 else {
-                    this.process(data[key[0]], path);
+                    this.process(data[key[0]], rawData[key[0]], path);
                 }
             }
         }
@@ -44,14 +54,15 @@ export class BulkService {
         return formData;
       }
 
-    processData(config, data) {
+    processData(config, data, rawData) {
         this.data = data;
+        this.rawData = rawData
         this.config = config;
         if (this.config && this.config.hasOwnProperty("arrayPath")) {
             const arrayPath = this.config['arrayPath'].split("."); // lineItem.goals
             const firstKey = arrayPath.splice(0, 1);
             if (firstKey.length >= 0) {
-                this.process(this.data[firstKey[0]], arrayPath);
+                this.process(this.data[firstKey[0]], this.rawData[firstKey[0]], arrayPath);
             }
         }
     }
@@ -80,9 +91,8 @@ export class BulkService {
 
 
 
-    async processSingleData(singleData) {
+    async processSingleData(singleData, rawData) {
         let response;
-        let processData;
         if (this.config && this.config.hasOwnProperty('api_urls')) {
             const api_urls = this.config['api_urls'];
             // let submitData = this.getDataFromObject(singleData, url)
@@ -94,10 +104,9 @@ export class BulkService {
                     let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index + 1);
                     apiOrderingSeqArr.forEach(element => {
                         singleData = this.appendAdditionalData(element, singleData);
-                        processData = this.getProcessedData(singleData);
-                        response = this.createEditWizardData(element, processData, response).then(result => {
+                        response = this.createEditWizardData(element, singleData, response).then(result => {
                             if ("result" in result) {
-                                singleData = this.updateProcessedData(singleData, result, index + 1, api_urls.length);
+                                rawData = this.updateProcessedData(rawData, result, index + 1, api_urls.length);
                                 response = response["result"];
                             }
                         });
@@ -106,16 +115,15 @@ export class BulkService {
                 } else {
                     if (urlCount === 1 && api_urls.length >= 1) {
                         singleData = this.appendAdditionalData(api_urls[0], singleData);
-                        processData = this.getProcessedData(singleData);
-                        response = await this.createEditWizardData(api_urls[0], processData, response);
+                        response = await this.createEditWizardData(api_urls[0], singleData, response);
                         if ("result" in response) {
-                            singleData = this.updateProcessedData(singleData, response, index + 1, api_urls.length)
+                            rawData = this.updateProcessedData(rawData, response, index + 1, api_urls.length);
                             response = response["result"]
                         }
                     }
                 }
             }, Promise.resolve(0)));
-            return singleData;
+            return rawData;
         }
     }
 
@@ -233,7 +241,7 @@ export class BulkService {
         singleData = Object.assign(singleData, statusObject);
 
         setTimeout(() => {
-            sessionStorage.setItem("wizard", JSON.stringify(this.data));
+            sessionStorage.setItem("wizard", JSON.stringify(this.rawData));
             this.dataShare.setBulkUploadDatatableSummaryStatus(true);
         }, 200);
         return singleData;
