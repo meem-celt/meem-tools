@@ -201,9 +201,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     console.log("submit")
     this.isProcessing = true;
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta')) {
-      const data = JSON.parse(sessionStorage.getItem('wizard'));
+      const rawData = JSON.parse(sessionStorage.getItem('wizard'));
+      const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
       let bulkService = new BulkService(this.service, this.dataShare);
-      bulkService.processData(this.activeWizardTab.meta, data);
+      bulkService.processData(this.activeWizardTab.meta, data, rawData);
     }
   }
 
