@@ -134,7 +134,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.processData(result['raw']).then(output => {
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
       });
-      this.processData(result['processed']).then(output => {
+      this.processData(result['processed'], true).then(output => {
         sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": output })));
         setTimeout(() => {
           this.loadData();
@@ -340,14 +340,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       "lineItem_bulk_upload_config__id": "goalTemplate",
       "lineItem_bulk_upload_config__server": "server",
       "lineItem_bulk_upload_config__adFormats": "ad_formats",
-      "lineItem_bulk_upload_config__targetingJSON": "targetingJSON",
+      // "lineItem_bulk_upload_config__targetingJSON": "targetingJSON",
+      "ad_server_targeting_json": "targetingJSON",
       "lineItem_bulk_upload_config__environmentType": "environmentType",
       "lineItem_bulk_upload_config__isRORevenueValueLocked": "isRORevenueValueLocked",
       "lineItem_bulk_upload_config__goal_mode": "goal_mode"
     };
   }
 
-  async processData(data) {
+  async processData(data, processed=false) {
     let output = [];
     data.forEach(async element => {
       let lineItemData = Utility.renameKeyWithNewName(this.config, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
@@ -357,10 +358,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         if (element['goals'].length === 1) {
           Object.assign(el, lineItemData);
         }
-        temp.push(this.formValidataion(el));
+        temp.push(this.formValidataion(el, processed));
       });
       if (Array.isArray(element['goals']) && element['goals'].length === 0) {
-        const goal = this.formValidataion(Object.assign({}, lineItemData, {'name': element['name'].concat('_1'), 'campaign': this.campaign}));
+        const goal = this.formValidataion(Object.assign({}, lineItemData, {'name': element['name'].concat('_1'), 'campaign': this.campaign}), processed);
         if (goal) {
           temp.push(goal);
         }
@@ -371,7 +372,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return output;
   }
 
-  formValidataion(value) {
+  formValidataion(value, processed) {
     if (value && value.hasOwnProperty('server')) {
       let current_adserver;
       if (Number.isInteger(value['server'])) {
@@ -386,7 +387,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
         return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
-                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': value['server']});
+                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': processed ? current_adserver['id'] : value['server']});
       }
     }
   }
