@@ -54,7 +54,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
       });
       if(this.tabConfig && this.tabConfig['meta'] &&  this.tabConfig['meta'].hasOwnProperty('isAutoCreateUpdateEntity')) {
         this.autoCreateItems();
-        this.isAutoCreate = true;            
       }
       // this.setFirstExistingGoalPreselected();
     }
@@ -69,6 +68,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     const lookUpKey = this.tabConfig['meta']['isAutoCreateUpdateEntity']['lookUpKey'];
     const keyForUpdateItem = this.tabConfig['meta']['isAutoCreateUpdateEntity']['keyForUpdateItem'];
     if (lookUpKey && data && data.hasOwnProperty(lookUpKey) && data[lookUpKey] && !this.isAutoCreate) {
+      this.isAutoCreate = true;
       if (this.lineItemsData && this.lineItemsData.length > 0 && key) {
         this.lineItemsData.forEach((lineItem, index) => {
           if (lineItem && lineItem.goals) {
@@ -76,13 +76,16 @@ export class GoalListingComponent implements OnInit, OnChanges {
               case (0):
                 if (lineItem[key]) {
                   this.addItem(lineItem[key], lineItem, index);
+                } else {
+                  this.loaderLineItemCount += 1;
                 }
                 return;
               case (1):
-                if (lineItem[key] && lineItem.goals[0] && lineItem.goals[0].server && lineItem.goals[0].server['id'] === lineItem[key]['id']) {
-                  if (Number(lineItem.goals[0][keyForUpdateItem])) {
-                    this.addItem(lineItem[key], lineItem, index, true);
-                  }
+                if (lineItem[key] && lineItem.goals[0] && lineItem.goals[0].server && lineItem.goals[0].server['id'] === lineItem[key]['id']
+                        && Number(lineItem.goals[0][keyForUpdateItem])) {
+                  this.addItem(lineItem[key], lineItem, index, true);
+                } else {
+                  this.loaderLineItemCount += 1;
                 }
                 return;
             }
@@ -90,6 +93,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
         });
       }
     }
+  }
+
+  get loader() {
+    if (this.lineItemsData.length <= this.loaderLineItemCount) {
+      return false;
+    }
+    return true;
   }
 
   setFirstExistingGoalPreselected() {
@@ -266,7 +276,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     this.api.getLineItem(data.id, "?" + this.api.toQueryParams(params) + '&depth=2')
       .subscribe((result) => {
         if (result) {
-          this.loaderLineItemCount += 1;
+            this.loaderLineItemCount += 1;
             let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams);
             let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams);
             if(updateExist) {
