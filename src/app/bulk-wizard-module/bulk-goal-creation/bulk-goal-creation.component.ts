@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
@@ -45,7 +45,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
-    private fieldCS: FieldControlService) { }
+    private fieldCS: FieldControlService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
@@ -61,6 +62,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   ngAfterViewInit() {
     this.isValid.emit(true);
     this.setAdserversList();
+    this.cdr.detectChanges();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
