@@ -2,6 +2,7 @@ import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, After
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -42,6 +43,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   formGroupConfigAdServer: any = {};
 
   loader = true;
+  allLineItemMeta: any;
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
@@ -75,6 +77,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   changeLeadDetection(leadId) {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    this.loadGoalTemplateAndLineItemMeta(leadId);
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0 && data['lineItems'][0].hasOwnProperty('id')) {
       const lineItemID = data['lineItems'][0]['id'];
       this.api.getBaseURL('core/lineItem/'.concat(lineItemID.toString(), '/?fields=lead')).subscribe(result => {
@@ -91,6 +94,18 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     } else {
       this.loadExistingData(leadId);
     }
+  }
+
+  loadGoalTemplateAndLineItemMeta(leadId) {
+    let params = {};
+    params['lead'] = leadId;
+    params['fields'] = Object.keys(this.config).join(',');
+    params['depth'] = 2;
+    this.api.getLineItem('', '?' + this.api.toQueryParams(params)).subscribe(result => {
+      if (result && result.results) {
+        this.allLineItemMeta = result.results;
+      }
+    });
   }
 
   loadExistingData(leadID) {
@@ -302,22 +317,61 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     }
   }
 
+  get campaign() {
+    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+    if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]){
+      return wizardData["campaigns"]["id"];
+    }
+    return null;
+  }
 
+  get config() {
+    return {
+      "id": "id",
+      "rate": "rate",
+      "value": "roRevenueValue",
+      "endDate": "endDate",
+      "endTime": "endTime",
+      "quantity": "quantity",
+      "startDate": "startDate",
+      "startTime": "startTime",
+      "goal_metric": "goal_metric",
+      "revenue_type": "revenueType",
+      "lineItem_bulk_upload_config__id": "goalTemplate",
+      "lineItem_bulk_upload_config__server": "server",
+      "lineItem_bulk_upload_config__adFormats": "ad_formats",
+      "lineItem_bulk_upload_config__targetingJSON": "targetingJSON",
+      "lineItem_bulk_upload_config__environmentType": "environmentType",
+      "lineItem_bulk_upload_config__isRORevenueValueLocked": "isRORevenueValueLocked",
+      "lineItem_bulk_upload_config__goal_mode": "goal_mode"
+    };
+  }
 
   async processData(data) {
     let output = [];
     data.forEach(async element => {
+      let lineItemData = Utility.renameKeyWithNewName(this.config, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
+      delete lineItemData['id'];
       let temp = [];
       await element['goals'].forEach(el => {
+        if (element['goals'].length === 1) {
+          Object.assign(el, lineItemData);
+        }
         temp.push(this.formValidataion(el));
       });
+      if (Array.isArray(element['goals']) && element['goals'].length === 0) {
+        const goal = this.formValidataion(Object.assign({}, lineItemData, {'name': element['name'].concat('_1'), 'campaign': this.campaign}));
+        if (goal) {
+          temp.push(goal);
+        }
+      }
       Object.assign(element, { 'goals': temp });
       output.push(element);
     });
     return output;
   }
 
-  formValidataion(value) { 
+  formValidataion(value) {
     if (value && value.hasOwnProperty('server')) {
       let current_adserver;
       if (Number.isInteger(value['server'])) {
