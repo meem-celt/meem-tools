@@ -154,10 +154,17 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   async checkForLeadApproval() {
-    await this.api.getBaseURL('core/lead/?fields=show_submit_for_approval_button,show_submit_to_deal_button&id=' + this.pageId).subscribe(res => {
+    let params = {};
+    params['fields'] = 'show_submit_for_approval_button,show_submit_to_deal_button';
+    params['id'] = this.pageId;
+
+    await this.api.getLead('', params).subscribe(res => {
       if (res && res['results'] && res['results'][0]) {
         this.isSidestepAllowed = res['results'][0]['show_submit_to_deal_button'];
         this.isShowApprovalButton = res['results'][0]['show_submit_for_approval_button'];
+      } else {
+        this.isSidestepAllowed = false;
+        this.isShowApprovalButton = false;
       }
     });
 
