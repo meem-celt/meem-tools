@@ -13,6 +13,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { addDays, eachDayOfInterval } from 'date-fns';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-notch',
@@ -33,7 +34,7 @@ export class NotchComponent {
   currencyFormat: string;
   screenWidth: number;
   targetBookedSame = false;
-
+  includeReconIconRoutes = ["/core","/channels"];
   barData = {
     'target': 0,
     'booked': 0,
@@ -95,7 +96,7 @@ export class NotchComponent {
   @ViewChild('bookedArrow') bookedArrow: ElementRef;
 
   constructor(private service: ApiService,
-    private preference: PrefrencesService, private renderer: Renderer2,private utils: UtilsService) {
+    private preference: PrefrencesService, private renderer: Renderer2, private router: Router,private utils: UtilsService) {
       this.resultData = new Notch();
       this.screenWidth = window.screen.width;
       this.preference.getPreferences().subscribe(result => {
@@ -250,6 +251,15 @@ export class NotchComponent {
         this.utils.addEntityTab(config.results[0]);
       }
     });
+  }
+
+  clickAbiltyOnCampaign() {
+    let index = this.includeReconIconRoutes.findIndex(ele => ele === this.router.url);
+    if (index > -1) {
+      return true;
+    } else {
+      return false;
+    }
   }
 }
 
