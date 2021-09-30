@@ -4,6 +4,7 @@ import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-fi
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { HttpClientService } from 'src/app/_services/http-client.service';
 
 @Component({
   selector: 'wizard-goal-listing',
@@ -20,6 +21,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() operationTitle: string;
   @Input() bulkOperationType: string;
   @Input() tabConfig: string;
+  @Input() lineItemsData: any;
+  @Input() lineItemProcessedData: any;
+  isAutoCreate = false;
   
   existing = true;
   submit = true;
@@ -47,10 +51,50 @@ export class GoalListingComponent implements OnInit, OnChanges {
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
+      if(this.tabConfig && this.tabConfig['meta'] &&  this.tabConfig['meta'].hasOwnProperty('isAutoCreateUpdateEntity')) {
+        this.autoCreateItems();
+        this.isAutoCreate = true;            
+      }
       // this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
+    }
+  }
+
+  autoCreateItems() {
+    const data = JSON.parse(sessionStorage.getItem("wizard"));
+    const adServer = this.tabConfig['meta']['isAutoCreateUpdateEntity']['adServer'];
+    const lookUpKey = this.tabConfig['meta']['isAutoCreateUpdateEntity']['lookUpKey'];
+    const keyForUpdateItem = this.tabConfig['meta']['isAutoCreateUpdateEntity']['keyForUpdateItem'];
+    if(lookUpKey && data && data.hasOwnProperty(lookUpKey) && data[lookUpKey] && !this.isAutoCreate) {
+      if(adServer && adServer.length > 0 && this.adServerList) {
+        if (this.lineItemsData && this.lineItemsData.length > 0) {
+          this.lineItemsData.forEach((lineItem, index) => {
+            if (lineItem && lineItem.goals) {
+              switch (lineItem.goals.length) {
+                case (0):
+                  this.adServerList.forEach(el => {
+                    if (adServer.includes(el['name'])) {
+                      this.existing = false;
+                      this.addItem(el, lineItem, index);
+                    }
+                  });
+                  return;
+                case (1):
+                  this.adServerList.forEach(el => {
+                    if (adServer.includes(el['name']) && lineItem.goals[0] && lineItem.goals[0].server && lineItem.goals[0].server['id'] === el['id']) {
+                      if(Number(lineItem.goals[0][keyForUpdateItem])) {
+                        this.addItem(el, lineItem, index, true);
+                      } 
+                    }
+                  });
+                  return;
+              }
+            }
+          });
+        }
+      }
     }
   }
 
@@ -105,11 +149,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
     });    
   }
 
-  getFilteredGoalExistingORNot() {
+  getFilteredGoalExistingORNot(index = null) {
+    const data = index ? this.lineItemsData[index][this.bulkNode] : this.data[this.bulkNode];
     if (this.existing) {
-      return this.data[this.bulkNode].filter(el => el.hasOwnProperty('id'));
+      return data.filter(el => el.hasOwnProperty('id'));
     }
-    return this.data[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
+    return data.filter(el => !el.hasOwnProperty('id'));
   }
 
   getFilteredProcessedGoalExistingORNot() {
@@ -119,15 +164,15 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return this.processedData[this.bulkNode].filter(el => !el.hasOwnProperty('id'));
   }
 
-  getGoals(server = null) {
+  getGoals(server = null,index = null) {
     if (this.data && this.data.hasOwnProperty(this.bulkNode)) {
       if (server === null) {
-        return this.data[this.bulkNode];
+        return index ? this.lineItemsData[index][this.bulkNode] : this.data[this.bulkNode];
       } else {
         if (server && server.hasOwnProperty('id')) {
-          return this.getFilteredGoalExistingORNot().filter(el => el.server.id === server.id);
+          return this.getFilteredGoalExistingORNot(index).filter(el => el.server.id === server.id);
         } else {
-          return this.getFilteredGoalExistingORNot().filter(el => el.server.id === server);
+          return this.getFilteredGoalExistingORNot(index).filter(el => el.server.id === server);
         }
       }
     } else {
@@ -181,9 +226,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return this.data['name'] + "_" + count;
   }
 
-  getRawPushGoalData(server, default_data) {
+  getRawPushGoalData(server, default_data, index = null) {
     let data = {
-      'name': this.goalName,
+      'name': index ? this.getGoalName(server,index) : this.goalName,
       'server': server,
       'targetingJSON': {}
     };
@@ -208,7 +253,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return data;
   }
 
-  addItem(adserver) {
+  addItem(adserver, data = null, index = null, updateExist = null) {
+    data = data ? data : this.data;
     let params = {
       'server_id': adserver.id,
       'fields': 'ad_server_defaults,ad_server_defaults_processed'
@@ -223,21 +269,34 @@ export class GoalListingComponent implements OnInit, OnChanges {
     if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]){
       Object.assign(extraParams, {"campaign": wizardData["campaigns"]["id"]});
     }
-    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
-    .subscribe((result) => {
-      if (result) {
-        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams);
-        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams);
-        this.getGoals().push(this.getRawPushGoalData(adserver, rawData));
-        this.addProcessGoal(adserver, processedData);
-      }
-    });
-    
+    this.api.getLineItem(data.id, "?" + this.api.toQueryParams(params) + '&depth=2')
+      .subscribe((result) => {
+        if (result) {
+          let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams);
+          let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams);
+          if(updateExist) {
+            delete this.getRawPushGoalData(adserver, rawData, index)['name'];
+            Object.assign(data.goals[0],this.getRawPushGoalData(adserver, rawData, index));
+            Object.assign(this.lineItemProcessedData[index][this.bulkNode][0],this.getRawPushGoalData(adserver, rawData, index));
+          } else {
+            this.getGoals(null, index).push(this.getRawPushGoalData(adserver, rawData, index));
+            this.addProcessGoal(adserver, processedData, index);
+          }
+        }
+      });
   }
 
-  addProcessGoal(adserver, default_data) {
+  getGoalName(adserver,index) {
+    let count = 1;
+    if (this.getGoals(adserver,index).length > 0) {
+      count = Math.max(...this.getGoals().map(el => Number(el['name'].slice(-1)))) + 1;
+    }
+    return this.lineItemsData[index]['name'] + "_" + count;
+  }
+
+  addProcessGoal(adserver, default_data, index = null) {
     let data = {
-      'name': this.goalName,
+      'name': index ? this.getGoalName(adserver,index) : this.goalName,
       'server': adserver.id,
       'targetingJSON': {}
     };
@@ -245,7 +304,11 @@ export class GoalListingComponent implements OnInit, OnChanges {
       delete default_data['id'];
     }
     Object.assign(data, default_data);
-    this.processedData[this.bulkNode].push(data);
+    if(index) {
+      this.lineItemProcessedData[index][this.bulkNode].push(data);
+    } else {
+      this.processedData[this.bulkNode].push(data);
+    }
   }
 
   getSelectedGoal(adserver) {
