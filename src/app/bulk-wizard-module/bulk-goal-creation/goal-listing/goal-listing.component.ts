@@ -264,11 +264,16 @@ export class GoalListingComponent implements OnInit, OnChanges {
       extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][adserver.name]
       params['fields'] = params.fields + "," + Object.keys(extraFields);
     }
+    let extraParams = {'lineItem': this.data['id']};
+    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+    if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]){
+      Object.assign(extraParams, {"campaign": wizardData["campaigns"]["id"]});
+    }
     this.api.getLineItem(data.id, "?" + this.api.toQueryParams(params) + '&depth=2')
       .subscribe((result) => {
         if (result) {
-          let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), { 'lineItem': data['id'] });
-          let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), { 'lineItem': data['id'] });
+          let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams);
+          let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams);
           if(updateExist) {
             delete this.getRawPushGoalData(adserver, rawData, index)['name'];
             Object.assign(data.goals[0],this.getRawPushGoalData(adserver, rawData, index));

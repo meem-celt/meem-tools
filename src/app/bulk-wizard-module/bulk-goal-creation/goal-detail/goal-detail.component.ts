@@ -99,6 +99,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         this.goalSelection.existing = this.existing;
         this.hide = true;
         setTimeout(() => {
+          this.tab = 1;
           this.hide = false;
           this.selectGoal = false;
         }, 500);
@@ -119,6 +120,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
       this.submit += 1;
       setTimeout(() => {
+        this.tab = 1;
         this.hide = false;
         this.selectGoal = true;
       }, 500);

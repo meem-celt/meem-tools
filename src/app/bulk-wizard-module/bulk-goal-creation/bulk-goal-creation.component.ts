@@ -238,13 +238,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   checkAllStatus() {
     let allGoals = [].concat.apply([], this.data.map(el => el.goals));
     let status = [...new Set(allGoals.map(el => el.formValidationStatus))];
-    if (status.length === 1 && status[0].toString().toLowerCase() === 'completed') {
+    if ((status.length === 1 && status[0].toString().toLowerCase() === 'completed') || allGoals.length === 0 || this.changeTabFlag === -1) {
       this.tabNotmoved.emit(1 + this.changeTabFlag);
       this.valueUpdated.emit(true);
       // this.isValid.emit(Boolean(status[0]));
-    } else if (allGoals.length === 0 && this.changeTabFlag === -1) {
-      this.tabNotmoved.emit(1 + this.changeTabFlag);
-      this.valueUpdated.emit(true);
     } else {
       this.tabNotmoved.emit(1);
       this.snackbarService.clear();

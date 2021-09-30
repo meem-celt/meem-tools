@@ -211,6 +211,10 @@ export class ApiService {
     return this.http.get<any>(this.config.goal + "activeTargetingPreset/", { headers: this.headers });
   }
 
+  getDealType(id=null): Observable<any> {
+    return this.http.get<any>(this.config.dealType + (id ? id  + '/': ''), { headers: this.headers });
+  }
+
   getFormGroupConfiguration(name): Observable<any> {
     return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name, { headers: this.headers });
   }
