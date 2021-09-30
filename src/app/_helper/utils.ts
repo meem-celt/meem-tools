@@ -144,12 +144,6 @@ export class Utility {
           newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
         } else if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
           newData[keysConfig[key]] = data[key];
-        } else if (key.includes("__")) {
-          let actualKey = key.split("__")[1];
-          let actualObj = key.split("__")[0];
-          if(data.hasOwnProperty(actualObj) && data[actualObj] && data[actualObj][actualKey] && keysConfig[key]) {
-            newData[keysConfig[key]] = data[actualObj][actualKey];
-          }
         }
       });
     }

@@ -8,9 +8,7 @@
         <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" 
                 [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" [tabConfig]="tabConfig"
                 [bulkOperationType]="bulkOperationType" (valueUpdate)="updateStorage($event)" 
-                (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;"
-                [lineItemsData]="data" [lineItemProcessedData]="processedData"
-               >
+                (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;">
         </wizard-goal-listing>
     </div>
     <div class="col-6 p-0 h-100">
