@@ -109,6 +109,12 @@ export class Utility {
       Object.keys(keysConfig).forEach(key => {
         if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
           newData[keysConfig[key]] = data[key];
+        } else if (key.includes("__")) {
+          let actualKey = key.split("__")[1];
+          let actualObj = key.split("__")[0];
+          if(data.hasOwnProperty(actualObj) && data[actualObj] && data[actualObj][actualKey] && keysConfig[key]) {
+            newData[keysConfig[key]] = data[actualObj][actualKey];
+          }
         }
       });
     }

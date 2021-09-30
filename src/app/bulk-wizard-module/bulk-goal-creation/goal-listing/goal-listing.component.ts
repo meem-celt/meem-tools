@@ -98,10 +98,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
   }
 
-  updateLineItem() {
-
-  }
-
   setFirstExistingGoalPreselected() {
     if (this.goalSelected && this.getGoals().length > 0 && Object.keys(this.goalSelected).every(function(k) { return this.goalSelected[k] === undefined })) {
       this.setGoalSelected(this.getGoals()[0].server.id, 0)
