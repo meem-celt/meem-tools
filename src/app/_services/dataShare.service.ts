@@ -48,6 +48,7 @@ export class DataShareService {
     private reloadData = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
     private dialogBox = new BehaviorSubject<{}>(null);
+    private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
 
     toggleWizardState(state) {
@@ -459,5 +460,13 @@ export class DataShareService {
 
     getDialogBoxState() {
         return this.dialogBox.asObservable();
+    }
+
+    getApprovalRequiredStatus() {
+        return this.checkApprovalStatus.asObservable();
+    }
+
+    setApprovalRequiredStatus(state) {
+        this.checkApprovalStatus.next(state);
     }
 }    

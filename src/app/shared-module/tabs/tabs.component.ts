@@ -6,7 +6,7 @@ import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
-import { Observable } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-tabs',
@@ -77,7 +77,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private utilService: UtilsService) {
       this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
         if (result) {
           this.loaded = false;
@@ -107,6 +108,17 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageName && changes.pageName.currentValue !== undefined) {
       this.getData(changes.pageName.currentValue);
+      if (this.route.snapshot.url[0].path == 'lineItemDetail') {
+        this.service.getBaseURL('cosmetix/addButtonConfigs.json/?noPagination=true&name=Edit Line Item&fields=meta').toPromise().then(result => {
+          this.utilService.disableCreateorEditButton(result[0], '/core/lineItemDetail').then(isDisabled => {
+            if (isDisabled) {
+              this.isTargetingButtonDisabled = true;
+            } else {
+              this.isTargetingButtonDisabled = false;
+            }
+          });
+        });
+      }
     }
     if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
       this.loopValue = changes.loopValue.currentValue;

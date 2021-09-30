@@ -131,6 +131,7 @@ export class ApprovalTabComponent implements OnInit {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
             this.dataShare.toggleReloadDatatable(true);
             this.getApprovalStatus(this.leadId);
+            this.dataShare.setApprovalRequiredStatus(true);
           }
         }, err => {
           if(err) {
