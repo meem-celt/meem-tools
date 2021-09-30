@@ -3,7 +3,7 @@ import { DateRange } from "./DateRange";
 export class VoiroUtility {
     public static rateCalcForGoal(data, revenueTypes=[]) {
         let original_value, startDate, endDate, local_divider;
-        if (!data.hasOwnProperty('revenueType') || !data['revenueType']) {
+        if ((data && (!data.hasOwnProperty('revenueType') || !data['revenueType'])) || !data) {
             return 0;
         }
         let revenueType = data.revenueType.name;
@@ -13,9 +13,11 @@ export class VoiroUtility {
             local_divider = data.revenueType['unitCostDivider']
         } else if (typeof data.revenueType == "number" && "revenueType" in data && typeof revenueTypes == "object") {
             const revenueTypeObj = revenueTypes.filter(item => item["id"]===data.revenueType)
-            if (revenueTypeObj) {
+            if (revenueTypeObj && revenueTypeObj[0] && revenueTypeObj[0].hasOwnProperty('unitCostDivider')) {
                 local_divider = revenueTypeObj[0]['unitCostDivider'];
-            };
+            } else {
+                local_divider = 1;
+            }
         } else {
             local_divider = 1;
         }
