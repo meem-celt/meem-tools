@@ -1,5 +1,4 @@
-<div [ngClass]="isApproval ? 'col-3 ml-3 align-right px-0' : 'col-2 ml-3 align-right px-0'" class="top-half-button"
-    *ngIf="!pushToMultipleGoals && loaded">
+<div class="top-half-button col-3 ml-3 align-right px-0" *ngIf="!pushToMultipleGoals && loaded">
     <button *ngIf="buttonGroup.length > 1"  (click)="show = !show" (clickOutside)="show=false"
         class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important">
         <div class="d-flex flex-row">
@@ -17,13 +16,13 @@
         }}</button>
 </div>
 
-<div *ngIf="pushToMultipleGoals && loaded" [ngClass]="isApproval ? 'col-3 ml-2' : 'col-2 ml-2'">
+<div *ngIf="pushToMultipleGoals && loaded" class="col-3 ml-2">
     <div *ngTemplateOutlet="pushMultipleGoals"></div>        
 </div>
 
 
 <ng-template #pushMultipleGoals>
-    <button *ngIf="isApproval && adServerPush.length >= 2" (clickOutside)="show=false"
+    <button *ngIf="adServerPush.length >= 2" (clickOutside)="show=false"
         class="btn btn-primary btn-md t-12 align-middle" style="display: block !important">
         <div class="d-flex flex-row">
             <span (click) = "openSidePaneorModal('all Ad');show=false;">
