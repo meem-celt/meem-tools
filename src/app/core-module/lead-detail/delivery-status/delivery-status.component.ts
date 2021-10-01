@@ -118,9 +118,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 						this.errorsHandling.add(data);
 					}
 					this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount).length) * 100) + '%';
-					this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
-					this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
 				});
+				this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
+				this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
 			}
 		})
 	}

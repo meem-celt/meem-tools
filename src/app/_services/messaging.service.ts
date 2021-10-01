@@ -27,8 +27,7 @@ export class MessagingService {
       (token) => {
         this.dataShare.setNotificationPermission(true);
         this.currentToken = token;
-        this.registerDeviceWithFCM(token);
-        this.registerDeviceWithPhoenix;
+        this.registerDeviceWithPhoenix();
       },
       (err) => {
         this.dataShare.setNotificationPermission(false);
@@ -47,7 +46,7 @@ export class MessagingService {
   registerDeviceWithPhoenix() {
     this.api.getUserProfileDetails().subscribe(result => {
       let data = {
-        'topic': result['email'],
+        'topic': result['username'],
         'token': this.currentToken
       }
       this.api.registerDevice(data).subscribe(result => {
@@ -61,7 +60,7 @@ export class MessagingService {
   deregisterDeviceWithPhoenix() {
     this.api.getUserProfileDetails().subscribe(result => {
       let data = {
-        'topic': result['email'],
+        'topic': result['username'],
         'token': this.currentToken
       }
       this.api.deregisterDevice(data).subscribe(result => {
@@ -88,7 +87,7 @@ export class MessagingService {
   receiveMessage() {
     this.angularFireMessaging.messages.subscribe(
       (payload) => {
-        console.log("new message received. ", payload);
+        // console.log("new message received. ", payload);
         // this.currentMessage.next(payload);
         this.notification(payload['data']);
       })

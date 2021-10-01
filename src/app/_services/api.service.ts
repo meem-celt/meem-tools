@@ -703,11 +703,11 @@ export class ApiService {
   }
 
   registerDevice(data) {
-    return this.http.post<any>(this.config.notifications + 'register', data, { headers: this.headers })
+    return this.http.post<any>(this.config.notifications + 'register/', data, { headers: this.headers })
   }
   
   deregisterDevice(data) {
-    return this.http.post<any>(this.config.notifications + 'deregister', data, { headers: this.headers })
+    return this.http.post<any>(this.config.notifications + 'deregister/', data, { headers: this.headers })
   }
 
   getCampaignPushStatus(context, id) {
