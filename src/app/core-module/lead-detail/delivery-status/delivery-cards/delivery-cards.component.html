@@ -9,6 +9,10 @@
           [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
           appEllipses>{{ data.name }}</span>
 
+        <div *ngIf="goalPushComponent && data.errors && data.status === 'Progress'">
+          <div *ngTemplateOutlet="goalNotPushed"></div>
+        </div>
+
         <div *ngIf="goalPushComponent && data.status === 'NOT PUSHED'">
           <div *ngTemplateOutlet="goalQueue"></div>
         </div>
@@ -63,6 +67,13 @@
   <img src="./assets/images/DashboardEmptyState.svg" />
   <div class="t-12 l-color mt-2">There is no data to show</div>
 </div>
+
+<ng-template #goalNotPushed>
+  <span class="d-flex flex-row justify-content-start align-items-center mb-n3">
+    <span class="icon3-pending-in-queue ic-12 m-auto"></span>
+    <span class="t-12 mx-1 gnc-color">Not Pushed</span>
+  </span>
+</ng-template>
 
 <ng-template #goalQueue>
   <span class="d-flex flex-row justify-content-start align-items-center mb-n3">
