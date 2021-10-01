@@ -52,7 +52,6 @@ export class DataShareService {
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
     private reloadTargeting = new BehaviorSubject<boolean>(false);
-    private checkApprovalStatus = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
