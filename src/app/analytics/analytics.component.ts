@@ -1,6 +1,5 @@
 import { Component } from '@angular/core';
 import { MixpanelService } from '../_services/mixpanel.service';
-import { PrefrencesService } from '../_services/preferences.service';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -18,7 +17,6 @@ export class AnalyticsComponent {
   timeSpentOnPageEnd = 0;
 
   constructor(
-    private preferences: PrefrencesService,
     private mixpanelService: MixpanelService,
     private router: Router,
     private dataShare: DataShareService
@@ -75,11 +73,13 @@ export class AnalyticsComponent {
   }
 
   initializeMixPanel() {
-    this.preferences.getPreferences().subscribe(result => {
-      this.mixPanelProjectToken = result[result.findIndex(x => x['name'] === "mixPanelProjectToken")]['value'];
-      this.mixpanelService.mixPanelEnabled = result[result.findIndex(x => x['name'] === "mixPanelEnabled")]['value'];
+    // this.preferences.getPreferences().subscribe(result => {
+      // this.mixPanelProjectToken = result[result.findIndex(x => x['name'] === "mixPanelProjectToken")]['value'];
+      // this.mixpanelService.mixPanelEnabled = result[result.findIndex(x => x['name'] === "mixPanelEnabled")]['value'];
+      this.mixPanelProjectToken = '575d7cb26081c6808df78d9872988b50';
+      this.mixpanelService.mixPanelEnabled = true;
       this.mixpanelService.initializeMixPanel(this.mixPanelProjectToken);
-    });
+    // });
   }
   
   pageLoadedEvent(currentPage: string) {
