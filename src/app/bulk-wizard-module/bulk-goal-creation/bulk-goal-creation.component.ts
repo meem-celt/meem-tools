@@ -44,6 +44,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   loader = true;
   allLineItemMeta: any;
+  mappingConfigForLineItemMetaGoalTemplate = {};
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
@@ -70,6 +71,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.update();
     }
     if (changes.lead && changes.lead.currentValue) {
+      this.lineItemMetaConfig();
       this.changeLeadDetection(changes.lead.currentValue);
     }
   }
@@ -77,7 +79,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   changeLeadDetection(leadId) {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    this.loadGoalTemplateAndLineItemMeta(leadId);
+    this.isAutoCreateGoals(data, leadId)
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0 && data['lineItems'][0].hasOwnProperty('id')) {
       const lineItemID = data['lineItems'][0]['id'];
       this.api.getBaseURL('core/lineItem/'.concat(lineItemID.toString(), '/?fields=lead')).subscribe(result => {
@@ -96,16 +98,28 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     }
   }
 
+  isAutoCreateGoals(data, leadId) {
+    if (data.hasOwnProperty('data') && data['is_autoCreate']) {
+      this.loadGoalTemplateAndLineItemMeta(leadId);
+    }
+  }
+
   loadGoalTemplateAndLineItemMeta(leadId) {
-    let params = {};
-    params['lead'] = leadId;
-    params['fields'] = Object.keys(this.config).join(',');
-    params['depth'] = 2;
-    this.api.getLineItem('', '?' + this.api.toQueryParams(params)).subscribe(result => {
-      if (result && result.results) {
-        this.allLineItemMeta = result.results;
-      }
-    });
+    if (this.mappingConfigForLineItemMetaGoalTemplate) {
+      let params = {};
+      params['lead'] = leadId;
+      params['fields'] = Object.keys(this.mappingConfigForLineItemMetaGoalTemplate).join(',');
+      params['depth'] = 1;
+      this.api.getLineItem('', '?' + this.api.toQueryParams(params)).subscribe(result => {
+        if (result && result.results) {
+          this.allLineItemMeta = result.results;
+        }
+      });
+    } else {
+      setTimeout(() => {
+        this.loadGoalTemplateAndLineItemMeta(leadId);
+      }, 50);
+    }
   }
 
   loadExistingData(leadID) {
@@ -134,7 +148,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.processData(result['raw']).then(output => {
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
       });
-      this.processData(result['processed']).then(output => {
+      this.processData(result['processed'], true).then(output => {
         sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": output })));
         setTimeout(() => {
           this.loadData();
@@ -151,6 +165,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('activeAdServers')
       && this.tabConfig.meta['activeAdServers'].hasOwnProperty(leadType)) {
       this.adServerFilters = this.tabConfig.meta['activeAdServers'][leadType];
+    }
+  }
+
+  lineItemMetaConfig() {
+    if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('lineItemMetaMapping')) {
+      this.mappingConfigForLineItemMetaGoalTemplate = this.tabConfig.meta['lineItemMetaMapping'];
     }
   }
 
@@ -325,42 +345,26 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return null;
   }
 
-  get config() {
-    return {
-      "id": "id",
-      "rate": "rate",
-      "value": "roRevenueValue",
-      "endDate": "endDate",
-      "endTime": "endTime",
-      "quantity": "quantity",
-      "startDate": "startDate",
-      "startTime": "startTime",
-      "goal_metric": "goal_metric",
-      "revenue_type": "revenueType",
-      "lineItem_bulk_upload_config__id": "goalTemplate",
-      "lineItem_bulk_upload_config__server": "server",
-      "lineItem_bulk_upload_config__adFormats": "ad_formats",
-      "lineItem_bulk_upload_config__targetingJSON": "targetingJSON",
-      "lineItem_bulk_upload_config__environmentType": "environmentType",
-      "lineItem_bulk_upload_config__isRORevenueValueLocked": "isRORevenueValueLocked",
-      "lineItem_bulk_upload_config__goal_mode": "goal_mode"
-    };
-  }
-
-  async processData(data) {
+  async processData(data, processed=false) {
     let output = [];
     data.forEach(async element => {
-      let lineItemData = Utility.renameKeyWithNewName(this.config, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
-      delete lineItemData['id'];
+      let lineItemData;
+      if (this.allLineItemMeta) {
+        lineItemData = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
+        delete lineItemData['id'];
+      }
       let temp = [];
       await element['goals'].forEach(el => {
-        if (element['goals'].length === 1) {
+        if (element['goals'].length === 1 && !el['is_pushed_to_adserver']) {
+          if (el && el.hasOwnProperty('server') && Number.isInteger(el['server']['id']) && 
+              lineItemData && lineItemData.hasOwnProperty('server') && lineItemData['server']['id'] 
+              && Number.isInteger(el['server']['id']) === Number.isInteger(lineItemData['server']['id']))
           Object.assign(el, lineItemData);
         }
-        temp.push(this.formValidataion(el));
+        temp.push(this.formValidataion(el, processed));
       });
-      if (Array.isArray(element['goals']) && element['goals'].length === 0) {
-        const goal = this.formValidataion(Object.assign({}, lineItemData, {'name': element['name'].concat('_1'), 'campaign': this.campaign}));
+      if (Array.isArray(element['goals']) && element['goals'].length === 0 && lineItemData) {
+        const goal = this.formValidataion(Object.assign({}, lineItemData, {'name': element['name'].concat('_1'), 'campaign': this.campaign}), processed);
         if (goal) {
           temp.push(goal);
         }
@@ -371,7 +375,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return output;
   }
 
-  formValidataion(value) {
+  formValidataion(value, processed) {
     if (value && value.hasOwnProperty('server')) {
       let current_adserver;
       if (Number.isInteger(value['server'])) {
@@ -386,7 +390,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
         return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
-                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': value['server']});
+                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': processed ? current_adserver['id'] : value['server']});
       }
     }
   }
