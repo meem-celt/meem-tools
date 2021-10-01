@@ -8,6 +8,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { format } from 'date-fns';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+
 @Component({
   selector: 'app-side-pane',
   templateUrl: './side-pane.component.html',
@@ -64,6 +66,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
   errorField: string;
   uploadError: string;
   uploadDocumentRequiredFields = {};
+  
+  // Mixpanel
+  activityStartTime = 0;
+
   constructor(private dataShare: DataShareService,
     private router: Router,
     private fieldCS: FieldControlService,
@@ -71,6 +77,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private snackbarService: SnackbarService,
     private fb: FormBuilder,
+    private mixpanelService: MixpanelService,
     private utilService: UtilsService) {
     this.dataShare.getDocumentUploadIndex().subscribe(index => {
         this.index = index;
@@ -80,6 +87,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
+    this.activityStartTime = new Date().getTime();
   }
 
   ngAfterViewChecked() {
@@ -450,6 +458,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
+            this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
             this.closeNav();
           }
         }
@@ -562,6 +571,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
       if (this.id) {
         this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
+          this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {
           this.dataShare.toggleReloadDatatable(true);
@@ -572,10 +582,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.cdr.detectChanges();
         }, (error) => {
           this.disabled = false;
+          this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, this.id.toString());
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
         this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
+          this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
             if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
@@ -595,6 +607,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.cdr.detectChanges();
         }, (error) => {
           this.disabled = false;
+          this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, '');
           this.showSnackBar(this.errorSnackbarMessage);
         });
       }
@@ -747,5 +760,13 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   trackByFn(index, field) {
     return field.key;
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let title = this.title.replace('Create ', '').replace('Edit ', '');
+    let type = this.id ? 'Update' : 'Create';
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.sidePaneEvent(title, type, success, error, id, timeTaken);
   }
 }

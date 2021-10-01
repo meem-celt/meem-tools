@@ -1,6 +1,7 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-title',
@@ -25,7 +26,8 @@ export class TitleComponent {
 
   selectedDrilldown = this.drilldownOptions[0];
 
-  constructor(private dataShare: DataShareService,private router: Router,route:ActivatedRoute) { 
+  constructor(private dataShare: DataShareService, private router: Router,
+    private mixpanelService: MixpanelService) { 
     this.setLoaderState();
     router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
@@ -55,6 +57,7 @@ export class TitleComponent {
   changeDrilldown(event) {
     this.selectedDrilldown = event;
     this.dataShare.setDrilldown(event);
+    this.mixpanelService.toggleButtonSelected(event.label);
   }
 
   setLoaderState() {

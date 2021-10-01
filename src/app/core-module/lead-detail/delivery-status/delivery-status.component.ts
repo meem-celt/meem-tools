@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
 	selector: 'delivery-status',
@@ -20,14 +21,20 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	originalOrder = (): number => {return 0;}
 	bookedRevenue = 0;
 	deliveredRevenue = 0;
-	expandDeliveryStatus: Boolean;
+	expandDeliveryStatus = false;
 	width = "60%";
 	componentStatus;
 	goalPushComponent = false;
 	includePushAdServer = ['campaignDetail'];
 	goalPushProgress;
+
+	//Mixpanel
+	startTime: number;
+	endTime: number;
+
 	constructor(private service: ApiService, private dataShare: DataShareService,
-		private router: Router, private errorsHandling : ErrorHandlingService) {}
+		private router: Router, private errorsHandling : ErrorHandlingService,
+		private mixpanelService: MixpanelService) {}
     
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
@@ -55,11 +62,14 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	getData(id) {
+		this.startTime = new Date().getTime();
 		const queryString = '&'.concat(this.param, '=', id.toString());
 		this.service.getGoalDeliveryData(queryString)
 			.subscribe((result: any) => {
 				this.deliveryData = result;
 				this.loaded = true;
+				this.endTime = new Date().getTime();
+				this.mixpanelWidgetEvent();
 			});
 	}
 
@@ -76,8 +86,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	expandView() {
+		this.startTime = new Date().getTime();
 		this.expandDeliveryStatus = !this.expandDeliveryStatus;
 		this.expandEvent.emit(this.expandDeliveryStatus);
+		this.endTime = new Date().getTime();
+		this.mixpanelWidgetEvent();
 	}
 
 	getPercentage(bookedRevenue, deliveredRevenue){
@@ -85,33 +98,41 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	getCampaignPushStatus(id) {
+		this.startTime = new Date().getTime();
 		let context = 'campaign';
 		this.service.getCampaignORProposalPushStatus(context, id).subscribe(campaignData => {
-              if(campaignData && campaignData.campaignPushStatus) {
-				   if(campaignData.campaignPushStatus === 'NOT PUSHED') {
+            if(campaignData && campaignData.campaignPushStatus) {
+				if(campaignData.campaignPushStatus === 'NOT PUSHED') {
 					this.getData(id)
 					this.loaded = true;;
-				   } else {
+				} else {
 					this.loaded = true;;   
 					this.deliveryData = campaignData.details
-				   }
-				   campaignData.details.forEach(goal => {
-					 if(goal.errors && goal.errors.length > 0) {
+				}
+				campaignData.details.forEach(goal => {
+					if(goal.errors && goal.errors.length > 0) {
 						let data = {
 							"name": goal.name,
 							"type": 'Goal',
 							"id": goal.id, "lastModified": new Date(), "errorsCount": goal.errors.length, "errorDetails": goal.errors,
 							"url": "core/goalDetail/" + goal.id
-						  }
-						  this.errorsHandling.add(data);
-					 }
-				   });
-				   this.goalPushProgress = Math.round((campaignData.successCount/(campaignData.details).length)*100) + '%';
-				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
-				   this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
-			  }
+						}
+						this.errorsHandling.add(data);
+					}
+				});
+				this.goalPushProgress = Math.round((campaignData.successCount/(campaignData.details).length)*100) + '%';
+				this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
+				this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
+			}
+			this.endTime = new Date().getTime();
+			this.mixpanelWidgetEvent();
 		}, () => {
 
 		});
+	}
+	
+	// Function for Mixpanel Tracking
+	mixpanelWidgetEvent() {
+		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
 	}
 }

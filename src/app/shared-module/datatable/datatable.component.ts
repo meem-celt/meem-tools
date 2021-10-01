@@ -3,9 +3,7 @@ import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-dat
 import { debounceTime } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
-
 import { Sorting } from './header-cell/header-cell.component';
-// import { ActivatedRoute } from '@angular/router';
 import { ColumnReorder } from './_models/column-reorder.model';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -16,9 +14,9 @@ import { DTMeta, RowAction } from './_models/datatable.model';
 import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-datatable',
@@ -109,18 +107,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   isConfigDisabled = false;
   activeUrl;
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private dataShare: DataShareService,
     private router: Router,
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
-    private modalService: BsModalService,
-    private utilService: UtilsService
+    private utilService: UtilsService,
+    private mixpanelService: MixpanelService
   ) {
-    // window.onresize = () => {
-    //   this.scrollBarHorizontal = (window.innerWidth < 1200);
-    // };
     this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
         this.tableConfig();
@@ -517,6 +516,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
 
   fetch(offset) {
     if (this.tableApiURL) {
+      this.startTime = new Date().getTime();
       this.loadingIndicator = true;
       this.offset = offset;
       if (offset === 0) {
@@ -562,6 +562,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.outputRowCount();
             this.getExpandSwapDataForMetrics();
             this.toggleMinHeight();
+            this.endTime = new Date().getTime();
+            this.mixPanelDataTableUpdatedEvent();
           });
       } else {
         this.isMetrics = false;
@@ -575,6 +577,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.getExpandSwapData();
             this.toggleMinHeight();
             this.checkCreateFromDataTable();
+            this.endTime = new Date().getTime();
+            this.mixPanelDataTableUpdatedEvent();
           });
       }
     } else {
@@ -702,13 +706,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   toggleTableView(event) {
     this.expand = !this.expand;
     this.limit = this.expand ? 20 : 10;
-    // this.fetch(this.offset);
     this.swapData();
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
     this.tableConfig();
     this.resetTable();
     this.loadingIndicator = true;
+    this.mixpanelTabExpansion();
   }
 
   swapData() {
@@ -1146,5 +1150,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       this.dataShare.closeDialogBox();
       alert("Either Configurations missing or check for error");
     });
+  }
+
+  // Functions for Mixpanel Tracking
+  mixPanelDataTableUpdatedEvent() {
+     this.mixpanelService.dataTableUpdated(this.startTime, this.endTime);
+  }
+
+  mixpanelTabExpansion() {
+    this.mixpanelService.tabExpanded(this.expand);
   }
 }

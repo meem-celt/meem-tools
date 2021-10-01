@@ -5,6 +5,8 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+
 @Component({
   selector: 'app-brand-detail',
   templateUrl: './brand-detail.component.html',
@@ -36,9 +38,14 @@ export class BrandDetailComponent implements OnInit {
   dataSubscription: any;
   editButtonToggle = false;
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) { 
+    private breadcrumbService: BreadcrumbService, private router: Router,
+    private mixpanelService: MixpanelService) { 
   }
 
   ngOnInit() {
@@ -57,6 +64,7 @@ export class BrandDetailComponent implements OnInit {
   }
 
   getBrand() {
+    this.startTime = new Date().getTime();
     this.count = 0;
     this.brandMetaData = [];
     this.brandLoaded = false;
@@ -83,6 +91,8 @@ export class BrandDetailComponent implements OnInit {
         this.count++;
       }
       this.end = this.count > 3 ? 5 : 2;
+      this.end = this.count > 3 ? 5 : 2;
+      this.endTime = new Date().getTime();
     }, error => {
     this.brandMetaData = [];
     });
@@ -108,6 +118,11 @@ export class BrandDetailComponent implements OnInit {
   reloadPage(event) {
     this.getBrand();
     this.getBrandSummary();
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

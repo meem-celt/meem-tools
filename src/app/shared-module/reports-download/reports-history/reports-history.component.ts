@@ -2,10 +2,9 @@ import { Component, HostListener, EventEmitter, Output, Input } from '@angular/c
 import { Subject, timer, Observable } from 'rxjs';
 import { debounceTime, switchMap } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
-import { HttpClient } from '@angular/common/http';
 import { share, retry, takeUntil } from 'rxjs/operators';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-reports-history',
@@ -36,16 +35,12 @@ export class ReportsHistoryComponent {
   private generatingReport$: Observable<{}>;
   private stopPolling = new Subject();
 
-
   constructor(private api: ApiService,
-    private dataShare: DataShareService, 
-    private http: HttpClient,
-    private modalService: BsModalService) {
+    private dataShare: DataShareService,
+    private mixpanelService: MixpanelService) {
     this.getHistory();
     this.searchObserver();
   }
-
-  ngOnInit() {}
 
   @HostListener('scroll')
   scroll() {
@@ -129,6 +124,7 @@ export class ReportsHistoryComponent {
 
 
   downloadReport(id) {
+    this.mixPanelReportHistoryEvent('Download');
     const report = {
       'fields': 'id,name,report_file'
     };
@@ -158,6 +154,7 @@ export class ReportsHistoryComponent {
       this.reportHistory.splice(index, 1);
       const i = this.checked.indexOf(id);
       this.checked.splice(index, 1);
+      this.mixPanelReportHistoryEvent('Delete');
       this.dataShare.closeDialogBox();
     });
   }
@@ -184,6 +181,7 @@ export class ReportsHistoryComponent {
         const index = this.reportHistory.findIndex(el => el.id === id);
         this.reportHistory.splice(index, 1);
         this.checked = [];
+        this.mixPanelReportHistoryEvent('Delete');
       });
       
       this.dataShare.closeDialogBox();
@@ -234,5 +232,10 @@ export class ReportsHistoryComponent {
         ]
       });
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixPanelReportHistoryEvent(action: string) {
+    this.mixpanelService.reportHistory(action, this.searchTerm);
   }
 }

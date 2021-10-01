@@ -1,5 +1,5 @@
 
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -7,18 +7,17 @@ import { PrefrencesService } from '../../_services/preferences.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import {
-  IBarChartOptions,
-} from 'chartist';
+import { IBarChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfYear } from 'date-fns';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { addMonths } from 'date-fns';
+import { MixpanelService } from '../../_services/mixpanel.service';
+
 @Component({
   selector: 'app-revenue-chart-bar',
   templateUrl: './revenue-chart-bar.component.html',
@@ -167,7 +166,13 @@ export class RevenueChartBarComponent implements OnInit {
   }
   tooltip: HTMLElement;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.lastYear = addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
@@ -421,6 +426,7 @@ export class RevenueChartBarComponent implements OnInit {
   }
 
   async getData(params, passedYear) {
+    this.startTime = new Date().getTime();
     await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
@@ -515,6 +521,8 @@ export class RevenueChartBarComponent implements OnInit {
         this.initialLoad = true;
         this.cdr.detectChanges();
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     })
   }
 
@@ -529,5 +537,10 @@ export class RevenueChartBarComponent implements OnInit {
 
   ngOnInit() {
     this.changeDimension(this.dimensionFilterOptions[0]);
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Revenue: ' + this.selectedDimension.label, this.expand, this.startTime, this.endTime);
   }
 }

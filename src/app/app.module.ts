@@ -18,6 +18,7 @@ import { WizardService } from './shared-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';
+import { MixpanelService } from './_services/mixpanel.service';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
@@ -27,6 +28,7 @@ import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
+import { AnalyticsComponent } from './analytics/analytics.component'
 
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
@@ -84,7 +86,7 @@ import { CoreModule } from './core-module/core.module';
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
-    // FormatNumberPipe
+    AnalyticsComponent
   ],
   imports: [
     BrowserModule,
@@ -122,7 +124,6 @@ import { CoreModule } from './core-module/core.module';
     WizardService,
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
-    // { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
     FieldControlService,
     FormatDatePipe,
     TruncatePipe,
@@ -130,7 +131,7 @@ import { CoreModule } from './core-module/core.module';
     NotiticationShare,
     SnackbarService,
     PageComponentActionsService,
-    WizardService
+    MixpanelService
   ],
   bootstrap: [
     AppComponent

@@ -15,7 +15,7 @@
                     </span>
                 </div>
                 <div  class="sbh-12 d-color d-flex flex-row w-75" *ngIf="isActionItemPane">
-                    <div class="cursor pb-color" style="max-width: 250px;" (click)="closeNav()" appEllipses>Action Items
+                    <div class="cursor pb-color" style="max-width: 250px;" (click)="closeNav(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');" appEllipses>Action Items
                     </div>
                     &nbsp;/&nbsp;
                     <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses>
@@ -23,7 +23,7 @@
                         <span *ngIf="!name">Create Action Item</span>
                     </div>
                 </div>
-                <div class="cursor" (click)="closeNav()"><span class="icon2-cross l-color ic-12"></span></div>
+                <div class="cursor" (click)="closeNav(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');"><span class="icon2-cross l-color ic-12"></span></div>
             </div>
             <div class="pane-tabs mt-0 mx-4 mb-n2" *ngIf="isAnotherTab">
                 <div class="mt-0 t-14 pb-2 d-flex justify-content-start">

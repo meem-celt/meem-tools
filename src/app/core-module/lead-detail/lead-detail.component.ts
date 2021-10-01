@@ -6,6 +6,7 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-lead-detail',
@@ -56,13 +57,18 @@ export class LeadDetailComponent implements OnInit {
 
   dataSubscription: any;
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   @ViewChild('leadOptions') leadOptions: ElementRef;
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService) {
+    private breadcrumbService: BreadcrumbService,
+    private mixpanelService: MixpanelService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
 
     this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -137,14 +143,17 @@ export class LeadDetailComponent implements OnInit {
   }
 
   getMetaData() {
+    this.startTime = new Date().getTime();
     this.service.getLeadMetadata(this.id).subscribe(result => {
       this.metaDataLoaded = true;
       this.data_dict = result;
       this.count = Object.keys(this.data_dict).length;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Metadata');
     },
-      error => {
-        this.data_dict = [];
-      });
+    error => {
+      this.data_dict = [];
+    });
   }
   getData() {
     this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
@@ -231,5 +240,10 @@ export class LeadDetailComponent implements OnInit {
       this.metaDataLoaded = false;
       this.getMetaData();
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 }

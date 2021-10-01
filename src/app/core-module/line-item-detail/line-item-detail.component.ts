@@ -1,5 +1,4 @@
-import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
@@ -8,6 +7,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-line-item-detail',
@@ -19,7 +19,6 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   }
 })
 export class LineItemDetailComponent {
-  private routeSub: Subscription;
   id: number;
   data: any;
   end = 3;
@@ -48,6 +47,10 @@ export class LineItemDetailComponent {
   goalPaneToggle: boolean;
   goalClickId: number;
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
@@ -55,7 +58,8 @@ export class LineItemDetailComponent {
     private wizardService: WizardService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private pageConfig: PageComponentActionsService) {
+    private pageConfig: PageComponentActionsService,
+    private mixpanelService: MixpanelService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -88,7 +92,7 @@ export class LineItemDetailComponent {
         }, 500);
       }
     })
-    this.routeSub = this.route.params.subscribe(params => {
+    this.route.params.subscribe(params => {
       this.id = params['id'];
       this.getData();
       this.getMetaData();
@@ -145,16 +149,19 @@ export class LineItemDetailComponent {
 
     });
   }
+
   getMetaData() {
+    this.startTime = new Date().getTime();
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
       this.metaDataLoaded = true;
       this.count = Object.keys(this.data_dict).length;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('MetaData');
     },
       error => { this.data_dict = []; }
     );
   }
-
 
   onExpandMetadata(event) {
     this.expandMetaData = event;
@@ -207,6 +214,11 @@ export class LineItemDetailComponent {
       this.getMetaData();
       this.getLineItemDetails();
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title: string) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

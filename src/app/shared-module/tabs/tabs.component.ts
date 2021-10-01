@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, OnInit, AfterViewChecked } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
@@ -6,7 +6,7 @@ import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
-import { Observable } from 'rxjs';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-tabs',
@@ -77,7 +77,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private mixpanelService: MixpanelService) {
       this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
         if (result) {
           this.loaded = false;
@@ -205,6 +206,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
 
     this.dataShare.setTabChanged(true);
+    this.mixPanelTabClickedEvent(activeTab);
   }
 
   filterTabs(data, option) {
@@ -591,6 +593,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       }
     });
     return index;
+  }
+
+  // Function for Mixpanel Tracking
+  mixPanelTabClickedEvent(activeTab: any) {
+    this.mixpanelService.tabClicked(activeTab.displayName, this.isDynamicTabExpanded);
   }
 
   ngOnDestroy() {
