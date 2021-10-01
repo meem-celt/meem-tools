@@ -82,7 +82,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
     value().then(data => {
-      if(data) {this.setValue(data);}
+      if (data) { setTimeout(() => { this.setValue(data); }, 500); }
     });
     this.cdr.detectChanges();
   }
