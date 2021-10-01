@@ -1,6 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-title',
@@ -25,7 +26,8 @@ export class TitleComponent {
 
   selectedDrilldown = this.drilldownOptions[0];
 
-  constructor(private dataShare: DataShareService,private router: Router,route:ActivatedRoute) { 
+  constructor(private dataShare: DataShareService,private router: Router,
+    private utilService: UtilsService) { 
     this.setLoaderState();
     router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
@@ -63,11 +65,29 @@ export class TitleComponent {
         this.channelLoader = true;
       }
     });
+  }
 
+  get getLeadDetailPageStatus() {
+    let flag: boolean;
     this.includeStatusRoutes.forEach(route => {
       if (this.router.url.includes(route)) {
-        this.isLeadStatus = true;
+        flag = true;
+      } else {
+        flag = false;
       }
     });
+    return flag;
+  }
+
+  getTitleState(state) {
+    if(state.name==='Live'||state.name==='Completed'||state.name==='Paused'){
+      return true;
+    }else{
+      return false;
+    }
+  }
+
+  getCapitalized(str) {
+    return this.utilService.getStrWithoutUnderscores(str);
   }
 }

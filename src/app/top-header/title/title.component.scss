@@ -36,6 +36,20 @@
     letter-spacing: 0.8px;
     color: $live-green;
   }
+  
+  .paused {
+    width: 28px;
+    height: 14px;
+    letter-spacing: 0.8px;
+    color: $prussian-blue;
+  }
+  
+  .completed {
+    width: 28px;
+    height: 14px;
+    letter-spacing: 0.8px;
+    color: $ghost;
+  }
     
   .header {
     max-width: 350px;
@@ -65,5 +79,11 @@
   .live_badge {
     margin-top: 5px;
   }
-  
-  
+
+  .prussian-blue {
+    background-color: $prussian-blue !important;
+  }
+
+  .ghost {
+    color: $ghost !important;
+  }
