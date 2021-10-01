@@ -290,11 +290,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setDefaultValue() {
-    if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
+    setTimeout(() => {
+      if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
       && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
         this.form.controls[this.fields.key].value === "")) {
           this.setValue(this.fields.metaData['initialDefaultValue'], true);
     }
+    },500);
   }
 
   setDisableUntilEntered() {
