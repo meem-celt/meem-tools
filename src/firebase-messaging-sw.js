@@ -31,8 +31,8 @@ messaging.onBackgroundMessage(function (payload) {
 
   if (notificationOptions.data && notificationOptions.data.type) {
     switch (notificationOptions.data.type) {
-      case 'campaignPushStatus':
-        url += `core/campaignDetail/${data.campaignId}`;
+      case 'campaignStatusTrigger':
+        url += `core/campaignDetail/${data.id}`;
     }
   }
 
@@ -54,7 +54,7 @@ self.addEventListener('notificationclick', function (event) {
   if (data && data.type) {
     switch (data.type) {
       case 'campaignStatusTrigger':
-        url += `core/campaignDetail/${data.campaignId}`;
+        url += `core/campaignDetail/${data.id}`;
     }
   }
   if (data && data.notification_id) {
