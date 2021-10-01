@@ -14,6 +14,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   includeReconIconRoutes = ['leadDetail', 'goalDetail'];
   // hideIcon = false;
   pageId;
+  isApproval = false;
 
   private routeSub: Subscription;
 
