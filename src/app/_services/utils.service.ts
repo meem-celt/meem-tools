@@ -9,6 +9,7 @@ import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
 import { PageComponentActionsService } from './pageConfig.service';
 import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
+import { VoiroUtility } from '../_utility/voiro.utility';
 
 @Injectable({
   providedIn: 'root'
@@ -239,5 +240,31 @@ export class UtilsService {
         }
       }
     });
+  }
+
+  async getRORevenueValue(isChangeDataValid,lookUpKeys,form,fields) {
+    let data = {};
+    let value;
+    if(isChangeDataValid) {
+      lookUpKeys.forEach(element => {
+        data[element] = form.controls[element].value;
+     });
+     const checkForKey = fields.metaData['setValueBasedOnKeysValue']['checkForKey'];
+     const url = fields.metaData['setValueBasedOnKeysValue']['url'];
+     const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
+     if(data[checkForKey] && !data[checkForKey][mandatorykey]) {
+       data[checkForKey] =  await this.service.getBaseURL(url + data[checkForKey]['id']).toPromise().then(res => {
+          if(res && res.results) {
+            return  res.results[0];
+          }
+        });
+      }
+      let value = VoiroUtility.rateCalcForGoal(data);
+      if(value) {
+        value = fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace'] ? value.toFixed(fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace']) : value;
+        return value;
+      }
+    }
+    return value;
   }
 }
