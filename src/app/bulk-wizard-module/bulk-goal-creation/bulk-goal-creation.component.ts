@@ -99,7 +99,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   isAutoCreateGoals(data, leadId) {
-    if (data.hasOwnProperty('data') && data['is_autoCreate']) {
+    if (data.hasOwnProperty('is_autoCreate') && data['is_autoCreate']) {
       this.loadGoalTemplateAndLineItemMeta(leadId);
     }
   }
