@@ -1,11 +1,13 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, OnInit, AfterViewChecked } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-tabs',
@@ -76,8 +78,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
+    private pageConfig: PageComponentActionsService,
+    private router: Router,
     private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private utilService: UtilsService) {
       this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
         if (result) {
           this.loaded = false;
@@ -113,6 +118,21 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.pageName && changes.pageName.currentValue !== undefined) {
       this.getData(changes.pageName.currentValue);
+      this.pageConfig.getButtonConfig('targetingDatatable').toPromise().then(result => {
+        if (result && result[0] && result[0]['meta'] && result[0]['meta']['checkIfCreateOrEditDisabled'] && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList']
+        && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl)).length > 0) {
+          let url = result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl))[0]['routeUrl'];
+          this.utilService.disableCreateorEditButton(result[0], url).then(isDisabled => {
+            if (isDisabled) {
+              this.isTargetingButtonDisabled = true;
+            } else {
+              this.isTargetingButtonDisabled = false;
+            }
+          });
+        } else {
+          this.isTargetingButtonDisabled = false;
+        }
+      });
     }
     if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
       this.loopValue = changes.loopValue.currentValue;

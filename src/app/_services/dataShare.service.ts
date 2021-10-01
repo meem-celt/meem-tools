@@ -49,6 +49,7 @@ export class DataShareService {
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
     private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
+    private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
     private reloadTargeting = new BehaviorSubject<boolean>(false);
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);

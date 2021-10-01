@@ -40,8 +40,8 @@ export class ListPieWidgetComponent implements OnInit {
   dropdownOptions1 = [];
   dropdownOptions2 = [
     { label: 'Today', value: 'today' },
-    { label: 'MTD', value: 'mtd' },
-    { label: 'YTD', value: 'ytd' }
+    { label: 'This Month', value: 'mtd' },
+    { label: 'This Year', value: 'ytd' }
   ];
   dropdownOptions3 = [
     { label: 'My View', value: 'my view' },
