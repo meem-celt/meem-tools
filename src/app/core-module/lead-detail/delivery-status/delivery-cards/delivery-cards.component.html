@@ -1,4 +1,4 @@
-<app-notifications-permissions></app-notifications-permissions>
+<app-notifications-permissions *ngIf="goalPushComponent"></app-notifications-permissions>
 <div class="d-flex flex-grow-1 justify-content-between" *ngIf="fullLength > 0">
   <div class="d-flex flex-column justify-content-center overflow-hidden goal-delivery-cards" *ngIf="deliveryData">
     <div #widgetsContent1 class="overflow-hidden text-nowrap d-flex align-items-center h-50">

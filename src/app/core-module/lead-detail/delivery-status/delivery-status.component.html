@@ -24,7 +24,7 @@
             <span class="">Refresh Status</span>
           </a>
       </div>
-      <span (click)="expandView()" class="op5 cursor pww-color"
+      <span *ngIf="!goalPushComponent" (click)="expandView()" class="op5 cursor pww-color"
         [ngClass]="expandDeliveryStatus ? 'icon2-collapse ' : 'icon2-expand'" style="font-size: 16px"></span>
     </div>
   </div>

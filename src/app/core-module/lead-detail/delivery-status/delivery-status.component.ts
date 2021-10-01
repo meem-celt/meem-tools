@@ -51,6 +51,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 	ngAfterViewInit() {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
+			this.goalPushComponent = result;
+			this.componentStatus = !result ? 'Goal Delivery Status' : 'Campaign Push Status';
 			if (result && this.id) {
 				this.loaded = false;
 				setTimeout(() => {
@@ -101,11 +103,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		this.service.getCampaignPushStatus(context, this.id).subscribe(campaignData => {
 			if (campaignData && campaignData.campaignPushStatus) {
 				if (campaignData.campaignPushStatus === 'NOT PUSHED') {
-					this.getData(this.id)
+					this.getData(this.id);
 					this.loaded = true;
 				} else {
 					this.loaded = true;
-					this.deliveryData['goals'] = campaignData.goals
+					this.deliveryData = campaignData;
 				}
 				campaignData.goals.forEach(goal => {
 					if (goal.errors && goal.errors.length > 0) {
@@ -119,8 +121,6 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 					}
 					this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
 				});
-				this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
-				this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Campaign Push Status';
 			}
 		})
 	}

@@ -46,7 +46,7 @@ export class MessagingService {
   registerDeviceWithPhoenix() {
     this.api.getUserProfileDetails().subscribe(result => {
       let data = {
-        'topic': result['username'],
+        'topic': result['id'],
         'token': this.currentToken
       }
       this.api.registerDevice(data).subscribe(result => {
@@ -60,7 +60,7 @@ export class MessagingService {
   deregisterDeviceWithPhoenix() {
     this.api.getUserProfileDetails().subscribe(result => {
       let data = {
-        'topic': result['username'],
+        'topic': result['id'],
         'token': this.currentToken
       }
       this.api.deregisterDevice(data).subscribe(result => {

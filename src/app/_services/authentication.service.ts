@@ -55,9 +55,11 @@ export class AuthenticationService {
 
     logout() {
         // remove user from local storage to log user out
-        localStorage.clear();
-        sessionStorage.clear();
         this.messagingService.deregisterDeviceWithPhoenix();
-        this.currentUserSubject.next(null);
+        setTimeout(() => {
+            localStorage.clear();
+            sessionStorage.clear();
+            this.currentUserSubject.next(null);
+        }, 200);
     }
 }
