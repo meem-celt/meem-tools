@@ -325,10 +325,12 @@ export class UtilsService {
         await this.service.getBaseURL(fields.url).toPromise().then(res => {
           if (res && res.results && res.results.length > 0) {
             value = res.results[0];
+            return value;
           }
-        });
+        });   
       }
     }
+    return value;
   }
   
   async getRORevenueValue(isChangeDataValid,lookUpKeys,form,fields) {
