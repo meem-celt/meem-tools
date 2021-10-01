@@ -46,6 +46,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   allLineItemMeta: any;
   mappingConfigForLineItemMetaGoalTemplate = {};
 
+  goalDefaultDFP = [];
+
+
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
     private fieldCS: FieldControlService) { }
@@ -58,6 +61,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.overridePageTitle(data['leadType']['name']);
       this.overrideType(data['leadType']['name']);
       // this.getBulkOperationData(data['lead'], data['leadType']['name']);
+      this.setGoalDefaultDFP();
     }
   }
 
@@ -120,6 +124,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.loadGoalTemplateAndLineItemMeta(leadId);
       }, 50);
     }
+  }
+
+  setGoalDefaultDFP() {
+    this.api.getBaseURL('core/campaignAdTargetDefaultsDFP/?depth=1&fields=revenueType,lineItemType,goalLimitType&noPagination=true').subscribe(result => {
+      this.goalDefaultDFP = result;
+    });
   }
 
   loadExistingData(leadID) {
@@ -345,6 +355,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return null;
   }
 
+  getCampaignType(revenueType) {
+    const data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
+    if (data.length > 0) {
+      return data[0];
+    }
+  }
+
   async processData(data, processed=false) {
     let output = [];
     data.forEach(async element => {
@@ -382,7 +399,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   formValidataion(value, processed) {
-    if (value && value.hasOwnProperty('server')) {
+    if (value && value.hasOwnProperty('server') && value['server']) {
       let current_adserver;
       if (Number.isInteger(value['server'])) {
         current_adserver = this.adServerList.filter(el => el['id'] === value['server']);
@@ -394,7 +411,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
         fields = this.fieldCS.populateValuesToFormFields(fields, value);
         let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
+        if (formGroup.controls.hasOwnProperty('revenueType') && formGroup.controls['revenueType'].value 
+                && formGroup.controls.hasOwnProperty('campaignType') && !formGroup.controls['campaignType'].value) {
+          const data = this.getCampaignType(formGroup.controls['revenueType'].value['id']);
+          fields.filter(el => el['key'] === 'campaignType')[0].value = data['lineItemType']['id'];
+          fields.filter(el => el['key'] === 'goalLimitType')[0].value = data['goalLimitType']['id'];
+        }
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
+        
         return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
                 {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 
                 'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem'] });
