@@ -5,6 +5,7 @@ import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FieldControlService } from '../_service/field-control.service';
 
@@ -21,7 +22,7 @@ export class TextBoxComponent implements AfterViewInit {
   changeListnerSubscriberForText: Subscription;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
-    private route: Router) { }
+    private route: Router,private utilsService: UtilsService) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -264,7 +265,7 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   setValueBasedOnKeysValue() {
-    if(this.fields && this.fields.metaData && this.fields.metaData['setValueBasedOnKeysValue']) {
+    if (this.fields && this.fields.metaData && this.fields.metaData['setValueBasedOnKeysValue']) {
       const lookUpKeys = this.fields.metaData['setValueBasedOnKeysValue']['lookUpKeys'];
       let isListnerFormValid = true;
       if (lookUpKeys && lookUpKeys.length > 0) {
@@ -278,26 +279,19 @@ export class TextBoxComponent implements AfterViewInit {
         });
         if (this.form && isListnerFormValid) {
           this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner)
-          .pipe(debounceTime(500))
-          .subscribe((change) => {
-            if(change) {
-              let isChangeDataValid = true;
-              change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-              if(this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
-                let data = {};
-                if(isChangeDataValid) {
-                  lookUpKeys.forEach(element => {
-                    data[element] = this.form.controls[element].value;
-                 });
-                 let value = VoiroUtility.rateCalcForGoal(data);
-                 if(value) {
-                   value = this.fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace'] ? value.toFixed(this.fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace']) : value;
-                   this.form.controls[this.fields.key].setValue(value);
-                 }
+            .pipe(debounceTime(500))
+            .subscribe(async (change) => {
+              if (change) {
+                let isChangeDataValid = true;
+                change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
+                if (this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
+                  const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
+                  if (value) {
+                    this.form.controls[this.fields.key].setValue(value);
+                  }
                 }
               }
-            }
-          });
+            });
         }
       }
     }
