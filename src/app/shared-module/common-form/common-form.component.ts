@@ -93,6 +93,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
         this.externalData = changes.externalData.currentValue;
       }
     }
+
+    if (changes.dataManagedExternal && changes.dataManagedExternal.currentValue) {
+      this.setFormToEditMode();
+    }
+
     if (changes.formName && changes.formName.currentValue) {
       this.initialLoad = false;
       this.loader = true;
@@ -101,6 +106,16 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit {
       this.fields = [];
       this.formAPI = undefined;
       this.getFormConfigurations(this.formName);
+    }
+  }
+
+  setFormToEditMode() {
+    if (this.form) {
+      this.form['isEditForm'] = true;
+    } else {
+      setTimeout(() => {
+        this.setFormToEditMode();
+      }, 300);
     }
   }
 

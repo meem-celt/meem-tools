@@ -203,7 +203,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
       } else {
         // set meeting type and customer type
-        if (!this.form['isEditForm']) {
+        if (this.form && !this.form['isEditForm']) {
           if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
             this.setValue('');
           } else {
@@ -554,8 +554,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   @HostListener('scroll') scroll() {
     let obj = document.getElementById('typehead-dropdown-scroller');
-    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight)) {
+    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight)) {
       this.getData();
     }
   }
