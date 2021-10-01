@@ -23,15 +23,12 @@ export class ApprovalButtonComponent implements OnInit {
   includePushAdServerProposal = ['proposalDetail'];
   hideIcon = false;
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
-  isApproval = false;
-  isToBeApprove = false;
   pageId;
   isSubmit = false;
   isPushAdServer = false;
   buttonText;
   confirmModalText;
   approverId;
-  isSubmitToCreateDeal = false;
   cancelText = 'Cancel';
   submitText = 'Submit';
   icon;
@@ -45,9 +42,7 @@ export class ApprovalButtonComponent implements OnInit {
   isLeadApprovalSubmit = false;
   typeName = 'lead';
   // For Button Dropdown
-  buttonGroup = [{ name: 'Approve', value: 'Approve' }, { name: 'Revoke Approvals', value: 'Revoke Approvals' }];
-  isApprovalRequired: boolean;
-  @Output() ifExist = new EventEmitter<{}>();
+  buttonGroup = [];
   lineItemsCount: Boolean;
   leadTypeProgrammatic: boolean;
   currentUserUsername: string;
@@ -122,8 +117,6 @@ export class ApprovalButtonComponent implements OnInit {
       const isApproval = result.findIndex(el => el.name === "submitForApprovals");
       if (isApproval > -1) {
         if (this.isShowApprovalButton) {
-          this.isSubmitToCreateDeal = false;
-          this.ifExist.emit({'type': "isSubmitToCreateDeal", value : this.isSubmitToCreateDeal});
           const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
           if (isCheckTypeForApprovals > -1) {
             let params = {};
@@ -132,25 +125,33 @@ export class ApprovalButtonComponent implements OnInit {
             }
             this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
               if (result) {
-                this.isApproval = result > 0 ? true : false;
-                this.ifExist.emit({'type': "isApproval", value : this.isApproval});
-                this.buttonGroup = [{ name: this.utilService.setClientNameConvention('Submit To OMS'), value: 'Submit' }];
-                this.setApprovalButton(true);
+                this.setSubmitApproval(false, 'Submit To OMS', 'Submit');
               }
             });
           } else {
-            this.buttonGroup = [{ name: this.utilService.setClientNameConvention('Submit For Approval'), value: 'Submit For Approval' }];
-            this.setApprovalButton(false);
+            this.setSubmitApproval(true, 'Submit For Approval', 'Submit For Approval');
           }
         } else {
-          this.buttonGroup = [{ name: this.utilService.setClientNameConvention('Submit To OMS'), value: 'Submit' }];
-          this.setApprovalButton(true);
+          this.setSubmitApproval(true, 'Submit To OMS', 'Submit');
         }
       } else {
-        this.buttonGroup = [{ name: this.utilService.setClientNameConvention('Submit To OMS'), value: 'Submit' }];
-        this.setApprovalButton(true);
+        this.setSubmitApproval(true, 'Submit To OMS', 'Submit');
       }
     });
+  }
+
+  setSubmitApproval(check: boolean, name: string, value: string) {
+    if (check) {
+      this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+        if (result) {
+          this.buttonGroup = [{ name: this.utilService.setClientNameConvention(name), value: value }];
+          this.loaded = true;
+        }
+      });
+    } else {
+      this.buttonGroup = [{ name: this.utilService.setClientNameConvention(name), value: value }];
+      this.loaded = true;
+    }
   }
 
   async checkForLeadApproval() {
@@ -158,7 +159,7 @@ export class ApprovalButtonComponent implements OnInit {
     params['fields'] = 'show_submit_for_approval_button,show_submit_to_deal_button';
     params['id'] = this.pageId;
 
-    await this.api.getLead('', params).subscribe(res => {
+    await this.api.getLead('', params).toPromise().then(res => {
       if (res && res['results'] && res['results'][0]) {
         this.isSidestepAllowed = res['results'][0]['show_submit_to_deal_button'];
         this.isShowApprovalButton = res['results'][0]['show_submit_for_approval_button'];
@@ -169,17 +170,14 @@ export class ApprovalButtonComponent implements OnInit {
     });
 
     await this.checkForApprovalStatus().then(isApprovalRequired => {
-      this.isApprovalRequired = isApprovalRequired;
       if (isApprovalRequired) {
         this.setSubmitForApproval();
       } else {
-        this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
+        this.api.getLineItemnCountByLeadId(this.pageId).toPromise().then(result => {
           if (result) {
             this.buttonGroup = [{ name: 'Approve', value: 'Approve' }, { name: 'Revoke Approvals', value: 'Revoke Approvals' }];
             this.getApprovalStatus(this.pageId);
-            this.isApproval = result > 0 ? true : false;
             this.loaded = result > 0 ? true : false;
-            this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
           }
         });
       }
@@ -188,39 +186,22 @@ export class ApprovalButtonComponent implements OnInit {
 
   getApprovalStatus(leadId) {
     let isApprovalForMe = false;
-    this.api.getApprovalStatusByLead(leadId).subscribe(result => {
+    this.api.getApprovalStatusByLead(leadId).toPromise().then(result => {
       if (result) {
         Object.keys(result.groups).forEach(key => {
           if (result.groups[key]['users'].some(el => el.user__username === this.currentUserUsername)) {
             isApprovalForMe = true;
-            this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-              if (result) {
-                this.isApproval = result > 0 ? true : false;
-                this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
-                this.setSubmitOms();
-              }
-            });
           }
         });
         if (!isApprovalForMe) {
           this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
         }
+        this.setSubmitOms();
       }
     }, (error) => {
       if (!isApprovalForMe) {
         this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
-      }
-    });
-  }
-
-  setApprovalButton(isSubmitToCreateDeal) {
-    this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-      if (result) {
-        this.isApproval = result > 0 ? true : false;
-        this.loaded = result > 0 ? true : false;
-        this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
-        this.isSubmitToCreateDeal = isSubmitToCreateDeal;
-        this.ifExist.emit({ 'type': "isSubmitToCreateDeal", value: this.isSubmitToCreateDeal });
+        this.setSubmitOms();
       }
     });
   }
@@ -276,6 +257,26 @@ export class ApprovalButtonComponent implements OnInit {
           this.setSubmitForApprovalToaster('error');
           this.loaded = false;
           this.checkForLeadApproval();
+        }
+      });
+    }
+  }
+
+  submitToOms() {
+    this.isSubmit = true;
+    if (this.pageId) {
+      this.api.postBaseURL('core/lead/' + this.pageId + '/submit_for_approvals/', { "lead_id": this.pageId }).subscribe(res => {
+        if (res) {
+          this.isSubmit = false;
+          this.dataShare.closeDialogBox();
+          this.setSubmitForApprovalToaster('success');
+        }
+      }, err => {
+        if (err) {
+          this.isSubmit = false;
+          this.dataShare.closeDialogBox();
+          this.setSubmitForApprovalToaster('error');
+          this.loaded = false;
         }
       });
     }
@@ -464,7 +465,6 @@ export class ApprovalButtonComponent implements OnInit {
     switch (this.buttonText) {
       case ('Submit For Approval'):
       case ('Submit'):
-      case ('Submit To OMS'):
         this.submitApprovalForLead();
         break;
       case ('Approve'):
@@ -476,6 +476,8 @@ export class ApprovalButtonComponent implements OnInit {
       case ('Revoke Approvals'):
         this.revokeApprovals();
         break;
+      case ('Submit To OMS'):
+        this.submitToOms();
     }
   }
 
@@ -501,14 +503,12 @@ export class ApprovalButtonComponent implements OnInit {
               if (pushData && pushData.details) {
                 this.campaignData = pushData;
                 if (context === 'campaign') {
-                  this.isApproval = pushData.goalsCount > 0 ? true : false;
+                  this.pushToMultipleGoals = pushData.goalsCount > 0 ? true : false;
                 } else {
-                  this.isApproval = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
+                  this.pushToMultipleGoals = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
                 }
-                this.ifExist.emit({ 'type': "isApproval", value: this.isApproval });
                 pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
-                //  this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
-                this.isApprovalRequired = pushData.adServers.length > 1 ? false : true;
+                this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
                 this.loaded = true;
                 if (pushData.adServers.length > 0) {
                   pushData.adServers.forEach(adServer => {
@@ -534,12 +534,12 @@ export class ApprovalButtonComponent implements OnInit {
       this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.pageId, 'name': 'Test Lead', 'page': 'leadDetails', 'tab': 'approvalPane' });
     } else {
       this.buttonText = option;
+      this.cancelText = 'Cancel';
 
       switch (option) {
         case 'Submit':
           this.confirmModalText = 'Are you sure you want to submit this ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items to OMS?';
           this.submitText = this.utilService.setClientNameConvention('Submit To OMS');
-          this.cancelText = 'Cancel';
           break;
         case 'Submit To OMS':
           if (this.leadTypeProgrammatic) {
@@ -548,12 +548,10 @@ export class ApprovalButtonComponent implements OnInit {
             this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create campaigns and goals in the system. Please note that this is only temporary and approvals are required to push to ad server.';
           }
           this.submitText = this.utilService.setClientNameConvention('Submit To OMS');
-          this.cancelText = 'Cancel';
           break;
         case 'Revoke Approvals':
           this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
           this.submitText = 'Revoke';
-          this.cancelText = 'Cancel';
           break;
         case 'Submit For Approval':
           if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
@@ -562,7 +560,6 @@ export class ApprovalButtonComponent implements OnInit {
             this.confirmModalText = 'Are you sure you want to submit the ' + this.utilService.setClientNameConvention(this.typeName) + ' and all the line items under it for approval?';
           }
           this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText' ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
-          this.cancelText = 'Cancel';
           break;
         default:
           this.confirmModalText = option === 'all Ad' ? `Are you sure you want to push this campaign to ${(this.adServerPush.map(el => el.type).join(', '))} Servers?` : `Are you sure you want to push this campaign to ${option} Ad Server?`;
@@ -586,11 +583,14 @@ export class ApprovalButtonComponent implements OnInit {
             this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create campaigns and goals in Voiro', 'success');
           }
           break;
+        case ('Submit'):
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted successfully', 'error');
+          break;
         default:
           if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' pushed to DAM successfully', 'success');
           } else {
-            this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully' : this.utilService.setClientNameConvention(this.typeName) + ' submitted successfully', 'success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been submitted for approvals successfully', 'error');
           }
           break;
       }
@@ -599,11 +599,14 @@ export class ApprovalButtonComponent implements OnInit {
         case ('Submit To OMS'):
           this.utilService.setToast('Approvals have not been sidestepped', 'error');
           break;
+        case ('Submit'):
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
+          break;
         default:
           if (this.utilService.setClientNameConvention('Submit For Approval') == 'Push To DAM') {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been pushed to DAM', 'error');
           } else {
-            this.utilService.setToast(!this.isSubmitToCreateDeal ? this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals' : this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted', 'error');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been submitted for approvals', 'error');
           }
           break;
       }

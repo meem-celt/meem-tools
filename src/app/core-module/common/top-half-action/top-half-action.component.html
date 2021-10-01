@@ -1,5 +1,5 @@
 <div class="d-flex flex-row align-items-center justify-content-end">
-    <div class="px-0 d-flex flex-row justify-content-end" [ngClass] = "isApproval && !isSubmitToCreateDeal ? 'col-9' : isToBeApprove || isSubmitToCreateDeal  ? 'col-10  ml-3' : 'col-12'">
+    <div class="px-0 d-flex flex-row justify-content-end col-9">
         <div class="hover-options loadingAnim">
             <div class="d-flex flex-row justify-content-end align-items-center">
                 <!-- <div *ngIf="!hideIcon" class="mr-24 action">
@@ -45,5 +45,5 @@
         </div>
         <app-top-half-button [ngClass]="!isApproval ? 'mr-0' : ''"></app-top-half-button>
     </div>
-    <app-approval-button (ifExist)="checkIfExist($event)"></app-approval-button>
+    <app-approval-button></app-approval-button>
 </div>
