@@ -102,7 +102,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		let context = 'campaign';
 		this.service.getCampaignPushStatus(context, this.id).subscribe(campaignData => {
 			if (campaignData && campaignData.campaignPushStatus) {
-				if (campaignData.campaignPushStatus === 'NOT PUSHED') {
+				if (campaignData.campaignPushStatus === 'NOT PUSHED' && !this.goalPushComponent) {
 					this.getData(this.id);
 					this.loaded = true;
 				} else {

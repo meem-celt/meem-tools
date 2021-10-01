@@ -9,7 +9,7 @@
           [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
           appEllipses>{{ data.name }}</span>
 
-        <div *ngIf="goalPushComponent && data.errors && data.status === 'Progress'">
+        <div *ngIf="goalPushComponent && data.status === 'NOT PUSHED'">
           <div *ngTemplateOutlet="goalQueue"></div>
         </div>
 
@@ -30,7 +30,8 @@
         <span *ngIf="data.name"
           [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
           appEllipses>{{ data.name }}</span>
-        <div *ngIf="goalPushComponent && data.errors && data.status === 'Progress'">
+
+        <div *ngIf="goalPushComponent && data.status === 'NOT PUSHED'">
           <div *ngTemplateOutlet="goalQueue"></div>
         </div>
 
