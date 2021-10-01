@@ -355,6 +355,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       }
       let temp = [];
       await element['goals'].forEach(el => {
+        Object.assign(el, {'lineItem': element['id']} );
         if (element['goals'].length === 1 && !el['is_pushed_to_adserver']) {
           if (el && el.hasOwnProperty('server') && Number.isInteger(el['server']['id']) && 
               lineItemData && lineItemData.hasOwnProperty('server') && lineItemData['server']['id'] 
@@ -364,7 +365,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         temp.push(this.formValidataion(el, processed));
       });
       if (Array.isArray(element['goals']) && element['goals'].length === 0 && lineItemData) {
-        const goal = this.formValidataion(Object.assign({}, lineItemData, {'name': element['name'].concat('_1'), 'campaign': this.campaign}), processed);
+        const extraData = {
+          'lineItem': element['id'],
+          'name': element['name'].concat('_1'),
+          'campaign': this.campaign
+        }
+        const goal = this.formValidataion(Object.assign({}, lineItemData, extraData), processed);
         if (goal) {
           temp.push(goal);
         }
@@ -390,7 +396,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
         return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
-                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 'server': processed ? current_adserver['id'] : value['server']});
+                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 
+                'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem'] });
       }
     }
   }
