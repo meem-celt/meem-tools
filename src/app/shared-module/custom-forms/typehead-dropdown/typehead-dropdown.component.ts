@@ -57,8 +57,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
     value().then(data => {
       if(data) {
-        this.form.controls[this.fields.key].setValue(data);
-        this.setValueOnChange();}
+        if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+          this.form.controls[this.fields.key].setValue(data);
+          this.setValueOnChange();
+        }
+       }
     });
     this.form.controls[this.fields.key]
       .valueChanges
