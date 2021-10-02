@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -22,7 +22,6 @@ export class ApprovalButtonComponent implements OnInit {
   includePushAdServerCampaign = ['campaignDetail'];
   includePushAdServerProposal = ['proposalDetail'];
   hideIcon = false;
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   pageId;
   isSubmit = false;
   isPushAdServer = false;
@@ -41,7 +40,6 @@ export class ApprovalButtonComponent implements OnInit {
   adServerConfig;
   isLeadApprovalSubmit = false;
   typeName = 'lead';
-  // For Button Dropdown
   buttonGroup = [];
   lineItemsCount: Boolean;
   leadTypeProgrammatic: boolean;
@@ -63,7 +61,6 @@ export class ApprovalButtonComponent implements OnInit {
     private errorsHandling: ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
-    private cdr: ChangeDetectorRef,
     private utilService: UtilsService
   ) {
     this.excludedRoutes.forEach(route => {
@@ -106,13 +103,46 @@ export class ApprovalButtonComponent implements OnInit {
     });
   }
 
-  ngAfterViewInit() {
-    this.cdr.detectChanges();
-  }
+  async checkForLeadApproval() {
+    let params = {};
+    params['fields'] = 'show_submit_for_approval_button,show_submit_to_deal_button';
+    params['id'] = this.pageId;
 
-  toggleRevenueReconcilation() {
-    //open recon side pane in lead and goal detail page
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
+    await this.api.getLead('', params).toPromise().then(res => {
+      if (res && res['results'] && res['results'][0]) {
+        this.isSidestepAllowed = res['results'][0]['show_submit_to_deal_button'];
+        this.isShowApprovalButton = res['results'][0]['show_submit_for_approval_button'];
+      } else {
+        this.isSidestepAllowed = false;
+        this.isShowApprovalButton = false;
+      }
+    });
+
+    await this.api.getApprovalStatusByLead(this.pageId).toPromise().then(result => {
+      if (result) {
+        this.api.getLineItemnCountByLeadId(this.pageId).toPromise().then(res => {
+          if (res && res > 0) {
+            if (result['no_approval_required']) {
+              this.setSubmitForApproval();
+            } else {
+              let isApprovalForMe = false;
+              Object.keys(result.groups).forEach(key => {
+                if (result.groups[key]['users'].some(el => el.user__username === this.currentUserUsername)) {
+                  isApprovalForMe = true;
+                }
+              });
+              if (isApprovalForMe) {
+                this.buttonGroup = [{ name: 'Approve', value: 'Approve' }, { name: 'Revoke Approvals', value: 'Revoke Approvals' }];
+              } else {
+                this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
+              }
+              this.setSubmitOms();
+              this.loaded = true;
+            }
+          }
+        });
+      }
+    });
   }
 
   setSubmitForApproval() {
@@ -129,98 +159,40 @@ export class ApprovalButtonComponent implements OnInit {
             }
             this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
               if (result) {
-                this.setSubmitApproval(false, 'Submit To OMS', 'Submit');
+                this.setSubmitText('Submit To OMS', 'Submit');
               }
             });
           } else {
-            this.setSubmitApproval(true, 'Submit For Approval', 'Submit For Approval');
+            this.setSubmitText('Submit For Approval', 'Submit For Approval');
           }
         } else {
-          this.setSubmitApproval(true, 'Submit To OMS', 'Submit');
+          this.setSubmitText('Submit To OMS', 'Submit');
         }
       } else {
-        this.setSubmitApproval(true, 'Submit To OMS', 'Submit');
+        this.setSubmitText('Submit To OMS', 'Submit');
       }
     });
   }
 
-  setSubmitApproval(check: boolean, name: string, value: string) {
-    if (check) {
-      this.api.getLineItemnCountByLeadId(this.pageId).subscribe(result => {
-        if (result) {
-          this.buttonGroup = [{ name: this.utilService.setClientNameConvention(name), value: value }];
-          this.loaded = true;
-        }
+  setSubmitText(name: string, value: string) {
+    this.buttonGroup = [{ name: this.utilService.setClientNameConvention(name), value: value }];
+    this.loaded = true;
+  }
+
+  async setSubmitOms() {
+    if (this.isSidestepAllowed) {
+      if (this.buttonGroup.findIndex(el => el.value == 'Submit To OMS') == -1) {
+        this.buttonGroup.push({ name: this.utilService.setClientNameConvention('Submit To OMS'), value: 'Submit To OMS' });
+      }
+  
+      await this.api.getBaseURL('core/lead/?fields=id,name&leadType__name__in=Programmatic Guaranteed,Preferred Deal&id=' + this.pageId).toPromise().then((result) => {
+        this.leadTypeProgrammatic = (result && result['results'] && result['results'].length > 0) ? true : false;
       });
     } else {
-      this.buttonGroup = [{ name: this.utilService.setClientNameConvention(name), value: value }];
-      this.loaded = true;
+      if (this.buttonGroup.findIndex(el => el.value == 'Submit To OMS') != -1) {
+        this.buttonGroup.splice(this.buttonGroup.findIndex(el => el.value == 'Submit To OMS'), 1);
+      }
     }
-  }
-
-  async checkForLeadApproval() {
-    let params = {};
-    params['fields'] = 'show_submit_for_approval_button,show_submit_to_deal_button';
-    params['id'] = this.pageId;
-
-    await this.api.getLead('', params).toPromise().then(res => {
-      if (res && res['results'] && res['results'][0]) {
-        this.isSidestepAllowed = res['results'][0]['show_submit_to_deal_button'];
-        this.isShowApprovalButton = res['results'][0]['show_submit_for_approval_button'];
-      } else {
-        this.isSidestepAllowed = false;
-        this.isShowApprovalButton = false;
-      }
-    });
-
-    await this.checkForApprovalStatus().then(isApprovalRequired => {
-      if (isApprovalRequired) {
-        this.setSubmitForApproval();
-      } else {
-        this.api.getLineItemnCountByLeadId(this.pageId).toPromise().then(result => {
-          if (result) {
-            this.buttonGroup = [{ name: 'Approve', value: 'Approve' }, { name: 'Revoke Approvals', value: 'Revoke Approvals' }];
-            this.getApprovalStatus(this.pageId);
-            this.loaded = result > 0 ? true : false;
-          }
-        });
-      }
-    });
-  }
-
-  getApprovalStatus(leadId) {
-    let isApprovalForMe = false;
-    this.api.getApprovalStatusByLead(leadId).toPromise().then(result => {
-      if (result) {
-        Object.keys(result.groups).forEach(key => {
-          if (result.groups[key]['users'].some(el => el.user__username === this.currentUserUsername)) {
-            isApprovalForMe = true;
-          }
-        });
-        if (!isApprovalForMe) {
-          this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
-        }
-        this.setSubmitOms();
-      }
-    }, (error) => {
-      if (!isApprovalForMe) {
-        this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
-        this.setSubmitOms();
-      }
-    });
-  }
-
-  async checkForApprovalStatus() {
-    let isApprovalRequired = false;
-    await this.api.getApprovalStatusByLead(this.pageId).toPromise().then(res => {
-      if (res) {
-        if (res['no_approval_required']) {
-          isApprovalRequired = true;
-        }
-        return isApprovalRequired;
-      }
-    });
-    return isApprovalRequired;
   }
 
   submitApprovalForLead() {
@@ -269,7 +241,7 @@ export class ApprovalButtonComponent implements OnInit {
   submitToOms() {
     this.isSubmit = true;
     if (this.pageId) {
-      this.api.postBaseURL('core/lead/' + this.pageId + '/submit_for_approvals/', { "lead_id": this.pageId }).subscribe(res => {
+      this.api.postBaseURL('core/lead/' + this.pageId + '/submit_to_deal/', { "lead_id": this.pageId }).subscribe(res => {
         if (res) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
@@ -617,20 +589,9 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  async setSubmitOms() {
-    if (this.isSidestepAllowed) {
-      if (this.buttonGroup.findIndex(el => el.value == 'Submit To OMS') == -1) {
-        this.buttonGroup.push({ name: this.utilService.setClientNameConvention('Submit To OMS'), value: 'Submit To OMS' });
-      }
-  
-      await this.api.getBaseURL('core/lead/?fields=id,name&leadType__name__in=Programmatic Guaranteed,Preferred Deal&id=' + this.pageId).toPromise().then((result) => {
-        this.leadTypeProgrammatic = (result && result['results'] && result['results'].length > 0) ? true : false;
-      });
-    } else {
-      if (this.buttonGroup.findIndex(el => el.value == 'Submit To OMS') != -1) {
-        this.buttonGroup.splice(this.buttonGroup.findIndex(el => el.value == 'Submit To OMS'), 1);
-      }
-    }
+  toggleRevenueReconcilation() {
+    //open recon side pane in lead and goal detail page
+    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
   ngOnDestroy() {
