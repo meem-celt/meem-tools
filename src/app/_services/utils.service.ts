@@ -252,7 +252,7 @@ export class UtilsService {
      const checkForKey = fields.metaData['setValueBasedOnKeysValue']['checkForKey'];
      const url = fields.metaData['setValueBasedOnKeysValue']['url'];
      const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
-     if(data[checkForKey] && !data[checkForKey][mandatorykey]) {
+     if(data[checkForKey] && data[checkForKey].hasOwnProperty('id') && !data[checkForKey][mandatorykey]) {
        data[checkForKey] =  await this.service.getBaseURL(url + data[checkForKey]['id']).toPromise().then(res => {
           if(res && res.results) {
             return  res.results[0];
