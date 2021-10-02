@@ -3,7 +3,7 @@ import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/c
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
 
 import { AuthenticationService } from '../_services/authentication.service';
-import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
+import { filter, take, switchMap, catchError } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
 
@@ -67,11 +67,7 @@ export class JwtInterceptor implements HttpInterceptor {
                     this.authenticationService.logout();
                     this.router.navigateByUrl("/");
                     return throwError(e);
-                }),
-                finalize(() => {
-                 this.refreshTokenInProgress = false;
-            }
-                )
+                })
             );
         } else {
             return this.refreshTokenSubject.pipe(
