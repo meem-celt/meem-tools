@@ -10,6 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
 export class SingleEntityDeliveryDetailsFormComponent implements OnInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
+  @Output() public outputDeliveryDetailsFormListener = new EventEmitter<boolean>();
   
   @Input() id: number;
   @Input() submit: number;

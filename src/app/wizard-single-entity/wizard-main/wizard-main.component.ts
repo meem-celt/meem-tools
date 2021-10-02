@@ -477,7 +477,7 @@ export class WizardMainComponent implements OnInit {
   }
 
   listenForChange(event) {
-    if (this.activeWizardTab && this.activeWizardTab.meta['populateMetadataModal']) {
+    if (this.activeWizardTab && this.activeWizardTab.meta && this.activeWizardTab.meta['populateMetadataModal']) {
       const lookUpKeys = this.activeWizardTab.meta['populateMetadataModal']['lookUpKeys'];
       const lookUpKey = this.activeWizardTab.meta['populateMetadataModal']['key'];
       let isListnerFormValid = true;
@@ -526,6 +526,13 @@ export class WizardMainComponent implements OnInit {
             });
         }
       }
+    }
+  }
+
+  listenForDeliveryDetailsChange(event) {
+    if (this.activeWizardTab && this.activeWizardTab.meta && this.activeWizardTab.meta['setcampaignAdTargetDefaults']) {
+      const meta = this.activeWizardTab.meta['setcampaignAdTargetDefaults'];
+      this.wizardService.setcampaignAdTargetDefaults(event, meta);
     }
   }
 }
