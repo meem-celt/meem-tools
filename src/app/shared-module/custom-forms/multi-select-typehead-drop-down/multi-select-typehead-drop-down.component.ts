@@ -81,10 +81,16 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(filteredArr);
       this.valueDropDown = filteredArr;
     }
-    const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
-    value().then(data => {
-      if (data) { setTimeout(() => { this.setValue(data); this.updateValue([data]) }, 500); }
-    });
+     setTimeout(res => {
+      const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+      value().then(data => {
+        if (data) {
+            if (this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+              this.setValue(data); this.updateValue([data]);
+            }
+        }
+      });
+     },500);
     this.cdr.detectChanges();
   }
 

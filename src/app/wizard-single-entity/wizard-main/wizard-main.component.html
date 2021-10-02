@@ -44,7 +44,7 @@
                         [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="isFormValid=$event;" (outputFormListener)="listenForChange($event)"></wizard-basic-detail-form>
                     <single-entity-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
+                        (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;" (outputDeliveryDetailsFormListener)="listenForDeliveryDetailsChange($event)">
                     </single-entity-delivery-details-form>
                     <single-entity-targeting 
                         *ngSwitchCase="'targetingComponent'" 
