@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
+import { Subscription } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -10,6 +11,8 @@ export class MetaDataAutoPopulateService {
   modalSubscription;
   isMetaDataPopulate;
   isModalOpen  = false;
+  isSetCampaignAdTargetDefaultsDFP = false;
+  changeListnerSubscriber: Subscription;
   constructor(private dataShare: DataShareService,
     private service: ApiService) { }
 
@@ -107,7 +110,7 @@ export class MetaDataAutoPopulateService {
         }
       });
       if(mappingObj && typeof(mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
-        let newMappingObj = Utility.renameKeyWithNewName(mappingObj, obj)
+        let newMappingObj = Utility.renameKeyWithNewName(mappingObj, obj);
         obj = { ...obj, ...newMappingObj };
       }
 
@@ -125,5 +128,51 @@ export class MetaDataAutoPopulateService {
       this.dataShare.closeDialogBox();
     });
   }
+  
+  setcampaignAdTargetDefaults(event, meta) {
+    const lookUpKey = meta['lookUpKey'];
+    if (event && event.controls && lookUpKey && event.controls.hasOwnProperty(lookUpKey)) {
+      this.changeListnerSubscriber = event.controls[lookUpKey].valueChanges.subscribe(res => {
+        console.log(res)
+        if (res && res.hasOwnProperty('id') && !this.isSetCampaignAdTargetDefaultsDFP) {
+          this.isSetCampaignAdTargetDefaultsDFP = true;
+          let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+          if (wizard && wizard[meta['lookUpServerKey']] && wizard[meta['lookUpServerKey']]['name'] === meta['lookUpServerValue']) {
+            this.service.getBaseURL(meta['url'] + res['id']).subscribe(data => {
+              if (data && data.results && data.results.length > 0) {
+                let filterRes = data.results.filter(el => { if (el && el[lookUpKey]) { delete el[lookUpKey] } return el });
+                let mappingObj = meta['mappingObj'];
+                if (mappingObj && typeof (mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
+                  let newMappingObj = Utility.renameKeyWithNewName(mappingObj, filterRes[0]);
+                  filterRes[0] = { ...filterRes[0], ...newMappingObj };
+                }
+                if (filterRes && filterRes.length > 0) {
+                  Object.keys(filterRes[0]).forEach(key => {
+                    if (event.controls[key] && key !== lookUpKey) {
+                      const value = {
+                        'id' : filterRes[0][key]['id'],
+                        'name' : filterRes[0][key]['name']
+                      }
+                      event.controls[key].setValue(value);
+                    }
+                  });
+                }
+              }
+              this.isSetCampaignAdTargetDefaultsDFP = false;
+            }, (err) => {
+              if (err) {
+                this.isSetCampaignAdTargetDefaultsDFP = false;
+              }
+            });
+          } else {
+            this.isSetCampaignAdTargetDefaultsDFP = false;
+          }
+        }
+      });
+    }
+  }
 
+  ngOnDestroy() {
+    this.changeListnerSubscriber.unsubscribe();
+  }
 }
