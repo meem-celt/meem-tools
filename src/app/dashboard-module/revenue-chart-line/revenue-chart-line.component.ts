@@ -1,5 +1,5 @@
  
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -7,25 +7,23 @@ import { PrefrencesService } from '../../_services/preferences.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import {
-  ILineChartOptions,
-} from 'chartist';
+import { ILineChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
 import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfYear, add, format } from 'date-fns';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { addMonths } from 'date-fns';
+import { MixpanelService } from '../../_services/mixpanel.service';
+
 @Component({
   selector: 'app-revenue-chart-line',
   templateUrl: './revenue-chart-line.component.html',
   styleUrls: ['./revenue-chart-line.component.scss']
 })
-export class RevenueChartLineComponent implements OnInit {
-
+export class RevenueChartLineComponent {
   type: ChartType = 'Line';
   max_currency: any;
   initialLoad: boolean = false;
@@ -176,7 +174,13 @@ export class RevenueChartLineComponent implements OnInit {
     }
   }
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.lastYear = addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
@@ -443,6 +447,7 @@ export class RevenueChartLineComponent implements OnInit {
   }
 
   getData(passedParams, passedYear, totalLength) {
+    this.startTime = new Date().getTime();
     this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
       this.totalDataFecth += 1;
       // If a dimension has been selected, we need to refine the API response further.
@@ -582,15 +587,12 @@ export class RevenueChartLineComponent implements OnInit {
         setTimeout(res => {
           this.revenueGraphData.series.forEach(series => {
             this.getChartColor(series);
-         });
+          });
         },100);
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
-  }
-
-  ngOnInit() {
-
-
   }
 
   resetDate() {
@@ -616,4 +618,9 @@ export class RevenueChartLineComponent implements OnInit {
       }
     }
   } 
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Revenue: ' + this.selectedDimension.label, this.expand, this.startTime, this.endTime);
+  }
 }

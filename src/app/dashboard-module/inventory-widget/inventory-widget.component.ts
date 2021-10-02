@@ -1,16 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
-import {
-  IChartistData,
-  IPieChartOptions,
-} from 'chartist';
+import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-inventory-widget',
@@ -18,8 +16,7 @@ import { toDate, startOfMonth, startOfYear } from 'date-fns';
   styleUrls: ['./inventory-widget.component.scss'],
   animations: [topHalfLoadingAnimation]
 })
-export class InventoryWidgetComponent implements OnInit {
-
+export class InventoryWidgetComponent {
   type: ChartType = 'Pie';
   resultArrived: boolean = false;
   resultEmpty: boolean = false;
@@ -57,7 +54,12 @@ export class InventoryWidgetComponent implements OnInit {
     ],
   };
 
-  constructor(private apiService: ApiService, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.changeDateRange(false);
     this.getData();
     this.preference.getPreferences().subscribe(result => {
@@ -77,6 +79,7 @@ export class InventoryWidgetComponent implements OnInit {
   }
 
   getData() {
+    this.startTime = new Date().getTime();
     this.resultArrived = false;
     this.inventoryWidgetData.series = [];
     this.inventoryWidgetData.labels = [];
@@ -128,8 +131,13 @@ export class InventoryWidgetComponent implements OnInit {
       this.resultArrived = true;
       this.initialLoad = true;
       }, 500);
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     })
   }
 
-  ngOnInit() { }
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Inventory', false, this.startTime, this.endTime);
+  }
 }

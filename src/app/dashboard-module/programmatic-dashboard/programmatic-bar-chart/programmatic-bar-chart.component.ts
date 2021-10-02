@@ -2,7 +2,7 @@ import { Component, OnInit, ChangeDetectorRef, Output, EventEmitter, Input, Simp
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
-import { toDate, sub, format, differenceInCalendarDays, addBusinessDays, addDays, subDays } from 'date-fns';
+import { toDate, format, differenceInCalendarDays, addDays, subDays } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
@@ -14,6 +14,7 @@ import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip'
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { ProgrammaticUtlity } from './../programmatic.utility';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-programmatic-bar-chart',
@@ -182,7 +183,13 @@ export class ProgrammaticBarChartComponent implements OnInit {
   isRightIconHidden = false;
   isLeftIconHidden = false;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, private preference: PrefrencesService, 
+    private mixpanelService: MixpanelService) {
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'programmaticPartner',
@@ -396,6 +403,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
   }
 
   getData(passedParams, partner, totalLength) {
+    this.startTime = new Date().getTime();
     let dateRangeCount;
     if (this.selectedDateRange.value === 'MTD') {
       dateRangeCount = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
@@ -530,6 +538,8 @@ export class ProgrammaticBarChartComponent implements OnInit {
         'startDateRange': this.startDateRange, 'endDateRange': this.endDateRange
       });
       this.cdr.detectChanges();
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
   }
 
@@ -600,6 +610,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
       }
     }
   }
+  
   sortProperties(obj)
   {
     // convert object into array
@@ -614,5 +625,10 @@ export class ProgrammaticBarChartComponent implements OnInit {
       return b[1]-a[1]; // compare numbers
     });
     return sortable; // array in format [ [ key1, val1 ], [ key2, val2 ], ... ]
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Indirect Data', this.isExpanded, this.startTime, this.endTime);
   }
 }

@@ -1,10 +1,5 @@
-import { Component, HostListener, ViewChild, ElementRef, Renderer2 } from '@angular/core';
-import {
-  IChartistAnimationOptions,
-  IChartistData,
-  ILineChartOptions,
-  FixedScaleAxis
-} from 'chartist';
+import { Component, ViewChild, ElementRef } from '@angular/core';
+import { IChartistAnimationOptions, IChartistData, ILineChartOptions, FixedScaleAxis } from 'chartist';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import { ApiService } from '../../_services/api.service';
 import { Notch } from './notch';
@@ -12,6 +7,7 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { addDays, eachDayOfInterval } from 'date-fns';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-notch',
@@ -93,8 +89,13 @@ export class NotchComponent {
   @ViewChild('targetArrow') targetArrow: ElementRef;
   @ViewChild('bookedArrow') bookedArrow: ElementRef;
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   constructor(private service: ApiService,
-    private preference: PrefrencesService, private renderer: Renderer2) {
+    private preference: PrefrencesService, 
+    private mixpanelService: MixpanelService) {
       this.screenWidth = window.screen.width;
       this.preference.getPreferences().subscribe(result => {
         this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -143,6 +144,7 @@ export class NotchComponent {
   }
 
   getData() {
+    this.startTime = new Date().getTime();
     this.service.getNotchData().subscribe((result) => {
       this.resultData = result;
       this.getWidth();
@@ -203,6 +205,8 @@ export class NotchComponent {
         ticks: ticks,
         low: 0
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     }, error => {
       console.log(error);
       if (!this.ran) {
@@ -233,6 +237,11 @@ export class NotchComponent {
         this.targetArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
       }
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Sticky Header Widget', false, this.startTime, this.endTime);
   }
 }
 

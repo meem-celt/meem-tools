@@ -1,0 +1,174 @@
+import { Injectable } from '@angular/core';
+import mixpanel from 'mixpanel-browser';
+import { differenceInDays } from 'date-fns'
+
+@Injectable({
+  providedIn: 'root'
+})
+export class MixpanelService {
+  mixPanelEnabled: boolean;
+  currentPage: string;
+  superProperties: {};
+  userDetails: {};
+  attemptsTaken = 0;
+  optionSelected: string;
+  tabName: string;
+  tabExpand: boolean;
+  dataTableFilter: string;
+
+  constructor() { }
+
+  initializeMixPanel(mixPanelProjectToken) {
+    mixpanel.init(mixPanelProjectToken);
+  }
+
+  addSuperProperties() {
+    this.userDetails = JSON.parse(sessionStorage.getItem('userProfileDetails'));
+    this.superProperties = {
+      UserId: this.userDetails['id'],
+      RegistrationDate: this.userDetails['date_joined'],
+      Environment: window.location['hostname'],
+      UserName: this.userDetails['username'],
+      UserTeam: this.userDetails['user_team'] ? this.userDetails['user_team']['name'] : '',
+      UserOrg: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : ''
+    };
+  }
+
+  /********** PAGE LOADED EVENTS **********/
+  pageLoaded(previousUrl: string, currentUrl: string, timeSpentOnLastPage: number) {
+    this.currentPage = currentUrl;
+    let obj = {
+      'PageName': this.currentPage,
+      'PreviousPage': previousUrl,
+      'TimeSpentOnLastPage': timeSpentOnLastPage
+    };
+    this.track('PageLoaded', obj);
+  }
+  
+  detailPageLoad(name: string, data: any) {
+    this.track(name, data);
+  }
+
+  /********** LOGIN EVENTS **********/
+  loggedIn() {
+    let obj = {
+      'DaysSinceLastLogin': differenceInDays(new Date(), new Date(this.userDetails['last_login'])),
+      'AttemptsTaken': ++this.attemptsTaken
+    };
+    this.track('LoggedIn', obj);
+    this.attemptsTaken = 0;
+  }
+
+  loginError(errorDetails: string) {
+    mixpanel.track('LoginError', {
+      'ErrorType': errorDetails,
+      'Attempt': ++this.attemptsTaken
+    });
+  }
+
+  /********** REVENUE DRILL DOWN EVENTS **********/
+  toggleButtonSelected(optionSelected: string) {
+    this.optionSelected = optionSelected;
+    this.track('ToggleButtonSelected', { 'OptionSelected': this.optionSelected });
+  }
+
+  /********** DATATABLE EVENTS **********/
+  tabClicked(name: string, expanded: boolean) {
+    this.tabName = name;
+    this.tabExpand = expanded;
+    let obj = {
+      'PageName': this.currentPage,
+      'Name': this.tabName,
+      'Expanded': this.tabExpand
+    };
+    if (this.currentPage == 'Revenue Drill-down') {
+      obj['Type'] = this.optionSelected;
+    }
+    this.track('TabClicked', obj);
+  }
+
+  tabExpanded(expanded: boolean) {
+    this.tabClicked(this.tabName, expanded);
+  }
+
+  setDataTableFilter(filters: any) {
+    this.dataTableFilter = filters;
+  }
+
+  dataTableUpdated(startTime: number, endTime: number) {
+    let obj = {
+      'Filters': this.dataTableFilter,
+      'DataTableName': this.tabName,
+      'PageName': this.currentPage,
+      'Expanded': this.tabExpand,
+      'LoadTime': endTime - startTime
+    };
+    this.track('DataTableUpdated', obj);
+  }
+
+  dataTableDownload(fileName: string, downloadSuccess: boolean) {
+    let obj = {
+      'FileName': fileName,
+      'DownloadSuccess': downloadSuccess
+    };
+    this.track('DataTableDownload', obj);
+  }
+
+  /***************** WIDGET EVENTS **************/
+  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number) {
+    let obj = {
+      'PageName': this.currentPage,
+      'WidgetName': name,
+      'Expanded': expanded,
+      'LoadTime': endTime - startTime
+    };
+    this.track('WidgetUpdated', obj);
+  }
+
+  /***************** REPORT EVENTS **************/
+  reportGenerated(format: string, name: string, type: string) {
+    let obj = {
+      'Source': this.currentPage,
+      'ReportType': type,
+      'ReportName': name,
+      'ReportFormat': format
+    };
+    this.track('ReportGenerated', obj);
+  }
+
+  reportHistory(action: string, searchTerm: string) {
+    let obj = {
+      'ReportAction': action,
+      'SearchString': searchTerm
+    };
+    this.track('ReportHistory', obj);
+  }
+
+  reportRefreshed(name: string, values: any, reset: boolean) {
+    let obj = {
+      ...values,
+      'ResetPressed': reset
+    };
+    this.track((name == "Indirect" ? "Indirect" : "Direct") + 'ReportRefreshed', obj);
+  }
+
+  /***************** SIDE PANE EVENT **************/
+  sidePaneEvent(entity: string, type: string, success: boolean, error: string, id: string, timeTaken: number) {
+    let obj = {
+      'Entity': entity,
+      'ID': id,
+      'Type': type,
+      'TimeTaken': timeTaken,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('SidePaneEvent', obj);
+  }
+
+  /***************** MIXPANEL TRACK **************/
+  track(name: string, obj: {}) {
+    if (this.mixPanelEnabled) {
+      mixpanel.track(name, { ...this.superProperties, ...obj });
+    }
+  }
+}

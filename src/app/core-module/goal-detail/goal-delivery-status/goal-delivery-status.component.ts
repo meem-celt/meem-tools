@@ -2,6 +2,7 @@ import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-goal-delivery-status',
@@ -10,16 +11,22 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
   animations: [topHalfLoadingAnimation]
 })
 export class GoalDeliveryStatusComponent implements OnInit {
-
-  constructor(private service: ApiService, private router: Router) { }
   @Output() public expandEvent = new EventEmitter<Boolean>();
   deliveryData = {};
   stateData = { "On Track": '#979797', "Over Performing": '#ffd740', "At Risk": '#ff5252' };
   originalOrder = (): number => {return 0;}
-  expandDeliveryStatus: Boolean;
+  expandDeliveryStatus = false;
   width = "60%";
   loaded = false;
+  
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private service: ApiService, private router: Router, private mixpanelService: MixpanelService) { }
+
   ngOnInit() {
+    this.startTime = new Date().getTime();
     const goalId = this.router.url.split('goalDetail/')[1];
     this.service.getGoalStateDataById(goalId)
       .subscribe((result: any) => {
@@ -37,6 +44,8 @@ export class GoalDeliveryStatusComponent implements OnInit {
         else if (result.state.includes("On Track")) {
           this.deliveryData['On Track'] = "#979797";
         }
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent();
       });
   }
 
@@ -51,12 +60,19 @@ export class GoalDeliveryStatusComponent implements OnInit {
   }
 
   expandView() {
+    this.startTime = new Date().getTime();
     this.expandDeliveryStatus = !this.expandDeliveryStatus;
     this.expandEvent.emit(this.expandDeliveryStatus);
+    this.endTime = new Date().getTime();
+    this.mixpanelWidgetEvent();
   }
 
   getPercentage(bookedRevenue, deliveredRevenue) {
     return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
   }
 
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Goal Delivery Status', this.expandDeliveryStatus, this.startTime, this.endTime);
+  }
 }

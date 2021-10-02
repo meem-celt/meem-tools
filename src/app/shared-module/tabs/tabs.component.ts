@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, OnInit, AfterViewChecked } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -8,6 +8,7 @@ import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimat
 import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-tabs',
@@ -82,7 +83,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     private router: Router,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private mixpanelService: MixpanelService) {
       this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
         if (result) {
           this.loaded = false;
@@ -231,6 +233,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
 
     this.dataShare.setTabChanged(true);
+    this.mixPanelTabClickedEvent(activeTab);
   }
 
   filterTabs(data, option) {
@@ -280,6 +283,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   updateCount(event) {
     this.rowCount[this.active] = event;
+    this.getTabCount();
   }
 
   getTabCountFuncs(element, totalTabs, index) {
@@ -640,6 +644,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       }
     });
     return index;
+  }
+
+  // Function for Mixpanel Tracking
+  mixPanelTabClickedEvent(activeTab: any) {
+    this.mixpanelService.tabClicked(activeTab.displayName, this.isDynamicTabExpanded);
   }
 
   ngOnDestroy() {

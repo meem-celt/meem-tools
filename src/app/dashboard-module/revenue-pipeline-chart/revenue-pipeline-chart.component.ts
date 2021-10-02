@@ -1,10 +1,11 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfMonth } from 'date-fns';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-revenue-pipeline-chart',
@@ -12,8 +13,7 @@ import { toDate, startOfMonth } from 'date-fns';
   styleUrls: ['./revenue-pipeline-chart.component.scss'],
   animations: [topHalfLoadingAnimation]
 })
-export class RevenuePipelineChartComponent implements OnInit {
-
+export class RevenuePipelineChartComponent {
   initialLoad: boolean = false;
   resultEmpty: boolean = false;
   screenWidth: number;
@@ -53,7 +53,12 @@ export class RevenuePipelineChartComponent implements OnInit {
   @ViewChild('targetArrow') targetArrow: ElementRef;
   @ViewChild('projectionArrow') projectionArrow: ElementRef;
 
-  constructor(private service: ApiService, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private service: ApiService, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     // Set start and end dates
     this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
     this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
@@ -89,6 +94,7 @@ export class RevenuePipelineChartComponent implements OnInit {
 
 
   getData() {
+    this.startTime = new Date().getTime();
     this.service.getDashboardMetrics(this.params).subscribe((result) => {
       if (Array.isArray(result) && result.length === 0) {
         this.resultEmpty = true;
@@ -111,10 +117,9 @@ export class RevenuePipelineChartComponent implements OnInit {
         this.resultData['target__sum'] = Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
       }
       this.initialLoad = true;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     })
-  }
-
-  ngOnInit() {
   }
 
   setArrowPosition() {
@@ -128,5 +133,10 @@ export class RevenuePipelineChartComponent implements OnInit {
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
       this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Revenue: Pipeline', false, this.startTime, this.endTime);
   }
 }

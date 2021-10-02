@@ -74,6 +74,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
               if (result && result.results) {
                 this.uploadDocsInfo = result.results;
                 this.loaded = true;
+                this.dataShare.setDocumentUploadIndex(result.results);
               }
             });
           } else {
