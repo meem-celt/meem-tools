@@ -59,7 +59,7 @@ export class MessagingService {
       'token': this.currentToken
     }
     this.api.deregisterDevice(data).subscribe(result => {
-      console.log(`Device registered with Phoenix.`);
+      console.log(`Device deregistered with Phoenix.`);
     }, error => {
       console.log(`Device could not be registered with Phoenix.`);
     });
