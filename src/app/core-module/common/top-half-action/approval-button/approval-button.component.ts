@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -22,7 +22,6 @@ export class ApprovalButtonComponent implements OnInit {
   includePushAdServerCampaign = ['campaignDetail'];
   includePushAdServerProposal = ['proposalDetail'];
   hideIcon = false;
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   pageId;
   isSubmit = false;
   isPushAdServer = false;
@@ -41,7 +40,6 @@ export class ApprovalButtonComponent implements OnInit {
   adServerConfig;
   isLeadApprovalSubmit = false;
   typeName = 'lead';
-  // For Button Dropdown
   buttonGroup = [];
   lineItemsCount: Boolean;
   leadTypeProgrammatic: boolean;
@@ -60,7 +58,6 @@ export class ApprovalButtonComponent implements OnInit {
     private errorsHandling: ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
-    private cdr: ChangeDetectorRef,
     private utilService: UtilsService
   ) {
     this.excludedRoutes.forEach(route => {
@@ -101,10 +98,6 @@ export class ApprovalButtonComponent implements OnInit {
         this.currentUserUsername = result.username;
       }
     });
-  }
-
-  ngAfterViewInit() {
-    this.cdr.detectChanges();
   }
 
   async checkForLeadApproval() {
