@@ -8,6 +8,7 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-goal-detail',
@@ -53,11 +54,15 @@ export class GoalDetailComponent implements OnInit {
   revenueReconcileSubscription: Subscription;
 
   Utility = Utility;
+  
+  // Mixpanel
+  startTime: number;
+  endTime: number;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe,
     private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService,
-    private pageConfig : PageComponentActionsService ) {
-    this.revenueReconcileSubscription = this.dataShare.getRevenueReconcilationPane().subscribe(result => {
+    private pageConfig : PageComponentActionsService, private mixpanelService: MixpanelService) {
+    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.revenueReconcilationToggle = result['isOpened'];
       }
@@ -147,6 +152,7 @@ export class GoalDetailComponent implements OnInit {
   }
 
   getMetaData(id) {
+    this.startTime = new Date().getTime();
     this.service.getgoalMetadata(id).subscribe(result => {
       if(result) {
         this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value);
@@ -168,6 +174,8 @@ export class GoalDetailComponent implements OnInit {
         this.metaDataLoaded = true;
         this.count = Object.keys(this.metaData).length;
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Metadata');
     },
     error => {this.metaData= [];
       this.count = 0;
@@ -202,6 +210,11 @@ export class GoalDetailComponent implements OnInit {
 
   toggleRevenueReconcilation() {
     this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, this.expand, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

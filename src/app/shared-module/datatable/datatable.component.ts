@@ -3,9 +3,7 @@ import { DatatableComponent, ColumnMode, SelectionType } from '@swimlane/ngx-dat
 import { debounceTime } from 'rxjs/operators';
 import { Subject, Subscription } from 'rxjs';
 import { ApiService } from '../../_services/api.service';
-
 import { Sorting } from './header-cell/header-cell.component';
-// import { ActivatedRoute } from '@angular/router';
 import { ColumnReorder } from './_models/column-reorder.model';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -19,6 +17,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { Utility } from 'src/app/_helper/utils';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-datatable',
@@ -89,6 +88,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   columnSelectionAble: boolean = false;
   uiElement: string;
   searchValue: string = '';
+  searchFields: string = '';
   dTMeta: DTMeta[];
   extraMetaFilters;
   rowAction: RowAction;
@@ -108,8 +108,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   buttonConfig = [];
   isConfigDisabled = false;
   activeUrl;
-
   reloadSubscription: Subscription;
+  
+  // Mixpanel
+  startTime: number;
+  endTime: number;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -117,8 +120,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private router: Router,
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
-    private modalService: BsModalService,
-    private utilService: UtilsService
+    private utilService: UtilsService,
+    private mixpanelService: MixpanelService
   ) {
     // window.onresize = () => {
     //   this.scrollBarHorizontal = (window.innerWidth < 1200);
@@ -236,8 +239,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     const val = event.toLowerCase();
     if (val !== '') {
       this.filters['search'] = val;
+      this.filters['searchFields'] = this.searchFields;
     } else {
-      this.filters['search'] = '';
+      delete this.filters['search'];
+      delete this.filters['searchFields'];
     }
     this.fetch(0);
   }
@@ -379,16 +384,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
         this.rowAction = result.rowAction;
 
-        let searchFields = '';
+        this.searchFields = '';
         this.columns.filter(column => column.isSearchable && !column.isSerializerField).forEach(column => {
-          searchFields += ',$' + (column.override_search_field ? column.override_search_field : (column.override_data_key ? column.override_data_key : column.dataKey)).replace('.', '__');
+          this.searchFields += ',$' + (column.override_search_field ? column.override_search_field : (column.override_data_key ? column.override_data_key : column.dataKey)).replace('.', '__');
         });
-        if (searchFields) {
-          this.filters['search_fields'] = searchFields.substring(1);
-        } else {
-          if (this.filters['search_fields']) {
-            delete this.filters['search_fields'];
-          }
+        if (this.searchFields) {
+          this.searchFields = this.searchFields.substring(1);
         }
 
         this.searchShowable = result.search;
@@ -537,6 +538,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   fetch(offset) {
     if (this.tableApiURL) {
+      this.startTime = new Date().getTime();
       this.loadingIndicator = true;
       this.offset = offset;
       if (offset === 0) {
@@ -582,6 +584,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.outputRowCount();
             this.getExpandSwapDataForMetrics();
             this.toggleMinHeight();
+            this.endTime = new Date().getTime();
+            this.mixPanelDataTableUpdatedEvent();
           });
       } else {
         this.isMetrics = false;
@@ -595,6 +599,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.getExpandSwapData();
             this.toggleMinHeight();
             this.checkCreateFromDataTable();
+            this.endTime = new Date().getTime();
+            this.mixPanelDataTableUpdatedEvent();
           });
       }
     } else {
@@ -722,13 +728,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   toggleTableView(event) {
     this.expand = !this.expand;
     this.limit = this.expand ? 20 : 10;
-    // this.fetch(this.offset);
     this.swapData();
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
     this.tableConfig();
     this.resetTable();
     this.loadingIndicator = true;
+    this.mixpanelTabExpansion();
   }
 
   swapData() {
@@ -1172,8 +1178,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       alert("Either Configurations missing or check for error");
     });
   }
+  
+  // Functions for Mixpanel Tracking
+  mixPanelDataTableUpdatedEvent() {
+    this.mixpanelService.dataTableUpdated(this.startTime, this.endTime);
+  }
+
+  mixpanelTabExpansion() {
+    this.mixpanelService.tabExpanded(this.expand);
+  }
 
   ngOnDestroy() {
-     this.reloadSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
   }
 }

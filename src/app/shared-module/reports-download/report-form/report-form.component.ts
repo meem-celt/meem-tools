@@ -1,11 +1,11 @@
 import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../custom-forms/base-input-field';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { TypeheadDropdownField } from '../../custom-forms/typehead-dropdown/typehead-dropdown-field';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-report-form',
@@ -33,7 +33,8 @@ export class ReportFormComponent implements OnInit, OnChanges {
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
-    private dataShare: DataShareService) { }
+    private dataShare: DataShareService,
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit() {
     this.baseForm();
@@ -190,6 +191,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
       }, error => {
         this.sumbitted = false;
       });
+      this.mixPanelReportGeneratedEvent(params);
     }
   }
 
@@ -200,4 +202,8 @@ export class ReportFormComponent implements OnInit, OnChanges {
     return !this.reportFilterForm.valid;
   }
 
+  // Function for Mixpanel Tracking
+  mixPanelReportGeneratedEvent(params: any) {
+    this.mixpanelService.reportGenerated(params.parameters['fileType'], params['alias'], params['name']);
+  }
 }
