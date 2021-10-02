@@ -1,30 +1,36 @@
 import { Injectable } from '@angular/core';
 import { AngularFireMessaging } from '@angular/fire/messaging';
 import { BehaviorSubject } from 'rxjs';
-import { NotiticationShare } from './notitificationShare.service';
+import { NotificationShare } from './notitificationShare.service';
 import { ApiService } from './api.service';
+import { DataShareService } from './dataShare.service';
 @Injectable()
 export class MessagingService {
   currentToken = null;
+  hasPermission: boolean = false;
 
   currentMessage = new BehaviorSubject(null);
   constructor(private angularFireMessaging: AngularFireMessaging,
-    private notitficationShare: NotiticationShare,
+    private dataShare: DataShareService,
+    private notificationShare: NotificationShare,
     private api: ApiService) {
-    // this.angularFireMessaging.messaging.subscribe(
-    //   (_messaging) => {
-    //     _messaging.onMessage = _messaging.onMessage.bind(_messaging);
-    //     _messaging.getToken = _messaging.onTokenRefresh.bind(_messaging);
-    //   }
-    // )
+    this.angularFireMessaging.messages.subscribe(
+      (_messaging: AngularFireMessaging) => {
+        _messaging.onMessage = _messaging.onMessage.bind(_messaging);
+        _messaging.onTokenRefresh = _messaging.onTokenRefresh.bind(_messaging);
+      }
+    )
   }
+  
   requestPermission() {
     this.angularFireMessaging.requestToken.subscribe(
       (token) => {
+        this.dataShare.setNotificationPermission(true);
         this.currentToken = token;
-        this.registerDevice(token);
+        this.registerDeviceWithPhoenix();
       },
       (err) => {
+        this.dataShare.setNotificationPermission(false);
         console.error('Unable to get permission to notify.', err);
       }
     );
@@ -37,7 +43,29 @@ export class MessagingService {
     }
   }
 
-  registerDevice(token) {
+  registerDeviceWithPhoenix() {
+    let data = {
+      'token': this.currentToken
+    }
+    this.api.registerDevice(data).subscribe(result => {
+      console.log(`Device registered with Phoenix.`);
+    }, error => {
+      console.log(`Device could not be registered with Phoenix.`);
+    });
+  }
+
+  deregisterDeviceWithPhoenix() {
+    let data = {
+      'token': this.currentToken
+    }
+    this.api.deregisterDevice(data).subscribe(result => {
+      console.log(`Device registered with Phoenix.`);
+    }, error => {
+      console.log(`Device could not be registered with Phoenix.`);
+    });
+  }
+
+  registerDeviceWithFCM(token) {
     let fcm = {
       'registration_id' : token,
       'active': true,
@@ -62,7 +90,10 @@ export class MessagingService {
   notification(data) {
     switch(data.type){
       case 'reportjob':
-        this.notitficationShare.setReports(data);
+        this.notificationShare.setReports(data);
+        break;
+      case 'campaignStatusTrigger':
+        this.notificationShare.setCampaignPushNotification(data);
         break;
     }
   }

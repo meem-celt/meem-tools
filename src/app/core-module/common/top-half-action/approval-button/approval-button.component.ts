@@ -46,9 +46,6 @@ export class ApprovalButtonComponent implements OnInit {
   currentUserUsername: string;
   isSidestepAllowed: boolean;
   isShowApprovalButton: boolean;
-  
-  isShowSubmitForApproval = false;
-  showSubmitToDealButton = false;
 
   private routeSub: Subscription;
 
@@ -148,7 +145,6 @@ export class ApprovalButtonComponent implements OnInit {
   setSubmitForApproval() {
     this.pageConfig.getPageComponentActions().subscribe(result => {
       const isApproval = result.findIndex(el => el.name === "submitForApprovals");
-      this.isShowSubmitForApproval = isApproval > -1 ? true : false;
       if (isApproval > -1) {
         if (this.isShowApprovalButton) {
           const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
