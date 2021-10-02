@@ -251,6 +251,8 @@ export class UtilsService {
             value = res.results[0];
           }
         });   
+      } else {
+        return value;
       }
     }
     return value;
