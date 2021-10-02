@@ -89,6 +89,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   columnSelectionAble: boolean = false;
   uiElement: string;
   searchValue: string = '';
+  searchFields: string = '';
   dTMeta: DTMeta[];
   extraMetaFilters;
   rowAction: RowAction;
@@ -236,8 +237,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     const val = event.toLowerCase();
     if (val !== '') {
       this.filters['search'] = val;
+      this.filters['searchFields'] = this.searchFields;
     } else {
-      this.filters['search'] = '';
+      delete this.filters['search'];
+      delete this.filters['searchFields'];
     }
     this.fetch(0);
   }
@@ -379,16 +382,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
         this.rowAction = result.rowAction;
 
-        let searchFields = '';
+        this.searchFields = '';
         this.columns.filter(column => column.isSearchable && !column.isSerializerField).forEach(column => {
-          searchFields += ',$' + (column.override_search_field ? column.override_search_field : (column.override_data_key ? column.override_data_key : column.dataKey)).replace('.', '__');
+          this.searchFields += ',$' + (column.override_search_field ? column.override_search_field : (column.override_data_key ? column.override_data_key : column.dataKey)).replace('.', '__');
         });
-        if (searchFields) {
-          this.filters['search_fields'] = searchFields.substring(1);
-        } else {
-          if (this.filters['search_fields']) {
-            delete this.filters['search_fields'];
-          }
+        if (this.searchFields) {
+          this.searchFields = this.searchFields.substring(1);
         }
 
         this.searchShowable = result.search;
