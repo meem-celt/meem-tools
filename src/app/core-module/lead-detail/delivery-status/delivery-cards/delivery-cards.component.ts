@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
@@ -27,8 +27,15 @@ export class DeliveryCardsComponent implements AfterViewInit {
     private cdr: ChangeDetectorRef,
     private errorsHandling: ErrorHandlingService) {
   }
-  ngAfterViewInit() {
 
+  ngOnChanges(changes:SimpleChanges) {
+    if (changes.deliveryData && changes.deliveryData.currentValue !== undefined) {
+      this.deliveryData = changes.deliveryData.currentValue;
+      this.ngAfterViewInit();
+    }
+  } 
+
+  ngAfterViewInit() {
     if (this.deliveryData) {
       this.fullLength = this.deliveryData.length;
       this.midLength = Math.round(this.deliveryData.length / 2);

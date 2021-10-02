@@ -29,18 +29,12 @@ messaging.onBackgroundMessage(function (payload) {
     data: payload.data, 
   };
 
-  if (notificationOptions.data && notificationOptions.data.type) {
-    switch (notificationOptions.data.type) {
-      case 'campaignStatusTrigger':
-        url += `core/campaignDetail/${data.id}`;
-    }
-  }
-
   return self.registration.showNotification(notificationTitle,
     notificationOptions);
 });
 
 self.addEventListener('notificationclick', function (event) {
+  console.log(event, 'abcd');
   event.notification.close();
   var url = event.target.location.origin + '/';
   var data = event.notification.data;
