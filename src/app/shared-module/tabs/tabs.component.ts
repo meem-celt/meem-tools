@@ -309,7 +309,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isScreenShotComponent')) {
-          element.countEndPoint = element.countEndPoint + 'campaign=';
+          if (!element.countEndPoint.includes('campaign')) {
+            element.countEndPoint = element.countEndPoint + 'campaign=';
+          }
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isChannelsComponent')) {
           if (element.countEndPoint.includes('/documentsCount/')) {
             element.countEndPoint = element.countEndPoint;

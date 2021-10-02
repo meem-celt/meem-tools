@@ -1,7 +1,7 @@
 import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
 import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
-import { NotiticationShare } from '../_services/notitificationShare.service';
+import { NotificationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { Title } from '@angular/platform-browser';
@@ -30,7 +30,7 @@ export class TopHeaderComponent implements OnInit {
   constructor(private dataShare: DataShareService,
     private router: Router,
     private renderer: Renderer2,
-    private notificationShare: NotiticationShare,
+    private notificationShare: NotificationShare,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private snackbarService: SnackbarService,

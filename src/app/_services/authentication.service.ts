@@ -6,6 +6,7 @@ import { AppConfig } from '../app.config';
 
 import { LoginModel } from '../login/login';
 import { PageComponentActionsService } from './pageConfig.service';
+import { MessagingService } from './messaging.service';
 
 
 @Injectable({ providedIn: 'root' })
@@ -15,6 +16,7 @@ export class AuthenticationService {
 
     constructor(private http: HttpClient,
         private config: AppConfig,
+        private messagingService: MessagingService,
         private pageConfig: PageComponentActionsService) {
         this.currentUserSubject = new BehaviorSubject<LoginModel>(JSON.parse(localStorage.getItem('currentUser')));
         this.currentUser = this.currentUserSubject.asObservable();
@@ -53,8 +55,11 @@ export class AuthenticationService {
 
     logout() {
         // remove user from local storage to log user out
-        localStorage.clear();
-        sessionStorage.clear();
-        this.currentUserSubject.next(null);
+        this.messagingService.deregisterDeviceWithPhoenix();
+        setTimeout(() => {
+            localStorage.clear();
+            sessionStorage.clear();
+            this.currentUserSubject.next(null);
+        }, 200);
     }
 }

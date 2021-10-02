@@ -174,6 +174,7 @@ export class ApprovalButtonComponent implements OnInit {
     });
 
     await this.checkForApprovalStatus().then(isApprovalRequired => {
+      this.isApprovalRequired = isApprovalRequired;
       if (isApprovalRequired) {
         this.setSubmitForApproval();
       } else {
@@ -373,6 +374,7 @@ export class ApprovalButtonComponent implements OnInit {
   pushToAdServer(opt) {
     this.isSubmit = true;
     let adServerIds = '';
+    this.dataShare.toggleCampaignPushAdServerStatus(true);
     if (this.pushToMultipleGoals) {
       if (opt === 'all Ad') {
         adServerIds = this.campaignData.adServers.map(el => {
@@ -403,15 +405,14 @@ export class ApprovalButtonComponent implements OnInit {
       } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
         context = 'campaign';
       }
+      this.dataShare.closeDialogBox();
       this.api.pushCampaignORProposalToAdServer(context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           let isGoalPushStarted = false;
           let isError = false;
           this.isSubmit = false;
-          this.dataShare.closeDialogBox();
           if (result.flag) {
             this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
-            this.dataShare.toggleCampaignPushAdServerStatus(true);
           }
           result.forEach(serverData => {
             if (serverData.flag) {
@@ -503,8 +504,8 @@ export class ApprovalButtonComponent implements OnInit {
         const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
         if (isPushToAdServer > -1) {
           if (this.pageId) {
-            this.api.getCampaignORProposalPushStatus(context, this.pageId).subscribe(pushData => {
-              if (pushData && pushData.details) {
+            this.api.getCampaignPushStatus(context, this.pageId).subscribe(pushData => {
+              if (pushData) {
                 this.campaignData = pushData;
                 if (context === 'campaign') {
                   this.pushToMultipleGoals = pushData.goalsCount > 0 ? true : false;
@@ -512,7 +513,8 @@ export class ApprovalButtonComponent implements OnInit {
                   this.pushToMultipleGoals = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
                 }
                 pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
-                this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
+                //  this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
+                this.isApprovalRequired = pushData.adServers.length > 1 ? false : true;
                 this.loaded = true;
                 if (pushData.adServers.length > 0) {
                   pushData.adServers.forEach(adServer => {

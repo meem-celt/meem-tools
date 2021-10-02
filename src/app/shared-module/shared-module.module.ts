@@ -148,6 +148,8 @@ import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
+import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
+
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -275,7 +277,8 @@ import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/conten
     FormatTimePipe,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
-    ContentTreeComponent
+    ContentTreeComponent,
+    NotificationsPermissionsComponent
   ],
   imports: [
     CommonModule,
@@ -349,7 +352,8 @@ import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/conten
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
-    FormatTimePipe
+    FormatTimePipe,
+    NotificationsPermissionsComponent
   ],
   providers: [
     FormatNumberPipe,

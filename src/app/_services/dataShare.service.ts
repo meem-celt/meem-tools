@@ -46,6 +46,7 @@ export class DataShareService {
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
     private uploadDocsInfo = new BehaviorSubject<[]>([]);
     private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
@@ -70,6 +71,12 @@ export class DataShareService {
     }
     getWizardId() {
         return this.wizardId.asObservable();
+    }
+    getNotificationPermission() {
+        return this.hasNotificationPermissions.asObservable();
+    }
+    setNotificationPermission(state) {
+        this.hasNotificationPermissions.next(state);
     }
     getUploadModal() {
         return this.toggleUploadModal.asObservable();
