@@ -207,11 +207,10 @@ export class ApprovalButtonComponent implements OnInit {
           }
         }
       }, err => {
-        if (err) {
+        if (err && err['error']) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
-          this.checkErrors(err);
-          this.setSubmitForApprovalToaster('error');
+          this.checkErrors(err['error']);
           this.checkForLeadApproval();
           this.loaded = false;
         }
@@ -256,7 +255,10 @@ export class ApprovalButtonComponent implements OnInit {
           let data = {
             "name": result.name,
             "type": 'lead',
-            "id": result.id, "errorsCount": res[type].length, "lastModified": new Date(), "errorDetails": res[type],
+            "id": result.id, 
+            "errorsCount": res[type].length, 
+            "lastModified": new Date(), 
+            "errorDetails": res[type],
             "url": "core/leadDetail/" + result.id
           }
           this.errorsHandling.add(data);
@@ -353,7 +355,10 @@ export class ApprovalButtonComponent implements OnInit {
               let data = {
                 "name": this.campaignData.name,
                 "type": context,
-                "id": this.pageId, "lastModified": new Date(), "errorsCount": serverData.errorList.length, "errorDetails": serverData.errorList,
+                "id": this.pageId, 
+                "lastModified": new Date(), 
+                "errorsCount": serverData.errorList.length, 
+                "errorDetails": serverData.errorList,
                 "url": this.router.url
               }
               this.errorsHandling.add(data);
