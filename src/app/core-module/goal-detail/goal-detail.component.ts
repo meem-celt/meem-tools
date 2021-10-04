@@ -117,7 +117,7 @@ export class GoalDetailComponent implements OnInit {
   }
 
   getData() {
-    const params = {"fields": "id,name,goalOptions,campaign", "depth": 3}
+    const params = {"fields": "id,name,goalOptions,campaign,object_state", "depth": 3}
     this.service.getGoal(this.goalId, params).subscribe(result => {
       this.leadData = result;
       this.loaded = true;

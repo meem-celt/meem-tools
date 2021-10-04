@@ -5,6 +5,7 @@ import { NotificationShare } from 'src/app/_services/notitificationShare.service
 import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
 	selector: 'delivery-status',
@@ -34,7 +35,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	endTime: number;
 
 	constructor(private service: ApiService, private dataShare: DataShareService,
-		private router: Router, private errorsHandling : ErrorHandlingService,
+		private router: Router, private errorsHandling : ErrorHandlingService, public utils: UtilsService,
 		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) {}
     
 	ngOnChanges(changes: SimpleChanges) {
@@ -76,6 +77,15 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		const queryString = '&'.concat(this.param, '=', id.toString());
 		this.service.getGoalDeliveryData(queryString)
 			.subscribe((result: any) => {
+				if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
+					result.goals.map(obj => {
+						Object.keys(obj).forEach((key, value) => {
+							if (key == 'state' && this.stateData.hasOwnProperty(obj[key])) {
+								this.stateData[obj[key]] += 1;
+							}
+						})
+					});
+				}
 				this.deliveryData = result;
 				this.loaded = true;
 				this.endTime = new Date().getTime();
@@ -84,13 +94,13 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	getStateColor(object: any) {
-		if (object.key == 'At Risk') {
+		if (object.key == 'at_risk') {
 			return '#ff5252';
 		}
-		if (object.key == 'On Track') {
+		if (object.key == 'on_track') {
 			return '#979797';
 		}
-		if (object.key == 'Over Performing') {
+		if (object.key == 'over_performing') {
 			return '#ffd740';
 		}
 	}
@@ -141,4 +151,5 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	mixpanelWidgetEvent() {
 		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
 	}
+
 }

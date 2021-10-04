@@ -2,6 +2,7 @@ import { Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NavigationStart, Router } from '@angular/router';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-title',
@@ -29,8 +30,8 @@ export class TitleComponent {
   isActive = false;
   status: any;
 
-  constructor(private dataShare: DataShareService, private router: Router,
-    private mixpanelService: MixpanelService) { 
+  constructor(private dataShare: DataShareService,private router: Router,
+    private utilService: UtilsService, private mixpanelService: MixpanelService) { 
     this.setLoaderState();
     router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
@@ -78,11 +79,29 @@ export class TitleComponent {
         this.channelLoader = true;
       }
     });
+  }
 
+  get getLeadDetailPageStatus() {
+    let flag: boolean;
     this.includeStatusRoutes.forEach(route => {
       if (this.router.url.includes(route)) {
-        this.isLeadStatus = true;
+        flag = true;
+      } else {
+        flag = false;
       }
     });
+    return flag;
+  }
+
+  getTitleState(state) {
+    if(state.name==='Live'||state.name==='Completed'||state.name==='Paused'||state.name==='Active'){
+      return true;
+    }else{
+      return false;
+    }
+  }
+
+  getCapitalized(str) {
+    return this.utilService.getStrWithoutUnderscores(str);
   }
 }

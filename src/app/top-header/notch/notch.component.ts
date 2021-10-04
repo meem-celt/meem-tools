@@ -97,8 +97,10 @@ export class NotchComponent {
 
   constructor(private service: ApiService,
     private mixpanelService: MixpanelService,
-    private preference: PrefrencesService,  private router: Router,private utils: UtilsService) {
+    private preference: PrefrencesService, private renderer: Renderer2,
+    private router: Router,private utils: UtilsService) {
       this.resultData = new Notch();
+
       this.screenWidth = window.screen.width;
       this.preference.getPreferences().subscribe(result => {
         this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -253,15 +255,6 @@ export class NotchComponent {
     this.mixpanelService.widgetUpdated('Sticky Header Widget', false, this.startTime, this.endTime);
   }
   
-  getDynamicTab(objectState) {
-    let element = objectState.toLowerCase();
-    this.service.getWidgetTabConfigurations(element).subscribe(config => {
-      if (config.results.length > 0) {
-        this.utils.addEntityTab(config.results[0]);
-      }
-    });
-  }
-
   clickAbiltyOnCampaign() {
     let index = this.includeReconIconRoutes.findIndex(ele => ele === this.router.url);
     if (index > -1) {
@@ -269,6 +262,15 @@ export class NotchComponent {
     } else {
       return false;
     }
+  }
+  
+  getDynamicTab(objectState) {
+    let element = objectState.toLowerCase();
+    this.service.getWidgetTabConfigurations(element).subscribe(config => {
+      if (config.results.length > 0) {
+        this.utils.addEntityTab(config.results[0]);
+      }
+    });
   }
 }
 

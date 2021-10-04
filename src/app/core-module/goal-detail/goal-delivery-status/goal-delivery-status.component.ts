@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-goal-delivery-status',
@@ -13,7 +14,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 export class GoalDeliveryStatusComponent implements OnInit {
   @Output() public expandEvent = new EventEmitter<Boolean>();
   deliveryData = {};
-  stateData = { "On Track": '#979797', "Over Performing": '#ffd740', "At Risk": '#ff5252' };
+  stateData = { "on_track": '#979797', "over_performing": '#ffd740', "at_risk": '#ff5252' };
   originalOrder = (): number => {return 0;}
   expandDeliveryStatus = false;
   width = "60%";
@@ -23,7 +24,7 @@ export class GoalDeliveryStatusComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private router: Router, private mixpanelService: MixpanelService) { }
+  constructor(private service: ApiService, private router: Router, private mixpanelService: MixpanelService, public utils: UtilsService) { }
 
   ngOnInit() {
     this.startTime = new Date().getTime();
@@ -35,14 +36,14 @@ export class GoalDeliveryStatusComponent implements OnInit {
         this.deliveryData['progress'] = result.progress;
         this.deliveryData['bookedRevenue'] = result.bookedRevenue;
         this.deliveryData['deliveredRevenue'] = result.deliveredRevenue;
-        if (result.state.includes("At Risk")) {
-          this.deliveryData['At Risk'] = "#ff5252";
+        if (result.state.includes("at_risk")) {
+          this.deliveryData['at_risk'] = "#ff5252";
         }
-        else if (result.state.includes("Over Performing")) {
-          this.deliveryData['Over Performing'] = "#ff5252";
+        else if (result.state.includes("over_performing")) {
+          this.deliveryData['over_performing'] = "#ff5252";
         }
-        else if (result.state.includes("On Track")) {
-          this.deliveryData['On Track'] = "#979797";
+        else if (result.state.includes("on_track")) {
+          this.deliveryData['on_track'] = "#979797";
         }
         this.endTime = new Date().getTime();
         this.mixpanelWidgetEvent();
@@ -50,11 +51,11 @@ export class GoalDeliveryStatusComponent implements OnInit {
   }
 
   getStateBorder() {
-    if (Object.keys(this.deliveryData).includes('At Risk')) {
+    if (Object.keys(this.deliveryData).includes('at_risk')) {
       return '1px solid #ff5252';
-    }  else if (Object.keys(this.deliveryData).includes('On Track')) {
+    }  else if (Object.keys(this.deliveryData).includes('on_track')) {
       return '1px solid #1f2232'
-    } else if (Object.keys(this.deliveryData).includes('Over Performing')) {
+    } else if (Object.keys(this.deliveryData).includes('over_performing')) {
       return '1px solid #ffd740'
     }
   }
