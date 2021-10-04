@@ -36,13 +36,6 @@ export class MessagingService {
     );
   }
 
-  removeDevice() {
-    if (this.currentToken !== null) {
-      this.angularFireMessaging.deleteToken(this.currentToken);
-      this.api.deleteFCM(this.currentToken).subscribe();
-    }
-  }
-
   registerDeviceWithPhoenix() {
     let data = {
       'token': this.currentToken
