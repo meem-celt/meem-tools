@@ -1,8 +1,9 @@
 <app-skelton-loader mClass="quick-graph-details mb-0" *ngIf="!resultData" height="64px" backgroundColor="#11131e" backgroundAnimationColor="#383B52"></app-skelton-loader>
 <div class="quick-graph-details d-flex justify-content-between" *ngIf="resultData">
-  <div class="d-flex flex-column justify-content-between mr-3">
-    <div class="t-12 w-color">{{ resultData.new_campaigns }}</div>
-    <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap">new campaign{{ resultData.new_campaigns !== 1 ? 's':''}}</div>
+  <div class="d-flex flex-column justify-content-between mr-3" [ngClass]="clickAbiltyOnCampaign() ? 'cursor' : ''"
+    (click)="clickAbiltyOnCampaign() ? getDynamicTab(resultData.new_campaigns.objectStatusKey) : ''">
+    <div class="t-12 w-color">{{ resultData.new_campaigns.value }}</div>
+    <div class="cg-color sbh-10 text-uppercase d-inline-flex text-nowrap">new campaign{{ resultData.new_campaigns.value !== 1 ? 's':''}}</div>
   </div>
   <div class="d-flex flex-column justify-content-between mr-3">
     <div class="progress_chart_wrapper">

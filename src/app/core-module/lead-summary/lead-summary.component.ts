@@ -24,7 +24,11 @@ export class LeadSummaryComponent implements OnInit {
   leadClickId: string;
   summaryPaneTab;
   editButtonToggle: boolean = false;
-  leadId: string;
+  leadId:string;
+  goalClickId: number;
+  goalPaneToggle: boolean;
+  lineItemPaneToggle: boolean;
+  lineItemClickId: number;
 
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -51,6 +55,20 @@ export class LeadSummaryComponent implements OnInit {
       }
     });
 
+    this.dataShare.getGoalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.goalPaneToggle = result['isOpened'];
+        this.goalClickId = result['id'];
+      }
+    });
+
+    this.dataShare.getLineItemPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.lineItemPaneToggle = result['isOpened'];
+        this.lineItemClickId = result['id'];
+      }
+    });
+    
     this.page = DatatableConfig.LEAD_SUMMARY;
   }
 

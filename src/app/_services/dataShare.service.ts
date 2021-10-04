@@ -53,6 +53,8 @@ export class DataShareService {
     private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
     private reloadTargeting = new BehaviorSubject<boolean>(false);
+    private entityTab = new BehaviorSubject<{}>(null);
+    private entityTabReload = new BehaviorSubject<{}>(null);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -493,4 +495,19 @@ export class DataShareService {
     setApprovalRequiredStatus(state) {
         this.checkApprovalStatus.next(state);
     }
-}
+    setEntityTab(state) {
+        this.entityTab.next(state);
+    }
+
+    getEntityTab() {
+        return this.entityTab.asObservable();
+    }
+
+    toggleWidgets(state) {
+        this.entityTabReload.next(state);
+    }
+
+    getToggleWidgets() {
+        return this.entityTabReload.asObservable();
+    }
+}    

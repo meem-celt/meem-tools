@@ -780,4 +780,16 @@ export class ApiService {
       this.getCampaignORProposalPushStatus(context, id);
     }
   }
+  
+  getWidgetTabConfigurations(name) {
+    return this.http.get<any>(this.config.widgetTabConfig + '?name=' + name , { headers: this.headers });
+  }
+
+  getObjectStateCount(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?object_state__key=' + key , { headers: this.headers });
+  }
+
+  getCountOnDateRange(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?created_date__date=' + key , { headers: this.headers });
+  }
 }

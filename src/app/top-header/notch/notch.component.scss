@@ -156,3 +156,8 @@
     min-width: 21px;
     max-width: 21px;
 }
+
+.cursor:hover div{
+    color: white !important;
+    transform: scale(1.05);
+}

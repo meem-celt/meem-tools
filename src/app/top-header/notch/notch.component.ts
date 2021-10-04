@@ -8,6 +8,8 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { addDays, eachDayOfInterval } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-notch',
@@ -28,7 +30,7 @@ export class NotchComponent {
   currencyFormat: string;
   screenWidth: number;
   targetBookedSame = false;
-
+  includeReconIconRoutes = ["/core","/channels"];
   barData = {
     'target': 0,
     'booked': 0,
@@ -94,8 +96,9 @@ export class NotchComponent {
   endTime: number;
 
   constructor(private service: ApiService,
-    private preference: PrefrencesService, 
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService,
+    private preference: PrefrencesService,  private router: Router,private utils: UtilsService) {
+      this.resultData = new Notch();
       this.screenWidth = window.screen.width;
       this.preference.getPreferences().subscribe(result => {
         this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -146,7 +149,13 @@ export class NotchComponent {
   getData() {
     this.startTime = new Date().getTime();
     this.service.getNotchData().subscribe((result) => {
-      this.resultData = result;
+      Object.keys(result).forEach((obj)=>{
+        if(obj==='new_campaigns'){  
+          this.resultData.new_campaigns.value = result['new_campaigns'];
+        }else{
+          this.resultData[obj] = result[obj];
+        }
+      });    
       this.getWidth();
       let max_curreny = Math.max.apply(null, [this.resultData.delivered_revenue, this.resultData.booked_revenue, this.resultData.target]);
       max_curreny = NumberFormat.nFormatter(max_curreny, 0, this.currencyFormat);
@@ -242,6 +251,24 @@ export class NotchComponent {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated('Sticky Header Widget', false, this.startTime, this.endTime);
+  }
+  
+  getDynamicTab(objectState) {
+    let element = objectState.toLowerCase();
+    this.service.getWidgetTabConfigurations(element).subscribe(config => {
+      if (config.results.length > 0) {
+        this.utils.addEntityTab(config.results[0]);
+      }
+    });
+  }
+
+  clickAbiltyOnCampaign() {
+    let index = this.includeReconIconRoutes.findIndex(ele => ele === this.router.url);
+    if (index > -1) {
+      return true;
+    } else {
+      return false;
+    }
   }
 }
 
