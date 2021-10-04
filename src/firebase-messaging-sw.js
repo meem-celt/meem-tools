@@ -37,7 +37,6 @@ messaging.onBackgroundMessage(function (payload) {
 });
 
 self.addEventListener('notificationclick', function (event) {
-  console.log(event, 'abcd');
   event.notification.close();
   var url = event.target.location.origin + '/';
   var data = event.notification.data;
@@ -49,9 +48,8 @@ self.addEventListener('notificationclick', function (event) {
     url += 'notificationType='.concat(data.content_type);
   }
   if (data && data.type) {
-    switch (data.type) {
-      case 'campaignStatusNotification':
-        url += `phoenix/core/campaignDetail/${data.id}`;
+    if (data.type === 'campaignStatusNotification') {
+        url += 'phoenix/core/campaignDetail/' + data.id;
     }
   }
   if (data && data.notification_id) {

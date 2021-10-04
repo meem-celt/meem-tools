@@ -4,7 +4,7 @@
             Enable browser notifications for realtime status updates
         </div>
         <div class="col-2 p-0 text-right">
-            <span (click)="hasNotificationPermissions = false" class="icon2-cross ic-8"></span>
+            <span (click)="hasNotificationPermissions = !hasNotificationPermissions" class="icon2-cross cursor ic-8"></span>
         </div>
     </div>
     <div (click)="showNotificationEnablePopup()" class="row footer-row m-0">
