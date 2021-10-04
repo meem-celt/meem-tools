@@ -5,7 +5,7 @@ export interface DailyInventoryAndImpression {
 }
 
 export class Notch {
-    new_campaigns: number;
+    new_campaigns: any;
     delivered_revenue: number | string;
     booked_revenue: number | string;
     target: number | string;

@@ -36,20 +36,6 @@
     letter-spacing: 0.8px;
     color: $live-green;
   }
-  
-  .paused {
-    width: 28px;
-    height: 14px;
-    letter-spacing: 0.8px;
-    color: $prussian-blue;
-  }
-  
-  .completed {
-    width: 28px;
-    height: 14px;
-    letter-spacing: 0.8px;
-    color: $ghost;
-  }
     
   .header {
     max-width: 350px;
@@ -80,10 +66,10 @@
     margin-top: 5px;
   }
 
-  .prussian-blue {
-    background-color: $prussian-blue !important;
+  .danger {
+      color: $danger_color !important;
   }
 
-  .ghost {
-    color: $ghost !important;
+  .bgDanger {
+      background-color: $danger_color !important;
   }

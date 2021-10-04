@@ -80,7 +80,7 @@ export class TitleComponent {
   }
 
   getTitleState(state) {
-    if(state.name==='Live'||state.name==='Completed'||state.name==='Paused'){
+    if(state.name==='Live'||state.name==='Completed'||state.name==='Paused'||state.name==='Active'){
       return true;
     }else{
       return false;

@@ -226,6 +226,13 @@ export class UtilsService {
     });
   }
 
+  addEntityTab(entityDetails) {
+    if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
+      && entityDetails['meta']['show_datatable']) {
+      this.dataShare.setEntityTab(entityDetails);
+    }
+  }
+  
   getStrWithoutUnderscores(key: string) {
     return key.toUpperCase().split('_').join(' ');
   }

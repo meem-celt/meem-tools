@@ -17,20 +17,18 @@
   </div>
 
   <div [ngClass]="goalSummaryCount || goalSummaryCount == 0 ? 'd-block': 'd-none'">
-    <div class="ml-2 d-flex justify-content-between align-items-center my-4" *ngIf="goal">
-      <div class="server-tag sbh-10 d-color bpw-color px-2 py-1" *ngIf="goal.server && goal.server.name"> {{ goal.server.name }} </div>
-      <!-- <div class="cursor l-color t-12" *ngIf="goal && !goal.revenue.exist"><span class="icon2-pushed mr-2"></span>Push to
-        Adserver</div> -->
-    </div>
-    <div class="goal-pane-progress ml-2 mb-3" *ngIf="goal && goal.revenue.exist">
-      <div class="progress-bar mb-2">
-        <div class="progress" [style.width.%]="goal.revenue.barPercentage"></div>
-      </div>
-      <div class="d-flex justify-content-between align-items-center">
-        <div class="t-12 l-color">{{ goal.revenue.deliveredRevenue__sum | formatCurrency }}</div>
-        <div class="l-color t-12">{{ goal.revenue.incomingBookedRevenue__sum | formatCurrency }}</div>
+    <div class="ml-2 d-flex justify-content-start align-items-center my-4" *ngIf="goal">
+      <div class="server-tag sbh-10 d-color bpw-color px-2 py-1" *ngIf="goal.server && goal.server.name"> {{
+        goal.server.name }} </div>
+      <div *ngIf="goal && goal.object_state">
+        <div class="d-flex" *ngFor="let state of goal.object_state">
+          <i class="live_badge ml-3 " *ngIf="getTitleState(state)" [ngClass]="{'bgDanger' : state.name==='Paused'}"></i>
+          <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : state.name==='Paused'}"
+            *ngIf="getTitleState(state)">{{getCapitalized(state.name)}}</div>
+        </div>
       </div>
     </div>
+
     <div class="ml-2 grid-container">
       <div class="grid-item" *ngFor="let data of meta" [ngClass]="data.name ? '': 'p-0'">
         <div class="t-12 d-color" *ngIf="!data.value">-</div>

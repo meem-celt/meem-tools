@@ -26,9 +26,9 @@ export class StatusHTMLPipe implements PipeTransform {
                 <div class="progress-bar" style="width:` + value['barPercentage'] + `%;height:4px;border-radius: 50px;"></div>
             </div>
             <div class="progress-labels">
-                <div class="t-10 d-color">` + this.checkNaN(leftValue['value']) + ' ' + leftValue['si'].symbol + `</div>
+                <div class="t-10 d-color pr-4">` + this.checkNaN(leftValue['value']) + ' ' + leftValue['si'].symbol + `</div>
                 <span class="t-10 l-color">` + this.checkUndefined(value['mid']) + `</span>
-                <div class="t-10 d-color">` + this.checkNaN(rightValue['value']) + ' ' + rightValue['si'].symbol +`</div>
+                <div class="t-10 d-color pl-4">` + this.checkNaN(rightValue['value']) + ' ' + rightValue['si'].symbol +`</div>
             </div>
           </div>
           `;

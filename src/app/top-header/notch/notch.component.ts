@@ -12,6 +12,8 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { addDays, eachDayOfInterval } from 'date-fns';
+import { Router } from '@angular/router';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-notch',
@@ -32,7 +34,7 @@ export class NotchComponent {
   currencyFormat: string;
   screenWidth: number;
   targetBookedSame = false;
-
+  includeReconIconRoutes = ["/core","/channels"];
   barData = {
     'target': 0,
     'booked': 0,
@@ -94,7 +96,8 @@ export class NotchComponent {
   @ViewChild('bookedArrow') bookedArrow: ElementRef;
 
   constructor(private service: ApiService,
-    private preference: PrefrencesService, private renderer: Renderer2) {
+    private preference: PrefrencesService, private renderer: Renderer2,
+    private router: Router,private utils: UtilsService) {
       this.screenWidth = window.screen.width;
       this.preference.getPreferences().subscribe(result => {
         this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -233,6 +236,24 @@ export class NotchComponent {
         this.targetArrow.nativeElement.setAttribute('style', 'right:' + (bookedRight - 1) + 'px');
       }
     }
+  }
+
+  clickAbiltyOnCampaign() {
+    let index = this.includeReconIconRoutes.findIndex(ele => ele === this.router.url);
+    if (index > -1) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+  
+  getDynamicTab(objectState) {
+    let element = objectState.toLowerCase();
+    this.service.getWidgetTabConfigurations(element).subscribe(config => {
+      if (config.results.length > 0) {
+        this.utils.addEntityTab(config.results[0]);
+      }
+    });
   }
 }
 
