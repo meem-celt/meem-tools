@@ -97,7 +97,7 @@ export class NotchComponent {
 
   constructor(private service: ApiService,
     private mixpanelService: MixpanelService,
-    private preference: PrefrencesService, private renderer: Renderer2,
+    private preference: PrefrencesService,
     private router: Router,private utils: UtilsService) {
       this.resultData = new Notch();
 
