@@ -28,7 +28,6 @@ export class ApprovalButtonComponent implements OnInit {
   buttonText;
   confirmModalText;
   approverId;
-  cancelText = 'Cancel';
   submitText = 'Submit';
   icon;
   adServerPush = [];
@@ -284,7 +283,7 @@ export class ApprovalButtonComponent implements OnInit {
       message: this.confirmModalText,
       actions: [
         {
-          text: this.cancelText,
+          text: 'Cancel',
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
           onClick: () => { }
         }, {
@@ -471,7 +470,6 @@ export class ApprovalButtonComponent implements OnInit {
       this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.pageId, 'name': 'Test Lead', 'page': 'leadDetails', 'tab': 'approvalPane' });
     } else {
       this.buttonText = option;
-      this.cancelText = 'Cancel';
 
       switch (option) {
         case 'Submit':
@@ -511,7 +509,6 @@ export class ApprovalButtonComponent implements OnInit {
             this.confirmModalText = `Are you sure you want to push this campaign to ${option} Ad Server?`;
           }
           this.submitText = 'Push';
-          this.cancelText = 'No';
           this.buttonText = 'Push To Adserver';
           break;
       }
@@ -525,9 +522,9 @@ export class ApprovalButtonComponent implements OnInit {
       switch (this.buttonText) {
         case ('Submit To OMS'):
           if (this.leadTypeProgrammatic) {
-            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create proposals and proposal lineitems in Voiro', 'success');
+            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create proposals and proposal lineitems', 'success');
           } else {
-            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create campaigns and goals in Voiro', 'success');
+            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create campaigns and goals', 'success');
           }
           break;
         case ('Submit'):
