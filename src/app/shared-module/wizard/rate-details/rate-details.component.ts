@@ -51,7 +51,7 @@ export class RateDetailsComponent implements OnInit {
     private wizardService: WizardService,
     private service: ApiService,
   ) {
-    this.dataShare.setLoaderState({ loading: true, loaderPosition: 'left' });
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.form = this.fieldCS.toFormGroup([]);
     this.wizardService.getEditModesTabsVisited().subscribe(result => {
       this.visitStateArr = result;

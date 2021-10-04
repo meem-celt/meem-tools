@@ -24,6 +24,7 @@ import { MixpanelService } from './_services/mixpanel.service';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './header/header.component';
+import { LoaderComponent } from './loader/loader.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
@@ -88,7 +89,9 @@ import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-e
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
-    AnalyticsComponent
+    AnalyticsComponent,
+    LoaderComponent
+    // FormatNumberPipe
   ],
   imports: [
     BrowserModule,

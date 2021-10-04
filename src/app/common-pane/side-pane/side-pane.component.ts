@@ -102,7 +102,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (changes.formName && changes.formName.currentValue && changes.formName.currentValue !== changes.formName.previousValue) {
       if (!this.form) {
         this.initialLoad = false;
-        this.dataShare.setLoaderState({ loading: true, loaderPosition: 'right' });
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
         this.loader = false;
         this.formName = changes.formName.currentValue;
         this.getFormConfigurations(this.formName);
@@ -217,7 +217,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         "fields": keys.join(","),
         "depth": 1
       };
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 'right' });
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       this.loader = false;
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
@@ -512,7 +512,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   onSubmit() {
     if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
       this.disabled = true;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 'right' });
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
         this.formValid = false;
         let msg = this.uploadError + ' ' + this.errorField;
@@ -527,7 +527,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
     if (this.form.valid && this.formValid) {
       this.disabled = true;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 'right' });
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       let values;
       let patchData;
       if (this.id) {
