@@ -115,54 +115,54 @@ export class ApprovalButtonComponent implements OnInit {
       }
     });
 
-    await this.api.getApprovalStatusByLead(this.pageId).toPromise().then(result => {
-      if (result) {
-        this.api.getLineItemnCountByLeadId(this.pageId).toPromise().then(res => {
-          if (res && res > 0) {
-            if (result['no_approval_required']) {
-              this.setSubmitForApproval();
-            } else {
-              let isApprovalForMe = false;
-              Object.keys(result.groups).forEach(key => {
-                if (result.groups[key]['users'].some(el => el.user__username === this.currentUserUsername)) {
-                  isApprovalForMe = true;
-                }
-              });
-              if (isApprovalForMe) {
-                this.buttonGroup = [{ name: 'Approve', value: 'Approve' }, { name: 'Revoke Approvals', value: 'Revoke Approvals' }];
+    if (this.isShowApprovalButton) {
+      await this.api.getApprovalStatusByLead(this.pageId).toPromise().then(result => {
+        if (result) {
+          this.api.getLineItemnCountByLeadId(this.pageId).toPromise().then(res => {
+            if (res && res > 0) {
+              if (result['no_approval_required']) {
+                this.setSubmitForApproval();
               } else {
-                this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
+                let isApprovalForMe = false;
+                Object.keys(result.groups).forEach(key => {
+                  if (result.groups[key]['users'].some(el => el.user__username === this.currentUserUsername)) {
+                    isApprovalForMe = true;
+                  }
+                });
+                if (isApprovalForMe) {
+                  this.buttonGroup = [{ name: 'Approve', value: 'Approve' }, { name: 'Revoke Approvals', value: 'Revoke Approvals' }];
+                } else {
+                  this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
+                }
+                this.setSubmitOms();
+                this.loaded = true;
               }
-              this.setSubmitOms();
-              this.loaded = true;
             }
-          }
-        });
-      }
-    });
+          });
+        }
+      });
+    } else {
+      this.setSubmitText('Submit To OMS', 'Submit');
+    }
   }
 
   setSubmitForApproval() {
     this.pageConfig.getPageComponentActions().subscribe(result => {
       const isApproval = result.findIndex(el => el.name === "submitForApprovals");
       if (isApproval > -1) {
-        if (this.isShowApprovalButton) {
-          const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
-          if (isCheckTypeForApprovals > -1) {
-            let params = {};
-            if (result[isCheckTypeForApprovals] && result[isCheckTypeForApprovals].name) {
-              params = { "lineitem_type__in": result[isCheckTypeForApprovals].name.split('=')[1] };
-            }
-            this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
-              if (result) {
-                this.setSubmitText('Submit To OMS', 'Submit');
-              }
-            });
-          } else {
-            this.setSubmitText('Submit For Approval', 'Submit For Approval');
+        const isCheckTypeForApprovals = result.findIndex(el => el.name.includes("isCheckTypeForApprovals"));
+        if (isCheckTypeForApprovals > -1) {
+          let params = {};
+          if (result[isCheckTypeForApprovals] && result[isCheckTypeForApprovals].name) {
+            params = { "lineitem_type__in": result[isCheckTypeForApprovals].name.split('=')[1] };
           }
+          this.api.getLineItemnCountByLeadIdAndType(this.pageId, this.api.toQueryParams(params)).subscribe(result => {
+            if (result) {
+              this.setSubmitText('Submit To OMS', 'Submit');
+            }
+          });
         } else {
-          this.setSubmitText('Submit To OMS', 'Submit');
+          this.setSubmitText('Submit For Approval', 'Submit For Approval');
         }
       } else {
         this.setSubmitText('Submit To OMS', 'Submit');
@@ -484,13 +484,14 @@ export class ApprovalButtonComponent implements OnInit {
                   this.pushToMultipleGoals = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
                 }
                 pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
-                this.pushToMultipleGoals = pushData.adServers.length > 1 ? true : false;
+                this.pushToMultipleGoals = pushData.adServers.length > 0 ? true : false;
                 this.loaded = true;
                 if (pushData.adServers.length > 0) {
                   pushData.adServers.forEach(adServer => {
                     const server = { type: adServer, name: `Push to ${adServer}` };
                     this.adServerPush.push(server);
                   });
+                  this.buttonText = this.utilService.setClientNameConvention('Push To Adserver');
                 }
                 this.icon = 'icon2-pushed';
               }
@@ -506,6 +507,8 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   openSidePaneorModal(option: string) {
+    this.show = false;
+
     if (option === 'Approve') {
       this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.pageId, 'name': 'Test Lead', 'page': 'leadDetails', 'tab': 'approvalPane' });
     } else {
@@ -542,6 +545,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.submitText = 'Push';
           this.cancelText = 'No';
           this.buttonText = 'Push To Adserver';
+          this.adServer = option;
           break;
       }
 
