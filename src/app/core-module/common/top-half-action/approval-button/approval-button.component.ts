@@ -499,11 +499,20 @@ export class ApprovalButtonComponent implements OnInit {
           this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText' ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
           break;
         default:
-          this.confirmModalText = option === 'all Ad' ? `Are you sure you want to push this campaign to ${(this.adServerPush.map(el => el.type).join(', '))} Servers?` : `Are you sure you want to push this campaign to ${option} Ad Server?`;
+          this.adServer = option;
+          if (option === 'all Ad') {
+            if (this.adServerPush.length > 1) {
+              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush.map(el => el.type).join(', ')} Servers?`;
+            } else {
+              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush[0]['type']} Ad Server?`;
+              this.adServer = this.adServerPush[0]['type'];
+            }
+          } else {
+            this.confirmModalText = `Are you sure you want to push this campaign to ${option} Ad Server?`;
+          }
           this.submitText = 'Push';
           this.cancelText = 'No';
           this.buttonText = 'Push To Adserver';
-          this.adServer = option;
           break;
       }
 

@@ -19,11 +19,11 @@
 <div *ngIf="pushToMultipleGoals && loaded" class="top-half-button col-3 ml-3 align-right px-0">
     <button (clickOutside)="show = false" class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important">
         <div class="d-flex flex-row">
-            <span (click)="adServerPush.length > 1 ? openSidePaneorModal('all Ad') : show = !show;">
+            <span (click)="openSidePaneorModal('all Ad')">
                 <span class="{{ icon }} ic-12 mr-1" *ngIf="icon"></span>
                 <span class="text-nowrap">{{ buttonText }}</span>
             </span>
-            <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-16 pl-2" (click)="show = !show"></span>
+            <span *ngIf="adServerPush.length > 1" [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-16 pl-2" (click)="show = !show"></span>
         </div>
     </button>
     <div class="positon-absolute dropdown-content" *ngIf="show">
