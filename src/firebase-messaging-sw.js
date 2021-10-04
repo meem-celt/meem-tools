@@ -48,7 +48,7 @@ self.addEventListener('notificationclick', function (event) {
   if (data && data.type) {
     switch (data.type) {
       case 'campaignStatusTrigger':
-        url += `core/campaignDetail/${data.id}`;
+        url += `phoenix/core/campaignDetail/${data.id}`;
     }
   }
   if (data && data.notification_id) {
