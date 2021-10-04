@@ -104,7 +104,6 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     this.checkForErrors();
-    this.fcmService.removeDevice();
     this.authService.logout();
     this.router.navigateByUrl('/');
   }
