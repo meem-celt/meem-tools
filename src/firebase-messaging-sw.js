@@ -23,15 +23,17 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage(function (payload) {
   // Customize notification here
-  var notificationTitle = payload.data.customTitle;
-  var notificationOptions = {
-    body: payload.data.message,
-    icon: "https://firebasestorage.googleapis.com/v0/b/fcm-on-web.appspot.com/o/icons8-notification-96(1).png",
-    data: payload.data, 
-  };
-
-  return self.registration.showNotification(notificationTitle,
-    notificationOptions);
+  if (payload.title) {
+    var notificationTitle = payload.data.customTitle;
+    var notificationOptions = {
+      body: payload.data.message,
+      icon: "https://firebasestorage.googleapis.com/v0/b/fcm-on-web.appspot.com/o/icons8-notification-96(1).png",
+      data: payload.data, 
+    };
+  
+    return self.registration.showNotification(notificationTitle,
+      notificationOptions);
+  }
 });
 
 self.addEventListener('notificationclick', function (event) {
@@ -46,9 +48,8 @@ self.addEventListener('notificationclick', function (event) {
     url += 'notificationType='.concat(data.content_type);
   }
   if (data && data.type) {
-    switch (data.type) {
-      case 'campaignStatusTrigger':
-        url += `phoenix/core/campaignDetail/${data.id}`;
+    if (data.type === 'campaignStatusNotification') {
+        url += 'phoenix/core/campaignDetail/' + data.id;
     }
   }
   if (data && data.notification_id) {

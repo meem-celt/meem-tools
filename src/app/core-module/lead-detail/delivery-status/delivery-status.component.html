@@ -12,15 +12,15 @@
         </div>
       </div>
       <div class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
-        <div class="progress-bar bpw-color" [style.width]="'250px'">
+        <div class="progress-bar bpw-color" [style.width]="'200px'">
           <div class="goal-progress" [style.width]="goalPushProgress">
           </div>
         </div>
         <span class="sbh-14 w-color mx-3" *ngIf="goalPushComponent">{{goalPushProgress}}</span>
       </div>
       <div (click)="refreshCampaignPushStatus()" [tooltip]="'Refresh to get the latest push status'" class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
-          <a class="cursor refresh-btn t-12">
-            <span class="icon2-sync ic-12 mr-2 align-middle"></span>
+          <a class="cursor refresh-btn t-12 d-flex">
+            <span style="margin-top: 2px" class="icon2-sync ic-12 mr-2 align-middle"></span>
             <span class="">Refresh Status</span>
           </a>
       </div>
