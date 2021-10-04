@@ -15,6 +15,7 @@ export class ErrorHandlerComponent implements OnInit {
   searchText: string="";
   searchInput = false;
   searchShowable: boolean =  true;
+  tab = 'errors';
   errorsData: any = [];
   count=0;
   private subject: Subject<any> = new Subject();
@@ -28,40 +29,39 @@ export class ErrorHandlerComponent implements OnInit {
   @ViewChild('target') target: ElementRef;
   clientNameConventions = [];
 
-  constructor(private errorHandling : ErrorHandlingService, private dataShare: DataShareService,
+  constructor(public errorHandling: ErrorHandlingService, private dataShare: DataShareService,
     private utilService: UtilsService) {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
-          this.addError(error['data']);
-      } else if(error['action'] === 'clear') {
-          this.removeAllErrors();
-      } else if(error['action'] === 'remove') {
+        this.addError(error['data']);
+      } else if (error['action'] === 'clear') {
+        this.removeAllErrors();
+      } else if (error['action'] === 'remove') {
         this.removeError(error['id']);
-      } else if(error['action'] === 'open') {
-        if(!this.show) {
+      } else if (error['action'] === 'open') {
+        if (!this.show) {
           this.show = true;
         }
-      } 
+      }
     });
 
     this.dataShare.getErrorHandlingVisible().subscribe(res => {
-    this.hide = res ? true : false; 
+      this.hide = res ? true : false;
     });
-
     document.documentElement.style.setProperty('--margin_right', '0px');
-   }
+    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
+    if (errorsTable && errorsTable.length > 0) {
+      errorsTable.forEach((error, index) => {
+        this.isErrorStateOpen[index] = true;
+        let timeStamp = ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
+        this.appendErrorToArray(error);
+      });
+    }
+  }
 
   ngOnInit(): void {
     this.initialLoad = true;
     this.clientNameConventions = this.utilService.checkForClientNameConvention();
-    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
-      if(errorsTable && errorsTable.length > 0) {
-        errorsTable.forEach((error,index) => {
-          this.isErrorStateOpen[index] = true;
-          let timeStamp = ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
-          this.appendErrorToArray(error);
-        });
-    }
 
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
@@ -104,10 +104,11 @@ export class ErrorHandlerComponent implements OnInit {
       this.appendErrorToStartOfArray(err);
     }
     localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+    this.errorTable = JSON.parse(localStorage.getItem('errorTable'));
   }
 
   isErrorAlreadyExists(err) {
-    return this.errorTable.findIndex(el => el.id === err.id);
+    return this.errorTable.findIndex(el => el.id === err.id && el.errorType === err.errorType);
   }
   
   setClientNameConvention(err) {
@@ -128,9 +129,12 @@ export class ErrorHandlerComponent implements OnInit {
     this.errorTable.unshift(err);
     this.errorsData.unshift(err);
   }
-  
-  getFilterCount(filterData) {
-    const length = filterData[0] !== -1 ? filterData.length : 0;
+
+  getFilterCount(filterData,type) {
+    let count = filterData.filter(function(item){
+      return item.errorType === type;
+    }).length;
+    const length = filterData[0] !== -1 ? count : 0;
     return length;
   }
 

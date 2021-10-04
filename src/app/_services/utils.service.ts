@@ -11,6 +11,7 @@ import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/up
 import { PageComponentActionsService } from './pageConfig.service';
 import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
 import { VoiroUtility } from '../_utility/voiro.utility';
+import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 
 @Injectable({
   providedIn: 'root'
@@ -23,6 +24,7 @@ export class UtilsService {
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private pageConfig: PageComponentActionsService,
+    private errorsHandling: ErrorHandlingService
   ) { }
 
   checkForClientNameConvention() {
@@ -86,6 +88,84 @@ export class UtilsService {
         }],
       timeout: this.getToasterTimeout(msgType)
     });
+  }
+
+  setErrors(res: any, title?: string) {
+    if (res.hasOwnProperty('errors')) {
+      if (res['errors'].length > 0) {
+        let error = res.errors[0];
+        let data = {
+          "name": error.name,
+          "type": error.type,
+          "id": error.id,
+          "errorsCount": error.errorDetails.length,
+          "lastModified": new Date(),
+          "errorDetails": error.errorDetails,
+          "url": this.getDetailPageUrl(error.type, error.id),
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('warnings')) {
+      if (res['warnings'].length > 0) {
+        let warning = res.warnings[0];
+        let data = {
+          "name": warning.name,
+          "type": warning.type,
+          "id": warning.id,
+          "errorsCount": warning.errorDetails.length,
+          "lastModified": new Date(),
+          "errorDetails": warning.errorDetails,
+          "url": this.getDetailPageUrl(warning.type, warning.id),
+          "errorType": 'warnings'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('non_field_errors')) {
+      if (res['non_field_errors'].length > 0) {
+        let data = {
+          "name": title?title:'Error',
+          "errorsCount": res['non_field_errors'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.non_field_errors,
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('field_errors')) {
+      if (res['field_errors'].length > 0) {
+        let data = {
+          "name": title?title:'Error',
+          "errorsCount": res['field_errors'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.field_errors,
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+  }
+
+  removeError(id){
+    this.errorsHandling.remove(id);
+  }
+
+  getDetailPageUrl(type,id) {
+    let coreurl = "core/{page}/" + id;
+    let channelurl = "channels/{page}/" + id;
+    switch(type){
+      case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
+      case 'campaignAndTarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
+      case 'lead': coreurl = coreurl.replace('{page}','leadDetail'); return coreurl;
+      case 'lineItem': coreurl = coreurl.replace('{page}','lineItemDetail'); return coreurl;
+      case 'proposal': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
+      case 'advertiser': channelurl = channelurl.replace('{page}','advertiser'); return channelurl;
+      case 'brand': channelurl = channelurl.replace('{page}','brand'); return channelurl;
+      case 'agency': channelurl = channelurl.replace('{page}','agency'); return channelurl;
+    }
   }
 
   // Logic needs to be changed once object state is merged

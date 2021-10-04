@@ -71,7 +71,9 @@ export class WizardComponent implements OnInit, OnDestroy {
             ]
           });
         }
-      })
+      },(error)=>{
+        this.utilService.setErrors(error);
+      });
   }
 
   ngOnInit(): void {
@@ -111,6 +113,8 @@ export class WizardComponent implements OnInit, OnDestroy {
         this.changeTab(true);
         this.setWizardData();
       }
+    },(error)=>{
+      this.utilService.setErrors(error);
     });
   }
 
@@ -121,13 +125,17 @@ export class WizardComponent implements OnInit, OnDestroy {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
-        })
+        },(error)=>{
+          this.utilService.setErrors(error);
+        });
       } else {
         this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
-        })
+        },(error)=>{
+          this.utilService.setErrors(error);
+        });
       }
     } else {
       sessionStorage.setItem("wizard", JSON.stringify({}));
@@ -191,7 +199,9 @@ export class WizardComponent implements OnInit, OnDestroy {
           this.changeTab(true);
           this.jump = this.jump - 1;
           this.handleTabChanged(1);
-        })
+        },(error)=>{
+          this.utilService.setErrors(error);
+        });
         break;
       default:
         this.jump = this.jump - 1;
@@ -356,6 +366,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }, 5000);
               }
             }, (error) => {
+              this.utilService.setErrors(error);
               this.isFormSubmitted = false;
               this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
             });
@@ -371,6 +382,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }, 5000);
               }
             }, (error) => {
+              this.utilService.setErrors(error);
               this.isFormSubmitted = false;
               this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
             });
@@ -388,6 +400,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }, 5000);
               }
             }, (error) => {
+              this.utilService.setErrors(error);
               this.isFormSubmitted = false;
               this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
             });
@@ -403,6 +416,7 @@ export class WizardComponent implements OnInit, OnDestroy {
                 }, 5000);
               }
             }, (error) => {
+              this.utilService.setErrors(error);
               this.isFormSubmitted = false;
               this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
             });
@@ -443,6 +457,7 @@ export class WizardComponent implements OnInit, OnDestroy {
               }, 5000);
             }
           }, (error) => {
+            this.utilService.setErrors(error);
             this.isFormSubmitted = false;
             this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
           });
@@ -458,6 +473,7 @@ export class WizardComponent implements OnInit, OnDestroy {
               }, 5000);
             }
           }, (error) => {
+            this.utilService.setErrors(error);
             this.isFormSubmitted = false;
             this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
           });

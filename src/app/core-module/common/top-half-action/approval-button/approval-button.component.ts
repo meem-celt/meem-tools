@@ -284,8 +284,12 @@ export class ApprovalButtonComponent implements OnInit {
           let data = {
             "name": result.name,
             "type": 'lead',
-            "id": result.id, "errorsCount": res[type].length, "lastModified": new Date(), "errorDetails": res[type],
-            "url": "core/leadDetail/" + result.id
+            "id": result.id, 
+            "errorsCount": res[type].length, 
+            "lastModified": new Date(), 
+            "errorDetails": res[type],
+            "url": "core/leadDetail/" + result.id,
+            "errorType": type
           }
           this.errorsHandling.add(data);
         }
