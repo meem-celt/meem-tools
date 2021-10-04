@@ -23,6 +23,7 @@ export class WizardFormPaneComponent {
   @Input() public last: boolean;
   @Input() public controlType: string;
   @Input() public displayData;
+  @Input() public disable: boolean;
   @Output() public tabChanged = new EventEmitter<String>();
   preset = 'LineItemTargetingPreset';
   page: string;
@@ -41,6 +42,9 @@ export class WizardFormPaneComponent {
       this.isUpdate = true;
     } else {
       this.isUpdate = false;
+    }
+    if (changes && changes.disable && changes.disable.currentValue !== changes.disable.previousValue) {
+      this.disable = changes.disable.currentValue;
     }
   }
 

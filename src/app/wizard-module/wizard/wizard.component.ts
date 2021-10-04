@@ -1,7 +1,6 @@
-import { Component, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, HostListener, Input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -14,7 +13,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
     class: 'h-100'
   }
 })
-export class WizardComponent implements OnInit, OnDestroy {
+export class WizardComponent implements OnInit {
   @Input() name: string;
   @Input() id;
   @Input() isConfigDisabled:Boolean;
@@ -31,7 +30,6 @@ export class WizardComponent implements OnInit, OnDestroy {
   jump: number = 0;
   caption: string = "Enter Details";
   submit = 0;
-  loaded = false;
   title = "";
   isFormValid = false;
   populated = false;
@@ -45,11 +43,11 @@ export class WizardComponent implements OnInit, OnDestroy {
   modalSubscription;
 
   constructor(private modalService: BsModalService,
-    private snackBarService: SnackbarService,
     private router: Router,
     private service: ApiService,
     private utilService: UtilsService,
     private dataShare: DataShareService) {
+      this.dataShare.setLoaderState({ loading: true });
       this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
         if (result['isOpened']) {
           this.dataShare.showDialogBox({
@@ -95,7 +93,7 @@ export class WizardComponent implements OnInit, OnDestroy {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
-            this.ngOnDestroy();
+            this.closeWizard();
           }
         }
       ]
@@ -144,7 +142,7 @@ export class WizardComponent implements OnInit, OnDestroy {
     }
     this.updateDisplayData();
     setTimeout(() => {
-      this.loaded = true;
+      this.dataShare.setLoaderState({ loading: false });
       this.initializeMetadataHandler();
     }, 1000);
   }
@@ -236,7 +234,7 @@ export class WizardComponent implements OnInit, OnDestroy {
         this.submitWizard();
       } else {
         this.tabChangeFlag = false;
-        this.loaded = false;
+        this.dataShare.setLoaderState({ loading: true });
         this.changeTabFlag = 0;
         this.activeTabIndex = this.jump;
         this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
@@ -248,7 +246,7 @@ export class WizardComponent implements OnInit, OnDestroy {
 
         setTimeout(() => {
           this.tabChangeFlag = true;
-          this.loaded = true;
+          this.dataShare.setLoaderState({ loading: false });
         });
       }
     }
@@ -303,6 +301,7 @@ export class WizardComponent implements OnInit, OnDestroy {
   submitWizard() {
     if (this.wizardData && this.wizardData['url']) {
       this.isFormSubmitted = true;
+      this.dataShare.setLoaderState({ loading: true });
       let url = this.wizardData['url'];
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
       if (this.id) {
@@ -357,69 +356,29 @@ export class WizardComponent implements OnInit, OnDestroy {
           if (this.wizardData['meta']['usePatchForEdit']) {
             this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
               if (result) {
-                this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
+                this.submitSuccess(result.id);
               }
-            }, (error) => {
-              this.utilService.setErrors(error);
-              this.isFormSubmitted = false;
-              this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
-            });
+            }, (error) => this.submitFailure(error));
           } else {
             this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
               if (result) {
-                this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
+                this.submitSuccess(result.id);
               }
-            }, (error) => {
-              this.utilService.setErrors(error);
-              this.isFormSubmitted = false;
-              this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
-            });
+            }, (error) => this.submitFailure(error));
           }
         } else {
           if (this.wizardData['meta']['usePatchForEdit']) {
             this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
               if (result) {
-                this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
+                this.submitSuccess(result.id);
               }
-            }, (error) => {
-              this.utilService.setErrors(error);
-              this.isFormSubmitted = false;
-              this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
-            });
+            }, (error) => this.submitFailure(error));
           } else {
             this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
               if (result) {
-                this.utilService.setToast(`${this.wizardTitle} updated successfully`,'success');
-                setTimeout(() => {
-                  this.ngOnDestroy();
-                  this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                    window.location.reload();
-                  });
-                }, 5000);
+                this.submitSuccess(result.id);
               }
-            }, (error) => {
-              this.utilService.setErrors(error);
-              this.isFormSubmitted = false;
-              this.utilService.setToast(`${this.wizardTitle} could not be updated`,'error');
-            });
+            }, (error) => this.submitFailure(error));
           }
         }
       } else {
@@ -448,38 +407,44 @@ export class WizardComponent implements OnInit, OnDestroy {
           })
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
-              this.utilService.setToast(`${this.wizardTitle} created successfully`,'success');
-              setTimeout(() => {
-                this.ngOnDestroy();
-                this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                  window.location.reload();
-                });
-              }, 5000);
+              this.submitSuccess(result.id);
             }
-          }, (error) => {
-            this.utilService.setErrors(error);
-            this.isFormSubmitted = false;
-            this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
-          });
+          }, (error) => this.submitFailure(error));
         } else {
           this.service.postBaseURL(url, postFormData).subscribe(result => {
             if (result) {
-              this.utilService.setToast(`${this.wizardTitle} created successfully`,'success');
-              setTimeout(() => {
-                this.ngOnDestroy();
-                this.router.navigate([this.wizardRedirectionURL, result.id]).then(() => {
-                  window.location.reload();
-                });
-              }, 5000);
+              this.submitSuccess(result.id);
             }
-          }, (error) => {
-            this.utilService.setErrors(error);
-            this.isFormSubmitted = false;
-            this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
-          });
+          }, (error) => this.submitFailure(error));
         }
       }
     }
+  }
+
+  submitSuccess(id) {
+    this.closeWizard();
+    this.dataShare.setLoaderState({ loading: false });
+    this.utilService.setToast(this.wizardTitle + (this.id ? ' updated' : ' created') + ' successfully.','success');
+
+    if (this.wizardRedirectionURL && id) {
+      this.router.navigate([this.wizardRedirectionURL, id]);
+    }
+  }
+
+  submitFailure(error) {
+    this.utilService.setErrors(error);
+    this.dataShare.setLoaderState({ loading: false });
+    this.isFormSubmitted = false;
+    this.utilService.setToast(this.wizardTitle + ' could not be' + (this.id ? ' updated' : ' created') + '.','error');
+  }
+
+  closeWizard() {
+    document.documentElement.style.setProperty('--height', this.dataTableHeight);
+    sessionStorage.removeItem("wizard");
+    sessionStorage.removeItem("wizardProcessed");
+    sessionStorage.removeItem("fieldsProcessed");
+    this.dataShare.setTabChanged(true);
+    this.modalService.hide(12);
   }
 
   removeKeyValueFromPatchData(putFormData) {
@@ -494,14 +459,5 @@ export class WizardComponent implements OnInit, OnDestroy {
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
     event.preventDefault();
-  }
-
-  ngOnDestroy() {
-    document.documentElement.style.setProperty('--height', this.dataTableHeight);
-    sessionStorage.removeItem("wizard");
-    sessionStorage.removeItem("wizardProcessed");
-    sessionStorage.removeItem("fieldsProcessed");
-    this.dataShare.setTabChanged(true);
-    this.modalService.hide(12);
   }
 }

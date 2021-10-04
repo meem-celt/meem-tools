@@ -35,6 +35,7 @@ export class BasicDetailsComponent implements OnInit {
     private dataShare: DataShareService,
     private service: ApiService,
   ) {
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 'left' });
     this.form = this.fieldCS.toFormGroup([]);
     this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
       if (state['currentIndex'] === this.localIndex) {
@@ -76,6 +77,7 @@ export class BasicDetailsComponent implements OnInit {
         this.visitStateArr[this.index] = true;
         this.form['isEditForm'] = true;
         setTimeout(() => {
+          this.dataShare.setLoaderState({ loading: false });
           this.loaded = true;
         }, 2000);
       })
@@ -174,6 +176,7 @@ export class BasicDetailsComponent implements OnInit {
       });
     }
     setTimeout(() => {
+      this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
     }, 2000);
   }

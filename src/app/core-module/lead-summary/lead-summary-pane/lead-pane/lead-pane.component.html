@@ -1,5 +1,5 @@
-<div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!leadFormLoaded && (isPackage || !leadDetails)">
-  <div class="d-flex text-center align-items-center">
+<div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!leadFormLoaded && !leadDetails">
+  <div class="d-flex text-center align-items-center flex-column">
     <span class="spinner-border text-primary align-middle"></span>
     <span class="p-3 t-12 ts6 d-color ">Fetching {{ contextName | clientNameConvention | async }} Details</span>
   </div>

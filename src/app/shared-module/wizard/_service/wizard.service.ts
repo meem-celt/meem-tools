@@ -9,6 +9,7 @@ export class WizardService {
     private editModeTabsVisited = new BehaviorSubject<[]>([]);
     private submitted = new BehaviorSubject<boolean>(false);
     private clearDisplayData = new BehaviorSubject<boolean>(false);
+    edit = false;
 
     getClearDisplayData() {
         return this.clearDisplayData.asObservable();

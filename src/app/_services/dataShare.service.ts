@@ -55,6 +55,7 @@ export class DataShareService {
     private reloadTargeting = new BehaviorSubject<boolean>(false);
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
+    private loader = new BehaviorSubject<{}>({ loading: false });
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -510,4 +511,11 @@ export class DataShareService {
     getToggleWidgets() {
         return this.entityTabReload.asObservable();
     }
-}    
+    setLoaderState(state) {
+        this.loader.next(state);
+    }
+
+    getLoaderState() {
+        return this.loader.asObservable();
+    }
+}
