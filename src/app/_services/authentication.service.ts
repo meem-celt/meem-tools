@@ -25,9 +25,11 @@ export class AuthenticationService {
     }
 
     login(data) {
+        const starttime = new Date().getTime();
         return this.http.post<any>(this.config.login, data)
             .pipe(map(user => {
                 // store user details and jwt token in local storage to keep user logged in between page refreshes
+                Object.assign(user, { "expire": starttime + user.expires_in });
                 localStorage.clear();
                 sessionStorage.clear();
                 localStorage.setItem('currentUser', JSON.stringify(user));
@@ -39,8 +41,10 @@ export class AuthenticationService {
     }
 
     refreshToken(data) {
+        const starttime = new Date().getTime();
         return this.http.post<any>(this.config.login, data).pipe(tap((user: LoginModel) => {
             // store user details and jwt token in local storage to keep user logged in between page refreshes
+            Object.assign(user, { "expire": starttime + user.expires_in });
             localStorage.setItem('currentUser', JSON.stringify(user));
             this.currentUserSubject.next(user);
             return user;

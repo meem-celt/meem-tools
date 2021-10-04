@@ -23,7 +23,7 @@ export class JwtInterceptor implements HttpInterceptor {
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if (error.status === 401) {
+            if (error.status === 401 && !request.url.includes('token')) {
                 return this.handle401Error(request, next);
             }
             return throwError(error);
@@ -69,7 +69,9 @@ export class JwtInterceptor implements HttpInterceptor {
                     return throwError(e);
                 }),
                 finalize(() => {
-                 this.refreshTokenInProgress = false;
+                    setTimeout(() => {
+                        this.refreshTokenInProgress = false;
+                    }, 2000);
             }
                 )
             );
