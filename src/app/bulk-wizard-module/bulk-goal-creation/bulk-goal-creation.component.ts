@@ -375,9 +375,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         Object.assign(el, {'lineItem': element['id']} );
         if (element['goals'].length === 1 && !el['is_pushed_to_adserver']) {
           if (el && el.hasOwnProperty('server') && Number.isInteger(el['server']['id']) && 
-              lineItemData && lineItemData.hasOwnProperty('server') && lineItemData['server']['id'] 
-              && Number.isInteger(el['server']['id']) === Number.isInteger(lineItemData['server']['id']))
-          Object.assign(el, lineItemData);
+              lineItemData && lineItemData.hasOwnProperty('server') && 
+              ((lineItemData['server'] && lineItemData['server']['id'] && 
+                Number.isInteger(el['server']['id']) === Number.isInteger(lineItemData['server']['id'])) 
+              ) || !lineItemData['server'])
+          el = Object.assign(lineItemData, el);
         }
         temp.push(this.formValidataion(el, processed));
       });
