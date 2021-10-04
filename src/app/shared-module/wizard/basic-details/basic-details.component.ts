@@ -35,7 +35,7 @@ export class BasicDetailsComponent implements OnInit {
     private dataShare: DataShareService,
     private service: ApiService,
   ) {
-    this.dataShare.setLoaderState({ loading: true, loaderPosition: 'left' });
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.form = this.fieldCS.toFormGroup([]);
 
     this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {

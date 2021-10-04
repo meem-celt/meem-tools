@@ -23,6 +23,7 @@ import { PageComponentActionsService } from './_services/pageConfig.service';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './header/header.component';
+import { LoaderComponent } from './loader/loader.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
@@ -84,6 +85,7 @@ import { CoreModule } from './core-module/core.module';
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
+    LoaderComponent
     // FormatNumberPipe
   ],
   imports: [
