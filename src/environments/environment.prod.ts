@@ -1,6 +1,6 @@
 export const environment = {
   production: true,
-  host: 'http://localhost:8000/',
+  host: '/',
   base_url: 'phoenix/',
   test_user: {
     'grant_type':  'password',
