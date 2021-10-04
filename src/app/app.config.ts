@@ -84,4 +84,5 @@ export class AppConfig {
     public readonly submitResetPasswordKey = this.gethost() + 'accounts/password/reset-password-key/';
     public readonly dashboard = this.gethost() + 'cosmetix/dashboard/';
     public readonly vpShare = this.gethost() + 'core/vp_share/';
+    public readonly widgetTabConfig = this.gethost() + 'cosmetix/tabConfig/';
 }

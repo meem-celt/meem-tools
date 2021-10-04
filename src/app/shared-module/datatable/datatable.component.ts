@@ -364,9 +364,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
               this.dataURL = this.customConfig['url'];
             }
-          } else {
+          }
+          else {
             this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
-            this.dataURL = result.dataURL;
+            //append date to URL
+            if (result['meta'] && result['meta']['appendToQueryParams'] && result['meta']['param']) {
+              this.dataURL = this.tableApiURL;
+            } else {
+              this.dataURL = result.dataURL;
+            }
           }
         }
         this.dataTableTitle = result.name;
@@ -396,7 +402,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.downloadAble = result.download;
         this.filterAble = result.filters;
         this.columnSelectionAble = result.columnSelection;
-        this.uiElement = result.ui_element.name;
+        if (result.ui_element) {
+          this.uiElement = result.ui_element.name;
+        }
         this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
         // Logic to make sure meta column is always the last column
         let meta_column = this.columns.find(column => column.columnType === 'meta');

@@ -29,6 +29,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public targetingType;
   @Input() public adServer;
   @Input() public externalData;
+  @Input() entityTabType: string;
   isReset = false;
   isUpdate = false;
   isAction = true;
@@ -76,6 +77,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   showMax: number = 2;
   initialLoaded: boolean;
   initialTabLoaded: boolean = false;
+  entityTabload = false;
+  // Entity Tab
+  entityTabData: any;
+  isEntityTabExpanded = false;
+  showEntityTab = false;
+  entityTabSubscription;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -103,6 +110,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
         if(result) {
          this.isAction = true;
+        }
+      });
+      this.entityTabSubscription = this.dataShare.getEntityTab().subscribe(tab => {
+        if (tab) {
+          this.removeEntityTab();
+          this.showEntityTab = true;
+          this.entityTabData = tab;
+          this.appendEntityTab();
+          this.loadTab(tab);
+        }
+      });
+      this.dataShare.getToggleWidgets().subscribe(result => {
+        if (result) {
+          this.removeEntityTab();
         }
       });
   }
@@ -155,7 +176,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.loadTab(tab);
       setTimeout(() => {
         this.loaded = true;
-      }, 500);
+      }, 100);
     } else {
       setTimeout(() => {
         this.loadTabFromSubscription(result);
@@ -502,6 +523,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getTotalCount(element, url, totalTabs, index) {
+    this.rowCount[element.name] = 0;
+    if (element.meta && element.meta.type === "widget_tab" && element.meta.appendDate) {
+      url = url + format(new Date(), 'yyyy-MM-dd');
+    }
     this.service.getTabCount(url).subscribe(result => {
       if (totalTabs === index + 1) {
         this.loaded = true;
@@ -514,9 +539,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   getRowCount(name, url) {
     if (name && name !== null && url && url !== null) {
       if (name in this.rowCount) {
-        if (this.rowCount[name] !== "") {
-          return "(" + this.rowCount[name].toString() + ")";
-        }
+        if (this.rowCount)
+          if (this.rowCount[name] !== "") {
+            return "(" + this.rowCount[name].toString() + ")";
+          } else {
+            return '(0)';
+          }
       }
     }
   }
@@ -585,13 +613,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       }
       this.getTabCount();
-      if (this.data && this.data[0]) {
+      if (this.data && this.data[0] && !this.entityTabload) {
         this.loadTab(this.data[0]);
       }
       this.isShowAble = this.result[0].isShowAble;
       this.cdr.detectChanges();
     }
-
   }
 
   // Function to get Width of Tab Container
@@ -650,10 +677,34 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   mixPanelTabClickedEvent(activeTab: any) {
     this.mixpanelService.tabClicked(activeTab.displayName, this.isDynamicTabExpanded);
   }
+  
+  // Append Entity Tab to Existing Tab
+  appendEntityTab() {
+    if (this.showEntityTab) {
+      if (this.result && this.result[0] && this.result[0].tab) {
+        this.result[0].tab.push(this.entityTabData);
+        this.entityTabload = true;
+        this.getTabs();
+        this.selectedTabOption = this.entityTabData;
+      }
+    }
+  }
+
+  // Remove Entity Tab
+  removeEntityTab() {
+    if (this.result && this.result[0] && this.result[0].tab && this.entityTabData && this.result[0].tab.length>0) {
+      this.result[0].tab.forEach(element => {
+        if (element == this.entityTabData) {
+          this.result[0].tab.splice(this.result[0].tab.indexOf(element), 1);
+        }
+      });
+    }
+  }
 
   ngOnDestroy() {
     this.documentReloadSubscription.unsubscribe();
     this.tabReloadSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
+    this.entityTabSubscription.unsubscribe();
   }
 }

@@ -7,16 +7,16 @@
                 class="t-14 pw-color ml-2 text-capitalize">Campaigns</span>
         </div>
         <div class="row loadingAnim">
-            <div class="col-4 vertical-line-end danger">
-                <span class="t-18"> {{ data.campaign_summary.at_risk }}</span>
+            <div class="col-4 vertical-line-end danger cursor" (click)="getDynamicTab(data.campaign_summary.at_risk.objectStateKey)">
+                <span class="t-18"> {{ data.campaign_summary.at_risk.value }}</span>
                 <span class="sbh-10 mt-1" appEllipses>AT RISK</span>
             </div>
-            <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.campaign_summary.ending_today }}</span>
+            <div class="col-4 vertical-line-end cursor bgcolor" (click)="getDynamicTab(data.campaign_summary.ending_today.objectStateKey)">
+                <span class="t-18 pw-color"> {{ data.campaign_summary.ending_today.value }}</span>
                 <span class="sbh-10 mt-1 sgt-color" appEllipses>ENDING TODAY</span>
             </div>
-            <div class="col-4">
-                <span class="t-18 pw-color"> {{ data.campaign_summary.live }}</span>
+            <div class="col-4 cursor bgcolor" (click)="getDynamicTab(data.campaign_summary.live.objectStateKey)">
+                <span class="t-18 pw-color"> {{ data.campaign_summary.live.value }}</span>
                 <span class="sbh-10 mt-1 sgt-color">LIVE <i class="live_badge"></i></span>
             </div>
         </div>
@@ -30,16 +30,16 @@
             <span class="t-14 pw-color ml-2 text-capitalize">{{ 'Lead' | clientNameConvention | async }}s</span>
         </div>
         <div class="row loadingAnim">
-            <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.lead_summary.approved }}</span>
+            <div class="col-4 vertical-line-end cursor bgcolor" (click)="getDynamicTab(data.lead_summary.approved.objectStateKey)">
+                <span class="t-18 pw-color"> {{ data.lead_summary.approved.value }}</span>
                 <span class="sbh-10 mt-1 sgt-color" appEllipses>APPROVED</span>
             </div>
-            <div class="col-4 warning vertical-line-end">
-                <span class="t-18"> {{ data.lead_summary.pending_approval }}</span>
+            <div class="col-4 warning vertical-line-end cursor" (click)="getDynamicTab(data.lead_summary.pending_approval.objectStateKey)">
+                <span class="t-18"> {{ data.lead_summary.pending_approval.value }}</span>
                 <span class="sbh-10 mt-1" appEllipses>PENDING APPROVAL</span>
             </div>
-            <div class="col-4">
-                <span class="t-18 pw-color"> {{ data.lead_summary.live }}</span>
+            <div class="col-4 cursor bgcolor" (click)="getDynamicTab(data.lead_summary.live.objectStateKey)">
+                <span class="t-18 pw-color"> {{ data.lead_summary.live.value }}</span>
                 <span class="sbh-10 mt-1 sgt-color">LIVE <i class="live_badge"></i></span>
             </div>
         </div>
@@ -53,16 +53,16 @@
             <span class="t-14 pw-color ml-2 text-capitalize">Goals</span>
         </div>
         <div class="row loadingAnim">
-            <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.goal_summary.at_risk }}</span>
+            <div class="col-4 vertical-line-end cursor bgcolor" (click)="getDynamicTab(data.goal_summary.at_risk.objectStateKey)">
+                <span class="t-18 pw-color"> {{ data.goal_summary.at_risk.value }}</span>
                 <span class="sbh-10 mt-1 sgt-color" appEllipses>AT RISK</span>
             </div>
-            <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.goal_summary.ending_today }}</span>
+            <div class="col-4 vertical-line-end cursor bgcolor" (click)="getDynamicTab(data.goal_summary.ending_today.objectStateKey)">
+                <span class="t-18 pw-color"> {{ data.goal_summary.ending_today.value }}</span>
                 <span class="sbh-10 mt-1 sgt-color" appEllipses>ENDING TODAY</span>
             </div>
-            <div class="col-4 info">
-                <span class="t-18"> {{ data.goal_summary.live }}</span>
+            <div class="col-4 info cursor" (click)="getDynamicTab(data.goal_summary.live.objectStateKey)">
+                <span class="t-18"> {{ data.goal_summary.live.value }}</span>
                 <span class="sbh-10 mt-1" appEllipses>LIVE <i class="live_badge"></i></span>
             </div>
         </div>

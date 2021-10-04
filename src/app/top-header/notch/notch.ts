@@ -5,7 +5,7 @@ export interface DailyInventoryAndImpression {
 }
 
 export class Notch {
-    new_campaigns: number;
+    new_campaigns: any;
     delivered_revenue: number | string;
     booked_revenue: number | string;
     target: number | string;
@@ -14,4 +14,7 @@ export class Notch {
     fill_rate: number;
     daily_inventory_and_impressions: DailyInventoryAndImpression[];
     today_revenue?: number = 0;
+    constructor() {
+        this.new_campaigns = { value: '', objectStatusKey: "new_campaigns_today" };
+    }
 }
