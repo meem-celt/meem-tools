@@ -198,37 +198,22 @@ export class ApprovalButtonComponent implements OnInit {
         if (res) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
-          if (res['errors'] && res['warnings']) {
-            if (res['errors'].length > 0) {
-              this.setErrors(res, 'errors');
-              if (res['errors'].length === 1) {
-                this.setToast('There is one error in this workflow');
-              } else {
-                this.setToast('There are multiple errors in this workflow');
-              }
-            }
-            if (res['warnings'].length > 0) {
-              this.setErrors(res, 'warnings');
-              if (res['warnings'].length === 1) {
-                this.setToast('There is one warning in this workflow');
-              } else {
-                this.setToast('There are multiple warnings in this workflow');
-              }
-            }
-            if (res['errors'].length === 0 && res['warnings'].length === 0) {
+          this.checkErrors(res);
+          if (((res['errors'] && res['errors'].length === 0) || !res['errors']) 
+            && ((res['warnings'] && res['warnings'].length === 0) || !res['warnings'])) {
               this.checkIfLeadHasError();
               this.setSubmitForApprovalToaster('success');
               this.checkForLeadApproval();
-            }
           }
         }
       }, err => {
         if (err) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
+          this.checkErrors(err);
           this.setSubmitForApprovalToaster('error');
-          this.loaded = false;
           this.checkForLeadApproval();
+          this.loaded = false;
         }
       });
     }
@@ -254,26 +239,13 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  approveLead() {
-    if (this.approverId) {
-      this.isSubmit = true;
-      let data = {
-        "approver_id": this.approverId,
-        "approve": true
-      }
-      if (this.pageId) {
-        this.api.setApprovalStatus(this.pageId, data).subscribe(res => {
-          if (res) {
-            this.isSubmit = false;
-            this.dataShare.closeDialogBox();
-            this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved succesfully');
-          }
-        }, err => {
-          this.isSubmit = false;
-          this.dataShare.closeDialogBox();
-          this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved');
-        });
-      }
+  checkErrors(res) {
+    if (res['errors'] && res['errors'].length > 0) {
+      this.setErrors(res, 'errors');
+      this.setSubmitForApprovalToaster('error');
+    } else if (res['warnings'] && res['warnings'].length > 0) {
+      this.setErrors(res, 'warnings');
+      this.setSubmitForApprovalToaster('error');
     }
   }
 
@@ -324,19 +296,6 @@ export class ApprovalButtonComponent implements OnInit {
       ]
     });
   }
-  setToast(msg) {
-    this.snackbarService.add({
-      msg: msg,
-      action: [
-        {
-          text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
-          }
-        }],
-      timeout: 2000
-    });
-  }
 
   pushToAdServer(opt) {
     this.isSubmit = true;
@@ -378,7 +337,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
           if (result.flag) {
-            this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
+            this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer', 'success');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
           }
           result.forEach(serverData => {
@@ -386,7 +345,7 @@ export class ApprovalButtonComponent implements OnInit {
               isGoalPushStarted = true;
             } else {
               if (serverData['errorMessage']) {
-                this.setToast(serverData['errorMessage']);
+                this.utilService.setToast(serverData['errorMessage'], 'error');
               }
             }
             if (serverData.errorList) {
@@ -401,7 +360,7 @@ export class ApprovalButtonComponent implements OnInit {
             }
           });
           if (isError) {
-            this.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors');
+            this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors', 'error');
           }
           if (isGoalPushStarted) {
             this.dataShare.toggleCampaignPushAdServerStatus(true);
@@ -410,7 +369,7 @@ export class ApprovalButtonComponent implements OnInit {
       }, () => {
         this.dataShare.closeDialogBox();
         this.isSubmit = false;
-        this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');
+        this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer', 'error');
       });
     }
   }
@@ -421,14 +380,14 @@ export class ApprovalButtonComponent implements OnInit {
       if (res) {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
-        this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked');
+        this.utilService.setToast('Approvals have been revoked successfully', 'success');
         this.checkForLeadApproval();
       }
     }, err => {
       if (err) {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
-        this.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked');
+        this.utilService.setToast('Approvals have not been revoked', 'error');
       }
     });
   }
@@ -439,9 +398,6 @@ export class ApprovalButtonComponent implements OnInit {
       case ('Submit'):
         this.submitApprovalForLead();
         break;
-      case ('Approve'):
-        this.approveLead();
-        break;
       case ('Push To Adserver'):
         this.pushToAdServer(this.adServer);
         break;
@@ -450,6 +406,7 @@ export class ApprovalButtonComponent implements OnInit {
         break;
       case ('Submit To OMS'):
         this.submitToOms();
+        break;
     }
   }
 
