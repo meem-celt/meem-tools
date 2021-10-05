@@ -379,8 +379,12 @@ export class ApprovalButtonComponent implements OnInit {
               let data = {
                 "name": this.campaignData.name,
                 "type": context,
-                "id": this.pageId, "lastModified": new Date(), "errorsCount": serverData.errorList.length, "errorDetails": serverData.errorList,
-                "url": this.router.url
+                "id": this.pageId, 
+                "lastModified": new Date(), 
+                "errorsCount": serverData.errorList.length, 
+                "errorDetails": serverData.errorList,
+                "url": this.router.url,
+                "errorType": 'errors'
               }
               this.errorsHandling.add(data);
             }
