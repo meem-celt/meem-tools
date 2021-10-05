@@ -106,6 +106,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
+    },(error) => {
+      this.utilService.setErrors(error);
     });
   }
 
@@ -145,6 +147,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
               if (res && res['name']) {
                 this.editEntityName = res.name;
               }
+            },(error) => {
+              this.utilService.setErrors(error);
             });
           }
         }
@@ -212,6 +216,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
         setTimeout(() => {
           this.loader = true;
         }, 1200);
+      },(error) => {
+        this.utilService.setErrors(error);
       });
     }
   }
@@ -278,6 +284,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
                           this.form.controls[res['metaData']['addForm']['key']].setValue('');
                         }
                       }, err => {
+                        this.utilService.setErrors(err);
                         this.form.controls[res['metaData']['addForm']['key']].setValue('');
                       });
                     }
@@ -562,6 +569,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
+          this.utilService.setErrors(error,this.title);
           this.disabled = false;
           this.showSnackBar(this.errorSnackbarMessage);
         });
@@ -585,6 +593,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
+          this.utilService.setErrors(error,this.title);
           this.disabled = false;
           this.showSnackBar(this.errorSnackbarMessage);
         });
@@ -679,6 +688,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.parentEntityData.push(data);
         });
       }
+    },(error) => {
+      this.utilService.setErrors(error);
     });
   }
 
@@ -721,6 +732,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
                   this.form.controls[res['key']].disable();
                 }
               }
+            },(error) => {
+              this.utilService.setErrors(error);
             });
           }
         }

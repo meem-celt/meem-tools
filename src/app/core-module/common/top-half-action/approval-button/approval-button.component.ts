@@ -258,7 +258,8 @@ export class ApprovalButtonComponent implements OnInit {
             "errorsCount": res[type].length, 
             "lastModified": new Date(), 
             "errorDetails": res[type],
-            "url": "core/leadDetail/" + result.id
+            "url": "core/leadDetail/" + result.id,
+            "errorType": type
           }
           this.errorsHandling.add(data);
         }
