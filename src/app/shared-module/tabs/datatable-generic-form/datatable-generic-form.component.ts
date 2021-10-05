@@ -440,6 +440,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   resetForm() {
+    this.loaded = false;
+    this.allFormConfigurations = {};
     this.formReloaded = false;
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = {};

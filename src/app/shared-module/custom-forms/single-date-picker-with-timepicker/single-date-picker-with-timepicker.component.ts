@@ -67,8 +67,7 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(value);
     } else {
       if (this.form.controls[this.fields.key].value) {
-        const _date = new Date(this.form.controls[this.fields.key].value);
-        this.preselect = addMinutes(_date, _date.getTimezoneOffset());
+        this.preselect = new Date(this.form.controls[this.fields.key].value);
       }
     }
   }
