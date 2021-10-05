@@ -60,23 +60,17 @@ export class CampaignDetailComponent {
         this.preferences.getPreferences().subscribe(result => {
             if (result) {
                 let adServerConfig = result[result.findIndex(x => x['name'] === "adserver_details_config")]['value'];
-                this.service.getCampaignORProposalPushStatus('campaign', this.id).subscribe(pushData => {
-                    if (pushData && pushData.adServers) {
-                        pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
-                        let adServerIds = pushData.adServers.map(el => {
-                            if (adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
-                                return adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
-                            }
-                        }).join();
-                        this.service.getCampaign(this.id + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
-                            if (res && res['warnings'] && res['warnings'].length > 0) {
-                                if (res['errors']) {
-                                    delete res['errors'];
-                                }
-                    
-                                this.utilService.setErrors(res);
-                            }
-                        });
+                let adServerIds = [];
+                adServerConfig.forEach(element => {
+                    adServerIds.push(element.id);
+                });
+                this.service.getCampaign(this.id + '/validate_campaign/', { adserver_ids: adServerIds.join() }).toPromise().then((res) => {
+                    if (res && res['warnings'] && res['warnings'].length > 0) {
+                        if (res['errors']) {
+                            delete res['errors'];
+                        }
+            
+                        this.utilService.setErrors(res);
                     }
                 });
             }
