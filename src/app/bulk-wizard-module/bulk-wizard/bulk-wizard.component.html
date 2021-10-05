@@ -68,21 +68,6 @@
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(isCentPercentComplete||isProcessing)">
                 Finish
             </button>
-            <!-- <button (click)="submitWizard()" type="button" class="btn wizard-btn ml-auto" 
-                [disabled]="isFormSubmitted || isConfigDisabled" *ngIf="activeTabIndex===(wizardTabs.length - 1)">
-                <span *ngIf="!id">Create {{ wizardTitle }}</span>
-                <span *ngIf="id">Edit {{ wizardTitle }}</span>
-            </button> -->
         </div>
-        <!-- <div class="d-flex align-items-center justify-content-center h-100 p-absolute" *ngIf="isFormSubmitted">
-            <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
-                <span class="sr-only">Loading...</span>
-            </div>
-        </div> -->
-    </div>
-</div>
-<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded">
-    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
-        <span class="sr-only">Loading...</span>
     </div>
 </div>

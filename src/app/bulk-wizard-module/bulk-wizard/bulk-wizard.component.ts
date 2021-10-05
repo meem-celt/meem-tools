@@ -1,10 +1,7 @@
-import { Component, HostListener, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { Component, HostListener, Input, OnDestroy, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 import { BulkService } from '../_service/bulkprocess.service';
 
 @Component({
@@ -52,10 +49,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   isCentPercentComplete = false;
 
   constructor(private modalService: BsModalService,
-    private snackBarService: SnackbarService,
-    private router: Router,
     private service: ApiService,
-    private utilService: UtilsService,
     private dataShare: DataShareService) {
   }
 
@@ -151,7 +145,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   changeTab($event) {
     this.tabChangeFlag = false;
-    this.loaded = false;
     this.changeTabFlag = 0;
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
@@ -163,7 +156,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
       this.tabChangeFlag = true;
-      this.loaded = true;
     });
       
     this.updateDisplayData();

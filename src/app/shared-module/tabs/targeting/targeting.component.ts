@@ -45,6 +45,7 @@ export class TargetingComponent {
   @Input() submitTrigger;
   @Input() targetingType;
   @Input() adServer;
+  @Input() loaderPosition: number = 50;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -101,6 +102,10 @@ export class TargetingComponent {
   }
 
   ngOnInit() {
+    if (this.insideWizard) {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+    }
+
     this.initializeData();
   }
 
@@ -191,12 +196,12 @@ export class TargetingComponent {
   setActiveTabOnload() {
     setTimeout(() => {
       this.onTabSelect(this.firstTabToLoadInfo['preset'], this.firstTabToLoadInfo['name']);
+      this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
     }, 2000);
   }
-
 
   getActivePreset() {
     this.service.getTabMenuList(this.preset).subscribe(result => {
