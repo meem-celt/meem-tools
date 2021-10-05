@@ -8,15 +8,15 @@
         </div>
         <div class="row loadingAnim">
             <div class="col-4 vertical-line-end danger cursor" (click)="getDynamicTab(data.campaign_summary.at_risk.objectStateKey)">
-                <span class="t-18"> {{ data.campaign_summary.at_risk.value }}</span>
+                <span class="t-18"> {{ data.campaign_summary.at_risk.value !== null ? data.campaign_summary.at_risk.value : '0'  }}</span>
                 <span class="sbh-10 mt-1" appEllipses>AT RISK</span>
             </div>
             <div class="col-4 vertical-line-end cursor bgcolor" (click)="getDynamicTab(data.campaign_summary.ending_today.objectStateKey)">
-                <span class="t-18 pw-color"> {{ data.campaign_summary.ending_today.value }}</span>
+                <span class="t-18 pw-color"> {{ data.campaign_summary.ending_today.value !== null ? data.campaign_summary.ending_today.value : '0' }}</span>
                 <span class="sbh-10 mt-1 sgt-color" appEllipses>ENDING TODAY</span>
             </div>
             <div class="col-4 cursor bgcolor" (click)="getDynamicTab(data.campaign_summary.live.objectStateKey)">
-                <span class="t-18 pw-color"> {{ data.campaign_summary.live.value }}</span>
+                <span class="t-18 pw-color"> {{ data.campaign_summary.live.value !== null ? data.campaign_summary.live.value : '0' }}</span>
                 <span class="sbh-10 mt-1 sgt-color">LIVE <i class="live_badge"></i></span>
             </div>
         </div>
@@ -31,15 +31,15 @@
         </div>
         <div class="row loadingAnim">
             <div class="col-4 vertical-line-end cursor bgcolor" (click)="getDynamicTab(data.lead_summary.approved.objectStateKey)">
-                <span class="t-18 pw-color"> {{ data.lead_summary.approved.value }}</span>
+                <span class="t-18 pw-color"> {{ data.lead_summary.approved.value !== null ? data.lead_summary.approved.value : '0' }}</span>
                 <span class="sbh-10 mt-1 sgt-color" appEllipses>APPROVED</span>
             </div>
             <div class="col-4 warning vertical-line-end cursor" (click)="getDynamicTab(data.lead_summary.pending_approval.objectStateKey)">
-                <span class="t-18"> {{ data.lead_summary.pending_approval.value }}</span>
+                <span class="t-18"> {{ data.lead_summary.pending_approval.value !== null ? data.lead_summary.pending_approval.value : '0'}}</span>
                 <span class="sbh-10 mt-1" appEllipses>PENDING APPROVAL</span>
             </div>
             <div class="col-4 cursor bgcolor" (click)="getDynamicTab(data.lead_summary.live.objectStateKey)">
-                <span class="t-18 pw-color"> {{ data.lead_summary.live.value }}</span>
+                <span class="t-18 pw-color"> {{ data.lead_summary.live.value !== null ? data.lead_summary.live.value : '0' }}</span>
                 <span class="sbh-10 mt-1 sgt-color">LIVE <i class="live_badge"></i></span>
             </div>
         </div>
@@ -54,15 +54,15 @@
         </div>
         <div class="row loadingAnim">
             <div class="col-4 vertical-line-end cursor bgcolor" (click)="getDynamicTab(data.goal_summary.at_risk.objectStateKey)">
-                <span class="t-18 pw-color"> {{ data.goal_summary.at_risk.value }}</span>
+                <span class="t-18 pw-color"> {{ data.goal_summary.at_risk.value !== null ? data.goal_summary.at_risk.value : '0' }}</span>
                 <span class="sbh-10 mt-1 sgt-color" appEllipses>AT RISK</span>
             </div>
             <div class="col-4 vertical-line-end cursor bgcolor" (click)="getDynamicTab(data.goal_summary.ending_today.objectStateKey)">
-                <span class="t-18 pw-color"> {{ data.goal_summary.ending_today.value }}</span>
+                <span class="t-18 pw-color"> {{ data.goal_summary.ending_today.value !== null ? data.goal_summary.ending_today.value : '0' }}</span>
                 <span class="sbh-10 mt-1 sgt-color" appEllipses>ENDING TODAY</span>
             </div>
             <div class="col-4 info cursor" (click)="getDynamicTab(data.goal_summary.live.objectStateKey)">
-                <span class="t-18"> {{ data.goal_summary.live.value }}</span>
+                <span class="t-18"> {{ data.goal_summary.live.value !== null ? data.goal_summary.live.value : '0'  }}</span>
                 <span class="sbh-10 mt-1" appEllipses>LIVE <i class="live_badge"></i></span>
             </div>
         </div>
