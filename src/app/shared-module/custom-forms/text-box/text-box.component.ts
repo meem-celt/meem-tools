@@ -171,9 +171,7 @@ export class TextBoxComponent implements AfterViewInit {
             this.enableFormOnNameMatch();
           }
         }, (error) => {
-          this.isValueExist = true;
-          this.form.setErrors({ 'incorrect': true });
-          this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
+          this.disableFormOnNameMatch();
         });
       }
     }
