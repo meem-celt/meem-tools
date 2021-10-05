@@ -58,6 +58,7 @@ export class WizardMainComponent implements OnInit {
     private utilService: UtilsService,
     private dataShare: DataShareService,
     private wizardService: MetaDataAutoPopulateService) {
+    document.querySelector("body").style.overflow = "hidden";
     this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
       if (result['isMetaDataSet']) {
         this.dataShare.closeDialogBox();
@@ -440,6 +441,7 @@ export class WizardMainComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    document.querySelector("body").style.overflow = "auto";
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
