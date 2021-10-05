@@ -1,6 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { debounceTime } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../_service/field-control.service';
@@ -47,7 +48,7 @@ export class TextBoxComponent implements AfterViewInit {
       }
     }, 0);
 
-    this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+    this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
       if (res) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
@@ -169,6 +170,10 @@ export class TextBoxComponent implements AfterViewInit {
           } else {
             this.enableFormOnNameMatch();
           }
+        }, (error) => {
+          this.isValueExist = true;
+          this.form.setErrors({ 'incorrect': true });
+          this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
         });
       }
     }
