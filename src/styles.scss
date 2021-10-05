@@ -2985,14 +2985,14 @@ td > .btn-default {
 	opacity: 1; 
   }
 
-.chartist-verticalhint-highlight {
+.chartist-verticalhint-highlight {	
   position: absolute;
   display: block;
   opacity: 0;
-  min-width: 1px !important;
+  min-width: 1em;
   min-height: 1em;
   background: rgba(34, 140, 255, 0.1);  
-  border-left: 1px solid $primary-blue;
+  border: 1px solid $primary-blue;
   border-radius: 3px;
   text-align: center;
   pointer-events: none;
