@@ -526,7 +526,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     return submissionParams;
   }
 
-  fetch(offset) {
+  fetch(offset, updateAllCount?: boolean) {
     if (this.tableApiURL) {
       this.loadingIndicator = true;
       this.offset = offset;
@@ -570,7 +570,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.rows = [...result['results']];
             this.loadingIndicator = false;
             this.initialLoad = false;
-            this.outputRowCount();
+            this.outputRowCount(updateAllCount);
             this.getExpandSwapDataForMetrics();
             this.toggleMinHeight();
           });
@@ -582,7 +582,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
             this.rows = [...result['results']];
             this.loadingIndicator = false;
             this.initialLoad = false;
-            this.outputRowCount();
+            this.outputRowCount(updateAllCount);
             this.getExpandSwapData();
             this.toggleMinHeight();
             this.checkCreateFromDataTable();
@@ -638,8 +638,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     });
   }
 
-  outputRowCount() {
-    this.rowCount.emit(this.count);
+  outputRowCount(updateAllCount: boolean) {
+    if (updateAllCount) {
+      this.rowCount.emit(null);
+    } else {
+      this.rowCount.emit(this.count);
+    }
   }
 
   lastColumn() {
@@ -696,7 +700,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
           this.rows = [...result['results']];
           this.loadingIndicator = false;
           this.initialLoad = false;
-          this.outputRowCount();
+          this.outputRowCount(false);
           this.getExpandSwapDataForMetrics();
           this.toggleMinHeight();
         });
@@ -1118,16 +1122,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
       id = id.join(',');
       this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
         this.dataShare.closeDialogBox();
-        this.fetch(this.offset);
+        this.fetch(this.offset, true);
       }, error => {
         this.dataShare.closeDialogBox();
-        this.fetch(this.offset);
+        this.fetch(this.offset, true);
         alert("Either Configurations missing or check for error");
       });
     } else {
       this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
         this.dataShare.closeDialogBox();
-        this.fetch(this.offset);
+        this.fetch(this.offset, true);
       }, error => {
         this.dataShare.closeDialogBox();
         alert("Either Configurations missing or check for error");
@@ -1138,7 +1142,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   delete(id: string, url: string) {
     this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
-      this.fetch(this.offset);
+      this.fetch(this.offset, true);
     }, error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
@@ -1152,7 +1156,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   unarchive(id: string, url: string) {
     this.service.unArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
-      this.fetch(this.offset);
+      this.fetch(this.offset, true);
     }, error => {
       this.dataShare.closeDialogBox();
       alert("Either Configurations missing or check for error");
