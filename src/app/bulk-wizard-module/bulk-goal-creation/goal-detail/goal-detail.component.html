@@ -1,11 +1,11 @@
-<div class="pane-tabs mt-3 px-3" *ngIf="!hide && !selectGoal">
+<div class="pane-tabs mt-3 px-3" *ngIf="!selectGoal">
     <div class="t-14 pb-2 l-color d-flex justify-content-start">
         <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="showData(1);">Basic Details</span>
         <span *ngIf="fixedAdServerID!==goalSelection.adserver" class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''"
             (click)="showData(2);">Targeting</span>
     </div>
 </div>
-<div *ngIf="!hide && !selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
+<div *ngIf="!selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
     <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto p-3">
         <div class="col-6 p-0 h-100">
             <app-common-form
@@ -32,15 +32,7 @@
             (processedTargetingDataChange)="saveProcessedData($event)">
         </app-targeting>
 </div>
-<div class="overlay" *ngIf="hide">
-    <div class="d-flex justify-content-center" >
-        <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
-            <span class="sr-only">Loading...</span>
-        </div>
-    </div>
-</div>
 
-
-<div class="h-100 w-100 d-flex align-items-center justify-content-center sbh-14 l-color" *ngIf="selectGoal && !hide">
+<div class="h-100 w-100 d-flex align-items-center justify-content-center sbh-14 l-color" *ngIf="selectGoal">
     Please Select a {{ overrideTitle }}
 </div>

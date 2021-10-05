@@ -29,7 +29,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   tabChanged = false;
   form: FormGroup;
   submit = 0;
-  hide = false;
   selectGoal = false;
   showTargeting = true;
   adServerList = [];
@@ -89,7 +88,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     if (changes.selectedGoalDelete && changes.selectedGoalDelete.currentValue) {
       this.selectedGoalDelete = changes.selectedGoalDelete.currentValue;
     }
-    this.selectGoal = false;
     if (this.adserverSelection && this.goalIndex >= 0) {
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined)
         && (this.goalSelection.existing === null || this.goalSelection.existing === undefined)
@@ -97,10 +95,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         this.goalSelection.adserver = this.adserverSelection;
         this.goalSelection.goalIndex = this.goalIndex;
         this.goalSelection.existing = this.existing;
-        this.hide = true;
         setTimeout(() => {
           this.tab = 1;
-          this.hide = false;
           this.selectGoal = false;
         }, 500);
       } else {
@@ -115,13 +111,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         this.goalSelection.adserver = this.adserverSelection;
         this.goalSelection.goalIndex = this.goalIndex;
         this.goalSelection.existing = this.existing;
-        this.hide = true;
       }, 300);
 
       this.submit += 1;
       setTimeout(() => {
         this.tab = 1;
-        this.hide = false;
         this.selectGoal = true;
       }, 500);
     }
@@ -156,7 +150,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       this.goalSelection.goalIndex = this.goalIndex;
       this.goalSelection.existing = this.existing;
       setTimeout(() => {
-        this.hide = false;
         this.tabChanged = false;
       }, 500);
       this.goalData = this.getDataAdserver();
@@ -164,7 +157,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
         this.valueUpdated.emit(true);
       }
     }, 300);
-    this.hide = true;
   }
 
   savePresetDataToCurrentGoal(data, values) {

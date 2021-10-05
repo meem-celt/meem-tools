@@ -4,6 +4,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'bulk-wizard-goal-creation',
@@ -37,21 +38,20 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   existing = undefined;
 
   adServerFilters = "";
-
   adServerList: [] = null;
-
   formGroupConfigAdServer: any = {};
 
-  loader = true;
   allLineItemMeta: any;
   mappingConfigForLineItemMetaGoalTemplate = {};
 
   goalDefaultDFP = [];
 
-
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
-    private fieldCS: FieldControlService) { }
+    private fieldCS: FieldControlService,
+    private dataShare: DataShareService) { 
+      this.dataShare.setLoaderState({ loading: true });
+    }
 
   ngOnInit() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
@@ -60,7 +60,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.setAdServerFilters(data['leadType']['name']);
       this.overridePageTitle(data['leadType']['name']);
       this.overrideType(data['leadType']['name']);
-      // this.getBulkOperationData(data['lead'], data['leadType']['name']);
       this.setGoalDefaultDFP();
     }
   }
@@ -210,7 +209,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   loadData() {
-    this.loader = false;
+    this.dataShare.setLoaderState({ loading: false });
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 

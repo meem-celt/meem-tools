@@ -3,7 +3,6 @@ import { HostListener } from '@angular/core';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -52,10 +51,8 @@ export class WizardMainComponent implements OnInit {
   navigationId;
   apiCount = 0;
   isDisabled = false;
-  isApiLoader = false;
   changeListnerSubscriber: Subscription;
   constructor(private modalService: BsModalService,
-    private snackBarService: SnackbarService,
     private router: Router,
     private service: ApiService,
     private utilService: UtilsService,
@@ -299,13 +296,13 @@ export class WizardMainComponent implements OnInit {
           this.utilService.setToast(successMessage ? successMessage : this.id ? `${this.wizardTitle} updated successfully` : `${this.wizardTitle} created successfully`, 'success');
         },500);
         this.apiCount = 0;
-        this.isApiLoader = false;
+        this.dataShare.setLoaderState({ loading: false });
         this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
         this.ngOnDestroy();
       } else {
         this.utilService.setToast(errorMessage ? errorMessage : this.id ? `${this.wizardTitle} could not be updated` : `${this.wizardTitle} could not be created`, 'error');
         this.apiCount = 0;
-        this.isApiLoader = false;
+        this.dataShare.setLoaderState({ loading: false });
       }
     }
   }
@@ -380,7 +377,7 @@ export class WizardMainComponent implements OnInit {
   async submitWizard() {
     if (this.wizardData && this.wizardData['url']) {
       this.isFormSubmitted = false;
-      this.isApiLoader = true;
+      this.dataShare.setLoaderState({ loading: true });
       let submitFormData;
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
       let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));

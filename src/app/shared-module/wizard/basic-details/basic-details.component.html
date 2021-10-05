@@ -1,9 +1,4 @@
 <div class="form-fields h-100">
-    <!-- <div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded">
-        <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
-            <span class="sr-only">Loading...</span>
-        </div>
-    </div> -->
     <div *ngIf="loaded">
         <form [formGroup]="form" *ngIf="fields.length > 0" autocomplete="off">
             <div class="col-4 p-0 mb-4" *ngFor="let field of fields">
