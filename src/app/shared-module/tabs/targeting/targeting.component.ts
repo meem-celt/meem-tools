@@ -145,7 +145,7 @@ export class TargetingComponent {
         TargetingUtlity.getSubmissionDataForGoalTargeting(
           this.targetingId, this.activePresetType, this.allFormConfigurations,
           this.form, this.formValues, this.keyValuesTargeting,
-          this.dayPartTargetingValues, this.timeZoneValue)
+          this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard)
       );
     }
   }

@@ -49,7 +49,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       event.controls['goalTemplate'].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
-            if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
+            if ((prevValue === 1 && !selectedValue) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
                           && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue.id)
                           ||  (!prevValue && selectedValue && selectedValue.hasOwnProperty('id'))) {
               let values = Object.assign({}, event.value);
