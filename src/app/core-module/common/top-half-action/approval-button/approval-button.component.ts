@@ -372,7 +372,8 @@ export class ApprovalButtonComponent implements OnInit {
                 "lastModified": new Date(), 
                 "errorsCount": serverData.errorList.length, 
                 "errorDetails": serverData.errorList,
-                "url": this.router.url
+                "url": this.router.url,
+                "errorType": 'errors'
               }
               this.errorsHandling.add(data);
             }

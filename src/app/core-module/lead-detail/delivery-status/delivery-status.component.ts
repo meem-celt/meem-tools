@@ -134,8 +134,12 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 						let data = {
 							"name": goal.name,
 							"type": 'Goal',
-							"id": goal.id, "lastModified": new Date(), "errorsCount": goal.errors.length, "errorDetails": goal.errors,
-							"url": "core/goalDetail/" + goal.id
+							"id": goal.id,
+							"lastModified": new Date(),
+							"errorsCount": goal.errors.length,
+							"errorDetails": goal.errors,
+							"url": "core/goalDetail/" + goal.id,
+							"errorType": 'errors'
 						}
 						this.errorsHandling.add(data);
 					}
