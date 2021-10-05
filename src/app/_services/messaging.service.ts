@@ -37,14 +37,16 @@ export class MessagingService {
   }
 
   registerDeviceWithPhoenix() {
-    let data = {
-      'token': this.currentToken
+    if (this.currentToken) {
+      let data = {
+        'token': this.currentToken
+      }
+      this.api.registerDevice(data).subscribe(result => {
+        console.log(`Device registered with Phoenix.`);
+      }, error => {
+        console.log(`Device could not be registered with Phoenix.`);
+      });
     }
-    this.api.registerDevice(data).subscribe(result => {
-      console.log(`Device registered with Phoenix.`);
-    }, error => {
-      console.log(`Device could not be registered with Phoenix.`);
-    });
   }
 
   deregisterDeviceWithPhoenix() {
