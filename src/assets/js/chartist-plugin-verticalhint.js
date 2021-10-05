@@ -114,7 +114,7 @@
               $verticalhintHighlight.style.width = wid + 'px';
               $verticalhintHighlight.style.height = hei + 10 + 'px';
               $verticalhintHighlight.style.left = position.x + 24 + 'px';
-              $verticalhintHighlight.style.top = position.y + 120 + 'px';
+              $verticalhintHighlight.style.top = position.y + 50 + 'px';
   
               $verticalhint.innerHTML = verticalhintText;
               padding = 10;
