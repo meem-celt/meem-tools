@@ -28,7 +28,6 @@ export class ApprovalButtonComponent implements OnInit {
   buttonText;
   confirmModalText;
   approverId;
-  cancelText = 'Cancel';
   submitText = 'Submit';
   icon;
   adServerPush = [];
@@ -54,7 +53,6 @@ export class ApprovalButtonComponent implements OnInit {
     private dataShare: DataShareService,
     private api: ApiService,
     private route: ActivatedRoute,
-    private snackbarService: SnackbarService,
     private errorsHandling: ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
@@ -259,7 +257,6 @@ export class ApprovalButtonComponent implements OnInit {
             "errorsCount": res[type].length, 
             "lastModified": new Date(), 
             "errorDetails": res[type],
-            "url": "core/leadDetail/" + result.id,
             "errorType": type
           }
           this.errorsHandling.add(data);
@@ -285,7 +282,7 @@ export class ApprovalButtonComponent implements OnInit {
       message: this.confirmModalText,
       actions: [
         {
-          text: this.cancelText,
+          text: 'Cancel',
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
           onClick: () => { }
         }, {
@@ -300,7 +297,7 @@ export class ApprovalButtonComponent implements OnInit {
     });
   }
 
-  pushToAdServer(opt) {
+  async pushToAdServer(opt) {
     this.isSubmit = true;
     let adServerIds = '';
     this.dataShare.toggleCampaignPushAdServerStatus(true);
@@ -333,6 +330,20 @@ export class ApprovalButtonComponent implements OnInit {
         context = 'proposal';
       } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
         context = 'campaign';
+        let errors = false;
+        await this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
+          if (res && res['errors'] && res['errors'].length > 0) {
+            if (res['warnings']) {
+              delete res['warnings'];
+            }
+
+            this.utilService.setErrors(res);
+            errors = true;
+          }
+        });
+        if (errors) {
+          return;
+        }
       }
       this.dataShare.closeDialogBox();
       this.api.pushCampaignORProposalToAdServer(context, this.pageId, adServerIds).subscribe(result => {
@@ -473,7 +484,6 @@ export class ApprovalButtonComponent implements OnInit {
       this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.pageId, 'name': 'Test Lead', 'page': 'leadDetails', 'tab': 'approvalPane' });
     } else {
       this.buttonText = option;
-      this.cancelText = 'Cancel';
 
       switch (option) {
         case 'Submit':
@@ -501,11 +511,19 @@ export class ApprovalButtonComponent implements OnInit {
           this.submitText = this.utilService.setClientNameConvention('ApprovalConfirmButtonText') !== 'ApprovalConfirmButtonText' ? this.utilService.setClientNameConvention('ApprovalConfirmButtonText') : 'Submit';
           break;
         default:
-          this.confirmModalText = option === 'all Ad' ? `Are you sure you want to push this campaign to ${(this.adServerPush.map(el => el.type).join(', '))} Servers?` : `Are you sure you want to push this campaign to ${option} Ad Server?`;
-          this.submitText = 'Push';
-          this.cancelText = 'No';
-          this.buttonText = 'Push To Adserver';
           this.adServer = option;
+          if (option === 'all Ad') {
+            if (this.adServerPush.length > 1) {
+              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush.map(el => el.type).join(', ')} Servers?`;
+            } else {
+              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush[0]['type']} Ad Server?`;
+              this.adServer = this.adServerPush[0]['type'];
+            }
+          } else {
+            this.confirmModalText = `Are you sure you want to push this campaign to ${option} Ad Server?`;
+          }
+          this.submitText = 'Push';
+          this.buttonText = 'Push To Adserver';
           break;
       }
 
@@ -518,9 +536,9 @@ export class ApprovalButtonComponent implements OnInit {
       switch (this.buttonText) {
         case ('Submit To OMS'):
           if (this.leadTypeProgrammatic) {
-            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create proposals and proposal lineitems in Voiro', 'success');
+            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create proposals and proposal lineitems', 'success');
           } else {
-            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create campaigns and goals in Voiro', 'success');
+            this.utilService.setToast('Approvals have been successfully sidestepped. You will now be able to create campaigns and goals', 'success');
           }
           break;
         case ('Submit'):
