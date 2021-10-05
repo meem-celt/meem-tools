@@ -1,10 +1,12 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
     selector: 'app-campaign-detail',
@@ -39,7 +41,9 @@ export class CampaignDetailComponent {
         private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
-        private breadcrumbService: BreadcrumbService) {
+        private breadcrumbService: BreadcrumbService,
+        private preferences: PrefrencesService,
+        private utilService: UtilsService) {
         this.route.params.subscribe(params => {
             this.id = params['id'];
             this.getBaseData();
@@ -52,10 +56,31 @@ export class CampaignDetailComponent {
                 this.goalClickId = result['id'];
             }
         });
-    }
 
-    ngAfterViewInit() {
-
+        this.preferences.getPreferences().subscribe(result => {
+            if (result) {
+                let adServerConfig = result[result.findIndex(x => x['name'] === "adserver_details_config")]['value'];
+                this.service.getCampaignORProposalPushStatus('campaign', this.id).subscribe(pushData => {
+                    if (pushData && pushData.adServers) {
+                        pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
+                        let adServerIds = pushData.adServers.map(el => {
+                            if (adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
+                                return adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
+                            }
+                        }).join();
+                        this.service.getCampaign(this.id + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                            if (res && res['warnings'] && res['warnings'].length > 0) {
+                                if (res['errors']) {
+                                    delete res['errors'];
+                                }
+                    
+                                this.utilService.setErrors(res);
+                            }
+                        });
+                    }
+                });
+            }
+        });
     }
 
     getBaseData() {

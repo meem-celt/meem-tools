@@ -53,7 +53,6 @@ export class ApprovalButtonComponent implements OnInit {
     private dataShare: DataShareService,
     private api: ApiService,
     private route: ActivatedRoute,
-    private snackbarService: SnackbarService,
     private errorsHandling: ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
@@ -258,7 +257,6 @@ export class ApprovalButtonComponent implements OnInit {
             "errorsCount": res[type].length, 
             "lastModified": new Date(), 
             "errorDetails": res[type],
-            "url": "core/leadDetail/" + result.id,
             "errorType": type
           }
           this.errorsHandling.add(data);
@@ -299,7 +297,7 @@ export class ApprovalButtonComponent implements OnInit {
     });
   }
 
-  pushToAdServer(opt) {
+  async pushToAdServer(opt) {
     this.isSubmit = true;
     let adServerIds = '';
     if (this.pushToMultipleGoals) {
@@ -331,6 +329,20 @@ export class ApprovalButtonComponent implements OnInit {
         context = 'proposal';
       } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
         context = 'campaign';
+        let errors = false;
+        await this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
+          if (res && res['errors'] && res['errors'].length > 0) {
+            if (res['warnings']) {
+              delete res['warnings'];
+            }
+
+            this.utilService.setErrors(res);
+            errors = true;
+          }
+        });
+        if (errors) {
+          return;
+        }
       }
       this.api.pushCampaignORProposalToAdServer(context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
