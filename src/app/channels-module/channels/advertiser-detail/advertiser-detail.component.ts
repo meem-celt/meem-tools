@@ -107,9 +107,10 @@ export class AdvertiserDetailComponent implements OnInit {
   
   getAdvertiserSummary() {
     this.summaryLoaded = false;
-    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['object_state__key__in'] = '';
     this.filters['lead__advertiser'] = this.id;
-    this.service.getCampaignSummary(this.filters).subscribe(result => {
+    let url = '';
+    this.service.getCampaign(url,this.filters).subscribe(result => {
       this.advertiserSummaryData = result;
       this.summaryLoaded = true;
     });
