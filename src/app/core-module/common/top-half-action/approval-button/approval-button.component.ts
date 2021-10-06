@@ -329,64 +329,27 @@ export class ApprovalButtonComponent implements OnInit {
         context = 'proposal';
       } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
         context = 'campaign';
-        let errors = false;
-        await this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
-          if (res && res['errors'] && res['errors'].length > 0) {
-            if (res['warnings']) {
-              delete res['warnings'];
-            }
-
-            this.utilService.setErrors(res);
-            errors = true;
-          }
-        });
-        if (errors) {
-          return;
-        }
       }
       this.api.pushCampaignORProposalToAdServer(context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
-          let isGoalPushStarted = false;
-          let isError = false;
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
-          if (result.flag) {
-            this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer', 'success');
-            this.dataShare.toggleCampaignPushAdServerStatus(true);
-          }
-          result.forEach(serverData => {
-            if (serverData.flag) {
-              isGoalPushStarted = true;
-            } else {
-              if (serverData['errorMessage']) {
-                this.utilService.setToast(serverData['errorMessage'], 'error');
-              }
-            }
-            if (serverData.errorList) {
-              isError = true;
-              let data = {
-                "name": this.campaignData.name,
-                "type": context,
-                "id": this.pageId, 
-                "lastModified": new Date(), 
-                "errorsCount": serverData.errorList.length, 
-                "errorDetails": serverData.errorList,
-                "url": this.router.url
-              }
-              this.errorsHandling.add(data);
-            }
-          });
-          if (isError) {
-            this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors', 'error');
-          }
-          if (isGoalPushStarted) {
-            this.dataShare.toggleCampaignPushAdServerStatus(true);
-          }
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer', 'success');
+          this.dataShare.toggleCampaignPushAdServerStatus(true);
         }
-      }, () => {
+      }, (err) => {
         this.dataShare.closeDialogBox();
         this.isSubmit = false;
-        this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer', 'error');
+        if (err && err['errors'] && err['errors'].length > 0) {
+          if (err['warnings']) {
+            delete err['warnings'];
+          }
+
+          this.utilService.setErrors(err);
+          this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors', 'error');
+        } else {
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer', 'error');
+        }
       });
     }
   }
