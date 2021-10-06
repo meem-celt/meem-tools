@@ -229,10 +229,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     const val = event.toLowerCase();
     if (val !== '') {
       this.filters['search'] = val;
-      this.filters['searchFields'] = this.searchFields;
+      this.filters['search_fields'] = this.searchFields;
     } else {
       delete this.filters['search'];
-      delete this.filters['searchFields'];
+      delete this.filters['search_fields'];
     }
     this.fetch(0);
   }
