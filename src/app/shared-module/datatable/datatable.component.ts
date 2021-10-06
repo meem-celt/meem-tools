@@ -119,9 +119,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
     private modalService: BsModalService,
     private utilService: UtilsService
   ) {
-    // window.onresize = () => {
-    //   this.scrollBarHorizontal = (window.innerWidth < 1200);
-    // };
     this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
         this.tableConfig();
@@ -134,7 +131,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      this.searchFilter(searchTextValue);
+      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
+        (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
+          this.searchFilter(searchTextValue);
+      }
     });
     this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
@@ -380,6 +380,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges {
         });
         if (this.searchFields) {
           this.searchFields = this.searchFields.substring(1);
+        }
+        if (this.filters && this.filters['search_fields']) {
+          if (this.searchFields) {
+            this.filters['search_fields'] = this.searchFields;
+          } else {
+            delete this.filters['search_fields'];
+          }
         }
 
         this.searchShowable = result.search;
