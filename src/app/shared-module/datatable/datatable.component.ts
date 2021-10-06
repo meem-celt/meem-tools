@@ -138,7 +138,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      this.searchFilter(searchTextValue);
+      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
+        (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
+          this.searchFilter(searchTextValue);
+      }
     });
     this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
@@ -396,6 +399,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         });
         if (this.searchFields) {
           this.searchFields = this.searchFields.substring(1);
+        }
+        if (this.filters && this.filters['search_fields']) {
+          if (this.searchFields) {
+            this.filters['search_fields'] = this.searchFields;
+          } else {
+            delete this.filters['search_fields'];
+          }
         }
 
         this.searchShowable = result.search;
