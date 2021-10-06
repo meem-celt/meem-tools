@@ -99,9 +99,9 @@ export class UtilsService {
           "name": error.name,
           "type": error.type,
           "id": error.id,
-          "errorsCount": error.errorDetails.length,
+          "errorsCount": error.errorList.length,
           "lastModified": new Date(),
-          "errorDetails": error.errorDetails,
+          "errorDetails": error.errorList,
           "url": this.getDetailPageUrl(error.type, error.id),
           "errorType": 'errors'
         }
@@ -115,9 +115,9 @@ export class UtilsService {
           "name": warning.name,
           "type": warning.type,
           "id": warning.id,
-          "errorsCount": warning.errorDetails.length,
+          "errorsCount": warning.errorList.length,
           "lastModified": new Date(),
-          "errorDetails": warning.errorDetails,
+          "errorDetails": warning.errorList,
           "url": this.getDetailPageUrl(warning.type, warning.id),
           "errorType": 'warnings'
         }
