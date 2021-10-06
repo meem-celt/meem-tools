@@ -89,9 +89,10 @@ export class AgencyDetailComponent implements OnInit {
   }
 
   getAgencySummary() {
-    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['object_state__key__in'] = '';
     this.filters['lead__agency'] = this.id;
-    this.service.getCampaignSummary(this.filters).subscribe(result => {
+    let url = '';
+    this.service.getCampaign(url).subscribe(result => {
       this.agencySummaryData = result;
       this.summaryLoaded = true;
     });

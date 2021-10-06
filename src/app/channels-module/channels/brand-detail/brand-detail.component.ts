@@ -89,9 +89,10 @@ export class BrandDetailComponent implements OnInit {
   }
 
   getBrandSummary() {
-    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['object_state__key__in'] = '';
     this.filters['lead__brand'] = this.id;
-    this.service.getCampaignSummary(this.filters).subscribe(result => {
+    let url='';
+    this.service.getCampaign(url,this.filters).subscribe(result => {
       this.brandSummaryData = result;
       this.summaryLoaded = true;
     });
