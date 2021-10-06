@@ -78,6 +78,7 @@ export class LeadDetailComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private mixpanelService: MixpanelService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
+    this.dataShare.toggleCampaignPushAdServerStatus(false);
 
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {

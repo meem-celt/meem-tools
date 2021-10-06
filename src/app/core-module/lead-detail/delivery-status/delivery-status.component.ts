@@ -47,7 +47,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				} else {
 					this.goalPushComponent = false;
 					this.componentStatus = 'Goal Delivery Status';
-					this.getData(changes.id.currentValue)
+					this.getData(changes.id.currentValue);
 				}
 			});
 		}
@@ -56,7 +56,15 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	ngAfterViewInit() {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
 			this.goalPushComponent = result;
-			this.componentStatus = !result ? 'Goal Delivery Status' : 'Campaign Push Status';
+			this.includePushAdServer.forEach(route => {
+				if (this.router.url.includes(route)) {
+					this.componentStatus = !result ? 'Goal Delivery Status' : 'Campaign Push Status';
+
+				} else {
+					this.goalPushComponent = false;
+					this.componentStatus = 'Goal Delivery Status';
+				}
+			})
 			if (result && this.id) {
 				this.loaded = false;
 				setTimeout(() => {
