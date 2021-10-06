@@ -9,6 +9,7 @@ import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -151,8 +152,8 @@ export class UtilsService {
   }
 
   getDetailPageUrl(type,id) {
-    let coreurl = "core/{page}/" + id;
-    let channelurl = "channels/{page}/" + id;
+    let coreurl = environment.base_url+"/core/{page}/" + id;
+    let channelurl = environment.base_url+"/channels/{page}/" + id;
     switch(type){
       case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
       case 'campaignAndTarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
