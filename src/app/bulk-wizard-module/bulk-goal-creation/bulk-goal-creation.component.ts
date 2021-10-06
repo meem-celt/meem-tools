@@ -421,19 +421,19 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         }
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
         
-        let targetingJSON = value['targetingJSON'];
+        let updatedtargetingJSON = Object.assign({}, value['targetingJSON']);
         if (processed) {
-          if (targetingJSON.hasOwnProperty('processed')) {
-            targetingJSON = targetingJSON['processed'];
+          if (updatedtargetingJSON.hasOwnProperty('processed')) {
+            updatedtargetingJSON = updatedtargetingJSON['processed'];
           }
         } else {
-          if (targetingJSON.hasOwnProperty('raw')) {
-            targetingJSON = targetingJSON['raw'];
+          if (updatedtargetingJSON.hasOwnProperty('raw')) {
+            updatedtargetingJSON = updatedtargetingJSON['raw'];
           }
         }
 
         return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
-                {'targetingJSON': targetingJSON, 'id': value['id'], 'name': value['name'], 
+                {'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'], 
                 'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem'] });
       }
     }
