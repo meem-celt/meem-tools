@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
 	selector: 'delivery-status',
@@ -27,7 +28,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	includePushAdServer = ['campaignDetail'];
 	goalPushProgress;
 	constructor(private service: ApiService, private dataShare: DataShareService,
-		private router: Router, private errorsHandling : ErrorHandlingService) {}
+		private router: Router, private errorsHandling : ErrorHandlingService,private utils : UtilsService) {}
     
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
@@ -114,8 +115,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
 				   this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
 			  }
-		}, () => {
-
+		}, (error) => {
+			this.utils.setErrors(error);
 		});
 	}
 }

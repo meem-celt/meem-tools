@@ -396,7 +396,8 @@ export class ApprovalButtonComponent implements OnInit {
             this.dataShare.toggleCampaignPushAdServerStatus(true);
           }
         }
-      }, () => {
+      }, (error) => {
+        this.utilService.setErrors(error.error);
         this.dataShare.closeDialogBox();
         this.isSubmit = false;
         this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');

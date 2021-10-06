@@ -156,7 +156,7 @@ export class UtilsService {
     let channelurl = environment.base_url+"/channels/{page}/" + id;
     switch(type){
       case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
-      case 'campaignAndTarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
+      case 'campaignandtarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
       case 'lead': coreurl = coreurl.replace('{page}','leadDetail'); return coreurl;
       case 'lineItem': coreurl = coreurl.replace('{page}','lineItemDetail'); return coreurl;
       case 'proposal': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
