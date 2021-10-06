@@ -114,6 +114,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       params['lead'] = leadId;
       params['fields'] = Object.keys(this.mappingConfigForLineItemMetaGoalTemplate).join(',');
       params['depth'] = 1;
+      params['get_raw_processed'] = true;
       this.api.getLineItem('', '?' + this.api.toQueryParams(params)).subscribe(result => {
         if (result && result.results) {
           this.allLineItemMeta = result.results;
@@ -421,8 +422,19 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         }
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
         
+        let targetingJSON = value['targetingJSON'];
+        if (processed) {
+          if (targetingJSON.hasOwnProperty('processed')) {
+            targetingJSON = targetingJSON['processed'];
+          }
+        } else {
+          if (targetingJSON.hasOwnProperty('raw')) {
+            targetingJSON = targetingJSON['raw'];
+          }
+        }
+
         return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
-                {'targetingJSON': value['targetingJSON'], 'id': value['id'], 'name': value['name'], 
+                {'targetingJSON': targetingJSON, 'id': value['id'], 'name': value['name'], 
                 'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem'] });
       }
     }
