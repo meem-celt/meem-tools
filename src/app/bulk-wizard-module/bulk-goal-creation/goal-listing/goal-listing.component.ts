@@ -238,8 +238,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
         if (result && result['revenue_type']) {
           goalMapData = this.getCampaignType(result['revenue_type']['id']);
         }
-        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams);
-        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams);
+        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData);
+        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData);
         this.getGoals().push(this.getRawPushGoalData(adserver, rawData));
         this.addProcessGoal(adserver, processedData);
       }

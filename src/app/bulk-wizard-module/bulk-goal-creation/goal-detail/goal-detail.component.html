@@ -5,7 +5,7 @@
             (click)="showData(2);">Targeting</span>
     </div>
 </div>
-<div *ngIf="!selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
+<div *ngIf="!hide &&!selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
     <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto p-3">
         <div class="col-6 p-0 h-100">
             <app-common-form
