@@ -84,18 +84,33 @@ export class LeadDetailComponent implements OnInit {
         this.editButtonToggle = result['isOpened'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getLineItemPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getGoalPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -104,6 +119,11 @@ export class LeadDetailComponent implements OnInit {
         this.revenueReconcilationToggle = result['isOpened'];
         this.reconTab = result['tab'];
         this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -111,6 +131,11 @@ export class LeadDetailComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.ticketPaneToggle = result['isOpened'];
         this.ticketClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -118,6 +143,11 @@ export class LeadDetailComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.editTicketButtonToggle = result['isOpened'];
         this.ticketClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -127,6 +157,11 @@ export class LeadDetailComponent implements OnInit {
         this.goalClickName = result['name'];
         this.reconEditTab = result['tab'];
         this.leadDetailInfo = { 'name': result['name'], 'id': result['id'], 'leadName': result['leadName'], 'leadId': result['leadId'] };
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
       if (result['id']) {
         this.goalClickId = result['id'].toString();
@@ -139,6 +174,11 @@ export class LeadDetailComponent implements OnInit {
            this.leadClickId = result['id'];
            this.leadClickName = result['name'];
            this.summaryPaneTab = result['tab'];
+           if (result['isOpened']) {
+             document.querySelector("body").style.overflow = "hidden";
+           } else {
+             document.querySelector("body").style.overflow = "auto";
+           }
       }
     });
 

@@ -59,12 +59,22 @@ export class CampaignDetailComponent {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
                 this.goalClickId = result['id'];
+                if (result['isOpened']) {
+                  document.querySelector("body").style.overflow = "hidden";
+                } else {
+                  document.querySelector("body").style.overflow = "auto";
+                }
             }
         });
 
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
               this.editButtonToggle = result['isOpened'];
+              if (result['isOpened']) {
+                document.querySelector("body").style.overflow = "hidden";
+              } else {
+                document.querySelector("body").style.overflow = "auto";
+              }
             }
           });
     }

@@ -29,7 +29,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   tabChanged = false;
   form: FormGroup;
   submit = 0;
-  selectGoal = false;
+  selectGoal = true;
   showTargeting = true;
   adServerList = [];
   fixedAdServerID: number;

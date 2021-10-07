@@ -114,12 +114,22 @@ export class RevenueDrillDownComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getGoalPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
@@ -127,6 +137,11 @@ export class RevenueDrillDownComponent implements OnInit {
         this.revenueReconcilationToggle = result['isOpened'];
         this.reconTab = result['tab'];
         this.leadDetailInfo = { 'page': result['page'], 'id': result['id'], 'name': result['name'] };
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -136,7 +151,10 @@ export class RevenueDrillDownComponent implements OnInit {
         this.goalClickName = result['name'];
         this.reconEditTab = result['tab'];
         this.leadInfoAtGoalLevel = { 'name': result['name'], 'id': result['id'], 'leadName': result['leadName'], 'leadId': result['leadId'] };
-        if (!result['isOpened']) {
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
           this.goalClickName = '';
           this.reconEditTab = '';
           this.leadInfoAtGoalLevel = {};

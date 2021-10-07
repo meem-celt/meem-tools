@@ -65,6 +65,11 @@ export class GoalDetailComponent implements OnInit {
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.revenueReconcilationToggle = result['isOpened'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.tabLoadSubscription = this.dataShare.getTabChanged().subscribe(result => {

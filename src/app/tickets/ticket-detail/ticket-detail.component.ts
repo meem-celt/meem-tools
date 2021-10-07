@@ -61,6 +61,11 @@ export class TicketDetailComponent implements OnInit {
       this.dataShare.getToggleEditPaneState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
             this.editButtonToggle = result['isOpened'];
+            if (result['isOpened']) {
+              document.querySelector("body").style.overflow = "hidden";
+            } else {
+              document.querySelector("body").style.overflow = "auto";
+            }
         }
     });
   }
