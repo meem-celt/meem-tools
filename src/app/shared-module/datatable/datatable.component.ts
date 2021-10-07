@@ -15,7 +15,7 @@ import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
-import { BsModalService } from 'ngx-bootstrap/modal';
+import { SnackbarService } from '../../snackbar/service/snackbar.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 
@@ -109,6 +109,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   isConfigDisabled = false;
   activeUrl;
   reloadSubscription: Subscription;
+  disableCreateEntity = false;
   
   // Mixpanel
   startTime: number;
@@ -121,6 +122,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
+    private snackbarService: SnackbarService,
     private mixpanelService: MixpanelService
   ) {
     // window.onresize = () => {
@@ -1072,14 +1074,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   async createEntity() {
-    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable) {
+    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable && !this.disableCreateEntity) {
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
         if (config && config.type) {
+          this.disableCreateEntity = true;
           await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
             if (isDisabled) {
               this.isConfigDisabled = isDisabled;
               if (config['snackbarMessage']) {
+                this.snackbarService.clear();
                 this.utilService.setToast(config['snackbarMessage'],'error');
               }
               return;
@@ -1087,8 +1091,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           });
           if (!this.isConfigDisabled) {
             this.utilService.setCreateEntityForm(config);
+            setTimeout(() => {
+              this.disableCreateEntity = false;
+            }, 2000);
           } else {
             this.isConfigDisabled = false;
+            this.disableCreateEntity = false;
           }
         }
       }
