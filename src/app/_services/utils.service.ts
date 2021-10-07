@@ -91,34 +91,38 @@ export class UtilsService {
   setErrors(res: any, title?: string) {
     if (res.hasOwnProperty('errors')) {
       if (res['errors'].length > 0) {
-        let error = res.errors[0];
-        let data = {
-          "name": error.name,
-          "type": error.type,
-          "id": error.id,
-          "errorsCount": error.errorDetails.length,
-          "lastModified": new Date(),
-          "errorDetails": error.errorDetails,
-          "url": this.getDetailPageUrl(error.type, error.id),
-          "errorType": 'errors'
-        }
-        this.errorsHandling.add(data);
+        let errors = res.errors;
+        errors.forEach(error => {
+          let data = {
+            "name": error.name,
+            "type": error.type,
+            "id": error.id,
+            "errorsCount": error.errorList.length,
+            "lastModified": new Date(),
+            "errorDetails": error.errorList,
+            "url": this.getDetailPageUrl(error.type, error.id),
+            "errorType": 'errors'
+          }
+          this.errorsHandling.add(data);
+        });
       }
     }
     if (res.hasOwnProperty('warnings')) {
       if (res['warnings'].length > 0) {
-        let warning = res.warnings[0];
-        let data = {
-          "name": warning.name,
-          "type": warning.type,
-          "id": warning.id,
-          "errorsCount": warning.errorDetails.length,
-          "lastModified": new Date(),
-          "errorDetails": warning.errorDetails,
-          "url": this.getDetailPageUrl(warning.type, warning.id),
-          "errorType": 'warnings'
-        }
-        this.errorsHandling.add(data);
+        let warnings = res.warnings;
+        warnings.forEach(warning => {
+          let data = {
+            "name": warning.name,
+            "type": warning.type,
+            "id": warning.id,
+            "errorsCount": warning.errorList.length,
+            "lastModified": new Date(),
+            "errorDetails": warning.errorList,
+            "url": this.getDetailPageUrl(warning.type, warning.id),
+            "errorType": 'warnings'
+          }
+          this.errorsHandling.add(data);
+        });
       }
     }
     if (res.hasOwnProperty('non_field_errors')) {
