@@ -1,10 +1,10 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { BulkWizardValidationService } from '../_service/validation.service';
 
 @Component({
   selector: 'bulk-wizard-goal-creation',
@@ -38,19 +38,20 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   existing = undefined;
 
   adServerFilters = "";
-  adServerList: [] = null;
-  formGroupConfigAdServer: any = {};
 
   allLineItemMeta: any;
   mappingConfigForLineItemMetaGoalTemplate = {};
 
   goalDefaultDFP = [];
 
+  validation: BulkWizardValidationService;
+
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService) { 
       this.dataShare.setLoaderState({ loading: true });
+      this.validation = new BulkWizardValidationService(this.fieldCS, this.api);
     }
 
   ngOnInit() {
@@ -66,7 +67,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   ngAfterViewInit() {
     this.isValid.emit(true);
-    this.setAdserversList();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -148,7 +148,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.overridePageTitle(data['leadType']['name']);
     this.overrideType(data['leadType']['name']);
     this.overrideURL(data['leadType']['name']);
-    this.setFormGroupConfig(data['leadType']['name']);
     this.api.getBaseURL(eval(this.existingBulkOperationURL)).subscribe(result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
             && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
@@ -163,16 +162,16 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   firstLoad(result, leadType, data, processedData) {
-    if (this.adServerList && this.formGroupConfigAdServer && Object.keys(this.formGroupConfigAdServer).length === this.adServerList.length) {
-      this.processData(result['raw']).then(output => {
-        sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
-      });
-      this.processData(result['processed'], true).then(output => {
-        sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": output })));
-        setTimeout(() => {
-          this.loadData();
-        }, 500);
-      });
+    if (this.allLineItemMeta) {
+    this.processData(result['raw']).then(output => {
+      sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
+    });
+    this.processData(result['processed'], true).then(output => {
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": output })));
+      setTimeout(() => {
+        this.loadData();
+      }, 500);
+    });
     } else {
       setTimeout(() => {
         this.firstLoad(result, leadType, data, processedData);
@@ -326,35 +325,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.swapLineItemSelected = $event;
   }
 
-  setAdserversList() {
-    this.api.getBaseURL('core/adServer/?fields=id,name&isActive=true&noPagination=true&name__in='.concat(this.adServerFilters)).subscribe(result => {
-      this.adServerList = result;
-    });
-  }
 
-  getFormName(leadType, adserver) {
-    if (this.adServerList.length > 0 && leadType && adserver) {
-      return "bulkUploadPerGoalBasicDetail".concat("_", this.adServerList.find(el => el['id'] === adserver['id'])['name'], "_", leadType);
-    }
-  }
-
-  setFormGroupConfig(leadType) {
-    if (this.adServerList) {
-      this.adServerList.forEach(adServer => {
-        this.api.getFormGroupConfiguration(this.getFormName(leadType, adServer)).subscribe(async result => {
-          const extraFields = await this.fieldCS.getDynamicField(result.results[0].fields, this.api);
-          if (extraFields && extraFields.length > 0) {
-            result.results[0].fields.push(...extraFields);
-          }
-          Object.assign(this.formGroupConfigAdServer, {[adServer['name']]: result});
-        })
-      });
-    } else {
-      setTimeout(() => {
-        this.setFormGroupConfig(leadType);
-      }, 200);
-    }
-  }
 
   get campaign() {
     let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
@@ -390,7 +361,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               ) || !lineItemData['server'])
           el = Object.assign(lineItemData, el);
         }
-        temp.push(this.formValidataion(el, processed));
+        temp.push(this.validation.formValidataion(el, processed));
       });
       if (Array.isArray(element['goals']) && element['goals'].length === 0 && lineItemData) {
         const extraData = {
@@ -398,7 +369,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           'name': element['name'].concat('_1'),
           'campaign': this.campaign
         }
-        const goal = this.formValidataion(Object.assign({}, lineItemData, extraData), processed);
+        let value = Object.assign({}, lineItemData, extraData);
+        if (value.hasOwnProperty('revenueType') && value['revenueType'] 
+              && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
+          const data = this.getCampaignType(value['revenueType']['id']);
+          if (data) {
+            Object.assign(value, data);
+          }
+        }
+        const goal = this.validation.formValidataion(value, processed);
         if (goal) {
           temp.push(goal);
         }
@@ -409,43 +388,5 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return output;
   }
 
-  formValidataion(value, processed) {
-    if (value && value.hasOwnProperty('server') && value['server']) {
-      let current_adserver;
-      if (Number.isInteger(value['server'])) {
-        current_adserver = this.adServerList.filter(el => el['id'] === value['server']);
-      } else {
-        current_adserver = this.adServerList.filter(el => el['name'] === value['server']['name']);
-      }
-      if (current_adserver.length > 0) {
-        if (value.hasOwnProperty('revenueType') && value['revenueType'] 
-              && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
-          const data = this.getCampaignType(value['revenueType']['id']);
-          if (data) {
-            Object.assign(value, data);
-          }
-        }
-        current_adserver = current_adserver[0];
-        let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
-        fields = this.fieldCS.populateValuesToFormFields(fields, value);
-        let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
-        this.fieldCS.setValueToFormControl(formGroup, fields, value);
-        
-        let updatedtargetingJSON = Object.assign({}, value['targetingJSON']);
-        if (processed) {
-          if (updatedtargetingJSON.hasOwnProperty('processed')) {
-            updatedtargetingJSON = updatedtargetingJSON['processed'];
-          }
-        } else {
-          if (updatedtargetingJSON.hasOwnProperty('raw')) {
-            updatedtargetingJSON = updatedtargetingJSON['raw'];
-          }
-        }
 
-        return Object.assign(this.fieldCS.toValues(fields, formGroup.getRawValue()), {'formValidationStatus': formGroup.valid ? 'completed' : false }, 
-                {'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'], 
-                'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem'] });
-      }
-    }
-  }
 }
