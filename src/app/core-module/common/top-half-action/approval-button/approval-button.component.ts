@@ -363,7 +363,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
           if (result.flag) {
-            this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer');
+            this.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to Adserver');
             this.dataShare.toggleCampaignPushAdServerStatus(true);
           }
           result.forEach(serverData => {
@@ -400,7 +400,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.utilService.setErrors(error.error);
         this.dataShare.closeDialogBox();
         this.isSubmit = false;
-        this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer');
+        this.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver');
       });
     }
   }
