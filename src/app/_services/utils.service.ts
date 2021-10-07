@@ -167,6 +167,7 @@ export class UtilsService {
       case 'advertiser': channelurl = channelurl.replace('{page}','advertiser'); return channelurl;
       case 'brand': channelurl = channelurl.replace('{page}','brand'); return channelurl;
       case 'agency': channelurl = channelurl.replace('{page}','agency'); return channelurl;
+      case 'goal': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
     }
   }
 
