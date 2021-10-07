@@ -68,7 +68,6 @@ export class AppComponent {
           this.loadHotjar();
         }
 
-        
         setTimeout(() => {
           this.loaded = true;
         }, 200);
