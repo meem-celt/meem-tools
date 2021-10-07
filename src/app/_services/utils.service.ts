@@ -156,8 +156,8 @@ export class UtilsService {
   }
 
   getDetailPageUrl(type,id) {
-    let coreurl = environment.base_url+"/core/{page}/" + id;
-    let channelurl = environment.base_url+"/channels/{page}/" + id;
+    let coreurl = window.location.protocol + "//" + window.location.host + '/' + environment.base_url +"core/{page}/" + id;
+    let channelurl = window.location.protocol + "//" + window.location.host + '/' +  environment.base_url +"channels/{page}/" + id;
     switch(type){
       case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
       case 'campaignandtarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
