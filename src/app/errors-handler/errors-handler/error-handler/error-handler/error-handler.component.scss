@@ -9,12 +9,24 @@
 
 .caption-copy-wrap {
     width: 400px;
-    height: 550px;
     border: 1px solid $danger_color;
     overflow: hidden;
-    transition: all .5s;
+    transition: all 0.5s;
     transition-delay: 0s;
 }
+
+@media only screen and(min-width: 1367px) {
+    .caption-copy-wrap {
+        height: 550px;
+    }
+}
+
+@media only screen and(max-width: 1367px) {
+    .caption-copy-wrap {
+        height: 475px;
+    }
+}
+
 
 .opacity {
     opacity: 1 !important;

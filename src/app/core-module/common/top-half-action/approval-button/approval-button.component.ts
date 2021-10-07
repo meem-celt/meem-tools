@@ -340,6 +340,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.dataShare.toggleCampaignPushAdServerStatus(true);
         }
       }, (err) => {
+        this.utilService.setErrors(err.error);
         this.dataShare.closeDialogBox();
         this.isSubmit = false;
 

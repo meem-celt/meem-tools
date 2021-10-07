@@ -148,15 +148,19 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 							"errorDetails": goal.errors,
 							"url": "core/goalDetail/" + goal.id,
 							"errorType": 'errors'
-						}
-						this.errorsHandling.add(data);
-					}
-					this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
-				});
-			}
-			this.endTime = new Date().getTime();
-			this.mixpanelWidgetEvent();
-		})
+						  }
+						  this.errorsHandling.add(data);
+					 }
+				   });
+				   this.goalPushProgress = Math.round((campaignData.successCount/(campaignData.details).length)*100) + '%';
+				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
+				   this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
+			  }
+		}, (error) => {
+			this.utils.setErrors(error);
+		});
+		this.endTime = new Date().getTime();
+		this.mixpanelWidgetEvent();
 	}
 	
 	// Function for Mixpanel Tracking
