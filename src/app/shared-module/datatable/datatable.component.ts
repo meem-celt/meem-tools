@@ -140,7 +140,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      this.searchFilter(searchTextValue);
+      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
+        (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
+          this.searchFilter(searchTextValue);
+      }
     });
     this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
@@ -241,10 +244,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     const val = event.toLowerCase();
     if (val !== '') {
       this.filters['search'] = val;
-      this.filters['searchFields'] = this.searchFields;
+      this.filters['search_fields'] = this.searchFields;
     } else {
       delete this.filters['search'];
-      delete this.filters['searchFields'];
+      delete this.filters['search_fields'];
     }
     this.fetch(0);
   }
@@ -399,6 +402,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (this.searchFields) {
           this.searchFields = this.searchFields.substring(1);
         }
+        if (this.filters && this.filters['search_fields']) {
+          if (this.searchFields) {
+            this.filters['search_fields'] = this.searchFields;
+          } else {
+            delete this.filters['search_fields'];
+          }
+        }
 
         this.searchShowable = result.search;
         this.downloadAble = result.download;
@@ -546,7 +556,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return submissionParams;
   }
 
-  fetch(offset) {
+  fetch(offset, updateAllCount?: boolean) {
     if (this.tableApiURL) {
       this.startTime = new Date().getTime();
       this.loadingIndicator = true;
@@ -591,7 +601,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.rows = [...result['results']];
             this.loadingIndicator = false;
             this.initialLoad = false;
-            this.outputRowCount();
+            this.outputRowCount(updateAllCount);
             this.getExpandSwapDataForMetrics();
             this.toggleMinHeight();
             this.endTime = new Date().getTime();
@@ -605,7 +615,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.rows = [...result['results']];
             this.loadingIndicator = false;
             this.initialLoad = false;
-            this.outputRowCount();
+            this.outputRowCount(updateAllCount);
             this.getExpandSwapData();
             this.toggleMinHeight();
             this.checkCreateFromDataTable();
@@ -663,8 +673,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     });
   }
 
-  outputRowCount() {
-    this.rowCount.emit(this.count);
+  outputRowCount(updateAllCount: boolean) {
+    if (updateAllCount) {
+      this.rowCount.emit(null);
+    } else {
+      this.rowCount.emit(this.count);
+    }
   }
 
   lastColumn() {
@@ -721,7 +735,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.rows = [...result['results']];
           this.loadingIndicator = false;
           this.initialLoad = false;
-          this.outputRowCount();
+          this.outputRowCount(false);
           this.getExpandSwapDataForMetrics();
           this.toggleMinHeight();
         });
@@ -1154,16 +1168,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       id = id.join(',');
       this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
         this.dataShare.closeDialogBox();
-        this.fetch(this.offset);
+        this.fetch(this.offset, true);
       }, error => {
         this.dataShare.closeDialogBox();
-        this.fetch(this.offset);
+        this.fetch(this.offset, true);
         alert("Either Configurations missing or check for error");
       });
     } else {
       this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
         this.dataShare.closeDialogBox();
-        this.fetch(this.offset);
+        this.fetch(this.offset, true);
       }, error => {
         this.dataShare.closeDialogBox();
         alert("Either Configurations missing or check for error");
@@ -1174,7 +1188,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   delete(id: string, url: string) {
     this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
-      this.fetch(this.offset);
+      this.fetch(this.offset, true);
     }, error => {
       this.dataShare.closeDialogBox();
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
@@ -1188,7 +1202,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   unarchive(id: string, url: string) {
     this.service.unArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
-      this.fetch(this.offset);
+      this.fetch(this.offset, true);
     }, error => {
       this.dataShare.closeDialogBox();
       alert("Either Configurations missing or check for error");

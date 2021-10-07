@@ -37,14 +37,16 @@ export class MessagingService {
   }
 
   registerDeviceWithPhoenix() {
-    let data = {
-      'token': this.currentToken
+    if (this.currentToken) {
+      let data = {
+        'token': this.currentToken
+      }
+      this.api.registerDevice(data).subscribe(result => {
+        console.log(`Device registered with Phoenix.`);
+      }, error => {
+        console.log(`Device could not be registered with Phoenix.`);
+      });
     }
-    this.api.registerDevice(data).subscribe(result => {
-      console.log(`Device registered with Phoenix.`);
-    }, error => {
-      console.log(`Device could not be registered with Phoenix.`);
-    });
   }
 
   deregisterDeviceWithPhoenix() {
@@ -74,7 +76,7 @@ export class MessagingService {
   receiveMessage() {
     this.angularFireMessaging.messages.subscribe(
       (payload) => {
-        // console.log("new message received. ", payload);
+        console.log("new message received. ", payload);
         // this.currentMessage.next(payload);
         this.notification(payload['data']);
       })

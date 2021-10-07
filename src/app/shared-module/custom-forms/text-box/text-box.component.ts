@@ -6,7 +6,6 @@ import { debounceTime } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
@@ -52,7 +51,7 @@ export class TextBoxComponent implements AfterViewInit {
       }
     }, 0);
 
-    this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+    this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
       if (res) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
@@ -189,11 +188,9 @@ export class TextBoxComponent implements AfterViewInit {
           url += '&' + this.service.toQueryParams(this.params);
         }
         this.service.getBaseURL(url).subscribe(result => {
-          if ((typeof (result) === 'boolean' && result) || (typeof (result) === 'object' && result.results && result.results.length > 0)) {
-            this.disableFormOnNameMatch();
-          } else {
-            this.enableFormOnNameMatch();
-          }
+          this.enableFormOnNameMatch();
+        }, (error) => {
+          this.disableFormOnNameMatch();
         });
       }
     }

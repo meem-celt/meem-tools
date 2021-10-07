@@ -54,15 +54,19 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
-    const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
-    value().then(data => {
-      if(data) {
-        if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
-          this.form.controls[this.fields.key].setValue(data);
-          this.setValueOnChange();
-        }
-       }
-    });
+    if (this.form && !this.form['isEditForm']) {
+      setTimeout(() => {
+        const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+        value().then(data => {
+          if(data) {
+            if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+              this.form.controls[this.fields.key].setValue(data);
+              this.setValueOnChange();
+            }
+          }
+        });
+      }, 1000);
+    }
     this.form.controls[this.fields.key]
       .valueChanges
       .pipe(debounceTime(500), distinctUntilChanged())

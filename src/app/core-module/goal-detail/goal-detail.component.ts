@@ -226,6 +226,8 @@ export class GoalDetailComponent implements OnInit {
     this.dataSubscription.unsubscribe();
     this.tabLoadSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
-    this.revenueReconcileSubscription.unsubscribe();
+    if (this.revenueReconcileSubscription) {
+      this.revenueReconcileSubscription.unsubscribe();
+    }
   }
 }

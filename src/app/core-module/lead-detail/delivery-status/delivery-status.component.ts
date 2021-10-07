@@ -47,7 +47,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				} else {
 					this.goalPushComponent = false;
 					this.componentStatus = 'Goal Delivery Status';
-					this.getData(changes.id.currentValue)
+					this.getData(changes.id.currentValue);
 				}
 			});
 		}
@@ -56,7 +56,15 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	ngAfterViewInit() {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
 			this.goalPushComponent = result;
-			this.componentStatus = !result ? 'Goal Delivery Status' : 'Campaign Push Status';
+			this.includePushAdServer.forEach(route => {
+				if (this.router.url.includes(route)) {
+					this.componentStatus = !result ? 'Goal Delivery Status' : 'Campaign Push Status';
+
+				} else {
+					this.goalPushComponent = false;
+					this.componentStatus = 'Goal Delivery Status';
+				}
+			})
 			if (result && this.id) {
 				this.loaded = false;
 				setTimeout(() => {
@@ -134,17 +142,25 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 						let data = {
 							"name": goal.name,
 							"type": 'Goal',
-							"id": goal.id, "lastModified": new Date(), "errorsCount": goal.errors.length, "errorDetails": goal.errors,
-							"url": "core/goalDetail/" + goal.id
-						}
-						this.errorsHandling.add(data);
-					}
-					this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
-				});
-			}
-			this.endTime = new Date().getTime();
-			this.mixpanelWidgetEvent();
-		})
+							"id": goal.id,
+							"lastModified": new Date(),
+							"errorsCount": goal.errors.length,
+							"errorDetails": goal.errors,
+							"url": "core/goalDetail/" + goal.id,
+							"errorType": 'errors'
+						  }
+						  this.errorsHandling.add(data);
+					 }
+				   });
+				   this.goalPushProgress = Math.round((campaignData.successCount/(campaignData.details).length)*100) + '%';
+				   this.goalPushComponent = campaignData.campaignPushStatus === 'NOT PUSHED' ? false : true;
+				   this.componentStatus = campaignData.campaignPushStatus === 'NOT PUSHED' ? 'Goal Delivery Status' : 'Goal Push Status';
+			  }
+		}, (error) => {
+			this.utils.setErrors(error);
+		});
+		this.endTime = new Date().getTime();
+		this.mixpanelWidgetEvent();
 	}
 	
 	// Function for Mixpanel Tracking

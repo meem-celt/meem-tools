@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -7,6 +7,8 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
     selector: 'app-campaign-detail',
@@ -48,7 +50,9 @@ export class CampaignDetailComponent {
         private router: Router,
         private dataShare: DataShareService,
         private breadcrumbService: BreadcrumbService,
-        private mixpanelService: MixpanelService) {
+        private mixpanelService: MixpanelService,
+        private preferences: PrefrencesService,
+        private utilService: UtilsService) {
         this.route.params.subscribe(params => {
             this.id = params['id'];
             this.getBaseData();
@@ -69,18 +73,49 @@ export class CampaignDetailComponent {
 
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
-              this.editButtonToggle = result['isOpened'];
-              if (result['isOpened']) {
-                document.querySelector("body").style.overflow = "hidden";
-              } else {
-                document.querySelector("body").style.overflow = "auto";
-              }
+                this.editButtonToggle = result['isOpened'];
+                if (result['isOpened']) {
+                    document.querySelector("body").style.overflow = "hidden";
+                } else {
+                    document.querySelector("body").style.overflow = "auto";
+                }
             }
-          });
-    }
+        });
 
-    ngAfterViewInit() {
+        this.service.getCampaignORProposalPushStatus('campaign', this.id).toPromise().then((pushData) => {
+            if (pushData) {
+                this.preferences.getPreferences().subscribe(result => {
+                    if (result) {
+                        pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
+                        let adServerConfig = result[result.findIndex(x => x['name'] === "adserver_details_config")]['value'];
+                        let adServerIds = '';
 
+                        if (pushData.adServers.length > 0) {
+                            if (pushData.adServers.length > 1) {
+                                adServerIds = pushData.adServers.map(el => {
+                                    if (adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
+                                    return adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
+                                    }
+                                }).join();
+                            } else {
+                                let server = (pushData.adServers[0].replace(/\s/g, "")).toLowerCase();
+                                adServerIds = adServerConfig[server].id;
+                            }
+
+                            this.service.getCampaign(this.id + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                                if (res && res['warnings'] && res['warnings'].length > 0) {
+                                    if (res['errors']) {
+                                        delete res['errors'];
+                                    }
+                        
+                                    this.utilService.setErrors(res);
+                                }
+                            });
+                        }
+                    }
+                });
+            }
+        });
     }
 
     getBaseData() {

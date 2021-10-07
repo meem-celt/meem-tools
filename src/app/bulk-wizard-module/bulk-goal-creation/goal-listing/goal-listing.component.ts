@@ -20,6 +20,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() operationTitle: string;
   @Input() bulkOperationType: string;
   @Input() tabConfig: string;
+  @Input() goalDefaultDFP: any;
   
   existing = true;
   submit = true;
@@ -184,8 +185,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   getRawPushGoalData(server, default_data) {
     let data = {
       'name': this.goalName,
-      'server': server,
-      'targetingJSON': {}
+      'server': server
     };
     if (default_data.hasOwnProperty('id')) {
       delete default_data['id'];
@@ -208,10 +208,24 @@ export class GoalListingComponent implements OnInit, OnChanges {
     return data;
   }
 
+  getCampaignType(revenueType) {
+    const data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
+    if (data.length > 0) {
+      let output = {};
+      for (let [key, value] of Object.entries(data[0])) {
+          if (key && value) {
+            output[key] = value['id']
+          }
+      }
+      return output;
+    }
+  }
+
   addItem(adserver) {
     let params = {
       'server_id': adserver.id,
-      'fields': 'ad_server_defaults,ad_server_defaults_processed'
+      'fields': 'ad_server_defaults,ad_server_defaults_processed',
+      'depth': 1
     }
     let extraFields;
     if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(adserver.name)) {
@@ -226,8 +240,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
     this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
     .subscribe((result) => {
       if (result) {
-        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams);
-        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams);
+        let goalMapData;
+        if (result && result['revenue_type']) {
+          goalMapData = this.getCampaignType(result['revenue_type']['id']);
+        }
+        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData);
+        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData);
         this.getGoals().push(this.getRawPushGoalData(adserver, rawData));
         this.addProcessGoal(adserver, processedData);
       }
@@ -238,8 +256,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   addProcessGoal(adserver, default_data) {
     let data = {
       'name': this.goalName,
-      'server': adserver.id,
-      'targetingJSON': {}
+      'server': adserver.id
     };
     if (default_data.hasOwnProperty('id')) {
       delete default_data['id'];

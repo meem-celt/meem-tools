@@ -168,6 +168,16 @@ export class ErrorHandlerComponent implements OnInit {
     localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
   }
 
+  filterErrors(type) {
+    let table = [];
+    this.errorTable.map((ele)=>{
+      if(ele.errorType===type){
+        table.push(ele);
+      }
+    });
+    return table;
+  }
+
   checkForClientNameConvention(errorDetails) {
     if (this.clientNameConventions && this.clientNameConventions.length > 0) {
       errorDetails = errorDetails.map(error => {

@@ -156,7 +156,7 @@ export class Utility {
     var a = s.split('.');
     for (var i = 0, n = a.length; i < n; ++i) {
       var k = a[i];
-      if (o && k in o) {
+      if (o && typeof o === "object" && k in o) {
         o = o[k];
       } else {
         return;
