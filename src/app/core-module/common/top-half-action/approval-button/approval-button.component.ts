@@ -334,7 +334,7 @@ export class ApprovalButtonComponent implements OnInit {
         if (result) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer', 'success');
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to Adserver', 'success');
           this.dataShare.toggleCampaignPushAdServerStatus(true);
         }
       }, (err) => {
@@ -349,7 +349,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.utilService.setErrors(err['error']);
           this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors', 'error');
         } else {
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer', 'error');
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver', 'error');
         }
       });
     }
