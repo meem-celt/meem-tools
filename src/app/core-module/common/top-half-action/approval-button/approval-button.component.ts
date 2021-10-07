@@ -342,12 +342,13 @@ export class ApprovalButtonComponent implements OnInit {
       }, (err) => {
         this.dataShare.closeDialogBox();
         this.isSubmit = false;
-        if (err && err['errors'] && err['errors'].length > 0) {
-          if (err['warnings']) {
-            delete err['warnings'];
+
+        if (err && err['error'] && err['error']['errors'] && err['error']['errors'].length > 0) {
+          if (err['error']['warnings']) {
+            delete err['error']['warnings'];
           }
 
-          this.utilService.setErrors(err);
+          this.utilService.setErrors(err['error']);
           this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors', 'error');
         } else {
           this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer', 'error');
