@@ -211,7 +211,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
   getCampaignType(revenueType) {
     const data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
     if (data.length > 0) {
-      return Object.keys(data[0]).map(el => ({ [el] : data[0][el]['id'] }))
+      let output = {};
+      for (let [key, value] of Object.entries(data[0])) {
+          if (key && value) {
+            output[key] = value['id']
+          }
+      }
+      return output;
     }
   }
 
