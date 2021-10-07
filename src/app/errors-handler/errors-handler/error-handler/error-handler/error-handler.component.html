@@ -6,7 +6,7 @@
     </div>
     <div class="count-circle position-absolute rounded-circle sbh-14 pww-color bdc-color cursor count-circle-1"
       (click)="show = !show;updateTimeStamp()" [ngClass]="{'d-block': !show, 'd-none': show}">
-      {{ errorTable.length }}{{errorTable.length > 1 ? '+' : ''}}
+      {{ errorTable.length }}
     </div>
     <div class="d-none" [ngClass]="show ? 'd-block' : 'd-none'">
       <div class="float-right mb-1">
