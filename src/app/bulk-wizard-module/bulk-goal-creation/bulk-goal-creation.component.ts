@@ -127,8 +127,17 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   setGoalDefaultDFP() {
-    this.api.getBaseURL('core/campaignAdTargetDefaultsDFP/?depth=1&fields=revenueType,lineItemType,goalLimitType&noPagination=true').subscribe(result => {
+    let params = {
+      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,lineItemType,companionDeliveryOption,goalLimitType',
+      'depth': 1,
+      'noPagination': true
+    }
+    this.api.getBaseURL('core/campaignAdTargetDefaultsDFP/?'.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
+      this.goalDefaultDFP.forEach(el => {
+        el['campaignType']  = el['lineItemType'];
+        return el;
+      })
     });
   }
 
@@ -409,16 +418,17 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         current_adserver = this.adServerList.filter(el => el['name'] === value['server']['name']);
       }
       if (current_adserver.length > 0) {
+        if (value.hasOwnProperty('revenueType') && value['revenueType'] 
+              && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
+          const data = this.getCampaignType(value['revenueType']['id']);
+          if (data) {
+            Object.assign(value, data);
+          }
+        }
         current_adserver = current_adserver[0];
         let fields = this.fieldCS.toFormFieldObjects(this.formGroupConfigAdServer[current_adserver['name']]['results'][0]['fields']);
         fields = this.fieldCS.populateValuesToFormFields(fields, value);
         let formGroup: FormGroup = this.fieldCS.toFormGroup(fields);
-        if (formGroup.controls.hasOwnProperty('revenueType') && formGroup.controls['revenueType'].value 
-                && formGroup.controls.hasOwnProperty('campaignType') && !formGroup.controls['campaignType'].value) {
-          const data = this.getCampaignType(formGroup.controls['revenueType'].value['id']);
-          fields.filter(el => el['key'] === 'campaignType')[0].value = data['lineItemType']['id'];
-          fields.filter(el => el['key'] === 'goalLimitType')[0].value = data['goalLimitType']['id'];
-        }
         this.fieldCS.setValueToFormControl(formGroup, fields, value);
         
         let updatedtargetingJSON = Object.assign({}, value['targetingJSON']);
