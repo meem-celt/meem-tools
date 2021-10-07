@@ -4,6 +4,7 @@ import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-fi
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { BulkWizardValidationService } from '../../_service/validation.service';
 
 @Component({
   selector: 'wizard-goal-listing',
@@ -33,12 +34,14 @@ export class GoalListingComponent implements OnInit, OnChanges {
   goalSelected = {};
 
   bulkNode = 'goals';
+  validation: BulkWizardValidationService;
 
   constructor(private fieldCS: FieldControlService,
     private api: ApiService) { }
 
   ngOnInit(): void {
     // this.createNewForm();
+    this.validation = new BulkWizardValidationService(this.fieldCS, this.api);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -177,24 +180,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
   get goalName() {
     let count = 1;
     if (this.getGoals().length > 0) {
-      count = Math.max(...this.getGoals().map(el => Number(el['name'].slice(-1)))) + 1;
+      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)))) + 1;
     }
     return this.data['name'] + "_" + count;
-  }
-
-  getRawPushGoalData(server, default_data) {
-    let data = {
-      'name': this.goalName,
-      'server': server
-    };
-    if (default_data.hasOwnProperty('id')) {
-      delete default_data['id'];
-    }
-    Object.assign(data, default_data);
-    if (this.goalTemplateData.hasOwnProperty(server.id)) {
-      Object.assign(data, this.goalTemplateData[server.id]);
-    }
-    return data;
   }
 
   getProcessedData(data) {
@@ -232,7 +220,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
       extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][adserver.name]
       params['fields'] = params.fields + "," + Object.keys(extraFields);
     }
-    let extraParams = {'lineItem': this.data['id']};
+    let extraParams = {'lineItem': this.data['id'], 'server': adserver };
     let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
     if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]){
       Object.assign(extraParams, {"campaign": wizardData["campaigns"]["id"]});
@@ -244,13 +232,29 @@ export class GoalListingComponent implements OnInit, OnChanges {
         if (result && result['revenue_type']) {
           goalMapData = this.getCampaignType(result['revenue_type']['id']);
         }
-        const rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData);
-        const processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData);
-        this.getGoals().push(this.getRawPushGoalData(adserver, rawData));
+        let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData);
+        let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData);
+        rawData = this.validation.formValidataion(rawData, false);
+        processedData = this.validation.formValidataion(processedData, true);
+        this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);
       }
     });
     
+  }
+
+  addRawPushGoalData(server, default_data) {
+    let data = {
+      'name': this.goalName,
+      'server': server
+    };
+    if (default_data.hasOwnProperty('id')) {
+      delete default_data['id'];
+      delete default_data['name'];
+    }
+
+    Object.assign(data, default_data);
+    this.getGoals().push(data);
   }
 
   addProcessGoal(adserver, default_data) {
@@ -260,6 +264,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     };
     if (default_data.hasOwnProperty('id')) {
       delete default_data['id'];
+      delete default_data['name'];
     }
     Object.assign(data, default_data);
     this.processedData[this.bulkNode].push(data);
