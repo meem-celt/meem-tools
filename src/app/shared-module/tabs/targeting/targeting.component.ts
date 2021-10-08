@@ -65,7 +65,6 @@ export class TargetingComponent {
   showPresetDropDown = false;
   disabled = false;
   isLoadOnce = false;
-  formArrayNames = [];
 
 
   constructor(private service: ApiService,
@@ -379,7 +378,6 @@ export class TargetingComponent {
           if (!this.form.controls[this.formArrayName]) {
             this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(config, config.fields, this.formArrayName, this.formValues), this.formArrayName);
           }
-          this.formArrayNames.push(this.formArrayName);
         }
         else if (config) {
           this.isFormArray = false;
