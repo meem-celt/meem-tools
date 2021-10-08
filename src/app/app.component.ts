@@ -1,5 +1,5 @@
 import { Component, HostListener } from '@angular/core';
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Router, NavigationStart, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
@@ -49,6 +49,11 @@ export class AppComponent {
     private route: ActivatedRoute,
     private errorsHandling : ErrorHandlingService) {
     this.router.events.forEach((event:any) => {
+      if (event instanceof NavigationStart) {
+        if(this.router.navigated) {
+          this.errorsHandling.clear();
+        }
+      }
       if (event instanceof NavigationEnd) {
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
           let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
@@ -71,7 +76,6 @@ export class AppComponent {
         setTimeout(() => {
           this.loaded = true;
         }, 200);
-        this.errorsHandling.clear();
       }
     });
     this.dataShare.getToggleGlobalSearch().subscribe(result => {

@@ -116,27 +116,23 @@ export class ApprovalButtonComponent implements OnInit {
     if (this.isShowApprovalButton) {
       await this.api.getApprovalStatusByLead(this.pageId).toPromise().then(result => {
         if (result) {
-          this.api.getLineItemnCountByLeadId(this.pageId).toPromise().then(res => {
-            if (res && res > 0) {
-              if (result['no_approval_required']) {
-                this.setSubmitForApproval();
-              } else {
-                let isApprovalForMe = false;
-                Object.keys(result.groups).forEach(key => {
-                  if (result.groups[key]['users'].some(el => el.user__username === this.currentUserUsername)) {
-                    isApprovalForMe = true;
-                  }
-                });
-                if (isApprovalForMe) {
-                  this.buttonGroup = [{ name: 'Approve', value: 'Approve' }, { name: 'Revoke Approvals', value: 'Revoke Approvals' }];
-                } else {
-                  this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
-                }
-                this.setSubmitOms();
-                this.loaded = true;
+          if (result['no_approval_required']) {
+            this.setSubmitForApproval();
+          } else {
+            let isApprovalForMe = false;
+            Object.keys(result.groups).forEach(key => {
+              if (result.groups[key]['users'].some(el => el.user__username === this.currentUserUsername)) {
+                isApprovalForMe = true;
               }
+            });
+            if (isApprovalForMe) {
+              this.buttonGroup = [{ name: 'Approve', value: 'Approve' }, { name: 'Revoke Approvals', value: 'Revoke Approvals' }];
+            } else {
+              this.buttonGroup = [{ name: 'Revoke Approvals', value: 'Revoke Approvals' }];
             }
-          });
+            this.setSubmitOms();
+            this.loaded = true;
+          }
         }
       });
     } else {
@@ -194,24 +190,20 @@ export class ApprovalButtonComponent implements OnInit {
     if (this.pageId) {
       this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe(res => {
         if (res) {
-          this.isSubmit = false;
-          this.dataShare.closeDialogBox();
           this.checkErrors(res);
-          if (((res['errors'] && res['errors'].length === 0) || !res['errors']) 
-            && ((res['warnings'] && res['warnings'].length === 0) || !res['warnings'])) {
-              this.checkIfLeadHasError();
-              this.setSubmitForApprovalToaster('success');
-              this.checkForLeadApproval();
-          }
+          this.setSubmitForApprovalToaster('success');
         }
       }, err => {
+        this.setSubmitForApprovalToaster('error');
+        this.loaded = false;
+
         if (err && err['error']) {
-          this.isSubmit = false;
-          this.dataShare.closeDialogBox();
           this.checkErrors(err['error']);
-          this.checkForLeadApproval();
-          this.loaded = false;
         }
+      }, () => {
+        this.isSubmit = false;
+        this.dataShare.closeDialogBox();
+        this.checkForLeadApproval();
       });
     }
   }
@@ -220,18 +212,13 @@ export class ApprovalButtonComponent implements OnInit {
     this.isSubmit = true;
     if (this.pageId) {
       this.api.postBaseURL('core/lead/' + this.pageId + '/submit_to_deal/', { "lead_id": this.pageId }).subscribe(res => {
-        if (res) {
-          this.isSubmit = false;
-          this.dataShare.closeDialogBox();
-          this.setSubmitForApprovalToaster('success');
-        }
+        this.setSubmitForApprovalToaster('success');
       }, err => {
-        if (err) {
-          this.isSubmit = false;
-          this.dataShare.closeDialogBox();
-          this.setSubmitForApprovalToaster('error');
-          this.loaded = false;
-        }
+        this.setSubmitForApprovalToaster('error');
+        this.loaded = false;
+      }, () => {
+        this.isSubmit = false;
+        this.dataShare.closeDialogBox();
       });
     }
   }
@@ -239,7 +226,6 @@ export class ApprovalButtonComponent implements OnInit {
   checkErrors(res) {
     if ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0)) {
       this.utilService.setErrors(res)
-      this.setSubmitForApprovalToaster('error');
     }
   }
 
@@ -314,8 +300,7 @@ export class ApprovalButtonComponent implements OnInit {
         if (result) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to adServer', 'success');
-          this.dataShare.toggleCampaignPushAdServerStatus(true);
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to Adserver', 'success');
         }
       }, (err) => {
         this.utilService.setErrors(err.error);
@@ -328,7 +313,7 @@ export class ApprovalButtonComponent implements OnInit {
           }
 
           this.utilService.setErrors(err['error']);
-          this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors', 'error');
+          this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Adserver because it contains errors', 'error');
         } else {
           this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver', 'error');
         }
@@ -436,9 +421,9 @@ export class ApprovalButtonComponent implements OnInit {
           break;
         case 'Submit To OMS':
           if (this.leadTypeProgrammatic) {
-            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create proposals and proposal lineitems for this ' + this.utilService.setClientNameConvention(this.typeName) + '. Please note that the ' + this.utilService.setClientNameConvention(this.typeName) + ' needs to be approved before pushing to the ad server.';
+            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create proposals and proposal lineitems for this ' + this.utilService.setClientNameConvention(this.typeName) + '. Please note that the ' + this.utilService.setClientNameConvention(this.typeName) + ' needs to be approved before pushing to the Adserver.';
           } else {
-            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create campaigns and goals in the system. Please note that this is only temporary and approvals are required to push to ad server.';
+            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create campaigns and goals in the system. Please note that this is only temporary and approvals are required to push to Adserver.';
           }
           this.submitText = this.utilService.setClientNameConvention('Submit To OMS');
           break;
@@ -460,11 +445,11 @@ export class ApprovalButtonComponent implements OnInit {
             if (this.adServerPush.length > 1) {
               this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush.map(el => el.type).join(', ')} Servers?`;
             } else {
-              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush[0]['type']} Ad Server?`;
+              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush[0]['type']} Adserver?`;
               this.adServer = this.adServerPush[0]['type'];
             }
           } else {
-            this.confirmModalText = `Are you sure you want to push this campaign to ${option} Ad Server?`;
+            this.confirmModalText = `Are you sure you want to push this campaign to ${option} Adserver?`;
           }
           this.submitText = 'Push';
           this.buttonText = 'Push To Adserver';
