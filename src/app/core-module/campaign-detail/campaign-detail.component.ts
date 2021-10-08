@@ -65,6 +65,11 @@ export class CampaignDetailComponent {
                 this.goalClickId = result['id'];
             }
         });
+        this.dataShare.getToggleEditPaneState().subscribe(result => {
+            if (this.router.url === result['activeURL']) {
+                this.editButtonToggle = result['isOpened'];
+            }
+        });
 
         this.service.getCampaignORProposalPushStatus('campaign', this.id).toPromise().then((pushData) => {
             if (pushData) {
