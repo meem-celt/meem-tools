@@ -310,7 +310,7 @@ export class ApprovalButtonComponent implements OnInit {
           }
 
           this.utilService.setErrors(err['error']);
-          this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors', 'error');
+          this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Adserver because it contains errors', 'error');
         } else {
           this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver', 'error');
         }
@@ -418,9 +418,9 @@ export class ApprovalButtonComponent implements OnInit {
           break;
         case 'Submit To OMS':
           if (this.leadTypeProgrammatic) {
-            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create proposals and proposal lineitems for this ' + this.utilService.setClientNameConvention(this.typeName) + '. Please note that the ' + this.utilService.setClientNameConvention(this.typeName) + ' needs to be approved before pushing to the ad server.';
+            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create proposals and proposal lineitems for this ' + this.utilService.setClientNameConvention(this.typeName) + '. Please note that the ' + this.utilService.setClientNameConvention(this.typeName) + ' needs to be approved before pushing to the Adserver.';
           } else {
-            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create campaigns and goals in the system. Please note that this is only temporary and approvals are required to push to ad server.';
+            this.confirmModalText = 'Are you sure you want to sidestep approvals? Doing this will allow you to create campaigns and goals in the system. Please note that this is only temporary and approvals are required to push to Adserver.';
           }
           this.submitText = this.utilService.setClientNameConvention('Submit To OMS');
           break;
@@ -442,11 +442,11 @@ export class ApprovalButtonComponent implements OnInit {
             if (this.adServerPush.length > 1) {
               this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush.map(el => el.type).join(', ')} Servers?`;
             } else {
-              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush[0]['type']} Ad Server?`;
+              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush[0]['type']} Adserver?`;
               this.adServer = this.adServerPush[0]['type'];
             }
           } else {
-            this.confirmModalText = `Are you sure you want to push this campaign to ${option} Ad Server?`;
+            this.confirmModalText = `Are you sure you want to push this campaign to ${option} Adserver?`;
           }
           this.submitText = 'Push';
           this.buttonText = 'Push To Adserver';
