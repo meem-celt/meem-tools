@@ -10,6 +10,7 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
+import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
 declare var userpilotInitiatorSDK: any;
 declare var userpilotSettings: any;
 declare var hotjar: any;
@@ -45,6 +46,7 @@ export class AppComponent {
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
+    private errorsHandling : ErrorHandlingService,
     private route: ActivatedRoute) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationEnd) {
@@ -66,10 +68,10 @@ export class AppComponent {
           this.loadHotjar();
         }
 
-        
         setTimeout(() => {
           this.loaded = true;
         }, 200);
+        this.errorsHandling.clear();
       }
     });
     this.dataShare.getToggleGlobalSearch().subscribe(result => {
