@@ -382,7 +382,6 @@ export class ApprovalButtonComponent implements OnInit {
   pushToAdServer(opt) {
     this.isSubmit = true;
     let adServerIds = '';
-    this.dataShare.toggleCampaignPushAdServerStatus(true);
     if (this.pushToMultipleGoals) {
       if (opt === 'all Ad') {
         adServerIds = this.campaignData.adServers.map(el => {
@@ -414,6 +413,7 @@ export class ApprovalButtonComponent implements OnInit {
         context = 'campaign';
       }
       this.dataShare.closeDialogBox();
+      this.dataShare.toggleCampaignPushAdServerStatus(true);
       this.api.pushCampaignORProposalToAdServer(context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           let isGoalPushStarted = false;
