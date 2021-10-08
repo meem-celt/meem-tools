@@ -102,13 +102,13 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	getStateColor(object: any) {
-		if (object.key == 'at_risk') {
+		if (object.key == 'At Risk') {
 			return '#ff5252';
 		}
-		if (object.key == 'on_track') {
+		if (object.key == 'On Track') {
 			return '#979797';
 		}
-		if (object.key == 'over_performing') {
+		if (object.key == 'Over Performing') {
 			return '#ffd740';
 		}
 	}
