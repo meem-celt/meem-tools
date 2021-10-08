@@ -237,31 +237,9 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   checkErrors(res) {
-    if (res['errors'] && res['errors'].length > 0) {
-      this.setErrors(res, 'errors');
+    if ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0)) {
+      this.utilService.setErrors(res)
       this.setSubmitForApprovalToaster('error');
-    } else if (res['warnings'] && res['warnings'].length > 0) {
-      this.setErrors(res, 'warnings');
-      this.setSubmitForApprovalToaster('error');
-    }
-  }
-
-  setErrors(res, type) {
-    if (this.pageId) {
-      this.api.getLeadCaptionData(this.pageId).subscribe(result => {
-        if (result) {
-          let data = {
-            "name": result.name,
-            "type": 'lead',
-            "id": result.id, 
-            "errorsCount": res[type].length, 
-            "lastModified": new Date(), 
-            "errorDetails": res[type],
-            "errorType": type
-          }
-          this.errorsHandling.add(data);
-        }
-      });
     }
   }
 
