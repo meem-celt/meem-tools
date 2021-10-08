@@ -190,20 +190,22 @@ export class ApprovalButtonComponent implements OnInit {
     if (this.pageId) {
       this.api.submitApprovalForLead(this.pageId, { "lead_id": this.pageId }).subscribe(res => {
         if (res) {
+          this.isSubmit = false;
+          this.dataShare.closeDialogBox();
+          this.checkForLeadApproval();
           this.checkErrors(res);
           this.setSubmitForApprovalToaster('success');
         }
       }, err => {
+        this.isSubmit = false;
+        this.dataShare.closeDialogBox();
+        this.checkForLeadApproval();
         this.setSubmitForApprovalToaster('error');
         this.loaded = false;
 
         if (err && err['error']) {
           this.checkErrors(err['error']);
         }
-      }, () => {
-        this.isSubmit = false;
-        this.dataShare.closeDialogBox();
-        this.checkForLeadApproval();
       });
     }
   }
@@ -212,13 +214,14 @@ export class ApprovalButtonComponent implements OnInit {
     this.isSubmit = true;
     if (this.pageId) {
       this.api.postBaseURL('core/lead/' + this.pageId + '/submit_to_deal/', { "lead_id": this.pageId }).subscribe(res => {
-        this.setSubmitForApprovalToaster('success');
-      }, err => {
-        this.setSubmitForApprovalToaster('error');
-        this.loaded = false;
-      }, () => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
+        this.setSubmitForApprovalToaster('success');
+      }, err => {
+        this.isSubmit = false;
+        this.dataShare.closeDialogBox();
+        this.setSubmitForApprovalToaster('error');
+        this.loaded = false;
       });
     }
   }
@@ -298,7 +301,7 @@ export class ApprovalButtonComponent implements OnInit {
         if (result) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + 'has been pushed to Adserver', 'success');
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has been pushed to Adserver', 'success');
         }
       }, (err) => {
         this.dataShare.closeDialogBox();

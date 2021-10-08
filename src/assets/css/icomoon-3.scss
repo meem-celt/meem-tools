@@ -25,20 +25,20 @@
     -moz-osx-font-smoothing: grayscale;
   }
   
-  .icon3-warning-circle .path1:before {
-    content: "\e721";
-    color: rgb(255, 152, 0);
-  }
-  .icon3-warning-circle .path2:before {
-    content: "\e722";
-    margin-left: -1em;
-    color: rgb(255, 255, 255);
-  }
-  .icon3-warning-circle .path3:before {
-    content: "\e723";
-    margin-left: -1em;
-    color: rgb(255, 255, 255);
-  }
+  .icon3-warning-circle .path1:before { 
+    content: "\e721"; 
+    color: rgb(255, 152, 0); 
+  } 
+  .icon3-warning-circle .path2:before { 
+    content: "\e722"; 
+    margin-left: -1em; 
+    color: rgb(255, 255, 255); 
+  } 
+  .icon3-warning-circle .path3:before { 
+    content: "\e723"; 
+    margin-left: -1em; 
+    color: rgb(255, 255, 255); 
+  } 
   .icon3-rejected:before {
     content: "\e720";
     color: #fd0f36;
