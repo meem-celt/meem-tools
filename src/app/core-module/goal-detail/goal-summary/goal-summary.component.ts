@@ -92,8 +92,12 @@ export class GoalSummaryComponent implements AfterViewInit {
     let frequencyTableHTML = "";
     let frequencySelected = [];
     frequencytableDetails.forEach(element => {
-      let frequencyString = ""
-      frequencyString = element.impressions + " per " + element.timeUnit;
+      let frequencyString = "";
+      let timeUnit = element.timeUnit;
+      if (typeof timeUnit === "object" && timeUnit.hasOwnProperty('name')) {
+        timeUnit = timeUnit.name;
+      }
+      frequencyString = element.impressions + " per " + timeUnit;
       frequencySelected.push(frequencyString);
     });
     if (frequencySelected.length > 0) {

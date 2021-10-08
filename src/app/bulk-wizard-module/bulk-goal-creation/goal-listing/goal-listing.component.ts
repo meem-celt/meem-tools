@@ -213,7 +213,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
     let params = {
       'server_id': adserver.id,
       'fields': 'ad_server_defaults,ad_server_defaults_processed',
-      'depth': 1
+      'depth': 1,
+      'get_raw_processed': true
     }
     let extraFields;
     if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(adserver.name)) {
