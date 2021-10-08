@@ -19,8 +19,11 @@ export class LineItemsComponent implements OnChanges {
   fileDropped = false;
   bulkNode = 'goals';
   bulkUploadFile: NgxFileDropEntry[] = [];
+  revenueTypes: [];
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService) {
+    this.dealType();
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.lineItems && changes.lineItems.currentValue) {
@@ -32,7 +35,13 @@ export class LineItemsComponent implements OnChanges {
     this.lineItemSelection.emit(index);
   }
 
-
+  dealType() {
+    this.api.getDealType().subscribe(result => {
+      if("results" in result){
+        this.revenueTypes = result["results"];
+      }
+    });
+  }
 
   dropped(files: NgxFileDropEntry[]) {
     this.valueUpdate.emit(false);

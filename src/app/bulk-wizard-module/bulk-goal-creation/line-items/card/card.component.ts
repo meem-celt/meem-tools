@@ -1,5 +1,4 @@
 import { Component, Input } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 
 @Component({
@@ -9,15 +8,9 @@ import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 })
 export class CardComponent {
   @Input() data: any;
-  revenueTypes = [];
+  @Input() revenueTypes = [];
 
-  constructor(private api: ApiService) {
-    this.api.getDealType().subscribe(result => {
-      if("results" in result){
-        this.revenueTypes = result["results"];
-      }
-    })
-  }
+  constructor() { }
   
   get exhaustedValue() {
     if (this.data && this.data.hasOwnProperty('goals') && this.revenueTypes) {

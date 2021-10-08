@@ -5,7 +5,7 @@
             class="p-3 d-flex align-items-center justify-content-between cursor"
             (click)="selection(i);"
             [ngClass]="i===itemSelected ? 'active': ''">
-            <wizard-lineItem-card [data]="lineItem" class="w-100"></wizard-lineItem-card>
+            <wizard-lineItem-card [data]="lineItem" [revenueTypes]="revenueTypes" class="w-100"></wizard-lineItem-card>
             <div class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
         </div>
     </div>
