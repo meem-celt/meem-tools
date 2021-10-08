@@ -575,7 +575,7 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.singleDatePickerWithTimePicker):
           const value = formValue[field['key']];
-          values[field['key']] = new Date(value).toISOString();
+          values[field['key']] = format(new Date(value), "yyyy-MM-dd'T'HH:mm:ss");
           break;
         case (InputFieldConfig.radio):
         case (InputFieldConfig.progressChips):
