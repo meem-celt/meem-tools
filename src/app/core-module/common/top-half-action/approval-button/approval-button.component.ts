@@ -237,31 +237,9 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   checkErrors(res) {
-    if (res['errors'] && res['errors'].length > 0) {
-      this.setErrors(res, 'errors');
+    if ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0)) {
+      this.utilService.setErrors(res)
       this.setSubmitForApprovalToaster('error');
-    } else if (res['warnings'] && res['warnings'].length > 0) {
-      this.setErrors(res, 'warnings');
-      this.setSubmitForApprovalToaster('error');
-    }
-  }
-
-  setErrors(res, type) {
-    if (this.pageId) {
-      this.api.getLeadCaptionData(this.pageId).subscribe(result => {
-        if (result) {
-          let data = {
-            "name": result.name,
-            "type": 'lead',
-            "id": result.id, 
-            "errorsCount": res[type].length, 
-            "lastModified": new Date(), 
-            "errorDetails": res[type],
-            "errorType": type
-          }
-          this.errorsHandling.add(data);
-        }
-      });
     }
   }
 
@@ -352,7 +330,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.utilService.setErrors(err['error']);
           this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Ad Server because it contains errors', 'error');
         } else {
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to adServer', 'error');
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver', 'error');
         }
       });
     }

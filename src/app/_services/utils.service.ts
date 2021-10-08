@@ -174,7 +174,6 @@ export class UtilsService {
     }
   }
 
-  // Logic needs to be changed once object state is merged
   async disableCreateorEditButton(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
     const activeRoute = this.router.url.split('/');
@@ -184,75 +183,24 @@ export class UtilsService {
       const routerlist = meta['routerList'];
       if (routerlist) {
         let matchRoute = activeUrl === 'editFromSidePane' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
-        if ((matchRoute && matchRoute.length > 0)) {
-          if (meta['multilevel']) {
-            let id2;
-            await this.service.getBaseURL(matchRoute[0]['apiURL1'] + id).toPromise().then(async res => {
-              if (res && res.results && res.results[0] && res.results[0]['id']) {
-                id2 = res.results[0]['id'];
+        if (matchRoute && matchRoute.length > 0) {
+          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+            if (res && res.results) {
+              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField']) && !res.results[0]) {
+                isDisabled = true;
+                if (meta['snackbarMessage']) {
+                  await this.setClientNameConventionForSentence(meta['snackbarMessage']).then(msg => {
+                    buttonConfig['snackbarMessage'] = msg ? msg : meta['snackbarMessage'];
+                  });
+                }
               }
-            }, err => {
-              if (err) {
-                isDisabled = false;
-                return isDisabled
-              }
-            });
-            await this.service.getBaseURL(matchRoute[0]['apiURL2'].replace('{0}', id2)).toPromise().then(async res => {
-              if (res) {
-                if (!res[meta['checkField']]) {
-                  isDisabled = true;
-                  if (meta['snackbarMessage']) {
-                    await this.setClientNameConventionForSentence(meta['snackbarMessage']).then(msg => {
-                      buttonConfig['snackbarMessage'] = msg ? msg : meta['snackbarMessage'];
-                    });
-                  }
-                }
-                return isDisabled;
-              }
-            }, err => {
-              if (err) {
-                isDisabled = false;
-              }
-            });
-          } else {
-            if (matchRoute[0]['apiURL'].includes('{0}')) {
-              await this.service.getBaseURL(matchRoute[0]['apiURL'].replace('{0}', id)).toPromise().then(async res => {
-                if (res) {
-                  if (!res[meta['checkField']]) {
-                    isDisabled = true;
-                    if (meta['snackbarMessage']) {
-                      await this.setClientNameConventionForSentence(meta['snackbarMessage']).then(msg => {
-                        buttonConfig['snackbarMessage'] = msg ? msg : meta['snackbarMessage'];
-                      });
-                    }
-                  }
-                  return isDisabled;
-                }
-              }, err => {
-                if (err) {
-                  isDisabled = false;
-                }
-              });
-            } else {
-              await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
-                if (res && res.results && res.results[0]) {
-                  if (!res.results[0][meta['checkField']]) {
-                    isDisabled = true;
-                    if (meta['snackbarMessage']) {
-                      await this.setClientNameConventionForSentence(meta['snackbarMessage']).then(msg => {
-                        buttonConfig['snackbarMessage'] = msg ? msg : meta['snackbarMessage'];
-                      });
-                    }
-                  }
-                  return isDisabled;
-                }
-              }, err => {
-                if (err) {
-                  isDisabled = false;
-                }
-              });
+              return isDisabled;
             }
-          }
+          }, err => {
+            if (err) {
+              isDisabled = false;
+            }
+          });
         }
       }
     }
