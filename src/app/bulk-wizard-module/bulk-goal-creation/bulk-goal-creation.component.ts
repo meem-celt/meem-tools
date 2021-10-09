@@ -114,7 +114,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       params['fields'] = Object.keys(this.mappingConfigForLineItemMetaGoalTemplate).join(',');
       params['depth'] = 1;
       params['get_raw_processed'] = true;
-      this.api.getLineItem('', '?' + this.api.toQueryParams(params)).subscribe(result => {
+      this.api.getLineItemCore(this.api.toQueryParams(params)).subscribe(result => {
         if (result && result.results) {
           this.allLineItemMeta = result.results;
         }
