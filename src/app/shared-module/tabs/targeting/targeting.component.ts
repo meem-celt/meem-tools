@@ -11,6 +11,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { WizardService } from '../../wizard/_service/wizard.service';
 import { Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-targeting',
@@ -122,7 +123,8 @@ export class TargetingComponent {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.targetingData && !changes.targetingData.previousValue) {
+    if (changes.targetingData && (!changes.targetingData.previousValue
+      || !Utility.deepEqual(changes.targetingData.previousValue, changes.targetingData.currentValue))) {
       if (this.targetingType === 'goal' && this.adServer) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
