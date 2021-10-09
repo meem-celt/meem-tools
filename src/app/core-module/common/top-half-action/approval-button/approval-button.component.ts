@@ -45,6 +45,7 @@ export class ApprovalButtonComponent implements OnInit {
   currentUserUsername: string;
   isSidestepAllowed: boolean;
   isShowApprovalButton: boolean;
+  context = '';
 
   private routeSub: Subscription;
 
@@ -291,17 +292,11 @@ export class ApprovalButtonComponent implements OnInit {
     }
 
     if (adServerIds && this.pageId) {
-      let context;
-      if (this.includePushAdServerProposal.some(el => this.router.url.includes(el))) {
-        context = 'proposal';
-      } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
-        context = 'campaign';
-      }
-      this.api.pushCampaignORProposalToAdServer(context, this.pageId, adServerIds).subscribe(result => {
+      this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           this.isSubmit = false;
           this.dataShare.closeDialogBox();
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has been pushed to Adserver', 'success');
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
         }
       }, (err) => {
         this.dataShare.closeDialogBox();
@@ -313,9 +308,9 @@ export class ApprovalButtonComponent implements OnInit {
           }
 
           this.utilService.setErrors(err['error']);
-          this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(context) + ' cannot be pushed to Adserver because it contains errors', 'error');
+          this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(this.context) + ' cannot be pushed to Adserver because it contains errors', 'error');
         } else {
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver', 'error');
+          this.utilService.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
         }
       });
     }
@@ -364,21 +359,20 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   checkPushToAdServer() {
-    let context;
     if (this.includePushAdServerProposal.some(el => this.router.url.includes(el))) {
-      context = 'proposal';
+      this.context = 'proposal';
     } else if (this.includePushAdServerCampaign.some(el => this.router.url.includes(el))) {
-      context = 'campaign';
+      this.context = 'campaign';
     }
-    if (context) {
+    if (this.context) {
       this.pageConfig.getPageComponentActions().subscribe(result => {
         const isPushToAdServer = result.findIndex(el => el.name === "pushToAdServer");
         if (isPushToAdServer > -1) {
           if (this.pageId) {
-            this.api.getCampaignORProposalPushStatus(context, this.pageId).subscribe(pushData => {
+            this.api.getCampaignORProposalPushStatus(this.context, this.pageId).subscribe(pushData => {
               if (pushData && pushData.details) {
                 this.campaignData = pushData;
-                if (context === 'campaign') {
+                if (this.context === 'campaign') {
                   this.pushToMultipleGoals = pushData.goalsCount > 0 ? true : false;
                 } else {
                   this.pushToMultipleGoals = pushData.hasOwnProperty('proposal_li_count') ? Boolean(pushData['proposal_li_count']) : false;
@@ -443,13 +437,13 @@ export class ApprovalButtonComponent implements OnInit {
           this.adServer = option;
           if (option === 'all Ad') {
             if (this.adServerPush.length > 1) {
-              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush.map(el => el.type).join(', ')} Servers?`;
+              this.confirmModalText = `Are you sure you want to push this ${Utility.camelCaseToSentenceCase(this.context)} to ${this.adServerPush.map(el => el.type).join(', ')} Servers?`;
             } else {
-              this.confirmModalText = `Are you sure you want to push this campaign to ${this.adServerPush[0]['type']} Adserver?`;
+              this.confirmModalText = `Are you sure you want to push this ${Utility.camelCaseToSentenceCase(this.context)} to ${this.adServerPush[0]['type']} Adserver?`;
               this.adServer = this.adServerPush[0]['type'];
             }
           } else {
-            this.confirmModalText = `Are you sure you want to push this campaign to ${option} Adserver?`;
+            this.confirmModalText = `Are you sure you want to push this ${Utility.camelCaseToSentenceCase(this.context)} to ${option} Adserver?`;
           }
           this.submitText = 'Push';
           this.buttonText = 'Push To Adserver';
