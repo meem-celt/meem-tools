@@ -88,8 +88,26 @@ export class MetaDataAutoPopulateService {
     return initialValue;
   }
 
+  async getGoalTemplateData(value, wizard) {
+    let goalTempData;
+    let server = wizard['server']['name'];
+    const fields = value['meta']['populateMetadataModal']['goalTemplate'][server] ?  value['meta']['populateMetadataModal']['goalTemplate'][server].join() : '';
+    if (fields) {
+      await this.service.getLineItem(value['id'], `?depth=2&server_id=${wizard['server']['id']}&show_all_fields=true&fields=` + fields).toPromise().then(res => {
+        if (res) {
+          const mapObj = value['meta']['populateMetadataModal']['goalTemplate']['mappingKeys'];
+          if (mapObj && typeof (mapObj) === 'object' && Object.keys(mapObj).length > 0) {
+            goalTempData = Utility.renameKeyWithNewName(mapObj, res);
+            return goalTempData;
+          }
+        }
+      }, () => { return goalTempData; });
+    }
+    return goalTempData;
+  }
+  
   getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
-    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
+    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(async result => {
       let formattedResult = {};
       let obj = {};
       Object.keys(result).forEach(key => {
@@ -107,14 +125,22 @@ export class MetaDataAutoPopulateService {
         }
       });
       if(mappingObj && typeof(mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
-        let newMappingObj = Utility.renameKeyWithNewName(mappingObj, obj)
+        let newMappingObj = Utility.renameKeyWithNewName(mappingObj, obj);
         obj = { ...obj, ...newMappingObj };
-      }
+      }      
 
       formattedResult = { ...formattedResult, ...obj };
       delete formattedResult['id'];
       wizard = { ...wizard, ...formattedResult };
       wizardProcessed = { ...wizardProcessed, ...formattedResult };
+      if (value && value['meta'] && value['meta']['populateMetadataModal'] && value['meta']['populateMetadataModal']['goalTemplate']) {
+        const goalTemplateData = await this.getGoalTemplateData(value, wizard);
+        if (goalTemplateData) {
+          Object.entries(goalTemplateData).reduce((a, [k, v]) => (v == null ? a : (a[k] = v, a)), {});
+          wizard = { ...wizard, ...goalTemplateData };
+          wizardProcessed = { ...wizardProcessed, ...goalTemplateData };
+        }
+      }
       sessionStorage.setItem("wizard", JSON.stringify(wizard));
       sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
       sessionStorage.setItem("fieldsProcessed", JSON.stringify([]));
