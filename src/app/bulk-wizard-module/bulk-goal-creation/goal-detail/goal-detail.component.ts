@@ -2,6 +2,7 @@ import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, Simpl
 import { FormGroup } from '@angular/forms';
 import { pairwise, startWith } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'wizard-goal-detail',
@@ -30,12 +31,12 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   form: FormGroup;
   submit = 0;
   hide = false;
-  selectGoal = true;
+  selectGoal = false;
   showTargeting = true;
   adServerList = [];
   fixedAdServerID: number;
 
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
   }
 
@@ -220,6 +221,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     this.tabChanged = true;
     this.swapTab = index;
     this.submit += 1;
+    this.dataShare.setLoaderState({ loading: true });
   }
 
   getFilteredGoalExistingORNot() {
