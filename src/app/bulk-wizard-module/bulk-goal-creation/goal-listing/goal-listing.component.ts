@@ -22,6 +22,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() bulkOperationType: string;
   @Input() tabConfig: string;
   @Input() goalDefaultDFP: any;
+  @Input() validation: BulkWizardValidationService;
   
   existing = true;
   submit = true;
@@ -34,14 +35,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
   goalSelected = {};
 
   bulkNode = 'goals';
-  validation: BulkWizardValidationService;
 
   constructor(private fieldCS: FieldControlService,
     private api: ApiService) { }
 
   ngOnInit(): void {
     // this.createNewForm();
-    this.validation = new BulkWizardValidationService(this.fieldCS, this.api);
+    // this.validation = new BulkWizardValidationService(this.fieldCS, this.api);
   }
 
   ngOnChanges(changes: SimpleChanges) {

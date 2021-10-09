@@ -151,7 +151,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.api.getBaseURL(eval(this.existingBulkOperationURL)).subscribe(result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
             && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
-        this.firstLoad(result, data['leadType']['name'], data, processedData);
+              setTimeout(() => {
+                this.firstLoad(result, data['leadType']['name'], data, processedData);
+              }, 500);
       } else {
         this.loadData();
       }
@@ -163,15 +165,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   firstLoad(result, leadType, data, processedData) {
     if (this.allLineItemMeta) {
-    this.processData(result['raw']).then(output => {
-      sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
-    });
-    this.processData(result['processed'], true).then(output => {
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": output })));
-      setTimeout(() => {
-        this.loadData();
-      }, 500);
-    });
+      this.processData(result['raw']).then(output => {
+        sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
+      });
+      this.processData(result['processed'], true).then(output => {
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, { "lineItems": output })));
+        setTimeout(() => {
+          this.loadData();
+        }, 500);
+      });
     } else {
       setTimeout(() => {
         this.firstLoad(result, leadType, data, processedData);

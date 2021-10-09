@@ -5,7 +5,7 @@
             (fileUploaded)="loadData();"></bulk-goal-line-items>
     </div>
     <div class="col-3 p-0 h-100 border-right">
-        <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" 
+        <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" [validation]="validation"
                 [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" [tabConfig]="tabConfig"
                 [bulkOperationType]="bulkOperationType" (valueUpdate)="updateStorage($event)" [goalDefaultDFP]="goalDefaultDFP"
                 (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;">
