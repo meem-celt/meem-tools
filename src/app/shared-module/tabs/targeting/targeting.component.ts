@@ -123,8 +123,7 @@ export class TargetingComponent {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.targetingData && (!changes.targetingData.previousValue
-      || !Utility.deepEqual(changes.targetingData.previousValue, changes.targetingData.currentValue))) {
+    if (changes.targetingData && !changes.targetingData.previousValue) {
       if (this.targetingType === 'goal' && this.adServer) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
@@ -249,6 +248,7 @@ export class TargetingComponent {
               }
             });
           }
+          console.log(Object.assign({}, this.targetingData))
             if ("lineItemFrequencyCaps" in this.targetingData) {
               this.targetingData["frequencytable"] = this.targetingData.lineItemFrequencyCaps;
             }
