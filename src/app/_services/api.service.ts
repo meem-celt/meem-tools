@@ -645,8 +645,12 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }
 
-  pushCampaignORProposalToAdServer(context, campaignId, adServer_ids) {
-    return this.http.get<any>(this.config.core + `/${context}/` + campaignId + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+  pushCampaignORProposalToAdServer(context, id, adServer_ids) {
+    if (context == 'campaign') {
+      return this.http.get<any>(this.config.campaignSummary + id + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+    } else {
+      return this.http.get<any>(this.config.core + `/${context}/` + id + '/pushProposalToDFP/', { headers: this.headers });
+    }
   }
 
   getCampaignORProposalPushStatus(context, campaignId) {
