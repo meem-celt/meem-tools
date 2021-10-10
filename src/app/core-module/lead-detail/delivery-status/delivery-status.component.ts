@@ -106,24 +106,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	getData(id) {
 		this.startTime = new Date().getTime();
 		const queryString = '&'.concat(this.param, '=', id.toString());
-		if (this.context === 'campaign') {
-			this.service.getGoalDeliveryData(queryString)
-			.subscribe((result: any) => {
-				if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
-					result.goals.map(obj => {
-						Object.keys(obj).forEach((key, value) => {
-							if (key == 'state' && this.stateData.hasOwnProperty(obj[key])) {
-								this.stateData[obj[key]] += 1;
-							}
-						})
-					});
-				}
-				this.deliveryData = result;
-				this.loaded = true;
-				this.endTime = new Date().getTime();
-				this.mixpanelWidgetEvent();
-			});			
-		} else if (this.context === 'proposal') {
+		if (this.context === 'proposal') {
 			let params = {
 				proposal: this.id,
 				depth: 1
@@ -134,6 +117,23 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.endTime = new Date().getTime();
 				this.mixpanelWidgetEvent();
 			})
+		} else {
+			this.service.getGoalDeliveryData(queryString)
+				.subscribe((result: any) => {
+					if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
+						result.goals.map(obj => {
+							Object.keys(obj).forEach((key, value) => {
+								if (key == 'state' && this.stateData.hasOwnProperty(obj[key])) {
+									this.stateData[obj[key]] += 1;
+								}
+							})
+						});
+					}
+					this.deliveryData = result;
+					this.loaded = true;
+					this.endTime = new Date().getTime();
+					this.mixpanelWidgetEvent();
+				});
 		}
 	}
 
