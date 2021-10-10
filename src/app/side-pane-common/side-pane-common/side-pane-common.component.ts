@@ -23,6 +23,11 @@ export class SidePaneCommonComponent {
         this.leadClickName = result['name'];
         this.summaryPaneTab = result['tab'];
         this.isPackage = result['isPackage'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 

@@ -5,6 +5,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkWizardValidationService } from '../../_service/validation.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'wizard-goal-listing',
@@ -36,7 +37,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   bulkNode = 'goals';
 
-  constructor(private fieldCS: FieldControlService,
+  constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService) { }
 
   ngOnInit(): void {
@@ -291,6 +292,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
     sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
     Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
     this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
+    this.dataShare.setLoaderState({ loading: true });
   }
 
   getDeleteData(processed, server) {

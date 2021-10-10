@@ -75,11 +75,6 @@ export class TicketsComponent implements OnInit {
   datatableFilterParams = {};
   expandTableView = false;
 
-  addButtonToggle: boolean;
-  editButtonToggle: boolean;
-  id: number;
-  paneKey: string;
-
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -94,24 +89,15 @@ export class TicketsComponent implements OnInit {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
 
-    this.dataShare.getToggleAddState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.addButtonToggle = result['isOpened'];
-        this.paneKey = result['key'];
-      }
-    });
-
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editButtonToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-      }
-    });
-
     this.dataShare.getTicketsPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.ticketPaneToggle = result['isOpened'];
         this.ticketClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
   }

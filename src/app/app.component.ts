@@ -106,6 +106,11 @@ export class AppComponent {
           this.router.navigate([this.navigationUrl, result['navigateId']]);
           this.navigationUrl = '';
         }
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
@@ -115,6 +120,11 @@ export class AppComponent {
         this.paneKey = result['key'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -125,6 +135,11 @@ export class AppComponent {
         this.editName = result['name'];
         this.paneKey = result['key'];
         this.isActionItemPane = result['isActionItemPane'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
        }
       }
     });

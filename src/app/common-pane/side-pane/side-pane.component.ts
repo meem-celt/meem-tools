@@ -81,7 +81,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private fb: FormBuilder,
     private mixpanelService: MixpanelService,
     private utilService: UtilsService) {
-      this.dataShare.setLoaderState({ loading: false });
       this.dataShare.getDocumentUploadIndex().subscribe(index => {
         this.index = index;
       });
@@ -512,14 +511,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
   onSubmit() {
     if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
       this.disabled = true;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
         this.formValid = false;
         let msg = this.uploadError + ' ' + this.errorField;
         this.utilService.setToast(msg, 'error');
         setTimeout(() => {
           this.disabled = false;
-          this.dataShare.setLoaderState({ loading: false });
         },this.utilService.getToasterTimeout('error'));
       } else {
         this.formValid = true;
