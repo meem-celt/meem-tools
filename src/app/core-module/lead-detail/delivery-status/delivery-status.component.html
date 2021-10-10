@@ -4,7 +4,7 @@
   <div class="col d-flex align-items-center justify-content-between p-3">
     <span class="t-14 w-color text-capitalize text-nowrap">{{componentStatus}}</span>
     <div class="d-flex align-items-center">
-      <div class="d-flex mx-3 states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent">
+      <div class="d-flex mx-3 states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent && isCampaign">
         <div class="d-flex align-items-center t-10 header mr-3 ts6"
           *ngFor="let data of stateData | keyvalue : originalOrder">
           <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
@@ -31,7 +31,7 @@
 
   <div class="divider-line"></div>
 
-  <app-delivery-cards [deliveryData]="deliveryData['goals']" [goalPushComponent]="goalPushComponent"
+  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['goals'] : deliveryData['results']" [goalPushComponent]="goalPushComponent"
     class="p-3 d-flex flex-row"></app-delivery-cards>
 
   <div class="divider-line"></div>

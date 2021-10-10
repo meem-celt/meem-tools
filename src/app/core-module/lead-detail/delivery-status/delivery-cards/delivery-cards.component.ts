@@ -13,6 +13,7 @@ export class DeliveryCardsComponent implements AfterViewInit {
   fullLength: number = 0;
   midLength: number = 0;
 
+  @Input() public context: string;
   @Input() public deliveryData: any;
   @Input() public goalPushComponent;
 
@@ -28,12 +29,12 @@ export class DeliveryCardsComponent implements AfterViewInit {
     private errorsHandling: ErrorHandlingService) {
   }
 
-  ngOnChanges(changes:SimpleChanges) {
+  ngOnChanges(changes: SimpleChanges) {
     if (changes.deliveryData && changes.deliveryData.currentValue !== undefined) {
       this.deliveryData = changes.deliveryData.currentValue;
       this.ngAfterViewInit();
     }
-  } 
+  }
 
   ngAfterViewInit() {
     if (this.deliveryData) {
@@ -85,9 +86,11 @@ export class DeliveryCardsComponent implements AfterViewInit {
 
   navigateGoalDetail(event, goal) {
     event.stopPropagation();
-    // this.router.navigate(['core/goalDetail/'+goal.id]);
-
-    this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': goal.id, 'activeURL': this.router.url });
+    if (this.context === 'campaign') {
+      this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': goal.id, 'activeURL': this.router.url });
+    } else if (this.context === 'proposal') {
+      this.router.navigate(['core/proposalLineItemDetail/' + goal.id]);
+    }
   }
 
   openErrorState() {

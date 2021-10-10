@@ -291,16 +291,17 @@ export class ApprovalButtonComponent implements OnInit {
       }
     }
 
+    this.dataShare.closeDialogBox();
+    this.dataShare.toggleCampaignPushAdServerStatus(true);
+
     if (adServerIds && this.pageId) {
       this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           this.isSubmit = false;
-          this.dataShare.closeDialogBox();
           this.utilService.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
         }
       }, (err) => {
         this.utilService.setErrors(err.error);
-        this.dataShare.closeDialogBox();
         this.isSubmit = false;
 
         if (err && err['error'] && err['error']['errors'] && err['error']['errors'].length > 0) {

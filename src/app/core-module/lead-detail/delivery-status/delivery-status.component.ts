@@ -15,6 +15,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 
 export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	@Input() id: number;
+	@Input() context: string = '';
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	loaded = false;
@@ -26,8 +27,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	expandDeliveryStatus = false;
 	width = "60%";
 	componentStatus;
+	isCampaign: boolean = false;
 	goalPushComponent = false;
-	includePushAdServer = ['campaignDetail'];
+	includePushAdServer = ['campaignDetail', 'proposalDetail'];
 	goalPushProgress = '0%';
 
 	//Mixpanel
@@ -35,9 +37,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	endTime: number;
 
 	constructor(private service: ApiService, private dataShare: DataShareService,
-		private router: Router, private errorsHandling : ErrorHandlingService, public utils: UtilsService,
-		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) {}
-    
+		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
+		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) { }
+
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
 			this.includePushAdServer.forEach(route => {
@@ -46,7 +48,13 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 					this.refreshCampaignPushStatus();
 				} else {
 					this.goalPushComponent = false;
-					this.componentStatus = 'Goal Delivery Status';
+					if (route === 'campaignDetail') {
+						this.isCampaign = true;
+						this.componentStatus = 'Goal Delivery Status'
+					} else {
+						this.isCampaign = false;
+						this.componentStatus = 'Proposal Line Item Status'
+					}
 					this.getData(changes.id.currentValue);
 				}
 			});
@@ -58,8 +66,23 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.goalPushComponent = result;
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
-					this.componentStatus = !result ? 'Goal Delivery Status' : 'Campaign Push Status';
-
+					if (!result) {
+						if (route === 'campaignDetail') {
+							this.isCampaign = true;
+							this.componentStatus = 'Goal Delivery Status'
+						} else {
+							this.isCampaign = false;
+							this.componentStatus = 'Proposal Line Item Status'
+						}
+					} else {
+						if (route === 'campaignDetail') {
+							this.isCampaign = true;
+							this.componentStatus = 'Campaign Push Status'
+						} else {
+							this.isCampaign = false;
+							this.componentStatus = 'Proposal Push Status'
+						}
+					}
 				} else {
 					this.goalPushComponent = false;
 					this.componentStatus = 'Goal Delivery Status';
@@ -83,7 +106,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	getData(id) {
 		this.startTime = new Date().getTime();
 		const queryString = '&'.concat(this.param, '=', id.toString());
-		this.service.getGoalDeliveryData(queryString)
+		if (this.context === 'campaign') {
+			this.service.getGoalDeliveryData(queryString)
 			.subscribe((result: any) => {
 				if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
 					result.goals.map(obj => {
@@ -98,7 +122,19 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.loaded = true;
 				this.endTime = new Date().getTime();
 				this.mixpanelWidgetEvent();
-			});
+			});			
+		} else if (this.context === 'proposal') {
+			let params = {
+				proposal: this.id,
+				depth: 1
+			}
+			this.service.getProposalLineItem('', params).subscribe((result: any) => {
+				this.deliveryData = result;
+				this.loaded = true;
+				this.endTime = new Date().getTime();
+				this.mixpanelWidgetEvent();
+			})
+		}
 	}
 
 	getStateColor(object: any) {
@@ -127,8 +163,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 	refreshCampaignPushStatus() {
 		this.startTime = new Date().getTime();
-		let context = 'campaign';
-		this.service.getCampaignPushStatus(context, this.id).subscribe(campaignData => {
+		this.service.getCampaignORProposalPushStatus(this.context, this.id).subscribe(campaignData => {
 			if (campaignData && campaignData.campaignPushStatus) {
 				if (!this.goalPushComponent) {
 					this.getData(this.id);
@@ -160,7 +195,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.utils.setErrors(error);
 		})
 	}
-	
+
 	// Function for Mixpanel Tracking
 	mixpanelWidgetEvent() {
 		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
