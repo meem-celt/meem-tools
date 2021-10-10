@@ -12,7 +12,6 @@ import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
 import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
 declare var userpilotInitiatorSDK: any;
-declare var userpilotSettings: any;
 declare var hotjar: any;
 
 @Component({
@@ -225,6 +224,7 @@ export class AppComponent {
     this.preferences.getPreferences().subscribe(result => {
       const userPiloKey = result[result.findIndex(x => x['name'] === "userPilotKey")]['value'];
       const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      let userpilotSettings: {};
       if (userPiloKey && UserPilotEnabled) {
         this.service.getUserProfileDetails().subscribe(result => {
           userpilotInitiatorSDK.init();
