@@ -292,6 +292,7 @@ export class ApprovalButtonComponent implements OnInit {
     }
 
     if (adServerIds && this.pageId) {
+      this.dataShare.toggleCampaignPushAdServerStatus(true);
       this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           this.isSubmit = false;
