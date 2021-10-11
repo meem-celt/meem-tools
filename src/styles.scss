@@ -2887,7 +2887,7 @@ td > .btn-default {
 	font-size: 12px;
 	color: $white-color;
 	pointer-events: none;
-	z-index: 500;
+	z-index: 1;
 	-webkit-transition: opacity .2s linear;
 	-moz-transition: opacity .2s linear;
 	-o-transition: opacity .2s linear;
