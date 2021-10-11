@@ -68,11 +68,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			})
 			if (result && this.id) {
 				this.loaded = false;
-				Notification.requestPermission().then(permission => {
-					if (permission === 'denied' || permission === 'default') {
-						this.refreshCampaignPushStatus();
-					}
-				})
+				setTimeout(() => {
+					this.refreshCampaignPushStatus();
+				}, 5000);
 			}
 		});
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
