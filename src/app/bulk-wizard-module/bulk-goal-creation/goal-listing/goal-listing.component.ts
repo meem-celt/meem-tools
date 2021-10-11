@@ -223,8 +223,28 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
     let extraParams = {'lineItem': this.data['id'], 'server': adserver };
     let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-    if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]){
-      Object.assign(extraParams, {"campaign": wizardData["campaigns"]["id"]});
+    if (wizardData && wizardData.hasOwnProperty('leadType')) {
+      switch (wizardData['leadType']['name']) {
+        case ('Programmatic Guaranteed'):
+        case ('Preferred Deal'):
+          if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
+            Object.assign(extraParams, { "proposal": wizardData["proposals"]["id"] });
+            const extraLineItemMappingForProposal = this.tabConfig['meta']['extraLineItemMappingForProposal'];
+            if (extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemDetailsExtraParams']) {
+              let fields = extraLineItemMappingForProposal['lineItemDetailsExtraParams'][adserver.name];
+
+              if (fields) {
+                Object.assign(extraFields, fields);
+              }
+            }
+          }
+          break;
+        default:
+          if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
+            Object.assign(extraParams, { "campaign": wizardData["campaigns"]["id"] });
+          }
+          break;
+      }
     }
     this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
     .subscribe((result) => {
