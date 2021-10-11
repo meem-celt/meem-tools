@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
 	selector: 'delivery-status',
@@ -35,15 +36,15 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	endTime: number;
 
 	constructor(private service: ApiService, private dataShare: DataShareService,
-		private router: Router, private errorsHandling : ErrorHandlingService, public utils: UtilsService,
-		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) {}
-    
+		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
+		private notificationShare: NotificationShare, private mixpanelService: MixpanelService) { }
+
 	ngOnChanges(changes: SimpleChanges) {
 		if (changes.id && changes.id.currentValue !== undefined) {
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
 					this.id = changes.id.currentValue;
-					this.refreshCampaignPushStatus();
+					this.refreshCampaignPushStatus(true);
 				} else {
 					this.goalPushComponent = false;
 					this.componentStatus = 'Goal Delivery Status';
@@ -67,9 +68,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			})
 			if (result && this.id) {
 				this.loaded = false;
-				setTimeout(() => {
-					this.refreshCampaignPushStatus();
-				}, 500);
+				Notification.requestPermission().then(permission => {
+					if (permission === 'denied' || permission === 'default') {
+						this.refreshCampaignPushStatus();
+					}
+				})
 			}
 		});
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
@@ -125,7 +128,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
 	}
 
-	refreshCampaignPushStatus() {
+	refreshCampaignPushStatus(initialCall = false) {
 		this.startTime = new Date().getTime();
 		let context = 'campaign';
 		this.service.getCampaignPushStatus(context, this.id).subscribe(campaignData => {
@@ -153,6 +156,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 					}
 					this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
 				});
+				if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
+					this.utils.setToast(Utility.camelCaseToSentenceCase(context) + ' has been pushed to Adserver', 'success');
+				} else if (campaignData.campaignPushStatus === 'FAILED' && !initialCall) {
+					this.utils.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver', 'error');
+				}
 			}
 			this.endTime = new Date().getTime();
 			this.mixpanelWidgetEvent();
@@ -160,7 +168,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.utils.setErrors(error);
 		})
 	}
-	
+
 	// Function for Mixpanel Tracking
 	mixpanelWidgetEvent() {
 		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
