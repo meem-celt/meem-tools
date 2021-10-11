@@ -2876,6 +2876,7 @@ td > .btn-default {
 
 /* Chartist Vertical Hint */
 .chartist-verticalhint {
+	width: 140px;
 	position: absolute;
 	display: inline-block;
 	opacity: 0;
@@ -2886,7 +2887,7 @@ td > .btn-default {
 	font-size: 12px;
 	color: $white-color;
 	pointer-events: none;
-	z-index: 1;
+	z-index: 500;
 	-webkit-transition: opacity .2s linear;
 	-moz-transition: opacity .2s linear;
 	-o-transition: opacity .2s linear;
