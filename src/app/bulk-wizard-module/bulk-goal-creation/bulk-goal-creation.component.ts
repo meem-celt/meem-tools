@@ -362,14 +362,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       let temp = [];
       let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
       let entityData;
-      this.tabConfig['meta']['checkForLeadType'] = {
-        "key": "leadType",
-        "values": {
-          "Programmatic Guaranteed": "proposal_line_item",
-          "Preferred Deal": "proposal_line_item",
-          "default": "goals"
-        }
-      }
       if(this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('checkForLeadType')) {
         checkTypeMeta = this.tabConfig['meta']['checkForLeadType'];
         checkTypeMetaKey = this.tabConfig['meta']['checkForLeadType']['key'];
