@@ -407,7 +407,15 @@ export class ApprovalButtonComponent implements OnInit {
                       }
                     });
                   } else {
-
+                    this.api.getProposal(this.pageId + '/validate_proposal_for_push', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                      if (res && res['warnings'] && res['warnings'].length > 0) {
+                        if (res['errors']) {
+                          delete res['errors'];
+                        }
+              
+                        this.utilService.setErrors(res);
+                      }
+                    });
                   }
                 }
                 this.icon = 'icon2-pushed';
