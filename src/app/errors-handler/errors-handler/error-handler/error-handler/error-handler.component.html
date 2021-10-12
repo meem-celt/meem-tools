@@ -36,10 +36,10 @@
         <div class="col text-right">
           <div class="row">
             <div class="col float-right px-0 mr-3 text-nowrap" *ngIf="!searchInput">
-              <span class="pb-color sbh-12 align-middle cursor pb-3" (click)="removeAllErrors()">Dismiss All</span>
+              <span class="pb-color sbh-12 align-middle cursor pb-3" (click)="show = false;removeAllErrors()">Dismiss All</span>
             </div>
             <div class="float-right align-middle" [ngClass]="searchInput ? 'col-12 mb-0 pr-0' : 'col-2 mb-0'">
-              <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
+              <span (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
                 class="d-inline-flex pb-1" [ngClass]="searchInput ? 'pl-4' : 'pl-2'">
                 <span>
                   <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
