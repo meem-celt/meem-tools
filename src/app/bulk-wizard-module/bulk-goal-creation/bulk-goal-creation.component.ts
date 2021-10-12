@@ -337,6 +337,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return null;
   }
 
+  get proposal() {
+    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+    if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]){
+      return wizardData["proposals"]["id"];
+    }
+    return null;
+  }
+
   getCampaignType(revenueType) {
     const data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
     if (data.length > 0) {
@@ -346,16 +354,40 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   async processData(data, processed=false) {
     let output = [];
+    let checkTypeMeta;
+    let checkTypeMetaKey;
+    let checkTypeMetaValues;
     data.forEach(async element => {
       let lineItemData;
+      let temp = [];
+      let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+      let entityData;
+      if(this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('checkForLeadType')) {
+        checkTypeMeta = this.tabConfig['meta']['checkForLeadType'];
+        checkTypeMetaKey = this.tabConfig['meta']['checkForLeadType']['key'];
+        checkTypeMetaValues = this.tabConfig['meta']['checkForLeadType']['values'];
+        if(checkTypeMetaKey) {
+          if(wizardData &&  wizardData[checkTypeMetaKey] && wizardData[checkTypeMetaKey]['name']) {
+            entityData = checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']] ? element[checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']]] : element[checkTypeMetaValues['default']];
+          }
+        }
+      }
       if (this.allLineItemMeta) {
-        lineItemData = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
+        lineItemData = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);    
+        if(checkTypeMeta && checkTypeMeta['key'] && wizardData &&  wizardData[checkTypeMeta['key']] && wizardData[checkTypeMeta['key']]['name']) {
+          if (checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']]) {
+            const extraLineItemMappingForProposal =  this.tabConfig.meta['extraLineItemMappingForProposal'];
+            if(extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemMetaMapping']) {
+              let extraMappingData =  Utility.renameKeyWithNewName(extraLineItemMappingForProposal['lineItemMetaMapping'], this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
+              Object.assign(lineItemData, extraMappingData);
+            }
+          }   
+        }
         delete lineItemData['id'];
       }
-      let temp = [];
-      await element['goals'].forEach(el => {
+      await entityData.forEach(el => {
         Object.assign(el, {'lineItem': element['id']} );
-        if (element['goals'].length === 1 && !el['is_pushed_to_adserver']) {
+        if (entityData.length === 1 && !el['is_pushed_to_adserver']) {
           if (el && el.hasOwnProperty('server') && Number.isInteger(el['server']['id']) && 
               lineItemData && lineItemData.hasOwnProperty('server') && 
               ((lineItemData['server'] && lineItemData['server']['id'] && 
@@ -365,11 +397,27 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         }
         temp.push(this.validation.formValidataion(el, processed));
       });
-      if (Array.isArray(element['goals']) && element['goals'].length === 0 && lineItemData) {
+      if (Array.isArray(entityData) && entityData.length === 0 && lineItemData) {
         const extraData = {
           'lineItem': element['id'],
           'name': element['name'].concat('_1'),
-          'campaign': this.campaign
+        }
+        let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+        if (checkTypeMeta && checkTypeMeta['key']) {
+          if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
+            switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
+              case (true):
+                if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
+                  extraData['proposal'] = this.proposal;
+                }
+                break;
+              default:
+                if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
+                  extraData['campaign'] = this.campaign;
+                }
+                break;
+            }
+          }
         }
         let value = Object.assign({}, lineItemData, extraData);
         if (value.hasOwnProperty('revenueType') && value['revenueType'] 
@@ -389,6 +437,4 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     });
     return output;
   }
-
-
 }
