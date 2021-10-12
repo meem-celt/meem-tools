@@ -178,7 +178,6 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	formatProposalData(proposalData, initialCall = false) {
-		console.log(proposalData, this.goalPushComponent, 'abcd');
 		if (!this.goalPushComponent) {
 			this.getData(this.id);
 			this.loaded = true;
@@ -203,9 +202,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			}
 			this.goalPushProgress = Math.round((proposalData.successCount / (proposalData['proposal_li_count'])) * 100) + '%';
 		});
-		if (proposalData.campaignPushStatus === 'SUCCESS' && !initialCall) {
+		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
-		} else if (proposalData.campaignPushStatus === 'FAILED' && !initialCall) {
+		} else if (proposalData['proposal_push_status'] === 'FAILED' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
 		}
 	}
