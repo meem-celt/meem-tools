@@ -166,7 +166,8 @@ export class UtilsService {
       case 'campaignadtarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
       case 'lead': coreurl = coreurl.replace('{page}','leadDetail'); return coreurl;
       case 'lineitem': coreurl = coreurl.replace('{page}','lineItemDetail'); return coreurl;
-      case 'proposal': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
+      case 'proposal': coreurl = coreurl.replace('{page}','proposalDetail'); return coreurl;
+      case 'proposalLineItem': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
       case 'advertiser': channelurl = channelurl.replace('{page}','advertiser'); return channelurl;
       case 'brand': channelurl = channelurl.replace('{page}','brand'); return channelurl;
       case 'agency': channelurl = channelurl.replace('{page}','agency'); return channelurl;

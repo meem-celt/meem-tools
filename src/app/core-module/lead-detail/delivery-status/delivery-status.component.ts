@@ -16,6 +16,7 @@ import { Utility } from 'src/app/_helper/utils';
 
 export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	@Input() id: number;
+	@Input() context: string = '';
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	loaded = false;
@@ -27,8 +28,9 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	expandDeliveryStatus = false;
 	width = "60%";
 	componentStatus;
+	isCampaign: boolean = false;
 	goalPushComponent = false;
-	includePushAdServer = ['campaignDetail'];
+	includePushAdServer = ['campaignDetail', 'proposalDetail'];
 	goalPushProgress = '0%';
 
 	//Mixpanel
@@ -44,10 +46,16 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
 					this.id = changes.id.currentValue;
-					this.refreshCampaignPushStatus(true);
+					this.refreshPushStatus(true);
 				} else {
 					this.goalPushComponent = false;
-					this.componentStatus = 'Goal Delivery Status';
+					if (route === 'campaignDetail') {
+						this.isCampaign = true;
+						this.componentStatus = 'Goal Delivery Status'
+					} else {
+						this.isCampaign = false;
+						this.componentStatus = 'Proposal Line Item Status'
+					}
 					this.getData(changes.id.currentValue);
 				}
 			});
@@ -59,8 +67,23 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.goalPushComponent = result;
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
-					this.componentStatus = !result ? 'Goal Delivery Status' : 'Campaign Push Status';
-
+					if (!result) {
+						if (route === 'campaignDetail') {
+							this.isCampaign = true;
+							this.componentStatus = 'Goal Delivery Status'
+						} else {
+							this.isCampaign = false;
+							this.componentStatus = 'Proposal Line Item Status'
+						}
+					} else {
+						if (route === 'campaignDetail') {
+							this.isCampaign = true;
+							this.componentStatus = 'Campaign Push Status'
+						} else {
+							this.isCampaign = false;
+							this.componentStatus = 'Proposal Push Status'
+						}
+					}
 				} else {
 					this.goalPushComponent = false;
 					this.componentStatus = 'Goal Delivery Status';
@@ -68,17 +91,15 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			})
 			if (result && this.id) {
 				this.loaded = false;
-				Notification.requestPermission().then(permission => {
-					if (permission === 'denied' || permission === 'default') {
-						this.refreshCampaignPushStatus();
-					}
-				})
+				setTimeout(() => {
+					this.refreshPushStatus();
+				}, 5000);
 			}
 		});
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
-			// Verify the notification is for the same campaign
+			// Verify the notification is for the same campaign/proposal
 			if (result['id'] === this.id) {
-				this.refreshCampaignPushStatus();
+				this.refreshPushStatus();
 			}
 		})
 	}
@@ -86,22 +107,35 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	getData(id) {
 		this.startTime = new Date().getTime();
 		const queryString = '&'.concat(this.param, '=', id.toString());
-		this.service.getGoalDeliveryData(queryString)
-			.subscribe((result: any) => {
-				if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
-					result.goals.map(obj => {
-						Object.keys(obj).forEach((key, value) => {
-							if (key == 'state' && this.stateData.hasOwnProperty(obj[key])) {
-								this.stateData[obj[key]] += 1;
-							}
-						})
-					});
-				}
+		if (this.context === 'proposal') {
+			let params = {
+				proposal: this.id,
+				depth: 1
+			}
+			this.service.getProposalLineItem('', params).subscribe((result: any) => {
 				this.deliveryData = result;
 				this.loaded = true;
 				this.endTime = new Date().getTime();
 				this.mixpanelWidgetEvent();
-			});
+			})
+		} else {
+			this.service.getGoalDeliveryData(queryString)
+				.subscribe((result: any) => {
+					if (result && result.hasOwnProperty('goals') && result.goals.length > 0) {
+						result.goals.map(obj => {
+							Object.keys(obj).forEach((key, value) => {
+								if (key == 'state' && this.stateData.hasOwnProperty(obj[key])) {
+									this.stateData[obj[key]] += 1;
+								}
+							})
+						});
+					}
+					this.deliveryData = result;
+					this.loaded = true;
+					this.endTime = new Date().getTime();
+					this.mixpanelWidgetEvent();
+				});
+		}
 	}
 
 	getStateColor(object: any) {
@@ -128,45 +162,83 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
 	}
 
-	refreshCampaignPushStatus(initialCall = false) {
+	refreshPushStatus(initialCall = false) {
 		this.startTime = new Date().getTime();
-		let context = 'campaign';
-		this.service.getCampaignPushStatus(context, this.id).subscribe(campaignData => {
-			if (campaignData && campaignData.campaignPushStatus) {
-				if (!this.goalPushComponent) {
-					this.getData(this.id);
-					this.loaded = true;
-				} else {
-					this.loaded = true;
-					this.deliveryData = campaignData;
-				}
-				campaignData.goals.forEach(goal => {
-					if (goal.errors && goal.errors.length > 0) {
-						let data = {
-							"name": goal.name,
-							"type": 'Goal',
-							"id": goal.id,
-							"lastModified": new Date(),
-							"errorsCount": goal.errors.length,
-							"errorDetails": goal.errors,
-							"url": "core/goalDetail/" + goal.id,
-							"errorType": 'errors'
-						}
-						this.errorsHandling.add(data);
-					}
-					this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
-				});
-				if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
-					this.utils.setToast(Utility.camelCaseToSentenceCase(context) + ' has been pushed to Adserver', 'success');
-				} else if (campaignData.campaignPushStatus === 'FAILED' && !initialCall) {
-					this.utils.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver', 'error');
-				}
+		this.service.getCampaignORProposalPushStatus(this.context, this.id).subscribe(result => {
+			if (result && result.campaignPushStatus) {
+				this.formatCampaignData(result, initialCall);
+			} else if (result && result['proposal_push_status']) {
+				this.formatProposalData(result, initialCall);
 			}
 			this.endTime = new Date().getTime();
 			this.mixpanelWidgetEvent();
 		}, (error) => {
 			this.utils.setErrors(error);
 		})
+	}
+
+	formatProposalData(proposalData, initialCall = false) {
+		if (!this.goalPushComponent) {
+			this.getData(this.id);
+			this.loaded = true;
+			return;
+		} else {
+			this.loaded = true;
+			this.deliveryData = proposalData;
+		}
+		proposalData['proposal_lineItems'].forEach(proposalLI => {
+			if (proposalLI.errors && proposalLI.errors.length > 0) {
+				let data = {
+					"name": proposalLI.name,
+					"type": 'proposalLineItem',
+					"id": proposalLI.id,
+					"lastModified": new Date(),
+					"errorsCount": proposalLI.errors.length,
+					"errorDetails": proposalLI.errors,
+					"url": "core/proposalLineItemDetail/" + proposalLI.id,
+					"errorType": 'errors'
+				}
+				this.errorsHandling.add(data);
+			}
+			this.goalPushProgress = Math.round((proposalData.successCount / (proposalData['proposal_li_count'])) * 100) + '%';
+		});
+		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
+			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
+		} else if (proposalData['proposal_push_status'] === 'FAILED' && !initialCall) {
+			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
+		}
+	}
+
+	formatCampaignData(campaignData, initialCall = false) {
+		if (!this.goalPushComponent) {
+			this.getData(this.id);
+			this.loaded = true;
+			return;
+		} else {
+			this.loaded = true;
+			this.deliveryData = campaignData;
+		}
+		campaignData.goals.forEach(goal => {
+			if (goal.errors && goal.errors.length > 0) {
+				let data = {
+					"name": goal.name,
+					"type": 'Goal',
+					"id": goal.id,
+					"lastModified": new Date(),
+					"errorsCount": goal.errors.length,
+					"errorDetails": goal.errors,
+					"url": "core/goalDetail/" + goal.id,
+					"errorType": 'errors'
+				}
+				this.errorsHandling.add(data);
+			}
+			this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
+		});
+		if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
+			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
+		} else if (campaignData.campaignPushStatus === 'FAILED' && !initialCall) {
+			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
+		}
 	}
 
 	// Function for Mixpanel Tracking
