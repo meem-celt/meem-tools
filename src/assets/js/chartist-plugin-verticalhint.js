@@ -47,13 +47,13 @@
 
         // this apply chartist default class ct-series-[alphabetical] based on index number
         var classes = [];
-        for(var i = 0; i < 26; i++) {
+        for (var i = 0; i < 26; i++) {
           classes[i] = String.fromCharCode('a'.charCodeAt(0) + i);
         }
 
         // chart grid labels
-        var horizontalLabels = chart.data.labels.map(function(x){ return x.toString();});
-        
+        var horizontalLabels = chart.data.labels.map(function (x) { return x.toString(); });
+
         // custom labels for series, each line should have one
         var seriesLabel = options.seriesLabel;
 
@@ -82,7 +82,7 @@
         function on(event, selector, callback) {
           $chart.addEventListener(event, function (e) {
             if (!selector || hasClass(e.target, selector))
-            callback(e);
+              callback(e);
           });
         }
 
@@ -90,7 +90,7 @@
           var pointText = event.target.innerHTML;
           var $grid = chart.container.querySelector('.ct-grids');
           var index = horizontalLabels.indexOf(pointText);
-          if(verticalhintSelector === 'programmatic') {
+          if (verticalhintSelector === 'programmatic') {
             index = horizontalLabels.indexOf(event.target.id);
           }
 
@@ -100,7 +100,7 @@
           var verticalhintText = '';
 
           var verticalhintText = addContent(index);
-          if(verticalhintText) {
+          if (verticalhintText) {
             var wid, hei, position, padding;
 
             if (chart instanceof Chartist.Bar) {
@@ -110,7 +110,8 @@
               wid = 1;
             }
             hei = $grid.getBBox().height;
-            position = setPosition(event, wid, hei+5);
+            position = setPosition(event, wid, hei + 5);
+
             $verticalhintHighlight.style.width = wid + 'px';
             $verticalhintHighlight.style.height = hei + 10 + 'px';
             $verticalhintHighlight.style.left = position.x + 24 + 'px';
@@ -123,12 +124,17 @@
 
             $verticalhint.innerHTML = verticalhintText;
             padding = 10;
-            position = setPosition(event, width, height+20);
+            position = setPosition(event, width, height + 20);
             if (chart instanceof Chartist.Bar) {
-              $verticalhint.style.left = position.x+wid/2 + padding + 'px';
+              $verticalhint.style.left = position.x + wid / 2 + padding + 'px';
             }
-            else{
-              $verticalhint.style.left = position.x+width/2+wid/2 + padding + 12 + 'px';
+            else {
+              if (index * 2 >= horizontalLabels.length) {
+                var rightOffset = 120;
+                $verticalhint.style.left = (position.x + width / 2) - (padding + wid/2) - rightOffset + 'px';
+              } else {
+                $verticalhint.style.left = position.x + width / 2 + wid / 2 + padding + 16 + 'px';
+              }
             }
 
             show($verticalhint);
@@ -155,49 +161,49 @@
               for (var key in series) {
                 var val = series[key];
                 if (typeof val.data[idx] !== 'undefined') {
-                  if(isNaN(val.data[idx]) === false) {
+                  if (isNaN(val.data[idx]) === false) {
                     actualData.push({ 'data': Number((val.actualData[idx]).toFixed(2)), 'name': val.name });
                     seriesValue[key] = val.data[idx];
                   } else {
-                    actualData.push({ 'data':null, 'name': val.name });
+                    actualData.push({ 'data': null, 'name': val.name });
                     seriesValue[key] = null;
                   }
                 } else {
-                  actualData.push({ 'data':null, 'name': val.name });
+                  actualData.push({ 'data': null, 'name': val.name });
                   seriesValue[key] = null;
                 }
               }
               //  Sort values in such a way that null values always come in last
-              seriesValue = seriesValue.sort(function (a, b) {  return (a===null)-(b===null) || -(a>b)||+(a<b);});
-              actualData = actualData.sort(function (a, b) {  return (a.data===null)-(b.data===null) || -(a.data>b.data)||+(a.data<b.data); });
+              seriesValue = seriesValue.sort(function (a, b) { return (a === null) - (b === null) || -(a > b) || +(a < b); });
+              actualData = actualData.sort(function (a, b) { return (a.data === null) - (b.data === null) || -(a.data > b.data) || +(a.data < b.data); });
               actualData.forEach(function dataLoop(data, index) {
                 seriesLabel.push(data.name);
               });
             }
-           if (seriesValue.length > 0 && seriesValue.length === seriesLabel.length) {
+            if (seriesValue.length > 0 && seriesValue.length === seriesLabel.length) {
               if (options.contentCallback && typeof options.contentCallback === 'function') {
                 return options.contentCallback(seriesLabel, seriesValue, chart);
               }
               else {
                 var content = '';
-                content += '<span class="value-number">'+horizontalLabels[idx]+"</span>";
+                content += '<span class="value-number">' + horizontalLabels[idx] + "</span>";
                 for (var key in seriesLabel) {
                   var chartRef = document.getElementsByClassName(seriesLabel[key].toString().replace(/\s/g, '_'));
                   var strokeColor = '';
-                  if(chartRef && chartRef[0] && chartRef[0].firstChild) {
+                  if (chartRef && chartRef[0] && chartRef[0].firstChild) {
                     var strokeColor = getComputedStyle(chartRef[0].firstChild).stroke;
                   }
-                  content += '<div class="hint-item ct-series ct-series-'+classes[key]+'">';
-                  if(strokeColor) {
-                    content += '<svg style="width:15px;height:15px;stroke:'+ strokeColor +'" class="ct-series-'+classes[key]+'"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
+                  content += '<div class="hint-item ct-series ct-series-' + classes[key] + '">';
+                  if (strokeColor) {
+                    content += '<svg style="width:15px;height:15px;stroke:' + strokeColor + '" class="ct-series-' + classes[key] + '"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
                   } else {
-                    content += '<svg style="width:15px;height:15px;" class="ct-series-'+classes[key]+'"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
+                    content += '<svg style="width:15px;height:15px;" class="ct-series-' + classes[key] + '"><line x1="5" y1="12" x2="20" y2="12" class="hint-ct-point"></line></svg>';
                   }
-                  content += '<label class="ml-2" mt-1>'+seriesLabel[key]+':  </label>';
-                  content += '<span class="ml-1 mt-1"><span class="value-prefix">'+options.valuePrefix+'</span>';
-                  if(seriesValue[key] !== null) {
-                    content += '<span class="value-number">'+seriesValue[key]+'</span>';
-                    content += '<span class="value-suffix">'+options.valueSuffix+'</span> </span>';
+                  content += '<label class="ml-2" mt-1>' + seriesLabel[key] + ':  </label>';
+                  content += '<span class="ml-1 mt-1"><span class="value-prefix">' + options.valuePrefix + '</span>';
+                  if (seriesValue[key] !== null) {
+                    content += '<span class="value-number">' + seriesValue[key] + '</span>';
+                    content += '<span class="value-suffix">' + options.valueSuffix + '</span> </span>';
                   } else {
                     content += '<span class="value-number">No Data</span>';
                   }
@@ -230,7 +236,7 @@
     };
 
     function show(element) {
-      if(!hasClass(element, 'verticalhint-show')) {
+      if (!hasClass(element, 'verticalhint-show')) {
         element.className = element.className + ' verticalhint-show' + ' text-nowrap';
       }
     }
@@ -255,7 +261,7 @@
       return element.innerText || element.textContent;
     }
 
-  } (window, document, Chartist));
+  }(window, document, Chartist));
 
   return Chartist.plugins.verticalhint;
 
