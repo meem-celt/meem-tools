@@ -19,6 +19,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() id: number;
   @Input() index;
   @Input() control;
+  @Input() leadType: string;
 
   fields: any[] = [];
   params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
@@ -88,7 +89,7 @@ export class RateDetailsComponent implements OnInit {
     if (this.control && this.control === 'rateDetailsComponentDSTVDigital') {
       this.title = 'rateDetailsComponentDSTVDigital';
     }
-    this.getFormValues(this.title);
+    this.getFormValues(this.title + '_' + this.leadType);
     this.form.valueChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
     })
