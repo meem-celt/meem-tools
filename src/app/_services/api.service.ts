@@ -647,7 +647,7 @@ export class ApiService {
 
   pushCampaignORProposalToAdServer(context, id, adServer_ids) {
     if (context == 'campaign') {
-      return this.http.get<any>(this.config.core + `/${context}` + id + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+      return this.http.get<any>(this.config.core + `/${context}/` + id + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
     } else {
       return this.http.get<any>(this.config.core + `/${context}/` + id + '/push_to_adservers/?adserver_ids=' + adServer_ids, { headers: this.headers });
     }
