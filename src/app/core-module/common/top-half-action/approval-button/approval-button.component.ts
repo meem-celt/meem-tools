@@ -435,13 +435,13 @@ export class ApprovalButtonComponent implements OnInit {
           this.adServer = option;
           if (option === 'all Ad') {
             if (this.adServerPush.length > 1) {
-              this.confirmModalText = `Are you sure you want to push this ${Utility.camelCaseToSentenceCase(this.context)} to ${this.adServerPush.map(el => el.type).join(', ')} Servers?`;
+              this.confirmModalText = `Are you sure you want to push this ${this.context} to ${this.adServerPush.map(el => el.type).join(', ')} Servers?`;
             } else {
-              this.confirmModalText = `Are you sure you want to push this ${Utility.camelCaseToSentenceCase(this.context)} to ${this.adServerPush[0]['type']} Adserver?`;
+              this.confirmModalText = `Are you sure you want to push this ${this.context} to ${this.adServerPush[0]['type']} Adserver?`;
               this.adServer = this.adServerPush[0]['type'];
             }
           } else {
-            this.confirmModalText = `Are you sure you want to push this ${Utility.camelCaseToSentenceCase(this.context)} to ${option} Adserver?`;
+            this.confirmModalText = `Are you sure you want to push this ${this.context} to ${option} Adserver?`;
           }
           this.submitText = 'Push';
           this.buttonText = 'Push To Adserver';
