@@ -29,6 +29,7 @@ export class WizardFormPaneComponent {
   page: string;
   isReset = false;
   isAction = true;
+  leadType = 'direct';
 
   constructor(private dataShare: DataShareService, private fieldCS: FieldControlService) {
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
@@ -59,5 +60,9 @@ export class WizardFormPaneComponent {
       this.nextClicked = false;
     }
     this.tabChanged.emit(dir);
+  }
+
+  setLeadType(event: string) {
+    this.leadType = event;
   }
 }

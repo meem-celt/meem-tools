@@ -188,7 +188,11 @@ export class TextBoxComponent implements AfterViewInit {
           url += '&' + this.service.toQueryParams(this.params);
         }
         this.service.getBaseURL(url).subscribe(result => {
-          this.enableFormOnNameMatch();
+          if (result && result.results && result.results.length > 0) {
+            this.disableFormOnNameMatch();
+          } else {
+            this.enableFormOnNameMatch();
+          }
         }, (error) => {
           this.disableFormOnNameMatch();
         });
