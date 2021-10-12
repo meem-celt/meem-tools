@@ -110,7 +110,7 @@ export class BasicDetailsComponent implements OnInit {
       if (Array.isArray(result.results)) {
         this.loadForm(result.results);
         this.form.controls['lead'].valueChanges.subscribe(res => {
-          this.service.getLead('', { fields: 'is_programmatic', id: res }).toPromise().then(result => {
+          this.service.getLead('', { fields: 'is_programmatic', id: res.id }).toPromise().then(result => {
             if (result && result.results && result.results[0]) {
               if (result.results[0]['is_programmatic']) {
                 this.setLeadType.emit('programmatic');

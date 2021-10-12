@@ -125,7 +125,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
-      this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
+      this.disabledValue = Utility.dateTimeFormatting(this.form.controls[this.fields.key].value);
     }
   }
 
