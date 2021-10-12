@@ -3048,3 +3048,7 @@ td > .btn-default {
         scrollbar-width: thin;
     }
 }
+
+.modal-open .modal {
+	overflow-y: hidden;
+}
