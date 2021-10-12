@@ -191,13 +191,15 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   submitWizard() {
     this.isProcessing = true;
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('checkForLeadType')) {
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta')) {
       const rawData = JSON.parse(sessionStorage.getItem('wizard'));
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-      const checkForLeadType = this.activeWizardTab['meta']['checkForLeadType'];
-      const leadType = rawData[checkForLeadType['key']]['name'];
-      const mataDataAPI = checkForLeadType['value'][leadType];
-      this.activeWizardTab.meta = mataDataAPI ? this.activeWizardTab['meta'][mataDataAPI] : this.activeWizardTab['meta'][checkForLeadType['value']['default']];
+      if (this.activeWizardTab['meta'].hasOwnProperty('checkForLeadType')) {
+        const checkForLeadType = this.activeWizardTab['meta']['checkForLeadType'];
+        const leadType = rawData[checkForLeadType['key']]['name'];
+        const mataDataAPI = checkForLeadType['value'][leadType];
+        this.activeWizardTab.meta = mataDataAPI ? this.activeWizardTab['meta'][mataDataAPI] : this.activeWizardTab['meta'][checkForLeadType['value']['default']];
+      }
       let bulkService = new BulkService(this.service, this.dataShare);
       bulkService.processData(this.activeWizardTab.meta, data, rawData);
       this.dataShare.toggleReloadDatatable(true);
