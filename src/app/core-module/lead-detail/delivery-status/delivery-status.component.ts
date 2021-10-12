@@ -97,7 +97,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			}
 		});
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
-			// Verify the notification is for the same campaign
+			// Verify the notification is for the same campaign/proposal
 			if (result['id'] === this.id) {
 				this.refreshPushStatus();
 			}
@@ -178,9 +178,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	}
 
 	formatProposalData(proposalData, initialCall = false) {
+		console.log(proposalData, this.goalPushComponent, 'abcd');
 		if (!this.goalPushComponent) {
 			this.getData(this.id);
 			this.loaded = true;
+			return;
 		} else {
 			this.loaded = true;
 			this.deliveryData = proposalData;
@@ -212,6 +214,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		if (!this.goalPushComponent) {
 			this.getData(this.id);
 			this.loaded = true;
+			return;
 		} else {
 			this.loaded = true;
 			this.deliveryData = campaignData;
