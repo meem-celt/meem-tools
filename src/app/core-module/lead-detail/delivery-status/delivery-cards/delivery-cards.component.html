@@ -1,5 +1,7 @@
 <app-notifications-permissions *ngIf="goalPushComponent"></app-notifications-permissions>
-<div class="d-flex w-100 justify-content-between" *ngIf="fullLength > 0">
+<div 
+  [ngClass]="(goalPushComponent && !hasNotificationPermissions) ? 'w-80' : 'w-100'"
+  class="d-flex justify-content-between" *ngIf="fullLength > 0">
   <div class="d-flex flex-column justify-content-center overflow-hidden goal-delivery-cards" *ngIf="deliveryData">
     <div #widgetsContent1 class="overflow-hidden text-nowrap d-flex align-items-center h-50">
       <div class="info-widget d-flex align-items-between flex-column justify-content-start p-2"
@@ -17,7 +19,7 @@
           <span class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
         </ng-template>
 
-        <div *ngIf="goalPushComponent && data.status === 'Progress'">
+        <div *ngIf="goalPushComponent && data.status === 'IN PROGRESS'">
           <div *ngTemplateOutlet="goalQueue"></div>
         </div>
 
@@ -51,7 +53,7 @@
           <span class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
         </ng-template>
 
-        <div *ngIf="goalPushComponent && data.status === 'Progress'">
+        <div *ngIf="goalPushComponent && data.status === 'IN PROGRESS'">
           <div *ngTemplateOutlet="goalQueue"></div>
         </div>
 

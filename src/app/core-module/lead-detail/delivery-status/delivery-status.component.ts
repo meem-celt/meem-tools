@@ -6,6 +6,7 @@ import { Router } from '@angular/router';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
 	selector: 'delivery-status',
@@ -45,7 +46,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
 					this.id = changes.id.currentValue;
-					this.refreshCampaignPushStatus();
+					this.refreshCampaignPushStatus(true);
 				} else {
 					this.goalPushComponent = false;
 					if (route === 'campaignDetail') {
@@ -92,7 +93,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.loaded = false;
 				setTimeout(() => {
 					this.refreshCampaignPushStatus();
-				}, 500);
+				}, 5000);
 			}
 		});
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
@@ -161,7 +162,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
 	}
 
-	refreshCampaignPushStatus() {
+	refreshCampaignPushStatus(initialCall = false) {
 		this.startTime = new Date().getTime();
 		this.service.getCampaignORProposalPushStatus(this.context, this.id).subscribe(campaignData => {
 			if (campaignData && campaignData.campaignPushStatus) {
@@ -188,6 +189,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 					}
 					this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
 				});
+				if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
+					this.utils.setToast(Utility.camelCaseToSentenceCase(context) + ' has been pushed to Adserver', 'success');
+				} else if (campaignData.campaignPushStatus === 'FAILED' && !initialCall) {
+					this.utils.setToast(Utility.camelCaseToSentenceCase(context) + ' has not been pushed to Adserver', 'error');
+				}
 			}
 			this.endTime = new Date().getTime();
 			this.mixpanelWidgetEvent();

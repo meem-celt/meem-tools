@@ -7,8 +7,8 @@ import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/serv
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Subscription } from 'rxjs';
 import { Utility } from '../../../../_helper/utils';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-approval-button',
@@ -292,13 +292,12 @@ export class ApprovalButtonComponent implements OnInit {
     }
 
     this.dataShare.closeDialogBox();
-    this.dataShare.toggleCampaignPushAdServerStatus(true);
 
     if (adServerIds && this.pageId) {
       this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           this.isSubmit = false;
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
+          this.dataShare.toggleCampaignPushAdServerStatus(true);
         }
       }, (err) => {
         this.utilService.setErrors(err.error);
@@ -308,12 +307,9 @@ export class ApprovalButtonComponent implements OnInit {
           if (err['error']['warnings']) {
             delete err['error']['warnings'];
           }
-
           this.utilService.setErrors(err['error']);
           this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(this.context) + ' cannot be pushed to Adserver because it contains errors', 'error');
-        } else {
-          this.utilService.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
-        }
+        } 
       });
     }
   }

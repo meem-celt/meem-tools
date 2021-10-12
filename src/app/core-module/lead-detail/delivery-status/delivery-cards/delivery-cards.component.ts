@@ -23,6 +23,7 @@ export class DeliveryCardsComponent implements AfterViewInit {
   leftScrollEnds = true;
   topData = [];
   bottomData = [];
+  hasNotificationPermissions: boolean = false;
   constructor(private router: Router,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
@@ -37,6 +38,15 @@ export class DeliveryCardsComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
+
+    Notification.requestPermission().then(permission => {
+      if (permission === 'denied' || permission === 'default') {
+        this.hasNotificationPermissions = false;
+      } else {
+        this.hasNotificationPermissions = true;
+      }
+    })
+
     if (this.deliveryData) {
       this.fullLength = this.deliveryData.length;
       this.midLength = Math.round(this.deliveryData.length / 2);
