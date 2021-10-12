@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { DataShareService } from './../_services/dataShare.service';
 
 @Component({
@@ -6,12 +6,14 @@ import { DataShareService } from './../_services/dataShare.service';
   templateUrl: './loader.component.html',
   styleUrls: ['./loader.component.scss']
 })
-export class LoaderComponent {
+export class LoaderComponent implements AfterViewInit {
   loading = false;
   loaderPosition = 50;
   loaderSize = 4;
 
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
+
+  ngAfterViewInit() {
     this.dataShare.getLoaderState().subscribe(result => {
       if (result) {
         this.loading = result['loading'];
@@ -28,6 +30,7 @@ export class LoaderComponent {
             this.loaderSize = 3;
           }
         }
+        this.cdr.detectChanges();
       }
     });
   }
