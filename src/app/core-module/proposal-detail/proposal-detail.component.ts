@@ -4,7 +4,9 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
@@ -44,6 +46,8 @@ export class ProposalDetailComponent {
         private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
+        private preferences: PrefrencesService,
+        private utilService: UtilsService,
         private breadcrumbService: BreadcrumbService) {
         this.route.params.subscribe(params => {
             this.id = params['id'];
@@ -71,6 +75,41 @@ export class ProposalDetailComponent {
                 } else {
                   document.querySelector("body").style.overflow = "auto";
                 }
+            }
+        });
+
+        this.service.getCampaignORProposalPushStatus('proposal', this.id).toPromise().then((pushData) => {
+            if (pushData) {
+                this.preferences.getPreferences().subscribe(result => {
+                    if (result) {
+                        pushData.adServers = pushData.adServers.filter(el => el !== 'Fixed');
+                        let adServerConfig = result[result.findIndex(x => x['name'] === "adserver_details_config")]['value'];
+                        let adServerIds = '';
+
+                        if (pushData.adServers.length > 0) {
+                            if (pushData.adServers.length > 1) {
+                                adServerIds = pushData.adServers.map(el => {
+                                    if (adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
+                                    return adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
+                                    }
+                                }).join();
+                            } else {
+                                let server = (pushData.adServers[0].replace(/\s/g, "")).toLowerCase();
+                                adServerIds = adServerConfig[server].id;
+                            }
+
+                            this.service.getProposal(this.id + '/validate_proposal_for_push', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                                if (res && res['warnings'] && res['warnings'].length > 0) {
+                                    if (res['errors']) {
+                                        delete res['errors'];
+                                    }
+                        
+                                    this.utilService.setErrors(res);
+                                }
+                            });
+                        }
+                    }
+                });
             }
         });
     }

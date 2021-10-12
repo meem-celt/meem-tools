@@ -4,7 +4,7 @@
   <div class="col d-flex align-items-center justify-content-between p-3">
     <span class="t-14 w-color text-capitalize text-nowrap">{{componentStatus}}</span>
     <div class="d-flex align-items-center">
-      <div class="d-flex mx-3 states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent">
+      <div class="d-flex mx-3 states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent && isCampaign">
         <div class="d-flex align-items-center t-10 header mr-3 ts6"
           *ngFor="let data of stateData | keyvalue : originalOrder">
           <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
@@ -18,7 +18,7 @@
         </div>
         <span class="sbh-14 w-color mx-3" *ngIf="goalPushComponent">{{goalPushProgress}}</span>
       </div>
-      <div (click)="refreshCampaignPushStatus()" [tooltip]="'Refresh to get the latest push status'" class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
+      <div (click)="refreshPushStatus()" [tooltip]="'Refresh to get the latest push status'" class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
           <a class="cursor refresh-btn t-12 d-flex">
             <span style="margin-top: 2px" class="icon2-sync ic-12 mr-2 align-middle"></span>
             <span class="">Refresh Status</span>
@@ -31,14 +31,14 @@
 
   <div class="divider-line"></div>
 
-  <app-delivery-cards [deliveryData]="deliveryData['goals']" [goalPushComponent]="goalPushComponent"
+  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['goals'] : deliveryData['results']" [goalPushComponent]="goalPushComponent"
     class="p-3 d-flex flex-row"></app-delivery-cards>
 
   <div class="divider-line"></div>
 
   <div class="d-flex justify-content-between align-items-center p-3 float-right loadingAnim"
     [style.width]="expandDeliveryStatus ? '50%' : '100%'">
-    <ng-container *ngIf="!goalPushComponent">
+    <ng-container *ngIf="!goalPushComponent && isCampaign">
       <div class="p-delivered text-nowrap sbh-10 pr-2">
         D: {{ deliveryData['total_delivered'] }}
       </div>
