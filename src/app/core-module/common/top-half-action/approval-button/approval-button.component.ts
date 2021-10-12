@@ -384,6 +384,31 @@ export class ApprovalButtonComponent implements OnInit {
                     this.adServerPush.push(server);
                   });
                   this.buttonText = this.utilService.setClientNameConvention('Push To Adserver');
+
+                  let adServerIds = '';
+                  if (pushData.adServers.length > 1) {
+                    adServerIds = pushData.adServers.map(el => {
+                      if (this.adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
+                      return this.adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
+                      }
+                    }).join();
+                  } else {
+                    let server = (pushData.adServers[0].replace(/\s/g, "")).toLowerCase();
+                    adServerIds = this.adServerConfig[server].id;
+                  }
+                  if (this.context === 'campaign') {
+                    this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                      if (res && res['warnings'] && res['warnings'].length > 0) {
+                        if (res['errors']) {
+                          delete res['errors'];
+                        }
+              
+                        this.utilService.setErrors(res);
+                      }
+                    });
+                  } else {
+
+                  }
                 }
                 this.icon = 'icon2-pushed';
               }
