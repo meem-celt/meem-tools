@@ -354,22 +354,42 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   async processData(data, processed=false) {
     let output = [];
+    let checkTypeMeta;
+    let checkTypeMetaKey;
+    let checkTypeMetaValues;
     data.forEach(async element => {
       let lineItemData;
       let temp = [];
       let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
       let entityData;
-      if(wizardData &&  wizardData['leadType']) {
-        entityData = wizardData['leadType']['name'] === 'Programmatic Guaranteed' || wizardData['leadType']['name'] === 'Preferred Deal' ? element['proposal_line_item'] : element['goals'];
+      this.tabConfig['meta']['checkForLeadType'] = {
+        "key": "leadType",
+        "values": {
+          "Programmatic Guaranteed": "proposal_line_item",
+          "Preferred Deal": "proposal_line_item",
+          "default": "goals"
+        }
+      }
+      if(this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('checkForLeadType')) {
+        checkTypeMeta = this.tabConfig['meta']['checkForLeadType'];
+        checkTypeMetaKey = this.tabConfig['meta']['checkForLeadType']['key'];
+        checkTypeMetaValues = this.tabConfig['meta']['checkForLeadType']['values'];
+        if(checkTypeMetaKey) {
+          if(wizardData &&  wizardData[checkTypeMetaKey] && wizardData[checkTypeMetaKey]['name']) {
+            entityData = checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']] ? element[checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']]] : element[checkTypeMetaValues['default']];
+          }
+        }
       }
       if (this.allLineItemMeta) {
-        lineItemData = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
-        if(wizardData['leadType']['name'] === 'Programmatic Guaranteed' || wizardData['leadType']['name'] === 'Preferred Deal') {
-          const extraLineItemMappingForProposal =  this.tabConfig.meta['extraLineItemMappingForProposal'];
-          if(extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemMetaMapping']) {
-            let extraMappingData =  Utility.renameKeyWithNewName(extraLineItemMappingForProposal['lineItemMetaMapping'], this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
-            Object.assign(lineItemData, extraMappingData);
-          }
+        lineItemData = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);    
+        if(checkTypeMeta && checkTypeMeta['key'] && wizardData &&  wizardData[checkTypeMeta['key']] && wizardData[checkTypeMeta['key']]['name']) {
+          if (checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']]) {
+            const extraLineItemMappingForProposal =  this.tabConfig.meta['extraLineItemMappingForProposal'];
+            if(extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemMetaMapping']) {
+              let extraMappingData =  Utility.renameKeyWithNewName(extraLineItemMappingForProposal['lineItemMetaMapping'], this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
+              Object.assign(lineItemData, extraMappingData);
+            }
+          }   
         }
         delete lineItemData['id'];
       }
@@ -391,19 +411,20 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
           'name': element['name'].concat('_1'),
         }
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-        if (wizardData && wizardData.hasOwnProperty('leadType')) {
-          switch (wizardData['leadType']['name']) {
-            case ('Programmatic Guaranteed'):
-            case ('Preferred Deal'):
-              if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
-                extraData['proposal'] = this.proposal;
-              }
-              break;
-            default:
-              if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
-                extraData['campaign'] = this.campaign;
-              }
-              break;
+        if (checkTypeMeta && checkTypeMeta['key']) {
+          if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
+            switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
+              case (true):
+                if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
+                  extraData['proposal'] = this.proposal;
+                }
+                break;
+              default:
+                if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
+                  extraData['campaign'] = this.campaign;
+                }
+                break;
+            }
           }
         }
         let value = Object.assign({}, lineItemData, extraData);
