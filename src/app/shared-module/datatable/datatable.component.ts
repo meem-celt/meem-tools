@@ -1084,8 +1084,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   async createEntity(event: any) {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable 
-        && (event.target as HTMLElement).className == 'btn btn-primary btn-md mt-3 rounded sbh-14 text-nowrap p-2' 
-        && !this.disableCreateEntity) {
+      && (event.target as HTMLElement).classList.contains('isButtonClick') && !this.disableCreateEntity) {
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
         if (config && config.type) {

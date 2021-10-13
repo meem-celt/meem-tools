@@ -21,7 +21,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() control;
 
   fields: any[] = [];
-  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
+  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric,customDuration';
   form: FormGroup;
   visitStateArr = [];
 
@@ -46,6 +46,7 @@ export class RateDetailsComponent implements OnInit {
   searchString: string = '';
 
   type = 'direct';
+  initialLoad = true;
 
   constructor(
     private fieldCS: FieldControlService,
@@ -221,7 +222,10 @@ export class RateDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.setDisabledInputs();
-      this.updateFormValues();
+      if (this.initialLoad) {
+        this.updateFormValues();
+        this.initialLoad = false;
+      }
     });
 
     // Subscribe to form changes to set rates.
