@@ -65,7 +65,8 @@ export class WizardService {
                 case 'originalRate':
                 case 'quantity':
                 case 'rate':
-                case 'lineitem_type':   
+                case 'lineitem_type':
+                case 'customDuration':   
                     value[key] = formValue[key];
                     break;
                 default:

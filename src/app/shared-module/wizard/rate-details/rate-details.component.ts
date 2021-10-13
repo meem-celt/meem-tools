@@ -21,7 +21,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() control;
 
   fields: any[] = [];
-  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
+  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric,customDuration';
   form: FormGroup;
   visitStateArr = [];
 
@@ -218,6 +218,7 @@ export class RateDetailsComponent implements OnInit {
   loadForm(formData) {
     this.fields = [];
     formData.forEach(fields => {
+      console.log(fields);
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.setDisabledInputs();
