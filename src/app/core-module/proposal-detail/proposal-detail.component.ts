@@ -81,14 +81,14 @@ export class ProposalDetailComponent {
 
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,proposalOptions';
+        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,proposalOptions,widget_data';
         params['depth'] = 2;
         this.dataSubscription = this.service.getProposal(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': null, 'data': this.data, 'id': this.id,
+                    'page': 'summary', 'icon': null, 'data': this.data, 'id': this.id,'widgetStatus' : this.data.widget_data,
                     'filterKey': 'id', 'iconHTML': 
                     '<span class="icon3-proposal ic-24 w-color"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>'
                 });

@@ -31,6 +31,15 @@
         <div class="p-1 ml-3 id-box t-10 text-center" *ngIf="pageDetails.id" [hidden]="sticky">{{ pageDetails.id }}
         </div>
 
+        <!-- For Proposal and Proposal Line Item -->
+        <div *ngIf="(pageDetails.data.proposalOptions || pageDetails.data.proposalLineItemOptions) && pageDetails.data.object_state">
+            <div class="d-flex" *ngIf="pageDetails.data.object_state">
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                    *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
+            </div>
+        </div>
+
         <!-- For Lead page -->
         <div *ngIf="pageDetails.data && pageDetails.data.leadType && pageDetails.data.leadType.name"
             [innerHTML]="pageDetails.data.leadType.name | typeIcon : 'ml-3 vhl-color lg-color'"
@@ -43,10 +52,10 @@
             {{ pageDetails.data.leadData.campaign.lead.leadType.name | slice:0:1 }}
         </div>
         <div *ngIf="pageDetails.data.leadData && pageDetails.data.leadData.object_state">
-            <div class="d-flex" *ngFor="let state of pageDetails.data.leadData.object_state">
-                <i class="live_badge ml-3 " *ngIf="getTitleState(state)" [ngClass]="{'bgDanger' : state.name==='Paused'}"></i>
-                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : state.name==='Paused'}"
-                    *ngIf="getTitleState(state)">{{getCapitalized(state.name)}}</div>
+            <div class="d-flex" *ngIf="pageDetails.data.leadData.object_state">
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.leadData.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.leadData.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.leadData.object_state)==='PAUSED'}"
+                    *ngIf="getTitleState(pageDetails.data.leadData.object_state)">{{getTitleState(pageDetails.data.leadData.object_state)}}</div>
             </div>
         </div>
         
@@ -55,14 +64,14 @@
             <div *ngFor="let adServer of pageDetails.data.adServer">
                 <div class="p-1 ml-3 id-box t-10" *ngIf="adServer">{{ adServer }}</div>
             </div>
-            <div class="d-flex" *ngFor="let state of pageDetails.data.object_state">
-                <i class="live_badge ml-3 " *ngIf="getTitleState(state)" [ngClass]="{'bgDanger' : state.name==='Paused'}"></i>
-                <div class="px-1 live t-12 font-weight-bold"  [ngClass]="{'danger' : state.name==='Paused'}"
-                *ngIf="getTitleState(state)">{{getCapitalized(state.name)}}</div>
-            </div> 
+            <div class="d-flex" *ngIf="pageDetails.data.object_state">
+                <i class="live_badge ml-3 " *ngIf="getTitleState(pageDetails.data.object_state)" [ngClass]="{'bgDanger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"></i>
+                <div class="px-1 live t-12 font-weight-bold" [ngClass]="{'danger' : getTitleState(pageDetails.data.object_state)==='PAUSED'}"
+                    *ngIf="getTitleState(pageDetails.data.object_state)">{{getTitleState(pageDetails.data.object_state)}}</div>
+            </div>
         </div>
-    
-        <app-object-status *ngIf="getLeadDetailPageStatus" [filterKey]="pageDetails.filterKey" [id]="pageDetails.id" [hidden]="sticky">
+
+        <app-object-status *ngIf="appObjectState" [widgetStatus]="widgetStatus" [filterKey]="pageDetails.filterKey" [id]="pageDetails.id" [hidden]="sticky">
         </app-object-status>
     </div>
 </ng-template>
