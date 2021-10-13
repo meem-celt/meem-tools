@@ -170,33 +170,34 @@ export class TextBoxComponent implements AfterViewInit {
 
   checkForValueAndSetErrors(value) {
     if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-      if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-        let url = this.fields.url + value;
-        if (this.fields.metaData['checkForExistingValueParent']) {
-          if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
-            if (this.fields.metaData['customParentField']) {
-              url = url + `&${this.fields.metaData['customParentField']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
-            } else {
-              url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
-            }
-          } else if (this.fields.metaData['parentInLocalStorage']) {
-            let val = localStorage.getItem(this.fields.metaData['parentInLocalStorageKey']);
-            url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
-          }
-        }
-        if (this.fields.metaData.hasOwnProperty("filtersParams")) {
-          url += '&' + this.service.toQueryParams(this.params);
-        }
-        this.service.getBaseURL(url).subscribe(result => {
-          if (result && result.results && result.results.length > 0) {
-            this.disableFormOnNameMatch();
+      let url = this.fields.url + value;
+      if (this.fields.metaData['checkForExistingValueParent']) {
+        if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
+          if (this.fields.metaData['customParentField']) {
+            url = url + `&${this.fields.metaData['customParentField']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
           } else {
-            this.enableFormOnNameMatch();
+            url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
           }
-        }, (error) => {
-          this.disableFormOnNameMatch();
-        });
+        } else if (this.fields.metaData['parentInLocalStorage']) {
+          let val = localStorage.getItem(this.fields.metaData['parentInLocalStorageKey']);
+          url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
+        } else {
+          this.enableFormOnNameMatch();
+          return;
+        }
       }
+      if (this.fields.metaData.hasOwnProperty("filtersParams")) {
+        url += '&' + this.service.toQueryParams(this.params);
+      }
+      this.service.getBaseURL(url).subscribe(result => {
+        if (result && result.results && result.results.length > 0) {
+          this.disableFormOnNameMatch();
+        } else {
+          this.enableFormOnNameMatch();
+        }
+      }, (error) => {
+        this.disableFormOnNameMatch();
+      });
     }
   }
 
