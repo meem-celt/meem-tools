@@ -47,7 +47,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
 					this.id = changes.id.currentValue;
-					this.refreshPushStatus(true);
+					this.refreshPushStatus();
 				} else {
 					this.goalPushComponent = false;
 					if (route === 'campaignDetail') {
