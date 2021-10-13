@@ -5,13 +5,13 @@
     <div class="flex-grow-1 content">
         <div style="overflow-x: hidden;" class="h-100" [ngSwitch]="controlType">
             <app-basic-details *ngSwitchCase="'basicDetailsComponentDSTVDigital'" (formValid)="setValidation($event)" [id]="id"
-            [index]="index" [control]="'basicDetailsComponentDSTVDigital'"></app-basic-details>
+            [index]="index" [control]="'basicDetailsComponentDSTVDigital'" (setLeadType)="setLeadType($event)"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponentDSTVDigital'" (formValid)="setValidation($event)" [id]="id"
-            [index]="index" [control] = "'rateDetailsComponentDSTVDigital'"></app-rate-details> 
+            [index]="index" [control] = "'rateDetailsComponentDSTVDigital'" [leadType]="leadType"></app-rate-details> 
             <app-basic-details *ngSwitchCase="'basicDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
-                [index]="index"></app-basic-details>
+                [index]="index" (setLeadType)="setLeadType($event)"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
-                [index]="index"></app-rate-details>
+                [index]="index" [leadType]="leadType"></app-rate-details>
             <app-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [targetingData]="displayData"
                 [preset]="preset" [isReset]="isReset" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index"
                 [loaderPosition]="40">

@@ -15,7 +15,6 @@ import { DtExtraFilterUtils } from './_utils/dtExtrafilter';
 import { DatatableState } from './datatable-state';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
-import { SnackbarService } from '../../snackbar/service/snackbar.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 
@@ -122,12 +121,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
-    private snackbarService: SnackbarService,
     private mixpanelService: MixpanelService
   ) {
-    // window.onresize = () => {
-    //   this.scrollBarHorizontal = (window.innerWidth < 1200);
-    // };
     this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
         this.tableConfig();
@@ -1097,7 +1092,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             if (isDisabled) {
               this.isConfigDisabled = isDisabled;
               if (config['snackbarMessage']) {
-                this.snackbarService.clear();
+                this.utilService.clearToast();
                 this.utilService.setToast(config['snackbarMessage'],'error');
               }
               return;

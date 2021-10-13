@@ -292,23 +292,20 @@ export class ApprovalButtonComponent implements OnInit {
     }
 
     this.dataShare.closeDialogBox();
+    this.isSubmit = false;
 
     if (adServerIds && this.pageId) {
       this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
-          this.isSubmit = false;
           this.dataShare.toggleCampaignPushAdServerStatus(true);
         }
       }, (err) => {
-        this.utilService.setErrors(err.error);
-        this.isSubmit = false;
-
         if (err && err['error'] && err['error']['errors'] && err['error']['errors'].length > 0) {
           if (err['error']['warnings']) {
             delete err['error']['warnings'];
           }
           this.utilService.setErrors(err['error']);
-          this.utilService.setToast('This ' + Utility.camelCaseToSentenceCase(this.context) + ' cannot be pushed to Adserver because it contains errors', 'error');
+          this.utilService.setToast('This ' + this.context + ' cannot be pushed to Adserver because it contains errors', 'error');
         } 
       });
     }
@@ -384,6 +381,39 @@ export class ApprovalButtonComponent implements OnInit {
                     this.adServerPush.push(server);
                   });
                   this.buttonText = this.utilService.setClientNameConvention('Push To Adserver');
+
+                  let adServerIds = '';
+                  if (pushData.adServers.length > 1) {
+                    adServerIds = pushData.adServers.map(el => {
+                      if (this.adServerConfig[el.replace(/\s/g, "").toLowerCase()]) {
+                      return this.adServerConfig[el.replace(/\s/g, "").toLowerCase()].id;
+                      }
+                    }).join();
+                  } else {
+                    let server = (pushData.adServers[0].replace(/\s/g, "")).toLowerCase();
+                    adServerIds = this.adServerConfig[server].id;
+                  }
+                  if (this.context === 'campaign') {
+                    this.api.getCampaign(this.pageId + '/validate_campaign/', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                      if (res && res['warnings'] && res['warnings'].length > 0) {
+                        if (res['errors']) {
+                          delete res['errors'];
+                        }
+              
+                        this.utilService.setErrors(res);
+                      }
+                    });
+                  } else {
+                    this.api.getProposal(this.pageId + '/validate_proposal_for_push', { adserver_ids: adServerIds }).toPromise().then((res) => {
+                      if (res && res['warnings'] && res['warnings'].length > 0) {
+                        if (res['errors']) {
+                          delete res['errors'];
+                        }
+              
+                        this.utilService.setErrors(res);
+                      }
+                    });
+                  }
                 }
                 this.icon = 'icon2-pushed';
               }

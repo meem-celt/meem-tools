@@ -105,6 +105,21 @@ export class Utility {
     }
   }
 
+  static dateTimeFormatting(dates) {
+    let newDates = [];
+
+    if (dates && dates.length > 0) {
+      dates.forEach(date => {
+        if (new Date(date)) {
+          newDates.push(format(new Date(date), "dd MMM").concat(" '", format(new Date(date), "yy")).concat(" ", format(new Date(date), "hh:mm aaaaa'M'").toUpperCase()));
+        }
+      });
+      return newDates.join(" - ");
+    } else {
+      return null;
+    }
+  }
+
   static monthFormatting(date) {
     if (date) {
       let dates = [];

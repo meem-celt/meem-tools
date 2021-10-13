@@ -83,12 +83,20 @@ export class UtilsService {
       action: [
         {
           text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
+          onClick: (snack) => {
+            this.snackbarService.remove(snack);
           }
         }],
       timeout: this.getToasterTimeout(msgType)
     });
+  }
+
+  clearToast(id?: string) {
+    if (id) {
+      this.snackbarService.remove(id);
+    } else {
+      this.snackbarService.clear();
+    }
   }
 
   setErrors(res: any, title?: string) {

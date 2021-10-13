@@ -2943,6 +2943,7 @@ td > .btn-default {
 
 /* Chartist Vertical Hint */
 .chartist-verticalhint {
+	width: 140px;
 	position: absolute;
 	display: inline-block;
 	opacity: 0;
@@ -3046,4 +3047,8 @@ td > .btn-default {
         scrollbar-color: #b5b5b5 #e5e5e5;
         scrollbar-width: thin;
     }
+}
+
+.modal-open .modal {
+	overflow-y: hidden;
 }
