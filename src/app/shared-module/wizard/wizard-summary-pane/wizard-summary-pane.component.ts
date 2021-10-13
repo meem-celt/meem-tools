@@ -163,6 +163,7 @@ export class WizardSummaryPaneComponent {
         this.disabled = false;
         this.formSubmitted.emit(false);
         this.dataShare.setLoaderState({ loading: false });
+        this.utilService.clearToast();
         this.utilService.setToast(`${title} could not be created`,'error');
       });
     } else {
@@ -176,6 +177,7 @@ export class WizardSummaryPaneComponent {
         this.dataShare.setLoaderState({ loading: false });
         this.disabled = false;
         this.formSubmitted.emit(false);
+        this.utilService.clearToast();
         this.utilService.setToast( `${title} could not be updated`,'success');
       });
     }
