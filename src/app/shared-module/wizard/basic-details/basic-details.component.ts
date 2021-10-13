@@ -12,7 +12,6 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./basic-details.component.scss']
 })
 export class BasicDetailsComponent implements OnInit {
-  @Output() public setLeadType = new EventEmitter<string>();
   @Output() public formValid = new EventEmitter<boolean>();
   @Input() submitForm: boolean;
   @Input() id: number;
@@ -109,19 +108,6 @@ export class BasicDetailsComponent implements OnInit {
     this.formAPI = this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
       if (Array.isArray(result.results)) {
         this.loadForm(result.results);
-        this.form.controls['lead'].valueChanges.subscribe(res => {
-          this.service.getLead('', { fields: 'is_programmatic', id: res.id }).toPromise().then(result => {
-            if (result && result.results && result.results[0]) {
-              if (result.results[0]['is_programmatic']) {
-                this.setLeadType.emit('programmatic');
-              } else {
-                this.setLeadType.emit('direct');
-              }
-            }
-          }, err => {
-            this.setLeadType.emit('direct');
-          });
-        })
       }
     })
   }
