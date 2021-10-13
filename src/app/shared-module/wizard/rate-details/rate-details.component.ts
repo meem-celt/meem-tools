@@ -46,6 +46,7 @@ export class RateDetailsComponent implements OnInit {
   searchString: string = '';
 
   type = 'direct';
+  initialLoad = true;
 
   constructor(
     private fieldCS: FieldControlService,
@@ -218,11 +219,13 @@ export class RateDetailsComponent implements OnInit {
   loadForm(formData) {
     this.fields = [];
     formData.forEach(fields => {
-      console.log(fields);
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.setDisabledInputs();
-      this.updateFormValues();
+      if (this.initialLoad) {
+        this.updateFormValues();
+        this.initialLoad = false;
+      }
     });
 
     // Subscribe to form changes to set rates.
