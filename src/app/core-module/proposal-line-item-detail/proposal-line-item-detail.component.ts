@@ -83,7 +83,7 @@ export class ProposalLineItemDetailComponent {
   
   getData() {
     const params = {
-      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions,widget_data",
+      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions",
       "depth": 3
     };
     this.dataSubscription = this.service.getProposalLineItem(this.id, params).subscribe(result => {

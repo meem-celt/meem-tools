@@ -18,6 +18,5 @@ export class ObjectStatusComponent implements OnInit {
 
   getStatus() {
     this.data = this.widgetStatus;
-    console.log(this.data);
   }
 }
