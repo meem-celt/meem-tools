@@ -218,6 +218,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
       'get_raw_processed': true
     }
     let extraFields;
+    let goalTemplateData = {};
     if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(adserver.name)) {
       extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][adserver.name]
       params['fields'] = params.fields + "," + Object.keys(extraFields);
@@ -239,11 +240,22 @@ export class GoalListingComponent implements OnInit, OnChanges {
                     Object.assign(extraFields, fields);
                   }
                 }
+                if (extraLineItemMappingForProposal && "goalTemplateMapping" in extraLineItemMappingForProposal && this.goalTemplateData.hasOwnProperty(adserver.id)) {
+                  goalTemplateData = this.goalTemplateData[adserver.id];
+                  goalTemplateData = Utility.renameKeyWithNewName(extraLineItemMappingForProposal['goalTemplateMapping'], this.goalTemplateData[adserver.id]);
+                }
               }
               break;
             default:
               if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
                 Object.assign(extraParams, { "campaign": wizardData["campaigns"]["id"] });
+              }
+              if (this.tabConfig['meta'] && "extraLineItemMappingForGoal" in this.tabConfig['meta']) {
+                const extraLineItemMappingForGoal = this.tabConfig['meta']['extraLineItemMappingForGoal'];
+                if (extraLineItemMappingForGoal && "goalTemplateMapping" in extraLineItemMappingForGoal && this.goalTemplateData.hasOwnProperty(adserver.id)) {
+                  goalTemplateData = this.goalTemplateData[adserver.id];
+                  goalTemplateData = Utility.renameKeyWithNewName(extraLineItemMappingForGoal['goalTemplateMapping'], this.goalTemplateData[adserver.id]);
+                }
               }
               break;
           }
@@ -257,8 +269,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
         if (result && result['revenue_type']) {
           goalMapData = this.getCampaignType(result['revenue_type']['id']);
         }
-        let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData);
-        let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData);
+        let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData, goalTemplateData);
+        let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData, goalTemplateData);
         rawData = this.validation.formValidataion(rawData, false);
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
