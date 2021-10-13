@@ -27,7 +27,7 @@
                 </div>
                 <div class="sbh-10 l-color mt-1 op5 text-capitalize">{{ element.type | clientNameConvention | async }} |
                     {{ element.id }}</div>
-                <ol class="pl-3 mt-1 mb-0">
+                <ol class="pl-4 mt-1 mb-0">
                     <li class="sbh-12 fw-400 mz-color pt-1 text-wrap"
                         *ngFor="let detail of element.errorDetails;let i = index">{{ element.errorDetails[i] }}</li>
                 </ol>

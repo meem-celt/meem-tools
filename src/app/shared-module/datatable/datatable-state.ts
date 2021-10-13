@@ -35,6 +35,7 @@ export class DatatableState {
 
     public static getEmptyState(title, isCreateButton?: Boolean) {
         if(isCreateButton) {
+            // In case the class of the create button is changed, change in datatable component createEntity function as well
             return `
             <img src="./assets/images/empty-state.svg" class="p-3">
             <div class="text p-3 w-25">
