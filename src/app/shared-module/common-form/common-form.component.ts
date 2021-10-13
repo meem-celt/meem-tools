@@ -64,7 +64,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   }
 
   ngAfterViewInit() {
-    this.formValueChangeSubscriprion = this.form.valueChanges.subscribe(() => {
+    this.formValueChangeSubscriprion = this.form.statusChanges.subscribe(() => {
       this.isFormValid.emit(this.form.valid);
     });
     setTimeout(() => {

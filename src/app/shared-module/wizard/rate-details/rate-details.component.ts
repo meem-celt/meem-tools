@@ -90,7 +90,7 @@ export class RateDetailsComponent implements OnInit {
       this.title = 'rateDetailsComponentDSTVDigital';
     }
     this.getFormValues(this.title + '_' + this.leadType);
-    this.form.valueChanges.subscribe(() => {
+    this.form.statusChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
     })
   }
