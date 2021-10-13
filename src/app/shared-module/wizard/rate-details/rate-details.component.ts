@@ -47,6 +47,7 @@ export class RateDetailsComponent implements OnInit {
 
   type = 'direct';
   initialLoad = true;
+  customDuration: number;
 
   constructor(
     private fieldCS: FieldControlService,
@@ -135,6 +136,9 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCardId = result['rateCard'];
         this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
         this.addActualRateExchangeInformation({ "rateCard": { "id": this.selectedRateCardId } });
+        if (result['customDuration']) {
+          this.customDuration = result['customDuration'];
+        }
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {
@@ -225,6 +229,8 @@ export class RateDetailsComponent implements OnInit {
       if (this.initialLoad) {
         this.updateFormValues();
         this.initialLoad = false;
+      } else if (!this.form.controls['customDuration'].value && this.customDuration) {
+        this.form.controls['customDuration'].setValue(this.customDuration);
       }
     });
 
