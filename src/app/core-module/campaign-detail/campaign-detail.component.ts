@@ -132,7 +132,7 @@ export class CampaignDetailComponent {
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id,
+                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.widget_data,
                     'filterKey': 'id'
                 });
                 this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })

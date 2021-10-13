@@ -83,7 +83,7 @@ export class ProposalLineItemDetailComponent {
   
   getData() {
     const params = {
-      "fields": "id,name,server,proposal__lead,proposal__lead,proposalLineItemOptions",
+      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions,widget_data",
       "depth": 3
     };
     this.dataSubscription = this.service.getProposalLineItem(this.id, params).subscribe(result => {
@@ -94,7 +94,7 @@ export class ProposalLineItemDetailComponent {
       if (this.data) {
         setTimeout(() => {
           this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': null, 'data': this.data, 'id': this.id,
+            'page': 'summary', 'icon': null, 'data': this.data, 'id': this.id,'widgetStatus' : this.data.widget_data,
             'filterKey': 'lineItem', 'iconHTML': 
             '<span class="icon3-proposal-line-item ic-24 w-color"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span><span class="path5"></span></span>'
           });

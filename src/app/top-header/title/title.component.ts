@@ -17,8 +17,10 @@ export class TitleComponent {
   includeChannelLoader = ['advertiser', 'brand', 'agency'];
   includeStatusRoutes = ['leadDetail'];
   channelLoader = false;
-  isLeadStatus = false
-
+  isLeadStatus = false;
+  appObjectState = false;
+  widgetStatus : any;
+  result: any;
   // Options for Revenue Drilldown Dropdown 
   drilldownOptions = [
     { label: 'Direct', value: 'direct' },
@@ -45,6 +47,7 @@ export class TitleComponent {
 
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       this.pageDetailsLoaded = false;
+      this.result = result;
       if (result['data'] && result['data']['object_state']) {
         this.objectState = result['data']['object_state'];
         this.objectState.forEach(element => {
@@ -64,6 +67,9 @@ export class TitleComponent {
     this.pageDetails = data;
     if (this.pageDetails.page || this.pageDetails.title) {
       this.pageDetailsLoaded = true;
+      if(this.pageDetails.data && this.pageDetails.data.object_state){
+        this.getTitleState(this.pageDetails.data.object_state);
+      }
     }
   }
 
@@ -93,11 +99,20 @@ export class TitleComponent {
     return flag;
   }
 
-  getTitleState(state) {
-    if(state.name==='Live'||state.name==='Completed'||state.name==='Paused'||state.name==='Active'){
-      return true;
-    }else{
-      return false;
+  getTitleState(ObjectState) {
+    let state = ObjectState.find(ele => ele.name === 'Live' || ele.name === 'Paused' || ele.name === 'Completed');
+    if (state) {
+      return this.getCapitalized(state.name);
+    } else {
+      let appState = ObjectState.find(ele => ele.state_type__name === "Lead State" || ele.state_type__name === "Lead State/Approvals");
+      if (appState) {
+        this.widgetStatus = this.result.widgetStatus;
+        this.appObjectState = true;
+        return false;
+      } else {
+        this.appObjectState = false;
+        return false;
+      }
     }
   }
 
