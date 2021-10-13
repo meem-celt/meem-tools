@@ -520,7 +520,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
-            } else {
+            } else if (formValue[field['key']] === null) {
               values[field['key']] = null;
             }
           break;

@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { pairwise, startWith } from 'rxjs/operators';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -21,6 +22,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   @Input() processedData;
   @Input() tabConfig;
   @Input() overrideTitle: string;
+  @Input() bulkOperationType: string;
 
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
@@ -180,6 +182,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     if (data && data.hasOwnProperty('id')) {
       this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
         Object.assign(result, {'goalTemplate': data});
+        if (this.bulkOperationType === "proposal" && this.tabConfig.meta && "extraLineItemMappingForProposal" in this.tabConfig.meta) {
+          if ("goalTemplateMapping" in this.tabConfig.meta["extraLineItemMappingForProposal"]) {
+            result = Utility.renameKeyWithNewName(this.tabConfig.meta["extraLineItemMappingForProposal"]["goalTemplateMapping"], result);
+          }
+        }
         result = Object.assign({}, values, result);
         if (result.hasOwnProperty('id')) {
           delete result['id'];
