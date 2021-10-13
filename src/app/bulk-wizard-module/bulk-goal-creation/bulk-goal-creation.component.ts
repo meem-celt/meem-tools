@@ -357,6 +357,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     let checkTypeMeta;
     let checkTypeMetaKey;
     let checkTypeMetaValues;
+    let defaultAdServer = {};
     data.forEach(async element => {
       let lineItemData;
       let temp = [];
@@ -379,6 +380,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             const extraLineItemMappingForProposal =  this.tabConfig.meta['extraLineItemMappingForProposal'];
             if(extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemMetaMapping']) {
               let extraMappingData =  Utility.renameKeyWithNewName(extraLineItemMappingForProposal['lineItemMetaMapping'], this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
+              if (extraLineItemMappingForProposal && "deafultAdServer" in extraLineItemMappingForProposal) {
+                defaultAdServer = {"server": extraLineItemMappingForProposal['deafultAdServer'] };
+              }
               Object.assign(lineItemData, extraMappingData);
             }
           }   
@@ -419,7 +423,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             }
           }
         }
-        let value = Object.assign({}, lineItemData, extraData);
+        let value = Object.assign({}, lineItemData, extraData, defaultAdServer);
         if (value.hasOwnProperty('revenueType') && value['revenueType'] 
               && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
           const data = this.getCampaignType(value['revenueType']['id']);

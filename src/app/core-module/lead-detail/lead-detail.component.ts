@@ -225,7 +225,7 @@ export class LeadDetailComponent implements OnInit {
         this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url })
         setTimeout(() => {
           this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,
+            'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.leadStatusWidget,
             'filterKey': 'id'
           });
         }, 300);

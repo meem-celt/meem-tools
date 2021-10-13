@@ -20,6 +20,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	@Input() param: string;
 	@Output() public expandEvent = new EventEmitter<Boolean>();
 	loaded = false;
+	initialCall: boolean = true;
 	deliveryData = {};
 	stateData = { "On Track": 0, "Over Performing": 0, "At Risk": 0 };
 	originalOrder = (): number => { return 0; }
@@ -46,7 +47,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
 					this.id = changes.id.currentValue;
-					this.refreshPushStatus(true);
+					this.refreshPushStatus();
 				} else {
 					this.goalPushComponent = false;
 					if (route === 'campaignDetail') {
@@ -68,6 +69,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
 					if (!result) {
+						this.goalPushComponent = false;
 						if (route === 'campaignDetail') {
 							this.isCampaign = true;
 							this.componentStatus = 'Goal Delivery Status'
@@ -76,6 +78,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 							this.componentStatus = 'Proposal Line Item Status'
 						}
 					} else {
+						this.goalPushComponent = true;
 						if (route === 'campaignDetail') {
 							this.isCampaign = true;
 							this.componentStatus = 'Campaign Push Status'
@@ -84,9 +87,6 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 							this.componentStatus = 'Proposal Push Status'
 						}
 					}
-				} else {
-					this.goalPushComponent = false;
-					this.componentStatus = 'Goal Delivery Status';
 				}
 			})
 			if (result && this.id) {
@@ -99,6 +99,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		this.notificationShare.getCampaignPushNotifications().subscribe(result => {
 			// Verify the notification is for the same campaign/proposal
 			if (result['id'] === this.id) {
+				this.initialCall = false;
 				this.refreshPushStatus();
 			}
 		})
@@ -162,13 +163,13 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
 	}
 
-	refreshPushStatus(initialCall = false) {
+	refreshPushStatus() {
 		this.startTime = new Date().getTime();
-		this.service.getCampaignORProposalPushStatus(this.context, this.id).subscribe(result => {
+		this.service.getPushStatus(this.context, this.id).subscribe(result => {
 			if (result && result.campaignPushStatus) {
-				this.formatCampaignData(result, initialCall);
+				this.formatCampaignData(result, this.initialCall);
 			} else if (result && result['proposal_push_status']) {
-				this.formatProposalData(result, initialCall);
+				this.formatProposalData(result, this.initialCall);
 			}
 			this.endTime = new Date().getTime();
 			this.mixpanelWidgetEvent();
@@ -177,7 +178,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		})
 	}
 
-	formatProposalData(proposalData, initialCall = false) {
+	formatProposalData(proposalData, initialCall) {
 		if (!this.goalPushComponent) {
 			this.getData(this.id);
 			this.loaded = true;
@@ -204,16 +205,17 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		});
 		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
+			this.initialCall = true;
 		} else if (proposalData['proposal_push_status'] === 'FAILED' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
+			this.initialCall = true;
 		}
 	}
 
-	formatCampaignData(campaignData, initialCall = false) {
+	formatCampaignData(campaignData, initialCall) {
 		if (!this.goalPushComponent) {
 			this.getData(this.id);
 			this.loaded = true;
-			return;
 		} else {
 			this.loaded = true;
 			this.deliveryData = campaignData;
@@ -236,8 +238,10 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		});
 		if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
+			this.initialCall = true;
 		} else if (campaignData.campaignPushStatus === 'FAILED' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has not been pushed to Adserver', 'error');
+			this.initialCall = true;
 		}
 	}
 

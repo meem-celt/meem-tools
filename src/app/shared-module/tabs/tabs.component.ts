@@ -303,7 +303,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   updateCount(event) {
-    if (isNaN(event)) {
+    if (isNaN(event) || event === null) {
       this.getTabCount();
     } else {
       this.rowCount[this.active] = event;

@@ -777,8 +777,12 @@ export class ApiService {
     return this.http.post<any>(this.config.notifications + 'deregister/', data, { headers: this.headers })
   }
 
-  getCampaignPushStatus(context, id) {
-    return this.http.get<any>(`${this.config.core}/${context}/${id}/getPushStatus/`, { headers: this.headers });
+  getPushStatus(context, id) {
+    let detailRoute = '/getPushStatus/';
+    if (context === 'proposal') {
+      detailRoute = '/get_proposal_push_status/';
+    }
+    return this.http.get<any>(this.config.core + `/${context}/` + id + detailRoute, { headers: this.headers });
   }
   
   getWidgetTabConfigurations(name) {
