@@ -19,7 +19,6 @@ export class RateDetailsComponent implements OnInit {
   @Input() id: number;
   @Input() index;
   @Input() control;
-  @Input() leadType: string;
 
   fields: any[] = [];
   params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
@@ -45,6 +44,8 @@ export class RateDetailsComponent implements OnInit {
 
   // Search String
   searchString: string = '';
+
+  type = 'direct';
 
   constructor(
     private fieldCS: FieldControlService,
@@ -79,17 +80,30 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCardId = result['rateCard']['id'];
         this.selectedRateCard = result;
         this.setFormValues();
+
+        if (result['rateCardType']) {
+          let type = '';
+          
+          if (['videoDuration','videoDurationWithoutProration'].includes(result['rateCardType'])) {
+            type = 'programmatic';
+          } else {
+            type = 'direct';
+          }
+  
+          if (type != this.type) {
+            this.type = type;
+            this.getFormValues(this.title + '_' + this.type);
+          }
+        }
       }
     })
-
-
   }
 
   ngOnInit(): void {
     if (this.control && this.control === 'rateDetailsComponentDSTVDigital') {
       this.title = 'rateDetailsComponentDSTVDigital';
     }
-    this.getFormValues(this.title + '_' + this.leadType);
+    this.getFormValues(this.title + '_' + this.type);
     this.form.statusChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
     })
@@ -202,6 +216,7 @@ export class RateDetailsComponent implements OnInit {
   }
 
   loadForm(formData) {
+    this.fields = [];
     formData.forEach(fields => {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
