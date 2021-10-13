@@ -102,6 +102,7 @@ export class TitleComponent {
   getTitleState(ObjectState) {
     let state = ObjectState.find(ele => ele.name === 'Live' || ele.name === 'Paused' || ele.name === 'Completed');
     if (state) {
+      this.appObjectState = false;
       return this.getCapitalized(state.name);
     } else {
       let appState = ObjectState.find(ele => ele.state_type__name === "Lead State" || ele.state_type__name === "Lead State/Approvals");
