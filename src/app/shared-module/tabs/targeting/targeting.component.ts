@@ -603,14 +603,19 @@ export class TargetingComponent {
           }
         }, err => {
           if (this.insideWizard) {
-            if (this.wizardService.edit) {
-              this.utilService.setToast('Line item updated successfully','success');
-            } else {
-              this.utilService.setToast('Line item created successfully','success');
-            }
+            this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
+              if (this.wizardService.edit) {
+                this.utilService.setToast('Line item updated successfully','success');
+              } else {
+                this.utilService.setToast('Line item created successfully','success');
+              }
+              this.setToast('Line item targeting could not be updated','error');
+              this.disableUpdate.emit(false);
+            });
+          } else {
+            this.setToast('Line item targeting could not be updated','error');
+            this.disableUpdate.emit(false);
           }
-          this.setToast('Line item targeting could not be updated','error');
-          this.disableUpdate.emit(false);
         });
       }
     }
