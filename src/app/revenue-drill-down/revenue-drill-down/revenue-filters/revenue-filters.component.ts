@@ -168,6 +168,14 @@ export class RevenueFiltersComponent implements OnInit {
             mixpanelData['Dimension'] = this.form.controls[field.key].value.name;
           }
         }
+        if (field.key === 'salesRegion') {
+          if (this.form.controls[field.key].value) {
+            let data = [];
+            this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
+            submissionData['regionIds'] = data;
+            mixpanelData['Region'] = this.form.controls[field.key].value.name;
+          }
+        }
         if (field.key === 'org') {
           if (this.form.controls[field.key].value) {
             submissionData['orgId'] = this.form.controls[field.key].value.id;

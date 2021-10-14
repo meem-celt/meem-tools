@@ -3,7 +3,6 @@ import { NavigationEnd, Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -18,11 +17,11 @@ export class EditButtonComponent implements AfterViewInit {
   editConfig: {};
   activeUrl;
   isEditDisabled = false;
+  isDisabled = false;
 
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
-    private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
     private utilService: UtilsService) { }
@@ -58,40 +57,47 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   async toggleEdit(config) {
-    const id = this.utilService.getIdFroRoute();
-    let isConfigDisabled = false;
-    if (config && config.type) {
-      await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
-        if (isDisabled) {
-          isConfigDisabled = isDisabled;
-        } else {
-          config['snackbarMessage'] = '';
+    if (!this.isDisabled) {
+      this.isDisabled = true;
+      const id = this.utilService.getIdFroRoute();
+      let isConfigDisabled = false;
+      if (config && config.type) {
+        await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
+          if (isDisabled) {
+            isConfigDisabled = isDisabled;
+          } else {
+            config['snackbarMessage'] = '';
+          }
+        });
+        switch (config.type) {
+          case 'singleEntityFormWizard':
+            localStorage.removeItem(config.sessionStorage);
+            this.modalService.show(WizardMainComponent, {
+              id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+              ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
+            });
+            break;
+          case 'formWizard':
+            localStorage.removeItem(config.sessionStorage);
+            this.modalService.show(WizardComponent, {
+              id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+              ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
+            });
+            break;
+          case 'lineItemWizard':
+            this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
+            break;
+          case 'sidePane':
+            this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
+            break;
+          default:
+            break;
         }
-      });
-      switch (config.type) {
-        case 'singleEntityFormWizard':
-          localStorage.removeItem(config.sessionStorage);
-          this.modalService.show(WizardMainComponent, {
-            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
-          });
-          break;
-        case 'formWizard':
-          localStorage.removeItem(config.sessionStorage);
-          this.modalService.show(WizardComponent, {
-            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
-          });
-          break;
-        case 'lineItemWizard':
-          this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
-          break;
-        case 'sidePane':
-          this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
-          break;
-        default:
-          break;
       }
+
+      setTimeout(() => {
+        this.isDisabled = false;
+      }, 2000);
     }
   }
 

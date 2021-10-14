@@ -32,12 +32,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-
-    // If lookup exists, URL is set by other fields. Do not make the initial call.
-    // if (this.fields.metaData && !this.fields.metaData['lookUp']) {
-    //   this.search('');
-    // }
-
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
@@ -47,7 +41,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
     this.setValueByKey();
-    // this.valueUpdateOnID();
     this.checkIfDisabled();
     this.setValueOnRouteMatch();
     this.setValueIfFieldHasLookUp();
@@ -81,7 +74,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.options.push({ id: 0, name: 'All' });
     }
     if (this.form.controls[this.fields.key].value) {
-      // this.valueDropDown = this.form.controls[this.fields.key].value;
       this.setValueOnChange();
     }
 
@@ -250,7 +242,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setUrlByOtherField(lookUp, id) {
     if (lookUp['setUrl']) {
-      // this.form.controls[this.fields.key].setValue('');
       let url = this.fields.metaData['lookUp']['fieldUrl'];
       if (lookUp['setUrlByName']) {
         let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
@@ -542,12 +533,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     this.fetchDropdOwnData = false;
 
     this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe(result => {
-      if (result['previous'] == null) {
-        this.options = [];
-        this.options = this.options.concat(result['results']);
-      } else {
-        this.options = this.options.concat(result['results']);
-      }
+      this.options = this.options.concat(result['results']);
+
       if (this.fields['metaData']['showAll']) {
         let firstOption = { id: 0, name: 'All' };
         this.options.splice(0, 0, firstOption);

@@ -45,7 +45,7 @@ export class RateDetailsComponent implements OnInit {
   // Search String
   searchString: string = '';
 
-  type = 'direct';
+  type = 'noVideo';
   initialLoad = true;
   customDuration: number;
 
@@ -87,9 +87,9 @@ export class RateDetailsComponent implements OnInit {
           let type = '';
           
           if (['videoDuration','videoDurationWithoutProration'].includes(result['rateCardType'])) {
-            type = 'programmatic';
+            type = 'video';
           } else {
-            type = 'direct';
+            type = 'noVideo';
           }
   
           if (type != this.type) {
