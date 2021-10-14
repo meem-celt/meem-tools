@@ -4,7 +4,7 @@
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
-    <div (clickOutside)="show = false;">
+    <div (clickOutside)="show = false; options = [];">
         <input type="hidden" [formControlName]="fields.key">
         <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
             <input class="form-control cursor" [id]="fields.key" [value]="getValue() | clientNameConvention | async "
