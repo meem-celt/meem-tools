@@ -779,9 +779,6 @@ export class ApiService {
 
   getPushStatus(context, id) {
     let detailRoute = '/getPushStatus/';
-    if (context === 'proposal') {
-      detailRoute = '/get_proposal_push_status/';
-    }
     return this.http.get<any>(this.config.core + `/${context}/` + id + detailRoute, { headers: this.headers });
   }
   
