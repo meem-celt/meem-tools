@@ -45,13 +45,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   goalDefaultDFP = [];
 
   validation: BulkWizardValidationService;
+  validationReady = false;
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService) { 
       this.dataShare.setLoaderState({ loading: true });
-      this.validation = new BulkWizardValidationService(this.fieldCS, this.api);
+      this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
     }
 
   ngOnInit() {
@@ -63,6 +64,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.overrideType(data['leadType']['name']);
       this.setGoalDefaultDFP();
     }
+    this.dataShare.getBulkUploadValidationReady().subscribe(result => {
+      if (result) {
+        this.validationReady = true;
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -151,9 +157,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.api.getBaseURL(eval(this.existingBulkOperationURL)).subscribe(result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
             && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
-              setTimeout(() => {
-                this.firstLoad(result, data['leadType']['name'], data, processedData);
-              }, 500);
+            this.firstLoad(result, data['leadType']['name'], data, processedData);
       } else {
         this.loadData();
       }
@@ -164,7 +168,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   firstLoad(result, leadType, data, processedData) {
-    if (this.allLineItemMeta) {
+    if (this.allLineItemMeta && this.validationReady) {
       this.processData(result['raw']).then(output => {
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
       });
