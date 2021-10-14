@@ -453,7 +453,10 @@ export class TargetingUtlity {
                     }
                     else if (preset.code === 'videoPositionTargeting') {
                         let targetedPositions = [];
-                        const formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
+                        let formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
+                        if (!formValues) {
+                            formValues = currentForm.controls[preset.code] ? currentForm.controls[preset.code].value : [];
+                        }
                         if (Object.keys(formValues).some(key => formValues[key] !== undefined)) {
                             if (formWizard) {
                                 targetedPositions = formValues;
@@ -525,7 +528,10 @@ export class TargetingUtlity {
                         }
                         submissionData['targetingJSON'][preset.code] = dayPartValue;
                     } else {
-                        const formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
+                        let formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
+                        if (!formValues) {
+                            formValues = currentForm.controls[preset.code] ? currentForm.controls[preset.code].value : [];
+                        }
                         let valueArr = [];
                         formValues.forEach(value => {
                             if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
