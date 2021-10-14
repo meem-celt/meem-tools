@@ -1,4 +1,4 @@
-@import 'voiro-color';
+@import "voiro-color";
 
 .input-group-text {
     background-color: $patten-blue;
@@ -19,7 +19,7 @@ input:focus::placeholder {
 
 .form-control {
     height: unset;
-    color: $navbar_bg !important;  
+    color: $navbar_bg !important;
 }
 
 label {
@@ -37,9 +37,10 @@ label {
 }
 
 input:not(:placeholder-shown) {
-    color:  $dark-gray !important;
+    color: $dark-gray !important;
 }
 
-input:disabled, input[disabled]{
-    cursor:not-allowed !important;
+input:disabled,
+input[disabled] {
+    cursor: not-allowed !important;
 }

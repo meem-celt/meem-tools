@@ -35,7 +35,8 @@
             <div class="grid-item">
                 <span>
                     <div class="t-12 w-color mb-1">
-                        {{ lineItemdata && lineItemdata['rate'] ? (lineItemdata['rate'] + ' / ' + lineItemdata['quantity']) : '-'}}
+                        {{ lineItemdata && lineItemdata['rate'] ? (lineItemdata['rate'] + ' / ' +
+                        lineItemdata['quantity']) : '-'}}
                     </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate ({{ " " | formatCurrency }}) / Qty</div>
                 </span>
@@ -44,7 +45,8 @@
                 <span>
                     <div [ngClass]="discount > 0 ? 'danger-color' : 'success-color'" class="t-12 mb-1">
                         {{ discount ? (discount | number: '.1-2') : '0' }} %
-                        <span [ngClass]="discount > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span>
+                        <span [ngClass]="discount > 0 ? 'danger-color' : 'success-color transform-icon'"
+                            class="icon2-dropdown ic-16"></span>
                     </div>
                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Discount</div>
                 </span>
@@ -65,17 +67,19 @@
             </div>
         </div>
         <div *ngIf="loadTargeting" style="max-height: 50vh; overflow-y: auto;">
-            <app-line-item-targeting-summary [mode]="'dark'" [id]="id" (lineItemCount)="lineItemCount=$event;" [summaryData]="lineItemdata">
+            <app-line-item-targeting-summary [mode]="'dark'" [id]="id" (lineItemCount)="lineItemCount=$event;"
+                [summaryData]="lineItemdata">
             </app-line-item-targeting-summary>
         </div>
     </div>
     <div class="footer d-flex text-nowrap">
         <button [disabled]="!last || disabled || isConfigDisabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="!createAnother"
-        [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">Edit & Create Another</button>
+        [ngClass]="!last || disabled || isConfigDisabled ? 'op5 cursor-disabled' : 'op1'">Edit & Create Another</button>
         <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="createAnother"
         [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
         <button [disabled]="!last || disabled || isConfigDisabled" (click)="saveWizardItem(false)"
             class="btn btn-primary"
-            [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">{{ wizardTitle }}</button>
+            [ngClass]="!last || disabled || isConfigDisabled ? 'op5 cursor-disabled' : 'op1'">{{ wizardTitle }}</button>
     </div>
+
 </div>

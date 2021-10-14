@@ -19,6 +19,7 @@ export class LeadGoalPaneComponent {
   metaLoaded = false;
   goalSummaryLoaded = false;
   editConfig: {};
+  isButtonDisabled: Boolean = true;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -31,6 +32,7 @@ export class LeadGoalPaneComponent {
         this.getMeta();
         this.getBaseData();
         this.getTargetingData();
+        this.checkIfEditEnabled();
       }
     }
 
@@ -39,7 +41,7 @@ export class LeadGoalPaneComponent {
   }
 
   getBaseData() {
-      const params = { 'fields': 'id,name,server,revenue', 'depth': 1 };
+      const params = { 'fields': 'id,name,server,revenue,object_state', 'depth': 1 };
       this.service.getGoal(this.id.toString(), params).subscribe(result => {
         this.goal = result;
         this.goalLoaded = true;
@@ -56,17 +58,34 @@ export class LeadGoalPaneComponent {
   }
  
   getTargetingData() {
-    this.service.getGoalDetailSummary(this.id)
+    this.service.getGoalTargetingData(this.id)
       .subscribe((result: any) => {
         if (result) {
+          this.goalSummaryCount = Object.keys(result).length;
           this.goalSummary = result;
           this.goalSummaryLoaded = true;
         }
-      })
+      });
+  }
+
+  async checkIfEditEnabled() {
+    this.isButtonDisabled = await this.utilService.checkIfEnityEditEnabled(this.id,'/core/goalDetail');
   }
 
   openEditPaneTrigger() {
     this.closeNav();
     this.utilService.setCreateEditForm(this.id, '/core/goalDetail', '');
+  }
+
+  getTitleState(state) {
+    if(state.name==='Live'||state.name==='Completed'||state.name==='Paused'||state.name==='Active'){
+      return true;
+    }else{
+      return false;
+    }
+  }
+
+  getCapitalized(str) {
+    return this.utilService.getStrWithoutUnderscores(str);
   }
 }

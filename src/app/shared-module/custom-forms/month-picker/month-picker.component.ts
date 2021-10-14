@@ -24,13 +24,13 @@ export class MonthPickerComponent implements AfterViewInit {
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
-      this._bsDatePicker.dateInputFormat = 'MMM \'YY';
-      this._bsDatePicker.containerClass = 'theme-default month-picker-text';
-      this._bsDatePicker.isAnimated = true;
-      this._bsDatePicker.adaptivePosition = true;
-      this._bsDatePicker.showWeekNumbers = false;
-      this._bsDatePicker.minMode = this.minMode;
-      this._bsDatePicker.monthLabel = 'MMM';
+    this._bsDatePicker.dateInputFormat = 'MMM \'YY';
+    this._bsDatePicker.containerClass = 'theme-default month-picker-text';
+    this._bsDatePicker.isAnimated = true;
+    this._bsDatePicker.adaptivePosition = true;
+    this._bsDatePicker.showWeekNumbers = false;
+    this._bsDatePicker.minMode = this.minMode;
+    this._bsDatePicker.monthLabel = 'MMM';
   }
 
   ngAfterViewInit() {
@@ -66,7 +66,7 @@ export class MonthPickerComponent implements AfterViewInit {
 
   onValueChange(event) {
     let value = null
-    if(event){
+    if (event) {
       value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0]
     }
     this.form.controls[this.fields.key].setValue(value);
@@ -85,5 +85,4 @@ export class MonthPickerComponent implements AfterViewInit {
       this.disabledValue = Utility.monthFormatting(this.form.controls[this.fields.key].value);
     }
   }
-
 }

@@ -17,7 +17,7 @@
             <div class="dropdown-content" *ngIf="showDropDown">
                 <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor"
                     *ngFor="let model of searchModels"
-                    (click)="activeModel=model;toggleView();showDropDown = !showDropDown;"
+                    (click)="activeModel=model;toggleView();showDropDown = !showDropDown;activeFilter = [];"
                     [ngClass]="model.model == activeModel.model ? 'active-item': ''">
                     <div *ngIf="isHTMLString(model.icon_classes)" [innerHTML]="model.icon_classes"></div>
                     <i *ngIf="!isHTMLString(model.icon_classes)" [ngClass]="model.icon_classes" class="d-color mr-1 icon"></i>
@@ -34,7 +34,7 @@
             <div class="input-group-append ml-0">
                 <div class="d-flex">
                     <div class="text-capitalize cg-color sbh-10 mr-2 mt-1">{{ toggle ? 'Advanced':'Basic' }} </div>
-                    <label class="switch" (click)="toggle = !toggle;toggleView();$event.preventDefault();">
+                    <label class="switch" (click)="toggle = !toggle;toggleView();$event.preventDefault();activeFilter = [];">
                         <input type="checkbox" [checked]="toggle">
                         <span class="slider round"></span>
                     </label>

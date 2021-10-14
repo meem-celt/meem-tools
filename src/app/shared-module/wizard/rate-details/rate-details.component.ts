@@ -21,7 +21,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() control;
 
   fields: any[] = [];
-  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
+  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric,customDuration';
   form: FormGroup;
   visitStateArr = [];
 
@@ -45,14 +45,18 @@ export class RateDetailsComponent implements OnInit {
   // Search String
   searchString: string = '';
 
+  type = 'direct';
+  initialLoad = true;
+  customDuration: number;
+
   constructor(
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private wizardService: WizardService,
     private service: ApiService,
   ) {
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.form = this.fieldCS.toFormGroup([]);
-
     this.wizardService.getEditModesTabsVisited().subscribe(result => {
       this.visitStateArr = result;
     })
@@ -63,7 +67,7 @@ export class RateDetailsComponent implements OnInit {
       } else if (state['nextIndex'] === this.localIndex) {
         let values = JSON.parse(localStorage.getItem('lineItem'));
         let valueKeys = Object.keys(values);
-  
+
         Object.keys(this.form.controls).forEach(key => {
           if (valueKeys.includes(key)) {
             this.form.get(key).setValue(values[key]);
@@ -78,18 +82,31 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCardId = result['rateCard']['id'];
         this.selectedRateCard = result;
         this.setFormValues();
+
+        if (result['rateCardType']) {
+          let type = '';
+          
+          if (['videoDuration','videoDurationWithoutProration'].includes(result['rateCardType'])) {
+            type = 'programmatic';
+          } else {
+            type = 'direct';
+          }
+  
+          if (type != this.type) {
+            this.type = type;
+            this.getFormValues(this.title + '_' + this.type);
+          }
+        }
       }
     })
-
-
   }
 
   ngOnInit(): void {
-    if(this.control && this.control === 'rateDetailsComponentDSTVDigital') {
+    if (this.control && this.control === 'rateDetailsComponentDSTVDigital') {
       this.title = 'rateDetailsComponentDSTVDigital';
     }
-    this.getFormValues(this.title);
-    this.form.valueChanges.subscribe(() => {
+    this.getFormValues(this.title + '_' + this.type);
+    this.form.statusChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
     })
   }
@@ -118,10 +135,14 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCardJourney = result['rateJourney'];
         this.selectedRateCardId = result['rateCard'];
         this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
-        this.addActualRateExchangeInformation({"rateCard": {"id": this.selectedRateCardId}});
+        this.addActualRateExchangeInformation({ "rateCard": { "id": this.selectedRateCardId } });
+        if (result['customDuration']) {
+          this.customDuration = result['customDuration'];
+        }
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {
+        this.dataShare.setLoaderState({ loading: false });
         this.formLoaded = true;
       }, 1200);
     } else {
@@ -153,7 +174,7 @@ export class RateDetailsComponent implements OnInit {
 
   addActualRateExchangeInformation(rateId) {
     const lead = JSON.parse(localStorage.getItem('lineItem'))['lead'];
-    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), {'rateId': rateId['rateCard']['id']}).subscribe(result => {
+    this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe(result => {
       this.fields.forEach(field => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
@@ -190,10 +211,9 @@ export class RateDetailsComponent implements OnInit {
 
   setDisabledInputs() {
     let disabledInputs = ['rateCard', 'originalRate', 'original_value', 'value', 'journey'];
-
     disabledInputs.forEach(input => {
       this.form.get(input).disable();
-    })
+    });
   }
 
   searchRateCard(ev) {
@@ -201,11 +221,17 @@ export class RateDetailsComponent implements OnInit {
   }
 
   loadForm(formData) {
+    this.fields = [];
     formData.forEach(fields => {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.setDisabledInputs();
-      this.updateFormValues();
+      if (this.initialLoad) {
+        this.updateFormValues();
+        this.initialLoad = false;
+      } else if (!this.form.controls['customDuration'].value && this.customDuration) {
+        this.form.controls['customDuration'].setValue(this.customDuration);
+      }
     });
 
     // Subscribe to form changes to set rates.
@@ -216,7 +242,7 @@ export class RateDetailsComponent implements OnInit {
     ])
       .pipe(debounceTime(500))
       .subscribe(change => {
-        let val = {rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value};
+        let val = { rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value };
         if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
           this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
             if (this.selectedRateCard && this.selectedRateCard['divider']) {
@@ -229,10 +255,10 @@ export class RateDetailsComponent implements OnInit {
               } else {
                 this.form.get('value').setValue((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']);
               }
-            } 
+            }
           })
         }
-    })
+      })
 
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
@@ -250,6 +276,7 @@ export class RateDetailsComponent implements OnInit {
       }
     }
     setTimeout(() => {
+      this.dataShare.setLoaderState({ loading: false });
       this.formLoaded = true;
     }, 1200);
     this.setFormValues();

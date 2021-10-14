@@ -1,5 +1,5 @@
 import { Component, HostListener } from '@angular/core';
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Router, NavigationStart, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
@@ -10,8 +10,8 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
+import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
 declare var userpilotInitiatorSDK: any;
-declare var userpilotSettings: any;
 declare var hotjar: any;
 
 @Component({
@@ -45,8 +45,14 @@ export class AppComponent {
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private errorsHandling : ErrorHandlingService) {
     this.router.events.forEach((event:any) => {
+      if (event instanceof NavigationStart) {
+        if(this.router.navigated) {
+          this.errorsHandling.clear();
+        }
+      }
       if (event instanceof NavigationEnd) {
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
           let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
@@ -66,7 +72,6 @@ export class AppComponent {
           this.loadHotjar();
         }
 
-        
         setTimeout(() => {
           this.loaded = true;
         }, 200);
@@ -100,6 +105,11 @@ export class AppComponent {
           this.router.navigate([this.navigationUrl, result['navigateId']]);
           this.navigationUrl = '';
         }
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
@@ -109,9 +119,13 @@ export class AppComponent {
         this.paneKey = result['key'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
-
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (result) {
        if(result['isActionItemPane']) {
@@ -120,6 +134,11 @@ export class AppComponent {
         this.editName = result['name'];
         this.paneKey = result['key'];
         this.isActionItemPane = result['isActionItemPane'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
        }
       }
     });
@@ -205,6 +224,7 @@ export class AppComponent {
     this.preferences.getPreferences().subscribe(result => {
       const userPiloKey = result[result.findIndex(x => x['name'] === "userPilotKey")]['value'];
       const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      let userpilotSettings: {};
       if (userPiloKey && UserPilotEnabled) {
         this.service.getUserProfileDetails().subscribe(result => {
           userpilotInitiatorSDK.init();

@@ -1,6 +1,9 @@
 import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
+import { InputFieldConfig } from 'src/app/shared-module/_config/input-field.config';
 
 @Component({
   selector: 'app-day-part-select-days',
@@ -27,10 +30,16 @@ export class DayPartSelectDaysComponent  {
   @Output() dayRemove = new EventEmitter();
   dropDownOpen = false;
   fetchDropdOwnData = false;
+  private subject: Subject<any> = new Subject();
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
   }
 
+  ngOnInit() {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchText = searchTextValue.target.value;
+    });
+  }
   ngAfterViewInit() {
     this.getData();
     if (this.form.controls[this.fields.key].value) {
@@ -94,22 +103,20 @@ export class DayPartSelectDaysComponent  {
     if (this.searchText) {
       this.params['search'] = this.searchText;
     }
-    this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
-      this.options = result.results;
-      this.valueDropDown = this.form.controls[this.fields.key].value;
-      this.fetchDropdOwnData = true;
-      if (this.isMetaDataId && this.data) {
-        let filterIdsArr = [];
-        this.metaData.map(id => {
-          let res = result.results.find(o => o.id === id);
-          filterIdsArr.push(res[this.fields.metaData.param]);
-        });
-        this.data.includeControlValues = filterIdsArr;
-        this.data.existingValue = 'true';
-        this.isMetaDataId = false;
-        this.valueChange.emit(this.data);
-      }
-    });
+    this.options = InputFieldConfig.weekArray;
+    this.valueDropDown = this.form.controls[this.fields.key].value;
+    this.fetchDropdOwnData = true;
+    if (this.isMetaDataId && this.data) {
+      let filterIdsArr = [];
+      this.metaData.map(id => {
+        let res = (InputFieldConfig.weekArray).find(o => o.id === id);
+        filterIdsArr.push(res[this.fields.metaData.param]);
+      });
+      this.data.includeControlValues = filterIdsArr;
+      this.data.existingValue = 'true';
+      this.isMetaDataId = false;
+      this.valueChange.emit(this.data);
+    }
   }
 
   search(search) {
@@ -126,16 +133,22 @@ export class DayPartSelectDaysComponent  {
   }
 
   setValue(value) {
-    const index = this.valueDropDown.findIndex(v => v.id === value.id);
-    if (index > -1) {
-      return;
-    }
     let val = [];
     if (this.form.controls[this.fields.key].value) {
       val = this.form.controls[this.fields.key].value;
     }
-    this.dayChange.emit(value);
-    val.push(value);
+    const index = val.findIndex(v => v.id === value.id);
+    if (index > -1) {
+      val.splice(index, 1);
+      this.dayRemove.emit(value.name);
+      const textareaIndex = this.textareaTags.findIndex(v => v.id === value.id);
+      if (textareaIndex > -1) {
+        this.textareaTags.splice(textareaIndex, 1);
+      }
+    } else {
+      this.dayChange.emit(value);
+      val.push(value);
+    }
     this.updateValue(val);
     this.calculateTagsShowAble();
   }
@@ -162,5 +175,10 @@ export class DayPartSelectDaysComponent  {
     val.splice(index, 1);
     this.textareaTags.splice(indexTextareaTags, 1);
     this.updateValue(val);
+  }
+
+  getFilterCount(filterData) {
+    const length = filterData[0] !== -1 ? filterData.length : 0;
+    return length;
   }
 }

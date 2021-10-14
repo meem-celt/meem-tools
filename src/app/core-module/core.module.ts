@@ -41,6 +41,12 @@ import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-
 import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/lead-pane.component';
 import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
+import { AdDetailComponent } from './ad-detail/ad-detail.component';
+import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-delivery-status.component';
+import { AdSummaryComponent } from './ad-detail/ad-summary/ad-summary.component';
+import { ProposalDetailComponent } from './proposal-detail/proposal-detail.component';
+import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
+
 @NgModule({
   declarations: [
     InfoComponent,
@@ -71,6 +77,13 @@ import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
+    ApprovalTabComponent,
+    AdDetailComponent,
+    AdDeliveryStatusComponent,
+    ApprovalTabComponent,
+    AdSummaryComponent,
+    ProposalDetailComponent,
+    ProposalLineItemDetailComponent,
     ApprovalTabComponent
   ],
   imports: [
@@ -83,7 +96,7 @@ import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-
     TooltipModule.forRoot(),
     SnackbarModule,
     RouterModule,
-    CommonPaneModule
+    CommonPaneModule,
   ],
   exports: [
     LeadGoalPaneComponent,
@@ -94,7 +107,7 @@ import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
-    ApprovalTabComponent
+    ApprovalTabComponent,
   ],
   providers: [
     SnackbarService

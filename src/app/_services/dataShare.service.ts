@@ -1,4 +1,4 @@
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
 import { DialogModel } from "../dialog-box/model/dialog.modal";
@@ -10,13 +10,13 @@ export class DataShareService {
     private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
-    private toggleUploadModal = new BehaviorSubject<{}>({'isOpened': false, 'formGroupName': null});
+    private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderState = new BehaviorSubject<boolean>(false);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
-    private toggleDialogFormModal = new BehaviorSubject<{}>({'isOpened': false, 'editObject': null, 'formGroupName': null});
+    private toggleDialogFormModal = new BehaviorSubject<{}>({ 'isOpened': false, 'editObject': null, 'formGroupName': null });
     private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
@@ -32,12 +32,12 @@ export class DataShareService {
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
-    private togglePopulateMetadataModal = new BehaviorSubject<{}>({'isOpened': false, 'id': null, 'key': null});
+    private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
     private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
-    private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName' : null});
+    private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName': null });
     private tabReload = new BehaviorSubject<string>('');
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
@@ -46,10 +46,16 @@ export class DataShareService {
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
+    private uploadDocsInfo = new BehaviorSubject<[]>([]);
+    private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
+    private checkApprovalStatus = new BehaviorSubject<boolean>(false);
     private isDocumentUploaded = new BehaviorSubject<number>(0);
+    private reloadTargeting = new BehaviorSubject<boolean>(false);
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
+    private loader = new BehaviorSubject<{}>({ loading: false });
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -68,6 +74,12 @@ export class DataShareService {
     }
     getWizardId() {
         return this.wizardId.asObservable();
+    }
+    getNotificationPermission() {
+        return this.hasNotificationPermissions.asObservable();
+    }
+    setNotificationPermission(state) {
+        this.hasNotificationPermissions.next(state);
     }
     getUploadModal() {
         return this.toggleUploadModal.asObservable();
@@ -425,7 +437,7 @@ export class DataShareService {
     getTicketsPane() {
         return this.ticketsPane.asObservable();
     }
-    
+
     toggleErrorHandlingVisible(state) {
         this.isErrorHandlingVisible.next(state);
     }
@@ -442,6 +454,14 @@ export class DataShareService {
         return this.isCampaignPushAdServer.asObservable();
     }
 
+    setUploadDocsInfo(state) {
+        this.uploadDocsInfo.next(state);
+    }
+
+    getUploadDocsInfo() {
+        return this.uploadDocsInfo.asObservable();
+    }
+        
     showDialogBox(data: DialogModel) {
         this.dialogBox.next(data);
     }
@@ -454,6 +474,28 @@ export class DataShareService {
         return this.dialogBox.asObservable();
     }
 
+    setBulkUploadDatatableSummaryStatus(status: boolean){
+        this.reloadBulkUploadDatatableSummaryStatus.next(status);
+    }
+
+    getBulkUploadDatatableSummaryStatus(){
+        return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
+    }
+
+    setReloadtargeting(state) {
+        this.reloadTargeting.next(state);
+    }
+
+    getReloadTargeting() {
+        return this.reloadTargeting.asObservable();
+    }
+
+    getApprovalRequiredStatus() {
+        return this.checkApprovalStatus.asObservable();
+    }
+    setApprovalRequiredStatus(state) {
+        this.checkApprovalStatus.next(state);
+    }
     setEntityTab(state) {
         this.entityTab.next(state);
     }
@@ -469,4 +511,11 @@ export class DataShareService {
     getToggleWidgets() {
         return this.entityTabReload.asObservable();
     }
-}    
+    setLoaderState(state) {
+        this.loader.next(state);
+    }
+
+    getLoaderState() {
+        return this.loader.asObservable();
+    }
+}

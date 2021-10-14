@@ -1,4 +1,6 @@
 import { format } from 'date-fns';
+import { storage } from 'firebase';
+import { data } from 'jquery';
 
 export class Utility {
   static validURL(str) {
@@ -21,6 +23,39 @@ export class Utility {
     let finalResult = result.charAt(0).toUpperCase() + result.slice(1);
     return finalResult;
   }
+
+  static getIdAndUrl(url) {
+    const urls = url.split("/");
+    if (Number.isInteger(Number(urls[urls.length - 1]))) {
+      url = urls.splice(0, urls.length - 1).join("/");
+      return [url, urls[urls.length - 1]]
+    } else {
+      url = urls.join("/");
+      return [url, null];
+    }
+  }
+
+  static calculateMetadataTableWidth(count) {
+    let width = 'pl-0 ';
+    if (count >= 12 && count <= 14) {
+      document.documentElement.style.setProperty('--cards-columns-count', '5');
+      width += 'col-8';
+    }
+    else if (count >= 15 && count <= 17) {
+      document.documentElement.style.setProperty('--cards-columns-count', '6');
+      width += 'col-9';
+    }
+    else if (count >= 18 && count <= 20) {
+      document.documentElement.style.setProperty('--cards-columns-count', '7');
+      width += 'col-10';
+    }
+    else if (count >= 21 && count <= 23) {
+      document.documentElement.style.setProperty('--cards-columns-count', '8');
+      width += 'col-12';
+    }
+    return width;
+  }
+
 
   static getTitleCase(string) {
     return string
@@ -70,6 +105,21 @@ export class Utility {
     }
   }
 
+  static dateTimeFormatting(dates) {
+    let newDates = [];
+
+    if (dates && dates.length > 0) {
+      dates.forEach(date => {
+        if (new Date(date)) {
+          newDates.push(format(new Date(date), "dd MMM").concat(" '", format(new Date(date), "yy")).concat(" ", format(new Date(date), "hh:mm aaaaa'M'").toUpperCase()));
+        }
+      });
+      return newDates.join(" - ");
+    } else {
+      return null;
+    }
+  }
+
   static monthFormatting(date) {
     if (date) {
       let dates = [];
@@ -105,7 +155,9 @@ export class Utility {
     let newData = {};
     if (keysConfig && Object.keys(keysConfig).length > 0) {
       Object.keys(keysConfig).forEach(key => {
-        if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
+        if (key.includes("__")) {
+          newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
+        } else if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
           newData[keysConfig[key]] = data[key];
         }
       });
@@ -119,7 +171,7 @@ export class Utility {
     var a = s.split('.');
     for (var i = 0, n = a.length; i < n; ++i) {
       var k = a[i];
-      if (k in o) {
+      if (o && typeof o === "object" && k in o) {
         o = o[k];
       } else {
         return;
@@ -151,4 +203,39 @@ export class Utility {
       return lead;
     }
   }
+
+  static fetchFieldValueFromStorage(key, storageKey, storageType, form=null) {
+    if (storageType) {
+      let value;
+      switch (storageType) {
+        case "localStorage":
+          value = JSON.parse(localStorage.getItem(storageKey));
+          break;
+        case "sessionStorage":
+          value = JSON.parse(sessionStorage.getItem(storageKey));
+          break;
+        case "form":
+          if (form && storageKey && (storageKey in form.controls)){
+            value = form.controls[storageKey].value;
+            break;
+          }
+      }
+      if (value && key) {
+        value = value[key];
+      }
+      if (value && value.hasOwnProperty("id") && value['id']) {
+        value = value['id'];
+      }
+      return value;
+    }
+  }
+
+  static deepEqual(x, y) {
+    return (x && y && typeof x === 'object' && typeof y === 'object') ?
+      (Object.keys(x).length === Object.keys(y).length) &&
+        Object.keys(x).reduce(function(isEqual, key) {
+          return isEqual && this.deepEqual(x[key], y[key]);
+        }, true) : (x === y);
+  }
+
 }

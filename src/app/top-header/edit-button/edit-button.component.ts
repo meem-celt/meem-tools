@@ -7,6 +7,7 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { WizardMainComponent } from 'src/app/wizard-single-entity/wizard-main/wizard-main.component';
 
 @Component({
   selector: 'app-edit-button',
@@ -37,7 +38,7 @@ export class EditButtonComponent implements AfterViewInit {
 
   config(url) {
     this.activeUrl = url;
-    this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
+    this.pageConfig.getButtonConfig('isEdit').subscribe(async result => {
       if (result) {
         let buttonConfig = [];
         result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
@@ -45,6 +46,9 @@ export class EditButtonComponent implements AfterViewInit {
           if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['isSetConfigType']) {
             this.setFormType(buttonConfig);
           }
+          let routes = this.router.url.split('/');
+          let id = routes[routes.length - 1];
+          this.isEditDisabled = await this.utilService.checkIfEnityEditEnabled(id,this.activeUrl);
           this.editConfig = buttonConfig[0];
         } else {
           this.editConfig = null;
@@ -54,8 +58,7 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   async toggleEdit(config) {
-    let routes = this.router.url.split('/');
-    let id = routes[routes.length - 1];
+    const id = this.utilService.getIdFroRoute();
     let isConfigDisabled = false;
     if (config && config.type) {
       await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
@@ -66,6 +69,13 @@ export class EditButtonComponent implements AfterViewInit {
         }
       });
       switch (config.type) {
+        case 'singleEntityFormWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardMainComponent, {
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
+          });
+          break;
         case 'formWizard':
           localStorage.removeItem(config.sessionStorage);
           this.modalService.show(WizardComponent, {
@@ -86,8 +96,7 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   setFormType(buttonConfig) {
-    const route = this.router.url.split('/');
-    const id = route[route.length - 1];
+    const id = this.utilService.getIdFroRoute();
     const param = buttonConfig[0]['meta']['param'].join(',');
     const url = buttonConfig[0]['meta']['url'] + 'id=' + id + '&fields=' + param + '&';
     this.service.getBaseURL(url).subscribe(result => {

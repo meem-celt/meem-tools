@@ -1,24 +1,35 @@
-<div [ngClass]="isApproval ? 'col-3 ml-3 align-right px-0' : 'col-2 ml-3 align-right px-0'" class="top-half-button" *ngIf="!pushToMultipleGoals && loaded">
-    <button *ngIf="isApproval || isToBeApprove" (click)="openConfirmModal()"
-        class="btn btn-primary btn-md t-12 align-middle h-100 text-nowrap top-half-button" style="display: block !important"> <span
-            class=" {{icon}} ic-12 mr-1" *ngIf="icon"></span>{{ buttonText }}</button>
-</div>
-<div *ngIf="pushToMultipleGoals && loaded" [ngClass]="isApproval ? 'col-3 ml-2' : 'col-2 ml-2'">
-    <div *ngTemplateOutlet="pushMultipleGoals"></div>        
-</div>
-
-<ng-template #pushMultipleGoals>
-    <button *ngIf="isApproval && adServerPush.length >= 2" (clickOutside)="show=false"
-        class="btn btn-primary btn-md t-12 align-middle" style="display: block !important">
+<div class="top-half-button col-3 ml-3 align-right px-0" *ngIf="!pushToMultipleGoals && loaded">
+    <button *ngIf="buttonGroup.length > 1" (click)="show = !show" (clickOutside)="show = false"
+        class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important">
         <div class="d-flex flex-row">
-            <span (click) = "setConfirmationText({type: 'all Ad', name : 'Push to all Ad Servers'});openConfirmModal();show=false;">
-            <span class=" {{icon}} ic-12 mr-1" *ngIf="icon"></span>
-            <span class="text-nowrap">{{ buttonText }}</span>
-            </span>
-            <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class=" ic-16 pl-2" (click)="show = !show"></span>
+            <span class="text-nowrap">Approval Actions</span>
+            <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-16 pl-2"></span>
         </div>
     </button>
-    <div class="positon-absolute dropdown-content" *ngIf="show">
-        <option class="dropdown-options cursor" *ngFor="let opt of adServerPush" (click)="setConfirmationText(opt);openConfirmModal();show=false;">{{opt.name}}</option>
+    <div class="positon-absolute dropdown-content" *ngIf="buttonGroup.length > 1 && show">
+        <div class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of buttonGroup"
+            (click)="openSidePaneorModal(opt.value)">{{ opt.name }}</div>
     </div>
-</ng-template>
+    <button *ngIf="buttonGroup.length === 1" (click)="openSidePaneorModal(buttonGroup[0].value)"
+        class="btn btn-primary btn-md t-12 align-middle h-100 text-nowrap top-half-button" style="display: block !important">
+        <span class="{{ icon }} ic-12 mr-1" *ngIf="icon"></span>{{ buttonGroup[0].name }}
+    </button>
+</div>
+
+<div *ngIf="pushToMultipleGoals && loaded" class="top-half-button col-3 ml-3 align-right px-0">
+    <button (clickOutside)="show = false" class="btn btn-primary btn-md t-12 align-middle h-100" style="display: block !important"
+        (click)="adServerPush.length === 1 ? openSidePaneorModal(adServerPush[0].type) : ''">
+        <div class="d-flex flex-row">
+            <span (click)="adServerPush.length > 1 ? openSidePaneorModal('all Ad') : ''">
+                <span class="{{ icon }} ic-12 mr-1" *ngIf="icon"></span>
+                <span class="text-nowrap">{{ buttonText }}</span>
+            </span>
+            <span *ngIf="adServerPush.length > 1" [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-16 pl-2" 
+                (click)="show = !show"></span>
+        </div>
+    </button>
+    <div class="positon-absolute dropdown-content" *ngIf="adServerPush.length > 1 && show">
+        <option class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of adServerPush" 
+            (click)="openSidePaneorModal(opt.type)">{{ opt.name }}</option>
+    </div>
+</div>

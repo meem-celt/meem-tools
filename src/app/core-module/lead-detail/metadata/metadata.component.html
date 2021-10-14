@@ -2,13 +2,21 @@
   <span class="rectangle d-flex flex-column justify-content-start px-3 py-4 loadingAnim"
     *ngFor="let data of data_dict | dictToArray: end">
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
-      *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting !='icons' && data.value.formatting !== 'array'" appEllipses>{{ data.value.value
+      *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting !='icons' && data.value.formatting !== 'array' && data.value.formatting !== 'sidePane_array'"
+      appEllipses>
+      <span>{{ data.value.value }}</span>
+    </div>
+    <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
+      *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting === 'array'" arrayExpand>{{
+      data.value.value
       }}
     </div>
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
-    *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting === 'array'" arrayExpand>{{ data.value.value
-    }}
-  </div>
+      *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting === 'sidePane_array'" arrayExpand><a
+        class="cursor" (click)="toggleApprovalPane()"
+        tooltip="{{data.value.value  ? (data.value.value| titlecase) : ''}}">{{ data.value.value
+        }}</a>
+    </div>
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
       *ngIf="!data.value.value||data.value.value=='0'||data.value.value ==' '">-</div>
     <div class="d-flex flex-row mb-1" *ngIf="data.value.formatting === 'icons'">

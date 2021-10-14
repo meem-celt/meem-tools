@@ -6,6 +6,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+
 @Component({
   selector: 'app-revenue-drill-down',
   templateUrl: './revenue-drill-down.component.html',
@@ -101,18 +103,33 @@ export class RevenueDrillDownComponent implements OnInit {
     }
   ]
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
 
-  constructor(private preferences: PrefrencesService, private service: ApiService, private dataShare: DataShareService, private router: Router, private breadcrumbService: BreadcrumbService) {
+  constructor(private preferences: PrefrencesService, private service: ApiService, 
+    private dataShare: DataShareService, private router: Router, 
+    private breadcrumbService: BreadcrumbService, private mixpanelService: MixpanelService) {
     this.dataShare.getLineItemPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getGoalPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
@@ -120,6 +137,11 @@ export class RevenueDrillDownComponent implements OnInit {
         this.revenueReconcilationToggle = result['isOpened'];
         this.reconTab = result['tab'];
         this.leadDetailInfo = { 'page': result['page'], 'id': result['id'], 'name': result['name'] };
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -129,7 +151,10 @@ export class RevenueDrillDownComponent implements OnInit {
         this.goalClickName = result['name'];
         this.reconEditTab = result['tab'];
         this.leadInfoAtGoalLevel = { 'name': result['name'], 'id': result['id'], 'leadName': result['leadName'], 'leadId': result['leadId'] };
-        if (!result['isOpened']) {
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
           this.goalClickName = '';
           this.reconEditTab = '';
           this.leadInfoAtGoalLevel = {};
@@ -144,7 +169,6 @@ export class RevenueDrillDownComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    // document.documentElement.style.setProperty('--backgroundImageHeight', "60vh");
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
@@ -191,6 +215,7 @@ export class RevenueDrillDownComponent implements OnInit {
   }
 
   getRevenueSummaryData(params) {
+    this.startTime = new Date().getTime();
     this.pipelineData = '';
     this.summaryData = {};
 
@@ -204,6 +229,8 @@ export class RevenueDrillDownComponent implements OnInit {
       this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
         this.summaryData = res;
         this.pipelineData = (res.total_delivered_revenue).toString();
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent();
       });
     } else {
       this.useCurrencyFormat = false;
@@ -279,12 +306,17 @@ export class RevenueDrillDownComponent implements OnInit {
     }
   }
 
-  ngOnDestroy() {
-    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
-  }
-
   toggleView(event) {
     this.expandTableView = event;
     this.dataShare.togglDataTableExpanded(event);
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Revenue Drilldown', false, this.startTime, this.endTime);
+  }
+
+  ngOnDestroy() {
+    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
   }
 }

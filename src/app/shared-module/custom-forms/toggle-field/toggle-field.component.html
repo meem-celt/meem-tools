@@ -1,9 +1,10 @@
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <div class="sbh-10 ts6 sgt-color text-uppercase">
-        {{ fields.label }}
+    <div class="d-flex align-items-center">
+        <span class="sbh-10 ts6 sgt-color text-uppercase">{{ fields.label }}</span>
+        <app-label-tooltip [fields]="fields" [form]="form"></app-label-tooltip>
     </div>
     <label class="switch" [style.width.px]="width">
-        <input type="checkbox" id="togBtn" [checked]="active" (change)="active=!active;change($event);">
+        <input type="checkbox" id="togBtn" [checked]="active" (change)="active=!active;change($event);" [ngClass]="{'error':form.get(fields.key).errors?.customError }">
         <div class="slider round t-12" [style]="'--toggleFieldTransformValue:' + sliderProperty">
            <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName }}</span>
         </div>

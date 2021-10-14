@@ -1,15 +1,20 @@
 <div [formGroup]="form" class="form-group has-feedback">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
-  <label *ngIf="fields.showLabel && isSameComponent" [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''" class="text-uppercase ts6 " [attr.for]="fields.key">
+  <label *ngIf="fields.showLabel && isSameComponent" [id]="fields.key+'label'"
+    [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''"
+    class="text-uppercase ts6 " [attr.for]="fields.key">
     <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
     <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-</label>
+  </label>
   <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">
-    <input class="form-control h-100" [ngClass]="datepickerOpen ? 'input-focus-blue' : ''"
-      [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDatepicker [minDate]="minDate" [(bsValue)]="preselect"
-      [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)"
-      (bsValueChange)="onValueChange($event)" #singleDatePicker #dp="bsDatepicker" autocomplete="off" (keypress)="$event.preventDefault()" />
-    <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center h-100">
+    <input class="form-control h-100"
+      [ngClass]="{'input-focus-blue' : datepickerOpen, 'error': form.get(fields.key).errors?.customError}"
+      [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDatepicker [minDate]="minDate"
+      [(bsValue)]="preselect" [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)"
+      (bsValueChange)="onValueChange($event)" #singleDatePicker #dp="bsDatepicker" autocomplete="off"
+      (keypress)="$event.preventDefault()"/>
+    <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center h-100"
+      [ngClass]="{'error-button':form.get(fields.key).errors?.customError }">
       <button type="button" class="btn btn-default" (click)="singleDatePicker.click()">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>

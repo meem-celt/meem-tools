@@ -1,0 +1,10 @@
+.goal {
+    .delete-btn {
+        display: none;
+    }
+    &:hover {
+        .delete-btn {
+            display: block;
+        }   
+    }
+}

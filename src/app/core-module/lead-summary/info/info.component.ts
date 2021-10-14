@@ -1,6 +1,7 @@
 import { Component, Input, OnInit } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { MixpanelService } from '../../../_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -15,8 +16,13 @@ export class InfoComponent implements OnInit {
   tabConfig = 'InfoWidget';
   loaded = false;
   widgets: any;
+
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   objectData: [];
-  constructor(private service: ApiService,
+  constructor(private service: ApiService, private mixpanelService: MixpanelService,
     private utils: UtilsService,private dataShare: DataShareService) {
       this.widgets = {
         "Campaign": [],
@@ -31,6 +37,7 @@ export class InfoComponent implements OnInit {
   }
 
   getData() {
+    this.startTime = new Date().getTime();
     this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
       let widget = result[0].tab;
       Object.keys(this.widgets).forEach(key => {
@@ -49,11 +56,20 @@ export class InfoComponent implements OnInit {
           }
         })
       })
+    this.endTime = new Date().getTime();
+    this.mixpanelWidgetEvent();
     });
     setTimeout(() => {
       this.loaded = true;
     }, 5000);
   }
+
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Campaigns, Leads, Goals', false, this.startTime, this.endTime);
+  }
+  
 
   getDynamicTab(objectState) {
     let element = objectState.toLowerCase();

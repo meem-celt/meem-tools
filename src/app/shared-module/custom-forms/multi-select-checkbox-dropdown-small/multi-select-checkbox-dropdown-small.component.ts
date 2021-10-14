@@ -40,9 +40,9 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   }
 
   ngAfterViewInit() {
-    if(this.fields.options){
+    if (this.fields.options) {
       // if component is toggle b/w two graphs, do not set default value
-      if(!this.fields['toggle']) {
+      if (!this.fields['toggle']) {
         this.form.controls[this.fields.key].setValue([{ 'id': 0, 'name': 'All' }]);
       }
     }
@@ -142,7 +142,6 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       }
     }
   }
-
 
   // Lazyload Callback
   onScroll(event) {

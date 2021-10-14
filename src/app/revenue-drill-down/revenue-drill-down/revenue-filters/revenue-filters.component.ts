@@ -5,6 +5,8 @@ import { FormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+
 @Component({
   selector: 'app-revenue-filters',
   templateUrl: './revenue-filters.component.html',
@@ -28,7 +30,8 @@ export class RevenueFiltersComponent implements OnInit {
   constructor(
     private service: ApiService,
     private dataShare: DataShareService,
-    private fieldCS: FieldControlService,) {
+    private fieldCS: FieldControlService,
+    private mixpanelService: MixpanelService) {
     this.form = this.fieldCS.toFormGroup([]);
   }
 
@@ -156,16 +159,19 @@ export class RevenueFiltersComponent implements OnInit {
 
   onSubmit() {
     let submissionData = {};
+    let mixpanelData = {};
     if (this.formFields && this.form_name === 'Revenue Drill-Down') {
       this.formFields.forEach(field => {
         if (field.key === 'drilldownDimension') {
           if (this.form.controls[field.key].value) {
             submissionData['dimension_id'] = this.form.controls[field.key].value.id;
+            mixpanelData['Dimension'] = this.form.controls[field.key].value.name;
           }
         }
         if (field.key === 'org') {
           if (this.form.controls[field.key].value) {
             submissionData['orgId'] = this.form.controls[field.key].value.id;
+            mixpanelData['Org'] = this.form.controls[field.key].value.name;
           }
         }
         if (this.params && this.params.hasOwnProperty(field.key) && field['metaData']) {
@@ -180,6 +186,9 @@ export class RevenueFiltersComponent implements OnInit {
             submissionData['startDate'] = format(startOfMonth(new Date()), 'yyyy-MM-dd');
             submissionData['endDate'] = format(endOfMonth(new Date()), 'yyyy-MM-dd')
           }
+          
+          mixpanelData['MonthFrom'] = format(new Date(submissionData['startDate']), "MMM '\''") + format(new Date(submissionData['startDate']), "yy");
+          mixpanelData['MonthTo'] = format(new Date(submissionData['endDate']), "MMM '\''") + format(new Date(submissionData['endDate']), "yy");
         }
       });
     } else {
@@ -188,14 +197,17 @@ export class RevenueFiltersComponent implements OnInit {
           let names = this.form.controls[field.key].value.map(item => item.name);
           if (names && !names.includes('All')) {
             submissionData['partner__name'] = names;
+            mixpanelData['IndirectPartner'] = names;
             this.selectedPartners.emit(this.form.controls[field.key].value);
           } else {
+            mixpanelData['IndirectPartner'] = 'All';
             this.selectedPartners.emit(this.programmaticPartners);
           }
         }
         if (field.key === 'inventory_type') {
           if (this.form.controls[field.key].value !== 'All') {
             submissionData['inventory_type'] = this.form.controls[field.key].value;
+            mixpanelData['IndirectPartner'] = this.form.controls[field.key].value;
           } else {
             delete submissionData['inventory_type'];
           }
@@ -206,9 +218,13 @@ export class RevenueFiltersComponent implements OnInit {
           } else {
             submissionData['date__range'] = format(subMonths(startOfMonth(new Date()), 1), 'yyyy-MM-dd') + ',' + format(subMonths(endOfMonth(new Date()), 1), 'yyyy-MM-dd');
           }
+          
+          mixpanelData['DateFrom'] = new Date(submissionData['date__range'].split(',')[0]).toISOString();
+          mixpanelData['DateTo'] = new Date(submissionData['date__range'].split(',')[1]).toISOString();
         }
       })
     }
+    this.mixpanelService.reportRefreshed(this.filterTitle, mixpanelData, this.isReset);
     this.displayDataChange.emit(submissionData);
   }
 

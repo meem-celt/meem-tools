@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges, AfterViewChecked, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -41,6 +41,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   failureToast;
   customTabs = [];
   orignalCustomTabDataLength = 0;
+  dynamicFormLoading = false;
+  dynamicFormData: any;
   private routeSub: Subscription;
 
   addMore: string = "";
@@ -58,7 +60,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     private fb: FormBuilder,
     private snackbarService: SnackbarService,
     private route: ActivatedRoute,
-    private utilService:UtilsService) {
+    private cdr: ChangeDetectorRef, private utilService: UtilsService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -82,7 +84,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   ngAfterViewChecked() {
-    this.checkForValidation();
     this.dynamicValueChangeListener();
   }
 
@@ -138,24 +139,30 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     if (this.pageId) {
       this.form['isEditForm'] = true;
     }
-    let feild = this.allFormConfigurations[form_name][0].fields.filter(el => !el.metaData['isCustomField']).map(el => el.key).join(',');
+    let field = this.allFormConfigurations[form_name][0].fields.filter(el => !el.metaData['isCustomField']).map(el => el.key).join(',');
 
     const datepickerRangeField = this.allFormConfigurations[form_name][0].fields.filter(el => el.controlType === 'datepickerRange');
     if (datepickerRangeField.length > 0) {
       if (datepickerRangeField[0] && datepickerRangeField[0].metaData) {
         if (datepickerRangeField[0].metaData['range_keys']) {
-          feild = feild.concat(',' + Object.keys(datepickerRangeField[0].metaData['range_keys']).map(el => datepickerRangeField[0].metaData['range_keys'][el]).join(','));
+          field = field.concat(',' + Object.keys(datepickerRangeField[0].metaData['range_keys']).map(el => datepickerRangeField[0].metaData['range_keys'][el]).join(','));
         }
       }
     }
 
     // Check for Custom Fields
     if (this.allFormConfigurations[form_name][0].fields.some(el => el.metaData['isCustomField'])) {
-      feild = feild.concat(',' + 'customFields');
+      field = field.concat(',' + 'customFields');
     }
 
 
     this.allFormConfigurations[form_name][0].fields.forEach(element => {
+      if (element.metaData && element.metaData.dynamicFormLoading) {
+        this.dynamicFormData = element.metaData.dynamicFormLoading;
+        if (this.dynamicFormData.storageType == "sessionStorage" && this.dynamicFormData.storageKey) {
+          this.dynamicFormLoading = true;
+        }
+      }
       this.overAllFormFields.push(element);
     });
     if (form_config[0] && form_config[0].url) {
@@ -164,7 +171,14 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.failureToast = form_config[0].error_snackbar.message;
     }
     if (this.submitingUrl) {
-      this.service.getBaseURL(this.submitingUrl + this.pageId + '/?depth=1&fields=' + feild).subscribe(res => {
+      this.service.getBaseURL(this.submitingUrl + this.pageId + '/?depth=1&fields=' + field).subscribe(res => {
+        if (this.dynamicFormLoading && res.hasOwnProperty(this.dynamicFormData.key)) {
+          let data = {};
+          let value = (res[this.dynamicFormData.key].name).toLowerCase();
+          value = value.split(' ').join('_');
+          data[this.dynamicFormData.key] = value;
+          sessionStorage.setItem(this.dynamicFormData.storageKey, JSON.stringify(data));
+        }
         if (res) {
           this.formValues[form_name] = res;
           this.loadForm(form_name);
@@ -178,7 +192,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.service.getFormGroupConfiguration(form_name).subscribe(result => {
         this.formLoaderCounter += 1;
         if (result && result.results) {
-          this.allFormConfigurations[form_name] = result.results;    
+          this.allFormConfigurations[form_name] = result.results;
           this.getFormValues(form_name, result.results);
         }
         if (this.formLoaderCounter % this.activePresetType.length === 0) {
@@ -224,7 +238,18 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   loadForm(formName) {
-    const formConfig = this.allFormConfigurations[formName];
+    let formConfig = this.allFormConfigurations[formName];
+    if(formConfig[0].meta && formConfig[0].meta.hasOwnProperty('dynamicFormLoading')){
+      let dynamicFormLoading = formConfig[0].meta.dynamicFormLoading;
+      if(dynamicFormLoading.storageType && dynamicFormLoading.storageType=="sessionStorage" && sessionStorage.hasOwnProperty(dynamicFormLoading.storageKey)){
+        let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
+        formName = formName +'_'+storageKey[dynamicFormLoading.key];
+        if(!this.allFormConfigurations.hasOwnProperty(formName)){
+          this.getFormConfiguration(formName, 1, true);
+        }
+        formConfig = this.allFormConfigurations[formName];
+      }
+    }
     if (formConfig) {
       for (let index = 0; index < formConfig.length; index++) {
         const config = formConfig[index];
@@ -281,7 +306,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
         let isFormControlValid = false;
         if (this.form && this.form.value && this.form.value[array_name]) {
           this.form.value[array_name].some(val => {
-            // check for the first feild having valid data and return
+            // check for the first field having valid data and return
             if (!isFormControlValid) {
               Object.keys(val).forEach(key => {
                 if (val[key] !== undefined) {
@@ -334,13 +359,15 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     if (patchData) {
       this.service.putFormDataBaseURL(this.submitingUrl, this.pageId, patchData).subscribe((result) => {
         if (result) {
-          this.utilService.setToast(this.successToast,'success');
+          this.utilService.setToast(this.successToast, 'success');
+          //this.setToast(this.successToast);
           this.disableUpdate.emit(false);
           this.formLoad.emit(true);
         }
       }, err => {
         if (err) {
-          this.utilService.setToast(this.failureToast,'error');
+          this.utilService.setToast(this.failureToast, 'error');
+          //this.setToast(this.failureToast);
           this.disableUpdate.emit(false);
           this.formLoad.emit(true);
         }
@@ -368,12 +395,12 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
                   if (result) {
                     customValuesUpdated += 1;
                     if (customValuesUpdated == customTabsValue.length) {
-                      this.utilService.setToast(tab.success_snackbar.message,'success');
+                      this.utilService.setToast(tab.success_snackbar.message, 'success');
                     }
                   }
                 }, err => {
                   if (err) {
-                    this.utilService.setToast(tab.error_snackbar.message,'error');
+                    this.utilService.setToast(tab.error_snackbar.message, 'error');
                   }
                 });
               } else {
@@ -413,6 +440,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   resetForm() {
+    this.loaded = false;
+    this.allFormConfigurations = {};
     this.formReloaded = false;
     this.form = this.fieldCS.toFormGroup([]);
     this.formValues = {};
@@ -429,33 +458,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   checkForValidation() {
     let isValid = true;
-    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
-      isValid = false;
-    } else {
-      if (this.overAllFormFields && this.overAllFormFields.length > 0) {
-        this.overAllFormFields.some(res => {
-          if (res.required) {
-            if (Array.isArray(this.form.getRawValue()[res.key])) {
-              if (this.form.getRawValue()[res.key].length <= 0) {
-                isValid = false;
-              }
-            } else {
-              if (this.form.getRawValue()[res.key] || this.form.getRawValue()[res.key] === 0) {
-                if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-                  isValid = false;
-                }
-              } else {
-                isValid = false;
-              }
-            }
-          } else {
-            if (this.form.controls && this.form.controls[res.key] && this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-              isValid = false;
-            }
-          }
-        });
-      }
-    }
+    isValid = this.fieldCS.checkForValidation(this.form, this.overAllFormFields, []);
     if (isValid) {
       this.disableUpdate.emit(false);
     } else {

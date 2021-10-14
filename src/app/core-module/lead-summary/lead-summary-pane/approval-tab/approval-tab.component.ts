@@ -109,12 +109,12 @@ export class ApprovalTabComponent implements OnInit {
             this.dataShare.closeDialogBox();
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully','success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
           }
         }, err => {
           this.isLeadApproving = false;
           this.dataShare.closeDialogBox();
-          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved','error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'),'error');
         });
       } else {
         this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
@@ -131,6 +131,7 @@ export class ApprovalTabComponent implements OnInit {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
             this.dataShare.toggleReloadDatatable(true);
             this.getApprovalStatus(this.leadId);
+            this.dataShare.setApprovalRequiredStatus(true);
           }
         }, err => {
           if(err) {

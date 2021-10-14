@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -35,7 +36,8 @@ export class DateRangePickerComponent implements AfterViewInit {
   isDatePickerRange = false;
 
   constructor(private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef,
+    private service: ApiService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default date-range-picker-text',
@@ -64,12 +66,12 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     if (this.fields["metaData"]["right30"]) {
       this.bsConfig.containerClass += ' datepicker-right-90';
-    } 
+    }
     if (this.fields["metaData"]["left120"]) {
       this.bsConfig.containerClass += ' datepicker-left-120';
     }
     if (this.fields["metaData"]["maxDate"]) {
-      switch(this.fields["metaData"]["maxDate"]) {
+      switch (this.fields["metaData"]["maxDate"]) {
         case "today":
           this.maxDate = new Date();
           break;
@@ -89,7 +91,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.fields["queryOperator"] = "__range";
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val === null){
+      if (val === null) {
         this.datePickerRangeRef.nativeElement.value = null;
         this.preselect = null;
       }
@@ -103,10 +105,11 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.setDisabledValue();
     }
     this.dataShare.getDropDownStateForFilter().subscribe(res => {
-      if(res && !this.datepickerOpen){
+      if (res && !this.datepickerOpen) {
         this.datepicker.hide();
       }
      });
+    this.setByDefaultValue();
     this.cdr.detectChanges();
   }
 
@@ -149,7 +152,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    if(this.datepickerOpen) {
+    if (this.datepickerOpen) {
       this.form.controls[this.fields.key].markAsTouched();
     }
     let value = null
@@ -159,6 +162,7 @@ export class DateRangePickerComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(null);
     }
+    this.cdr.detectChanges();
   }
 
   getDateValue() {
@@ -176,6 +180,36 @@ export class DateRangePickerComponent implements AfterViewInit {
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
+    }
+  }
+
+  checkIfDisabled() {
+    if(this.fields && this.fields.metaData && this.fields.metaData['isDisabled']) {
+      this.setDisabledValue();
+      this.fields.disabled = true;
+      this.form.controls[this.fields.key].disable();
+    }
+  }
+
+  setByDefaultValue() {
+    if (this.fields && this.fields.key && this.fields.metaData && this.fields.metaData['setDefaultData'] && this.form && this.form.controls[this.fields.key] && !this.form['isEditForm']) {
+      let meta = this.fields.metaData['setDefaultData'];
+      if (this.form.controls[meta['lookUpKey']]) {
+        this.form.controls[meta['lookUpKey']].valueChanges.subscribe(val => {
+          if (val && !this.form.controls[this.fields.key].value) {
+            const lookUpId = this.form.controls[meta['lookUpKey']].value.id;
+            this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
+              if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {
+                this.form.controls[this.fields.key].setValue(res.results[0][meta['range_keys']['start_date']] + "," + res.results[0][meta['range_keys']['end_date']]);
+                this.getDateValue();
+                this.checkIfDisabled();
+              }
+            });
+          } else {
+            this.form.controls[this.fields.key].setValue(null);
+          }
+        });
+      }
     }
   }
 

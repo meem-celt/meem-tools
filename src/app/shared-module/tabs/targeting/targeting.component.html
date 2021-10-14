@@ -1,10 +1,5 @@
 <app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded && insideWizard">
-    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
-        <span class="sr-only">Loading...</span>
-    </div>
-</div>
 <div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'wizard-pane' : 'targeting'"
     class="white-background row rounded m-0 h-100" *ngIf="loaded">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
@@ -18,14 +13,14 @@
         <hr class="mt-0">
         <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
             <div *ngFor="let presetType of activePresetType"
-                (click)="onTabSelect(presetType.form__name, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
-                [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+                (click)="onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
+                [ngClass]="isTabActive(presetType.code) ? 'active' :''">
                 <div class="d-flex justify-content-between align-items-center">
-                    <span class="t-12 text-nowrap"
-                        [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">
-                        {{ presetType.displayName ? presetType.displayName : presetType.name }}<i class="targeting_count_icon icon"
-                            *ngIf="showFormMarker(presetType.form__name)"></i></span>
-                    <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'"
+                    <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.code) ? 'd-color' : 'l-color'">
+                        {{ presetType.displayName ? presetType.displayName : presetType.name }}
+                        <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
+                        <i class="targeting_count_icon icon" *ngIf="showFormMarker(presetType.code)"></i></span>
+                    <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"
                         class="icon2-chevron-right ic-10 d-color"></span>
                 </div>
             </div>
@@ -48,7 +43,7 @@
                         <li role="menuitem" *ngFor="let presetType of activePresetType;" >
                             <a class="dropdown-item" 
                                 (click)="showPresetDropDown = !showPresetDropDown;
-                                onTabSelect(presetType.form__name, presetType.displayName ? presetType.displayName : presetType.name);">
+                                onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);">
                               {{ presetType.displayName ? presetType.displayName : presetType.name }}
                             </a>
                         </li>
@@ -64,8 +59,8 @@
                     <div class="dropdown-content" *ngIf="showPresetDropDown">
                         <div class="p-3 t-14 d-color d-flex align-items-center dropdown-item cursor"
                             *ngFor="let presetType of activePresetType"
-                            (click)="showPresetDropDown = !showPresetDropDown;onTabSelect(presetType.form__name, presetType.displayName ? presetType.displayName : presetType.name);"
-                            [ngClass]="isTabActive(presetType.form__name) ? 'active-item': ''">
+                            (click)="showPresetDropDown = !showPresetDropDown;onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);"
+                            [ngClass]="isTabActive(presetType.code) ? 'active-item': ''">
                             <span class="text-nowrap">{{ presetType.displayName ? presetType.displayName : presetType.name }}</span>
                         </div>
                     </div>
@@ -75,7 +70,7 @@
                 </div>
             </div>
             <br *ngIf="presetShowDropDown">
-            <div class="form-elements" [ngClass]="insideWizard ? 'h-100': 'targeting-form-height'" >
+            <div class="form-elements" [ngClass]="{'h-100': insideWizard, 'targeting-form-height': !insideWizard, 'overflow-hidden' : isContentTreeTargeting(formFields)}" >
                 <div class="p-3 h-100">
                     <div class="h-100 overflow-y" *ngIf="isFormArray">
                         <div *ngIf="formFields">
@@ -91,7 +86,10 @@
                             </app-form-array>
                         </div>
                     </div>
-                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields)">
+                    <div class="" *ngIf="!isFormArray && isContentTreeTargeting(formFields)">
+                        <app-content-tree-wrapper [insideWizard]="insideWizard" [form]="form"></app-content-tree-wrapper>
+                    </div>
+                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields) && !isContentTreeTargeting(formFields)">
                         <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
                             (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
                     </div>

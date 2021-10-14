@@ -26,3 +26,32 @@
     width: 240px;
     height: 240px;
 }
+
+.supporting-doc-wrapper {
+    border: 1px solid $gainsboro;
+    height: 70px;
+    border-radius: 4px;
+    cursor: pointer;
+    .supporting-doc-inner-wrapper {
+        background-color: $white-lilac;
+        .file-icon {
+            height: 100%;
+            display: flex;
+            font-size: 24px;
+            color: #808080;
+            justify-content: center;
+            align-items: center;
+        }
+    }
+}
+
+.field-btn-upload {
+    &.btn-upload {
+        padding: 0;
+        margin-top: 1px;
+        span {
+            border: 1px solid;
+            vertical-align: top;
+        }
+    }
+}

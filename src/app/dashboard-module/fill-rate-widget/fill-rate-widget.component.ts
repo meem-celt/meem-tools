@@ -3,6 +3,7 @@ import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/ske
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-fill-rate-widget',
@@ -26,8 +27,13 @@ export class FillRateWidgetComponent implements OnInit {
   }
   fillRate = 0;
   updatedTimeStamp = new Date();
+  
+  // Mixpanel
+  startTime: number;
+  endTime: number;
 
-  constructor(private apiService: ApiService) { }
+  constructor(private apiService: ApiService,
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit() {
     this.changeDateRange(false);
@@ -46,6 +52,7 @@ export class FillRateWidgetComponent implements OnInit {
   }
 
   getData() {
+    this.startTime = new Date().getTime();
     this.resultArrived = false;
     this.fillRate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
@@ -60,6 +67,8 @@ export class FillRateWidgetComponent implements OnInit {
           this.fillRate = 0;
         }
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     })
 
     // Get Fill Rate Updated Timestamp
@@ -76,5 +85,10 @@ export class FillRateWidgetComponent implements OnInit {
         this.resultArrived = true;
       }, 100);
     })
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Fill Rate', false, this.startTime, this.endTime);
   }
 }

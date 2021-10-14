@@ -14,7 +14,7 @@
         <div class="d-flex flex-row"  *ngIf='!a.value.timeZone'>
         <div class="row-main rounded mr-2 mt-2 py-2 disable"  >
           <!-- <div class="px-3 py-2 d-color font-italic" *ngIf = 'excludeTimeIdArr[i].errorMessage'>{{excludeTimeIdArr[i].errorMessage}}</div> -->
-          <div class="row d-flex mx-2 mt-2" [ngClass]="{'overlay': excludeTimeIdArr[i].disable}">
+          <div class="row d-flex mx-2 mt-2" [ngClass]="{'overlay-disable': excludeTimeIdArr[i].disable}">
             <div *ngFor="let field of formFields" style= "position: relative;"
             [ngClass]= "field.key !== 'timeZone' ? 'mx-3' : 'mx-0'"> 
                 <div class="custom-control custom-checkbox d-flex px-0 mx-0" *ngIf="field.key == 'timeZone'"

@@ -5,9 +5,9 @@ import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, compareAsc, isPast, differenceInDays, differenceInSeconds } from 'date-fns';
+import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns';
 import { environment } from 'src/environments/environment';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-list-pie-widget',
@@ -41,8 +41,8 @@ export class ListPieWidgetComponent implements OnInit {
   dropdownOptions1 = [];
   dropdownOptions2 = [
     { label: 'Today', value: 'today' },
-    { label: 'MTD', value: 'mtd' },
-    { label: 'YTD', value: 'ytd' }
+    { label: 'This Month', value: 'mtd' },
+    { label: 'This Year', value: 'ytd' }
   ];
   dropdownOptions3 = [
     { label: 'My View', value: 'my view' },
@@ -63,11 +63,11 @@ export class ListPieWidgetComponent implements OnInit {
   next: any;
   fetchNext = false;
 
-  constructor(
-    private service: ApiService,
-    private formatDatePipe: FormatDatePipe
-  ) { 
-  }
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private service: ApiService, private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
     if (this.type != 'tickets') {
@@ -102,15 +102,13 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   async getData() {
+    this.startTime = new Date().getTime();
     this.resultArrived = false;
     this.disabled = true;
 
     this.dropdownCount = 0;
     let date1: any;
     let date2: any;
-    let month1: any;
-    let month2: any;
-    let months = '';
     let dates = '';
     let status = '';
     let statusTitle = '';
@@ -180,15 +178,13 @@ export class ListPieWidgetComponent implements OnInit {
         date1 = date1.toISOString();
         date2 = date2.toISOString();
       } else {
-        month1 = date1.getMonth()+1;
-        month2 = date2.getMonth()+1;
-        date1 = format(date1, 'dd');
-        date2 = format(date2, 'dd');
+        date1 = format(date1, "dd'-'MM");
+        date2 = format(date2, "dd'-'MM");
       }
     }
 
     dates = date1 + ',' + date2;
-    months = month1 + ',' + month2;
+    
     if (this.config['view'] == 'both') {
       if (statusTitle == 'Overdue' && this.selectedOption2['value'] == 'today') {
         this.data = [];
@@ -216,7 +212,7 @@ export class ListPieWidgetComponent implements OnInit {
       }
     } else {
       if (this.type == 'special_dates') {
-        let url = this.config['dataUrl'][this.selectedOption4['value']].replace("{0}", dates).replace("{2}", months).replace("{1}", this.user);
+        let url = this.config['dataUrl'][this.selectedOption4['value']].replace("{0}", dates).replace("{1}", this.user);
         await this.service.getListPieWidgetData(url).toPromise().then((result) => {
           this.dropdownCount = result["recordsTotal"];
           let newData = result["results"];
@@ -353,6 +349,8 @@ export class ListPieWidgetComponent implements OnInit {
     if (!this.initialLoad) {
       this.initialLoad = true;
     }
+    this.endTime = new Date().getTime();
+    this.mixpanelWidgetEvent();
   }
 
   async fetchNextData() {
@@ -532,7 +530,7 @@ export class ListPieWidgetComponent implements OnInit {
     } else if (isSameDay(date, tomorrow)) {
       return '';
     } else {
-      return this.formatDatePipe.transform(date.toString());
+      return format(date, "dd MMM '\''") + format(date, "yy");
     }
   }
 
@@ -599,7 +597,7 @@ export class ListPieWidgetComponent implements OnInit {
     if (value[args1] == '' || value[args1] == null) {
       return '';
     } else {
-      return this.formatDatePipe.transform(new Date(value[args1]).toString());
+      return format(new Date(value[args1]), "dd MMM '\''") + format(new Date(value[args1]), "yy");
     }
   }
 
@@ -612,7 +610,7 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   specialDate(value: Array<string>, args1: string): string {
-    return this.formatDatePipe.transform(new Date(value[value[args1].toLowerCase().replace(" ", "_")]).toString());
+    return format(new Date(value[value[args1].toLowerCase().replace(" ", "_")]), "dd MMM '\''") + format(new Date(value[value[args1].toLowerCase().replace(" ", "_")]), "yy");
   }
 
   dropdownEvent1(event) {
@@ -670,5 +668,10 @@ export class ListPieWidgetComponent implements OnInit {
 
     this.PieGraph = false;
     this.getData();
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated(this.title, false, this.startTime, this.endTime);
   }
 }

@@ -24,7 +24,11 @@ export class DialogComponent {
           this.dialog = dialog;
           this.isSubmit = false;
           setTimeout(() => {
-            this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md'}); 
+            if(dialog['isBackdropDisabled']) {
+              this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md',  backdrop  : 'static', keyboard  : false},); 
+            } else {
+              this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md'}); 
+            }
           }, 50);
         }
       }
