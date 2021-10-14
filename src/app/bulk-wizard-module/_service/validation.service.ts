@@ -1,15 +1,19 @@
+import { Output } from "@angular/core";
 import { FormGroup } from "@angular/forms";
 import { FieldControlService } from "src/app/shared-module/custom-forms/_service/field-control.service";
 import { ApiService } from "src/app/_services/api.service";
+import { DataShareService } from "src/app/_services/dataShare.service";
 
 export class BulkWizardValidationService {
     adServerList: [];
     formGroupConfigAdServer: any = {};
     leadType: string;
+    count = 0;
 
 
     constructor(private fieldCS: FieldControlService,
-        private api: ApiService) {
+        private api: ApiService,
+        private dataShare: DataShareService) {
             this._leadType();
             this.setAdserversList();
     }
@@ -44,6 +48,12 @@ export class BulkWizardValidationService {
                             result.results[0].fields.push(...extraFields);
                         }
                         Object.assign(this.formGroupConfigAdServer, { [adServer['name']]: result });
+                    }
+                    this.count += 1;
+                    if (this.adServerList.length === this.count) {
+                        setTimeout(() => {
+                            this.dataShare.setBulkUploadValidationReady(true);
+                        }, 500);
                     }
                 })
             });

@@ -56,6 +56,7 @@ export class DataShareService {
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
+    private bulkUploadValidationReady = new Subject<boolean>();
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -518,4 +519,14 @@ export class DataShareService {
     getLoaderState() {
         return this.loader.asObservable();
     }
+
+    setBulkUploadValidationReady(state) {
+        this.bulkUploadValidationReady.next(state);
+    }
+
+    getBulkUploadValidationReady() {
+        return this.bulkUploadValidationReady.asObservable();
+    }
+
+    
 }
