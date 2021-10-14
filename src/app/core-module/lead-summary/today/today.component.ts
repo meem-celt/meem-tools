@@ -25,7 +25,6 @@ export class TodayComponent implements OnInit {
   widgets = [];
   constructor(private service: ApiService,  private utils: UtilsService,
     private mixpanelService: MixpanelService) { 
-    this.data = new TodaySummary();
     this.date = new Date();
     this.today = format(this.date, 'yyyy-MM-dd');
   }
