@@ -29,7 +29,7 @@ export class OverallLoaderComponent {
   }
 
   get statusText() {
-    return "Updating Goals";
+    return "Progress";
   }
 
 }
