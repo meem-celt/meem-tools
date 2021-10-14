@@ -84,6 +84,8 @@ export class GoalListingComponent implements OnInit, OnChanges {
         this.goalTemplateFormGroup[adserver].controls['goalTemplate'].valueChanges.subscribe(result => {
           if (result) {
             this.savePresetDataToCurrentGoal(result, adserver);
+          } else {
+            Object.assign(this.goalTemplateData, {[adserver]: {}});
           }
         });
       }
