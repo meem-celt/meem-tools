@@ -13,8 +13,8 @@ import { format } from 'date-fns';
   animations: [topHalfLoadingAnimation]
 })
 export class TodayComponent implements OnInit {
-  minDigit = 2;
-  data: TodaySummary;
+
+  tabConfig = 'TodayWidget';
   loaded = false;
 
   // Mixpanel
@@ -22,6 +22,7 @@ export class TodayComponent implements OnInit {
   endTime: number;
   date: Date;
   today: string;
+  widgets = [];
   constructor(private service: ApiService,  private utils: UtilsService,
     private mixpanelService: MixpanelService) { 
     this.data = new TodaySummary();
@@ -35,31 +36,26 @@ export class TodayComponent implements OnInit {
 
   getTodayData() {
     this.startTime = new Date().getTime();
-    const minDigitLocal = this.minDigit;
-    Object.keys(this.data).forEach((obj: any) => {
-      let today = this.today;
-      if (this.data[obj].objectState && this.data[obj].objectStateKey) {
-        this.service.getObjectStateCount(this.data[obj].url, this.data[obj].objectStateKey).subscribe((result:number) => {
-          this.data[obj].value = result;
-        })
-      } else {
-        this.service.getCountOnDateRange(this.data[obj].url, today).subscribe(result => {
-          this.data[obj].value = result;
-        })
-      }
-      this.loaded = true;
-      for (const key in this.data) {
-        if (minDigitLocal < this.data[key].toString().length) {
-          this.minDigit = this.data[key].toString().length;
+    this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
+      let widget = result[0].tab;
+      widget.forEach(today => {
+        let info = {};
+        if (today.countEndPoint.includes('dateRange')) {
+          today.countEndPoint = today.countEndPoint.replace('{dateRange}', this.today);
         }
-      }
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
+        this.service.getWidgetCount(today.countEndPoint).subscribe(res => {
+          info['key'] = today.name;
+          info['name'] = today.displayName;
+          info['count'] = res;
+          this.widgets.push(info);
+        });
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent();
+      });
+      setTimeout(() => {
+        this.loaded = true;
+      }, 2000);
     });
-  }
-
-  getNumberToMinDigit(number) {
-    return (number).toLocaleString('en-US', {minimumIntegerDigits: this.minDigit, useGrouping:false});
   }
 
   // Function for Mixpanel Tracking
@@ -77,5 +73,9 @@ export class TodayComponent implements OnInit {
         this.utils.addEntityTab(config.results[0]);
       }
     });
+  }
+
+  getCapitalize(str) {
+    return this.utils.getStrWithoutUnderscores(str);
   }
 }

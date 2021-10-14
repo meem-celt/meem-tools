@@ -462,7 +462,7 @@ export class UtilsService {
       this.dataShare.setEntityTab(entityDetails);
     }
   }
-  
+
   getStrWithoutUnderscores(key: string) {
     return key.toUpperCase().split('_').join(' ');
   }
