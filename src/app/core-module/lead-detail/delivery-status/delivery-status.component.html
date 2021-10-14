@@ -31,7 +31,7 @@
 
   <div class="divider-line"></div>
 
-  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['goals'] : deliveryData['results']" [goalPushComponent]="goalPushComponent"
+  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['goals'] : (goalPushComponent ? deliveryData['proposal_lineItems'] : deliveryData['results'])" [goalPushComponent]="goalPushComponent"
     class="p-3 d-flex flex-row"></app-delivery-cards>
 
   <div class="divider-line"></div>

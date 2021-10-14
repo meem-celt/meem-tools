@@ -16,7 +16,7 @@
 
         <ng-template [ngIf]="context === 'proposal'">
           <span *ngIf="data.name" class="pw-color sbh-14" appEllipses>{{ data.name }}</span>
-          <span class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
+          <span *ngIf="!goalPushComponent" class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
         </ng-template>
 
         <div *ngIf="goalPushComponent && data.status === 'IN PROGRESS'">
@@ -50,7 +50,7 @@
 
         <ng-template [ngIf]="context === 'proposal'">
           <span *ngIf="data.name" class="pw-color sbh-14" appEllipses>{{ data.name }}</span>
-          <span class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
+          <span *ngIf="!goalPushComponent" class="t-10 cg-color overflow-hidden mt-1">{{ data.id }}</span>
         </ng-template>
 
         <div *ngIf="goalPushComponent && data.status === 'IN PROGRESS'">
