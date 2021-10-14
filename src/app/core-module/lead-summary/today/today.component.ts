@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
-import { TodaySummary } from './todaySummary';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 
@@ -25,7 +24,6 @@ export class TodayComponent implements OnInit {
   widgets = [];
   constructor(private service: ApiService,  private utils: UtilsService,
     private mixpanelService: MixpanelService) { 
-    this.data = new TodaySummary();
     this.date = new Date();
     this.today = format(this.date, 'yyyy-MM-dd');
   }
