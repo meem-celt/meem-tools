@@ -45,7 +45,7 @@ export class RateDetailsComponent implements OnInit {
   // Search String
   searchString: string = '';
 
-  type = 'noVideo';
+  type = '';
   initialLoad = true;
   customDuration: number;
 
@@ -89,12 +89,12 @@ export class RateDetailsComponent implements OnInit {
           if (['videoDuration','videoDurationWithoutProration'].includes(result['rateCardType'])) {
             type = 'video';
           } else {
-            type = 'noVideo';
+            type = '';
           }
   
           if (type != this.type) {
             this.type = type;
-            this.getFormValues(this.title + '_' + this.type);
+            this.getFormValues(this.type != '' ? (this.title + '_' + this.type) : this.title);
           }
         }
       }
@@ -105,7 +105,7 @@ export class RateDetailsComponent implements OnInit {
     if (this.control && this.control === 'rateDetailsComponentDSTVDigital') {
       this.title = 'rateDetailsComponentDSTVDigital';
     }
-    this.getFormValues(this.title + '_' + this.type);
+    this.getFormValues(this.title);
     this.form.statusChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
     })
