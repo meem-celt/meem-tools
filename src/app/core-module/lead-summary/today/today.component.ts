@@ -1,6 +1,5 @@
 import { Component, OnInit } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
-import { TodaySummary } from './todaySummary';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 
