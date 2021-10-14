@@ -190,7 +190,7 @@ export class TextBoxComponent implements AfterViewInit {
         url += '&' + this.service.toQueryParams(this.params);
       }
       this.service.getBaseURL(url).subscribe(result => {
-        if (result && result.results && result.results.length > 0) {
+        if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
           this.disableFormOnNameMatch();
         } else {
           this.enableFormOnNameMatch();

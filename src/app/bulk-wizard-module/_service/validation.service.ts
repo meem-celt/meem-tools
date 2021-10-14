@@ -79,7 +79,7 @@ export class BulkWizardValidationService {
                         updatedtargetingJSON = updatedtargetingJSON['raw'];
                     }
                 }
-                const finalValue = processed ? this.fieldCS.toValues(fields, formGroup.getRawValue()) : formGroup.getRawValue();
+                const finalValue = processed ? this.fieldCS.toValues(fields, formGroup.getRawValue()) : this.fieldCS.toValuesExceptional(fields, formGroup.getRawValue());
                 return Object.assign(finalValue, { 'formValidationStatus': formGroup.valid ? 'completed' : false },
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],
