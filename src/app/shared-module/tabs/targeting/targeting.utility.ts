@@ -407,8 +407,10 @@ export class TargetingUtlity {
                                     if (formWizard) {
                                         values.push(val);
                                     } else {
-                                        if (val.hasOwnProperty('id')) {
+                                        if (val && val.hasOwnProperty('id')) {
                                             values.push(val['id']);
+                                        } else if(val && Number.isInteger(Number(val))){
+                                            values.push(val);
                                         }
                                     }
                                 });
