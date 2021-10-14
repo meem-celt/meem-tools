@@ -2,8 +2,9 @@ import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, C
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
-import { startWith, pairwise } from 'rxjs/operators';
+import { startWith, pairwise, debounceTime } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -31,7 +32,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   next = 0;
 
   width = "max-width: 80%; left: 10%;";
-
+  private subject: Subject<any> = new Subject();
   dropDownOpen = false;
   fetchDropdOwnData = false;
   fetchSearchData = false;
@@ -39,6 +40,13 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private utilsService: UtilsService) {
+  }
+
+  ngOnInit(): void {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchText = searchTextValue.target.value;
+      this.search(this.searchText);
+    });
   }
 
   ngAfterViewInit() {
@@ -295,11 +303,10 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
-          //  this.options = [];
-          if (this.searchText) {
-            this.options = [];
+          var index = this.options.findIndex(ele => ele.name === result.results[0].name);
+          if(index==-1){
+            this.options = this.options.concat(result.results);
           }
-          this.options = this.options.concat(result.results);
           this.setParamsForFilteringData();
           if (this.isMetaDataId && this.data) {
             let filterIdsArr = [];
@@ -388,6 +395,10 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result ? result : [];
     });
+  }
+
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue);
   }
 
   search(search) {
