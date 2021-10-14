@@ -51,6 +51,9 @@ export class WizardComponent {
         if (state['id']) {
           this.id = state['id'];
           this.getCaptionDetails(state['type']);
+          this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+            this.dataObj = result.lineItemDetails;
+          });
         } else {
           this.id = null;
         }
