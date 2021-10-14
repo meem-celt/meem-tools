@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { CreateButton } from './createButton';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -20,11 +19,11 @@ export class CreateButtonComponent implements OnInit {
   isConfigDisabled = false;
   urlId;
   activeUrl;
+  isDisabled = false;
 
-  constructor(private dataShare: DataShareService,
+  constructor(
     private service: ApiService,
     public router: Router,
-    private route: ActivatedRoute,
     private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService) { }
@@ -109,22 +108,28 @@ export class CreateButtonComponent implements OnInit {
   }
 
   async toggle(config) {
-    if (config && config.type) {
-      await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
-        if (isDisabled) {
-          this.isConfigDisabled = isDisabled;
-          if (config['snackbarMessage']) {
-            this.utilService.setToast(config['snackbarMessage'],'error');
+    if (!this.isDisabled) {
+      if (config && config.type) {
+        await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
+          if (isDisabled) {
+            this.isConfigDisabled = isDisabled;
+            if (config['snackbarMessage']) {
+              this.utilService.setToast(config['snackbarMessage'],'error');
+            }
+            return;
           }
-          return;
+        });
+  
+        if (!this.isConfigDisabled) {
+          this.utilService.setCreateEntityForm(config);
+        } else {
+          this.isConfigDisabled = false;
         }
-      });
-
-      if (!this.isConfigDisabled) {
-        this.utilService.setCreateEntityForm(config);
-      } else {
-        this.isConfigDisabled = false;
       }
+
+      setTimeout(() => {
+        this.isDisabled = false;
+      }, 2000);
     }
   }
 
