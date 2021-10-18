@@ -570,6 +570,7 @@ export class RevenueLineChartComponent {
         } else {
           yearname = passedYear.value + '-' + year;
         }
+        this.revenueGraphData.series = [];
         this.revenueGraphData.series.push({ "name": yearname, "actualData": revenueGraphList, "data": revenueGraphList });
       } else {
         this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList, "data": revenueGraphList });

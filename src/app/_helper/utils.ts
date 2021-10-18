@@ -91,6 +91,7 @@ export class Utility {
       if (typeof (date) === 'object') {
         date = format(date, 'yyyy-MM-dd')
       }
+      date = date.replace(/\s/g, "");  // remove extra space
       date = date.split(',');
       if (date.length == 2 || date.length == 1) {
         date.forEach(date => {

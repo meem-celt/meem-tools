@@ -58,13 +58,5 @@
                 </a>
             </div>
         </div>
-        <a class="graph-prev" (click)="actionPerformed('l')" *ngIf="!isLeftIconHidden"
-            [ngClass]="leftOffsetLimitReached ? 'op5 cursor-disabled' : 'op1'">
-            <span class="ic-10 cg-color icon2-chevron-left"></span>
-        </a>
-        <a class="graph-next" *ngIf="!isRightIconHidden" (click)="actionPerformed('r')"
-            [ngClass]="rightOffsetLimitReached ? 'op5 cursor-disabled' : 'op1'">
-            <span class="ic-10 cg-color icon2-chevron-right"></span>
-        </a>
     </div>
 </div>
