@@ -110,7 +110,7 @@ export class MetaDataAutoPopulateService {
   }
   
   getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
-    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(async result => {
+    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true&get_raw_processed=true`).subscribe(async result => {
       let formattedResult = {};
       let obj = {};
       Object.keys(result).forEach(key => {
@@ -136,6 +136,16 @@ export class MetaDataAutoPopulateService {
       delete formattedResult['id'];
       wizard = { ...wizard, ...formattedResult };
       wizardProcessed = { ...wizardProcessed, ...formattedResult };
+      if(value && value['meta'] && value['meta']['populateMetadataModal'] && value['meta']['populateMetadataModal']['setTargetingJSON']) {
+        const meta =  value['meta']['populateMetadataModal']['setTargetingJSON'];
+        const lookUpkey = meta['lookUpkey'];
+        if(wizard[lookUpkey]) {
+          const wizardTargetingJSON = wizard[lookUpkey][meta['wizard']];
+          const wizardProcessedTargetingJSON =  wizard[lookUpkey][meta['wizardProcessed']]
+          wizard[lookUpkey] = wizardTargetingJSON;
+          wizardProcessed[lookUpkey] = wizardProcessedTargetingJSON;
+        }
+      }
       if (value && value['meta'] && value['meta']['populateMetadataModal'] && value['meta']['populateMetadataModal']['goalTemplate']) {
         const goalTemplateData = await this.getGoalTemplateData(value, wizard);
         if (goalTemplateData) {
