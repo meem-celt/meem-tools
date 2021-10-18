@@ -26,7 +26,6 @@ export class ApprovalTabComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Approve';
   approverAction;
-  windowWidth = window.innerWidth;
 
   @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   constructor(private apiService: ApiService,
