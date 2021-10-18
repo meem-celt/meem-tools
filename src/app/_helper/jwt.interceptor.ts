@@ -56,31 +56,38 @@ export class JwtInterceptor implements HttpInterceptor {
         if (!this.refreshTokenInProgress) {
             this.refreshTokenInProgress = true;
             this.refreshTokenSubject.next(null);
-
-            return this.authenticationService.refreshToken(this.getRefreshToken()).pipe(
-                switchMap((token: any) => {
-                    this.refreshTokenInProgress = false;
-                    this.refreshTokenSubject.next(token.access_token);
-                    return next.handle(this.addAuthenticationToken(request));
-                }),
-                catchError((e) => {
-                    this.authenticationService.logout();
-                    this.router.navigateByUrl("/");
-                    return throwError(e);
-                }),
-                finalize(() => {
-                    setTimeout(() => {
+            if (this.getRefreshToken()) {
+                return this.authenticationService.refreshToken(this.getRefreshToken()).pipe(
+                    switchMap((token: any) => {
                         this.refreshTokenInProgress = false;
-                    }, 2000);
-                }
-                )
-            );
+                        this.refreshTokenSubject.next(token.access_token);
+                        return next.handle(this.addAuthenticationToken(request));
+                    }),
+                    catchError((e) => {
+                        this.authenticationService.logout();
+                        this.router.navigateByUrl("/");
+                        return throwError(e);
+                    }),
+                    finalize(() => {
+                        setTimeout(() => {
+                            this.refreshTokenInProgress = false;
+                        }, 2000);
+                    }
+                    )
+                );
+            } else {
+                this.authenticationService.logout();
+            }
         } else {
             return this.refreshTokenSubject.pipe(
                 filter(token => token != null),
                 take(1),
                 switchMap(jwt => {
-                    return next.handle(this.addAuthenticationToken(request));
+                    if (this.authenticationService.getAuthToken()) {
+                        return next.handle(this.addAuthenticationToken(request));
+                    } else {
+                        this.authenticationService.logout();
+                    }
                 }));
         }
     }
