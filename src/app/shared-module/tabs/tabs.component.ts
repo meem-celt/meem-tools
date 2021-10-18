@@ -664,7 +664,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     let index = 0;
     array.forEach(element => {
       if (isIndirect) {
-        tabLength = 100;
         tabLength = tabLength + (element.name.length + 6) * 7 + 32;
       } else {
         tabLength = tabLength + (element.displayName.length + 6) * 7 + 32;
