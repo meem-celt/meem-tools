@@ -110,8 +110,7 @@ export class MetaDataAutoPopulateService {
   }
   
   getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
-    let fields = value &&  value['meta'] && value['meta']['populateMetadataModal'] && value['meta']['populateMetadataModal']['params'] ? value['meta']['populateMetadataModal']['params'] : '';
-    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&` + this.service.toQueryParams(fields)).subscribe(async result => {
+    this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true&get_raw_processed=true`).subscribe(async result => {
       let formattedResult = {};
       let obj = {};
       Object.keys(result).forEach(key => {
