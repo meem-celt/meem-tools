@@ -84,6 +84,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   showEntityTab = false;
   entityTabSubscription;
 
+  loadfromsubscription: string;
+
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -103,7 +105,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       })
       this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
         if (result) {
-          this.loadTabFromSubscription(result);
+          this.loadfromsubscription = result;
         }
       });
 
@@ -167,21 +169,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.getTabCount();
     }
 
-  }
-
-  loadTabFromSubscription(result) {
-    if (this.data) {
-      this.loaded = false;
-      let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
-      this.loadTab(tab);
-      setTimeout(() => {
-        this.loaded = true;
-      }, 100);
-    } else {
-      setTimeout(() => {
-        this.loadTabFromSubscription(result);
-      }, 100);
-    }
   }
 
   getUserId() {
@@ -617,7 +604,16 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       }
       this.getTabCount();
       if (this.data && this.data[0] && !this.entityTabload) {
-        this.loadTab(this.data[0]);
+        if (this.loadfromsubscription) {
+          let tab = this.data.find(item => item.displayName ? item.displayName === this.loadfromsubscription : item.name === this.loadfromsubscription);
+          if (tab) {
+            this.loadTab(tab);
+          } else {
+            this.loadTab(this.data[0]);
+          }
+        } else {
+          this.loadTab(this.data[0]);
+        }
       }
       this.isShowAble = this.result[0].isShowAble;
       this.cdr.detectChanges();
