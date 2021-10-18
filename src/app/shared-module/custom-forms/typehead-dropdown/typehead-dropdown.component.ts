@@ -154,6 +154,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      const value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
+      if (value) {
+        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
+      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         if (value) {
           this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
@@ -220,8 +224,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
         if (lookUp['url']) {
           this.service.getBaseURL(lookUp['url']).subscribe(data => {
-            if (data && data.results && data.results[0] && JSON.stringify(data.results[0].id) !== JSON.stringify(this.form.controls[this.fields.key].value.id)) {
-              this.setValue(data.results[0]);
+            if (data && data.results && data.results[0] && 
+              (this.form.controls[this.fields.key].value && JSON.stringify(data.results[0].id) !== JSON.stringify(this.form.controls[this.fields.key].value.id)) ||
+              !this.form.controls[this.fields.key].value) {
+                this.setValue(data.results[0]);
             }
           });
         }
