@@ -12,10 +12,9 @@
       }}
     </div>
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
-      *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting === 'sidePane_array'" arrayExpand><a
-        class="cursor" (click)="toggleApprovalPane()"
-        tooltip="{{data.value.value  ? (data.value.value| titlecase) : ''}}">{{ data.value.value
-        }}</a>
+      *ngIf="data.value.value&&data.value.value!='0'&& data.value.formatting === 'sidePane_array'"><a class="cursor"
+        (click)="toggleApprovalPane()"><span arrayExpand>{{ data.value.value
+          }}</span></a>
     </div>
     <div class="d-flex w-color text-nowrap justify-content-start text-12 mb-2 pt-1"
       *ngIf="!data.value.value||data.value.value=='0'||data.value.value ==' '">-</div>
