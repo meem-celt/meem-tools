@@ -253,24 +253,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (this.parentEntityId) {
       this.setActionItemFieldData();
     }
-
-    // if(this.customFields && this.customFields.length > 0) {
-    //  const param = {
-    //    "fields": 'customFields',
-    //    "depth": 1
-    //  };
-    //  if(this.id) {
-    //   this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
-    //     if(result && result['customFields']){
-    //       this.customFields.forEach(field => {
-    //           if(result['customFields'].hasOwnProperty(field.key)){
-    //             this.form.controls[field.key].setValue(result['customFields'][field.key]);
-    //           }
-    //       });
-    //     }
-    //   });
-    //  }
-    // }
   }
 
   checkForAdditionalFields() {
@@ -418,8 +400,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (this.isSavePressed) {
         if (this.formMeta && this.formMeta['redirectUrl']) {
           setTimeout(() => {
-            if (this.formMeta['noDetail']) {
-              this.router.navigate(this.formMeta['redirectUrl']);
+            if (this.formMeta['queryParams']) {
+              this.router.navigate([this.formMeta['redirectUrl']], { queryParams: this.formMeta['queryParams'] });
             } else {
               this.router.navigate([this.formMeta['redirectUrl'], this.id]);
             }
@@ -446,7 +428,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
         } else if (this.formMeta && this.formMeta['redirectUrl']) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
+          if (this.formMeta['queryParams']) {
+            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
+            this.router.navigate([this.formMeta['redirectUrl']], { queryParams: this.formMeta['queryParams'] });
+          } else {
+            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
+          }
         } else {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
         }
