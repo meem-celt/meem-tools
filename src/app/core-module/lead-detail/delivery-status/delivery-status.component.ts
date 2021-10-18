@@ -33,6 +33,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	goalPushComponent = false;
 	includePushAdServer = ['campaignDetail', 'proposalDetail'];
 	goalPushProgress = '0%';
+	routeMatch;
 
 	//Mixpanel
 	startTime: number;
@@ -46,14 +47,17 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		if (changes.id && changes.id.currentValue !== undefined) {
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
-					this.id = changes.id.currentValue;
-					this.refreshPushStatus();
-				} else {
-					this.goalPushComponent = false;
-					this.getData(changes.id.currentValue);
+					this.routeMatch = true;
 				}
 			});
-			
+
+			if (this.routeMatch) {
+				this.id = changes.id.currentValue;
+				this.refreshPushStatus();
+			} else {
+				this.goalPushComponent = false;
+				this.getData(changes.id.currentValue);
+			}
 			if (this.router.url.includes('proposalDetail')) {
 				this.componentStatus = 'Proposal Line Item Status';
 			} else {
