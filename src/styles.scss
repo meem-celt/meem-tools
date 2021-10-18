@@ -2748,6 +2748,11 @@ main::after {
 	}
 }
 
+ul.dropdown-menu > div:last-child {
+	max-height: 45vh;
+	overflow-y: auto;
+}
+
 /* Dropzone for changing image */
 .image-modal-dropzone-wrapper {
 	background: #fafaff;
