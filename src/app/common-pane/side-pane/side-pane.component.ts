@@ -418,7 +418,11 @@ export class SidePaneComponent implements OnInit, OnChanges {
       if (this.isSavePressed) {
         if (this.formMeta && this.formMeta['redirectUrl']) {
           setTimeout(() => {
-            this.router.navigate([this.formMeta['redirectUrl'], this.id]);
+            if (this.formMeta['noDetail']) {
+              this.router.navigate(this.formMeta['redirectUrl']);
+            } else {
+              this.router.navigate([this.formMeta['redirectUrl'], this.id]);
+            }
           }, 2000);
         }
       }
