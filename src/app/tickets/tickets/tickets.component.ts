@@ -111,7 +111,7 @@ export class TicketsComponent implements OnInit {
   openEditPane() {
     let id = this.ticketClickId;
     this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
+    this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, id: id, 'key': 'editTicket' });
   }
 
   ngOnInit(): void {
