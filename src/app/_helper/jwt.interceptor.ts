@@ -56,8 +56,9 @@ export class JwtInterceptor implements HttpInterceptor {
         if (!this.refreshTokenInProgress) {
             this.refreshTokenInProgress = true;
             this.refreshTokenSubject.next(null);
-            if (this.getRefreshToken()) {
-                return this.authenticationService.refreshToken(this.getRefreshToken()).pipe(
+            const refreshToken = this.getRefreshToken();
+            if (refreshToken) {
+                return this.authenticationService.refreshToken(refreshToken).pipe(
                     switchMap((token: any) => {
                         this.refreshTokenInProgress = false;
                         this.refreshTokenSubject.next(token.access_token);
@@ -65,7 +66,7 @@ export class JwtInterceptor implements HttpInterceptor {
                     }),
                     catchError((e) => {
                         this.authenticationService.logout();
-                        this.router.navigateByUrl("/");
+                        this.router.navigateByUrl("/login");
                         return throwError(e);
                     }),
                     finalize(() => {
