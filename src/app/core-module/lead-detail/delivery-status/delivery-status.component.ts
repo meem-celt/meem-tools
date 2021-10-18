@@ -50,19 +50,20 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 					this.refreshPushStatus();
 				} else {
 					this.goalPushComponent = false;
-					if (route === 'campaignDetail') {
-						this.isCampaign = true;
-					} else {
-						this.isCampaign = false;
-					}
-					if (route === 'proposalDetail') {
-						this.componentStatus = 'Proposal Line Item Status';
-					} else {
-						this.componentStatus = 'Goal Delivery Status';
-					}
 					this.getData(changes.id.currentValue);
 				}
 			});
+			
+			if (this.router.url.includes('proposalDetail')) {
+				this.componentStatus = 'Proposal Line Item Status';
+			} else {
+				this.componentStatus = 'Goal Delivery Status';
+			}
+			if (this.router.url.includes('campaignDetail')) {
+				this.isCampaign = true;
+			} else {
+				this.isCampaign = false;
+			}
 		}
 	}
 
