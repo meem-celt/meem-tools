@@ -20,6 +20,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
   @Input() changed: any;
+  @Input() pageComponentActions = [];
+
 
   endAction: boolean;
   tooltip: HTMLElement;
@@ -268,12 +270,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
 
   checkForButtonPermission(buttonFound) {
     if (this.cellValue && this.cellValue[buttonFound] && this.cellValue[buttonFound]['action'] && this.cellValue[buttonFound]['action'] === 'Approvals') {
-      this.pageConfig.getPageComponentActions().subscribe(result => {
-        const isApproval = result.findIndex(el => el.name === "submitForApprovals");
-        this.endAction = isApproval > -1 ? false : true;
-      }, () => {
-        this.endAction = true;
-      });
+      const isApproval = this.pageComponentActions.findIndex(el => el.name === "submitForApprovals");
+      this.endAction = isApproval > -1 ? false : true;
     } else {
       this.endAction = true;
     }

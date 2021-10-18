@@ -49,6 +49,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   hoverIcons: Array<any> = new Array<any>();
   selectAllOnPage: any = {};
 
+  pageComponentActions = [];
+
   selected = [];
   searchInput = false;
   ColumnMode = ColumnMode;
@@ -142,6 +144,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     });
     this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
+    this.pageComponent();
     this.cdr.detectChanges();
   }
 
@@ -1202,6 +1205,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }, error => {
       this.dataShare.closeDialogBox();
       alert("Either Configurations missing or check for error");
+    });
+  }
+
+  pageComponent() {
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      this.pageComponentActions = result;
     });
   }
   
