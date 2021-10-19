@@ -36,6 +36,7 @@ export class RateDetailsComponent implements OnInit {
 
   rightClickSubscription: Subscription;
   rateCardSubscription: Subscription;
+  formSubscription: Subscription;
 
   // Rate Card Id & Journey
   selectedRateCardId = null;
@@ -83,19 +84,19 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCard = result;
         this.setFormValues();
 
+        let type = '';
+        
         if (result['rateCardType']) {
-          let type = '';
-          
           if (['videoDuration','videoDurationWithoutProration'].includes(result['rateCardType'])) {
             type = 'video';
           } else {
             type = '';
           }
-  
-          if (type != this.type) {
-            this.type = type;
-            this.getFormValues(this.type != '' ? (this.title + '_' + this.type) : this.title);
-          }
+        }
+
+        if (type != this.type) {
+          this.type = type;
+          this.getFormValues(this.type != '' ? (this.title + '_' + this.type) : this.title);
         }
       }
     })
@@ -146,7 +147,7 @@ export class RateDetailsComponent implements OnInit {
         this.formLoaded = true;
       }, 1200);
     } else {
-      if (this.id === null) {
+      if (this.id === null && this.form['isEditForm']) {
         this.form.reset();
         this.selectedRateCardId = null;
         this.selectedRateCardJourney = {};
@@ -155,7 +156,10 @@ export class RateDetailsComponent implements OnInit {
   }
 
   getFormValues(formGroup) {
-    this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+    this.formSubscription = this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
       if (Array.isArray(result.results)) {
         this.loadForm(result.results);
       }
@@ -285,5 +289,6 @@ export class RateDetailsComponent implements OnInit {
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
     this.rateCardSubscription.unsubscribe();
+    this.formSubscription.unsubscribe();
   }
 }
