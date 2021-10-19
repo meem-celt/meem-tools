@@ -227,6 +227,11 @@ export class TopHeaderComponent implements OnInit {
     }
   }
 
+  openReportPane() {
+    document.querySelector("body").style.overflow = "hidden";
+    this.reportPane = !this.reportPane;
+  }
+
   ngOnDestroy() {
     this.titleSubscription.unsubscribe();
   }

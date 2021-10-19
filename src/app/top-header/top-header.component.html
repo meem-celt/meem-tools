@@ -16,7 +16,7 @@
                         <app-edit-button></app-edit-button>
                     </li>
                     <li>
-                        <a tooltip="Reports" placement="bottom"  class="cursor pr-0" container="body" (click)="reportPane=!reportPane;" *appPageComponentAction="'reportPane'">
+                        <a tooltip="Reports" placement="bottom"  class="cursor pr-0" container="body" (click)="openReportPane()" *appPageComponentAction="'reportPane'">
                             <span class="icon2-report ic-20 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>

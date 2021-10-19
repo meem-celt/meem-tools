@@ -145,7 +145,7 @@ export class HeaderComponent implements OnInit {
   }
 
   checkForErrors() {
-    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
+    let errorsTable = JSON.parse(sessionStorage.getItem('errorTable'));
     if (errorsTable) {
       this.errorsHandling.clear();
     }

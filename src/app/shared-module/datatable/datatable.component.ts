@@ -394,8 +394,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.rowAction = result.rowAction;
 
         this.searchFields = '';
-        this.columns.filter(column => column.isSearchable && !column.isSerializerField).forEach(column => {
-          this.searchFields += ',$' + (column.override_search_field ? column.override_search_field : (column.override_data_key ? column.override_data_key : column.dataKey)).replace('.', '__');
+        this.columns.filter(column => column.isSearchable).forEach(column => {
+          if (column.override_search_key && column.override_search_key.includes(',')) {
+            column.override_search_key.split(',').forEach(col => {
+              this.searchFields += ',$' + col.replace('.', '__');
+            });
+          } else {
+            this.searchFields += ',$' + (column.override_search_key ? column.override_search_key : (column.override_data_key ? column.override_data_key : column.dataKey)).replace('.', '__');
+          }
         });
         if (this.searchFields) {
           this.searchFields = this.searchFields.substring(1);
