@@ -170,7 +170,6 @@ export class MetaDataAutoPopulateService {
     const lookUpKey = meta['lookUpKey'];
     if (event && event.controls && lookUpKey && event.controls.hasOwnProperty(lookUpKey)) {
       this.changeListnerSubscriber = event.controls[lookUpKey].valueChanges.subscribe(res => {
-        console.log(res)
         if (res && res.hasOwnProperty('id') && !this.isSetCampaignAdTargetDefaultsDFP) {
           this.isSetCampaignAdTargetDefaultsDFP = true;
           let wizard = JSON.parse(sessionStorage.getItem("wizard"));
