@@ -151,27 +151,26 @@ export class AppComponent {
       // create side pane open
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
         setTimeout(() => {
-         this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
-        },500);
+          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
+        }, 500);
       }
+      // edit side pane open
       if (params.hasOwnProperty('editRightPane') && params['editRightPane'] !== null) {
         setTimeout(() => {
-         this.dataShare.toggleAddState({'isOpened': true, 'key': params['editRightPane'], 'id': params['editId'] });
-        },500);
+          this.dataShare.toggleAddState({'isOpened': true, 'key': params['editRightPane'], 'id': params['editId'] });
+        }, 500);
       }
-      // open dt tab
+      // open datatable tab
       if (params.hasOwnProperty('dtTabName') && params['dtTabName'] !== null) {
-       setTimeout(() => {
-        this.dataShare.setTabReload( params['dtTabName'] );
-       },500);
+        setTimeout(() => {
+          this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
+        }, 500);
       }
-    });
-    // set side nav active (Currently used in settings page)
-    this.route.queryParams.subscribe(params => {
+      // set side nav active
       if (params.hasOwnProperty('navTabName') && params['navTabName'] !== null) {
-       setTimeout(() => {
-        this.dataShare.setNavTabReload( params['navTabName'] );
-       },500);
+        setTimeout(() => {
+          this.dataShare.setNavTabReload( params['navTabName'] );
+        }, 500);
       }
     });
   }
