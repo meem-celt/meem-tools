@@ -659,7 +659,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       const parentWidth = document.getElementById('tabs').offsetWidth;
       const tabContainerWidth = parentWidth - tableOptions.offsetWidth;
       if (tabContainerWidth) {
-        this.calculateTabWidth(tabContainerWidth * 0.8);
+        this.calculateTabWidth(tabContainerWidth * 0.7);
         this.initialLoaded = false;
       }
     } else {

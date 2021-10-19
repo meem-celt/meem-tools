@@ -49,6 +49,7 @@ export class AppComponent {
     private errorsHandling : ErrorHandlingService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationStart) {
+        document.querySelector("body").style.overflow = "auto";
         if(this.router.navigated) {
           this.errorsHandling.clear();
         }
