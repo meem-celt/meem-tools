@@ -46,6 +46,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   validation: BulkWizardValidationService;
   validationReady = false;
+  isAutoCreate = false;
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
@@ -108,8 +109,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   isAutoCreateGoals(data, leadId) {
+    this.loadGoalTemplateAndLineItemMeta(leadId);
     if (data.hasOwnProperty('is_autoCreate') && data['is_autoCreate']) {
-      this.loadGoalTemplateAndLineItemMeta(leadId);
+      this.isAutoCreate = true;
     }
   }
 
@@ -405,7 +407,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         }
         temp.push(this.validation.formValidataion(el, processed));
       });
-      if (Array.isArray(entityData) && entityData.length === 0 && lineItemData) {
+      if (Array.isArray(entityData) && entityData.length === 0 && lineItemData && this.isAutoCreate) {
         const extraData = {
           'lineItem': element['id'],
           'name': element['name'].concat('_1'),
