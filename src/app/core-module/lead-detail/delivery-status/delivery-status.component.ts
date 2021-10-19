@@ -51,6 +51,15 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				}
 			});
 
+			if (this.router.url.includes('proposalDetail')) {
+				this.componentStatus = 'Proposal Line Item Status';
+				this.isCampaign = false;
+				this.context = 'proposal';
+			} else {
+				this.componentStatus = 'Goal Delivery Status';
+				this.isCampaign = true;
+				this.context = 'campaign';
+			}
 			if (this.routeMatch) {
 				this.id = changes.id.currentValue;
 				this.refreshPushStatus();
@@ -58,45 +67,38 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.goalPushComponent = false;
 				this.getData(changes.id.currentValue);
 			}
-			if (this.router.url.includes('proposalDetail')) {
-				this.componentStatus = 'Proposal Line Item Status';
-			} else {
-				this.componentStatus = 'Goal Delivery Status';
-			}
-			if (this.router.url.includes('campaignDetail')) {
-				this.isCampaign = true;
-			} else {
-				this.isCampaign = false;
-			}
 		}
 	}
 
 	ngAfterViewInit() {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
-			this.goalPushComponent = result;
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
-					if (!result) {
-						this.goalPushComponent = false;
-						if (route === 'campaignDetail') {
-							this.isCampaign = true;
-							this.componentStatus = 'Goal Delivery Status'
-						} else {
-							this.isCampaign = false;
-							this.componentStatus = 'Proposal Line Item Status'
-						}
+					this.routeMatch = true;
+				}
+			});
+
+			if (this.routeMatch) {
+				if (!result) {
+					this.goalPushComponent = false;
+					if (this.context == 'campaign') {
+						this.isCampaign = true;
+						this.componentStatus = 'Goal Delivery Status'
 					} else {
-						this.goalPushComponent = true;
-						if (route === 'campaignDetail') {
-							this.isCampaign = true;
-							this.componentStatus = 'Campaign Push Status'
-						} else {
-							this.isCampaign = false;
-							this.componentStatus = 'Proposal Push Status'
-						}
+						this.isCampaign = false;
+						this.componentStatus = 'Proposal Line Item Status'
+					}
+				} else {
+					this.goalPushComponent = true;
+					if (this.context == 'campaign') {
+						this.isCampaign = true;
+						this.componentStatus = 'Campaign Push Status'
+					} else {
+						this.isCampaign = false;
+						this.componentStatus = 'Proposal Push Status'
 					}
 				}
-			})
+			}
 			if (result && this.id) {
 				this.loaded = false;
 				setTimeout(() => {
