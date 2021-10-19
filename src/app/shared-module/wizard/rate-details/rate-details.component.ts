@@ -36,7 +36,6 @@ export class RateDetailsComponent implements OnInit {
 
   rightClickSubscription: Subscription;
   rateCardSubscription: Subscription;
-  formSubscription: Subscription;
 
   // Rate Card Id & Journey
   selectedRateCardId = null;
@@ -156,13 +155,9 @@ export class RateDetailsComponent implements OnInit {
   }
 
   getFormValues(formGroup) {
-    if (this.formSubscription) {
-      return;
-    }
-    this.formSubscription = this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
+    this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
       if (Array.isArray(result.results)) {
         this.loadForm(result.results);
-        this.formSubscription.unsubscribe();
       }
     });
   }
@@ -290,6 +285,5 @@ export class RateDetailsComponent implements OnInit {
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
     this.rateCardSubscription.unsubscribe();
-    this.formSubscription.unsubscribe();
   }
 }
