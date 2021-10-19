@@ -505,8 +505,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('multi-select-typehead-scroll');
-    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && objScrollHeight !== 0) {
+    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && Math.round(obj.scrollTop) !== 0) {
       this.getData();
     }
   }
