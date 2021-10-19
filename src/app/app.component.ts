@@ -162,9 +162,9 @@ export class AppComponent {
       }
       // open datatable tab
       if (params.hasOwnProperty('dtTabName') && params['dtTabName'] !== null) {
-        // setTimeout(() => {
+        setTimeout(() => {
           this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
-        // }, 500);
+        }, 500);
       }
       // set side nav active
       if (params.hasOwnProperty('navTabName') && params['navTabName'] !== null) {
