@@ -260,6 +260,9 @@ export class TargetingComponent {
             if (fields.length > 0) {
               fields.forEach(field => {
                 if (this.targetingData && this.targetingData[field]) {
+                  if (!this.formValues[form_name]) {
+                    this.formValues[form_name] = {};
+                  }
                   this.formValues[form_name][field] = this.targetingData[field];
                 }
               });
