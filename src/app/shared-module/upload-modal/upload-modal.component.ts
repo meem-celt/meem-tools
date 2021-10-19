@@ -218,13 +218,10 @@ export class UploadModalComponent {
 
   editForm() {
     this.dataShare.setLoaderState({ loading: true });
-    if (this.isNewRecord) {//Edit logic for new records
-      // this.files.forEach((file, index) => {
-      //   this.files[index] = {...this.files[index], ...this.overallForm.value[index]};
-      //   this.copiedFiles[index] = {...this.copiedFiles[index], ...this.overallForm.value[index]};
-      // })
+    if (this.isNewRecord) {
       this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
       this.closeModalForUpload();
+      this.dataShare.setLoaderState({ loading: false });
       return;
     }
     let lead = localStorage.getItem('leadId');
