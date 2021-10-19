@@ -19,12 +19,12 @@
               <div *ngIf="element.isApproved" class="icon2-ready pr-1 align-middle" style="font-size: 16px;"><span
                   class="path1"></span><span class="path2"></span></div>
               <span *ngIf="!element.isApproved && !element.isRejected" class="icon2-pending pr-1 align-middle"
-                style="font-size: 18px;" [tooltip]="element.isCurrentUser ? 'Pending Approval' : ''"
+                style="font-size: 18px;" [tooltip]="element.isCurrentUser && windowWidth <= 1550 ? 'Pending Approval' : ''"
                 placement="right" container="body"></span>
               <div *ngIf="element.isRejected" class="icon2-cross mr-1 p-1 align-middle rounded-circle reject failed-color"
                 style="font-size: 8px;">
               </div>
-              <div [ngClass]="!element.isRejected && !element.isApproved && element.isCurrentUser ? 'd-none': ''">
+              <div [ngClass]="windowWidth <= 1550 && !element.isRejected && !element.isApproved && element.isCurrentUser ? 'd-none': ''">
                 {{ element.isApproved ? 'Approved' : element.isRejected ? 'Rejected' : 'Pending Approval' }}</div>
             </div>
           </div>

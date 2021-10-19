@@ -1,8 +1,6 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -26,11 +24,9 @@ export class ApprovalTabComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Approve';
   approverAction;
+  windowWidth = window.innerWidth;
 
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   constructor(private apiService: ApiService,
-    private modalService: BsModalService,
-    private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private utilService: UtilsService) { }
 
@@ -141,10 +137,6 @@ export class ApprovalTabComponent implements OnInit {
         });
       }
     }
-  }
-
-  confirmModalDiscard() {
-    this.modalService.hide(22);
   }
 
   openConfirmModal(group, buttonName) {
