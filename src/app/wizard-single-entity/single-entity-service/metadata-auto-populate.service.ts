@@ -110,6 +110,7 @@ export class MetaDataAutoPopulateService {
   }
   
   getLineItemData(value, wizard, wizardProcessed, mappingKeys?, mappingObj?) {
+    this.dataShare.setLoaderState({ loading: true });
     this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true&get_raw_processed=true`).subscribe(async result => {
       let formattedResult = {};
       let obj = {};

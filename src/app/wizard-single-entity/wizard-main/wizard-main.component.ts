@@ -450,8 +450,8 @@ export class WizardMainComponent implements OnInit {
     this.dataShare.setReloadtargeting(false);
     this.populated = false;
     this.modalService.hide(12);
-    this.changeListnerSubscriber.unsubscribe();
-    this.modalSubscription.unsubscribe();
+    if(this.changeListnerSubscriber) { this.changeListnerSubscriber.unsubscribe(); }
+    if(this.modalSubscription) { this.modalSubscription.unsubscribe(); }
   }
 
   checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
