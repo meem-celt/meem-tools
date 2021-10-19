@@ -114,12 +114,13 @@
 
             $verticalhintHighlight.style.width = wid + 'px';
             $verticalhintHighlight.style.height = hei + 10 + 'px';
-            $verticalhintHighlight.style.left = position.x + 24 + 'px';
 
             if (verticalhintSelector === 'programmatic') {
-              $verticalhintHighlight.style.top = position.y + 119 + 'px';
+              $verticalhintHighlight.style.top = position.y + 116 + 'px';
+              $verticalhintHighlight.style.left = position.x + 21 + 'px';
             } else {
-              $verticalhintHighlight.style.top = position.y + 50 + 'px';
+              $verticalhintHighlight.style.top = position.y + 49 + 'px';
+              $verticalhintHighlight.style.left = position.x + 23 + 'px';
             }
 
             $verticalhint.innerHTML = verticalhintText;
@@ -130,7 +131,7 @@
             }
             else {
               if (index * 2 >= horizontalLabels.length) {
-                var rightOffset = 120;
+                var rightOffset = 155;
                 $verticalhint.style.left = (position.x + width / 2) - (padding + wid/2) - rightOffset + 'px';
               } else {
                 $verticalhint.style.left = position.x + width / 2 + wid / 2 + padding + 16 + 'px';
