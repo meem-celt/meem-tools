@@ -234,7 +234,7 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   checkIfLeadHasError() {
-    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
+    let errorsTable = JSON.parse(sessionStorage.getItem('errorTable'));
     if (errorsTable) {
       let isFound = errorsTable.findIndex(el => (el.id).toString() === this.pageId.toString());
       if (isFound > -1) {

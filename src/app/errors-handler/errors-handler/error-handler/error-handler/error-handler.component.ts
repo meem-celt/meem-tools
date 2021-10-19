@@ -49,7 +49,7 @@ export class ErrorHandlerComponent implements OnInit {
       this.hide = res ? true : false;
     });
     document.documentElement.style.setProperty('--margin_right', '0px');
-    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
+    let errorsTable = JSON.parse(sessionStorage.getItem('errorTable'));
     if (errorsTable && errorsTable.length > 0) {
       errorsTable.forEach((error, index) => {
         this.isErrorStateOpen[index] = true;
@@ -103,8 +103,8 @@ export class ErrorHandlerComponent implements OnInit {
       this.errorTable = [];
       this.appendErrorToStartOfArray(err);
     }
-    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
-    this.errorTable = JSON.parse(localStorage.getItem('errorTable'));
+    sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+    this.errorTable = JSON.parse(sessionStorage.getItem('errorTable'));
   }
 
   isErrorAlreadyExists(err) {
@@ -149,14 +149,14 @@ export class ErrorHandlerComponent implements OnInit {
   removeAllErrors() {
     this.errorTable = [];
     this.errorsData = [];
-    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+    sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
   }
 
   removeError(id){
     if(id) {
       this.errorTable = this.errorTable.filter((error) => (error.id).toString() !== id);
       this.errorsData = this.errorsData.filter((error) => (error.id).toString() !== id);
-      localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+      sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
     }
   }
 
@@ -165,7 +165,7 @@ export class ErrorHandlerComponent implements OnInit {
     this.errorTable.forEach(error => {
       ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
     });
-    localStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+    sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
   }
 
   filterErrors(type) {
