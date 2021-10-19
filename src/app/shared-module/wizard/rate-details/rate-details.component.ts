@@ -36,6 +36,7 @@ export class RateDetailsComponent implements OnInit {
 
   rightClickSubscription: Subscription;
   rateCardSubscription: Subscription;
+  formSubscription: Subscription;
 
   // Rate Card Id & Journey
   selectedRateCardId = null;
@@ -75,7 +76,7 @@ export class RateDetailsComponent implements OnInit {
         })
       }
     })
-
+    
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result['path'];
@@ -105,7 +106,7 @@ export class RateDetailsComponent implements OnInit {
     if (this.control && this.control === 'rateDetailsComponentDSTVDigital') {
       this.title = 'rateDetailsComponentDSTVDigital';
     }
-    this.getFormValues(this.title);
+    this.getFormValues(this.type != '' ? (this.title + '_' + this.type) : this.title);
     this.form.statusChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
     })
@@ -155,11 +156,15 @@ export class RateDetailsComponent implements OnInit {
   }
 
   getFormValues(formGroup) {
-    this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
+    if (this.formSubscription) {
+      return;
+    }
+    this.formSubscription = this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
       if (Array.isArray(result.results)) {
         this.loadForm(result.results);
+        this.formSubscription.unsubscribe();
       }
-    })
+    });
   }
 
   // Set Form Values Based on rate card selection
@@ -285,5 +290,6 @@ export class RateDetailsComponent implements OnInit {
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
     this.rateCardSubscription.unsubscribe();
+    this.formSubscription.unsubscribe();
   }
 }
