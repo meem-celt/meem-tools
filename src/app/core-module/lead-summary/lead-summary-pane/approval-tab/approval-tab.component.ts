@@ -24,7 +24,6 @@ export class ApprovalTabComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Approve';
   approverAction;
-  windowWidth = window.innerWidth;
 
   constructor(private apiService: ApiService,
     private dataShare: DataShareService,
