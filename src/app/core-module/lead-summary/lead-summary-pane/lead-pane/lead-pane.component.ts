@@ -63,8 +63,8 @@ export class LeadPaneComponent implements OnInit {
       this.lineItemCount = 0;
       this.lineItemsData = [];
       this.loadLineItems = false;
-      const params = {'fields' : this.fields};
-      this.service.getLIneItemsByLeadId(this.leadId, '?fields=' + this.service.toQueryParams(params)).subscribe(res => {
+      const params = { 'fields' : this.fields, 'lead': this.leadId };
+      this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe(res => {
         if(res && res.results) {
           if(res.results.length > 0) {
            this.lineItemCount = res.results.length;
