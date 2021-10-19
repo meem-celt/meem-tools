@@ -104,13 +104,16 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         }
       });
       if (this.lineItemDetails.subBrand) {
-        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Sub Brand', 'subBrand', this.lineItemDetails.subBrand)
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Sub Brand', 'subBrand', this.lineItemDetails.subBrand);
       }
       if (this.lineItemDetails.estimatedReach) {
-        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Estimated Reach', 'estimatedReach', this.lineItemDetails.estimatedReach)
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Estimated Reach', 'estimatedReach', this.lineItemDetails.estimatedReach);
       }
       if (this.lineItemDetails.clickThroughURL) {
-        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Landing Page URL', 'clickThroughURL', this.lineItemDetails.clickThroughURL)
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Landing Page URL', 'clickThroughURL', this.lineItemDetails.clickThroughURL);
+      }
+      if (this.lineItemDetails.freeText) {
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Free Text', 'freeText', this.lineItemDetails.freeText);
       }
       let trackerArray = [];
       trackersUrlPreset.forEach(tracker => {
