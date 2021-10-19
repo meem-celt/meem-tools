@@ -112,15 +112,6 @@ export class BasicDetailsComponent implements OnInit {
     })
   }
 
-  populateLeadValues(id) {
-    const param = { 'fields': 'brand__name,brand__id', 'depth': 1 }
-    this.service.getLead(id, param).subscribe(result => {
-      if (this.form.controls['brand']) {
-        this.form.controls['brand'].setValue(result.brand);
-      }
-    });
-  }
-
   onSubmit() {
     // Set visited state 
     this.wizardService.setEditModesTabVisited(this.visitStateArr);
@@ -139,26 +130,6 @@ export class BasicDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
-    let leadAPI: any;
-    if (localStorage.getItem('leadId')) {
-      const param = { 'fields': 'id,name,brand__id,brand__name', 'depth': 1 };
-      this.service.getLead(localStorage.getItem('leadId'), param).subscribe(result => {
-        if (result && result['brand']) {
-          if (this.form.controls['lead']) {
-            this.form.controls['lead'].setValue({ 'id': result.id, 'name': result.name });
-          }
-          if (this.form.controls['brand']) {
-            this.form.controls['brand'].setValue({ 'id': result.brand.id, 'name': result.brand.name })
-          }
-        }
-      });
-    }
-    // console.log(Object.assign({}, this.form))
-    this.form.controls['lead'].valueChanges.subscribe(value => {
-      if (value && value.hasOwnProperty('id')) {
-        this.populateLeadValues(value['id']);
-      }
-    })
 
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
