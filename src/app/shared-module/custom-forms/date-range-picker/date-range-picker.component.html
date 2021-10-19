@@ -15,7 +15,7 @@
             #dp="bsDaterangepicker" [maxDate]="maxDate" #datePickerRange appFieldFocus autocomplete="off"/>
         <div [ngClass]="{'input-focus-blue' : datepickerOpen, 'error-button':form.get(fields.key).errors?.customError }"
             class="input-group-btn d-flex align-items-center h-100">
-            <button class="btn btn-default" (click)="datePickerRange.click()" >
+            <button type="button" class="btn btn-default" (click)="datePickerRange.click()" >
                 <span class="icon2-calendar icon-size-16 d-color"></span>
             </button>
         </div>
