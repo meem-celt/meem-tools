@@ -113,7 +113,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Landing Page URL', 'clickThroughURL', this.lineItemDetails.clickThroughURL);
       }
       if (this.lineItemDetails.freeText) {
-        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Free Text', 'freeText', this.lineItemDetails.freeText);
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Line Item Comments', 'freeText', this.lineItemDetails.freeText);
       }
       let trackerArray = [];
       trackersUrlPreset.forEach(tracker => {
