@@ -4,8 +4,9 @@
         <div class="col-6">
             <span class="pw-color sbh-14">Fill Rate</span>
         </div>
-        <div class="col-6 d-flex justify-content-end">
-            <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
+        <div class="col-6 d-flex justify-content-end align-items-center">
+            <span class="pw-color sbh-10">MTD</span>
+            <!-- <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler> -->
         </div>
     </div>
     <div class="d-block flex-column flex-grow-1" *ngIf="!resultEmpty && !resultArrived">
