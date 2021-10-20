@@ -589,7 +589,11 @@ export class FieldControlService {
         case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
-            values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
+            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id')) {
+              values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
+            } else if(formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) {
+              values[field['key']] = formValue[field['key']];
+            }
           }
           break;
         case (InputFieldConfig.imageUpload):
