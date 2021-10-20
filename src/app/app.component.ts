@@ -129,18 +129,18 @@ export class AppComponent {
     });
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (result) {
-       if(result['isActionItemPane']) {
-        this.editActionButtonToggle = result['isOpened'];
-        this.editID = result['id'];
-        this.editName = result['name'];
-        this.paneKey = result['key'];
-        this.isActionItemPane = result['isActionItemPane'];
+        if(result['isActionItemPane']) {
+          this.editActionButtonToggle = result['isOpened'];
+          this.editID = result['id'];
+          this.editName = result['name'];
+          this.paneKey = result['key'];
+          this.isActionItemPane = result['isActionItemPane'];
+        }
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
           document.querySelector("body").style.overflow = "auto";
         }
-       }
       }
     });
     this.showSnackBar();
