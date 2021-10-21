@@ -128,7 +128,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.loaded = true;
       this.formReloaded = true;
       this.formLoad.emit(true);
-    }, 2000);
+    }, 4000);
   }
 
   getFormValues(form_name, form_config) {
