@@ -90,7 +90,7 @@ export class CampaignDetailComponent {
 
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions';
+        params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions,widget_data';
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
