@@ -1,6 +1,6 @@
 function userpilotInitiator()
 {
-var o={version:"0.755",endpoint:"api.userpilot.io/socket/"};
+var o={version:"v0",endpoint:"api.userpilot.io/socket/"};
 return window.userpilotCallMethods={identify:[],locale:[],group:[],anonymous:[],reload:[],track:[],trigger:[],end:[],reset:[],clean:[],getData:[],suppress:[],on:[],off:[],once:[],log:[],theme:[]},
 window.userpilot={
 init:function(){var n;for(n in window.userpilotSettings||(window.userpilotSettings={}),o)window.userpilotSettings.hasOwnProperty(n)||(window.userpilotSettings[n]=o[n]);																				 
