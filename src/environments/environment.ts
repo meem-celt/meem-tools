@@ -18,7 +18,8 @@ export const environment = {
     messagingSenderId: "766538474685",
     appId: "1:766538474685:web:63d57326c7564ae49ec3d4",
     measurementId: "G-EFZZ9WH4GQ"
-  }
+  },
+  mixpanelToken: '575d7cb26081c6808df78d9872988b50'
 };
 
 /*

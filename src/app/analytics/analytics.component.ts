@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { MixpanelService } from '../_services/mixpanel.service';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-analytics',
@@ -76,7 +77,7 @@ export class AnalyticsComponent {
     // this.preferences.getPreferences().subscribe(result => {
       // this.mixPanelProjectToken = result[result.findIndex(x => x['name'] === "mixPanelProjectToken")]['value'];
       // this.mixpanelService.mixPanelEnabled = result[result.findIndex(x => x['name'] === "mixPanelEnabled")]['value'];
-      this.mixPanelProjectToken = '575d7cb26081c6808df78d9872988b50';
+      this.mixPanelProjectToken = environment.mixpanelToken;
       this.mixpanelService.mixPanelEnabled = true;
       this.mixpanelService.initializeMixPanel(this.mixPanelProjectToken);
     // });
