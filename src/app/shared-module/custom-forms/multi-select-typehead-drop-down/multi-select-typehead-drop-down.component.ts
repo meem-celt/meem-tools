@@ -3,6 +3,7 @@ import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise } from 'rxjs/operators';
+import * as _ from 'underscore';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -37,6 +38,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @ViewChild('scrollBottom') private scrollBottom: ElementRef;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) {
+      this.search = _.debounce(this.search, 200);
   }
 
   ngAfterViewInit() {
