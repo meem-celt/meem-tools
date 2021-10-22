@@ -1,7 +1,7 @@
 <ng-template #filePreviewModal>
     <div *ngIf="docs.length > 0" class="file-preview-modal bw-color rounded">
         <div class="modal-body rounded">
-            <div class="row m-0" style="min-height: 844px">
+            <div class="row m-0" style="min-height: 644px; overflow-y: auto;">
                 <!-- Doc Preview Column-->
                 <div class="col-8 p-0">
                     <div *ngIf="docs[currentDoc]['documentName']" style="height: 96%;">

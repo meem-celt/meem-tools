@@ -11,4 +11,5 @@ export class DialogModel {
     irreversible?: boolean;
     message: string;
     actions: Array<Action>;
+    isBackdropDisabled?: boolean
 }

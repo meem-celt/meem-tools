@@ -33,14 +33,20 @@ export class RevenueReconcilationPaneComponent implements OnInit {
       this.dataShare.getRevenueReconcilationPane().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           if (result['isOpened']) {
+            document.querySelector("body").style.overflow = "hidden";
             document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 200px)');
+          } else {
+            document.querySelector("body").style.overflow = "auto";
           }
         }
       });
       this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           if (result['isOpened']) {
+            document.querySelector("body").style.overflow = "hidden";
             document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 250px)');
+          } else {
+            document.querySelector("body").style.overflow = "auto";
           }
         }
       });

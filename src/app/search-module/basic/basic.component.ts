@@ -94,7 +94,7 @@ export class BasicComponent implements AfterViewInit {
 
 	scroller(id) {
 		let obj = document.getElementById(id);
-		let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+		let objScrollHeight = Math.round(obj.scrollTop);
 		if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.nextUrl) {
 			if (this.toggle) {
 				this.search({ 'start': this.nextUrl });
@@ -148,7 +148,11 @@ export class BasicComponent implements AfterViewInit {
 			let count = 0;
 			this.searchModels.forEach(model => {
 				model['SearchResultLength'] = 3;
-				const searchTerm = model.url + "search=" + this.searchInput.value + "&length=3";
+				let searchFields = '';
+				if (model['basic_search_fields_dataKeys']) {
+					searchFields = '&search_fields=' + model['basic_search_fields_dataKeys'];
+				}
+				const searchTerm = model.url + "search=" + this.searchInput.value + "&length=3" + searchFields;
 				this.api.getBaseURL(searchTerm).subscribe(result => {
 					this.modelSearchResult[model.model] = result['results'];
 					this.modelSearchCount[model.model] = result['recordsTotal'];
@@ -169,6 +173,7 @@ export class BasicComponent implements AfterViewInit {
 		if (this.searchInput.value) {
 			if (this.activeFilter.length === 0) {
 				params['search'] = this.searchInput.value;
+				params['search_fields'] = this.activeModel['basic_search_fields_dataKeys'];
 			} else {
 				this.activeFilter.forEach(val => {
 					params[val] = this.searchInput.value;

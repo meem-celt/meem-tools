@@ -111,5 +111,4 @@ export class MonthRangePickerComponent implements AfterViewInit {
       this.disabledValue = Utility.monthFormatting(this.form.controls[this.fields.key].value);
     }
   }
-
 }

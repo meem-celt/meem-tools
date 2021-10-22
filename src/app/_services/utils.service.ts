@@ -6,8 +6,13 @@ import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
+import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
 import { PageComponentActionsService } from './pageConfig.service';
+import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
+import { VoiroUtility } from '../_utility/voiro.utility';
+import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +25,7 @@ export class UtilsService {
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private pageConfig: PageComponentActionsService,
+    private errorsHandling: ErrorHandlingService
   ) { }
 
   checkForClientNameConvention() {
@@ -77,12 +83,104 @@ export class UtilsService {
       action: [
         {
           text: "Close",
-          onClick: () => {
-            this.snackbarService.clear();
+          onClick: (snack) => {
+            this.snackbarService.remove(snack);
           }
         }],
       timeout: this.getToasterTimeout(msgType)
     });
+  }
+
+  clearToast(id?: string) {
+    if (id) {
+      this.snackbarService.remove(id);
+    } else {
+      this.snackbarService.clear();
+    }
+  }
+
+  setErrors(res: any, title?: string) {
+    if (res.hasOwnProperty('errors')) {
+      if (res['errors'].length > 0) {
+        let errors = res.errors;
+        errors.forEach(error => {
+          let data = {
+            "name": error.name,
+            "type": error.type,
+            "id": error.id,
+            "errorsCount": error.errorList.length,
+            "lastModified": new Date(),
+            "errorDetails": error.errorList,
+            "url": this.getDetailPageUrl(error.type, error.id),
+            "errorType": 'errors'
+          }
+          this.errorsHandling.add(data);
+        });
+      }
+    }
+    if (res.hasOwnProperty('warnings')) {
+      if (res['warnings'].length > 0) {
+        let warnings = res.warnings;
+        warnings.forEach(warning => {
+          let data = {
+            "name": warning.name,
+            "type": warning.type,
+            "id": warning.id,
+            "errorsCount": warning.errorList.length,
+            "lastModified": new Date(),
+            "errorDetails": warning.errorList,
+            "url": this.getDetailPageUrl(warning.type, warning.id),
+            "errorType": 'warnings'
+          }
+          this.errorsHandling.add(data);
+        });
+      }
+    }
+    if (res.hasOwnProperty('non_field_errors')) {
+      if (res['non_field_errors'].length > 0) {
+        let data = {
+          "name": title?title:'Error',
+          "errorsCount": res['non_field_errors'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.non_field_errors,
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+    if (res.hasOwnProperty('field_errors')) {
+      if (res['field_errors'].length > 0) {
+        let data = {
+          "name": title?title:'Error',
+          "errorsCount": res['field_errors'].length,
+          "lastModified": new Date(),
+          "errorDetails": res.field_errors,
+          "errorType": 'errors'
+        }
+        this.errorsHandling.add(data);
+      }
+    }
+  }
+
+  removeError(id){
+    this.errorsHandling.remove(id);
+  }
+
+  getDetailPageUrl(type,id) {
+    let coreurl = window.location.protocol + "//" + window.location.host + '/' + environment.base_url +"core/{page}/" + id;
+    let channelurl = window.location.protocol + "//" + window.location.host + '/' +  environment.base_url +"channels/{page}/" + id;
+    switch(type){
+      case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
+      case 'campaignadtarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
+      case 'lead': coreurl = coreurl.replace('{page}','leadDetail'); return coreurl;
+      case 'lineitem': coreurl = coreurl.replace('{page}','lineItemDetail'); return coreurl;
+      case 'proposal': coreurl = coreurl.replace('{page}','proposalDetail'); return coreurl;
+      case 'proposalLineItem': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
+      case 'advertiser': channelurl = channelurl.replace('{page}','advertiser'); return channelurl;
+      case 'brand': channelurl = channelurl.replace('{page}','brand'); return channelurl;
+      case 'agency': channelurl = channelurl.replace('{page}','agency'); return channelurl;
+      case 'goal': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
+    }
   }
 
   async disableCreateorEditButton(buttonConfig, activeUrl, entityId ?: any) {
@@ -94,10 +192,10 @@ export class UtilsService {
       const routerlist = meta['routerList'];
       if (routerlist) {
         let matchRoute = activeUrl === 'editFromSidePane' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
-        if ((matchRoute && matchRoute.length > 0)) {
+        if (matchRoute && matchRoute.length > 0) {
           await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
-            if (res && res.results && res.results[0]) {
-              if (!res.results[0][meta['checkField']]) {
+            if (res && res.results) {
+              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField']) && !res.results[0]) {
                 isDisabled = true;
                 if (meta['snackbarMessage']) {
                   await this.setClientNameConventionForSentence(meta['snackbarMessage']).then(msg => {
@@ -157,6 +255,20 @@ export class UtilsService {
 
   setCreateEntityForm(config) {
     switch (config.type) {
+      case 'bulkWizard':
+        localStorage.removeItem(config.sessionStorage);
+        this.modalService.show(BulkWizardComponent, {
+          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+        });
+        break;
+      case 'singleEntityFormWizard':
+        localStorage.removeItem(config.sessionStorage);
+        this.modalService.show(WizardMainComponent, {
+          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+        });
+        break;
       case 'formWizard':
         localStorage.removeItem(config.sessionStorage);
         this.modalService.show(WizardComponent, {
@@ -205,6 +317,20 @@ export class UtilsService {
             }
           });
           switch (editConfig['type']) {
+            case 'bulkWizard':
+              localStorage.removeItem(editConfig['sessionStorage']);
+              this.modalService.show(BulkWizardComponent, {
+                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
+              });
+              break;
+            case 'singleEntityFormWizard':
+              localStorage.removeItem(editConfig['sessionStorage']);
+              this.modalService.show(WizardMainComponent, {
+                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage']}
+              });
+              break;
             case 'formWizard':
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(WizardComponent, {
@@ -224,5 +350,120 @@ export class UtilsService {
         }
       }
     });
+  }
+
+  async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
+    let isDisabled = false;
+    const id = entityId ? entityId : this.getIdFroRoute();
+    if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
+      let meta = buttonConfig['meta']['checkIfHidden'];
+      const routerlist = meta['routerList'];
+      if (routerlist) {
+        let matchRoute = routerlist.filter(route => activeUrl === route['routeUrl']);
+        if ((matchRoute && matchRoute.length > 0)) {
+          await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
+            if (res && res.results && res.results.length === 0) {
+              isDisabled = true;
+            }
+            return isDisabled;
+          }, err => {
+            if (err) {
+              isDisabled = false;
+            }
+          });
+        }
+      }
+    }
+    return isDisabled;
+  }
+
+  async checkIfEnityEditEnabled(id, url) {
+    let isConfigDisabled = false;
+    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
+      if (result) {
+        let buttonConfig = [];
+        let editConfig = {};
+
+        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
+        if (buttonConfig.length > 0) {
+          editConfig = buttonConfig[0];
+        } else {
+          editConfig = null;
+        }
+        if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
+          await this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
+            if (res && res.results && res.results.length > 0) {
+              isConfigDisabled = true;
+            }
+          }, err => {
+            if (err) {
+              isConfigDisabled = false;
+            }
+          });
+        }
+      }
+    });
+    return isConfigDisabled;
+  }
+
+  
+  getIdFroRoute() {
+    const routes = this.router.url.split('/');
+    return routes[routes.length - 1];
+  }
+
+  async setInitialValueFromDropdown(fields,form) {
+    let value;
+    if(fields && fields.metaData && fields.metaData['setInitialValueFromDropdown']) {
+      let url = fields.url ? fields.url : '';
+      if(url && form && form.controls && !form.controls[fields.key].value) {
+        await this.service.getBaseURL(fields.url).toPromise().then(res => {
+          if (res && res.results && res.results.length > 0) {
+            value = res.results[0];
+            return value;
+          }
+        });   
+      } else {
+        return value;
+      }
+    }
+    return value;
+  }
+  
+  async getRORevenueValue(isChangeDataValid,lookUpKeys,form,fields) {
+    let data = {};
+    let value;
+    if(isChangeDataValid) {
+      lookUpKeys.forEach(element => {
+        data[element] = form.controls[element].value;
+     });
+     const checkForKey = fields.metaData['setValueBasedOnKeysValue']['checkForKey'];
+     const url = fields.metaData['setValueBasedOnKeysValue']['url'];
+     const mandatorykey = fields.metaData['setValueBasedOnKeysValue']['mandatorykey'];
+     if(data[checkForKey] && data[checkForKey].hasOwnProperty('id') && !data[checkForKey][mandatorykey]) {
+       data[checkForKey] =  await this.service.getBaseURL(url + data[checkForKey]['id']).toPromise().then(res => {
+          if(res && res.results) {
+            return  res.results[0];
+          }
+        });
+      }
+      let value = VoiroUtility.rateCalcForGoal(data);
+      if(value) {
+        value = fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace'] ? value.toFixed(fields.metaData['setValueBasedOnKeysValue']['valueDecimalPlace']) : value;
+        return value;
+      }
+    }
+    return value;
+  }
+  
+  addEntityTab(entityDetails) {
+    if (entityDetails.hasOwnProperty('meta') && entityDetails['meta'].hasOwnProperty('show_datatable')
+      && entityDetails['meta']['show_datatable']) {
+      this.dataShare.setEntityTab(entityDetails);
+    }
+  }
+
+  getStrWithoutUnderscores(key: string) {
+    return key.toUpperCase().split('_').join(' ');
   }
 }

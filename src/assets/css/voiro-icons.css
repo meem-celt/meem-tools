@@ -1,4 +1,5 @@
 .icon-size-8, .ic-8 {
+  font-size: 8px;
   width: 8px;
   height: 8px;
 }
@@ -63,8 +64,6 @@
 
 .icon-size-24, .ic-24 {
   font-size: 24px;
-  width: 24px;
-  height: 24px;
 }
 
 .icon-line-graph {

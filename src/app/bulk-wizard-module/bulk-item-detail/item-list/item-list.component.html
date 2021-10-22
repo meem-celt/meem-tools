@@ -1,0 +1,13 @@
+<div class="sbh-14 d-color p-3">Line Items {{ lineItems.length > 0 ? '(' + lineItems.length + ')' : '' }}</div>
+<div class="sbh-12 pb-color p-3 cursor" (click)="addItem()">+ Add line item</div>
+<div class="d-flex flex-column justify-content-between" [style.height]="'calc(100% - 90px)'">
+    <div class="overflow-auto" style="height: 100%;">
+        <div *ngFor="let lineItem of lineItems; let i = index;"
+            class="p-3 d-flex align-items-center justify-content-between cursor item"
+            (click)="selection(i);" [ngClass]="i === itemSelected ? 'active': ''">
+            <bulk-wizard-lineItem-card [data]="lineItem" [validation]="validations[i]['overall']" 
+                class="w-100"></bulk-wizard-lineItem-card>
+            <div class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
+        </div>
+    </div>
+</div>

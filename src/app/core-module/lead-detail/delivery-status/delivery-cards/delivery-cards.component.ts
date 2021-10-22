@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
@@ -13,28 +13,46 @@ export class DeliveryCardsComponent implements AfterViewInit {
   fullLength: number = 0;
   midLength: number = 0;
 
+  @Input() public context: string;
   @Input() public deliveryData: any;
   @Input() public goalPushComponent;
+
   @ViewChild('widgetsContent1', { read: ElementRef }) public widgetsContent1: ElementRef<any>;
   @ViewChild('widgetsContent2', { read: ElementRef }) public widgetsContent2: ElementRef<any>;
   rightScrollEnds = true;
   leftScrollEnds = true;
   topData = [];
   bottomData = [];
-  constructor(private router:Router,
+  hasNotificationPermissions: boolean = false;
+  constructor(private router: Router,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef,
-    private errorsHandling : ErrorHandlingService) {
+    private errorsHandling: ErrorHandlingService) {
   }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.deliveryData && changes.deliveryData.currentValue !== undefined) {
+      this.deliveryData = changes.deliveryData.currentValue;
+      this.ngAfterViewInit();
+    }
+  }
+
   ngAfterViewInit() {
-    //Called after ngAfterContentInit when the component's view has been initialized. Applies to components only.
-    //Add 'implements AfterViewInit' to the class.
+
+    Notification.requestPermission().then(permission => {
+      if (permission === 'denied' || permission === 'default') {
+        this.hasNotificationPermissions = false;
+      } else {
+        this.hasNotificationPermissions = true;
+      }
+    })
+
     if (this.deliveryData) {
       this.fullLength = this.deliveryData.length;
       this.midLength = Math.round(this.deliveryData.length / 2);
       if (this.fullLength > 8) {
         this.rightScrollEnds = false;
-      } 
+      }
     }
     const data = Object.assign([], this.deliveryData);
     this.topData = Object.assign([], data.slice(0, this.midLength));
@@ -43,15 +61,15 @@ export class DeliveryCardsComponent implements AfterViewInit {
   }
 
   getStateBorder(object: any) {
-    if (object.state === 'At Risk') {
+    if (object.state === 'at_risk') {
       return 'solid 1px #ff5252';
     }
 
-    if (object.state === 'On Track') {
+    if (object.state === 'on_track') {
       return 'solid 1px #1f2232';
     }
 
-    if (object.state === 'Over Performing') {
+    if (object.state === 'over_performing') {
       return 'solid 1px #ffd740';
     }
   }
@@ -76,11 +94,13 @@ export class DeliveryCardsComponent implements AfterViewInit {
     }
   }
 
-  navigateGoalDetail(event, goal){
+  navigateGoalDetail(event, goal) {
     event.stopPropagation();
-    // this.router.navigate(['core/goalDetail/'+goal.id]);
-
-    this.dataShare.toggleGoalPane({'isOpened': true, 'id': goal.id, 'activeURL': this.router.url});
+    if (this.context === 'campaign') {
+      this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': goal.id, 'activeURL': this.router.url });
+    } else if (this.context === 'proposal') {
+      this.router.navigate(['core/proposalLineItemDetail/' + goal.id]);
+    }
   }
 
   openErrorState() {

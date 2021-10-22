@@ -1,69 +1,51 @@
 <div class="row flex-column col h-100 px-0 m-0">
     <app-skelton-loader *ngIf="!loaded" height="94" mClass='mb-3' backgroundColor="#2E3146"
         backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div class="col card rounded mb-3" *ngIf="loaded && data" @top-half>
+    <div class="col card rounded mb-3" *ngIf="loaded && widgets.Campaign" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
             <span class="icon t-16 icon2-campaign"></span><span
                 class="t-14 pw-color ml-2 text-capitalize">Campaigns</span>
         </div>
-        <div class="row loadingAnim">
-            <div class="col-4 vertical-line-end danger">
-                <span class="t-18"> {{ data.campaign_summary.at_risk }}</span>
-                <span class="sbh-10 mt-1" appEllipses>AT RISK</span>
-            </div>
-            <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.campaign_summary.ending_today }}</span>
-                <span class="sbh-10 mt-1 sgt-color" appEllipses>ENDING TODAY</span>
-            </div>
-            <div class="col-4">
-                <span class="t-18 pw-color"> {{ data.campaign_summary.live }}</span>
-                <span class="sbh-10 mt-1 sgt-color">LIVE <i class="live_badge"></i></span>
+        <div class="row loadingAnim" *ngIf="widgets.Campaign">
+            <div class="col-4 vertical-line-end cursor" [ngClass]="data.pos==='1' ? 'danger' : 'bgcolor'" *ngFor="let data of sortArrayAsc(widgets.Campaign)" (click)="getDynamicTab(data.key)">
+                <span class="t-18" [ngClass]="data.pos==='1' ? '' : 'pw-color'"> {{ data.count }}</span>
+                <span class="sbh-10 mt-1" [ngClass]="data.pos==='1' ? '' : 'sgt-color'" appEllipses>{{data.name}}
+                    <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>
+                </span>
             </div>
         </div>
     </div>
 
     <app-skelton-loader *ngIf="!loaded" height="94" mClass='mb-3' backgroundColor="#2E3146"
         backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div class="col card rounded mb-3" *ngIf="loaded && data" @top-half>
+    <div class="col card rounded mb-3" *ngIf="loaded && widgets.Lead" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
             <span class="icon icon2-leads"></span>
             <span class="t-14 pw-color ml-2 text-capitalize">{{ 'Lead' | clientNameConvention | async }}s</span>
         </div>
-        <div class="row loadingAnim">
-            <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.lead_summary.approved }}</span>
-                <span class="sbh-10 mt-1 sgt-color" appEllipses>APPROVED</span>
-            </div>
-            <div class="col-4 warning vertical-line-end">
-                <span class="t-18"> {{ data.lead_summary.pending_approval }}</span>
-                <span class="sbh-10 mt-1" appEllipses>PENDING APPROVAL</span>
-            </div>
-            <div class="col-4">
-                <span class="t-18 pw-color"> {{ data.lead_summary.live }}</span>
-                <span class="sbh-10 mt-1 sgt-color">LIVE <i class="live_badge"></i></span>
+        <div class="row loadingAnim" *ngIf="widgets.Lead">
+            <div class="col-4 vertical-line-end cursor" [ngClass]="data.pos==='2' ? 'warning' : 'bgcolor'" *ngFor="let data of sortArrayAsc(widgets.Lead)" (click)="getDynamicTab(data.key)">
+                <span class="t-18" [ngClass]="data.pos==='2' ? '' : 'pw-color'"> {{ data.count }}</span>
+                <span class="sbh-10 mt-1" [ngClass]="data.pos==='2' ? '' : 'sgt-color'" appEllipses>{{data.name}}
+                    <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>
+                </span>
             </div>
         </div>
     </div>
 
     <app-skelton-loader *ngIf="!loaded" height="97" backgroundColor="#2E3146" bottom='0'
         backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div class="col card rounded" *ngIf="loaded && data" @top-half>
+    <div class="col card rounded" *ngIf="loaded && widgets.Goal" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
             <span class="icon icon2-goals"></span>
             <span class="t-14 pw-color ml-2 text-capitalize">Goals</span>
         </div>
-        <div class="row loadingAnim">
-            <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.goal_summary.at_risk }}</span>
-                <span class="sbh-10 mt-1 sgt-color" appEllipses>AT RISK</span>
-            </div>
-            <div class="col-4 vertical-line-end">
-                <span class="t-18 pw-color"> {{ data.goal_summary.ending_today }}</span>
-                <span class="sbh-10 mt-1 sgt-color" appEllipses>ENDING TODAY</span>
-            </div>
-            <div class="col-4 info">
-                <span class="t-18"> {{ data.goal_summary.live }}</span>
-                <span class="sbh-10 mt-1" appEllipses>LIVE <i class="live_badge"></i></span>
+        <div class="row loadingAnim" *ngIf="widgets.Goal">
+            <div class="col-4 vertical-line-end cursor" [ngClass]="data.pos==='3' ? 'info' : 'bgcolor'" *ngFor="let data of sortArrayAsc(widgets.Goal)" (click)="getDynamicTab(data.key)">
+                <span class="t-18" [ngClass]="data.pos==='3' ? '' : 'pw-color'"> {{ data.count }}</span>
+                <span class="sbh-10 mt-1" [ngClass]="data.pos==='3' ? '' : 'sgt-color'" appEllipses>{{data.name}}
+                    <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>
+                </span>
             </div>
         </div>
     </div>

@@ -3,7 +3,7 @@ import { HttpRequest, HttpHandler, HttpEvent, HttpInterceptor } from '@angular/c
 import { Observable, BehaviorSubject, throwError } from 'rxjs';
 
 import { AuthenticationService } from '../_services/authentication.service';
-import { filter, take, switchMap, catchError } from 'rxjs/operators';
+import { filter, take, switchMap, catchError, finalize } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
 import { Router } from '@angular/router';
 
@@ -23,7 +23,7 @@ export class JwtInterceptor implements HttpInterceptor {
         }
 
         return next.handle(request).pipe(catchError(error => {
-            if (error.status === 401 || error.status === 403) {
+            if ((error.status === 401 || error.status === 403) && !request.url.includes('token')) {
                 return this.handle401Error(request, next);
             }
             return throwError(error);
@@ -56,25 +56,39 @@ export class JwtInterceptor implements HttpInterceptor {
         if (!this.refreshTokenInProgress) {
             this.refreshTokenInProgress = true;
             this.refreshTokenSubject.next(null);
-
-            return this.authenticationService.refreshToken(this.getRefreshToken()).pipe(
-                switchMap((token: any) => {
-                    this.refreshTokenInProgress = false;
-                    this.refreshTokenSubject.next(token.access_token);
-                    return next.handle(this.addAuthenticationToken(request));
-                }),
-                catchError((e) => {
-                    this.authenticationService.logout();
-                    this.router.navigateByUrl("/");
-                    return throwError(e);
-                })
-            );
+            const refreshToken = this.getRefreshToken();
+            if (refreshToken) {
+                return this.authenticationService.refreshToken(refreshToken).pipe(
+                    switchMap((token: any) => {
+                        this.refreshTokenInProgress = false;
+                        this.refreshTokenSubject.next(token.access_token);
+                        return next.handle(this.addAuthenticationToken(request));
+                    }),
+                    catchError((e) => {
+                        this.authenticationService.logout();
+                        this.router.navigateByUrl("/login");
+                        return throwError(e);
+                    }),
+                    finalize(() => {
+                        setTimeout(() => {
+                            this.refreshTokenInProgress = false;
+                        }, 2000);
+                    }
+                    )
+                );
+            } else {
+                this.authenticationService.logout();
+            }
         } else {
             return this.refreshTokenSubject.pipe(
                 filter(token => token != null),
                 take(1),
                 switchMap(jwt => {
-                    return next.handle(this.addAuthenticationToken(request));
+                    if (this.authenticationService.getAuthToken()) {
+                        return next.handle(this.addAuthenticationToken(request));
+                    } else {
+                        this.authenticationService.logout();
+                    }
                 }));
         }
     }

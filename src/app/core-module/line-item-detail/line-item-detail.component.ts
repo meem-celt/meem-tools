@@ -1,5 +1,4 @@
-import { Component, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
@@ -8,6 +7,8 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { Utility } from 'src/app/_helper/utils';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-line-item-detail',
@@ -19,7 +20,6 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   }
 })
 export class LineItemDetailComponent {
-  private routeSub: Subscription;
   id: number;
   data: any;
   end = 3;
@@ -47,6 +47,11 @@ export class LineItemDetailComponent {
   isTargeting;
   goalPaneToggle: boolean;
   goalClickId: number;
+  Utility = Utility;
+
+  // Mixpanel
+  startTime: number;
+  endTime: number;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -55,22 +60,38 @@ export class LineItemDetailComponent {
     private wizardService: WizardService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private pageConfig: PageComponentActionsService) {
+    private pageConfig: PageComponentActionsService,
+    private mixpanelService: MixpanelService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getGoalPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getTabChanged().subscribe(result => {
@@ -88,7 +109,7 @@ export class LineItemDetailComponent {
         }, 500);
       }
     })
-    this.routeSub = this.route.params.subscribe(params => {
+    this.route.params.subscribe(params => {
       this.id = params['id'];
       this.getData();
       this.getMetaData();
@@ -145,16 +166,19 @@ export class LineItemDetailComponent {
 
     });
   }
+
   getMetaData() {
+    this.startTime = new Date().getTime();
     this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
       this.data_dict = result;
       this.metaDataLoaded = true;
       this.count = Object.keys(this.data_dict).length;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('MetaData');
     },
       error => { this.data_dict = []; }
     );
   }
-
 
   onExpandMetadata(event) {
     this.expandMetaData = event;
@@ -165,26 +189,6 @@ export class LineItemDetailComponent {
   }
   setElementCount(count) {
     this.count = count;
-  }
-  calculateMetadataTableWidth() {
-    let width = '';
-    if (this.count >= 12 && this.count <= 14) {
-      document.documentElement.style.setProperty('--cards-columns-count', '5');
-      width = 'col-8';
-    }
-    else if (this.count >= 15 && this.count <= 17) {
-      document.documentElement.style.setProperty('--cards-columns-count', '6');
-      width = 'col-9';
-    }
-    else if (this.count >= 18 && this.count <= 20) {
-      document.documentElement.style.setProperty('--cards-columns-count', '7');
-      width = 'col-10';
-    }
-    else if (this.count >= 21 && this.count <= 23) {
-      document.documentElement.style.setProperty('--cards-columns-count', '8');
-      width = 'col-12';
-    }
-    return width;
   }
   toggleView(event) {
     this.expandTableView = event;
@@ -207,6 +211,11 @@ export class LineItemDetailComponent {
       this.getMetaData();
       this.getLineItemDetails();
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title: string) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

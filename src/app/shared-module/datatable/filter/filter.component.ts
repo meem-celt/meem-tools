@@ -4,6 +4,7 @@ import { FormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-filter',
@@ -19,6 +20,7 @@ export class FilterComponent implements OnChanges {
   @ViewChild('subMenuFilter') subMenuFilter: ElementRef;
   @ViewChild('iconTarget') iconTarget;
   overallFilters = {};
+  filterList = {};
   show = false;
 
   filterInput = false;
@@ -33,7 +35,8 @@ export class FilterComponent implements OnChanges {
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
-    private dataShare: DataShareService) {
+    private dataShare: DataShareService,
+    private mixpanelService: MixpanelService) {
 
     this.dataShare.getToggleIsDirectiveClose().subscribe((result) => {
       this.isCloseable = result;
@@ -141,12 +144,15 @@ export class FilterComponent implements OnChanges {
     if (Array.isArray(value) && datatable_filter['field_config']['metaData']['useName'] === true) {
       this.filters[key] = value.map(el => el["name"]);
       this.overallFilters[key] = value.map(el => el["name"]);
+      this.filterList[datatable_filter.name] = value.map(el => el.name);
     } else if (Array.isArray(value)) {
       this.filters[key] = value.map(el => el["id"]);
       this.overallFilters[key] = value.map(el => el["id"]);
+      this.filterList[datatable_filter.name] = value.map(el => el.name);
     } else {
       this.filters[key] = value;
       this.overallFilters[key] = value;
+      this.filterList[datatable_filter.name] = value;
     }
 
     this.appliedDataTableSubFilter[i] = true;
@@ -155,6 +161,7 @@ export class FilterComponent implements OnChanges {
     if (this.filters && Object.keys(this.filters).length > 0) {
       this.filterApplied = true;
     }
+    this.mixpanelService.setDataTableFilter(this.filterList);
     this.reloadDatatable.emit(0);
 
     // Close All Filters
@@ -173,10 +180,12 @@ export class FilterComponent implements OnChanges {
     this.appliedDataTableSubFilterKeySet.delete(key);
     delete this.filters[key];
     delete this.overallFilters[key];
+    delete this.filterList[datatable_filter.name];
     if (this.filters && Object.keys(this.filters).length === 0) {
       this.filterApplied = false;
     }
     this.form.controls[datatable_filter['field_config']['key']].reset();
+    this.mixpanelService.setDataTableFilter(this.filterList);
     this.reloadDatatable.emit(0);
     event.stopPropagation();
   }
@@ -190,9 +199,11 @@ export class FilterComponent implements OnChanges {
       this.appliedDataTableSubFilterKeySet.delete(key);
       delete this.filters[key];
       delete this.overallFilters[key];
+      this.filterList = {};
     }
     this.form.reset();
     this.filterApplied = false;
+    this.mixpanelService.setDataTableFilter(this.filterList);
     this.reloadDatatable.emit(0);
   }
 

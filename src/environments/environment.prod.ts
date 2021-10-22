@@ -7,13 +7,13 @@ export const environment = {
     'client_id':  'voiro',
   },
   firebase: {
-    apiKey: "AIzaSyDHUlTJIMI6FbklAzBuIBY9TWA_pI1Q6io",
-    authDomain: "phoenix-30fa6.firebaseapp.com",
-    databaseURL: "https://phoenix-30fa6.firebaseio.com",
-    projectId: "phoenix-30fa6",
-    storageBucket: "phoenix-30fa6.appspot.com",
-    messagingSenderId: "129485828959",
-    appId: "1:129485828959:web:c20d39c442944adcdffcea",
-    measurementId: "G-VVT5E4T695"
-  }
+    apiKey: "AIzaSyDLpoByLWVjKujKdT8wN7pPsFGsu3ovf2I",
+    authDomain: "voirophoenix-e6030.firebaseapp.com",
+    projectId: "voirophoenix-e6030",
+    storageBucket: "voirophoenix-e6030.appspot.com",
+    messagingSenderId: "766538474685",
+    appId: "1:766538474685:web:63d57326c7564ae49ec3d4",
+    measurementId: "G-EFZZ9WH4GQ"
+  },
+  mixpanelToken: '6ba8a07c55a2c7e1b42c192115d61350'
 };

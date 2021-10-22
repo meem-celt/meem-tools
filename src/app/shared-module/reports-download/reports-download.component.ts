@@ -24,15 +24,8 @@ export class ReportsDownloadComponent implements OnInit {
     }
   }
 
-  call(event) {
-    console.log(event);
-  }
-
   close() {
     this.closePane.emit(false);
-  }
-
-  openPane() {
-    this.closePane.emit(true);
+    document.querySelector("body").style.overflow = "auto";
   }
 }

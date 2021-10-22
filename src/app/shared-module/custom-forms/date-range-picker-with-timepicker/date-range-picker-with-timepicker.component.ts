@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter, ComponentFactoryResolver, Injector, ApplicationRef, EmbeddedViewRef, Renderer2 } from '@angular/core';
+import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -6,6 +6,8 @@ import { DateRangeTimePipe } from 'src/app/shared-module/_pipes/dateRangeTimePip
 import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { FieldControlService } from '../_service/field-control.service';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-date-range-picker-with-timepicker',
@@ -34,8 +36,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   showDropDown = false;
   formattedValue;
 
-  constructor(private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef) {
+  constructor(private dataShare: DataShareService, private service: ApiService,
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: `theme-default date-range-picker-text`,
@@ -61,7 +63,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.getHeight();
     this.fields["queryOperator"] = "__range";
-    
+
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
         this.datePickerRangeRef.nativeElement.value = null
@@ -73,7 +75,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     if (this.fields.disabled) {
       this.setDisabledValue();
     }
-    
+
+    this.setByDefaultValue();
     this.cdr.detectChanges();
   }
 
@@ -84,7 +87,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       if (this.form.controls[this.fields.key].value) {
         this.preselect = this.form.controls[this.fields.key].value;
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
-      } 
+      }
     }
   }
 
@@ -96,7 +99,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   }
 
   onValueChange(event, opt?: string, onDateChange = false) {
-    if (event && event.length ===2 && event[0] && event[1] && event[0].getTime() && event[1].getTime()) {
+    if (event && event.length === 2 && event[0] && event[1] && event[0].getTime() && event[1].getTime()) {
       this.preselect = event;
       if (this.preselect && this.preselect[0] && this.preselect[1]) {
         if (onDateChange) {
@@ -107,10 +110,9 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
         }
       }
       this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
-      this.cdr.detectChanges();
-    } else {
-      console.error("daterange time picker error", event);
     }
+    
+    this.cdr.detectChanges();
   }
 
   getDateValue() {
@@ -123,7 +125,36 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   setDisabledValue() {
     if (this.form.controls[this.fields.key]) {
-      this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
+      this.disabledValue = Utility.dateTimeFormatting(this.form.controls[this.fields.key].value);
+    }
+  }
+
+  checkIfDisabled() {
+    if(this.fields && this.fields.metaData && this.fields.metaData['isDisabled']) {
+      this.setDisabledValue();
+      this.fields.disabled = true;
+      this.form.controls[this.fields.key].disable();
+    }
+  }
+
+  setByDefaultValue() {
+    if (this.fields && this.fields.key && this.fields.metaData && this.fields.metaData['setDefaultData'] && this.form && this.form.controls[this.fields.key] && !this.form['isEditForm']) {
+      let meta = this.fields.metaData['setDefaultData'];
+      if (this.form.controls[meta['lookUpKey']]) {
+        this.form.controls[meta['lookUpKey']].valueChanges.subscribe(val => {
+          if (val && !this.form.controls[this.fields.key].value) {
+            const lookUpId = this.form.controls[meta['lookUpKey']].value.id;
+            this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
+              if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {
+                this.form.controls[this.fields.key].setValue([res.results[0][meta['range_keys']['start_date']], res.results[0][meta['range_keys']['end_date']]]);
+                this.checkIfDisabled();
+              }
+            });
+          } else {
+            this.form.controls[this.fields.key].setValue(null);
+          }
+        });
+      }
     }
   }
 

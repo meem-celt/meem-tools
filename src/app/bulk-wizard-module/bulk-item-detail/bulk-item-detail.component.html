@@ -1,0 +1,13 @@
+<div class="d-flex w-100 h-100">
+    <div class="col-3 p-0 h-100 overflow-auto border-right">
+        <bulk-item-list [lineItems]="processedData" [itemSelected]="lineItemSelected" (addLineItem)="addLineItem();"
+            (lineItemSelection)="lineItemSelection($event);" (updateSubmit)="updateSubmit()"
+            [validations]="validations"></bulk-item-list>
+    </div>
+    <div class="col-9 p-0 h-100">
+        <bulk-wizard-detail [data]="data[lineItemSelected]" (deleteLineItem)="deleteLineItem()" [tabConfig]="tabConfig"
+            [processedData]="processedData[lineItemSelected]" [id]="lineItemSelected" [submit]="submit"
+            (updateData)="updateData($event)" (updateSubmit)="updateSubmit()" [validations]="validations[lineItemSelected]"
+            (duplicateLineItem)="duplicateLineItem()"></bulk-wizard-detail>
+    </div>
+</div>

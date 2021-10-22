@@ -1,14 +1,19 @@
 <div [formGroup]="form" class="form-group has-feedback" (clickOutside)="showDropDown = false;">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
-    <label class="control-label text-uppercase ts6" [attr.for]="fields.key"
-        *ngIf="fields.showLabel && isSameComponent">{{fields.label}}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></label>
+    <label class="control-label text-uppercase ts6" [attr.for]="fields.key"  [id]="fields.key+'label'"
+        *ngIf="fields.showLabel && isSameComponent">
+        <div class="d-flex align-items-center">{{ fields.label }}
+            <app-label-tooltip [fields]="fields" [form]="form"></app-label-tooltip>
+            <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span>
+        </div>
+    </label>
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled"
         (click)="showDropDown = !showDropDown">
-        <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"
+        <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"  [ngClass]="{'error':form.get(fields.key).errors?.customError }"
             appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()">
         <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control" 
-            [value]="formattedValue" appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()">
-        <div class="input-group-append input-group-btn">
+            [value]="formattedValue" appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()"  [ngClass]="{'error':form.get(fields.key).errors?.customError }">
+        <div class="input-group-append input-group-btn" [ngClass]="{'error-button':form.get(fields.key).errors?.customError }">
             <button type="button" class="btn btn-default">
                 <span class="icon2-calendar icon-size-16 d-color"></span>
             </button>
@@ -24,6 +29,15 @@
             <span class="sbh-12 l-color">End Time: </span>
             <timepicker [(ngModel)]="preselect[1]" (ngModelChange)="onValueChange(preselect,'timer')" [showSpinners]="false" [ngModelOptions]="{standalone: true}" *ngIf="preselect && preselect[1]">
             </timepicker>
+        </div>
+    </div>
+    <div class="input-group add-on" *ngIf="fields.disabled">
+        <input type="text" class="form-control" [value]="disabledValue" [id]="fields.key"
+            [placeholder]="fields.placeHolder" disabled>
+        <div class="input-group-btn d-flex align-items-center">
+            <button type="button" class="btn btn-default">
+                <span class="icon2-calendar icon-size-16 d-color"></span>
+            </button>
         </div>
     </div>
 </div>

@@ -1,11 +1,11 @@
-import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2, ChangeDetectorRef } from '@angular/core';
+import { Component, TemplateRef, Input, OnChanges, SimpleChanges, Renderer2 } from '@angular/core';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { format } from 'date-fns';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { Snack } from 'src/app/snackbar/model/snack.model';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-download-json',
@@ -36,11 +36,10 @@ export class DownloadJSONComponent implements OnChanges {
   ]
 
   constructor(private modalService: BsModalService,
-    private cdr: ChangeDetectorRef,
     private renderer: Renderer2,
     private dataShare: DataShareService,
     private service: ApiService,
-    private snackbarService: SnackbarService) {
+    private mixpanelService: MixpanelService) {
     this.downloadForm = new FormGroup({
       file_name: new FormControl('', [Validators.required]),
       format: new FormControl('csv', [Validators.required]),
@@ -159,8 +158,9 @@ export class DownloadJSONComponent implements OnChanges {
           this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
             value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)+ this.datatableURLFilters).subscribe((result) => {
               this.downloadFile(result);
+              this.mixPanelDataTableDownloadEvent(true);
             }, error => {
-              console.error(error);
+              this.mixPanelDataTableDownloadEvent(false);
               this.createForm();
             });
         this.modalRef.hide();
@@ -176,8 +176,9 @@ export class DownloadJSONComponent implements OnChanges {
         downloadParams['report_parameters']['download'] = true;
         this.service.getProgrammaticDeliveryDataMetricsCSV(downloadParams).subscribe((result) => {
           this.downloadFile(result);
+          this.mixPanelDataTableDownloadEvent(true);
         }, error => {
-          console.error(error);
+          this.mixPanelDataTableDownloadEvent(false);
           this.createForm();
         });
         this.modalRef.hide();
@@ -198,4 +199,8 @@ export class DownloadJSONComponent implements OnChanges {
     this.dataShare.setSnackbarShow(snackMsg);
   }
 
+  // Function for Mixpanel Tracking
+  mixPanelDataTableDownloadEvent(downloadSuccess: boolean) {
+    this.mixpanelService.dataTableDownload(this.downloadForm.value.file_name, downloadSuccess);
+  }
 }

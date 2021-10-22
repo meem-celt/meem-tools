@@ -9,11 +9,13 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { SnackbarModule } from 'src/app/snackbar/snackbar.module';
 import { CommonPaneModule } from 'src/app/common-pane/common-pane.module';
+import { WarningsComponent } from './warnings/warnings.component';
+import { ErrorsComponent } from './errors/errors.component';
 
 
 
 @NgModule({
-  declarations: [ErrorHandlerComponent],
+  declarations: [ErrorHandlerComponent, WarningsComponent,ErrorsComponent],
   imports: [
     CommonModule,
     CoreRoutingModule,

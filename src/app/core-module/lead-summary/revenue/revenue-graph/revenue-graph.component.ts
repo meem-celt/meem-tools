@@ -7,6 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { RevenueGraphUtlity } from '../revenue-graph-utility';
 import { RevenueGraphData } from '../revenue.component';
+import { MixpanelService } from '../../../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-revenue-graph',
@@ -25,7 +26,6 @@ export class RevenueGraphComponent implements OnChanges {
   dropDownForm: FormGroup;
   dropdownField: BaseInputField<any>[];
 
-
   data: RevenueGraphData[];
   currentMonth = true;
   currentMidDate: Date | number = new Date();
@@ -36,10 +36,14 @@ export class RevenueGraphComponent implements OnChanges {
 
   initial_date = new Date('01-01-2016');
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
-    private preference: PrefrencesService) {
-    // this.loadSalesPerson();
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.preference.getPreferences().subscribe(val => {
       const index = val.findIndex(el => el['name'] === 'initial_data_date');
       if (index > -1) {
@@ -285,6 +289,7 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   callSalesPersonCurrentMonthAPI() {
+    this.startTime = new Date().getTime();
     this.loader = true;
     let params = {
       "report_parameters": {
@@ -336,9 +341,10 @@ export class RevenueGraphComponent implements OnChanges {
         } else {
           this.nextMidDate = null;
           this.previousMidDate = + this.offset;
-
         }
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
   }
 
@@ -363,6 +369,7 @@ export class RevenueGraphComponent implements OnChanges {
   }
 
   callSalesPersonAPI(date) {
+    this.startTime = new Date().getTime();
     this.loader = true;
     const dateRange = this.getOverallDates(date);
     let params = {
@@ -388,6 +395,13 @@ export class RevenueGraphComponent implements OnChanges {
       const response = RevenueGraphUtlity.paginations(result, this.data, dateRange, this.previousAction, this.currentMidDate, this.expand, this.initial_date);
       this.previousMidDate = response.previousMidDate;
       this.nextMidDate = response.nextMidDate;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Revenue: Summary', this.expand, this.startTime, this.endTime);
   }
 }
