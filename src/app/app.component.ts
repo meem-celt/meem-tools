@@ -10,6 +10,7 @@ import * as FullStory from '@fullstory/browser';
 import { ApiService } from './_services/api.service';
 import { getTime, getDay } from 'date-fns';
 import { PrefrencesService } from './_services/preferences.service';
+declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
 
@@ -204,11 +205,10 @@ export class AppComponent {
     this.preferences.getPreferences().subscribe(result => {
       const userPiloKey = result[result.findIndex(x => x['name'] === "userPilotKey")]['value'];
       const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-      let userpilotSettings: {};
       if (userPiloKey && UserPilotEnabled) {
         this.service.getUserProfileDetails().subscribe(result => {
-          userpilotInitiatorSDK.init();
           userpilotSettings = { token: userPiloKey };
+          userpilotInitiatorSDK.init();
           userpilotInitiatorSDK.identify(result.id, { name: result.first_name, email: result.email, created_at: result.last_login });
         });
       } else {
