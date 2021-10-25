@@ -53,6 +53,13 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-worker/prod",
+                  "output": "/"
+                }
+              ],
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -137,6 +144,13 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.voot.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-worker/voot",
+                  "output": "/"
                 }
               ],
               "baseHref": "/phoenix/",
