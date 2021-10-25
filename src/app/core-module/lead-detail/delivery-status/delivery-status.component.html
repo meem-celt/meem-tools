@@ -43,7 +43,7 @@
         D: {{ deliveryData['total_delivered'] }}
       </div>
       <div class="progress-bar">
-        <div class="progress" [style.width]="deliveryData['progress'] + '%'"></div>
+        <div class="progress" [style.width.%]="deliveryData['progress']"></div>
       </div>
       <div class="p-booked text-nowrap sbh-10 pl-2">
         B: {{ deliveryData['total_booked'] }}
