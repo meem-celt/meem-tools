@@ -88,6 +88,13 @@
                   "with": "src/environments/environment.merge.ts"
                 }
               ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/merge",
+                  "output": "/"
+                }
+              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
@@ -115,6 +122,13 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.dstv.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/dstv",
+                  "output": "/"
                 }
               ],
               "baseHref": "/phoenix/",
@@ -180,6 +194,13 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.zee5.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/zee5",
+                  "output": "/"
                 }
               ],
               "baseHref": "/phoenix/",
