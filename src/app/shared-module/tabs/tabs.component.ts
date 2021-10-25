@@ -70,7 +70,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isTargetingButtonDisabled = false;
   formGroup;
   result: any;
-  showMax: number = 2;
+  showMax: number = 5;
   initialLoaded: boolean;
   initialTabLoaded: boolean = false;
 
@@ -545,11 +545,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   calculateTabWidth(tabContainerWidth: number) {
     if (this.loopValue !== undefined && this.loopValue.length > 0) {
       this.showMax = this.getMaxIndex(this.loopValue, true, tabContainerWidth);
-      this.getTabs();
     } else {
       if (this.result) {
         this.showMax = this.getMaxIndex(this.result[0].tab, false, tabContainerWidth);
-        this.getTabs();
       }
     }
   }
