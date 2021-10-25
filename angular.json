@@ -56,7 +56,7 @@
               "assets": [
                 {
                   "glob": "firebase-messaging-sw.js",
-                  "input": "src/service-worker/prod",
+                  "input": "src/service-workers/prod",
                   "output": "/"
                 }
               ],
@@ -149,7 +149,7 @@
               "assets": [
                 {
                   "glob": "firebase-messaging-sw.js",
-                  "input": "src/service-worker/voot",
+                  "input": "src/service-workers/voot",
                   "output": "/"
                 }
               ],
