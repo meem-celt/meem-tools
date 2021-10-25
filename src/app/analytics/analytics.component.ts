@@ -3,6 +3,13 @@ import { MixpanelService } from '../_services/mixpanel.service';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { environment } from 'src/environments/environment';
+import { ApiService } from '../_services/api.service';
+import { PrefrencesService } from '../_services/preferences.service';
+import * as FullStory from '@fullstory/browser';
+import { getTime, getDay } from 'date-fns';
+declare var userpilotSettings: any;
+declare var userpilotInitiatorSDK: any;
+declare var hotjar: any;
 
 @Component({
   selector: 'app-analytics',
@@ -16,11 +23,15 @@ export class AnalyticsComponent {
   timeSpentOnPageStart1 = 0;
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
+  initialLoad = true;
+  globalPreferances: any;
 
   constructor(
     private mixpanelService: MixpanelService,
     private router: Router,
-    private dataShare: DataShareService
+    private dataShare: DataShareService,
+    private service: ApiService,
+    private preferences: PrefrencesService,
   ) {
     this.initializeMixPanel();
 
@@ -38,6 +49,21 @@ export class AnalyticsComponent {
 
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
+          this.initialLoad = true;
+        }else{
+          if (this.initialLoad) {
+            this.initialLoad = false;
+            this.preferences.getPreferences().subscribe(preferences => {
+              if (preferences) {
+                this.service.getUserProfileDetails().subscribe(users => {
+                  this.fullStoryUser(preferences, users);
+                  this.userPilot(preferences, users);
+                });
+                this.loadHotjar(preferences);
+              }
+            });
+            userpilotInitiatorSDK.reload();
+          }
         }
       }
     });
@@ -112,5 +138,47 @@ export class AnalyticsComponent {
     this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
     this.timeSpentOnPageStart2 = obj.timeSpentOnPageStart2;
     this.timeSpentOnPageEnd = obj.timeSpentOnPageEnd;
+  }
+
+  fullStoryUser(preferences,users) {
+    if (preferences) {
+      const fullStoryKey = preferences[preferences.findIndex(x => x['name'] === "fullStoryKey")]['value'];
+      const fullStoryEnabled = preferences[preferences.findIndex(x => x['name'] === "fullStoryEnabled")]['value'];
+      if (fullStoryEnabled && fullStoryKey && users) {
+          FullStory.init({ orgId: fullStoryKey });
+          FullStory.identify(users.email, {
+            displayName: users.username,
+            email: users.email,
+            lastLogin: users.last_login,
+            dayOfWeek: getDay(new Date(users.last_login)),
+            timeOfDay: getTime(new Date(users.last_login))
+          });
+      }
+    }
+  }
+
+  userPilot(preferences, users) {
+    if (preferences && users) {
+      const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
+      const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && UserPilotEnabled) {
+        userpilotSettings = { token: userPiloKey };
+        userpilotInitiatorSDK.init();
+        userpilotInitiatorSDK.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
+      } else {
+        userpilotSettings = { token: undefined };
+      }
+    }
+  }
+    
+  loadHotjar(preferences) {
+    if (preferences) {
+      const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
+      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
+      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
+      if (hotjarId && hotjarEnabled && hotjarSV) {
+        hotjar(hotjarId, hotjarSV);
+      }
+    }
   }
 }

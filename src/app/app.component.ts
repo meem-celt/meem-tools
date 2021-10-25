@@ -6,14 +6,7 @@ import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { SnackbarService } from './snackbar/service/snackbar.service';
-import * as FullStory from '@fullstory/browser';
-import { ApiService } from './_services/api.service';
-import { getTime, getDay } from 'date-fns';
-import { PrefrencesService } from './_services/preferences.service';
 import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
-declare var userpilotSettings: any;
-declare var userpilotInitiatorSDK: any;
-declare var hotjar: any;
 
 @Component({
   selector: 'app-root',
@@ -41,8 +34,6 @@ export class AppComponent {
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
-    private service: ApiService,
-    private preferences: PrefrencesService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
@@ -68,10 +59,6 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.callFCMService();
-          this.fullStoryUser();
-          this.userPilot();
-          userpilotInitiatorSDK.reload();
-          this.loadHotjar();
         }
 
         setTimeout(() => {
@@ -202,49 +189,4 @@ export class AppComponent {
     });
   }
 
-  fullStoryUser() {
-    this.preferences.getPreferences().subscribe(result => {
-      const fullStoryKey = result[result.findIndex(x => x['name'] ==="fullStoryKey")]['value'];
-      const fullStoryEnabled = result[result.findIndex(x => x['name'] ==="fullStoryEnabled")]['value'];
-      if (fullStoryEnabled && fullStoryKey) {
-        this.service.getUserProfileDetails().subscribe(result => {
-          FullStory.init({ orgId: fullStoryKey });
-          FullStory.identify(result.email, {
-            displayName: result.username,
-            email: result.email,
-            lastLogin: result.last_login,
-            dayOfWeek: getDay(new Date(result.last_login)),
-            timeOfDay: getTime(new Date(result.last_login))
-          });
-        });
-      }
-    });
-  }
-
-  userPilot() {
-    this.preferences.getPreferences().subscribe(result => {
-      const userPiloKey = result[result.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-      if (userPiloKey && UserPilotEnabled) {
-        this.service.getUserProfileDetails().subscribe(result => {
-          userpilotSettings = { token: userPiloKey };
-          userpilotInitiatorSDK.init();
-          userpilotInitiatorSDK.identify(result.id, { name: result.first_name, email: result.email, created_at: result.last_login });
-        });
-      } else {
-        userpilotSettings = { token: undefined };
-      }
-    });
-  }
-    
-  loadHotjar() {
-    this.preferences.getPreferences().subscribe(result => {
-      const hotjarId = result[result.findIndex(x => x['name'] === "hotjarId")]['value'];
-      const hotjarEnabled = result[result.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
-      const hotjarSV = result[result.findIndex(x => x['name'] === "hotjarSV")]['value'];
-      if (hotjarId && hotjarEnabled && hotjarSV) {
-        hotjar(hotjarId, hotjarSV);
-      }
-    })
-  }
 }
