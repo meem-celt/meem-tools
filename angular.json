@@ -58,6 +58,11 @@
                   "glob": "firebase-messaging-sw.js",
                   "input": "src/service-workers/prod",
                   "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
                 }
               ],
               "optimization": true,
@@ -93,6 +98,11 @@
                   "glob": "firebase-messaging-sw.js",
                   "input": "src/service-workers/merge",
                   "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
                 }
               ],
               "baseHref": "/phoenix/",
@@ -129,6 +139,11 @@
                   "glob": "firebase-messaging-sw.js",
                   "input": "src/service-workers/dstv",
                   "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
                 }
               ],
               "baseHref": "/phoenix/",
@@ -165,6 +180,11 @@
                   "glob": "firebase-messaging-sw.js",
                   "input": "src/service-workers/voot",
                   "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
                 }
               ],
               "baseHref": "/phoenix/",
@@ -201,6 +221,11 @@
                   "glob": "firebase-messaging-sw.js",
                   "input": "src/service-workers/zee5",
                   "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
                 }
               ],
               "baseHref": "/phoenix/",
