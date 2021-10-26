@@ -6,7 +6,7 @@
           backgroundAnimationColor="#22263C">
         </app-skelton-loader>
         <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="data && loaded">
-          <div class="t-14 ship-clove-color *ngIf = 'data.advertiser && data.advertiser.name' ">
+          <div class="t-14 ship-clove-color" *ngIf="data.advertiser && data.advertiser.name">
             {{ data.advertiser.name }}</div>
           <div class="t-14 ship-clove-color pl-1" *ngIf="data.brand && data.brand.name"> - {{ data.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions">
