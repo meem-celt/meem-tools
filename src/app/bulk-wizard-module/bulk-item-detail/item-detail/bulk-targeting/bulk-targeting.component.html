@@ -1,0 +1,100 @@
+<app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
+</app-skelton-loader>
+<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded && insideWizard">
+    <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
+        <span class="sr-only">Loading...</span>
+    </div>
+</div>
+<div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'wizard-pane' : 'targeting'"
+    class="white-background row rounded m-0 h-100" *ngIf="loaded">
+    <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
+        <div class="d-flex text-center align-items-center">
+            <span class="spinner-border text-primary align-middle"></span>
+        </div>
+    </div>
+    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" [ngClass]="insideWizard ? 'h-100' : ''" style="width: 300px;"
+        [style.visibility]="formReloaded ? 'visible' : 'hidden'">
+        <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
+        <hr class="mt-0">
+        <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
+            <div *ngFor="let presetType of activePresetType"
+                (click)="onTabSelect(presetType.form__name, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
+                [ngClass]="isTabActive(presetType.form__name) ? 'active' :''">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="t-12 text-nowrap"
+                        [ngClass]="isTabActive(presetType.form__name) ? 'd-color' : 'l-color'">
+                        {{ presetType.displayName ? presetType.displayName : presetType.name }}<i class="targeting_count_icon icon"
+                            *ngIf="showFormMarker(presetType.form__name)"></i></span>
+                    <span [ngClass]="isTabActive(presetType.form__name) ? 'd-block': 'd-none'"
+                        class="icon2-chevron-right ic-10 d-color"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown ? '100%' : 'calc(100% - 300px)'"
+        [style.visibility]="formReloaded ? 'visible' : 'hidden'">
+        <form [formGroup]="form" autocomplete="off" class="h-100">
+            <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
+                <div class="t-14 d-color" *ngIf="!presetShowDropDown">
+                    {{tabName}}
+                </div>
+                <div class="btn-group" dropdown *ngIf="presetShowDropDown">
+                    <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
+                            aria-controls="dropdown-animated">
+                            {{ tabName }} <span class="caret"></span>
+                    </button>
+                    <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
+                        role="menu" aria-labelledby="button-animated">
+                        <li role="menuitem" *ngFor="let presetType of activePresetType;" >
+                            <a class="dropdown-item" 
+                                (click)="showPresetDropDown = !showPresetDropDown;
+                                onTabSelect(presetType.form__name, presetType.displayName ? presetType.displayName : presetType.name);">
+                              {{ presetType.displayName ? presetType.displayName : presetType.name }}
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="t-10 l-color pt-1" [ngClass]="insideWizard ? 'pt-3' : 'pt-1'">
+                    {{ getActiveTab()['description'] }}
+                </div>
+            </div>
+            <br *ngIf="presetShowDropDown">
+            <div class="form-elements" [style]="insideWizard ? 'height: calc(100% - 52px);' : ''" [ngClass]="insideWizard ? '': 'targeting-form-height'" >
+                <div class="p-3 h-100">
+                    <div class="h-100 overflow-y" *ngIf="isFormArray">
+                        <div *ngIf="formFields">
+                            <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
+                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)"
+                                (timeZone)="getTimeZone($event)" (isDayPartTargetingValid)="isFormValid($event)"
+                                *ngIf="formArrayName !== 'keyValueTargeting' && form.get(formArrayName)">
+                            </app-form-array>
+                            <app-form-array [formFields]="formFields" [form]="keyValueForm"
+                                [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
+                                (keyValuesTargeting)="getkeyValuesTargeting($event)"
+                                *ngIf="formArrayName === 'keyValueTargeting' && form.get(formArrayName)">
+                            </app-form-array>
+                        </div>
+                    </div>
+                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields)">
+                        <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
+                            (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
+                    </div>
+                    <div class="d-flex flex-row" *ngIf="!isFormArray && isTrackerAndUrl(formFields)">
+                        <div class="col-5 px-0">
+                            <div *ngFor="let field of formFields">
+                                <app-input-fields *ngIf="field.key != 'trackerOption'" [fields]="field" [form]="form">
+                                </app-input-fields>
+                            </div>
+                        </div>
+                        <div class="col-7 ml-5 pl-5">
+                            <div *ngFor="let field of formFields">
+                                <app-tracker-part *ngIf="field.key == 'trackerOption'" [fields]="field" [form]="form">
+                                </app-tracker-part>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>

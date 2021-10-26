@@ -1,8 +1,6 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -26,12 +24,8 @@ export class ApprovalTabComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Approve';
   approverAction;
-  windowWidth = window.innerWidth;
 
-  @ViewChild('closeConfirmModal', { static: true }) closeConfirmModal;
   constructor(private apiService: ApiService,
-    private modalService: BsModalService,
-    private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private utilService: UtilsService) { }
 
@@ -109,12 +103,12 @@ export class ApprovalTabComponent implements OnInit {
             this.dataShare.closeDialogBox();
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been approved successfully','success');
+            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
           }
         }, err => {
           this.isLeadApproving = false;
           this.dataShare.closeDialogBox();
-          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been approved','error');
+          this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'),'error');
         });
       } else {
         this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
@@ -131,6 +125,7 @@ export class ApprovalTabComponent implements OnInit {
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
             this.dataShare.toggleReloadDatatable(true);
             this.getApprovalStatus(this.leadId);
+            this.dataShare.setApprovalRequiredStatus(true);
           }
         }, err => {
           if(err) {
@@ -141,10 +136,6 @@ export class ApprovalTabComponent implements OnInit {
         });
       }
     }
-  }
-
-  confirmModalDiscard() {
-    this.modalService.hide(22);
   }
 
   openConfirmModal(group, buttonName) {

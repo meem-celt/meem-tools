@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -15,6 +15,7 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import * as ChartistVerticalHint from '../../../../assets/js/chartist-plugin-verticalhint';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { ProgrammaticUtlity } from './../programmatic.utility';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 
 @Component({
@@ -22,7 +23,7 @@ import { ProgrammaticUtlity } from './../programmatic.utility';
   templateUrl: './programmatic-line-chart.component.html',
   styleUrls: ['./programmatic-line-chart.component.scss']
 })
-export class ProgrammaticLineChartComponent implements OnInit {
+export class ProgrammaticLineChartComponent {
   type: ChartType = 'Line';
   max_currency: any;
   initialLoad: boolean = false;
@@ -221,7 +222,14 @@ export class ProgrammaticLineChartComponent implements OnInit {
   endDateRange;
   totalDataFecth = 0;
   revenueGraphLabels = [];
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'programmaticPartner',
@@ -238,10 +246,6 @@ export class ProgrammaticLineChartComponent implements OnInit {
     });
     this.initialLoad = true;
     this.resultArrived = true;
-  }
-
-  ngOnInit(): void {
-
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -504,6 +508,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
   }
 
   getData(passedParams, programmaticPartners, totalLength) {
+    this.startTime = new Date().getTime();
     let dateRangeCount;
     if (this.selectedDateRange.value === 'MTD') {
       dateRangeCount = (differenceInCalendarDays(new Date(this.endDateRange),new Date(this.startDateRange)) + 1);
@@ -615,7 +620,7 @@ export class ProgrammaticLineChartComponent implements OnInit {
         } else {
           this.resultEmpty = false;
         }
-       if (totalLength === this.totalDataFecth) {
+        if (totalLength === this.totalDataFecth) {
           this.revenueGraphData.series.sort((a, b) => b.name - a.name);
           this.resultArrived = true;
           this.initialLoad = true;
@@ -629,11 +634,13 @@ export class ProgrammaticLineChartComponent implements OnInit {
           setTimeout(res => {
             this.revenueGraphData.series.forEach(series => {
               this.getChartColor(series);
-           });
+            });
           },100);
           this.cdr.detectChanges();
-         }
+        }
       });
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
   }
 
@@ -717,5 +724,10 @@ export class ProgrammaticLineChartComponent implements OnInit {
         return false;
       }
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Indirect Data', this.isExpanded, this.startTime, this.endTime);
   }
 }

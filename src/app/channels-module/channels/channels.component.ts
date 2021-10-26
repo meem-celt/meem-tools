@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { Router } from '@angular/router';
+import { MixpanelService } from '../../_services/mixpanel.service';
+
 @Component({
   selector: 'app-channels',
   templateUrl: './channels.component.html',
@@ -27,7 +29,11 @@ export class ChannelsComponent {
   createOpened = false;
   activePaneKey: string;
 
-  constructor(private dataShare: DataShareService,
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private dataShare: DataShareService, private mixpanelService: MixpanelService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
@@ -53,32 +59,41 @@ export class ChannelsComponent {
   }
 
   getAdvertiser() {
+    this.startTime = new Date().getTime();
     this.api.getChannelsAdvertiser().subscribe(result => {
       this.advertisers = result;
       this.advertiserLoaded = true;
       this.advertisers.result.forEach(element => {
         element['logo'] = "";
       });
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Advertisers');
     });
   }
 
   getBrand() {
+    this.startTime = new Date().getTime();
     this.api.getChannelsBrand().subscribe(result => {
       this.brands = result;
       if(this.brands.result) {
         this.setNameLogoKey('brand',this.brands.result);
       } 
       this.brandLoaded = true;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Brands');
     });
   }
 
   getAgency() {
+    this.startTime = new Date().getTime();
     this.api.getChannelsAgency().subscribe(result => {
       this.agency = result;
       if(this.agency.result) {
         this.setNameLogoKey('agency',this.agency.result);
       }
       this.agencyLoaded = true;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Agencies');
     });
   }
 
@@ -91,5 +106,10 @@ export class ChannelsComponent {
       res['logo'] =  '';
       res['id'] =  res[idKey] ? res[idKey] : '';
     });
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(name) {
+    this.mixpanelService.widgetUpdated(name, false, this.startTime, this.endTime);
   }
 }

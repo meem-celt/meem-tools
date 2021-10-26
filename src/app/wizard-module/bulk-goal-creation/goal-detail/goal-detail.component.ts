@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { pairwise, startWith } from 'rxjs/operators';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -49,9 +50,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       event.controls['goalTemplate'].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
-            if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
-                          && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue.id)
-                          ||  (!prevValue && selectedValue && selectedValue.hasOwnProperty('id'))) {
+            if ((prevValue === 1) || !Utility.deepEqual(prevValue, selectedValue)) {
               let values = Object.assign({}, event.value);
               // Object.keys(values).forEach( key => {
               //   if (values[key]) {

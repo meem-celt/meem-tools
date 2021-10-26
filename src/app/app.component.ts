@@ -1,18 +1,12 @@
 import { Component, HostListener } from '@angular/core';
-import { Router, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Router, NavigationStart, NavigationEnd, ActivatedRoute } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { SnackbarService } from './snackbar/service/snackbar.service';
-import * as FullStory from '@fullstory/browser';
-import { ApiService } from './_services/api.service';
-import { getTime, getDay } from 'date-fns';
-import { PrefrencesService } from './_services/preferences.service';
-declare var userpilotInitiatorSDK: any;
-declare var userpilotSettings: any;
-declare var hotjar: any;
+import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
 
 @Component({
   selector: 'app-root',
@@ -40,13 +34,18 @@ export class AppComponent {
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
-    private service: ApiService,
-    private preferences: PrefrencesService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
-    private route: ActivatedRoute) {
+    private route: ActivatedRoute,
+    private errorsHandling : ErrorHandlingService) {
     this.router.events.forEach((event:any) => {
+      if (event instanceof NavigationStart) {
+        document.querySelector("body").style.overflow = "auto";
+        if(this.router.navigated) {
+          this.errorsHandling.clear();
+        }
+      }
       if (event instanceof NavigationEnd) {
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
           let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
@@ -60,13 +59,8 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.callFCMService();
-          this.fullStoryUser();
-          this.userPilot();
-          userpilotInitiatorSDK.reload();
-          this.loadHotjar();
         }
 
-        
         setTimeout(() => {
           this.loaded = true;
         }, 200);
@@ -100,6 +94,11 @@ export class AppComponent {
           this.router.navigate([this.navigationUrl, result['navigateId']]);
           this.navigationUrl = '';
         }
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
@@ -109,18 +108,27 @@ export class AppComponent {
         this.paneKey = result['key'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
-
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (result) {
-       if(result['isActionItemPane']) {
-        this.editActionButtonToggle = result['isOpened'];
-        this.editID = result['id'];
-        this.editName = result['name'];
-        this.paneKey = result['key'];
-        this.isActionItemPane = result['isActionItemPane'];
-       }
+        if(result['isActionItemPane']) {
+          this.editActionButtonToggle = result['isOpened'];
+          this.editID = result['id'];
+          this.editName = result['name'];
+          this.paneKey = result['key'];
+          this.isActionItemPane = result['isActionItemPane'];
+        }
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.showSnackBar();
@@ -132,27 +140,26 @@ export class AppComponent {
       // create side pane open
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
         setTimeout(() => {
-         this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
-        },500);
+          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
+        }, 500);
       }
+      // edit side pane open
       if (params.hasOwnProperty('editRightPane') && params['editRightPane'] !== null) {
         setTimeout(() => {
-         this.dataShare.toggleAddState({'isOpened': true, 'key': params['editRightPane'], 'id': params['editId'] });
-        },500);
+          this.dataShare.toggleAddState({'isOpened': true, 'key': params['editRightPane'], 'id': params['editId'] });
+        }, 500);
       }
-      // open dt tab
+      // open datatable tab
       if (params.hasOwnProperty('dtTabName') && params['dtTabName'] !== null) {
-       setTimeout(() => {
-        this.dataShare.setTabReload( params['dtTabName'] );
-       },500);
+        setTimeout(() => {
+          this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
+        }, 500);
       }
-    });
-    // set side nav active (Currently used in settings page)
-    this.route.queryParams.subscribe(params => {
+      // set side nav active
       if (params.hasOwnProperty('navTabName') && params['navTabName'] !== null) {
-       setTimeout(() => {
-        this.dataShare.setNavTabReload( params['navTabName'] );
-       },500);
+        setTimeout(() => {
+          this.dataShare.setNavTabReload( params['navTabName'] );
+        }, 500);
       }
     });
   }
@@ -182,49 +189,4 @@ export class AppComponent {
     });
   }
 
-  fullStoryUser() {
-    this.preferences.getPreferences().subscribe(result => {
-      const fullStoryKey = result[result.findIndex(x => x['name'] ==="fullStoryKey")]['value'];
-      const fullStoryEnabled = result[result.findIndex(x => x['name'] ==="fullStoryEnabled")]['value'];
-      if (fullStoryEnabled && fullStoryKey) {
-        this.service.getUserProfileDetails().subscribe(result => {
-          FullStory.init({ orgId: fullStoryKey });
-          FullStory.identify(result.email, {
-            displayName: result.username,
-            email: result.email,
-            lastLogin: result.last_login,
-            dayOfWeek: getDay(new Date(result.last_login)),
-            timeOfDay: getTime(new Date(result.last_login))
-          });
-        });
-      }
-    });
-  }
-
-  userPilot() {
-    this.preferences.getPreferences().subscribe(result => {
-      const userPiloKey = result[result.findIndex(x => x['name'] === "userPilotKey")]['value'];
-      const UserPilotEnabled = result[result.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
-      if (userPiloKey && UserPilotEnabled) {
-        this.service.getUserProfileDetails().subscribe(result => {
-          userpilotInitiatorSDK.init();
-          userpilotSettings = { token: userPiloKey };
-          userpilotInitiatorSDK.identify(result.id, { name: result.first_name, email: result.email, created_at: result.last_login });
-        });
-      } else {
-        userpilotSettings = { token: undefined };
-      }
-    });
-  }
-    
-  loadHotjar() {
-    this.preferences.getPreferences().subscribe(result => {
-      const hotjarId = result[result.findIndex(x => x['name'] === "hotjarId")]['value'];
-      const hotjarEnabled = result[result.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
-      const hotjarSV = result[result.findIndex(x => x['name'] === "hotjarSV")]['value'];
-      if (hotjarId && hotjarEnabled && hotjarSV) {
-        hotjar(hotjarId, hotjarSV);
-      }
-    })
-  }
 }

@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from './login';
-
 import { AuthenticationService } from '../_services/authentication.service';
 import { TextboxField } from '../shared-module/custom-forms/text-box/textbox-field';
 import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
@@ -10,7 +9,8 @@ import { FieldControlService } from '../shared-module/custom-forms/_service/fiel
 import { environment } from '../../environments/environment';
 import { MessagingService } from '../_services/messaging.service';
 import { ApiService } from '../_services/api.service';
-import { Subscription } from 'rxjs';
+import { MixpanelService } from '../_services/mixpanel.service';
+import { DataShareService } from './../_services/dataShare.service';
 
 @Component({
   selector: 'app-login',
@@ -29,7 +29,6 @@ export class LoginComponent implements OnInit {
   forgotPassword: boolean;
   buttonText: string;
   formAutofilled: boolean = false;
-  loader = false;
   forgotPasswordSuccess = false;
   resetPasswordSuccess = false;
 
@@ -43,7 +42,9 @@ export class LoginComponent implements OnInit {
     private route: ActivatedRoute,
     private fieldCS: FieldControlService,
     private messagingService: MessagingService,
-    private service: ApiService) {
+    private service: ApiService,
+    private dataShare: DataShareService,
+    private mixpanelService: MixpanelService) {
   } 
 
   ngOnInit() {
@@ -155,7 +156,7 @@ export class LoginComponent implements OnInit {
   submit() {
     this.errorMessage = null;
     this.successMessage = null;
-    this.loader= true;
+    this.dataShare.setLoaderState({ loading: true, loaderSize: 5 });
     if (this.forgotPassword) {
       this.submitForgotPassword();
     } else if (this.resetPassword) {
@@ -175,7 +176,7 @@ export class LoginComponent implements OnInit {
           password: data['password']
         };
         this.service.postRestPassword(data).subscribe(result => {
-          this.loader = false;
+          this.dataShare.setLoaderState({ loading: false });
             if (result) {
               this.forgotPasswordSuccess = true;
               this.successMessage = result['message'];
@@ -183,7 +184,7 @@ export class LoginComponent implements OnInit {
               this.resetPasswordSuccess = true;
             }
         }, (error) => {
-          this.loader = false;
+          this.dataShare.setLoaderState({ loading: false });
           if (error.hasOwnProperty('error')) {
             if (typeof error.error === "object") {
               if (error.error.hasOwnProperty('non_field_errors') && Array.isArray(error.error.non_field_errors)) {
@@ -195,8 +196,7 @@ export class LoginComponent implements OnInit {
           }
         });
       } else {
-        this.loader = false;
-        // this.loginForm.controls['password'].setErrors({"customError": "Password doesn't match"});
+        this.dataShare.setLoaderState({ loading: false });
         this.loginForm.controls['re_password'].setErrors({"customError": "Password doesn't match"});
       }
     }
@@ -207,11 +207,9 @@ export class LoginComponent implements OnInit {
       let data = this.loginForm.value;
       this.service.postRequestRestPassword(data).subscribe(result => {
         this.forgotPasswordSuccess = true;
-        this.loader = false;
-        // this.successMessage = result['message'];
+        this.dataShare.setLoaderState({ loading: false });
       }, error => {
-        console.log(error);
-        this.loader = false;
+        this.dataShare.setLoaderState({ loading: false });
         this.errorMessage = error.toString();
       })
     }
@@ -222,16 +220,21 @@ export class LoginComponent implements OnInit {
       let data = this.loginForm.value;
         data = Object.assign({}, data, environment.test_user);
         this.authService.login(data).subscribe((result) => {
-          this.messagingService.requestPermission();
-          this.messagingService.receiveMessage();
-          this.router.navigateByUrl(this.returnUrl);
-          this.loader = false;
+          this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name').subscribe(result => {            
+            sessionStorage.setItem('userProfileDetails', JSON.stringify(result));
+            this.mixpanelService.addSuperProperties();
+            this.mixpanelService.loggedIn();
+            this.messagingService.requestPermission();
+            this.messagingService.receiveMessage();
+            this.router.navigateByUrl(this.returnUrl);
+            this.dataShare.setLoaderState({ loading: false });
+          });
         }, (error) => {
-          this.loader = false;
-          console.log(error, 'err');
+          this.dataShare.setLoaderState({ loading: false });
           if ('error_description' in error.error) {
             this.errorMessage = error.error['error_description'];
           }
+          this.mixpanelService.loginError(error.error['error_description'] ? error.error['error_description'] : '');
         })
     } else {
       this.router.navigate(['/login']);

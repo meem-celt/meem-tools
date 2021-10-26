@@ -5,6 +5,8 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+
 @Component({
   selector: 'app-agency-detail',
   templateUrl: './agency-detail.component.html',
@@ -30,15 +32,20 @@ export class AgencyDetailComponent implements OnInit {
   agencyLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
+  metaDataParams = { 'fields': 'id,name,logoImage,tags,object_state', 'depth': '1' };
   channelsMetaParams = { 'fields': 'masterAgency', 'depth': '1' };
 
   dataSubscription: any;
   editButtonToggle = false;
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) {
+    private breadcrumbService: BreadcrumbService, private router: Router,
+    private mixpanelService: MixpanelService) {
      }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
@@ -57,6 +64,7 @@ export class AgencyDetailComponent implements OnInit {
   }
 
   getAgency() {
+    this.startTime = new Date().getTime();
     this.agencyLoaded = false;
     this.count = 0;
     this.agencyMetaData = [];
@@ -83,15 +91,18 @@ export class AgencyDetailComponent implements OnInit {
         this.count++;
       }
       this.end = this.count > 3 ? 5 : 2;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Metadata');
     }, error => {
     this.agencyMetaData = [];
     });
   }
 
   getAgencySummary() {
-    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['object_state__key__in'] = '';
     this.filters['lead__agency'] = this.id;
-    this.service.getCampaignSummary(this.filters).subscribe(result => {
+    let url = '';
+    this.service.getCampaign(url).subscribe(result => {
       this.agencySummaryData = result;
       this.summaryLoaded = true;
     });
@@ -108,6 +119,11 @@ export class AgencyDetailComponent implements OnInit {
   reloadPage(event) {
     this.getAgency();
     this.getAgencySummary();
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

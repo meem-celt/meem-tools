@@ -9,6 +9,7 @@ export class WizardService {
     private editModeTabsVisited = new BehaviorSubject<[]>([]);
     private submitted = new BehaviorSubject<boolean>(false);
     private clearDisplayData = new BehaviorSubject<boolean>(false);
+    edit = false;
 
     getClearDisplayData() {
         return this.clearDisplayData.asObservable();
@@ -36,6 +37,7 @@ export class WizardService {
                 case 'roDoc':
                 case 'billable_metric':
                 case 'brand':
+                case 'lineItem_bulk_upload_config': 
                     if(formValue[key]) {
                         value[key] = formValue[key].id;
                     }
@@ -48,11 +50,11 @@ export class WizardService {
                 case 'lineItemDateRange':
                     let dates = formValue[key];
 
-                    value['startDate'] = dates[0].split('T')[0];
-                    value['startTime'] = dates[0].split('T')[1];
+                    value['startDate'] = format(new Date(dates[0]), 'yyyy-MM-dd');
+                    value['startTime'] = format(new Date(dates[0]), 'HH:mm:ss');
 
-                    value['endDate'] = dates[1].split('T')[0];
-                    value['endTime'] = dates[1].split('T')[1];
+                    value['endDate'] = format(new Date(dates[1]), 'yyyy-MM-dd');
+                    value['endTime'] = format(new Date(dates[1]), 'HH:mm:ss');
 
                     break;
                 case 'name':
@@ -64,6 +66,7 @@ export class WizardService {
                 case 'quantity':
                 case 'rate':
                 case 'lineitem_type':
+                case 'customDuration':   
                     value[key] = formValue[key];
                     break;
                 default:

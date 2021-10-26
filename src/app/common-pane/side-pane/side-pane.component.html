@@ -15,7 +15,7 @@
                     </span>
                 </div>
                 <div  class="sbh-12 d-color d-flex flex-row w-75" *ngIf="isActionItemPane">
-                    <div class="cursor pb-color" style="max-width: 250px;" (click)="closeNav()" appEllipses>Action Items
+                    <div class="cursor pb-color" style="max-width: 250px;" (click)="closeNav(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');" appEllipses>Action Items
                     </div>
                     &nbsp;/&nbsp;
                     <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses>
@@ -23,7 +23,7 @@
                         <span *ngIf="!name">Create Action Item</span>
                     </div>
                 </div>
-                <div class="cursor" (click)="closeNav()"><span class="icon2-cross l-color ic-12"></span></div>
+                <div class="cursor" (click)="closeNav(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');"><span class="icon2-cross l-color ic-12"></span></div>
             </div>
             <div class="pane-tabs mt-0 mx-4 mb-n2" *ngIf="isAnotherTab">
                 <div class="mt-0 t-14 pb-2 d-flex justify-content-start">
@@ -35,17 +35,13 @@
             </div>
             <hr class="my-2 mb-3">
         </div> 
-        <div *ngIf="!isAnotherTab || tab === 'mainTab'">
+        <!--<div *ngIf="!isAnotherTab"><span *ngTemplateOutlet="mainTab"></span></div>-->
+        <div *ngIf="(tab === 'mainTab' || !isAnotherTab)">
             <div *ngTemplateOutlet="mainTab"></div>
         </div>
         
-        <div [ngClass]="tab === 'actionItems' ? 'd-block' : 'd-none'">
+        <div *ngIf="tab === 'actionItems'">
             <app-action-items [id]="id" [formName]="formName"></app-action-items>
-        </div>
-    </div>
-    <div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loader">
-        <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
-            <span class="sr-only">Loading...</span>
         </div>
     </div>
 </div>
@@ -72,7 +68,7 @@
                         <app-input-fields [fields]="field" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup" *ngIf="!field['isAdditionalField']"></app-input-fields>
                     </div>
                 </div>
-                <div *ngIf="hasAdditionalFields">
+                 <div *ngIf="hasAdditionalFields">
                     <div class="d-flex flex-row align-items-center my-3">
                         <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">Additional Details</div>
                         <hr class="my-0 ml-2 line">
@@ -80,7 +76,7 @@
                     <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
                         <app-input-fields [fields]="field" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup" *ngIf="field['isAdditionalField']"></app-input-fields>
                     </div>
-                </div>
+                </div> 
                 <div *ngIf="addMore.length > 0" class="sbh-12 pb-color cursor" (click)="getFormConfigurations(addMore);addMore='';">
                     + add more</div>
             </div>
@@ -88,15 +84,15 @@
 
             <footer class="footer mx-4 py-3">
                 <div class="d-flex justify-content-end" *ngIf="isSave">
-                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
-                       class="btn btn-link btn-md" style="min-height:40px" *ngIf="!isAnotherButton">Save & Create New</button>
+                    <!-- <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
+                       class="btn btn-link btn-md" style="min-height:40px" *ngIf="!isAnotherButton">Save & Create New</button> -->
                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
                        class="btn btn-link btn-md" style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
                     <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=true;onSubmit()"
                         class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
                 </div>
                 <div class="d-flex justify-content-end" *ngIf="isUpdate">
-                    <button type="submit" [disabled]="(!checkForValidation() || disabled) || isConfigDisabled" (click)="isSavePressed=true;"
+                    <button type="submit" [disabled]="!checkForValidation() || disabled || isConfigDisabled" (click)="isSavePressed=true;"
                         class="btn btn-primary btn-lg btn-block" *ngIf="!isAnotherButton">Update</button>
                
                     <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
@@ -120,11 +116,11 @@
             </span>
    
           </div>
-              <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
+               <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
                   <div *ngIf="field && field['isActionItemField']">
                       <app-input-fields [fields]="field" [form]="form"></app-input-fields>
                   </div>
-              </div>
+              </div> 
           <div class="mt-3 mr-2 grid-container" *ngIf=" parentEntityData && parentEntityData.length > 0">
               <div class="grid-item" *ngFor="let data of parentEntityData">
                   <div class="t-12 d-color" *ngIf="data && data.value">{{ data.value }}</div>
@@ -146,11 +142,11 @@
                     <span [ngClass]="isDetailsStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
                 </span>
              </div>
-            <div *ngFor="let field of fields;let i = index; trackBy: trackByFn" class="my-3">
+             <div *ngFor="let field of fields;let i = index; trackBy: trackByFn" class="my-3">
                 <div *ngIf="field && !field['isActionItemField']">
                     <app-input-fields [fields]="field" [form]="form"></app-input-fields>
                 </div>
-            </div>
+            </div> 
         </accordion-group>
     </accordion>
  </ng-template>

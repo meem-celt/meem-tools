@@ -4,7 +4,6 @@ import { ApiService } from '../../_services/api.service';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -12,6 +11,8 @@ import { Utility } from 'src/app/_helper/utils';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+
 @Component({
   selector: 'app-ticket-detail',
   templateUrl: './ticket-detail.component.html',
@@ -22,7 +23,6 @@ import { UtilsService } from 'src/app/_services/utils.service';
   }
 })
 export class TicketDetailComponent implements OnInit {
-
   routeSub: Subscription;
   dataSubscription: Subscription;
 
@@ -43,20 +43,29 @@ export class TicketDetailComponent implements OnInit {
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
 
+  //Mixpanel
+	startTime: number;
+	endTime: number;
+
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
-    private snackbarService: SnackbarService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private mixpanelService: MixpanelService) {
       this.page = DatatableConfig.TICKET_DETAILS;
       this.dataShare.toggleEditPencilTopHeaderState(true);
       this.dataShare.getToggleEditPaneState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
             this.editButtonToggle = result['isOpened'];
+            if (result['isOpened']) {
+              document.querySelector("body").style.overflow = "hidden";
+            } else {
+              document.querySelector("body").style.overflow = "auto";
+            }
         }
     });
   }
@@ -174,15 +183,23 @@ export class TicketDetailComponent implements OnInit {
   }
 
   getDataDictsForMeta() {
+    this.startTime = new Date().getTime();
     this.service.getTicketMetadata(this.id).subscribe(result => {
       this.metaData = result;
       this.metaDataLoaded = true;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     })
   }
 
   getTitleCase(string) {
     return Utility.getTitleCase(string);
   }
+
+	// Function for Mixpanel Tracking
+	mixpanelWidgetEvent() {
+		this.mixpanelService.widgetUpdated('Metadata', false, this.startTime, this.endTime);
+	}
 
   ngOnDestroy() {
     localStorage.removeItem('ticketId');

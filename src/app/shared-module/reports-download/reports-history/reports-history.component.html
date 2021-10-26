@@ -87,7 +87,7 @@
 </ul>
 
 <div *ngIf="showHistory && !loading" class="mx-4 mt-3">
-    <div class="d-flex align-items-center justify-content-between t-12 d-color cursor" (click)="showHistoryId=0;showHistory=false;">
+    <div class="d-flex align-items-center justify-content-between t-12 d-color cursor" (click)="showHistoryId=0;showHistory=false;mixPanelReportHistoryEvent('Show History');">
         <div>
             <span class="icon2-chevron-left d-color ic-12 mr-2"></span>
             Back to history

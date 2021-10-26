@@ -134,6 +134,7 @@ export class ValuePartComponent {
         });
       } else {
         this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
+          this.options = [];
           if(this.params['search']) {
             this.options = result.results;
           } else{

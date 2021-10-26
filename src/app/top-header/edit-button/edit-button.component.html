@@ -1,4 +1,4 @@
 <a *ngIf="editConfig" [tooltip]="editConfig['name']" placement="bottom"  class="cursor" container="body" (click)="!isEditDisabled ? toggleEdit(editConfig) : ''"
-[ngClass]="isEditDisabled ? 'op5 cursor-disabled' : 'op1'">
+[ngClass]="isEditDisabled ? 'd-none' : 'd-block'">
     <span class="icon2-edit ic-16 cg-color"></span>
 </a>

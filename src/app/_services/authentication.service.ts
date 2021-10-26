@@ -6,6 +6,7 @@ import { AppConfig } from '../app.config';
 
 import { LoginModel } from '../login/login';
 import { PageComponentActionsService } from './pageConfig.service';
+import { MessagingService } from './messaging.service';
 
 
 @Injectable({ providedIn: 'root' })
@@ -15,6 +16,7 @@ export class AuthenticationService {
 
     constructor(private http: HttpClient,
         private config: AppConfig,
+        private messagingService: MessagingService,
         private pageConfig: PageComponentActionsService) {
         this.currentUserSubject = new BehaviorSubject<LoginModel>(JSON.parse(localStorage.getItem('currentUser')));
         this.currentUser = this.currentUserSubject.asObservable();
@@ -25,9 +27,11 @@ export class AuthenticationService {
     }
 
     login(data) {
+        const starttime = new Date().getTime();
         return this.http.post<any>(this.config.login, data)
             .pipe(map(user => {
                 // store user details and jwt token in local storage to keep user logged in between page refreshes
+                Object.assign(user, { "expire": starttime + user.expires_in });
                 localStorage.clear();
                 sessionStorage.clear();
                 localStorage.setItem('currentUser', JSON.stringify(user));
@@ -39,8 +43,10 @@ export class AuthenticationService {
     }
 
     refreshToken(data) {
+        const starttime = new Date().getTime();
         return this.http.post<any>(this.config.login, data).pipe(tap((user: LoginModel) => {
             // store user details and jwt token in local storage to keep user logged in between page refreshes
+            Object.assign(user, { "expire": starttime + user.expires_in });
             localStorage.setItem('currentUser', JSON.stringify(user));
             this.currentUserSubject.next(user);
             return user;

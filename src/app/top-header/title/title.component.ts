@@ -1,6 +1,8 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute, NavigationStart, Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
+import { MixpanelService } from '../../_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-title',
@@ -12,11 +14,13 @@ export class TitleComponent {
   pageDetails;
   @Input() sticky;
   excludedRoutes = ['campaignDetail'];
-  includeChannelLoader = ['advertiser','brand','agency'];
+  includeChannelLoader = ['advertiser', 'brand', 'agency'];
   includeStatusRoutes = ['leadDetail'];
   channelLoader = false;
-  isLeadStatus = false
-
+  isLeadStatus = false;
+  appObjectState = false;
+  widgetStatus : any;
+  result: any;
   // Options for Revenue Drilldown Dropdown 
   drilldownOptions = [
     { label: 'Direct', value: 'direct' },
@@ -24,8 +28,12 @@ export class TitleComponent {
   ]
 
   selectedDrilldown = this.drilldownOptions[0];
+  objectState: any;
+  isActive = false;
+  status: any;
 
-  constructor(private dataShare: DataShareService,private router: Router,route:ActivatedRoute) { 
+  constructor(private dataShare: DataShareService,private router: Router,
+    private utilService: UtilsService, private mixpanelService: MixpanelService) { 
     this.setLoaderState();
     router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
@@ -39,22 +47,36 @@ export class TitleComponent {
 
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       this.pageDetailsLoaded = false;
+      this.result = result;
+      if (result['data'] && result['data']['object_state']) {
+        this.objectState = result['data']['object_state'];
+        this.objectState.forEach(element => {
+          if (element.key == "live" || element.key == 'active') {
+            this.isActive = true;
+            this.status = element.name;
+          }
+        });
+      }
       setTimeout(() => {
         this.setPageDetailsData(result);
-      },500);
+      }, 500);
     });
   }
 
   setPageDetailsData(data) {
     this.pageDetails = data;
-    if(this.pageDetails.page || this.pageDetails.title) {
+    if (this.pageDetails.page || this.pageDetails.title) {
       this.pageDetailsLoaded = true;
+      if(this.pageDetails.data && this.pageDetails.data.object_state){
+        this.getTitleState(this.pageDetails.data.object_state);
+      }
     }
   }
 
   changeDrilldown(event) {
     this.selectedDrilldown = event;
     this.dataShare.setDrilldown(event);
+    this.mixpanelService.toggleButtonSelected(event.label);
   }
 
   setLoaderState() {
@@ -63,11 +85,39 @@ export class TitleComponent {
         this.channelLoader = true;
       }
     });
+  }
 
+  get getLeadDetailPageStatus() {
+    let flag: boolean;
     this.includeStatusRoutes.forEach(route => {
       if (this.router.url.includes(route)) {
-        this.isLeadStatus = true;
+        flag = true;
+      } else {
+        flag = false;
       }
     });
+    return flag;
+  }
+
+  getTitleState(ObjectState) {
+    let state = ObjectState.find(ele => ele.name === 'Live' || ele.name === 'Paused' || ele.name === 'Completed');
+    if (state) {
+      this.appObjectState = false;
+      return this.getCapitalized(state.name);
+    } else {
+      let appState = ObjectState.find(ele => ele.state_type__name === "Lead State" || ele.state_type__name === "Lead State/Approvals");
+      if (appState) {
+        this.widgetStatus = this.result.widgetStatus;
+        this.appObjectState = true;
+        return false;
+      } else {
+        this.appObjectState = false;
+        return false;
+      }
+    }
+  }
+
+  getCapitalized(str) {
+    return this.utilService.getStrWithoutUnderscores(str);
   }
 }

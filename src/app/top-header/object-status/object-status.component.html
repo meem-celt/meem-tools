@@ -16,12 +16,10 @@
             <span class="path6"></span>
           </span>
         </i>
+        <div class="d-flex flex-column">
         <span class="t-12 w-color ml-2"> {{ data['text'] }} </span>
+        <span class="t-10 w-color ml-2" *ngIf="data['text']=='Pending Approval'"> {{ data['sub-text'] }} </span>
+      </div>
       </div>
     </span>
-  
-    <div *ngIf="data.type == 'approvals'" class="d-flex align-items-center">
-        <span class="{{ data['icon'] }}" style="font-size: 16px;"></span>
-        <span class="t-12 w-color ml-2"> {{ data['text'] }} </span>
-    </div>
   </div>

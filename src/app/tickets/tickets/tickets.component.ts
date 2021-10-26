@@ -5,6 +5,7 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-tickets',
@@ -74,38 +75,29 @@ export class TicketsComponent implements OnInit {
   datatableFilterParams = {};
   expandTableView = false;
 
-  addButtonToggle: boolean;
-  editButtonToggle: boolean;
-  id: number;
-  paneKey: string;
+  // Mixpanel
+  startTime: number;
+  endTime: number;
 
   constructor(
     private service: ApiService,
     private dataShare: DataShareService,
     private router: Router,
-    private breadcrumbService: BreadcrumbService
+    private breadcrumbService: BreadcrumbService,
+    private mixpanelService: MixpanelService
   ) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
-
-    this.dataShare.getToggleAddState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.addButtonToggle = result['isOpened'];
-        this.paneKey = result['key'];
-      }
-    });
-
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editButtonToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-      }
-    });
 
     this.dataShare.getTicketsPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.ticketPaneToggle = result['isOpened'];
         this.ticketClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
   }
@@ -119,7 +111,7 @@ export class TicketsComponent implements OnInit {
   openEditPane() {
     let id = this.ticketClickId;
     this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
+    this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, id: id, 'key': 'editTicket' });
   }
 
   ngOnInit(): void {
@@ -127,7 +119,6 @@ export class TicketsComponent implements OnInit {
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
     localStorage.removeItem('ticketId');
     document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
-    // document.documentElement.style.setProperty('--backgroundImageHeight', "50%");
     this.getDataForWidgets();
   }
 
@@ -139,15 +130,16 @@ export class TicketsComponent implements OnInit {
   }
 
   getDataForWidgets() {
-
+    this.startTime = new Date().getTime();
     // Get count of tickets created today.
     let today = format(new Date(), "yyyy-MM-dd");
     this.getUserId().then(reporter => {
       this.service.getTicket('count', { ticket_creation_date: today, reporter }).subscribe(result => {
         this.ticketsCreatedToday = result + '';
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent('Tickets Raised Today');
       })
     })
-
 
     // Get count of overdue tickets.
     let monthRangeValue = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format((new Date()), 'yyyy-MM-dd');
@@ -205,6 +197,8 @@ export class TicketsComponent implements OnInit {
             result.forEach(status => {
               this.summaryData[this.convertToSnakeCase(status['status__name'])] = status['status__count'];
             })
+            this.endTime = new Date().getTime();
+            this.mixpanelWidgetEvent('Tickets SLA');
           })
         })
       })
@@ -227,6 +221,11 @@ export class TicketsComponent implements OnInit {
         str1 = str1 + (str[i]).toLowerCase();
     }
     return str1;
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

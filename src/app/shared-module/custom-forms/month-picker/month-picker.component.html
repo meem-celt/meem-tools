@@ -8,7 +8,7 @@
         [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)"
         (bsValueChange)="onValueChange($event)" #singleDatePicker autocomplete="off" #mp="bsDatepicker" appFieldFocus/>
       <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center">
-        <button class="btn btn-default" (click)="singleDatePicker.click()">
+        <button type="button" class="btn btn-default" (click)="singleDatePicker.click()">
           <span class="icon2-calendar icon-size-16 d-color"></span>
         </button>
       </div>
@@ -18,7 +18,7 @@
       <input type="text" class="form-control" [value]="disabledValue" [id]="fields.key"
         [placeholder]="fields.placeHolder" [formControlName]="fields.key">
       <div class="input-group-btn d-flex align-items-center">
-        <button class="btn btn-default">
+        <button type="button" class="btn btn-default">
           <span class="icon2-calendar icon-size-16 d-color"></span>
         </button>
       </div>

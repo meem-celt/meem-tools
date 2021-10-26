@@ -39,13 +39,65 @@ export class GoalSummaryComponent implements AfterViewInit {
     }, 500);
   }
 
+  getContentTargetingTable(contentTableDetails) {
+    // Creates a display format for the frequencytable
+    let contentTableHTML = "";
+    let includedContent = [];
+    let excludedContent = [];
+    for (let key of Object.keys(contentTableDetails)) {
+      if (key.includes('include')) {
+        includedContent = contentTableDetails['include'];
+      }
+      if (key.includes('exclude')) {
+        excludedContent = contentTableDetails['exclude'];
+      }
+    }
+
+    if (includedContent) {
+      let presetList = []
+      includedContent.forEach(element => {
+        presetList.push(element.journeyPathString)
+      });
+      if (presetList && presetList.length > 0) {
+        contentTableHTML += `
+          <div class="row my-3">
+            <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
+            <div class="col-7">
+              ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
+            </div>
+          </div>`;
+      }
+    }
+
+    if (excludedContent) {
+      let presetList = []
+      excludedContent.forEach(element => {
+        presetList.push(element.journeyPathString)
+      });
+      if (presetList && presetList.length > 0) {
+        contentTableHTML += `
+          <div class="row my-3">
+            <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
+            <div class="col-7">
+              ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
+            </div>
+          </div>`;
+      }
+    }
+    return contentTableHTML;
+  }
+
   getFrequencyTable(frequencytableDetails) {
     // Creates a display format for the frequencytable
     let frequencyTableHTML = "";
     let frequencySelected = [];
     frequencytableDetails.forEach(element => {
-      let frequencyString = ""
-      frequencyString = element.impressions + " per " + element.timeUnit;
+      let frequencyString = "";
+      let timeUnit = element.timeUnit;
+      if (typeof timeUnit === "object" && timeUnit.hasOwnProperty('name')) {
+        timeUnit = timeUnit.name;
+      }
+      frequencyString = element.impressions + " per " + timeUnit;
       frequencySelected.push(frequencyString);
     });
     if (frequencySelected.length > 0) {
@@ -323,7 +375,7 @@ export class GoalSummaryComponent implements AfterViewInit {
               presetList.push(element.name)
           });
           const filteredArr = presetList.reduce((acc, current) => {
-            const x = acc.find(item => item.id === current.id);
+            const x = acc.find(item => item === current);
             if (!x) {
               return acc.concat([current]);
             } else {
@@ -382,6 +434,16 @@ export class GoalSummaryComponent implements AfterViewInit {
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+      } else if (key === "contentTargeting") {
+        let contentTable = this.getContentTargetingTable(goalDetails[key]);
+        if (contentTable) {
+          this.table.push({
+            "table": contentTable,
+            "code": key,
+            "displayName": 'Content'
+          });
+        }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
       } else {
         let temp = this.getGenericPresetTableData(key, goalDetails[key]);
         if (temp) {

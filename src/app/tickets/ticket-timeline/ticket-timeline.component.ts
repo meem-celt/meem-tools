@@ -1,6 +1,7 @@
 import { Component, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import formatDistanceToNowStrict from 'date-fns/formatDistanceToNowStrict';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-ticket-timeline',
@@ -15,9 +16,11 @@ export class TicketTimelineComponent {
   timeline;
   loaded: boolean = false;
 
-  constructor(
-    private service: ApiService
-  ) { }
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private service: ApiService, private mixpanelService: MixpanelService) { }
 
   ngOnChanges(changes) {
     if (changes && changes.id && changes.id.currentValue !== undefined) {
@@ -26,9 +29,12 @@ export class TicketTimelineComponent {
   }
 
   getTicketTimeline() {
+    this.startTime = new Date().getTime();
     this.service.getTicketTimeline(this.id).subscribe(result => {
       this.timeline = this.formatTimeline(result['changeLog']);
       this.loaded = true;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     })
   }
 
@@ -82,5 +88,10 @@ export class TicketTimelineComponent {
     timeline.push(ticket_raised);
 
     return timeline;
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Ticket Timeline', false, this.startTime, this.endTime);
   }
 }
