@@ -142,7 +142,7 @@ export class RateCardTreeComponent implements OnInit {
 
   getChildNodes(level, id) {
     this.search = false;
-    let params = `?noPagination=true&ordering=level,id&level=${level}&fields=id,name,level,has_children,rates${id === 0 ? '' : `&parent=${id}`}`;
+    let params = `?noPagination=true&ordering=level,id&level=${level}&fields=id,name,level,has_children,isHidden,rates${id === 0 ? '' : `&parent=${id}`}`;
     return this.service.getRateCardElements(params).then(cards => {
       return cards;
     })
