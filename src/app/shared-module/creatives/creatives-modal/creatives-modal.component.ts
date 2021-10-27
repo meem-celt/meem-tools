@@ -184,21 +184,24 @@ export class CreativesModalComponent {
       // Get the creative details
       this.service.getVPCreative(ad.id).subscribe(result => {
         let creative = result.results[0];
-        let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, creative);
-        formFields = this.fieldCS.toFormFieldObjects(formFields);
-        this.fieldCS.setValueToFormControl(newForm, this.formFields, creative);
 
-        // Set Creative Type
-        switch (creative.type) {
-          case 'standard':
-            newForm.controls['type'].setValue('Standard');
-            break;
-          case 'thirdparty':
-            newForm.controls['type'].setValue('Third-Party Ad');
-            break;
-          case 'spotPlaceholder':
-            newForm.controls['type'].setValue('Placeholder');
-            break;
+        if (creative) {
+          let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, creative);
+          formFields = this.fieldCS.toFormFieldObjects(formFields);
+          this.fieldCS.setValueToFormControl(newForm, this.formFields, creative);
+  
+          // Set Creative Type
+          switch (creative.type) {
+            case 'standard':
+              newForm.controls['type'].setValue('Standard');
+              break;
+            case 'thirdparty':
+              newForm.controls['type'].setValue('Third-Party Ad');
+              break;
+            case 'spotPlaceholder':
+              newForm.controls['type'].setValue('Placeholder');
+              break;
+          }
         }
       })
 

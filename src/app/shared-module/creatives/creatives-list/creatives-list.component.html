@@ -15,9 +15,9 @@
                 </div>
                 <div class="file-details-wrapper">
                     <div style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>
-                        {{ overallForm && overallForm.controls[i].controls['name']['value']}}
+                        {{ overallForm && overallForm.controls[i] && overallForm.controls[i].controls['name']['value']}}
                     </div>
-                    <div *ngIf="overallForm && overallForm.controls[i].controls['name']['value'] === 'Standard'" class="row m-0">
+                    <div *ngIf="overallForm && overallForm.controls[i] && overallForm.controls[i].controls['name']['value'] === 'Standard'" class="row m-0">
                         <div class="cg-color t-10 mr-2">{{ file['imgDimensions'] ? file['imgDimensions'] + ' | ': ''}}
                         </div>
                         <div class="cg-color t-10">{{ file.file.size | fileSize }}</div>
