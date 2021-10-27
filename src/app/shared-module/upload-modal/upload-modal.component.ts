@@ -5,7 +5,6 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
-import { format } from 'date-fns';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
@@ -332,7 +331,7 @@ export class UploadModalComponent {
           form = this.fieldCS.toFormDataFromJSON(values);
           form.append('document', this.files[index], this.files[index]['name']);
           this.checkForMetaParams(form, doc);
-          form.append('lead', this.parentRecordId);
+          form.append('lead', (this.insidePane && this.navigateId) ? this.navigateId : this.parentRecordId);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
