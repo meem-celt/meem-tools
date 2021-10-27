@@ -137,6 +137,7 @@ import { RouterModule } from '@angular/router';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
+import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
 import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-tooltip.component';
@@ -145,6 +146,11 @@ import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
+
+import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
+import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
+import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
+import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
 
 /* Creatives Components */ 
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
@@ -272,6 +278,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     LeadMetadataComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
+    DummyTabComponent,
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
     ClientNameConventionPipe,
@@ -288,7 +295,11 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     CreativesPreviewComponent,
     CreativesModalComponent,
     CreativesSearchComponent,
-    CreativesWizardTabComponent
+    CreativesWizardTabComponent,
+    MultiStepProgressbarComponent,
+    ContentTreeWrapperComponent,
+    ContentTreeComponent,
+    NotificationsPermissionsComponent
   ],
   imports: [
     CommonModule,
@@ -363,7 +374,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
-    FormatTimePipe
+    FormatTimePipe,
+    NotificationsPermissionsComponent
   ],
   providers: [
     FormatNumberPipe,

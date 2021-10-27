@@ -20,7 +20,7 @@
             </div>
             <!-- Right Pane -->
 
-            <div class="col-9 right-pane" *ngIf="activeMenu">
+            <div id="tabs" class="col-9 right-pane" *ngIf="activeMenu">
                 <div class="row m-0">
                     <div class="col t-14 p-0">
                         {{ activeMenu.displayName ? activeMenu.displayName : activeMenu.name }}
@@ -31,7 +31,7 @@
                         {{ activeMenu.description }}
                     </div>
                 </div>
-                <div [ngSwitch]="activeMenu.controlType" class="mt-3">
+                <div [ngSwitch]="activeMenu.controlType" class="mt-3" id="tabs">
                     <app-organization-logo *ngSwitchCase="'organizationLogo'"></app-organization-logo>
                     <app-tabs *ngSwitchCase="'phoenixTab'" 
                         [pageName]="activeMenu.meta.key"

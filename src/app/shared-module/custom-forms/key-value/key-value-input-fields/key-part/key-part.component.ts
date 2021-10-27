@@ -39,11 +39,10 @@ export class KeyPartComponent {
 
       this.keyChange.emit([value, this.form]);     
     }
-    this.search('');
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
     }
-
+ 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (this.form.status === 'DISABLED') {
         this.disableForm = true;

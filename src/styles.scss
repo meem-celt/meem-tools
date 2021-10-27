@@ -2647,7 +2647,7 @@ main::after {
 .file-preview-modal {
 	min-width: 1084px;
 	max-width: 1084px;
-	max-height: 844px;
+	max-height: 644px;
 	.modal-body {
 		padding: 0;
 	}
@@ -2748,6 +2748,11 @@ main::after {
 	}
 }
 
+ul.dropdown-menu > div:last-child {
+	max-height: 45vh;
+	overflow-y: auto;
+}
+
 /* Dropzone for changing image */
 .image-modal-dropzone-wrapper {
 	background: #fafaff;
@@ -2778,6 +2783,73 @@ main::after {
 	background-color: $white-color;
 	min-height: 50vh;
 }   
+
+/* Content Tree Targeting */
+.content-tree {
+	.node-content-wrapper, .tree-children {
+		position: relative;
+	  }
+	  
+	  .node-content-wrapper::before, .tree-children::after {
+		content: "";
+		position: absolute;
+	  }
+
+	  .tree-children {
+		  padding-left: 52px;
+	  }
+
+	  .node-content-wrapper {
+		  height: 20px;
+		  margin-bottom: 16px;
+	  }
+
+	  .node-content-wrapper:hover,
+	  .node-content-wrapper-focused {
+		  border: none;
+		  border-radius: 0;
+		  box-shadow: none;
+		  background: none;
+	  }
+	  
+	  .node-content-wrapper::before {
+		border-bottom: 1px solid lightgrey;
+		border-left: 1px solid lightgrey;
+		border-bottom-left-radius: 6px;
+		height: 38px;
+		top: -28px;
+		width: 42px;
+		left: -75px;
+	  }
+	  
+	  .tree-node-level-1 > tree-node-wrapper > .node-wrapper > .node-content-wrapper::before {
+		display: none;
+	  }
+	  
+	  .tree-node-leaf > .node-wrapper > .node-content-wrapper::before {
+		width: 25px;
+	  }
+	  
+	  .tree-children::after {
+		border-left: 1px solid lightgrey;
+		height: 100%;
+		top: -15px;
+		left: -15px;
+	  }
+
+	  tree-node-checkbox {
+		padding: 2px 4px 2px 2px;
+	  }
+	  
+	  tree-node:last-child > .tree-node > .tree-children::after {
+		border-left: none;
+	  }
+	  
+	  .toggle-children {
+		z-index: 1;
+		opacity: 0.5;
+	  }	
+}
 
 /* Rate Card Tree */
 .rate-card-tree {
@@ -2876,11 +2948,13 @@ td > .btn-default {
 
 /* Chartist Vertical Hint */
 .chartist-verticalhint {
+	width: 170px;
 	position: absolute;
 	display: inline-block;
 	opacity: 0;
 	background-color: #11131e;
 	border-radius: 6px;
+	margin-left: 6px;
 	padding: 16px;
 	font-size: 12px;
 	color: $white-color;
@@ -2918,14 +2992,14 @@ td > .btn-default {
 	opacity: 1; 
   }
 
-.chartist-verticalhint-highlight {
+.chartist-verticalhint-highlight {	
   position: absolute;
   display: block;
   opacity: 0;
-  min-width: 1px !important;
+  min-width: 1px;
   min-height: 1em;
   background: rgba(34, 140, 255, 0.1);  
-  border-left: 1px solid $primary-blue;
+  border: 1px solid $primary-blue;
   border-radius: 3px;
   text-align: center;
   pointer-events: none;
@@ -2947,7 +3021,6 @@ td > .btn-default {
 
 .pane-spinner {
     top: 50%;
-	left: 210px;
 }
 
 .dashboard-disable {
@@ -2983,4 +3056,8 @@ td > .btn-default {
         scrollbar-color: #b5b5b5 #e5e5e5;
         scrollbar-width: thin;
     }
+}
+
+.modal-open .modal {
+	overflow-y: hidden;
 }

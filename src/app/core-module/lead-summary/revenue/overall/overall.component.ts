@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { RevenueGraphUtlity } from '../revenue-graph-utility';
+import { MixpanelService } from '../../../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-overall',
@@ -25,11 +26,14 @@ export class OverallComponent implements OnChanges, AfterViewInit {
   loader = false;
   initial_date = new Date('01-01-2016');
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   constructor(private api: ApiService,
     private preference: PrefrencesService,
-    private cdr: ChangeDetectorRef) {
-    // this.overallGraph(this.currentMidDate);
-    // this.reset();
+    private cdr: ChangeDetectorRef,
+    private mixpanelService: MixpanelService) {
     this.preference.getPreferences().subscribe(val => {
       const index = val.findIndex(el => el['name'] === 'initial_data_date');
       if (index > -1) {
@@ -91,6 +95,7 @@ export class OverallComponent implements OnChanges, AfterViewInit {
   }
 
   requestData(date) {
+    this.startTime = new Date().getTime();
     this.loader = true;
     const dateRange = this.getOverallDates(date);
     let params = {
@@ -115,6 +120,13 @@ export class OverallComponent implements OnChanges, AfterViewInit {
       this.previousMidDate = response.previousMidDate;
       this.nextMidDate = response.nextMidDate;
       this.loader = false;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Revenue: Summary', this.expand, this.startTime, this.endTime);
   }
 }

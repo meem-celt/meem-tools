@@ -6,6 +6,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { Subscription } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-goal-detail',
@@ -46,18 +49,45 @@ export class GoalDetailComponent implements OnInit {
   contextualPageName: string;
 
   dataSubscription: any;
+  reloadSubscription: Subscription;
+  tabLoadSubscription: Subscription;
+  revenueReconcileSubscription: Subscription;
+
+  Utility = Utility;
+  
+  // Mixpanel
+  startTime: number;
+  endTime: number;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe,
     private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService,
-    private pageConfig : PageComponentActionsService ) {
+    private pageConfig : PageComponentActionsService, private mixpanelService: MixpanelService) {
     this.dataShare.getRevenueReconcilationPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.revenueReconcilationToggle = result['isOpened'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
-    this.dataShare.getTabChanged().subscribe(result => {
+    this.tabLoadSubscription = this.dataShare.getTabChanged().subscribe(result => {
       if(result) {
         this.getGoalTargetingData();
+      }
+    });
+
+    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
+      if (result) {
+        this.metaDataLoaded = false;
+        this.route.params.subscribe(params => {
+          this.goalId = params['id'];
+          this.loaded = false;
+          this.metaDataLoaded = false;
+          this.getGoalDetailsData();
+          this.getSummaryData();
+        });
       }
     });
   }
@@ -66,18 +96,9 @@ export class GoalDetailComponent implements OnInit {
     this.route.params.subscribe(params => {
       this.goalId = params['id'];
     });
-    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
-      .subscribe((result: any) => {
-        this.goalDetails = result;
-        this.breadcrumbService.addBreadcrumb({type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
-        this.campainId = result.campaign.id;
-        this.getData();
-        this.getMetaData(this.goalId);
-        this.counter = '1';
-      });
-
-      this.getGoalTargetingData();
-      this.getSummaryData();
+    this.getGoalDetailsData();
+    this.getGoalTargetingData();
+    this.getSummaryData();
   }
 
   onExpandDeliveryStatus(event) {
@@ -88,8 +109,20 @@ export class GoalDetailComponent implements OnInit {
     this.expand = !this.expand;
   }
 
+  getGoalDetailsData() {
+    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
+      .subscribe((result: any) => {
+        this.goalDetails = result;
+        this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
+        this.campainId = result.campaign.id;
+        this.getData();
+        this.getMetaData(this.goalId);
+        this.counter = '1';
+      });
+  }
+
   getData() {
-    const params = {"fields": "id,name,goalOptions,campaign", "depth": 3}
+    const params = {"fields": "id,name,goalOptions,widget_data,campaign,object_state", "depth": 3}
     this.service.getGoal(this.goalId, params).subscribe(result => {
       this.leadData = result;
       this.loaded = true;
@@ -100,7 +133,7 @@ export class GoalDetailComponent implements OnInit {
         setTimeout(() => {
           this.goalDetails['leadData'] = this.leadData;
           this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,
+            'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,'widgetStatus' : this.goalDetails.leadData.widget_data,
             'filterKey': 'lineItem__campaignadtarget'
           });
         }, 300);
@@ -124,6 +157,7 @@ export class GoalDetailComponent implements OnInit {
   }
 
   getMetaData(id) {
+    this.startTime = new Date().getTime();
     this.service.getgoalMetadata(id).subscribe(result => {
       if(result) {
         this.adServer = (result.filter(el => el.name === 'Ad Server')[0].value);
@@ -145,6 +179,8 @@ export class GoalDetailComponent implements OnInit {
         this.metaDataLoaded = true;
         this.count = Object.keys(this.metaData).length;
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Metadata');
     },
     error => {this.metaData= [];
       this.count = 0;
@@ -160,27 +196,8 @@ export class GoalDetailComponent implements OnInit {
     this.expandMetaData = event;
   }
 
-  calculateMetadataTableWidth() {
-    let width = 'pl-0 ';
-    if (this.count >= 12 && this.count <= 14) {
-      document.documentElement.style.setProperty('--cards-columns-count', '5');
-      width += 'col-8';
-    }
-    else if (this.count >= 15 && this.count <= 17) {
-      document.documentElement.style.setProperty('--cards-columns-count', '6');
-      width += 'col-9';
-    }
-    else if (this.count >= 18 && this.count <= 20) {
-      document.documentElement.style.setProperty('--cards-columns-count', '7');
-      width += 'col-10';
-    }
-    else if (this.count >= 21 && this.count <= 23) {
-      document.documentElement.style.setProperty('--cards-columns-count', '8');
-      width += 'col-12';
-    }
 
-    return width;
-  }
+
   getSummaryData() {
     this.service.getGoalTargetingData(this.goalId)
       .subscribe((result: any) => {
@@ -200,7 +217,17 @@ export class GoalDetailComponent implements OnInit {
     this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
   }
 
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, this.expand, this.startTime, this.endTime);
+  }
+
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
+    this.tabLoadSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
+    if (this.revenueReconcileSubscription) {
+      this.revenueReconcileSubscription.unsubscribe();
+    }
   }
 }

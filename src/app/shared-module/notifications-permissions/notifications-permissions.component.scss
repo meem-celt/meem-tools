@@ -1,0 +1,21 @@
+@import 'voiro-color';
+
+.enable-notifications-message-wrapper {
+    width: 120px;
+    height: 128px;
+    border-radius: 6px;
+    background-color: $midnight-express;
+    color: $pale-white-color;
+    padding: 0.5rem;
+    margin: 0.3em;
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    .message-row {
+      display: flex;
+      flex-grow: 1;
+    }
+    .footer-row {
+      height: 20px;
+    }
+  }

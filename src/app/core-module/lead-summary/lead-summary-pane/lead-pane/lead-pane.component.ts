@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { format } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-lead-pane',
@@ -12,6 +13,8 @@ import { Router } from '@angular/router';
 export class LeadPaneComponent implements OnInit {
   @Input() leadName;
   @Input() leadId;
+  @Input() isPackage = false;
+  contextName = 'Lead';
   leadDetails;
   data_dict = [];
   count = 0;
@@ -23,7 +26,8 @@ export class LeadPaneComponent implements OnInit {
   subTab = 0;
   currentTab;
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value';
-  constructor(private service: ApiService, private dataShare:DataShareService, private router: Router) { }
+  constructor(private service: ApiService, private dataShare:DataShareService, 
+    private utilService: UtilsService, private router: Router) { }
 
   ngOnInit(): void {
     this.getData();
@@ -31,19 +35,27 @@ export class LeadPaneComponent implements OnInit {
   }
 
   getData() {
-    this.service.getLeadCaptionData(this.leadId).subscribe(result => {
-       if(result) {
-         this.leadDetails = result;
-       }
-    });
-    this.service.getLeadMetadata(this.leadId).subscribe(result => {
-      this.leadFormLoaded = true;
-      this.data_dict = result;
-      this.count = Object.keys(this.data_dict).length;
-      this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
-    },
-    error => {this.data_dict = [];
-    });
+    if (this.isPackage) {
+      this.contextName = 'Package';
+      this.service.getPackageMetadata(this.leadId).subscribe(result => {
+        this.leadFormLoaded = true;
+        this.data_dict = result;
+        this.count = Object.keys(this.data_dict).length;
+        this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
+      }, error => {this.data_dict = [];});
+    } else {
+      this.service.getLeadCaptionData(this.leadId).subscribe(result => {
+        if(result) {
+          this.leadDetails = result;
+        }
+      });
+      this.service.getLeadMetadata(this.leadId).subscribe(result => {
+        this.leadFormLoaded = true;
+        this.data_dict = result;
+        this.count = Object.keys(this.data_dict).length;
+        this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
+      }, error => {this.data_dict = [];});
+    }
   }
 
   getLineItems() {
@@ -51,8 +63,8 @@ export class LeadPaneComponent implements OnInit {
       this.lineItemCount = 0;
       this.lineItemsData = [];
       this.loadLineItems = false;
-      const params = {'fields' : this.fields};
-      this.service.getLIneItemsByLeadId(this.leadId, '?fields=' + this.service.toQueryParams(params)).subscribe(res => {
+      const params = { 'fields' : this.fields, 'lead': this.leadId };
+      this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe(res => {
         if(res && res.results) {
           if(res.results.length > 0) {
            this.lineItemCount = res.results.length;
@@ -85,5 +97,11 @@ export class LeadPaneComponent implements OnInit {
 
   closeNav() {
     this.dataShare.toggleApprovalPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
+
+    if (this.isPackage) {
+      this.utilService.setCreateEditForm(this.leadId, '/core/packages', 'createPackage');
+    } else {
+      this.router.navigate(['/core/leadDetail/', this.leadId]);
+    }
   }
 }

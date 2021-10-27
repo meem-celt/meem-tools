@@ -1,5 +1,6 @@
 import { AfterViewInit, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-contact-field',
@@ -12,7 +13,7 @@ export class ContactFieldComponent implements AfterViewInit {
 
   prefix: string = "+91";
   
-  constructor() { }
+  constructor(private fieldCS: FieldControlService) { }
 
   ngAfterViewInit(): void {
     if (this.fields.metaData.hasOwnProperty("prefix") && this.fields.metaData['prefix'].length > 0) {

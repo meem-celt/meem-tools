@@ -7,7 +7,6 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { WizardService } from '../_service/wizard.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -20,10 +19,11 @@ export class WizardSummaryPaneComponent {
   @Input() last: boolean;
   @Input() id: number;
   @Input() wizardTitle: string;
-  @Input() createAnother:boolean
-  @Input() isConfigDisabled:boolean;
+  @Input() createAnother: boolean
+  @Input() isConfigDisabled: boolean;
 
   @Output() public lineItemCreated = new EventEmitter<{}>();
+  @Output() public formSubmitted = new EventEmitter<boolean>();
 
   form: FormGroup;
 
@@ -31,16 +31,16 @@ export class WizardSummaryPaneComponent {
   loadTargeting: boolean;
   disabled: boolean = true;
   lineItemdata: any;
-  lineItemDate:string = '-';
-  rateCardName:string = '-';
+  lineItemDate: string = '-';
+  rateCardName: string = '-';
   discount: number = 0;
   lineItemCount: number;
   currencyFormat: string;
   typeName: string;
+  formArrayNames: any;
 
   constructor(
     private dataShare: DataShareService,
-    private snackbarService: SnackbarService,
     private router: Router,
     private cdr: ChangeDetectorRef,
     private wizardService: WizardService,
@@ -48,7 +48,7 @@ export class WizardSummaryPaneComponent {
     private service: ApiService,
     private preference: PrefrencesService,
     private utilService: UtilsService
-  ) {    
+  ) {
     this.form = this.fieldCS.toFormGroup([]);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -108,14 +108,14 @@ export class WizardSummaryPaneComponent {
     this.service.getLineItemOptions().subscribe(result => {
       if (this.lineItemdata['lineItemOption']) {
         this.typeName = result.results.find(item => item.id === this.lineItemdata['lineItemOption'])['name'];
-      } 
+      }
     })
   }
 
   setRateCardName() {
     if (this.lineItemdata && this.lineItemdata.rateDetails) {
-     this.rateCardName = this.lineItemdata.rateDetails.split('/')[1];
-    } 
+      this.rateCardName = this.lineItemdata.rateDetails.split('/')[1];
+    }
     if (this.lineItemdata && this.lineItemdata['rateCardJourney']) {
       this.rateCardName = this.lineItemdata['rateCardJourney'][0]['name'];
     }
@@ -123,7 +123,7 @@ export class WizardSummaryPaneComponent {
 
   updateSummaryPane() {
     setTimeout(() => {
-      let { rate, quantity, value} = this.lineItemdata;
+      let { rate, quantity, value } = this.lineItemdata;
       this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
       this.loadTargetingComponent();
       if (this.lineItemdata['originalRate']) {
@@ -140,7 +140,9 @@ export class WizardSummaryPaneComponent {
   }
 
   saveWizardItem(createAnother) {
+    this.dataShare.setLoaderState({ loading: true });
     this.disabled = true;
+    this.formSubmitted.emit(true);
     let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata,this.id);
     this.wizardService.setSubmitted(true);
     let title;
@@ -153,39 +155,37 @@ export class WizardSummaryPaneComponent {
     if (!this.id) {
       this.service.createLineItem(formatted_data).subscribe(result => {
         if (result) {
-          this.utilService.setToast(`${title} created successfully`,'success');
-          setTimeout(() => {
-            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
-            this.lineItemCreated.emit(obj);
-          }, 2500);
+          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
+          this.lineItemCreated.emit(obj);
+          this.wizardService.edit = false;
         }
       }, error => {
-        console.log(error);
         this.disabled = false;
-        this.utilService.setToast(`${this.wizardTitle} could not be created`,'error');
-        this.router.navigate(['core']);
+        this.formSubmitted.emit(false);
+        this.dataShare.setLoaderState({ loading: false });
+        this.utilService.clearToast();
+        this.utilService.setToast(`${title} could not be created`,'error');
       });
     } else {
       this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
         if (result) {
-          this.utilService.setToast(`${title} updated successfully`,'success');
-          setTimeout(() => {
-            let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother}
-            this.lineItemCreated.emit(obj);
-          }, 2500);
+          let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
+          this.lineItemCreated.emit(obj);
+          this.wizardService.edit = true;
         }
       }, error => {
+        this.dataShare.setLoaderState({ loading: false });
         this.disabled = false;
+        this.formSubmitted.emit(false);
+        this.utilService.clearToast();
         this.utilService.setToast( `${title} could not be updated`,'success');
-        this.router.navigate(['core']);
       });
     }
     this.dataShare.setRateCardJourney({});
-    // this.disabled = false;
   }
 
 
-  loadTargetingComponent(){
+  loadTargetingComponent() {
     this.loadTargeting = true;
   }
 }

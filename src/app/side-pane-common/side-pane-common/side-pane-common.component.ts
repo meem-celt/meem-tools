@@ -12,6 +12,7 @@ export class SidePaneCommonComponent {
   leadClickName: string;
   leadClickId: string;
   summaryPaneTab;
+  isPackage = false;
 
   constructor(private dataShare: DataShareService,
     private router: Router) {
@@ -21,6 +22,12 @@ export class SidePaneCommonComponent {
         this.leadClickId = result['id'];
         this.leadClickName = result['name'];
         this.summaryPaneTab = result['tab'];
+        this.isPackage = result['isPackage'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 

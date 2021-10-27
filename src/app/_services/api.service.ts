@@ -95,6 +95,9 @@ export class ApiService {
   getLeadMetadata(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/get_meta/', { headers: this.headers });
   }
+  getPackageMetadata(id): Observable<any> {
+    return this.http.get<any>(this.config.package + id + '/get_meta/', { headers: this.headers });
+  }
 
   getLeadCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
@@ -216,6 +219,10 @@ export class ApiService {
     return this.http.get<any>(this.config.goal + "activeTargetingPreset/", { headers: this.headers });
   }
 
+  getDealType(id=null): Observable<any> {
+    return this.http.get<any>(this.config.dealType + (id ? id  + '/': ''), { headers: this.headers });
+  }
+
   getFormGroupConfiguration(name): Observable<any> {
     return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name, { headers: this.headers });
   }
@@ -237,7 +244,7 @@ export class ApiService {
   }
 
   putFormDataBaseURL(url, id, data): Observable<any> {
-    return this.http.put<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
+    return this.http.put<any>(this.config.baseUrl + url + (id ? id  + '/': '') , data, { headers: new HttpHeaders() });
   }
 
   patchFormDataBaseURL(url, id, data): Observable<any> {
@@ -276,6 +283,21 @@ export class ApiService {
     let promise = new Promise((resolve, reject) => {
       this.http
         .get(this.config.rateCardJourney + params, { headers: this.headers })
+        .toPromise()
+        .then(res => {
+          resolve(res)
+        })
+        .catch(err => {
+          reject(err)
+        })
+    })
+    return promise;
+  }
+
+  getVPShareElements(params) {
+    let promise = new Promise((resolve, reject) => {
+      this.http
+        .get(this.config.vpShare + params, { headers: this.headers })
         .toPromise()
         .then(res => {
           resolve(res)
@@ -449,6 +471,15 @@ export class ApiService {
     return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
   }
 
+  getPackage(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.package + url + '/?';
+    } else {
+      url = this.config.package + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
+  }
+
   getTicket(url, params = {}): Observable<any> {
     if (url != '') {
       url = this.config.ticket + url + '/?';
@@ -571,8 +602,7 @@ export class ApiService {
   }
 
   getDocumentsArray(url, id) {
-    let fields = '&fields=id,name,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems,ro_brand';
-    return this.http.get<any>(this.config.baseUrl + url + id + fields, { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + url + id, { headers: this.headers });
   }
 
   getDocumentsArraySupporting(url, id) {
@@ -592,7 +622,7 @@ export class ApiService {
   }
 
   submitApprovalForLead(leadId, data) {
-    return this.http.post<any>(this.config.core + '/lead/' + leadId + '/validate_lead/', data, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/lead/' + leadId + '/submit_for_approvals/', data, { headers: this.headers });
   }
 
   getWeekDays(cached = 5): Observable<any> {
@@ -619,8 +649,12 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }
 
-  pushCampaignORProposalToAdServer(context, campaignId, adServer_ids) {
-    return this.http.get<any>(this.config.core + `/${context}/` + campaignId + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+  pushCampaignORProposalToAdServer(context, id, adServer_ids) {
+    if (context == 'campaign') {
+      return this.http.get<any>(this.config.core + `/${context}/` + id + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+    } else {
+      return this.http.get<any>(this.config.core + `/${context}/` + id + '/push_to_adservers/?adserver_ids=' + adServer_ids, { headers: this.headers });
+    }
   }
 
   getCampaignORProposalPushStatus(context, campaignId) {
@@ -687,9 +721,22 @@ export class ApiService {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/', params, { headers: new HttpHeaders() });
   }
 
+  getProposal(url, params) {
+    return this.http.get<any>(this.config.proposal + url + "/?" + this.toQueryParams(params), { headers: this.headers });   
+  }
+
+  getProposalLineItem(url, params) {
+    return this.http.get<any>(this.config.proposalLineItem + url + "/?" + this.toQueryParams(params), { headers: this.headers });   
+  }
+
+  postProposalLineItemTargeting(id, data) {
+    return this.http.post<any>(this.config.proposalLineItem + id.toString() + '/create_or_update_targeting/', data, { headers: this.headers });
+  }
+    
   notifyMSIteam(data) {
     return this.http.post<any>(this.config.core + '/ticket/createTicketAndNotifyMSITeam/', data, {headers: new HttpHeaders()});
   }
+
   updateChannelsDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
   }
@@ -750,4 +797,32 @@ export class ApiService {
     return this.http.get<any>(this.config.adservers + 'vp_oms_ad_tracker/?depth=1&omsAd=' + id, { headers: this.headers })
   }
 
+  registerDevice(data) {
+    return this.http.post<any>(this.config.notifications + 'register/', data, { headers: this.headers })
+  }
+  
+  deregisterDevice(data) {
+    return this.http.post<any>(this.config.notifications + 'deregister/', data, { headers: this.headers })
+  }
+
+  getPushStatus(context, id) {
+    let detailRoute = '/getPushStatus/';
+    return this.http.get<any>(this.config.core + `/${context}/` + id + detailRoute, { headers: this.headers });
+  }
+  
+  getWidgetTabConfigurations(name) {
+    return this.http.get<any>(this.config.widgetTabConfig + '?name=' + name , { headers: this.headers });
+  }
+
+  getObjectStateCount(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?object_state__key=' + key , { headers: this.headers });
+  }
+
+  getWidgetCount(url) {
+    return this.http.get<any>(this.config.gethost() + url  , { headers: this.headers });
+  }
+
+  getCountOnDateRange(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?created_date__date=' + key , { headers: this.headers });
+  }
 }

@@ -2,7 +2,7 @@
     backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
 </app-skelton-loader>
 
-<div id="dynamicTabs" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
+<div [id]="'dynamicTabs' + pageName" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
     <a [style.display]="!isShowAble? 'none': ''" *ngFor="let d of data" class="nav-link loadingAnim"
         [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
         id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
@@ -30,7 +30,7 @@
 
 <span [ngSwitch]="activeControlType">
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" 
-        [customConfig]="customConfig" [footerTitle]="activeConfig['dt_name']"
+        [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
         [datatableFilterParams] = "datatableFilterParams" [minHeight]="minHeight" [limit]="limit" 
         [darkBackground]="darkBackground" [externalData]="externalData" (outputData)="outputData.emit($event);" 
         (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)">
@@ -39,6 +39,7 @@
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event" [targetingType] = "targetingType"  [adServer] = "adServer">
     </app-targeting>
+    <app-dummy-tab *ngSwitchCase="'dummyTab'"></app-dummy-tab>
     <app-datatable-documents-generic *ngSwitchCase="'datatableDocumentsGeneric'" [meta]="documentsGenericMeta"></app-datatable-documents-generic>
     <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
     <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"

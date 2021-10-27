@@ -5,8 +5,9 @@ import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
 import ChartistFillDonut from 'chartist-plugin-fill-donut';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
-import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, compareAsc, isPast, differenceInDays, differenceInSeconds } from 'date-fns';
+import { format, formatDistance, addDays, subDays, isSameDay, startOfDay, endOfDay, startOfMonth, endOfMonth, startOfYear, endOfYear, isPast, differenceInDays, differenceInSeconds } from 'date-fns';
 import { environment } from 'src/environments/environment';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-list-pie-widget',
@@ -40,8 +41,8 @@ export class ListPieWidgetComponent implements OnInit {
   dropdownOptions1 = [];
   dropdownOptions2 = [
     { label: 'Today', value: 'today' },
-    { label: 'MTD', value: 'mtd' },
-    { label: 'YTD', value: 'ytd' }
+    { label: 'This Month', value: 'mtd' },
+    { label: 'This Year', value: 'ytd' }
   ];
   dropdownOptions3 = [
     { label: 'My View', value: 'my view' },
@@ -62,10 +63,11 @@ export class ListPieWidgetComponent implements OnInit {
   next: any;
   fetchNext = false;
 
-  constructor(
-    private service: ApiService
-  ) { 
-  }
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private service: ApiService, private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
     if (this.type != 'tickets') {
@@ -100,6 +102,7 @@ export class ListPieWidgetComponent implements OnInit {
   }
 
   async getData() {
+    this.startTime = new Date().getTime();
     this.resultArrived = false;
     this.disabled = true;
 
@@ -148,7 +151,7 @@ export class ListPieWidgetComponent implements OnInit {
           view = 'my_team=true';
           break;
         case 'created by me':
-          view = this.type == 'tickets' ? 'reporter=' + this.reporter : 'created_by=' + this.user;
+          view = this.type == 'tickets' ? 'source=' + this.reporter : 'created_by=' + this.user;
           break;
       }
     } else {
@@ -346,6 +349,8 @@ export class ListPieWidgetComponent implements OnInit {
     if (!this.initialLoad) {
       this.initialLoad = true;
     }
+    this.endTime = new Date().getTime();
+    this.mixpanelWidgetEvent();
   }
 
   async fetchNextData() {
@@ -663,5 +668,10 @@ export class ListPieWidgetComponent implements OnInit {
 
     this.PieGraph = false;
     this.getData();
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated(this.title, false, this.startTime, this.endTime);
   }
 }

@@ -6,7 +6,7 @@
       <span class="d-flex align-items-center states-header mr-3 py-2 pl-4">
         <div class="d-flex align-items-center t-10 l-color mr-3" *ngFor="let data of stateData | keyvalue : originalOrder">
           <span class="bullet-icon" [style.background-color]="data.value"></span>
-          <span class="ml-2">{{data.key}}</span>
+          <span class="ml-2">{{utils.getStrWithoutUnderscores(data.key)}}</span>
         </div>
       </span>
       <!-- <span (click)="expandView()" [ngClass]="expandDeliveryStatus ? 'icon-collapse-white' : 'icon-expand-white'"

@@ -20,7 +20,7 @@ export class ComboFormDatepickerComponent implements AfterViewInit {
   date_value = new Date();
   date_range_value = [new Date(), new Date()];
   datepickerOptions = [
-    { value: 'today', label: 'Today' },
+    // { value: 'today', label: 'Today' },
     { value: 'week', label: 'This Week' },
     { value: 'month', label: 'This Month' },
     { value: 'year', label: 'This Year' },

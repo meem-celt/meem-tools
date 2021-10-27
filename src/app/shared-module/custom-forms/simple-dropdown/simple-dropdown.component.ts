@@ -10,7 +10,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   operatorValue;
-  options = [{'name': 'IS'},{'name': 'IS NOT'}];
+  options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
   show = false;
   constructor(private cdr: ChangeDetectorRef) { }
 
@@ -24,7 +24,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
         this.setValue(opt);
       }
     }
-    if(this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
+    if (this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue('IS');
     }
   }
@@ -39,9 +39,9 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
   }
 
-  setValue(opt){
+  setValue(opt) {
     if (!this.fields.metaData['hasCustomOptions']) {
-      if(opt.name === 'IS NOT') {
+      if (opt.name === 'IS NOT') {
         opt.name = "IS_NOT";
       }
       this.form.controls[this.fields.key].setValue(opt.name);
@@ -58,5 +58,4 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
     return false;
   }
-
 }

@@ -5,6 +5,7 @@ import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/ske
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-number-widget',
@@ -13,8 +14,6 @@ import { toDate, startOfMonth, startOfYear } from 'date-fns';
   animations: [topHalfLoadingAnimation]
 })
 export class NumberWidgetComponent implements OnInit {
-
-
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
@@ -41,7 +40,12 @@ export class NumberWidgetComponent implements OnInit {
   selectedMetricRevenue = '';
   pipelineRevenue = '';
 
-  constructor(private apiService: ApiService, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.changeDateRange(false);
     this.getData();
     this.preference.getPreferences().subscribe(result => {
@@ -78,6 +82,7 @@ export class NumberWidgetComponent implements OnInit {
     this.pipelineRevenue = '';
     this.resultArrived = false;
     setTimeout(() => {
+      this.startTime = new Date().getTime();
       this.apiService.getDashboardMetrics(this.params).subscribe(result => {
         if (result.length === 0) {
           this.resultEmpty = true;
@@ -100,7 +105,14 @@ export class NumberWidgetComponent implements OnInit {
         }
         this.initialLoad = true;
         this.resultArrived = true;
-      })
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent();
+      });
     }, 500);
+  }
+
+  //Function for Mixpanel Tracking Widget Event
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated("Revenue:" + this.selectedMetric.label, false, this.startTime, this.endTime);
   }
 }

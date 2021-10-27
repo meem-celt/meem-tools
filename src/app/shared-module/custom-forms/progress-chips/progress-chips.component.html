@@ -1,6 +1,6 @@
 <div [formGroup]="form" class="form-group" style="width: max-content;">
     <label [attr.for]="fields.key" class="text-uppercase ts6 ">{{fields.label}} <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></label>
-    <label class="labl mb-0 pb-1" *ngFor="let opt of options; let i=index" (input)="hoverChip(i)" (mouseenter) ="mouseEnter(i) "  (mouseleave) ="mouseLeave()">
+    <label class="labl mb-0 pb-1"  *ngFor="let opt of options; let i=index" (input)="hoverChip(i)" (mouseenter) ="mouseEnter(i) "  (mouseleave) ="mouseLeave()">
         <input type="radio" [formControlName]="fields.key" [value]="opt.id"/>
         <div><span class="text-10 badge badge-pill badge"
                 [ngClass]="i < hoverIndex  || (i === options.length - 1 && hoverIndex < options.length - 1) ? 'active': 'inactive'"

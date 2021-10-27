@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -15,14 +15,14 @@ import { Utility } from 'src/app/_helper/utils';
 import { toDate, startOfYear, add, format } from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { addMonths } from 'date-fns';
+import { MixpanelService } from '../../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-revenue-line-chart',
   templateUrl: './revenue-line-chart.component.html',
   styleUrls: ['./revenue-line-chart.component.scss']
 })
-export class RevenueLineChartComponent implements OnInit {
-
+export class RevenueLineChartComponent {
   type: ChartType = 'Line';
   max_currency: any;
   initialLoad: boolean = false;
@@ -184,7 +184,13 @@ export class RevenueLineChartComponent implements OnInit {
 
   firstRun = false;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year',
@@ -493,6 +499,7 @@ export class RevenueLineChartComponent implements OnInit {
   }
 
   getData(passedParams, passedYear, totalLength) {
+    this.startTime = new Date().getTime();
     this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
       this.totalDataFecth += 1;
       // If a dimension has been selected, we need to refine the API response further.
@@ -563,6 +570,7 @@ export class RevenueLineChartComponent implements OnInit {
         } else {
           yearname = passedYear.value + '-' + year;
         }
+        this.revenueGraphData.series = [];
         this.revenueGraphData.series.push({ "name": yearname, "actualData": revenueGraphList, "data": revenueGraphList });
       } else {
         this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList, "data": revenueGraphList });
@@ -643,14 +651,10 @@ export class RevenueLineChartComponent implements OnInit {
           });
         }, 100);
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
   }
-
-  ngOnInit() {
-
-
-  }
-
 
   resetDate() {
     this.lastYear = new Date();
@@ -674,5 +678,10 @@ export class RevenueLineChartComponent implements OnInit {
         return series;
       }
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Revenue: ' + this.selectedDimension.label, this.expand, this.startTime, this.endTime);
   }
 }

@@ -6,6 +6,8 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { Utility } from 'src/app/_helper/utils';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-lead-detail',
@@ -54,7 +56,18 @@ export class LeadDetailComponent implements OnInit {
   isConfigDisabled = false;
   errorMessage;
 
+  leadApprovalToggle: boolean;
+  paneKey: string;
+  leadClickName:string;
+  leadClickId:string;
+  summaryPaneTab;
+
   dataSubscription: any;
+  Utility = Utility;
+
+  // Mixpanel
+  startTime: number;
+  endTime: number;
 
   @ViewChild('leadOptions') leadOptions: ElementRef;
   constructor(private route: ActivatedRoute,
@@ -62,26 +75,43 @@ export class LeadDetailComponent implements OnInit {
     private service: ApiService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService) {
+    private breadcrumbService: BreadcrumbService,
+    private mixpanelService: MixpanelService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
+    this.dataShare.toggleCampaignPushAdServerStatus(false);
 
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getLineItemPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
     this.dataShare.getGoalPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -90,6 +120,11 @@ export class LeadDetailComponent implements OnInit {
         this.revenueReconcilationToggle = result['isOpened'];
         this.reconTab = result['tab'];
         this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -97,6 +132,11 @@ export class LeadDetailComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.ticketPaneToggle = result['isOpened'];
         this.ticketClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -104,6 +144,11 @@ export class LeadDetailComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.editTicketButtonToggle = result['isOpened'];
         this.ticketClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
 
@@ -113,11 +158,31 @@ export class LeadDetailComponent implements OnInit {
         this.goalClickName = result['name'];
         this.reconEditTab = result['tab'];
         this.leadDetailInfo = { 'name': result['name'], 'id': result['id'], 'leadName': result['leadName'], 'leadId': result['leadId'] };
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
       if (result['id']) {
         this.goalClickId = result['id'].toString();
       }
     });
+
+    this.dataShare.getApprovalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+           this.leadApprovalToggle = result['isOpened'];
+           this.leadClickId = result['id'];
+           this.leadClickName = result['name'];
+           this.summaryPaneTab = result['tab'];
+           if (result['isOpened']) {
+             document.querySelector("body").style.overflow = "hidden";
+           } else {
+             document.querySelector("body").style.overflow = "auto";
+           }
+      }
+    });
+
     this.page = DatatableConfig.LEAD_DETAILS;
   }
 
@@ -137,14 +202,17 @@ export class LeadDetailComponent implements OnInit {
   }
 
   getMetaData() {
+    this.startTime = new Date().getTime();
     this.service.getLeadMetadata(this.id).subscribe(result => {
       this.metaDataLoaded = true;
       this.data_dict = result;
       this.count = Object.keys(this.data_dict).length;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Metadata');
     },
-      error => {
-        this.data_dict = [];
-      });
+    error => {
+      this.data_dict = [];
+    });
   }
   getData() {
     this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
@@ -157,7 +225,7 @@ export class LeadDetailComponent implements OnInit {
         this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url })
         setTimeout(() => {
           this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,
+            'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.leadStatusWidget,
             'filterKey': 'id'
           });
         }, 300);
@@ -178,32 +246,13 @@ export class LeadDetailComponent implements OnInit {
     this.expandMetaData = event;
 
   }
+  
   onExpandDeliveryStatus(event) {
     this.expandDeliveryStatus = event;
   }
+
   setElementCount(count) {
     this.count = count;
-  }
-  calculateMetadataTableWidth() {
-    let width = '';
-    if (this.count >= 12 && this.count <= 14) {
-      document.documentElement.style.setProperty('--cards-columns-count', '5');
-      width = 'col-8';
-    }
-    else if (this.count >= 15 && this.count <= 17) {
-      document.documentElement.style.setProperty('--cards-columns-count', '6');
-      width = 'col-9';
-    }
-    else if (this.count >= 18 && this.count <= 20) {
-      document.documentElement.style.setProperty('--cards-columns-count', '7');
-      width = 'col-10';
-    }
-    else if (this.count >= 21 && this.count <= 23) {
-      document.documentElement.style.setProperty('--cards-columns-count', '8');
-      width = 'col-12';
-    }
-
-    return width;
   }
 
   toggleView(event) {
@@ -231,5 +280,10 @@ export class LeadDetailComponent implements OnInit {
       this.metaDataLoaded = false;
       this.getMetaData();
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 }

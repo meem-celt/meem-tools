@@ -1,0 +1,6 @@
+<app-targeting [targetingType]="targetingType" [adServer]="server" [insideWizard]="true" [presetShowDropDown]="false"
+    [targetingData]="targetingJSON" [submitTrigger]="submit" (targetingDataChange)="submitForm($event)"
+    (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset" (formLoad)="targetingLoad.emit($event)" *ngIf="isTargeting">
+</app-targeting>
+<div class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 100px;" *ngIf="!isTargeting">This
+    goal type does not contain targeting</div>

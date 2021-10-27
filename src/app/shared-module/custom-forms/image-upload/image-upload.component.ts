@@ -35,7 +35,7 @@ export class ImageUploadComponent implements AfterViewInit {
 
   ngAfterViewInit() {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      this.displayPicture = this.form.controls[this.fields.key].value;   
+      this.displayPicture = this.form.controls[this.fields.key].value;
       // this.getBase64Image(this.form.controls[this.fields.key].value);
     }
   }
@@ -118,6 +118,7 @@ export class ImageUploadComponent implements AfterViewInit {
     //   }
     // });
   }
+
 
   // getBase64Image(imgUrl) {
   //   this.http.get(imgUrl, { responseType: 'blob' })

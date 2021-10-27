@@ -65,5 +65,11 @@
   .live_badge {
     margin-top: 5px;
   }
-  
-  
+
+  .danger {
+      color: $danger_color !important;
+  }
+
+  .bgDanger {
+      background-color: $danger_color !important;
+  }

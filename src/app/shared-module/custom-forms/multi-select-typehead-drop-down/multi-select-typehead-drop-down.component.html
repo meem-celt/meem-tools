@@ -6,9 +6,9 @@
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
     <div (clickOutside)="show = false;">
-        <div id="textarea" (click)="show = !show; search('')"
-            [ngStyle]="width"
-            class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea>
+        <div id="textarea" (click)="show = !show; search('')" [style]="width"
+            class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea
+            [ngClass]="{'error': form.get(fields.key).errors?.customError}">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
                 class="badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
                 <span class="text" *ngIf="fields.key != 'days'">{{ val.name }}</span>
@@ -20,6 +20,8 @@
                 + {{ valueDropDown.length - textareaTags.length }} more
             </span>
         </div>
+
+       
         <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options" [style]="width">
             <div class="col-12" style="min-height: 280px;" *ngIf="!fetchDropdOwnData">
                 <div class="spinner text-center" style="padding-top: 140px;">
@@ -34,7 +36,8 @@
                         </span>
                     </div>
                     <input id="search" class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
-                        (input)="search($event.target.value)" autocomplete="off" appPrefixFocus appFieldFocus searchFocus>
+                    (keyup)="onKeyUp($event)" autocomplete="off" appPrefixFocus appFieldFocus
+                        searchFocus>
                 </div>
                 <div class="mb-2 pl-1" style="height:200px; overflow-y: auto;" id="multi-select-typehead-scroll"
                     (scroll)="scroll()">
@@ -47,12 +50,14 @@
                         </div>
                     </div>
                     <div *ngIf="fetchSearchData">
-                        <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
+                        <div class="custom-control custom-checkbox my-2 d-flex"
+                            *ngFor="let option of options; let i = index;">
                             <input class="custom-control-input " type="checkbox" id="item{{option.id}}"
-                                [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'" (change)="setValue(option)"
-                                [checked]="isSelect(option.id)" [disabled]="fields.disabled">
-                            <label class="align-items-center d-flex  custom-control-label t-12 cursor" for="item{{option.id}}"
                                 [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
+                                (change)="setValue(option);" [checked]="isSelect(option.id)"
+                                [disabled]="fields.disabled">
+                            <label class="align-items-center d-flex  custom-control-label t-12 cursor"
+                                for="item{{option.id}}" [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
                                 [ngClass]="isSelect(option.id)? 'pb-color':'d-color'">
                                 {{option.name}}
                             </label>
@@ -66,12 +71,14 @@
                 <div style="height: 240px; overflow-y: auto;" #scrollBottom>
                     <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
                         <span class="text">{{ val.name}}</span>
-                        <a (click)="$event.stopPropagation();delete(val.id);" class="ml-2 table-delete-btn"><span
-                                class="icon2-cross text"></span></a>
+                        <a (click)="$event.stopPropagation();delete(val.id);"
+                            class="ml-2 table-delete-btn"><span class="icon2-cross text"></span></a>
                     </span>
                 </div>
             </div>
         </div>
     </div>
-    <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
+    <div class="d-flex justify-content-between">
+        <app-error-state [fields]="fields" [form]="form"></app-error-state>
+        <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field></div>
 </div>

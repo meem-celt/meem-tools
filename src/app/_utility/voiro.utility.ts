@@ -1,15 +1,28 @@
 import { DateRange } from "./DateRange";
 
 export class VoiroUtility {
-    public static rateCalcForGoal(data) {
-        let original_value, startDate, endDate;
-        if (!data.hasOwnProperty('revenueType') || !data['revenueType']) {
+    public static rateCalcForGoal(data, revenueTypes=[]) {
+        let original_value = 0, startDate, endDate, local_divider;
+        if ((data && (!data.hasOwnProperty('revenueType') || !data['revenueType'])) || !data) {
             return 0;
         }
         let revenueType = data.revenueType.name;
         let calculated_rate = data.rate;
         let quantity = data.quantity;
-        let local_divider = data.revenueType.hasOwnProperty('unitCostDivider') ? data.revenueType.unitCostDivider : 1;
+        if (typeof data.revenueType == "object" && "revenueType" in data && data.revenueType.hasOwnProperty('unitCostDivider')) {
+            local_divider = data.revenueType['unitCostDivider'];
+        } else if (typeof data.revenueType == "number" && "revenueType" in data && typeof revenueTypes == "object") {
+            const revenueTypeObj = revenueTypes.filter(item => item["id"]===data.revenueType)
+            revenueType = revenueTypeObj[0]['name'];
+            if (revenueTypeObj && revenueTypeObj[0] && revenueTypeObj[0].hasOwnProperty('unitCostDivider')) {
+                local_divider = revenueTypeObj[0]['unitCostDivider'];
+            } else {
+                local_divider = 1;
+            }
+        } else {
+            local_divider = 1;
+        }
+
 
         if (data.hasOwnProperty('booked_revenue')) {
             return data['booked_revenue'] ? data['booked_revenue'] : 0;
@@ -43,10 +56,9 @@ export class VoiroUtility {
             endDate = new Date(endDate);
             const days = DateRange.getDaysBetweenTowDates(startDate, endDate);
             if (days > 0) {
-                original_value = original_value * days;
+                original_value = calculated_rate * days;
             }
-        }
-        else {
+        } else {
             if (quantity > 0 && local_divider > 0) {
                 original_value = (calculated_rate * (quantity / local_divider));
             }

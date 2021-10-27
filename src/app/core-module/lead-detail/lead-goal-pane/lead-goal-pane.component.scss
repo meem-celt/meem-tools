@@ -79,3 +79,22 @@ button{
 .ml-40 {
     margin-left: 40px;
 }
+
+.live {
+    width: 28px;
+    height: 14px;
+    letter-spacing: 0.8px;
+    color: $live-green;
+}
+
+.live_badge {
+    margin-top: 5px;
+}
+
+.bgDanger {
+    background-color: $danger_color !important;
+}
+
+.danger {
+    color: $danger_color !important;
+}

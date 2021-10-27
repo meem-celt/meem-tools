@@ -10,13 +10,11 @@ import { Subscription } from 'rxjs';
 })
 export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy {
   reconIcon: boolean = false;
-  excludedRoutes = ['campaignDetail'];
+  // excludedRoutes = ['campaignDetail'];
   includeReconIconRoutes = ['leadDetail', 'goalDetail'];
-  hideIcon = false;
-  isApproval = false;
-  isToBeApprove = false;
+  // hideIcon = false;
   pageId;
-  isSubmitToCreateDeal = false;
+  isApproval = false;
 
   private routeSub: Subscription;
 
@@ -26,11 +24,11 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
   ) {
-    this.excludedRoutes.forEach(route => {
-      if (router.url.includes(route)) {
-        this.hideIcon = true;
-      }
-    });
+    // this.excludedRoutes.forEach(route => {
+    //   if (router.url.includes(route)) {
+    //     this.hideIcon = true;
+    //   }
+    // });
   }
 
   ngOnInit(): void {
@@ -56,13 +54,5 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
 
   ngOnDestroy() {
     this.routeSub.unsubscribe();
-  }
-
-  checkIfExist(event) {
-    if(event) {
-      if(event['type']) {
-        this[event['type']] = event['value'];
-      }
-    }
   }
 }

@@ -5,9 +5,7 @@ import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import {
-  IBarChartOptions,
-} from 'chartist';
+import { IBarChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
@@ -16,6 +14,8 @@ import { toDate, startOfYear, startOfMonth } from 'date-fns';
 import { ChartEvent, ChartType } from 'ng-chartist';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
+import { MixpanelService } from '../../_services/mixpanel.service';
+
 @Component({
   selector: 'app-top-horizontal-chart',
   templateUrl: './top-horizontal-chart.component.html',
@@ -23,13 +23,11 @@ import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
   animations: [topHalfLoadingAnimation]
 })
 export class TopHorizontalChartComponent implements OnInit {
-
   type: ChartType = 'Bar';
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
   @Output() public expandDashboardGraph = new EventEmitter();
-
 
   currentYear = new Date().getFullYear();
   selectedYear = String(new Date().getFullYear()).concat(' (This year)');
@@ -196,7 +194,13 @@ export class TopHorizontalChartComponent implements OnInit {
   }
   disabled = false;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.selectedYear = String(new Date().getFullYear()).concat(' (This year)');
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
@@ -353,6 +357,7 @@ export class TopHorizontalChartComponent implements OnInit {
   }
 
   getData(passedParams, passedYear, index) {
+    this.startTime = new Date().getTime();
     this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
       if (result.length === 0) {
         this.resultEmpty[index] = true;
@@ -430,6 +435,8 @@ export class TopHorizontalChartComponent implements OnInit {
         this.resultArrived = true;
         this.disabled = false;
         this.cdr.detectChanges();
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent();
       }, 1000);
     })
   }
@@ -445,5 +452,10 @@ export class TopHorizontalChartComponent implements OnInit {
 
   ngOnInit() {
     this.changeDateRange();
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Top: ' + this.selectedDimension.label, this.expand, this.startTime, this.endTime);
   }
 }

@@ -9,6 +9,7 @@ export class WizardService {
     private editModeTabsVisited = new BehaviorSubject<[]>([]);
     private submitted = new BehaviorSubject<boolean>(false);
     private clearDisplayData = new BehaviorSubject<boolean>(false);
+    edit = false;
 
     getClearDisplayData() {
         return this.clearDisplayData.asObservable();
@@ -36,6 +37,7 @@ export class WizardService {
                 case 'roDoc':
                 case 'billable_metric':
                 case 'brand':
+                case 'lineItem_bulk_upload_config': 
                     if(formValue[key]) {
                         value[key] = formValue[key].id;
                     }
@@ -64,6 +66,7 @@ export class WizardService {
                 case 'quantity':
                 case 'rate':
                 case 'lineitem_type':
+                case 'customDuration':   
                     value[key] = formValue[key];
                     break;
                 default:

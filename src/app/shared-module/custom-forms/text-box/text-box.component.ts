@@ -1,7 +1,12 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup, Validators } from '@angular/forms';
+import { Router } from '@angular/router';
+import { Subscription, combineLatest } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',
@@ -13,8 +18,10 @@ export class TextBoxComponent implements AfterViewInit {
   @Input() form: FormGroup;
   isValueExist = false;
   params = {};
+  changeListnerSubscriberForText: Subscription;
 
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
+    private route: Router,private utilsService: UtilsService) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -44,7 +51,7 @@ export class TextBoxComponent implements AfterViewInit {
       }
     }, 0);
 
-    this.form.controls[this.fields.key].valueChanges.subscribe(res => {
+    this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
       if (res) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
@@ -52,6 +59,10 @@ export class TextBoxComponent implements AfterViewInit {
     });
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
+    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
+    this.setValueOnRouteMatch();
+    this.setValueBasedOnKeysValue();
+    this.checkIfAlreadyExistWithinParentEntiy();
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
@@ -93,7 +104,24 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
-  checkIfAlreadyExist(value) {
+  checkIfAlreadyExistWithinParentEntiy() {
+    if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
+      if (this.fields.metaData['checkForExistingValueParent']) {
+        if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]) {
+          const parentEntity = this.fields.metaData['checkForExistingValueParent'];
+          this.form.controls[parentEntity].valueChanges.subscribe(res => {
+            if (res && this.form.controls[this.fields.key].value) {
+              if (this.form.controls[parentEntity].touched) {
+                this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
+              }
+            }
+          });
+        }
+      }
+    }
+  }
+
+  checkIfAlreadyExist(value?) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
       if (this.fields.metaData && this.fields.metaData.editValue) {
@@ -109,7 +137,7 @@ export class TextBoxComponent implements AfterViewInit {
         if (this.fields.metaData && this.fields.metaData['checkForExistingValue'] && this.fields.value) {
           if (this.fields.metaData['name']) {
             this.params['name'] = this.form.controls[this.fields.key].value;
-            this.service.getAssociationsCount(this.fields.metaData['name'], this.params).subscribe(res => {
+            this.service.getAssociationsCount(this.fields.metaData['name'], this.params['name']).subscribe(res => {
               if (res > 0) {
                 this.fields.metaData['editValue'] = this.fields.value;
                 this.isValueExist = false;;
@@ -128,39 +156,48 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
+  disableFormOnNameMatch() {
+    this.isValueExist = true;
+    this.form.setErrors({ 'incorrect': true });
+    this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
+  }
+
+  enableFormOnNameMatch() {
+    this.isValueExist = false;
+    this.form.setErrors(null);
+    this.form.controls[this.fields.key].setErrors(null);
+  }
+
   checkForValueAndSetErrors(value) {
     if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-      if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-        let url = this.fields.url + value;
-        if (this.fields.metaData['checkForExistingValueParent']) {
-          if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
-            if (this.fields.metaData['customParentField']) {
-              url = url + `&${this.fields.metaData['customParentField']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
-            } else {
-              url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
-            }
-          } else if (this.fields.metaData['parentInLocalStorage']) {
-            let val = localStorage.getItem(this.fields.metaData['parentInLocalStorageKey']);
-            url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
+      let url = this.fields.url + value;
+      if (this.fields.metaData['checkForExistingValueParent']) {
+        if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
+          if (this.fields.metaData['customParentField']) {
+            url = url + `&${this.fields.metaData['customParentField']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
+          } else {
+            url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']['id']}`;
           }
+        } else if (this.fields.metaData['parentInLocalStorage']) {
+          let val = localStorage.getItem(this.fields.metaData['parentInLocalStorageKey']);
+          url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
+        } else {
+          this.enableFormOnNameMatch();
+          return;
         }
-        if (this.fields.metaData.hasOwnProperty("filtersParams")) {
-          url += '&' + this.service.toQueryParams(this.params);
-        }
-        this.service.getBaseURL(url).subscribe(result => {
-          if (result.results) {
-            if (result.results.length > 0) {
-              this.isValueExist = true;
-              this.form.setErrors({ 'incorrect': true });
-              this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
-            } else {
-              this.isValueExist = false;
-              this.form.setErrors(null);
-              this.form.controls[this.fields.key].setErrors(null);
-            }
-          }
-        });
       }
+      if (this.fields.metaData.hasOwnProperty("filtersParams")) {
+        url += '&' + this.service.toQueryParams(this.params);
+      }
+      this.service.getBaseURL(url).subscribe(result => {
+        if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
+          this.disableFormOnNameMatch();
+        } else {
+          this.enableFormOnNameMatch();
+        }
+      }, (error) => {
+        this.disableFormOnNameMatch();
+      });
     }
   }
 
@@ -201,4 +238,64 @@ export class TextBoxComponent implements AfterViewInit {
       });
     }
   }
-}
+
+  setValueOnRouteMatch() {
+    if (this.fields.metaData['setValueOnRouteMatch'] && !this.form['isEditForm']) {
+      let urls = Object.keys(this.fields.metaData)
+      urls = urls.filter(el => el !== 'setValueOnRouteMatch');
+      // URL to Match 
+      let urlToMatch;
+      urlToMatch = this.route.url.split('/');
+      let id = urlToMatch.pop();
+      urlToMatch = urlToMatch.join('/');
+      if (urls.includes(urlToMatch)) {
+        let url = `${this.fields.metaData[urlToMatch]['url']}${this.fields.metaData[urlToMatch]['param']}=${id}`;
+        if (url.includes('?createRightPane')) {
+          url = url.slice(0, url.indexOf('?createRightPane'));
+        }
+        this.service.getBaseURL(url).subscribe(data => {
+          if (data && data.results && data.results[0] && data.results[0]) {
+            if (data.results[0].hasOwnProperty('name')) {
+              this.form.controls[this.fields.key].setValue(data.results[0].name);
+              this.checkIfAlreadyExist(data.results[0].name);
+              this.fields.disabled = true;
+            }
+          }
+        });
+      }
+    }
+  }
+
+  setValueBasedOnKeysValue() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['setValueBasedOnKeysValue']) {
+      const lookUpKeys = this.fields.metaData['setValueBasedOnKeysValue']['lookUpKeys'];
+      let isListnerFormValid = true;
+      if (lookUpKeys && lookUpKeys.length > 0) {
+        let lookUpkeysChangeListner = [];
+        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && this.form && this.form.controls && this.form.controls[el]) { return this.form.controls[el].valueChanges.pipe() } });
+        lookUpKeys.some(el => {
+          if (el && this.form && this.form.controls && !this.form.controls.hasOwnProperty(el)) {
+            isListnerFormValid = false;
+            return isListnerFormValid;
+          }
+        });
+        if (this.form && isListnerFormValid) {
+          this.changeListnerSubscriberForText = combineLatest(lookUpkeysChangeListner)
+            .pipe(debounceTime(500))
+            .subscribe(async (change) => {
+              if (change) {
+                let isChangeDataValid = true;
+                change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
+                if (this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
+                  const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
+                  if (value) {
+                    this.form.controls[this.fields.key].setValue(value);
+                  }
+                }
+              }
+            });
+        }
+      }
+    }
+  }
+} 

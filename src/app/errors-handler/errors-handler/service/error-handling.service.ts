@@ -12,7 +12,7 @@ export class ErrorHandlingService {
   }
 
   add(data: {
-    name: string, type?: string, id?: string, errorsCount?: string, lastModified?: any, errorDetails?: Array<[]>, url? :string
+    name: string, errorType?: string, type?: string, id?: string, errorsCount?: string, lastModified?: any, errorDetails?: Array<[]>, url?: string
   }) {
     this.errorHandlinService.next({
       action: 'add',

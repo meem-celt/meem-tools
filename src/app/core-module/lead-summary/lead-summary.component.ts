@@ -9,7 +9,7 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
   templateUrl: './lead-summary.component.html',
   styleUrls: ['./lead-summary.component.scss'],
   host: {
-      class:'d-flex container-fluid'
+    class: 'd-flex container-fluid'
   }
 })
 export class LeadSummaryComponent implements OnInit {
@@ -20,11 +20,15 @@ export class LeadSummaryComponent implements OnInit {
   page: string;
   title = "Lead List & Summary";
   paneKey: string;
-  leadClickName:string;
-  leadClickId:string;
+  leadClickName: string;
+  leadClickId: string;
   summaryPaneTab;
   editButtonToggle: boolean = false;
   leadId:string;
+  goalClickId: number;
+  goalPaneToggle: boolean;
+  lineItemPaneToggle: boolean;
+  lineItemClickId: number;
 
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -32,12 +36,17 @@ export class LeadSummaryComponent implements OnInit {
     private router: Router) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.setTitle();
-    
+
     if (this.router.url === '/core') {
       this.dataShare.getToggleAddState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
           this.addButtonToggle = result['isOpened'];
           this.paneKey = result['key'];
+          if (result['isOpened']) {
+            document.querySelector("body").style.overflow = "hidden";
+          } else {
+            document.querySelector("body").style.overflow = "auto";
+          }
         }
       });
     }
@@ -48,15 +57,42 @@ export class LeadSummaryComponent implements OnInit {
         this.leadClickId = result['id'];
         this.leadClickName = result['name'];
         this.summaryPaneTab = result['tab'];
-      }   
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
+      }
     });
 
+    this.dataShare.getGoalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.goalPaneToggle = result['isOpened'];
+        this.goalClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
+      }
+    });
+
+    this.dataShare.getLineItemPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.lineItemPaneToggle = result['isOpened'];
+        this.lineItemClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
+      }
+    });
+    
     this.page = DatatableConfig.LEAD_SUMMARY;
   }
 
-  ngOnInit() {
-    
-  }
+  ngOnInit() { }
 
   toggleView(event) {
     this.hide = event;
@@ -71,10 +107,10 @@ export class LeadSummaryComponent implements OnInit {
         }
       }
       this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
-      this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
+      this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
     }, error => {
       this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
-      this.breadcrumbService.addBreadcrumb({type: 'Lead Summary', label: this.title, url: this.router.url });
+      this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
     });
   }
 }
