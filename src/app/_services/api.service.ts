@@ -789,6 +789,22 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'vp_creative/', data, { headers: this.headers })
   }
 
+  patchAd(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.ad + id + '/', data, { headers: this.headers });
+  }
+
+  patchVPOMSAdTracker(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.adservers + 'vp_oms_ad_tracker/' + id + '/', data, { headers: this.headers })
+  }
+
+  patchVPAsset(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.adservers + 'vp_asset/' + id + '/', data, { headers: new HttpHeaders() })
+  }
+
+  patchVPCreative(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.adservers + 'vp_creative/' + id + '/', data, { headers: this.headers })
+  }
+
   getVPCreative(id): Observable<any> {
     return this.http.get<any>(this.config.adservers + 'vp_creative/?depth=1&omsAd=' + id, { headers: this.headers })
   }

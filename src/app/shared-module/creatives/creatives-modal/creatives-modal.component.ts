@@ -21,6 +21,7 @@ export class CreativesModalComponent {
   /* Creatives Modal Variables */
   dataTableHeight: string;
   files = [];
+  creativeIds = [];
   activeFileIndex: number = 0;
   hide: boolean = false;
   tabs = [];
@@ -155,7 +156,7 @@ export class CreativesModalComponent {
       }
     });
 
-    let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex]);
+    let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
     this.files[this.activeFileIndex]['isSubmitted'] = true;
     if (!data) {
       this.files[this.activeFileIndex]['isSaved'] = false;
@@ -167,7 +168,7 @@ export class CreativesModalComponent {
   /* Load Existing Creatives for Edit Flow */
   loadExistingCreatives(ads) {
 
-    ads.forEach(ad => {
+    ads.forEach((ad, index) => {
       let obj = {
         'type': null,
         'file': null,
@@ -189,7 +190,8 @@ export class CreativesModalComponent {
           let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, creative);
           formFields = this.fieldCS.toFormFieldObjects(formFields);
           this.fieldCS.setValueToFormControl(newForm, this.formFields, creative);
-  
+
+ 
           // Set Creative Type
           switch (creative.type) {
             case 'standard':
@@ -202,6 +204,9 @@ export class CreativesModalComponent {
               newForm.controls['type'].setValue('Placeholder');
               break;
           }
+          this.creativeIds[index] = creative.id
+        } else {
+          this.creativeIds[index] = null;
         }
       })
 

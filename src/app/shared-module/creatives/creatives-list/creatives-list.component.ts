@@ -10,6 +10,7 @@ export class CreativesListComponent {
   @Input() overallForm: any;
   @Input() activeFileIndex = 0;
   @Input() files = [];
+  @Input() creativeIds = [];
 
   @Output() public fileIndexChanged = new EventEmitter<number>();
 
@@ -51,6 +52,7 @@ export class CreativesListComponent {
 
   handleFileRemoved(index) {
     this.overallForm.removeAt(index);
+    this.creativeIds.splice(index, 1);
     this.files.splice(index, 1);
   }
 
