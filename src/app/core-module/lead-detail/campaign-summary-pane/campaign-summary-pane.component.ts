@@ -43,6 +43,7 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   getData(id) {
     // this.filters['status'] = 'Live,Completed,Paused';
     this.filters['lead'] = id;
+    this.filters['fields'] = 'id,name,object_state';
     // Reset all data
     this.data = [];
     this.count = 0;
