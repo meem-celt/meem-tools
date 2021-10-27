@@ -84,7 +84,7 @@ export class UploadModalComponent {
           this.insidePane = true;
         }
         this.formGroupName = result['formGroupName'];
-        this.parentRecordId = result['recordId']
+        this.parentRecordId = result['recordId'];
         this.isNewRecord = result['recordId']? false: true;
         this.isGenericComponent = result['isGenericComponent'];
         this.isChannelsComponent = result['isChannelsComponent'];
@@ -331,7 +331,7 @@ export class UploadModalComponent {
           form = this.fieldCS.toFormDataFromJSON(values);
           form.append('document', this.files[index], this.files[index]['name']);
           this.checkForMetaParams(form, doc);
-          form.append('lead', (this.insidePane && this.navigateId) ? this.navigateId : this.parentRecordId);
+          form.append('lead', (this.insidePane && this.navigateId) ? this.navigateId : this.pageId);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -359,7 +359,7 @@ export class UploadModalComponent {
               form = new FormData();
               form.append('document', this.files[index], this.files[index]['name']);
               form.append('name', doc['name']);
-              form.append('lead', (this.insidePane && this.navigateId) ? this.navigateId : this.parentRecordId);
+              form.append('lead', (this.insidePane && this.navigateId) ? this.navigateId : this.pageId);
             }
           }
         }
