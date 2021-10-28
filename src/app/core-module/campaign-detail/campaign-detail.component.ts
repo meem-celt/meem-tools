@@ -37,14 +37,13 @@ export class CampaignDetailComponent {
 
     goalClickId: number;
     goalPaneToggle = false;
-    editButtonToggle: boolean;
+    editButtonToggle: boolean = false;
     adServer = "Invidi";
     campaignTargetingData;
     targetingType = "campaign";
     isTargeting = true;
 
     dataSubscription: any;
-    editButtonToggle = false;
     
     // Mixpanel
     startTime: number;
@@ -141,11 +140,6 @@ export class CampaignDetailComponent {
             this.metaDataLoaded = true;
             this.count = 0;
         });
-    }
-
-    reloadPage(event) {
-        this.getBaseData();
-        this.getMetaData();
     }
 
     setElementCount(count) {

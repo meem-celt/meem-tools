@@ -659,6 +659,18 @@ export class TargetingComponent {
     }
   }
 
+  isInvidiGlobalTargeting(formFields) {
+    if (formFields) {
+      let found = false;
+      formFields.forEach(field => {
+        if (field.key === 'vpOverrideOptions') {
+          found = true;
+        }
+      });
+      return found;
+    }
+  }
+
   isTrackerAndUrl(formFields) {
     if (formFields) {
       let found = false;
