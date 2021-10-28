@@ -4,6 +4,7 @@ import { addMinutes } from 'date-fns';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
+import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-single-date-picker-with-timepicker',
@@ -29,10 +30,9 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
   setHeight: string = 'h40';
   onValueChangeDate: any;
   showDropDown = false;
-  valueEntered: boolean=true;
 
   constructor(private _bsDatePicker: BsDatepickerConfig,
-    private cdr: ChangeDetectorRef) {
+    private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
     this.bsConfig = Object.assign({},
       {
         containerClass: `theme-default single-date-picker-text`,
@@ -104,10 +104,5 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
 
   get placeHolderValue() {
     return this.preselect ? this.preselect : null;
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-   
   }
 }

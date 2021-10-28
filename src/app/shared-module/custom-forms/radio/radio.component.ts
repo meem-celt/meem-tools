@@ -46,19 +46,6 @@ export class RadioComponent implements AfterViewInit {
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
-    this.checkForUserInput();
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    if (!this.form.controls[this.fields.key].value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ "customError": "This is a mandatory field" });
-      }
-    } else {
-      this.form.controls[this.fields.key].setErrors(null);
-    }
   }
 }
 

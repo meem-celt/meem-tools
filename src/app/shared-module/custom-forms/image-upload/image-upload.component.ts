@@ -24,7 +24,6 @@ export class ImageUploadComponent implements AfterViewInit {
   isDefaultImage: Boolean = false;
   formValid: Boolean = false;
   displayPicture: string;
-  valid = true;
 
   @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
@@ -66,7 +65,6 @@ export class ImageUploadComponent implements AfterViewInit {
         this.dataShare.setSnackbarShow(snackMsg);
       }
     }
-    this.checkForValidation();
   }
 
   imageCropped(event: ImageCroppedEvent) {
@@ -105,25 +103,20 @@ export class ImageUploadComponent implements AfterViewInit {
 
   uploadImage() {
     // const form = new FormData();
-    let valid = this.checkForValidation();
-    if (valid) {
-      if (this.files) {
-        let file = new File([base64ToFile(this.image64)], this.fileName);
-        this.displayPicture = this.image64;
-        // form.append('file', file, this.fileName);
-        this.modalRef.hide();
-        this.form.controls[this.fields.key].markAsDirty();
-        this.form.controls[this.fields.key].markAsTouched();
-        this.form.controls[this.fields.key].setValue(file);
-        // this.apiService.postGenericAttachments(form).subscribe(result => {
-        //   if (result) {
-        //     // set value to form Control
-        //     this.displayPicture = result['file'];
-        //     this.form.controls[this.fields.key].setValue(result['id']);
-        //   }
-        // });
-      }
-    }
+    let file = new File([base64ToFile(this.image64)], this.fileName);
+    this.displayPicture = this.image64;
+    // form.append('file', file, this.fileName);
+    this.modalRef.hide();
+    this.form.controls[this.fields.key].markAsDirty();
+    this.form.controls[this.fields.key].markAsTouched();
+    this.form.controls[this.fields.key].setValue(file);
+    // this.apiService.postGenericAttachments(form).subscribe(result => {
+    //   if (result) {
+    //     // set value to form Control
+    //     this.displayPicture = result['file'];
+    //     this.form.controls[this.fields.key].setValue(result['id']);
+    //   }
+    // });
   }
 
 
@@ -146,14 +139,4 @@ export class ImageUploadComponent implements AfterViewInit {
   //     });
   // }
 
-  // Function to Check Whether User has Entered Value
-  checkForValidation(): boolean {
-    if (this.files.length === 0) {
-      this.valid = false;
-    } else {
-      this.valid = true;
-    }
-
-    return this.valid;
-  }
 }

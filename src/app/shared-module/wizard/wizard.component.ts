@@ -1,5 +1,4 @@
-import { Component, OnInit, ViewChild, Output, EventEmitter } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
@@ -11,7 +10,7 @@ import { WizardService } from './_service/wizard.service';
   templateUrl: './wizard.component.html',
   styleUrls: ['./wizard.component.scss']
 })
-export class WizardComponent implements OnInit {
+export class WizardComponent {
   modalRef1: BsModalRef;
   modalRef2: BsModalRef;
   wizardStateSubscription: Subscription;
@@ -37,14 +36,13 @@ export class WizardComponent implements OnInit {
   createAnother: Boolean = false;
   isConfigDisabled:Boolean;
   errorMessage;
-  
+  disable = false;
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
 
   constructor(
     private modalService: BsModalService,
     private service: ApiService,
-    private router: Router,
     private dataShare: DataShareService,
     private wizardService: WizardService
   ) {
@@ -53,6 +51,9 @@ export class WizardComponent implements OnInit {
         if (state['id']) {
           this.id = state['id'];
           this.getCaptionDetails(state['type']);
+          this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+            this.dataObj = result.lineItemDetails;
+          });
         } else {
           this.id = null;
         }
@@ -63,6 +64,9 @@ export class WizardComponent implements OnInit {
         this.createAnother = state['createAnother'];
         this.isConfigDisabled = state['isConfigDisabled'];
         this.errorMessage = state['errorMessage'];
+        document.querySelector("body").style.overflow = "hidden";
+      } else {
+        document.querySelector("body").style.overflow = "auto";
       }
     })
 
@@ -73,8 +77,6 @@ export class WizardComponent implements OnInit {
     })
   }
 
-  ngOnInit(): void {
-  }
 
   getCaptionDetails(type) {
     if (type === 'lineItemWizard') {
@@ -140,6 +142,7 @@ export class WizardComponent implements OnInit {
     this.dataShare.toggleWizardState({ 'open': false, 'id': this.id, 'type': 'lineItemWizard', 'title': 'Line Item', 'createAnother': false, 'customDisplayData': false });
 
     this.modalService.hide(12);
+    this.dataShare.setLoaderState({ loading: false });
     localStorage.removeItem('lineItem');
 
     if (this.dataObj['createAnother']) {
@@ -191,7 +194,11 @@ export class WizardComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    document.querySelector("body").style.overflow = "auto";
     this.wizardStateSubscription.unsubscribe();
   }
 
+  formSubmitted(event: boolean) {
+    this.disable = event;
+  }
 }

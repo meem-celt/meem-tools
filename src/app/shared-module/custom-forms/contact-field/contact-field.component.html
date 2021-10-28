@@ -7,8 +7,7 @@
         <!-- <div class="input-group-prepend">
             <span class="input-group-text" [id]="fields.key"> {{ prefix }}</span>
         </div> -->
-        <input type="tel" class="form-control input-field" [placeholder]="fields.placeHolder" [ngClass]="{'error': form.get(fields.key).errors?.customError}"
-            autocomplete="off" [formControlName]="fields.key" (input)="onInput($event)" appFieldFocus (blur)="checkForUserInput()">
+        <input type="tel" class="form-control input-field" [placeholder]="fields.placeHolder" 
+            autocomplete="off" [formControlName]="fields.key" (input)="onInput($event)" appFieldFocus>
     </div>
-    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

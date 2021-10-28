@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-line-items-list',
@@ -9,9 +10,14 @@ export class LineItemsListComponent implements OnInit {
   @Input() leadId;
   @Input() lineItemData;
   @Input() loadLineItems;
+  @Input() isPackage;
   end = 3;
-  constructor() { }
+  constructor(private router: Router) { }
 
   ngOnInit(): void {
   } 
+
+  navigate(id) {
+    this.router.navigate(['/core/lineItemDetail/', id]);
+  }
 }

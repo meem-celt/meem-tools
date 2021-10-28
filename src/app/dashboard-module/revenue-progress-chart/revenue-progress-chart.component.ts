@@ -1,10 +1,11 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-revenue-progress-chart',
@@ -12,8 +13,7 @@ import { toDate, startOfMonth, startOfYear } from 'date-fns';
   styleUrls: ['./revenue-progress-chart.component.scss'],
   animations: [topHalfLoadingAnimation]
 })
-export class RevenueProgressChartComponent implements OnInit {
-
+export class RevenueProgressChartComponent {
   resultData = {
     'delivered_revenue__sum': '',
     'booked_revenue__sum': '',
@@ -44,7 +44,12 @@ export class RevenueProgressChartComponent implements OnInit {
   @ViewChild('targetArrow') targetArrow: ElementRef;
   @ViewChild('bookedArrow') bookedArrow: ElementRef;
 
-  constructor(private service: ApiService, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private service: ApiService, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
     this.changeDateRange(false);
     this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
@@ -84,6 +89,7 @@ export class RevenueProgressChartComponent implements OnInit {
   }
 
   getData() {
+    this.startTime = new Date().getTime();
     this.service.getDashboardMetrics(this.params).subscribe((result) => {
       this.initialLoad = true;
       if (result.length === 0) {
@@ -102,11 +108,10 @@ export class RevenueProgressChartComponent implements OnInit {
         this.resultData['target__sum'] = this.resultData['target__sum'] ? Number(NumberFormat.nFormatter(this.resultData['target__sum'], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol : "0";
         this.resultArrived = true;
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     })
   } 
-
-  ngOnInit() {
-  }
 
   setArrowPosition() {
     if (this.target) {
@@ -121,4 +126,8 @@ export class RevenueProgressChartComponent implements OnInit {
     }
   }
 
+  //Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated("Revenue: All", false, this.startTime, this.endTime);
+  }
 }

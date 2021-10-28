@@ -1,43 +1,53 @@
-<app-skelton-loader *ngIf="!loaded" height="100%" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C"></app-skelton-loader>
+<app-skelton-loader *ngIf="!loaded" height="100%" backgroundColor="#2E3146" bottom="0"
+  backgroundAnimationColor="#22263C"></app-skelton-loader>
 <div class="outer-rectangle w-100 h-100" *ngIf="deliveryData && loaded">
   <div class="col d-flex align-items-center justify-content-between p-3">
     <span class="t-14 w-color text-capitalize text-nowrap">{{componentStatus}}</span>
-    <div class="d-flex align-items-center" >
-      <div class="d-flex states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent">
+    <div class="d-flex align-items-center">
+      <div class="d-flex mx-3 states-header mr-3 py-2  pl-4" *ngIf="!goalPushComponent && isCampaign">
         <div class="d-flex align-items-center t-10 header mr-3 ts6"
           *ngFor="let data of stateData | keyvalue : originalOrder">
           <div class="bullet-icon" [style.background-color]="getStateColor(data)"></div>
-          <span class="ml-2">{{data.key}} ({{data.value}})</span>
+          <span class="ml-2">{{utils.getStrWithoutUnderscores(data.key)}} ({{data.value}})</span>
         </div>
       </div>
-      <div class="d-flex flex-row align-items-center" *ngIf="goalPushComponent">
-        <div class="progress-bar bpw-color" [style.width]="'250px'" >
+      <div class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
+        <div class="progress-bar bpw-color" [style.width]="'200px'">
           <div class="goal-progress" [style.width]="goalPushProgress">
           </div>
         </div>
         <span class="sbh-14 w-color mx-3" *ngIf="goalPushComponent">{{goalPushProgress}}</span>
       </div>
-      <span (click)="expandView()" class="op5 cursor pww-color"
+      <div (click)="refreshPushStatus()" [tooltip]="'Refresh to get the latest push status'" class="d-flex mx-3 flex-row align-items-center" *ngIf="goalPushComponent">
+          <a class="cursor refresh-btn t-12 d-flex">
+            <span style="margin-top: 2px" class="icon2-sync ic-12 mr-2 align-middle"></span>
+            <span class="">Refresh Status</span>
+          </a>
+      </div>
+      <span *ngIf="!goalPushComponent" (click)="expandView()" class="op5 cursor pww-color"
         [ngClass]="expandDeliveryStatus ? 'icon2-collapse ' : 'icon2-expand'" style="font-size: 16px"></span>
     </div>
   </div>
 
   <div class="divider-line"></div>
 
-  <app-delivery-cards [deliveryData]="deliveryData['goals']" [goalPushComponent]="goalPushComponent" class="p-3 d-block"></app-delivery-cards>
+  <app-delivery-cards [context]="context" [deliveryData]="context === 'campaign' ? deliveryData['goals'] : (goalPushComponent ? deliveryData['proposal_lineItems'] : deliveryData['results'])" [goalPushComponent]="goalPushComponent"
+    class="p-3 d-flex flex-row"></app-delivery-cards>
 
   <div class="divider-line"></div>
 
   <div class="d-flex justify-content-between align-items-center p-3 float-right loadingAnim"
     [style.width]="expandDeliveryStatus ? '50%' : '100%'">
-    <div class="p-delivered text-nowrap sbh-10 pr-2">
-      D: {{ deliveryData['total_delivered'] }}
-    </div>
-    <div class="progress-bar">
-      <div class="progress" [style.width]="getPercentage(deliveredRevenue, bookedRevenue)"></div>
-    </div>
-    <div class="p-booked text-nowrap sbh-10 pl-2">
-      B: {{ deliveryData['total_booked'] }}
-    </div>
+    <ng-container *ngIf="!goalPushComponent && isCampaign">
+      <div class="p-delivered text-nowrap sbh-10 pr-2">
+        D: {{ deliveryData['total_delivered'] }}
+      </div>
+      <div class="progress-bar">
+        <div class="progress" [style.width]="getPercentage(deliveredRevenue, bookedRevenue)"></div>
+      </div>
+      <div class="p-booked text-nowrap sbh-10 pl-2">
+        B: {{ deliveryData['total_booked'] }}
+      </div>
+    </ng-container>
   </div>
 </div>

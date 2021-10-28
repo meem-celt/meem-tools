@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
@@ -15,15 +15,13 @@ import { Subscription, combineLatest } from 'rxjs';
 export class RateDetailsComponent implements OnInit {
 
   @Output() public formValid = new EventEmitter<boolean>();
-  @Output() public currentForm = new EventEmitter<any>();
-  @Output() public currentFormFields = new EventEmitter<any>();
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
   @Input() control;
 
   fields: any[] = [];
-  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric';
+  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric,customDuration';
   form: FormGroup;
   visitStateArr = [];
 
@@ -38,6 +36,7 @@ export class RateDetailsComponent implements OnInit {
 
   rightClickSubscription: Subscription;
   rateCardSubscription: Subscription;
+  formSubscription: Subscription;
 
   // Rate Card Id & Journey
   selectedRateCardId = null;
@@ -47,14 +46,18 @@ export class RateDetailsComponent implements OnInit {
   // Search String
   searchString: string = '';
 
+  type = '';
+  initialLoad = true;
+  customDuration: number;
+
   constructor(
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private wizardService: WizardService,
     private service: ApiService,
   ) {
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.form = this.fieldCS.toFormGroup([]);
-    this.dataShare.setCurrentForm(this.form);
     this.wizardService.getEditModesTabsVisited().subscribe(result => {
       this.visitStateArr = result;
     })
@@ -73,28 +76,39 @@ export class RateDetailsComponent implements OnInit {
         })
       }
     })
-
+    
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result['path'];
         this.selectedRateCardId = result['rateCard']['id'];
         this.selectedRateCard = result;
         this.setFormValues();
+
+        let type = '';
+        
+        if (result['rateCardType']) {
+          if (['videoDuration','videoDurationWithoutProration'].includes(result['rateCardType'])) {
+            type = 'video';
+          } else {
+            type = '';
+          }
+        }
+
+        if (type != this.type) {
+          this.type = type;
+          this.getFormValues(this.type != '' ? (this.title + '_' + this.type) : this.title);
+        }
       }
     })
-
-
   }
 
   ngOnInit(): void {
     if (this.control && this.control === 'rateDetailsComponentDSTVDigital') {
       this.title = 'rateDetailsComponentDSTVDigital';
     }
-    this.getFormValues(this.title);
-    this.form.valueChanges.subscribe(() => {
+    this.getFormValues(this.type != '' ? (this.title + '_' + this.type) : this.title);
+    this.form.statusChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
-      this.currentForm.emit(this.form);
-      this.currentFormFields.emit(this.fields);
     })
   }
 
@@ -123,13 +137,17 @@ export class RateDetailsComponent implements OnInit {
         this.selectedRateCardId = result['rateCard'];
         this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
         this.addActualRateExchangeInformation({ "rateCard": { "id": this.selectedRateCardId } });
+        if (result['customDuration']) {
+          this.customDuration = result['customDuration'];
+        }
       })
       this.visitStateArr[this.index] = true;
       setTimeout(() => {
+        this.dataShare.setLoaderState({ loading: false });
         this.formLoaded = true;
       }, 1200);
     } else {
-      if (this.id === null) {
+      if (this.id === null && this.form['isEditForm']) {
         this.form.reset();
         this.selectedRateCardId = null;
         this.selectedRateCardJourney = {};
@@ -138,11 +156,14 @@ export class RateDetailsComponent implements OnInit {
   }
 
   getFormValues(formGroup) {
-    this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+    this.formSubscription = this.service.getFormGroupConfiguration(formGroup).subscribe(result => {
       if (Array.isArray(result.results)) {
         this.loadForm(result.results);
       }
-    })
+    });
   }
 
   // Set Form Values Based on rate card selection
@@ -195,10 +216,7 @@ export class RateDetailsComponent implements OnInit {
   setDisabledInputs() {
     let disabledInputs = ['rateCard', 'originalRate', 'original_value', 'value', 'journey'];
     disabledInputs.forEach(input => {
-      //let element = document.getElementById(input + 'label');
-      //element.setAttribute('readonly', 'true');
-      this.form.get(input).setValidators([Validators.required]);
-      this.form.get(input).disable({onlySelf: true});
+      this.form.get(input).disable();
     });
   }
 
@@ -207,11 +225,17 @@ export class RateDetailsComponent implements OnInit {
   }
 
   loadForm(formData) {
+    this.fields = [];
     formData.forEach(fields => {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.setDisabledInputs();
-      this.updateFormValues();
+      if (this.initialLoad) {
+        this.updateFormValues();
+        this.initialLoad = false;
+      } else if (!this.form.controls['customDuration'].value && this.customDuration) {
+        this.form.controls['customDuration'].setValue(this.customDuration);
+      }
     });
 
     // Subscribe to form changes to set rates.
@@ -256,6 +280,7 @@ export class RateDetailsComponent implements OnInit {
       }
     }
     setTimeout(() => {
+      this.dataShare.setLoaderState({ loading: false });
       this.formLoaded = true;
     }, 1200);
     this.setFormValues();
@@ -264,5 +289,6 @@ export class RateDetailsComponent implements OnInit {
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
     this.rateCardSubscription.unsubscribe();
+    this.formSubscription.unsubscribe();
   }
 }

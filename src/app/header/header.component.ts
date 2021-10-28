@@ -10,6 +10,8 @@ import { DataShareService } from '../_services/dataShare.service';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
+import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
+import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component'
 // import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 
 @Component({
@@ -21,10 +23,10 @@ export class HeaderComponent implements OnInit {
 
   displayPicture: string = '';
   logo: string = '';
-  name:string = '';
+  name: string = '';
   ovalBgColor: string = '';
-  @ViewChild('changeProfileModal', {static: false}) changeProfileModal: ChangeProfileModalComponent;
-  @ViewChild('scrollElement', {static: false}) scrollElement: ElementRef;
+  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
+  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
   constructor(private authService: AuthenticationService,
@@ -82,10 +84,24 @@ export class HeaderComponent implements OnInit {
   openCreateWizard(config) {
     if (config && config.type) {
       switch (config.type) {
+        case 'singleEntityFormWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(WizardMainComponent, {
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          });
+          break;
         case 'formWizard':
           localStorage.removeItem(config.sessionStorage);
           this.modalService.show(WizardComponent, {
             id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          });
+          break;
+        case 'bulkWizard':
+          localStorage.removeItem(config.sessionStorage);
+          this.modalService.show(BulkWizardComponent, {
+            id: 14, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
             ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
           });
           break;
@@ -104,7 +120,6 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     this.checkForErrors();
-    this.fcmService.removeDevice();
     this.authService.logout();
     this.router.navigateByUrl('/');
   }
@@ -130,9 +145,9 @@ export class HeaderComponent implements OnInit {
   }
 
   checkForErrors() {
-    let errorsTable = JSON.parse(localStorage.getItem('errorTable'));
-    if(errorsTable) {
-     this.errorsHandling.clear();
+    let errorsTable = JSON.parse(sessionStorage.getItem('errorTable'));
+    if (errorsTable) {
+      this.errorsHandling.clear();
     }
   }
 }

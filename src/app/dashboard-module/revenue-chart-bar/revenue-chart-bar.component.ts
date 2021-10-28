@@ -1,5 +1,5 @@
 
-import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -7,17 +7,16 @@ import { PrefrencesService } from '../../_services/preferences.service';
 import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
 import { MultiSelectCheckboxDropdownSmallField } from '../multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
-import {
-  IBarChartOptions,
-} from 'chartist';
+import { IBarChartOptions } from 'chartist';
 import * as Chartist from 'chartist';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfYear } from 'date-fns';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
+import { addMonths } from 'date-fns';
+import { MixpanelService } from '../../_services/mixpanel.service';
 
 @Component({
   selector: 'app-revenue-chart-bar',
@@ -30,7 +29,7 @@ export class RevenueChartBarComponent implements OnInit {
   initialLoad: boolean = false;
   resultArrived: boolean = false;
 
-  @Output() public expandDashboardGraph = new EventEmitter<{}>();
+  @Output() public expandDashboardGraph = new EventEmitter();
 
   /* Dropdown Metric Options */
   dropdownMetrics = [
@@ -51,7 +50,7 @@ export class RevenueChartBarComponent implements OnInit {
   currentYear = new Date().getFullYear();
   selectedYear = String(new Date().getFullYear()).concat(' (This year)');
   currencyFormat: string;
-
+  lastYear = new Date();
   /* Filter Form */
   dateRangeBarOpen = false;
   drilldownOpen = false;
@@ -167,7 +166,14 @@ export class RevenueChartBarComponent implements OnInit {
   }
   tooltip: HTMLElement;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, private cdr: ChangeDetectorRef, private preference: PrefrencesService) {
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) {
+    this.lastYear = addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year-bar',
@@ -175,11 +181,12 @@ export class RevenueChartBarComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 10, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() },
+        metaData: { 'isProgrammatic': false }
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }]);
+    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
@@ -190,22 +197,17 @@ export class RevenueChartBarComponent implements OnInit {
   }
 
   toggleExpand() {
-    if (this.expand) {
-      this.expand = false;
-      this.defaultParams.report_parameters.pagination = { 'limit': 6, 'offset': 0 };
-      this.revenueGraphOptions.height = '298px';
-    } else {
-      this.expand = true;
-      this.defaultParams.report_parameters.pagination = { 'limit': 10, 'offset': 0 };
-      this.revenueGraphOptions.height = '598px';
-    }
+    this.expand = !this.expand;
+    this.defaultParams.report_parameters.pagination = { 'limit': this.expand ? 10 : 6, 'offset': 0 };
     this.resultArrived = false;
     this.changeDateRange();
-    this.expandDashboardGraph.emit({ component: 'revenue-bar-chart', expand: this.expand });
+    this.expandDashboardGraph.emit();
+    this.revenueGraphOptions.height = this.expand ? '598px' : '298px';
   }
 
   // Reset All Filters
   resetFilters() {
+    this.resetDate();
     this.selectedMetric = this.dropdownMetrics[2];
     this.selectedDimension = this.dimensionFilterOptions[0]
     this.defaultParams.report_parameters.dimension_filters = [];
@@ -219,7 +221,8 @@ export class RevenueChartBarComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() },
+        metaData: { 'isProgrammatic': false }
       }),
       new MultiSelectCheckboxDropdownSmallField({
         key: 'dimension-bar',
@@ -230,7 +233,7 @@ export class RevenueChartBarComponent implements OnInit {
       })
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }]);
+    this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
     this.changeDimension(this.selectedDimension);
   }
 
@@ -290,13 +293,24 @@ export class RevenueChartBarComponent implements OnInit {
     for (let i = 0; i < selectedYears.length; i++) {
       let params = JSON.parse(JSON.stringify(this.defaultParams));
 
-      params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
-      params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
-      
+      /* Check if the year is prior to current year */
+      if (selectedYears[i].name === "Last 1 Year") {
+        let today = new Date();
+        let year = selectedYears[i].value;
+        let month = this.lastYear.getMonth() + 2;
+        let utcDate = today.getUTCDate();
+        params.report_parameters.date_range.start_date = year + '-' + month +'-01';
+        let start_date = new Date(params.report_parameters.date_range.start_date)
+        let end_date = addMonths(start_date,+12);
+        params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' +(utcDate);
+      } else {
+        params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
+        params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
+      }
+
       if (this.revenueGraphData.labels.length > 0 && i !== 0) {
         params = this.modifyParamsForOtherYears(params, this.revenueGraphData.labels);
       }
-    
       await this.getData(params, selectedYears[i]);
     }
   }
@@ -348,7 +362,8 @@ export class RevenueChartBarComponent implements OnInit {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': this.selectedYear, 'value': this.currentYear }
+        options: { 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() },
+        metaData: { 'isProgrammatic': false }
       })
     ];
 
@@ -411,6 +426,7 @@ export class RevenueChartBarComponent implements OnInit {
   }
 
   async getData(params, passedYear) {
+    this.startTime = new Date().getTime();
     await this.apiService.getDashboardMetrics(params).toPromise().then(result => {
       /* If this is the first graph, add labels */
       let newGraphLabels = [];
@@ -457,7 +473,22 @@ export class RevenueChartBarComponent implements OnInit {
         this.currentMax = max_now;
       }
       this.maxCurrency = NumberFormat.nFormatter(this.currentMax, 0, this.currencyFormat);
-      this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList });
+      
+      if (passedYear.name === "Last 1 Year") {
+        let year = passedYear.value.toString().substr(-2);
+        year = parseInt(year) + 1;
+        let currDate = new Date();
+        let m = currDate.getMonth();
+        let yearname;
+        if (m === 11) {
+          yearname = passedYear.value;
+        } else {
+          yearname = passedYear.value + '-' + year;
+        }
+        this.revenueGraphData.series.push({ "name": yearname, "actualData": revenueGraphList});
+      } else {
+        this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList});
+      }
 
       if (this.revenueGraphData.series.length === this.filterForm.controls['year-bar'].value.length) {
         this.revenueGraphData.series.forEach(item => {
@@ -490,10 +521,26 @@ export class RevenueChartBarComponent implements OnInit {
         this.initialLoad = true;
         this.cdr.detectChanges();
       }
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     })
+  }
+
+  resetDate() {
+    this.lastYear = new Date();
+    this.lastYear = addMonths(this.lastYear, -12);
+    let ind = this.filterForm.controls['year-bar'].value.findIndex(x => x.name === "Last 1 Year");
+    if (ind > -1) {
+      this.filterForm.controls['year-bar'].value[ind].value = this.lastYear.getFullYear();
+    }
   }
 
   ngOnInit() {
     this.changeDimension(this.dimensionFilterOptions[0]);
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Revenue: ' + this.selectedDimension.label, this.expand, this.startTime, this.endTime);
   }
 }

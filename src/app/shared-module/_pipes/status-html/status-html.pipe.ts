@@ -26,9 +26,9 @@ export class StatusHTMLPipe implements PipeTransform {
                 <div class="progress-bar" style="width:` + value['barPercentage'] + `%;height:4px;border-radius: 50px;"></div>
             </div>
             <div class="progress-labels">
-                <div class="t-10 d-color">` + this.checkNaN(leftValue['value']) + ' ' + leftValue['si'].symbol + `</div>
+                <div class="t-10 d-color pr-4">` + this.checkNaN(leftValue['value']) + ' ' + leftValue['si'].symbol + `</div>
                 <span class="t-10 l-color">` + this.checkUndefined(value['mid']) + `</span>
-                <div class="t-10 d-color">` + this.checkNaN(rightValue['value']) + ' ' + rightValue['si'].symbol +`</div>
+                <div class="t-10 d-color pl-4">` + this.checkNaN(rightValue['value']) + ' ' + rightValue['si'].symbol +`</div>
             </div>
           </div>
           `;
@@ -48,28 +48,13 @@ export class StatusHTMLPipe implements PipeTransform {
                     <span class="path6"></span>
                   </span>
                 </i>
-                <div class="ml-2">
-                    <span class="t-12 d-color"> `+ value['text'] +` </span>
+                <div class="d-flex flex-column ml-2">
+                  <span class="t-12 d-color"> `+ value['text'] +` </span>
+                  <span class="t-10 l-color"> `+ this.checkUndefined(value['sub-text']) +` </span>
                 </div>
             </div>
         `
         break;
-      
-        case "approvals":
-          html = `
-              <div class="d-flex align-items-center" style="margin-left: 1px;">
-              <div>
-                <i class="icon">
-                  <span class=" `+ value['icon'] + `" style="font-size: 12px;"></span>
-                </i>
-              </div>
-              <div class="d-flex flex-column ml-2">
-                  <span class="t-12 d-color"> `+ value['text'] +` </span>
-                  <span class="t-10 l-color"> `+ value['sub-text'] +` </span>
-              </div>
-            </div>
-          `
-          break;   
     }    
     return this.sanitized.bypassSecurityTrustHtml(html);
   }

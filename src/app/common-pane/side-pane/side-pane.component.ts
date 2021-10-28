@@ -7,7 +7,9 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
 import { format } from 'date-fns';
-import { ViewportScroller } from '@angular/common';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+
 @Component({
   selector: 'app-side-pane',
   templateUrl: './side-pane.component.html',
@@ -20,7 +22,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   @Input() isActionItemPane;
   @Input() name;
   @Input() parentEntityId;
-  @Input() isConfigDisabled:Boolean;
+  @Input() isConfigDisabled: Boolean;
   @Input() errorMessage;
   title: string = "";
   subTitle;
@@ -58,10 +60,17 @@ export class SidePaneComponent implements OnInit, OnChanges {
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
-  private vps: ViewportScroller;
   saved = false;
 
+  formValid = true;
   formFieldOrderingState: OrderingState[] = [];
+  index: any;
+  errorField: string;
+  uploadError: string;
+  uploadDocumentRequiredFields = {};
+  
+  // Mixpanel
+  activityStartTime = 0;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -69,11 +78,18 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private snackbarService: SnackbarService,
-    private fb: FormBuilder) { }
+    private fb: FormBuilder,
+    private mixpanelService: MixpanelService,
+    private utilService: UtilsService) {
+      this.dataShare.getDocumentUploadIndex().subscribe(index => {
+        this.index = index;
+      });
+    }
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
+    this.activityStartTime = new Date().getTime();
   }
 
   ngAfterViewChecked() {
@@ -85,6 +101,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (changes.formName && changes.formName.currentValue && changes.formName.currentValue !== changes.formName.previousValue) {
       if (!this.form) {
         this.initialLoad = false;
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
         this.loader = false;
         this.formName = changes.formName.currentValue;
         this.getFormConfigurations(this.formName);
@@ -95,11 +112,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
     }
   }
 
-
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
       this.loadForm(result.results);
       this.setFormOrderingState(result.results);
+    },(error) => {
+      this.utilService.setErrors(error);
     });
   }
 
@@ -109,6 +127,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         this.initialLoad = true;
         if (this.id === undefined || this.id === null) {
           this.loader = true;
+          this.dataShare.setLoaderState({ loading: false });
         }
         this.title = fields.title;
       }
@@ -139,6 +158,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
               if (res && res['name']) {
                 this.editEntityName = res.name;
               }
+            },(error) => {
+              this.utilService.setErrors(error);
             });
           }
         }
@@ -154,11 +175,25 @@ export class SidePaneComponent implements OnInit, OnChanges {
       this.checkForCustomFields();
       this.checkForAdditionalFields();
     });
-    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['hasUploadComponent']) {
-      this.hasUploadComponent = true;
-    }
-    if (formData && formData[0] && formData[0]['meta'] && formData[0]['meta']['uploadFormGroup']) {
-      this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
+    if (formData && formData[0] && formData[0]['meta']) {
+      if (formData[0]['meta']['hasUploadComponent']) {
+        this.hasUploadComponent = true;
+        if (formData[0]['meta']['uploadFormGroup']) {
+          this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
+        } else {
+          this.uploadFormGroup = '';
+        }
+        if(formData[0]['meta']['uploadDocumntRequiredFields']){
+          this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
+          let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
+          this.uploadError = result.errorLabel;
+        } else {
+          this.uploadDocumentRequiredFields = {};
+          this.uploadError = '';
+        }
+      } else {
+        this.hasUploadComponent = false;
+      }
     }
     this.dynamicValueChangeListener(formData);
   }
@@ -181,8 +216,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
         "fields": keys.join(","),
         "depth": 1
       };
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       this.loader = false;
       this.form['isEditForm'] = true;
+      this.form['recordId'] = this.id;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         // Append custom fields to results
         if (result.hasOwnProperty('customFields')) {
@@ -198,8 +235,11 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         }, 500);
         setTimeout(() => {
+          this.dataShare.setLoaderState({ loading: false });
           this.loader = true;
         }, 1200);
+      },(error) => {
+        this.utilService.setErrors(error);
       });
     }
   }
@@ -214,24 +254,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     if (this.parentEntityId) {
       this.setActionItemFieldData();
     }
-
-    // if(this.customFields && this.customFields.length > 0) {
-    //  const param = {
-    //    "fields": 'customFields',
-    //    "depth": 1
-    //  };
-    //  if(this.id) {
-    //   this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(param))).subscribe(result => {
-    //     if(result && result['customFields']){
-    //       this.customFields.forEach(field => {
-    //           if(result['customFields'].hasOwnProperty(field.key)){
-    //             this.form.controls[field.key].setValue(result['customFields'][field.key]);
-    //           }
-    //       });
-    //     }
-    //   });
-    //  }
-    // }
   }
 
   checkForAdditionalFields() {
@@ -266,6 +288,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
                           this.form.controls[res['metaData']['addForm']['key']].setValue('');
                         }
                       }, err => {
+                        this.utilService.setErrors(err);
                         this.form.controls[res['metaData']['addForm']['key']].setValue('');
                       });
                     }
@@ -374,10 +397,15 @@ export class SidePaneComponent implements OnInit, OnChanges {
       } else {
         this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
       }
+      this.dataShare.setLoaderState({ loading: false });
       if (this.isSavePressed) {
         if (this.formMeta && this.formMeta['redirectUrl']) {
           setTimeout(() => {
-            this.router.navigate([this.formMeta['redirectUrl'], this.id]);
+            if (this.formMeta['queryParams']) {
+              this.router.navigate([this.formMeta['redirectUrl']], { queryParams: this.formMeta['queryParams'] });
+            } else {
+              this.router.navigate([this.formMeta['redirectUrl'], this.id]);
+            }
           }, 2000);
         }
       }
@@ -392,6 +420,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           }
         } else {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
+          this.dataShare.setLoaderState({ loading: false });
         }
       } else {
         if (this.isActionItemPane) {
@@ -400,10 +429,16 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
           this.dataShare.setTabReload(this.formMeta['reloadTab']);
         } else if (this.formMeta && this.formMeta['redirectUrl']) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
+          if (this.formMeta['queryParams']) {
+            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
+            this.router.navigate([this.formMeta['redirectUrl']], { queryParams: this.formMeta['queryParams'] });
+          } else {
+            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
+          }
         } else {
           this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
         }
+        this.dataShare.setLoaderState({ loading: false });
       }
       this.saved = false;
     }
@@ -426,6 +461,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
+            this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
             this.closeNav();
           }
         }
@@ -442,13 +478,45 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.hasAdditionalFields = false;
     this.isActionItemField = false;
     this.parentEntityData = [];
+    this.dataShare.setUploadModalReset(true);
     this.getFormConfigurations(this.formName);
+    this.dataShare.setDocumentUploadIndex(0);
+  }
+
+  uploadDocumentRequired(values) {
+    let flag = false;
+    this.errorField = '';
+    Object.entries(this.uploadDocumentRequiredFields).forEach(
+      ([key, value]) => {
+        this.errorField += value;
+        if (values.hasOwnProperty(key) && values[key] && typeof values[key] === 'object' && values[key].name) {
+          if (values[key].name === value) {
+            flag = true;
+          } else {
+            return false;
+          }
+        }
+      });
+      return flag;
   }
 
   onSubmit() {
-    this.checkForValidation();
-    if (this.form.valid) {
+    if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
       this.disabled = true;
+      if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
+        this.formValid = false;
+        let msg = this.uploadError + ' ' + this.errorField;
+        this.utilService.setToast(msg, 'error');
+        setTimeout(() => {
+          this.disabled = false;
+        },this.utilService.getToasterTimeout('error'));
+      } else {
+        this.formValid = true;
+      }
+    }
+    if (this.form.valid && this.formValid) {
+      this.disabled = true;
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       let values;
       let patchData;
       if (this.id) {
@@ -503,6 +571,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
       if (this.id) {
         this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
+          this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
           // if (this.isSavePressed) {
           this.dataShare.toggleReloadDatatable(true);
@@ -513,11 +582,15 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
+          this.utilService.setErrors(error,this.title);
           this.disabled = false;
+          this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, this.id.toString());
+          this.dataShare.setLoaderState({ loading: false });
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
         this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
+          this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
             if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
@@ -538,7 +611,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.disabled = false;
           this.cdr.detectChanges();
         }, (error) => {
+          this.utilService.setErrors(error,this.title);
           this.disabled = false;
+          this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, '');
+          this.dataShare.setLoaderState({ loading: false });
           this.showSnackBar(this.errorSnackbarMessage);
         });
       }
@@ -579,8 +655,31 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   checkForValidation() {
     let isValid = true;
-    isValid = this.fieldCS.checkForValidation(this.form, this.fields);
-    this.cdr.detectChanges();
+    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
+      isValid = false;
+    } else {
+      this.fields.some(res => {
+        if (res.required) {
+          if (Array.isArray(this.form.getRawValue()[res.key])) {
+            if (this.form.getRawValue()[res.key].length <= 0) {
+              isValid = false;
+            }
+          } else {
+            if (this.form.getRawValue()[res.key]) {
+              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+                isValid = false;
+              }
+            } else {
+              isValid = false;
+            }
+          }
+        } else {
+          if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
+            isValid = false;
+          }
+        }
+      });
+    }
     return isValid;
   }
 
@@ -609,6 +708,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
           this.parentEntityData.push(data);
         });
       }
+    },(error) => {
+      this.utilService.setErrors(error);
     });
   }
 
@@ -651,6 +752,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
                   this.form.controls[res['key']].disable();
                 }
               }
+            },(error) => {
+              this.utilService.setErrors(error);
             });
           }
         }
@@ -668,5 +771,13 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   trackByFn(index, field) {
     return field.key;
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let title = this.title.replace('Create ', '').replace('Edit ', '');
+    let type = this.id ? 'Update' : 'Create';
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.sidePaneEvent(title, type, success, error, id, timeTaken);
   }
 }

@@ -1,10 +1,11 @@
-import { Component, OnInit, Output, EventEmitter, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
-import { Router, Route, ActivatedRoute } from '@angular/router';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-advertiser-detail',
@@ -31,15 +32,20 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  metaDataParams = { 'fields': 'id,name,logoImage,tags', 'depth': '1' };
+  metaDataParams = { 'fields': 'id,name,logoImage,tags,object_state', 'depth': '1' };
   channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPersons', 'depth': '2' };
 
   dataSubscription: any;
   editButtonToggle = false;
 
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService, private router: Router) {
+    private breadcrumbService: BreadcrumbService, private router: Router,
+    private mixpanelService: MixpanelService) {
      }
   ngOnInit() {
     this.route.params.subscribe(params => {
@@ -57,6 +63,7 @@ export class AdvertiserDetailComponent implements OnInit {
   }
 
   getAdvertiser() {
+    this.startTime = new Date().getTime();
     this.advertiserLoaded = false;
     this.advertiserMetaData = [];
     this.count = 0;
@@ -91,6 +98,8 @@ export class AdvertiserDetailComponent implements OnInit {
         this.count++;
       }
       this.end = this.count > 3 ? 5 : 2;
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Metadata');
     }, error => {
     this.advertiserMetaData = [];
     });
@@ -98,9 +107,10 @@ export class AdvertiserDetailComponent implements OnInit {
   
   getAdvertiserSummary() {
     this.summaryLoaded = false;
-    this.filters['status'] = 'Live,Completed,Paused';
+    this.filters['object_state__key__in'] = '';
     this.filters['lead__advertiser'] = this.id;
-    this.service.getCampaignSummary(this.filters).subscribe(result => {
+    let url = '';
+    this.service.getCampaign(url,this.filters).subscribe(result => {
       this.advertiserSummaryData = result;
       this.summaryLoaded = true;
     });
@@ -117,6 +127,11 @@ export class AdvertiserDetailComponent implements OnInit {
   reloadPage(event) {
     this.getAdvertiser();
     this.getAdvertiserSummary();
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

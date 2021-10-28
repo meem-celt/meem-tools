@@ -12,10 +12,7 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./basic-details.component.scss']
 })
 export class BasicDetailsComponent implements OnInit {
-
   @Output() public formValid = new EventEmitter<boolean>();
-  @Output() public currentForm = new EventEmitter<any>();
-  @Output() public currentFormFields = new EventEmitter<any>();
   @Input() submitForm: boolean;
   @Input() id: number;
   @Input() index;
@@ -37,8 +34,8 @@ export class BasicDetailsComponent implements OnInit {
     private dataShare: DataShareService,
     private service: ApiService,
   ) {
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.form = this.fieldCS.toFormGroup([]);
-    this.dataShare.setCurrentForm(this.form);
     this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
       if (state['currentIndex'] === this.localIndex) {
         this.onSubmit();
@@ -79,6 +76,7 @@ export class BasicDetailsComponent implements OnInit {
         this.visitStateArr[this.index] = true;
         this.form['isEditForm'] = true;
         setTimeout(() => {
+          this.dataShare.setLoaderState({ loading: false });
           this.loaded = true;
         }, 2000);
       })
@@ -95,17 +93,13 @@ export class BasicDetailsComponent implements OnInit {
     }
     this.getFormValues(this.title);
 
-    this.form.valueChanges.subscribe(() => {
+    this.form.statusChanges.subscribe(() => {
       this.formValid.emit(this.form.valid);
-      this.currentForm.emit(this.form);
-      this.currentFormFields.emit(this.fields);
     });
 
     this.form.statusChanges.subscribe(res => {
       if (this.form.errors && Object.keys(this.form.errors).length > 0) {
         this.formValid.emit(false);
-        this.currentForm.emit(this.form);
-        this.currentFormFields.emit(this.fields);
       }
     });
   }
@@ -116,15 +110,6 @@ export class BasicDetailsComponent implements OnInit {
         this.loadForm(result.results);
       }
     })
-  }
-
-  populateLeadValues(id) {
-    const param = { 'fields': 'brand__name,brand__id', 'depth': 1 }
-    this.service.getLead(id, param).subscribe(result => {
-      if (this.form.controls['brand']) {
-        this.form.controls['brand'].setValue(result.brand);
-      }
-    });
   }
 
   onSubmit() {
@@ -145,26 +130,6 @@ export class BasicDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
     });
-    let leadAPI: any;
-    if (localStorage.getItem('leadId')) {
-      const param = { 'fields': 'id,name,brand__id,brand__name', 'depth': 1 };
-      this.service.getLead(localStorage.getItem('leadId'), param).subscribe(result => {
-        if (result && result['brand']) {
-          if (this.form.controls['lead']) {
-            this.form.controls['lead'].setValue({ 'id': result.id, 'name': result.name });
-          }
-          if (this.form.controls['brand']) {
-            this.form.controls['brand'].setValue({ 'id': result.brand.id, 'name': result.brand.name })
-          }
-        }
-      });
-    }
-    // console.log(Object.assign({}, this.form))
-    this.form.controls['lead'].valueChanges.subscribe(value => {
-      if (value && value.hasOwnProperty('id')) {
-        this.populateLeadValues(value['id']);
-      }
-    })
 
     if (localStorage.getItem('lineItem')) {
       let values = JSON.parse(localStorage.getItem('lineItem'));
@@ -181,6 +146,7 @@ export class BasicDetailsComponent implements OnInit {
       });
     }
     setTimeout(() => {
+      this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
     }, 2000);
   }

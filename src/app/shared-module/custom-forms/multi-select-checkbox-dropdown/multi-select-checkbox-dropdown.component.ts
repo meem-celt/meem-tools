@@ -140,7 +140,6 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     if (Array.isArray(values) && values.length === 0) {
       this.form.controls[this.fields.key].reset();
     }
-    this.checkForUserInput();
   }
 
   // Lazyload Callback
@@ -151,10 +150,5 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       this.offset += 10;
       this.getData();
     }
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

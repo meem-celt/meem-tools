@@ -4,7 +4,10 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-proposal-detail',
@@ -15,8 +18,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
       class: 'd-flex container-fluid'
   }
 })
-export class ProposalDetailComponent {
 
+export class ProposalDetailComponent {
   @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
@@ -37,11 +40,14 @@ export class ProposalDetailComponent {
     editButtonToggle = false;
 
     dataSubscription: any;
+    Utility = Utility;
 
     constructor(private route: ActivatedRoute,
         private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
+        private preferences: PrefrencesService,
+        private utilService: UtilsService,
         private breadcrumbService: BreadcrumbService) {
         this.route.params.subscribe(params => {
             this.id = params['id'];
@@ -53,26 +59,36 @@ export class ProposalDetailComponent {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
                 this.goalClickId = result['id'];
+                if (result['isOpened']) {
+                  document.querySelector("body").style.overflow = "hidden";
+                } else {
+                  document.querySelector("body").style.overflow = "auto";
+                }
             }
         });
 
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.editButtonToggle = result['isOpened'];
+                if (result['isOpened']) {
+                  document.querySelector("body").style.overflow = "hidden";
+                } else {
+                  document.querySelector("body").style.overflow = "auto";
+                }
             }
         });
     }
 
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,proposalOptions';
+        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,proposalOptions,widget_data';
         params['depth'] = 2;
         this.dataSubscription = this.service.getProposal(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': null, 'data': this.data, 'id': this.id,
+                    'page': 'summary', 'icon': null, 'data': this.data, 'id': this.id,'widgetStatus' : this.data.widget_data,
                     'filterKey': 'id', 'iconHTML': 
                     '<span class="icon3-proposal ic-24 w-color"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>'
                 });
@@ -101,28 +117,6 @@ export class ProposalDetailComponent {
     reloadPage(event) {
         this.getBaseData();
         this.getMetaData();
-    }
-
-    calculateMetadataTableWidth() {
-        let width = '';
-        if (this.count >= 12 && this.count <= 14) {
-            document.documentElement.style.setProperty('--cards-columns-count', '5');
-            width = 'col-8';
-        }
-        else if (this.count >= 15 && this.count <= 17) {
-            document.documentElement.style.setProperty('--cards-columns-count', '6');
-            width = 'col-9';
-        }
-        else if (this.count >= 18 && this.count <= 20) {
-            document.documentElement.style.setProperty('--cards-columns-count', '7');
-            width = 'col-10';
-        }
-        else if (this.count >= 21 && this.count <= 23) {
-            document.documentElement.style.setProperty('--cards-columns-count', '8');
-            width = 'col-12';
-        }
-
-        return width;
     }
 
     ngOnDestroy() {

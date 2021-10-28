@@ -111,15 +111,4 @@ export class MonthRangePickerComponent implements AfterViewInit {
       this.disabledValue = Utility.monthFormatting(this.form.controls[this.fields.key].value);
     }
   }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput(event: any) {
-    if (!event.target.value) {
-      if (this.fields.showIsRequired) {
-        this.form.setErrors({ 'customError': 'This is a mandatory field' });
-        this.form.controls[this.fields.key].setErrors({ 'customError': 'This is a mandatory field' });
-      }
-    }
-  }
-
 }

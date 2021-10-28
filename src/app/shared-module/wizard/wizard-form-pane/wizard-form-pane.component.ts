@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { FormGroup } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -11,8 +11,7 @@ import { FieldControlService } from '../../custom-forms/_service/field-control.s
 })
 export class WizardFormPaneComponent {
 
-  form: any;
-  fields: any;
+  form: FormGroup;
   formValid: boolean = false;
   nextClicked: boolean = false;
   isUpdate: boolean = false;
@@ -24,11 +23,13 @@ export class WizardFormPaneComponent {
   @Input() public last: boolean;
   @Input() public controlType: string;
   @Input() public displayData;
+  @Input() public disable: boolean;
   @Output() public tabChanged = new EventEmitter<String>();
   preset = 'LineItemTargetingPreset';
   page: string;
   isReset = false;
   isAction = true;
+  leadType = 'direct';
 
   constructor(private dataShare: DataShareService, private fieldCS: FieldControlService) {
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
@@ -43,40 +44,25 @@ export class WizardFormPaneComponent {
     } else {
       this.isUpdate = false;
     }
+    if (changes && changes.disable && changes.disable.currentValue !== changes.disable.previousValue) {
+      this.disable = changes.disable.currentValue;
+    }
   }
 
   setValidation(status) {
     this.formValid = status;
   }
 
-  getForm(form) {
-    this.form = form;
-  }
-
-  getFormFields(fields) {
-    this.fields = fields;
-    localStorage.setItem('currentFormFields', JSON.stringify(fields));
-  }
-
   handleTabChanged(dir) {
-    let valid = this.checkForValidation();
-    // if (this.formValid) {
     if (dir === 'r') {
-      if (valid) {
-        this.nextClicked = true;
-        this.tabChanged.emit(dir);
-      }
+      this.nextClicked = true;
     } else {
       this.nextClicked = false;
-      this.tabChanged.emit(dir);
     }
-
-    // }
+    this.tabChanged.emit(dir);
   }
 
-  checkForValidation() {
-    let isValid = true;
-    isValid = this.fieldCS.checkForValidation(this.form, this.fields);
-    return isValid;
+  setLeadType(event: string) {
+    this.leadType = event;
   }
 }

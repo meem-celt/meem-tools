@@ -1,4 +1,4 @@
-import { BehaviorSubject } from "rxjs";
+import { BehaviorSubject, Subject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
 import { DialogModel } from "../dialog-box/model/dialog.modal";
@@ -46,8 +46,17 @@ export class DataShareService {
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
+    private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
+    private uploadDocsInfo = new BehaviorSubject<[]>([]);
+    private reloadBulkUploadDatatableSummaryStatus = new Subject<boolean>();
     private dialogBox = new BehaviorSubject<{}>(null);
-    private currentForm = new BehaviorSubject<{}>(null);
+    private checkApprovalStatus = new BehaviorSubject<boolean>(false);
+    private isDocumentUploaded = new BehaviorSubject<number>(0);
+    private reloadTargeting = new BehaviorSubject<boolean>(false);
+    private entityTab = new BehaviorSubject<{}>(null);
+    private entityTabReload = new BehaviorSubject<{}>(null);
+    private loader = new BehaviorSubject<{}>({ loading: false });
+    private bulkUploadValidationReady = new Subject<boolean>();
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -66,6 +75,12 @@ export class DataShareService {
     }
     getWizardId() {
         return this.wizardId.asObservable();
+    }
+    getNotificationPermission() {
+        return this.hasNotificationPermissions.asObservable();
+    }
+    setNotificationPermission(state) {
+        this.hasNotificationPermissions.next(state);
     }
     getUploadModal() {
         return this.toggleUploadModal.asObservable();
@@ -263,6 +278,14 @@ export class DataShareService {
         return this.dropDownData.asObservable();
     }
 
+    setDocumentUploadIndex(data) {
+        this.isDocumentUploaded.next(data);
+    }
+
+    getDocumentUploadIndex() {
+        return this.isDocumentUploaded.asObservable();
+    }
+
     getCurrentMonthAndYear() {
         const date = new Date();
         const currentYear = date.getFullYear();
@@ -432,6 +455,14 @@ export class DataShareService {
         return this.isCampaignPushAdServer.asObservable();
     }
 
+    setUploadDocsInfo(state) {
+        this.uploadDocsInfo.next(state);
+    }
+
+    getUploadDocsInfo() {
+        return this.uploadDocsInfo.asObservable();
+    }
+        
     showDialogBox(data: DialogModel) {
         this.dialogBox.next(data);
     }
@@ -443,10 +474,59 @@ export class DataShareService {
     getDialogBoxState() {
         return this.dialogBox.asObservable();
     }
-    getCurrentForm() {
-        return this.currentForm.asObservable();
+
+    setBulkUploadDatatableSummaryStatus(status: boolean){
+        this.reloadBulkUploadDatatableSummaryStatus.next(status);
     }
-    setCurrentForm(state) {
-        this.currentForm.next(state);
+
+    getBulkUploadDatatableSummaryStatus(){
+        return this.reloadBulkUploadDatatableSummaryStatus.asObservable();
     }
+
+    setReloadtargeting(state) {
+        this.reloadTargeting.next(state);
+    }
+
+    getReloadTargeting() {
+        return this.reloadTargeting.asObservable();
+    }
+
+    getApprovalRequiredStatus() {
+        return this.checkApprovalStatus.asObservable();
+    }
+    setApprovalRequiredStatus(state) {
+        this.checkApprovalStatus.next(state);
+    }
+    setEntityTab(state) {
+        this.entityTab.next(state);
+    }
+
+    getEntityTab() {
+        return this.entityTab.asObservable();
+    }
+
+    toggleWidgets(state) {
+        this.entityTabReload.next(state);
+    }
+
+    getToggleWidgets() {
+        return this.entityTabReload.asObservable();
+    }
+    setLoaderState(state) {
+        this.loader.next(state);
+    }
+
+    getLoaderState() {
+        return this.loader.asObservable();
+    }
+
+    setBulkUploadValidationReady(state) {
+        this.bulkUploadValidationReady.next(state);
+    }
+
+    getBulkUploadValidationReady() {
+        return this.bulkUploadValidationReady.asObservable();
+    }
+
+    
 }

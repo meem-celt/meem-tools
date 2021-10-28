@@ -49,7 +49,7 @@
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
             [messages]="{ emptyMessage: emptyMessage }"
-            (select)="onSelect($event)" (click)="createEntity()">
+            (select)="onSelect($event)" (click)="createEntity($event)">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">
@@ -99,7 +99,7 @@
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <app-cell [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
-                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName"
+                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName" [pageComponentActions]="pageComponentActions"
                             [endCellColumn]="lastColumnFieldType" [cellColumn]="column" [changed]="rows"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->

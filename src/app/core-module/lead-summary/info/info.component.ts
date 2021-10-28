@@ -1,7 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
-import { Info } from './info';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { MixpanelService } from '../../../_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-info',
@@ -10,26 +12,89 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
   animations: [topHalfLoadingAnimation]
 })
 export class InfoComponent implements OnInit {
-  data: Info;
+  @Input() public pageName;
+  tabConfig = 'InfoWidget';
   loaded = false;
-  constructor(private service: ApiService) { }
+  widgets: any;
+
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  objectData: [];
+  constructor(private service: ApiService, private mixpanelService: MixpanelService,
+    private utils: UtilsService,private dataShare: DataShareService) {
+      this.widgets = {
+        "Campaign": [],
+        "Goal": [],
+        "Lead": []
+      }
+      this.getData();
+     }
+     
 
   ngOnInit() {
-    this.getData();
   }
 
   getData() {
-    this.service.getSummaryInfo().subscribe(result => {
-      this.data = result;
-      this.loaded = true;
-      for (var keys in this.data) {
-        for (var key in this.data[keys]) {
-          if (this.data[keys].hasOwnProperty(key)) {
-            let temp = this.data[keys][key];
-            this.data[keys][key] = temp; //(temp).toLocaleString('en-US', {minimumIntegerDigits: 2, useGrouping:false});
+    this.startTime = new Date().getTime();
+    this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
+      let widget = result[0].tab;
+      Object.keys(this.widgets).forEach(key => {
+        let filter = widget.filter(ele => ele.dt_name === key);
+        let info: any;
+        filter.forEach(tab => {
+          if (tab.hasOwnProperty('meta') && tab.meta.hasOwnProperty('widget')) {
+            this.service.getWidgetCount(tab.countEndPoint).subscribe(res => {
+              info = {};
+              info['key'] = tab.name;
+              info['pos'] = tab.meta.widget.pos;
+              info['name'] = this.getCapitalize(tab.meta.widget.name);
+              info['count'] = res;
+              this.widgets[key].push(info);
+            });
           }
-        }
-      }
+        })
+      })
+    this.endTime = new Date().getTime();
+    this.mixpanelWidgetEvent();
     });
+    setTimeout(() => {
+      this.loaded = true;
+    }, 5000);
+  }
+
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent() {
+    this.mixpanelService.widgetUpdated('Campaigns, Leads, Goals', false, this.startTime, this.endTime);
+  }
+  
+
+  getDynamicTab(objectState) {
+    let element = objectState.toLowerCase();
+    this.service.getTabConfiguration(this.pageName).subscribe((result) => {
+      let tab = result[0].tab.find(obj => obj.name === objectState);
+      if (tab && tab.displayName) {
+        this.dataShare.setTabReload(tab.displayName);
+      } else {
+        this.service.getWidgetTabConfigurations(element).subscribe(config => {
+          if (config.results.length > 0) {
+            this.utils.addEntityTab(config.results[0]);
+          }
+        });
+      }
+    })
+  }
+
+  sortArrayAsc(obj) {
+    obj.sort(function (a, b) {
+      return a.pos - b.pos;
+    });
+    return obj;
+  }
+
+  getCapitalize(str) {
+    return this.utils.getStrWithoutUnderscores(str);
   }
 }

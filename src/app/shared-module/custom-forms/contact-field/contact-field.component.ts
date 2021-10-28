@@ -29,9 +29,4 @@ export class ContactFieldComponent implements AfterViewInit {
     this.form.controls[this.fields.key].setValue(event.target.value.toString());
     this.form.controls[this.fields.key].markAsTouched();
   }
-
-   // Function to Check Whether User has Entered Value
-   checkForUserInput() {
-    this.fieldCS.checkInput(this.form, this.fields);
-  }
 }

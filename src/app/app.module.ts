@@ -18,15 +18,18 @@ import { WizardService } from './shared-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';
+import { MixpanelService } from './_services/mixpanel.service';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './header/header.component';
+import { LoaderComponent } from './loader/loader.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
+import { AnalyticsComponent } from './analytics/analytics.component'
 
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
@@ -48,7 +51,7 @@ import { AngularFireMessagingModule } from '@angular/fire/messaging';
 import { AngularFireModule } from '@angular/fire';
 import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
-import { NotiticationShare } from './_services/notitificationShare.service';
+import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { SnackbarService } from '../app/snackbar/service/snackbar.service';
@@ -60,10 +63,12 @@ import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldow
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { WizardModule } from './wizard-module/wizard-module.module';
+import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
 import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
+import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 
 @NgModule({
   declarations: [
@@ -84,6 +89,8 @@ import { CoreModule } from './core-module/core.module';
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
+    AnalyticsComponent,
+    LoaderComponent
     // FormatNumberPipe
   ],
   imports: [
@@ -109,8 +116,10 @@ import { CoreModule } from './core-module/core.module';
     DialogBoxModule,
     CommonPaneModule,
     WizardModule,
+    BulkWizardModule,
     ErrorsHandlerModule,
-    CoreModule
+    CoreModule,
+    WizardSingleEntityModule
   ],
   providers: [
     ApiService,
@@ -122,15 +131,14 @@ import { CoreModule } from './core-module/core.module';
     WizardService,
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
-    // { provide: HTTP_INTERCEPTORS, useClass: ErrorInterceptor, multi: true },
     FieldControlService,
     FormatDatePipe,
     TruncatePipe,
     MessagingService,
-    NotiticationShare,
+    NotificationShare,
     SnackbarService,
     PageComponentActionsService,
-    WizardService
+    MixpanelService
   ],
   bootstrap: [
     AppComponent

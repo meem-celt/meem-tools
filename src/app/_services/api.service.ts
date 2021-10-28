@@ -95,6 +95,9 @@ export class ApiService {
   getLeadMetadata(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/get_meta/', { headers: this.headers });
   }
+  getPackageMetadata(id): Observable<any> {
+    return this.http.get<any>(this.config.package + id + '/get_meta/', { headers: this.headers });
+  }
 
   getLeadCaptionData(id): Observable<any> {
     return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
@@ -125,6 +128,10 @@ export class ApiService {
 
   getgoalMetadata(id): Observable<any> {
     return this.http.get<any>(this.config.goalDetail + id + '/get_meta/', { headers: this.headers });
+  }
+  
+  getAdMetadata(id): Observable<any> {
+    return this.http.get<any>(this.config.ad + id + '/get_meta/', { headers:  this.headers });
   }
 
   getGoalStateDataById(id): Observable<GoalStateObject> {
@@ -208,6 +215,10 @@ export class ApiService {
     return this.http.get<any>(this.config.goal + "activeTargetingPreset/", { headers: this.headers });
   }
 
+  getDealType(id=null): Observable<any> {
+    return this.http.get<any>(this.config.dealType + (id ? id  + '/': ''), { headers: this.headers });
+  }
+
   getFormGroupConfiguration(name): Observable<any> {
     return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name, { headers: this.headers });
   }
@@ -229,7 +240,7 @@ export class ApiService {
   }
 
   putFormDataBaseURL(url, id, data): Observable<any> {
-    return this.http.put<any>(this.config.baseUrl + url + id + '/', data, { headers: new HttpHeaders() });
+    return this.http.put<any>(this.config.baseUrl + url + (id ? id  + '/': '') , data, { headers: new HttpHeaders() });
   }
 
   patchFormDataBaseURL(url, id, data): Observable<any> {
@@ -248,6 +259,10 @@ export class ApiService {
     return this.http.get<any>(this.config.channelsAdvertiser, { headers: this.headers });
   }
 
+  getAdDetails(id) : Observable<any> {
+    return this.http.get<any>(this.config.ad + id + '/?show_all_fields=true&depth=2', { headers: this.headers })
+  }
+
   getChannelsAgency(): Observable<any> {
     return this.http.get<any>(this.config.channelsAgency, { headers: this.headers });
   }
@@ -264,6 +279,21 @@ export class ApiService {
     let promise = new Promise((resolve, reject) => {
       this.http
         .get(this.config.rateCardJourney + params, { headers: this.headers })
+        .toPromise()
+        .then(res => {
+          resolve(res)
+        })
+        .catch(err => {
+          reject(err)
+        })
+    })
+    return promise;
+  }
+
+  getVPShareElements(params) {
+    let promise = new Promise((resolve, reject) => {
+      this.http
+        .get(this.config.vpShare + params, { headers: this.headers })
         .toPromise()
         .then(res => {
           resolve(res)
@@ -364,6 +394,10 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/' + id + '/targeting_details/', { headers: this.headers });
   }
 
+  getAdTargetingData(id): Observable<any> {
+    return this.http.get<any>(this.config.ad + id + '/targeting_details/', { headers: this.headers });
+  }
+
   setGoalTargetingData(data, id) {
     return this.http.post(this.config.goal + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
@@ -374,6 +408,10 @@ export class ApiService {
 
   setCampaignTargetingData(data, id) {
     return this.http.post(this.config.campaignSummary + id + '/create_or_update_targeting/', data, { headers: this.headers });
+  }
+  
+  setAdTargetingData(data, id) {
+    return this.http.post(this.config.ad + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
   postReportDownload(jsonRequest): Observable<any> {
@@ -433,6 +471,15 @@ export class ApiService {
       url = this.config.lead + url + '/?';
     } else {
       url = this.config.lead + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
+  }
+
+  getPackage(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.package + url + '/?';
+    } else {
+      url = this.config.package + '?';
     }
     return this.http.get<any>(url + this.toQueryParams(params), { headers: this.headers });
   }
@@ -559,8 +606,7 @@ export class ApiService {
   }
 
   getDocumentsArray(url, id) {
-    let fields = '&fields=id,name,documentName,created_date,document,roNumber,roValue,roBrandName,roDate,roStartDate,roEndDate,lead,lineItems,ro_brand';
-    return this.http.get<any>(this.config.baseUrl + url + id + fields, { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + url + id, { headers: this.headers });
   }
 
   getDocumentsArraySupporting(url, id) {
@@ -571,22 +617,22 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + url, params, { headers: new HttpHeaders() });
   }
 
+  getAssociationsCount(model, name) {
+    return this.http.get<any>(this.config.core + '/' + model + '/count/?name=' + name, { headers: this.headers });
+  }
+  
   uploadChannelsDocuments(url, id, params) {
     return this.http.post<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
   }
 
-  getAssociationsCount(model, params) {
-    return this.http.get<any>(this.config.core + '/' + model + '/count/?' + this.toQueryParams(params), { headers: this.headers });
-  }
-
   submitApprovalForLead(leadId, data) {
-    return this.http.post<any>(this.config.core + '/lead/' + leadId + '/validate_lead/', data, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/lead/' + leadId + '/submit_for_approvals/', data, { headers: this.headers });
   }
 
   getWeekDays(cached = 5): Observable<any> {
     return this.cacheHttp.get<any>({ url: this.config.weekDays, cacheMins: cached });
   }
-
+  
   deleteLeadRODoc(id) {
     return this.http.post<any>(this.config.salesx + '/leadRoDoc/' + id + '/archiveLeadRoDoc/', {}, { headers: new HttpHeaders(), responseType: 'text' as 'json' });
   }
@@ -607,8 +653,12 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/goal/count/?campaign=' + id, { headers: this.headers });
   }
 
-  pushCampaignORProposalToAdServer(context, campaignId, adServer_ids) {
-    return this.http.get<any>(this.config.core + `/${context}/` + campaignId + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+  pushCampaignORProposalToAdServer(context, id, adServer_ids) {
+    if (context == 'campaign') {
+      return this.http.get<any>(this.config.core + `/${context}/` + id + '/pushToAdServer/?adserver_ids=' + adServer_ids, { headers: this.headers });
+    } else {
+      return this.http.get<any>(this.config.core + `/${context}/` + id + '/push_to_adservers/?adserver_ids=' + adServer_ids, { headers: this.headers });
+    }
   }
 
   getCampaignORProposalPushStatus(context, campaignId) {
@@ -633,6 +683,10 @@ export class ApiService {
 
   uploadBulkPreviewExcel(type, data) {
     return this.http.post<any>(this.config.core + '/' + type + '/bulk_upload_preview/', data, { headers: new HttpHeaders() });
+  }
+
+  updateGenericDocs(id,data) {
+    return this.http.patch<any>(this.config.core + '/genericAttachments/' + id + '/', data, {headers: new HttpHeaders()});
   }
 
   notifyTeam(data) {
@@ -663,10 +717,6 @@ export class ApiService {
     return this.http.delete<any>(this.config.core + '/genericAttachments/' + id + '/');
   }
 
-  updateGenericDocs(id, data) {
-    return this.http.patch<any>(this.config.core + '/genericAttachments/' + id + '/', data, { headers: new HttpHeaders() });
-  }
-
   deleteScreenshotDoc(id) {
     return this.http.delete<any>(this.config.core + '/screenshot/' + id + '/');
   }
@@ -690,6 +740,7 @@ export class ApiService {
   notifyMSIteam(data) {
     return this.http.post<any>(this.config.core + '/ticket/createTicketAndNotifyMSITeam/', data, {headers: new HttpHeaders()});
   }
+
   updateChannelsDocuments(url, id, params) {
     return this.http.patch<any>(this.config.baseUrl + url + id + '/upload_document/', params, { headers: new HttpHeaders() });
   }
@@ -702,11 +753,56 @@ export class ApiService {
     return this.http.post(this.config.submitResetPasswordKey, data, {headers: new HttpHeaders()});
   }
 
+  getListPieWidgetData(url): Observable<any> {
+    return this.http.get<any>(this.config.baseUrl + url, { headers: this.headers });
+  }
+
+  getSalesPersonId(userId: string) {
+    return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
+  }
+  
+  getDashboard(name: string) {
+    return this.http.get(this.config.dashboard + '?name=' + name, { headers: this.headers });
+  }
+  
   getLeadApprovalStatus(id,fields) {
     return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
   }
 
   revokeLeadApprovals(id) {
     return this.http.post<any>(this.config.lead + id + '/revoke_all_approvals/', {}, { headers: new HttpHeaders() });
+  }
+  
+  getListPieWidgetDataNext(url: string) {
+    return this.http.get(url, { headers: this.headers });
+  }
+
+  registerDevice(data) {
+    return this.http.post<any>(this.config.notifications + 'register/', data, { headers: this.headers })
+  }
+  
+  deregisterDevice(data) {
+    return this.http.post<any>(this.config.notifications + 'deregister/', data, { headers: this.headers })
+  }
+
+  getPushStatus(context, id) {
+    let detailRoute = '/getPushStatus/';
+    return this.http.get<any>(this.config.core + `/${context}/` + id + detailRoute, { headers: this.headers });
+  }
+  
+  getWidgetTabConfigurations(name) {
+    return this.http.get<any>(this.config.widgetTabConfig + '?name=' + name , { headers: this.headers });
+  }
+
+  getObjectStateCount(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?object_state__key=' + key , { headers: this.headers });
+  }
+
+  getWidgetCount(url) {
+    return this.http.get<any>(this.config.gethost() + url  , { headers: this.headers });
+  }
+
+  getCountOnDateRange(url,key) {
+    return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?created_date__date=' + key , { headers: this.headers });
   }
 }

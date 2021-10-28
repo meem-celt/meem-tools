@@ -40,6 +40,13 @@ export class TargetingUtlity {
         return fields;
     }
 
+    public static processContentTargeting(fields, targetingData) {
+        fields.forEach(field => {
+            const key = field.key;
+            field.value = targetingData['contentTargeting'] ? targetingData['contentTargeting'][key] : '';
+        })
+    }
+
     public static processTrackerAndURL(fields, targetingData) {
         fields.forEach(field => {
             const key = field.key;
@@ -166,20 +173,6 @@ export class TargetingUtlity {
                             processedFields.push([a]);
                         }
                     }
-                }
-            } else if ((formArrayName === 'ipRules' || formArrayName === 'userAgentRules') && values) {
-                for (let i = 0; i < Object.keys(values).length; i++) {
-                    const val = values[i];
-                    const tempArr = [];
-                    for (let j = 0; j < fields.length; j++) {
-                        const field = fields[j];
-                        if (field.key in val) {
-                            let a = Object.assign({}, field);
-                            a.value = val[field.key];
-                            tempArr.push(a);
-                        }
-                    }
-                    processedFields.push(tempArr);
                 }
             }
         }
@@ -376,79 +369,6 @@ export class TargetingUtlity {
         return sectionKeyValue;
     }
 
-    public static appendToTargetingStructure(submissionData, form__name, rules, targeting_structure) {
-        if (submissionData['targetingJSON']['custom_parameter_targeting'].find(item => item.parameterName === form__name)) {
-            let idx = submissionData['targetingJSON']['custom_parameter_targeting'].findIndex(item => item.parameterName === form__name);
-            if (rules.length > 0) {
-                submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'] = [submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'], ...rules];
-            }
-        } else {
-            targeting_structure['rules'] = rules;
-            submissionData['targetingJSON']['custom_parameter_targeting'].push(targeting_structure);
-        }
-    }
-
-    public static getCustomParameterRules(key, values, form__name, submissionData, formValues) {
-        let targeting_structure = {
-            'parameterName': form__name,
-            'ignoreParent': formValues[`ignoreParent_${form__name}`] ? true : false,
-        };
-        let rules = [];
-        if (key.includes('include') && values.length > 0) {
-            for (let val of values) {
-                let obj = {
-                    "value": val['value'] ? val['value'] : val['name'],
-                    "ruleType": "AT_LEAST_ONE_OF"
-                }
-                rules.push(obj);
-            }
-            this.appendToTargetingStructure(submissionData, form__name, rules, targeting_structure);
-        } else if (key.includes('exclude') && values.length > 0) {
-            for (let val of values) {
-                let obj = {
-                    "value": val['value'] ? val['value'] : val['name'],
-                    "ruleType": "NONE_OF"
-                }
-                rules.push(obj);
-            }
-            this.appendToTargetingStructure(submissionData, form__name, rules, targeting_structure);
-        }
-    }
-
-    public static getSubmissionDataForCampaignTargeting(activePresetType, allFormConfigurations, currentForm) {
-        let submissionData = {};
-        submissionData['targetingJSON'] = {
-            'vpPriority': null,
-            'vpFrontLoad': null,
-            'vpOverrideGlobalContentTargeting': false,
-            'vpOverrideGlobalTagTargeting': false,
-            'vpOverrideGlobalGeoTargeting': false,
-            'vpOverrideGlobalFrequencyTargeting': false,
-            'vpOverrideGlobalTimeTargeting': false
-        };
-        activePresetType.forEach(preset => {
-            if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
-                if (!allFormConfigurations[preset.form__name][0].isArray) {
-                    submissionData['targetingJSON'][preset.form__name] = {};
-                    allFormConfigurations[preset.form__name][0].fields.forEach(form => {
-                        const key = form.key;
-                        if (currentForm.value[key]) {
-                            if (key !== 'vpOverrideOptions') {
-                                submissionData['targetingJSON'][key] = currentForm.value[key];
-                            } else if (key === 'vpOverrideOptions') {
-                                currentForm.value[key].forEach(el =>  {
-                                    submissionData['targetingJSON'][el] = true;    
-                                })
-                            }   
-                        }
-                    });
-                }
-            }
-        });
-
-        return submissionData;
-    }
-
     public static getSubmissionDataForGoalTargeting(targetingId, activePresetType, allFormConfigurations, currentForm, currentFormValues,
         keyValuesTargeting, dayPartTargetingValues, timeZoneValue, formWizard = false, service: ApiService = null) {
         let dayOfWeekMapping;
@@ -461,12 +381,12 @@ export class TargetingUtlity {
         if (targetingId) {
             submissionData['campaign_ad_target_id'] = targetingId;
         }
-        submissionData['targetingJSON'] = { 'custom_parameter_targeting': [] };
+        submissionData['targetingJSON'] = {};
         activePresetType.forEach(preset => {
-            if (allFormConfigurations[preset.form__name] && typeof(allFormConfigurations[preset.form__name][0] === 'object') && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
-                if (!allFormConfigurations[preset.form__name][0].isArray) {
-                    submissionData['targetingJSON'][preset.form__name] = {};
-                    allFormConfigurations[preset.form__name][0].fields.forEach(form => {
+            if (allFormConfigurations[preset.code] && typeof(allFormConfigurations[preset.code][0] === 'object') && allFormConfigurations[preset.code][0].form[0].name === preset.form__name) {
+                if (!allFormConfigurations[preset.code][0].isArray) {
+                    submissionData['targetingJSON'][preset.code] = {};
+                    allFormConfigurations[preset.code][0].fields.forEach(form => {
                         const key = form.key;
                         let values = [];
                         if (key === 'allowedCities' || key === 'deniedCities' || key === 'allowedRegions' || key === 'deniedRegions') {
@@ -482,27 +402,29 @@ export class TargetingUtlity {
                                 });
                             }
                         } else {
-                            if (currentForm.value[key]) {
-                                if (preset.meta && preset.meta['custom_parameter_targeting']) {
-                                    this.getCustomParameterRules(key, currentForm.value[key], preset.form__name, submissionData, currentForm.value);
-                                } else {
-                                    currentForm.value[key].filter(val => {
-                                        if (formWizard) {
+                            if (currentForm.value[key] && preset.form__name != 'contentTargeting') {
+                                currentForm.value[key].filter(val => {
+                                    if (formWizard) {
+                                        values.push(val);
+                                    } else {
+                                        if (val && val.hasOwnProperty('id')) {
+                                            values.push(val['id']);
+                                        } else if(val && Number.isInteger(Number(val))){
                                             values.push(val);
-                                        } else {
-                                            if (val.hasOwnProperty('id')) {
-                                                values.push(val['id']);
-                                            }
                                         }
-                                    });
-                                    submissionData['targetingJSON'][preset.form__name][key] = values;
-                                }
+                                    }
+                                });
+                            } else if (preset.form__name === 'contentTargeting' && Array.isArray(currentForm.value[key])) {
+                                currentForm.value[key].filter(val => {
+                                    values.push(val);
+                                });
                             }
                         }
+                        submissionData['targetingJSON'][preset.code][key] = values;
                     });
                 } else {
-                    submissionData['targetingJSON'][preset.form__name] = {};
-                    if (preset.form__name === 'keyValueTargeting') {
+                    submissionData['targetingJSON'][preset.code] = {};
+                    if (preset.code === 'keyValueTargeting') {
                         let keyValueArr = [];
                         if (keyValuesTargeting) {
                             keyValuesTargeting.forEach(element => {
@@ -527,10 +449,14 @@ export class TargetingUtlity {
                                 });
                             }
                         }
-                        submissionData['targetingJSON'][preset.form__name] = keyValueArr;
-                    } else if (preset.form__name === 'videoPositionTargeting') {
+                        submissionData['targetingJSON'][preset.code] = keyValueArr;
+                    }
+                    else if (preset.code === 'videoPositionTargeting') {
                         let targetedPositions = [];
-                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
+                        let formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
+                        if (!formValues) {
+                            formValues = currentForm.controls[preset.code] ? currentForm.controls[preset.code].value : [];
+                        }
                         if (Object.keys(formValues).some(key => formValues[key] !== undefined)) {
                             if (formWizard) {
                                 targetedPositions = formValues;
@@ -539,6 +465,13 @@ export class TargetingUtlity {
                                     let videoPosition = { 'positionType': '', 'podPositions': [] };
                                     if (!Object.values(value).includes('')) {
                                         if (value.podPositions && value.midrollIndex) {
+                                        let isPositionTypeExist = false;
+                                        let positionIndex = 0;
+                                        targetedPositions.some((el,index) => { if (el && el['positionType'] === value.positionType.id && el['midrollIndex'] ===  parseInt(value.midrollIndex)) { isPositionTypeExist = true; positionIndex = index; return isPositionTypeExist } });
+                                         if(isPositionTypeExist) {
+                                            targetedPositions[positionIndex]['midrollIndex'] = parseInt(value.midrollIndex);
+                                            targetedPositions[positionIndex]['podPositions'] = [...targetedPositions[positionIndex]['podPositions'], ...(value.podPositions.map(el => el.id))];
+                                         } else {
                                             videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
                                             videoPosition.positionType = value.positionType.id;
                                             if (value.podPositions) {
@@ -546,14 +479,15 @@ export class TargetingUtlity {
                                                     videoPosition['podPositions'].push(el.id);
                                                 });
                                             }
-                                        }
-                                        targetedPositions.push(videoPosition);
+                                         }
+                                         targetedPositions.push(videoPosition);
+                                        }            
                                     }
                                 });
                             }
                         }
-                        submissionData['targetingJSON'][preset.form__name]['targetedPositions'] = targetedPositions;
-                    } else if (preset.form__name === 'dayPartTargeting') {
+                        submissionData['targetingJSON'][preset.code]['targetedPositions'] = targetedPositions;
+                    } else if (preset.code === 'dayPartTargeting') {
                         let dayPartValue = { 'timeZone': '', 'dayParts': [] };
                         if (timeZoneValue) {
                             dayPartValue.timeZone = timeZoneValue;
@@ -588,45 +522,81 @@ export class TargetingUtlity {
                                 currentFormValues['dayPartTargeting'].dayParts.forEach(value => {
                                     this.checkIfArrayOfObject(value);
                                     dayPartValue = this.setDayPartForSubmission(value, dayPartValue, formWizard);
-                                    currentFormValues['dayPartTargeting']['timeZone'];
+                                    dayPartValue.timeZone = currentFormValues['dayPartTargeting']['timeZone'];
                                 });
                             }
                         }
-                        submissionData['targetingJSON'][preset.form__name] = dayPartValue;
-                    } else if (preset.meta && preset.meta['parentKey']) {
-                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
-                        let valueArr = [];
-                        if (formValues && Array.isArray(formValues)) {
-                            formValues.forEach(value => {
-                                if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
-                                    if (value['access'] && value['access'].hasOwnProperty('id')) {
-                                        value['access'] = value['access']['name'];
-                                    }
-                                    valueArr.push(value);
-                                }
-                            });
-                        }
-                        submissionData['targetingJSON'][preset.meta['parentKey']] = {};
-                        submissionData['targetingJSON'][preset.meta['parentKey']][preset.form__name] = valueArr;
+                        submissionData['targetingJSON'][preset.code] = dayPartValue;
                     } else {
-                        const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : '';
-                        let valueArr = [];
-                        if (formValues && Array.isArray(formValues)) {
-                            formValues.forEach(value => {
-                                if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
-                                    if (!formWizard && value['timeUnit'] && value['timeUnit'].hasOwnProperty('id')) {
-                                        value['timeUnit'] = value['timeUnit'].id;
-                                    }
-                                    valueArr.push(value);
-                                }
-                            });
+                        let formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
+                        if (!formValues) {
+                            formValues = currentForm.controls[preset.code] ? currentForm.controls[preset.code].value : [];
                         }
-                        submissionData['targetingJSON'][preset.form__name] = valueArr;
+                        let valueArr = [];
+                        formValues.forEach(value => {
+                            if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
+                                if (!formWizard && value['timeUnit'].hasOwnProperty('id')) {
+                                    value['timeUnit'] = value['timeUnit'].id;
+                                }
+                                valueArr.push(value);
+                            }
+                        });
+                        submissionData['targetingJSON'][preset.code] = valueArr;
                     }
                 }
             }
         });
+        return submissionData;
+    }
 
+    public static getSubmissionDataForAdTargeting(targetingId, activePresetType, allFormConfigurations, currentForm, currentFormValues, formWizard = false, service: ApiService = null) {
+        let dayOfWeekMapping;
+        if (service) {
+            service.getWeekDays().subscribe(result => {
+                dayOfWeekMapping = result;
+            });
+        }
+        let submissionData = {};
+        if (targetingId) {
+            submissionData['campaign_ad_target_id'] = targetingId;
+        }
+        submissionData['targetingJSON'] = {};
+        activePresetType.forEach(preset => {
+            if (allFormConfigurations[preset.form__name] && allFormConfigurations[preset.form__name][0].form[0].name === preset.form__name) {
+                if (!allFormConfigurations[preset.form__name][0].isArray) {
+                    submissionData['targetingJSON'][preset.form__name] = {};
+                    allFormConfigurations[preset.form__name][0].fields.forEach(form => {
+                        const key = form.key;
+                        let values = [];
+                        if (currentForm.value[key]) {
+                            currentForm.value[key].filter(val => {
+                                if (formWizard) {
+                                    values.push(val);
+                                } else {
+                                    if (val.hasOwnProperty('id')) {
+                                        values.push(val['id']);
+                                    }
+                                }
+                            });
+                        }
+                        submissionData['targetingJSON'][preset.form__name] = values;
+                    });
+                } else {
+                    submissionData['targetingJSON'][preset.form__name] = [];
+                    const formValues = currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.form__name][0].form[0].name].value : [];
+                    let valueArr = [];
+                    formValues.forEach(value => {
+                        if (!Object.values(value).includes('') && Object.keys(value).some(key => value[key] !== undefined)) {
+                            if (value['eventId'].hasOwnProperty('eventId')) {
+                                value['eventId'] = value['eventId'].id;
+                            }
+                            valueArr.push(value);
+                        }
+                    });
+                    submissionData['targetingJSON'][preset.form__name] = valueArr;
+                }
+            }
+        });
         return submissionData;
     }
 

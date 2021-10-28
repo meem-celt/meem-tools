@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, AfterViewInit } from '@angular/core';
+import { Component, OnInit, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 
@@ -13,7 +13,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
   operatorValue;
   options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
   show = false;
-  constructor(private fieldCS: FieldControlService) { }
+  constructor(private fieldCS: FieldControlService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData['hasCustomOptions']) {
@@ -59,10 +59,5 @@ export class SimpleDropdownComponent implements AfterViewInit {
       return true;
     }
     return false;
-  }
-
-  // Function to Check Whether User has Entered Value
-  checkForUserInput() {
-    this.fieldCS.checkInput(this.form, this.fields);
   }
 }

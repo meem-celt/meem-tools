@@ -24,6 +24,7 @@ export class AppConfig {
     public readonly dataTableConfig = this.gethost() + 'cosmetix/datatableConfigurations/';
     public readonly notchData = this.gethost() + 'core/top-bar-data/';
     public readonly lead = this.gethost() + 'core/lead/';
+    public readonly package = this.gethost() + 'core/package/';
     public readonly goalDeliveryData = this.gethost() + 'core/goal/getStateData/?';
     public readonly formConfiguration = this.gethost() + `cosmetix/formConfiguration/`;
     public readonly goalSummaryPane = this.gethost() + 'core/goal/getStateData/?object_state=Live,Paused,Completed';
@@ -44,11 +45,13 @@ export class AppConfig {
     public readonly channelsAgency = this.gethost() + 'core/channels-agency/';
     public readonly channelsBrands = this.gethost() + 'core/channels-brand/';
     public readonly advanceSearchFilters = this.gethost() + 'cosmetix/advanceFilters/?fields=fields,url&noPagination=true&content_type__model=';
-    public readonly activeSearchModel = this.gethost() + 'cosmetix/advanceFilters/?fields=name,model,url,icon_classes,controlType,actionPoint&noPagination=true&ordering=orderingNumber';
+    public readonly activeSearchModel = this.gethost() + 'cosmetix/advanceFilters/?fields=name,model,basic_search_fields_dataKeys,url,icon_classes,controlType,actionPoint&noPagination=true&ordering=orderingNumber';
     public readonly searchHistory = this.gethost() + 'cosmetix/searchHistory/';
     public readonly advertiser = this.gethost() + 'core/advertiser/';
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
+    public readonly ad = this.gethost() + 'core/ad/';
+    public readonly dealType = this.gethost() + 'core/dealType/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
@@ -79,4 +82,7 @@ export class AppConfig {
     public readonly adservers = this.gethost() + 'adservers/';
     public readonly requestResetPassword = this.gethost() + 'accounts/password/reset-password/';
     public readonly submitResetPasswordKey = this.gethost() + 'accounts/password/reset-password-key/';
+    public readonly dashboard = this.gethost() + 'cosmetix/dashboard/';
+    public readonly vpShare = this.gethost() + 'core/vp_share/';
+    public readonly widgetTabConfig = this.gethost() + 'cosmetix/tabConfig/';
 }
