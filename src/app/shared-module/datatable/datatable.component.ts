@@ -620,7 +620,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.loadingIndicator = false;
             this.initialLoad = false;
             this.outputRowCount(updateAllCount);
-            this.getExpandSwapData();
             this.toggleMinHeight();
             this.checkCreateFromDataTable();
             this.endTime = new Date().getTime();
@@ -661,18 +660,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
 
     this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, this.offset, this.filters, swapLimit).subscribe((result) => {
-      this.swapRows = [...result['results']];
-    });
-  }
-
-  getExpandSwapData() {
-    let swapLimit = 20;
-    if (this.limit === 20) {
-      swapLimit = 10;
-    }
-    // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. Refer fetch function above.
-    const fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join('__')).join();
-    this.service.getDataTableRows(this.tableApiURL + fields, this.offset, this.filters, swapLimit).subscribe((result) => {
       this.swapRows = [...result['results']];
     });
   }
