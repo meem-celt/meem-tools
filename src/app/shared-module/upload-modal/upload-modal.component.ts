@@ -51,7 +51,7 @@ export class UploadModalComponent {
   isScreenshotComponent;
   isChannelsComponent;
   isSidePaneEditMode;
-
+  noRedirection: boolean = false;
   // Copy for maintaining state of modal.
   copiedFiles = [];
   copiedDocumentIds = [];
@@ -122,6 +122,11 @@ export class UploadModalComponent {
 
     this.navigateIdSubscription = this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
       if (result['navigateId'] !== '') {
+        if (result['noRedirection']) {
+          this.noRedirection = true;
+        }else{
+          this.noRedirection = false;
+        }
         this.routeURL = result['navigationUrl'];
         this.navigateId = result['navigateId'];
         this.submitForm(true);
@@ -426,7 +431,13 @@ export class UploadModalComponent {
       // if (this.isSidePaneEditMode) {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
       // }
-      this.closeModal();
+      if(!this.noRedirection){
+        this.closeModal();
+      }else{
+        this.navigateId = '';
+        this.dataShare.closeDialogBox();
+        this.dataShare.setLoaderState({ loading: false });
+      }
     }
   }
 
