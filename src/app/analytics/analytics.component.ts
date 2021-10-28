@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { MixpanelService } from '../_services/mixpanel.service';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { environment } from 'src/environments/environment';
 import { ApiService } from '../_services/api.service';
 import { PrefrencesService } from '../_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
@@ -33,7 +32,7 @@ export class AnalyticsComponent {
     private service: ApiService,
     private preferences: PrefrencesService,
   ) {
-    this.initializeMixPanel();
+    this.mixpanelService.initializeMixPanel();
 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
@@ -97,16 +96,6 @@ export class AnalyticsComponent {
         }
       }
     });
-  }
-
-  initializeMixPanel() {
-    // this.preferences.getPreferences().subscribe(result => {
-      // this.mixPanelProjectToken = result[result.findIndex(x => x['name'] === "mixPanelProjectToken")]['value'];
-      // this.mixpanelService.mixPanelEnabled = result[result.findIndex(x => x['name'] === "mixPanelEnabled")]['value'];
-      this.mixPanelProjectToken = environment.mixpanelToken;
-      this.mixpanelService.mixPanelEnabled = true;
-      this.mixpanelService.initializeMixPanel(this.mixPanelProjectToken);
-    // });
   }
   
   pageLoadedEvent(currentPage: string) {

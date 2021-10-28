@@ -1,12 +1,13 @@
 import { Injectable } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
-import { differenceInDays } from 'date-fns'
+import { differenceInDays } from 'date-fns';
+import { environment } from 'src/environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class MixpanelService {
-  mixPanelEnabled: boolean;
+  mixPanelEnabled = true;
   currentPage: string;
   superProperties: {};
   userDetails: {};
@@ -18,8 +19,8 @@ export class MixpanelService {
 
   constructor() { }
 
-  initializeMixPanel(mixPanelProjectToken) {
-    mixpanel.init(mixPanelProjectToken);
+  initializeMixPanel() {
+    mixpanel.init(environment.mixpanelToken);
   }
 
   addSuperProperties() {

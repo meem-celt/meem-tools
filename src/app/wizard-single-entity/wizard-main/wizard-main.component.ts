@@ -9,6 +9,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MetaDataAutoPopulateService } from '../single-entity-service/metadata-auto-populate.service';
 import { debounceTime } from 'rxjs/operators';
 import { combineLatest, Subscription } from 'rxjs';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-wizard-main',
@@ -52,11 +53,17 @@ export class WizardMainComponent implements OnInit {
   apiCount = 0;
   isDisabled = false;
   changeListnerSubscriber: Subscription;
+  
+  // Mixpanel
+  activityStartTime = 0;
+  createId;
+
   constructor(private modalService: BsModalService,
     private router: Router,
     private service: ApiService,
     private utilService: UtilsService,
     private dataShare: DataShareService,
+    private mixpanelService: MixpanelService,
     private wizardService: MetaDataAutoPopulateService) {
     document.querySelector("body").style.overflow = "hidden";
     this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
@@ -71,6 +78,7 @@ export class WizardMainComponent implements OnInit {
     this.getTabs(this.name);
     this.dataShare.setReloadtargeting(false);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    this.activityStartTime = new Date().getTime();
   }
 
   openModal() {
@@ -346,6 +354,7 @@ export class WizardMainComponent implements OnInit {
           await this.service.putFormDataBaseURL(metaDataURL['url'], this.id, newSubmitFormData).toPromise().then(result => {
             if (result) {
               response = result;
+              this.createId = result.id;
               this.setKeysBasedOnAPIResponse(response, metaDataURL);
               return response;
             }
@@ -359,6 +368,7 @@ export class WizardMainComponent implements OnInit {
           await this.service.postBaseURL(metaDataURL['url'], newSubmitFormData).toPromise().then(result => {
             if (result) {
               response = result;
+              this.createId = result.id;
               this.setKeysBasedOnAPIResponse(response, metaDataURL);
               return response;
             }
@@ -411,11 +421,15 @@ export class WizardMainComponent implements OnInit {
             apiOrderingSeqArr.forEach(element => {
               this.apiCount += 1;
               this.createEditWizardData(element, submitFormData, api_urls.length);
+              if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(true, 'NA', this.createId);
+              }
             });
           } else {
             if (urlCount === 1) {
               this.apiCount += 1;
               await this.createEditWizardData(api_urls[0], submitFormData, api_urls.length);
+              this.mixpanelWidgetEvent(true, 'NA', this.createId);
             }
           }
         }, Promise.resolve(0)));
@@ -533,5 +547,12 @@ export class WizardMainComponent implements OnInit {
       const meta = this.activeWizardTab.meta['setcampaignAdTargetDefaults'];
       this.wizardService.setcampaignAdTargetDefaults(event, meta);
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let type = this.id ? 'Update' : 'Create';
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.sidePaneEvent(this.wizardTitle, type, success, error, id, timeTaken);
   }
 }
