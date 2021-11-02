@@ -89,7 +89,7 @@
                     <div class="" *ngIf="!isFormArray && isContentTreeTargeting(formFields)">
                         <app-content-tree-wrapper [insideWizard]="insideWizard" [form]="form"></app-content-tree-wrapper>
                     </div>
-                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields) && !isContentTreeTargeting(formFields)">
+                    <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields) && !isContentTreeTargeting(formFields) && !isInvidiGlobalTargeting(formFields)">
                         <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
                             (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
                     </div>

@@ -659,6 +659,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       if (tabContainerWidth) {
         this.calculateTabWidth(tabContainerWidth * 0.7);
         this.initialLoaded = false;
+        this.getTabs();
       }
     } else {
       if (!this.initialLoaded) {
