@@ -38,7 +38,11 @@ export class AnalyticsComponent {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
         if (!event['url'].includes('/login') && !this.mixpanelService.superProperties) {
-          this.mixpanelService.addSuperProperties();
+          if (localStorage.getItem('userProfileDetails')) {
+            this.mixpanelService.addSuperProperties();
+          } else {
+            this.newSuperProperties();
+          }
           this.getSessionData();
         }
       }
@@ -127,6 +131,13 @@ export class AnalyticsComponent {
     this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
     this.timeSpentOnPageStart2 = obj.timeSpentOnPageStart2;
     this.timeSpentOnPageEnd = obj.timeSpentOnPageEnd;
+  }
+
+  newSuperProperties() {
+    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name').subscribe(result => {            
+      localStorage.setItem('userProfileDetails', JSON.stringify(result));
+      this.mixpanelService.addSuperProperties();
+    });
   }
 
   fullStoryUser(preferences,users) {
