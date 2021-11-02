@@ -8,6 +8,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { WizardService } from '../_service/wizard.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-wizard-summary-pane',
@@ -38,6 +39,9 @@ export class WizardSummaryPaneComponent {
   currencyFormat: string;
   typeName: string;
   formArrayNames: any;
+  
+  // Mixpanel
+  activityStartTime = 0;
 
   constructor(
     private dataShare: DataShareService,
@@ -47,6 +51,7 @@ export class WizardSummaryPaneComponent {
     private fieldCS: FieldControlService,
     private service: ApiService,
     private preference: PrefrencesService,
+    private mixpanelService: MixpanelService,
     private utilService: UtilsService
   ) {
     this.form = this.fieldCS.toFormGroup([]);
@@ -158,6 +163,7 @@ export class WizardSummaryPaneComponent {
           let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
           this.lineItemCreated.emit(obj);
           this.wizardService.edit = false;
+          this.mixpanelWidgetEvent(true, 'NA', result.id);
         }
       }, error => {
         this.disabled = false;
@@ -165,6 +171,7 @@ export class WizardSummaryPaneComponent {
         this.dataShare.setLoaderState({ loading: false });
         this.utilService.clearToast();
         this.utilService.setToast(`${title} could not be created`,'error');
+        this.mixpanelWidgetEvent(false, '', '');
       });
     } else {
       this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
@@ -172,6 +179,7 @@ export class WizardSummaryPaneComponent {
           let obj = { lineItem: result, id: result.targeting_id, customDisplayData: true, createAnother};
           this.lineItemCreated.emit(obj);
           this.wizardService.edit = true;
+          this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
         }
       }, error => {
         this.dataShare.setLoaderState({ loading: false });
@@ -179,13 +187,20 @@ export class WizardSummaryPaneComponent {
         this.formSubmitted.emit(false);
         this.utilService.clearToast();
         this.utilService.setToast( `${title} could not be updated`,'success');
+        this.mixpanelWidgetEvent(false, '', this.id.toString());
       });
     }
     this.dataShare.setRateCardJourney({});
   }
 
-
   loadTargetingComponent() {
     this.loadTargeting = true;
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let type = this.id ? 'Update' : 'Create';
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.wizardEvent('Line Item', type, success, error, id, timeTaken);
   }
 }

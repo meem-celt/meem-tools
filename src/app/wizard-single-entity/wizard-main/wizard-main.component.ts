@@ -96,6 +96,7 @@ export class WizardMainComponent implements OnInit {
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
             this.dataShare.setReloadtargeting(true);
+            this.mixpanelWidgetEvent(false, 'WizardClosed', this.id ? this.id.toString() : '');
             this.ngOnDestroy();
           }
         }
@@ -362,6 +363,7 @@ export class WizardMainComponent implements OnInit {
             isError = true;
             this.isFormSubmitted = false;
             this.isDisabled = false;
+            this.mixpanelWidgetEvent(false, '', this.id.toString());
             return response;
           });
         } else {
@@ -376,6 +378,9 @@ export class WizardMainComponent implements OnInit {
             isError = true;
             this.isFormSubmitted = false;
             this.isDisabled = false;
+            if (!isTargetingComponent) {
+              this.mixpanelWidgetEvent(false, '', '');
+            }
             return response;
           });
         }
@@ -553,6 +558,6 @@ export class WizardMainComponent implements OnInit {
   mixpanelWidgetEvent(success: boolean, error: string, id: string) {
     let type = this.id ? 'Update' : 'Create';
     let timeTaken = new Date().getTime() - this.activityStartTime;
-    this.mixpanelService.sidePaneEvent(this.wizardTitle, type, success, error, id, timeTaken);
+    this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
   }
 }

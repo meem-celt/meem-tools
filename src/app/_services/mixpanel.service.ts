@@ -7,7 +7,6 @@ import { environment } from 'src/environments/environment';
   providedIn: 'root'
 })
 export class MixpanelService {
-  mixPanelEnabled = true;
   currentPage: string;
   superProperties: {};
   userDetails: {};
@@ -24,14 +23,14 @@ export class MixpanelService {
   }
 
   addSuperProperties() {
-    this.userDetails = JSON.parse(sessionStorage.getItem('userProfileDetails'));
+    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     this.superProperties = {
       UserId: this.userDetails['id'],
       RegistrationDate: this.userDetails['date_joined'],
       Environment: window.location['hostname'],
       UserName: this.userDetails['username'],
       UserTeam: this.userDetails['user_team'] ? this.userDetails['user_team']['name'] : '',
-      UserOrg: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : ''
+      UserType: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : ''
     };
   }
 
@@ -153,7 +152,7 @@ export class MixpanelService {
     this.track((name == "Indirect" ? "Indirect" : "Direct") + 'ReportRefreshed', obj);
   }
 
-  /***************** SIDE PANE EVENT **************/
+  /***************** FORM EVENTS **************/
   sidePaneEvent(entity: string, type: string, success: boolean, error: string, id: string, timeTaken: number) {
     let obj = {
       'Entity': entity,
@@ -165,11 +164,42 @@ export class MixpanelService {
     };
     this.track('SidePaneEvent', obj);
   }
+  
+  wizardEvent(entity: string, type: string, success: boolean, error: string, id: string, timeTaken: number) {
+    let obj = {
+      'Entity': entity,
+      'ID': id,
+      'Type': type,
+      'TimeTaken': timeTaken,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('SidePaneEvent', obj);
+  }
+
+  /***************** TOP ACTION EVENTS **************/
+  approvalEvent(action: string, success: boolean, error: string[], id: string) {
+    let obj = {
+      'ApprovalAction': action,
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('SidePaneEvent', obj);
+  }
+  
+  pushEvent(type: string, success: boolean, error: string[], id: string) {
+    let obj = {
+      'PushType': type,
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('SidePaneEvent', obj);
+  }
 
   /***************** MIXPANEL TRACK **************/
   track(name: string, obj: {}) {
-    if (this.mixPanelEnabled) {
-      mixpanel.track(name, { ...this.superProperties, ...obj });
-    }
+    mixpanel.track(name, { ...this.superProperties, ...obj });
   }
 }

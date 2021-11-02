@@ -466,4 +466,16 @@ export class UtilsService {
   getStrWithoutUnderscores(key: string) {
     return key.toUpperCase().split('_').join(' ');
   }
+
+  errorToList(res: any): string[] {
+    let list = [];
+
+    if (res && res.hasOwnProperty('errors') && res['errors'].length > 0) {
+      res.errors.forEach(error => {
+        list.concat(error.errorList);
+      });
+    }
+
+    return list;
+  }
 }

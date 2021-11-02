@@ -37,7 +37,7 @@ export class AnalyticsComponent {
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
-        if (!event['url'].includes('/login') && !this.mixpanelService.superProperties && sessionStorage.getItem('userProfileDetails')) {
+        if (!event['url'].includes('/login') && !this.mixpanelService.superProperties) {
           this.mixpanelService.addSuperProperties();
           this.getSessionData();
         }
