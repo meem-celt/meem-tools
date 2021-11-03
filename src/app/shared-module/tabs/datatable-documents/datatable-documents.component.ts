@@ -68,8 +68,8 @@ export class DatatableDocumentsComponent implements OnInit {
           result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === '/core/leadDetail') { buttonConfig.push(el) } }));
           editConfig = buttonConfig[0];
           
-          this.utilsService.disableCreateorEditButton(editConfig, 'editFromSidePane').then(isDisabled => {
-            if (isDisabled) {
+          this.utilsService.disableCreateorEditButton(editConfig, 'isEdit').then(res => {
+            if (res && res['isDisabled']) {
               this.isConfigDisabled = true;
             }
           });
