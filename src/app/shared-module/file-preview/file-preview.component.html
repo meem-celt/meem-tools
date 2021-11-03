@@ -55,6 +55,11 @@
                             <span class="sbh-10 l-color text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
                         </div>
                     </div>
+                    <div class="mx-4">
+                        <div class="t-12 fw-400 p-2 ml-0 mr-3 mb-4 mt-2 font-italic note rounded" *ngIf="isConfigDisabled">
+                            Approvals need to be revoked to edit this document
+                        </div>
+                    </div>
                     <div class="col-body">
                         <div class="row m-0">
                             <div class="col-5 ml-auto">

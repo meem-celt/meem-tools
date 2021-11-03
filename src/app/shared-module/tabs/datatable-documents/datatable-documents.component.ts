@@ -3,7 +3,9 @@ import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utili
 import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-datatable-documents',
@@ -32,7 +34,11 @@ export class DatatableDocumentsComponent implements OnInit {
 
   public uploadFormGroup: string = '';
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService) {
+  public isConfigDisabled = false;
+  public typeRo = false;
+
+  constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
+    private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router) {
     this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
       if (result) {
         this.roDocuments = [];
@@ -53,6 +59,23 @@ export class DatatableDocumentsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.router.url.includes('leadDetail')) {
+      this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
+        if (result) {
+          let buttonConfig = [];
+          let editConfig = {};
+
+          result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === '/core/leadDetail') { buttonConfig.push(el) } }));
+          editConfig = buttonConfig[0];
+          
+          this.utilsService.disableCreateorEditButton(editConfig, 'editFromSidePane').then(isDisabled => {
+            if (isDisabled) {
+              this.isConfigDisabled = true;
+            }
+          });
+        }
+      });
+    }
     this.loaded = true;
   }
 
@@ -71,7 +94,11 @@ export class DatatableDocumentsComponent implements OnInit {
   openUploadModal(form) {
     switch (form) {
       case 'uploadRODocuments':
-        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
+        if (this.isConfigDisabled) {
+          this.utilsService.setToast('Approvals need to be revoked to be able to add documents for this lead', 'error');
+        } else {
+          this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });
+        }
         break;
       case 'uploadDealGrid':
         this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_DEAL_GRID });
@@ -87,16 +114,19 @@ export class DatatableDocumentsComponent implements OnInit {
   openFilePreviewModal(index, type) {
     switch (type) {
         case 'uploadRODocuments':
+          this.typeRo = true;
           this.currentDocArray = [...this.roDocuments];
           this.currentFormGroup = LEAD_UPLOAD_RO;
           this.dataShare.setFilePreviewModalState({ state: true, index });
           break;
         case 'uploadDealGrid':
+          this.typeRo = false;
           this.currentDocArray = [...this.dealGridDocuments];
           this.currentFormGroup = LEAD_UPLOAD_DEAL_GRID;
           this.dataShare.setFilePreviewModalState({ state: true, index });
           break;
         case 'uploadSupportingDocs':
+          this.typeRo = false;
           this.currentDocArray = [...this.supportingDocuments];
           this.currentFormGroup = LEAD_UPLOAD_SUPPORTING;
           this.dataShare.setFilePreviewModalState({ state: true, index });
