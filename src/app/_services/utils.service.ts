@@ -318,6 +318,7 @@ export class UtilsService {
           });
           switch (editConfig['type']) {
             case 'bulkWizard':
+              this.modalService['data'] = {id: 12,name: editConfig['key']};
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(BulkWizardComponent, {
                 id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
