@@ -65,12 +65,11 @@ export class CreativesModalComponent {
         if (this.formFields.length == 0) {
           this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
         }
+        this.service.getCreatives(this.urlId).subscribe(result => {
+          this.loadExistingCreatives(result.results);
+        })
       }
     });
-
-    this.service.getCreatives(this.urlId).subscribe(result => {
-      this.loadExistingCreatives(result.results);
-    })
   }
 
   handleCreativeAdd(event) {
@@ -174,7 +173,7 @@ export class CreativesModalComponent {
         'file': null,
         'isSubmitted': true,
         'isSaved': true,
-      }      
+      }
 
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
@@ -183,7 +182,7 @@ export class CreativesModalComponent {
       this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
 
       // Get the creative details
-      this.service.getVPCreative(ad.id).subscribe(result => {
+      this.service.getVPCreative(ad.id).toPromise().then(result => {
         let creative = result.results[0];
 
         if (creative) {
@@ -191,7 +190,6 @@ export class CreativesModalComponent {
           formFields = this.fieldCS.toFormFieldObjects(formFields);
           this.fieldCS.setValueToFormControl(newForm, this.formFields, creative);
 
- 
           // Set Creative Type
           switch (creative.type) {
             case 'standard':
@@ -204,31 +202,30 @@ export class CreativesModalComponent {
               newForm.controls['type'].setValue('Placeholder');
               break;
           }
-          this.creativeIds[index] = creative.id
+          this.creativeIds[index] = creative.id;
         } else {
           this.creativeIds[index] = null;
         }
+        // Get the trackers details
+        this.service.getVPTracker(ad.id).toPromise().then(result => {
+          let events = result.results;
+
+          let array = new FormArray([]);
+          newForm.addControl('trackers', array);
+
+          events.forEach(event => {
+            let formFields = this.formFields.filter(field => field.metaData['tab'] === "trackers");
+            let form = this.fieldCS.toFormGroup(formFields);
+
+            form.controls['eventId'].setValue(event.event);
+            form.controls['url'].setValue(event.url);
+            array.push(form);
+          })
+
+          this.files.push(ad);
+          this.overallForm.push(newForm);
+        })
       })
-
-      // Get the trackers details
-      this.service.getVPTracker(ad.id).subscribe(result => {
-        let events = result.results;
-        
-        let array = new FormArray([]);
-        newForm.addControl('trackers', array);
-
-        events.forEach(event => {
-          let formFields = this.formFields.filter(field => field.metaData['tab'] === "trackers");
-          let form = this.fieldCS.toFormGroup(formFields);
-
-          form.controls['eventId'].setValue(event.event);
-          form.controls['url'].setValue(event.url);
-          array.push(form);
-        })    
-      })
-
-      this.files.push(ad);
-      this.overallForm.push(newForm);
     })
   }
 

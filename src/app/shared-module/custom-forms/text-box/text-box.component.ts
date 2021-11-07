@@ -27,9 +27,9 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
-      if (this.fields.metaData.defaultValue) {
-        this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
-      }
+    }
+    if (this.fields.metaData.defaultValue) {
+      this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
     }
     if (this.fields.metaData && this.fields.metaData.type) {
       this.fields.type = this.fields.metaData.type;
