@@ -53,6 +53,18 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/prod",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
+                }
+              ],
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
@@ -79,6 +91,18 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.merge.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/merge",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
                 }
               ],
               "baseHref": "/phoenix/",
@@ -110,6 +134,18 @@
                   "with": "src/environments/environment.dstv.ts"
                 }
               ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/dstv",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
+                }
+              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
@@ -139,6 +175,18 @@
                   "with": "src/environments/environment.voot.ts"
                 }
               ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/voot",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
+                }
+              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
@@ -166,6 +214,18 @@
                 {
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.zee5.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/zee5",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
                 }
               ],
               "baseHref": "/phoenix/",
