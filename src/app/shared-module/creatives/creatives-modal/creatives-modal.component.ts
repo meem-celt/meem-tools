@@ -165,9 +165,8 @@ export class CreativesModalComponent {
   }
 
   /* Load Existing Creatives for Edit Flow */
-  loadExistingCreatives(ads) {
-
-    ads.forEach((ad, index) => {
+  async loadExistingCreatives(ads) {
+    for (let [index, ad] of ads.entries()) {
       let obj = {
         'type': null,
         'file': null,
@@ -180,9 +179,9 @@ export class CreativesModalComponent {
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
       formFields = this.fieldCS.toFormFieldObjects(formFields);
       this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
-
+      
       // Get the creative details
-      this.service.getVPCreative(ad.id).toPromise().then(result => {
+      await this.service.getVPCreative(ad.id).toPromise().then(result => {
         let creative = result.results[0];
 
         if (creative) {
@@ -221,12 +220,11 @@ export class CreativesModalComponent {
             form.controls['url'].setValue(event.url);
             array.push(form);
           })
-
-          this.files.push(ad);
-          this.overallForm.push(newForm);
         })
+        this.files.push(ad);
+        this.overallForm.push(newForm);
       })
-    })
+    }
   }
 
   ngOnDestroy() {
