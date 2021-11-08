@@ -801,6 +801,10 @@ export class ApiService {
     return this.http.patch<any>(this.config.adservers + 'vp_asset/' + id + '/', data, { headers: new HttpHeaders() })
   }
 
+  getVPAsset(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_asset/' + id + '/', { headers: new HttpHeaders() })
+  }
+
   patchVPCreative(data, id): Observable<any> {
     return this.http.patch<any>(this.config.adservers + 'vp_creative/' + id + '/', data, { headers: this.headers })
   }

@@ -20,12 +20,12 @@
         </ng-container>
     </div>
     <div *ngSwitchCase="'Placeholder'">
-        <label class="text-uppercase ts6">Add File or Link</label>
+        <label class="text-uppercase ts6">Add Link or File</label>
         <div class="row m-0">
             <button (click)="handleLinkClick('link')" type="button" class="btn btn-link p-0 mr-2 shadow-none">
                 <span class="add sbh-14">+ Add Link</span>
             </button>
-            <button (click)="file.click()" type="button" class="btn btn-link p-0 mr-2 shadow-none">
+            <button (click)="file.click()" type="button" class="btn btn-link p-0 mx-2 shadow-none">
                 <span class="add sbh-14">+ Add File</span>
             </button>
             <input (change)="handleFileUpload(file.files[0])" [hidden]="true" type="file" accept="*" #file>
