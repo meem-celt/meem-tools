@@ -7,8 +7,6 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
     selector: 'app-campaign-detail',
@@ -38,7 +36,7 @@ export class CampaignDetailComponent {
     goalClickId: number;
     goalPaneToggle = false;
     editButtonToggle: boolean = false;
-    adServer = "Invidi";
+    adServer;
     campaignTargetingData;
     targetingType = "campaign";
     isTargeting = true;
@@ -54,9 +52,7 @@ export class CampaignDetailComponent {
         private router: Router,
         private dataShare: DataShareService,
         private breadcrumbService: BreadcrumbService,
-        private mixpanelService: MixpanelService,
-        private preferences: PrefrencesService,
-        private utilService: UtilsService) {
+        private mixpanelService: MixpanelService) {
         this.route.params.subscribe(params => {
             this.id = params['id'];
             this.getBaseData();
@@ -100,21 +96,12 @@ export class CampaignDetailComponent {
 
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions,widget_data';
-        /* For Invidi Targeting */
-        params['fields'] = params['fields'] + ',vpPriority,vpFrontLoad,vpOverrideGlobalContentTargeting,vpOverrideGlobalTagTargeting,vpOverrideGlobalGeoTargeting,vpOverrideGlobalFrequencyTargeting,vpOverrideGlobalTimeTargeting';
+        params['show_all_fields'] = 'true';
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
-            this.campaignTargetingData = {
-                'vpPriority': result['vpPriority'],
-                'vpFrontLoad': result['vpFrontLoad'],
-                'vpOverrideGlobalContentTargeting': result['vpOverrideGlobalContentTargeting'],
-                'vpOverrideGlobalTagTargeting': result['vpOverrideGlobalTagTargeting'],
-                'vpOverrideGlobalGeoTargeting': result['vpOverrideGlobalGeoTargeting'],
-                'vpOverrideGlobalFrequencyTargeting': result['vpOverrideGlobalFrequencyTargeting'],
-                'vpOverrideGlobalTimeTargeting': result['vpOverrideGlobalTimeTargeting']
-            }
+            this.adServer = result['adServer'];
+            this.campaignTargetingData = result;
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({

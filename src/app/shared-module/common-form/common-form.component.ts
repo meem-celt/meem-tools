@@ -306,7 +306,6 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
-            console.log(value, 'abcd');
             Object.assign(this.currentValues, {[field['key']]: value});
             if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
                 return;
