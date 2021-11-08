@@ -90,6 +90,9 @@ export class CreativesService {
                             this.addSnackbar("Creative could not be created");
                             return false;
                         })
+                    }).catch(error => {
+                        this.addSnackbar("Creative could not be created");
+                        return false;
                     })
                 } else if (submissionData['type'] === 'thirdparty') {
                     // Step 3.1 : Prep the data for third-party 
