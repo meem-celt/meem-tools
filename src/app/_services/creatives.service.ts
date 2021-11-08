@@ -97,6 +97,7 @@ export class CreativesService {
                         vastUri: submissionData['vastUri'],
                         omsAd: submissionData['omsAd'],
                         type: submissionData['type'],
+                        clickDestinationUri: submissionData['clickDestinationUri'],
                         insertionPoint: submissionData['insertionPoint'],
                         vpaidStrict: submissionData['vpaidStrict'],
                         vpaidCountdown: submissionData['vpaidCountdown']
@@ -112,6 +113,7 @@ export class CreativesService {
                     let creativeData = {
                         omsAd: submissionData['omsAd'],
                         type: submissionData['type'],
+                        clickDestinationUri: submissionData['clickDestinationUri'],
                         insertionPoint: submissionData['insertionPoint']
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
