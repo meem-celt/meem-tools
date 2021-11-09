@@ -63,7 +63,9 @@
                   "glob": "**/*",
                   "input": "src/assets",
                   "output": "/assets"
-                }
+                },
+                "src/favicon.ico",
+                "src/manifest.json"
               ],
               "optimization": true,
               "outputHashing": "all",
@@ -103,7 +105,9 @@
                   "glob": "**/*",
                   "input": "src/assets",
                   "output": "/assets"
-                }
+                },
+                "src/favicon.ico",
+                "src/manifest.json"
               ],
               "baseHref": "/phoenix/",
               "optimization": true,
@@ -144,7 +148,9 @@
                   "glob": "**/*",
                   "input": "src/assets",
                   "output": "/assets"
-                }
+                },
+                "src/favicon.ico",
+                "src/manifest.json"
               ],
               "baseHref": "/phoenix/",
               "optimization": true,
@@ -185,7 +191,9 @@
                   "glob": "**/*",
                   "input": "src/assets",
                   "output": "/assets"
-                }
+                },
+                "src/favicon.ico",
+                "src/manifest.json"
               ],
               "baseHref": "/phoenix/",
               "optimization": true,
@@ -226,7 +234,9 @@
                   "glob": "**/*",
                   "input": "src/assets",
                   "output": "/assets"
-                }
+                },
+                "src/favicon.ico",
+                "src/manifest.json"
               ],
               "baseHref": "/phoenix/",
               "optimization": true,
