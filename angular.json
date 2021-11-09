@@ -67,6 +67,7 @@
                 "src/favicon.ico",
                 "src/manifest.json"
               ],
+              "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
