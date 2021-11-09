@@ -307,6 +307,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           if(index==-1){
             this.options = this.options.concat(result.results);
           }
+          this.options = this.options
+                            .concat(result.results)
+                            .filter((val, index, array) => array.findIndex(opt => (opt.id === val.id)) === index);
           this.setParamsForFilteringData();
           if (this.isMetaDataId && this.data) {
             let filterIdsArr = [];
