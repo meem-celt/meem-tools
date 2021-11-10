@@ -68,7 +68,7 @@ export class BasicDetailsComponent implements OnInit {
 
   loadFormData(id) {
     if (this.formAPI) {
-      this.service.getLineItem(id).subscribe(result => {
+      this.service.getLineItem(id, '?depth=1').subscribe(result => {
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
