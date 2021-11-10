@@ -5,7 +5,6 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
-import { format } from 'date-fns';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
@@ -85,7 +84,7 @@ export class UploadModalComponent {
           this.insidePane = true;
         }
         this.formGroupName = result['formGroupName'];
-        this.parentRecordId = result['recordId']
+        this.parentRecordId = result['recordId'];
         this.isNewRecord = result['recordId']? false: true;
         this.isGenericComponent = result['isGenericComponent'];
         this.isChannelsComponent = result['isChannelsComponent'];
@@ -230,7 +229,6 @@ export class UploadModalComponent {
       this.dataShare.setLoaderState({ loading: false });
       return;
     }
-    let lead = localStorage.getItem('leadId');
     let form;
 
     this.successUpload = 0;
@@ -269,7 +267,7 @@ export class UploadModalComponent {
             } else {
               form = new FormData();
               form.append('name', doc['name']);
-              form.append('lead', lead);
+              form.append('lead', this.parentRecordId);
             }
           }
         }
@@ -309,7 +307,6 @@ export class UploadModalComponent {
     if (!this.insidePane) {
       this.dataShare.setLoaderState({ loading: true });
     }
-    let lead;
     let form;
     this.successUpload = 0;
     this.overallForm.setErrors({ 'invalid': true });
@@ -327,12 +324,6 @@ export class UploadModalComponent {
       }
     }
 
-    if (this.insidePane && this.navigateId) {
-      lead = this.navigateId;
-    } else {
-      lead = localStorage.getItem('leadId');
-    }
-
     // Upload each of the files.
     if (this.overallForm.value.length > 0) {
       this.uploadOverallFormLength = this.overallForm.value.length;
@@ -346,7 +337,7 @@ export class UploadModalComponent {
           form = this.fieldCS.toFormDataFromJSON(values);
           form.append('document', this.files[index], this.files[index]['name']);
           this.checkForMetaParams(form, doc);
-          form.append('lead', lead);
+          form.append('lead', (this.insidePane && this.navigateId) ? this.navigateId : this.pageId);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -374,7 +365,7 @@ export class UploadModalComponent {
               form = new FormData();
               form.append('document', this.files[index], this.files[index]['name']);
               form.append('name', doc['name']);
-              form.append('lead', lead);
+              form.append('lead', (this.insidePane && this.navigateId) ? this.navigateId : this.pageId);
             }
           }
         }
