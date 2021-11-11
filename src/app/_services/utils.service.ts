@@ -472,7 +472,7 @@ export class UtilsService {
 
     if (res && res.hasOwnProperty('errors') && res['errors'].length > 0) {
       res.errors.forEach(error => {
-        list.concat(error.errorList);
+        list = list.concat(error.errorList);
       });
     }
 
