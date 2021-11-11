@@ -318,6 +318,7 @@ export class UtilsService {
           });
           switch (editConfig['type']) {
             case 'bulkWizard':
+              this.modalService['data'] = {id: 12,name: editConfig['key']};
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(BulkWizardComponent, {
                 id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
@@ -465,5 +466,17 @@ export class UtilsService {
 
   getStrWithoutUnderscores(key: string) {
     return key.toUpperCase().split('_').join(' ');
+  }
+
+  errorToList(res: any): string[] {
+    let list = [];
+
+    if (res && res.hasOwnProperty('errors') && res['errors'].length > 0) {
+      res.errors.forEach(error => {
+        list.concat(error.errorList);
+      });
+    }
+
+    return list;
   }
 }

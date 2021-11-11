@@ -74,7 +74,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isTargetingButtonDisabled = false;
   formGroup;
   result: any;
-  showMax: number = 2;
+  showMax: number = 5;
   initialLoaded: boolean;
   initialTabLoaded: boolean = false;
   entityTabload = false;
@@ -83,7 +83,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isEntityTabExpanded = false;
   showEntityTab = false;
   entityTabSubscription;
-
+  currentTab: any;
   loadFromSubscription: string;
 
   constructor(private service: ApiService,
@@ -203,6 +203,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   loadTab(activeTab, dynamicTab = false) {
+    this.currentTab = activeTab;
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
@@ -631,7 +632,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             this.loadTab(this.data[0]);
           }
         } else {
-          this.loadTab(this.data[0]);
+          if(this.currentTab){
+            this.loadTab(this.currentTab);
+          }else{
+            this.loadTab(this.data[0]);
+          }
+          
         }
       }
       this.isShowAble = this.result[0].isShowAble;
@@ -643,11 +649,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   calculateTabWidth(tabContainerWidth: number) {
     if (this.loopValue !== undefined && this.loopValue.length > 0) {
       this.showMax = this.getMaxIndex(this.loopValue, true, tabContainerWidth);
-      this.getTabs();
     } else {
       if (this.result && Array.isArray(this.result) && this.result.length > 0) {
         this.showMax = this.getMaxIndex(this.result[0]['tab'], false, tabContainerWidth);
-        this.getTabs();
       }
     }
   }
@@ -661,6 +665,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       if (tabContainerWidth) {
         this.calculateTabWidth(tabContainerWidth * 0.7);
         this.initialLoaded = false;
+        this.getTabs();
       }
     } else {
       if (!this.initialLoaded) {

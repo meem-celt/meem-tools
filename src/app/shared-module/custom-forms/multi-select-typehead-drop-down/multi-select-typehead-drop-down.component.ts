@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise, debounceTime } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 
 @Component({
@@ -39,6 +40,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   @ViewChild('scrollBottom') private scrollBottom: ElementRef;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
+    private route: Router,
     private utilsService: UtilsService) {
   }
 
@@ -76,6 +78,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
+    this.checkIfAppendId();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
@@ -91,15 +94,15 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     }
     if (this.form && !this.form['isEditForm']) {
       setTimeout(res => {
-        const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+        const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields, this.form);
         value().then(data => {
           if (data) {
-              if (this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
-                this.setValue(data); this.updateValue([data]);
-              }
+            if (this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+              this.setValue(data); this.updateValue([data]);
+            }
           }
         });
-      },500);
+      }, 500);
     }
     this.cdr.detectChanges();
   }
@@ -109,6 +112,14 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       obj[key] = this.params[key];
       return obj;
     }, {});
+  }
+
+  checkIfAppendId() {
+    if (this.fields.metaData['appendId']) {
+      let routes = this.route.url.split('/');
+      const pageId = routes[routes.length - 1];
+      this.fields.url += pageId + '&';
+    }
   }
 
   updateControllerValueIfOnlyIDExists() {
@@ -185,6 +196,21 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           }
         }
       });
+    }
+  }
+
+  setValueByUrlParams() {
+    if (this.fields.metaData['setValueByUrlParams']) {
+      let routes = this.route.url.split('/');
+      const pageId = routes[routes.length - 1];
+      console.log(this.route.url, this.fields.metaData['routeURL']);
+      if (this.route.url.includes(this.fields.metaData['routeURL'])) {
+        this.service.getBaseURL(this.fields['url'] + this.fields.metaData['url'] + pageId).subscribe(res => {
+          if (res) {
+            this.form.controls[this.fields.key].setValue(res);
+          }
+        });
+      }
     }
   }
 
@@ -304,9 +330,12 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
           var index = this.options.findIndex(ele => ele.name === result.results[0].name);
-          if(index==-1){
+          if (index == -1) {
             this.options = this.options.concat(result.results);
           }
+          this.options = this.options
+                            .concat(result.results)
+                            .filter((val, index, array) => array.findIndex(opt => (opt.id === val.id)) === index);
           this.setParamsForFilteringData();
           if (this.isMetaDataId && this.data) {
             let filterIdsArr = [];
@@ -363,12 +392,12 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
                 this.form.controls[this.fields.key].setValue(null);
               }
               if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
-              && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
-              this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
-              if(selectedValue && !selectedValue.hasOwnProperty('id') && !isNaN(selectedValue)) {
-                this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue });
+                && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
+                this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
+                if (selectedValue && !selectedValue.hasOwnProperty('id') && !isNaN(selectedValue)) {
+                  this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue });
+                }
               }
-            }
             }
           }
         );
@@ -452,7 +481,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
       this.cdr.detectChanges();
-      if(this.scrollBottom) {
+      if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }
       this.valueChange.emit(excludedata);
