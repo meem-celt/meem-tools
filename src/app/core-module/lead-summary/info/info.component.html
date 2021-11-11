@@ -1,15 +1,15 @@
 <div class="row flex-column col h-100 px-0 m-0">
     <app-skelton-loader *ngIf="!loaded" height="94" mClass='mb-3' backgroundColor="#2E3146"
         backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div class="col card rounded mb-3" *ngIf="loaded && widgets.Campaign" @top-half>
+    <div class="col card rounded mb-3" *ngIf="loaded && widgets" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
             <span class="icon t-16 icon2-campaign"></span><span
-                class="t-14 pw-color ml-2 text-capitalize">Campaigns</span>
+                class="t-14 pw-color ml-2 text-capitalize">{{ getTitle(widgets,0) }}</span>
         </div>
-        <div class="row loadingAnim" *ngIf="widgets.Campaign">
-            <div class="col-4 vertical-line-end cursor" [ngClass]="data.pos==='1' ? 'danger' : 'bgcolor'" *ngFor="let data of sortArrayAsc(widgets.Campaign)" (click)="getDynamicTab(data.key)">
-                <span class="t-18" [ngClass]="data.pos==='1' ? '' : 'pw-color'"> {{ data.count }}</span>
-                <span class="sbh-10 mt-1" [ngClass]="data.pos==='1' ? '' : 'sgt-color'" appEllipses>{{data.name}}
+        <div class="row loadingAnim" *ngIf="widgets">
+            <div class="col-4 vertical-line-end cursor" [ngClass]="data.ypos=='0' ? 'danger' : 'bgcolor'" *ngFor="let data of filterAndSort(widgets,0)" (click)="getDynamicTab(data.key)">
+                <span class="t-18" [ngClass]="data.ypos=='0' ? '' : 'pw-color'"> {{ data.count }}</span>
+                <span class="sbh-10 mt-1" [ngClass]="data.ypos=='0' ? '' : 'sgt-color'" appEllipses>{{data.name}}
                     <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>
                 </span>
             </div>
@@ -18,15 +18,15 @@
 
     <app-skelton-loader *ngIf="!loaded" height="94" mClass='mb-3' backgroundColor="#2E3146"
         backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div class="col card rounded mb-3" *ngIf="loaded && widgets.Lead" @top-half>
+    <div class="col card rounded mb-3" *ngIf="loaded && widgets" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
             <span class="icon icon2-leads"></span>
-            <span class="t-14 pw-color ml-2 text-capitalize">{{ 'Lead' | clientNameConvention | async }}s</span>
+            <span class="t-14 pw-color ml-2 text-capitalize">{{ getTitle(widgets,1) }}</span>
         </div>
-        <div class="row loadingAnim" *ngIf="widgets.Lead">
-            <div class="col-4 vertical-line-end cursor" [ngClass]="data.pos==='2' ? 'warning' : 'bgcolor'" *ngFor="let data of sortArrayAsc(widgets.Lead)" (click)="getDynamicTab(data.key)">
-                <span class="t-18" [ngClass]="data.pos==='2' ? '' : 'pw-color'"> {{ data.count }}</span>
-                <span class="sbh-10 mt-1" [ngClass]="data.pos==='2' ? '' : 'sgt-color'" appEllipses>{{data.name}}
+        <div class="row loadingAnim" *ngIf="widgets">
+            <div class="col-4 vertical-line-end cursor" [ngClass]="data.ypos==='1' ? 'warning' : 'bgcolor'" *ngFor="let data of filterAndSort(widgets,1)" (click)="getDynamicTab(data.key)">
+                <span class="t-18" [ngClass]="data.ypos==='1' ? '' : 'pw-color'"> {{ data.count }}</span>
+                <span class="sbh-10 mt-1" [ngClass]="data.ypos==='1' ? '' : 'sgt-color'" appEllipses>{{data.name}}
                     <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>
                 </span>
             </div>
@@ -35,15 +35,15 @@
 
     <app-skelton-loader *ngIf="!loaded" height="97" backgroundColor="#2E3146" bottom='0'
         backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div class="col card rounded" *ngIf="loaded && widgets.Goal" @top-half>
+    <div class="col card rounded" *ngIf="loaded && widgets" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
             <span class="icon icon2-goals"></span>
-            <span class="t-14 pw-color ml-2 text-capitalize">Goals</span>
+            <span class="t-14 pw-color ml-2 text-capitalize">{{ getTitle(widgets,2) }}</span>
         </div>
-        <div class="row loadingAnim" *ngIf="widgets.Goal">
-            <div class="col-4 vertical-line-end cursor" [ngClass]="data.pos==='3' ? 'info' : 'bgcolor'" *ngFor="let data of sortArrayAsc(widgets.Goal)" (click)="getDynamicTab(data.key)">
-                <span class="t-18" [ngClass]="data.pos==='3' ? '' : 'pw-color'"> {{ data.count }}</span>
-                <span class="sbh-10 mt-1" [ngClass]="data.pos==='3' ? '' : 'sgt-color'" appEllipses>{{data.name}}
+        <div class="row loadingAnim" *ngIf="widgets">
+            <div class="col-4 vertical-line-end cursor" [ngClass]="data.ypos==='2' ? 'info' : 'bgcolor'" *ngFor="let data of filterAndSort(widgets,2)" (click)="getDynamicTab(data.key)">
+                <span class="t-18" [ngClass]="data.ypos==='2' ? '' : 'pw-color'"> {{ data.count }}</span>
+                <span class="sbh-10 mt-1" [ngClass]="data.ypos==='2' ? '' : 'sgt-color'" appEllipses>{{data.name}}
                     <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>
                 </span>
             </div>

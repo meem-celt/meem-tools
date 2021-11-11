@@ -15,7 +15,7 @@ export class InfoComponent implements OnInit {
   @Input() public pageName;
   tabConfig = 'InfoWidget';
   loaded = false;
-  widgets: any;
+  widgets: any = [];
 
   // Mixpanel
   startTime: number;
@@ -24,11 +24,6 @@ export class InfoComponent implements OnInit {
   objectData: [];
   constructor(private service: ApiService, private mixpanelService: MixpanelService,
     private utils: UtilsService,private dataShare: DataShareService) {
-      this.widgets = {
-        "Campaign": [],
-        "Goal": [],
-        "Lead": []
-      }
       this.getData();
      }
      
@@ -40,31 +35,32 @@ export class InfoComponent implements OnInit {
     this.startTime = new Date().getTime();
     this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
       let widget = result[0].tab;
-      Object.keys(this.widgets).forEach(key => {
-        let filter = widget.filter(ele => ele.dt_name === key);
-        let info: any;
-        filter.forEach(tab => {
-          if (tab.hasOwnProperty('meta') && tab.meta.hasOwnProperty('widget')) {
-            this.service.getWidgetCount(tab.countEndPoint).subscribe(res => {
-              info = {};
-              info['key'] = tab.name;
-              info['pos'] = tab.meta.widget.pos;
-              info['name'] = this.getCapitalize(tab.meta.widget.name);
-              info['count'] = res;
-              this.widgets[key].push(info);
-            },(error=>{
-              info = {};
-              info['key'] = tab.name;
-              info['pos'] = tab.meta.widget.pos;
-              info['name'] = this.getCapitalize(tab.meta.widget.name);
-              info['count'] = 0;
-              this.widgets[key].push(info);
-            }));
-          }
-        })
-      })
-    this.endTime = new Date().getTime();
-    this.mixpanelWidgetEvent();
+      let info: any;
+      widget.forEach(tab => {
+        if (tab.hasOwnProperty('meta') && tab.meta.hasOwnProperty('widget')) {
+          this.service.getWidgetCount(tab.countEndPoint).subscribe(res => {
+            info = {};
+            info['key'] = tab.name;
+            info['xpos'] = tab.meta.widget.xpos;
+            info['ypos'] = tab.meta.widget.ypos;
+            info['name'] = this.getCapitalize(tab.meta.widget.name);
+            info['count'] = res;
+            info['title'] = tab.meta.widget.title;
+            this.widgets.push(info);
+          }, (error => {
+            info = {};
+            info['key'] = tab.name;
+            info['xpos'] = tab.meta.widget.xpos;
+            info['ypos'] = tab.meta.widget.ypos;
+            info['name'] = this.getCapitalize(tab.meta.widget.name);
+            info['count'] = 0;
+            info['title'] = tab.meta.widget.title;
+            this.widgets.push(info);
+          }));
+        }
+      });
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
     setTimeout(() => {
       this.loaded = true;
@@ -94,11 +90,18 @@ export class InfoComponent implements OnInit {
     })
   }
 
-  sortArrayAsc(obj) {
-    obj.sort(function (a, b) {
-      return a.pos - b.pos;
+
+  filterAndSort(widgetData, xpos) {
+    let data = widgetData.filter(ele => ele.xpos == xpos);
+    data.sort(function (a, b) {
+      return a.ypos - b.ypos;
     });
-    return obj;
+    return data;
+  }
+
+  getTitle(widgetData, xpos) {
+    let data = widgetData.filter(ele => ele.xpos == xpos && ele.ypos == '0');
+    return data[0].title;
   }
 
   getCapitalize(str) {
