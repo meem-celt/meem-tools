@@ -15,8 +15,7 @@ export class InfoComponent implements OnInit {
   @Input() public pageName;
   tabConfig = 'InfoWidget';
   loaded = false;
-  widgets: any = [];
-
+  widgets = [[],[],[]];
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -46,7 +45,8 @@ export class InfoComponent implements OnInit {
             info['name'] = this.getCapitalize(tab.meta.widget.name);
             info['count'] = res;
             info['title'] = tab.meta.widget.title;
-            this.widgets.push(info);
+            let ind = Number(tab.meta.widget.xpos);
+            this.widgets[ind].push(info);
           }, (error => {
             info = {};
             info['key'] = tab.name;
@@ -55,7 +55,8 @@ export class InfoComponent implements OnInit {
             info['name'] = this.getCapitalize(tab.meta.widget.name);
             info['count'] = 0;
             info['title'] = tab.meta.widget.title;
-            this.widgets.push(info);
+            let ind = Number(tab.meta.widget.xpos);
+            this.widgets[ind].push(info);
           }));
         }
       });
@@ -91,17 +92,38 @@ export class InfoComponent implements OnInit {
   }
 
 
-  filterAndSort(widgetData, xpos) {
-    let data = widgetData.filter(ele => ele.xpos == xpos);
-    data.sort(function (a, b) {
+  sortArrayAsc(widgetData) {
+    widgetData.sort(function (a, b) {
       return a.ypos - b.ypos;
     });
-    return data;
+    return widgetData;
   }
 
   getTitle(widgetData, xpos) {
     let data = widgetData.filter(ele => ele.xpos == xpos && ele.ypos == '0');
-    return data[0].title;
+    if (data.length > 0) {
+      return data[0].title;
+    }
+  }
+
+  get widgetsData() {
+    if (this.loaded) {
+      return this.widgets;
+    }
+  }
+
+  getCustomCss(data, element) {
+    switch (element) {
+      case 'div':
+        if (data.xpos === "0" && data.ypos === "0") { return 'danger' }
+        else if (data.xpos === "1" && data.ypos === "1") { return 'warning' }
+        else if (data.xpos === "2" && data.ypos === "2") { return 'info' }
+        else return 'bgcolor';
+      case 'span1': if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
+      else return 'pw-color';
+      case 'span2': if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
+      else return 'sgt-color';
+    }
   }
 
   getCapitalize(str) {
