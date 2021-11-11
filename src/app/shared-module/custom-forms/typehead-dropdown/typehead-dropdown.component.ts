@@ -635,7 +635,13 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   setSearchFilterByLocalStorageKey() {
     if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
       this.next = 0;
-      this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      if (this.fields.metaData['checkFromSessionStorage'] && this.fields.metaData['wizardLookSessionStorageKey']) {
+        let storageKey = this.fields.metaData['wizardLookSessionStorageKey']
+        let id = JSON.parse(sessionStorage.getItem(storageKey))[this.fields.metaData['localStorageKey']];
+        this.params[this.fields.metaData['localStorageKeyField']] = id;
+      } else {
+        this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      }
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
         this.getData();
       }
