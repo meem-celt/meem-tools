@@ -48,6 +48,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   validationReady = false;
   isAutoCreate = false;
   isAutoCreateChanged = false;
+  leadType: any;
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
@@ -64,6 +65,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.setAdServerFilters(data['leadType']['name']);
       this.overridePageTitle(data['leadType']['name']);
       this.overrideType(data['leadType']['name']);
+      this.leadType = data['leadType'];
       this.setGoalDefaultDFP();
     }
     this.dataShare.getBulkUploadValidationReady().subscribe(result => {
@@ -139,7 +141,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   setGoalDefaultDFP() {
     let params = {
-      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,lineItemType,companionDeliveryOption,goalLimitType',
+      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,lineItemType,companionDeliveryOption,goalLimitType,leadType',
       'depth': 1,
       'noPagination': true
     }
