@@ -37,10 +37,10 @@ export class AnalyticsComponent {
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
-        if (!event['url'].includes('/login') && !this.mixpanelService.superProperties) {
+        if (!this.mixpanelService.superProperties) {
           if (localStorage.getItem('userProfileDetails')) {
             this.mixpanelService.addSuperProperties();
-          } else {
+          } else if (localStorage.getItem('currentUser')) {
             this.newSuperProperties();
           }
           this.getSessionData();
@@ -115,22 +115,22 @@ export class AnalyticsComponent {
       previousPage: this.previousPage,
       currentPage: this.currentPage,
       timeSpentOnPageStart1: this.timeSpentOnPageStart1,
-      timeSpentOnPageStart2: this.timeSpentOnPageStart2,
-      timeSpentOnPageEnd: this.timeSpentOnPageEnd
+      timeSpentOnPageStart2: this.timeSpentOnPageStart2
     };
 
     sessionStorage.setItem('mixpanelAnalytics', JSON.stringify(obj));
   }
 
   getSessionData() {
-    let obj;
-    obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
-
-    this.previousPage = obj.previousPage;
-    this.currentPage = obj.currentPage;
-    this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
-    this.timeSpentOnPageStart2 = obj.timeSpentOnPageStart2;
-    this.timeSpentOnPageEnd = obj.timeSpentOnPageEnd;
+    if (sessionStorage.getItem('mixpanelAnalytics')) {
+      let obj;
+      obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
+  
+      this.previousPage = obj.previousPage;
+      this.currentPage = obj.currentPage;
+      this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
+      this.timeSpentOnPageStart2 = obj.timeSpentOnPageStart2;
+    }
   }
 
   newSuperProperties() {
