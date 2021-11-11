@@ -20,6 +20,9 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
+      if (this.form.controls[this.fields.key].value !== undefined) {
+        this.active = Boolean(this.form.controls[this.fields.key].value);
+      }
       this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
         if (value!== undefined) {
           this.active = Boolean(value);
