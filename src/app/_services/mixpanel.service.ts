@@ -174,7 +174,7 @@ export class MixpanelService {
       'Success': success,
       'FailureReason': error
     };
-    this.track('SidePaneEvent', obj);
+    this.track('WizardEvent', obj);
   }
 
   /***************** TOP ACTION EVENTS **************/
@@ -185,7 +185,7 @@ export class MixpanelService {
       'Success': success,
       'FailureReason': error
     };
-    this.track('SidePaneEvent', obj);
+    this.track('ApprovalEvent', obj);
   }
   
   pushEvent(type: string, success: boolean, error: string[], id: string) {
@@ -195,7 +195,7 @@ export class MixpanelService {
       'Success': success,
       'FailureReason': error
     };
-    this.track('SidePaneEvent', obj);
+    this.track('PushEvent', obj);
   }
 
   /***************** MIXPANEL TRACK **************/
