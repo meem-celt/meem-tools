@@ -308,23 +308,18 @@ export class ListPieWidgetComponent implements OnInit {
       }
       
       for (let i = 0; i < this.data.length; i++) {
-        if ((this.type == 'tickets' && this.data[i]['expected_due_date'] && this.data[i]['expected_due_date'] != null) || (this.type == 'action_items' && this.data[i]['due_date'] && this.data[i]['due_date'] != null)) {
-          if (this.data[i]['status']) {
-            if (this.type == 'tickets') {
-              this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Completed' ? 'Resolved' : (isPast(endOfDay(new Date(this.data[i]['expected_due_date']))) ? 'Overdue' : 'Pending');
-            } else {
-              this.data[i]['status__name'] = this.data[i]['status']['name'] == 'Resolved' ? 'Resolved' : (isPast(endOfDay(new Date(this.data[i]['due_date']))) ? 'Overdue' : 'Pending');
-            }
-            delete this.data[i]['status'];
+        if (this.type == 'tickets') {
+          if (this.data[i]['status'] && this.data[i]['status']['name'] == 'Completed') {
+            this.data[i]['status__name'] = 'Resolved';
           } else {
-            if (this.type == 'tickets') {
-              this.data[i]['status__name'] = isPast(new Date(this.data[i]['expected_due_date'])) ? 'Overdue' : 'Pending';
-            } else {
-              this.data[i]['status__name'] = isPast(new Date(this.data[i]['due_date'])) ? 'Overdue' : 'Pending';
-            }
+            this.data[i]['status__name'] = this.data[i]['expected_due_date'] ? (isPast(endOfDay(new Date(this.data[i]['expected_due_date']))) ? 'Overdue' : 'Pending') : 'Pending';
           }
         } else {
-          this.data[i]['status__name'] = 'Pending';
+          if (this.data[i]['status'] && this.data[i]['status']['name'] == 'Resolved') {
+            this.data[i]['status__name'] = 'Resolved';
+          } else {
+            this.data[i]['status__name'] = this.data[i]['due_date'] ? (isPast(endOfDay(new Date(this.data[i]['due_date']))) ? 'Overdue' : 'Pending') : 'Pending';
+          }
         }
       }
     } else {
@@ -385,23 +380,18 @@ export class ListPieWidgetComponent implements OnInit {
 
       if (this.config['view'] == 'both') {
         for (let i = 0; i < newData.length; i++) {
-          if ((this.type == 'tickets' && newData[i]['expected_due_date'] && newData[i]['expected_due_date'] != null) || (this.type == 'action_items' && newData[i]['due_date'] && newData[i]['due_date'] != null)) {
-            if (newData[i]['status']) {
-              if (this.type == 'tickets') {
-                newData[i]['status__name'] = newData[i]['status']['name'] == 'Completed' ? 'Resolved' : (isPast(endOfDay(new Date(newData[i]['expected_due_date']))) ? 'Overdue' : 'Pending');
-              } else if (this.type == 'action_items') {
-                newData[i]['status__name'] = newData[i]['status']['name'] == 'Resolved' ? 'Resolved' : (isPast(endOfDay(new Date(newData[i]['due_date']))) ? 'Overdue' : 'Pending');
-              }
-              delete newData[i]['status'];
+          if (this.type == 'tickets') {
+            if (newData[i]['status'] && newData[i]['status']['name'] == 'Completed') {
+              newData[i]['status__name'] = 'Resolved';
             } else {
-              if (this.type == 'tickets') {
-                newData[i]['status__name'] = isPast(new Date(newData[i]['expected_due_date'])) ? 'Overdue' : 'Pending';
-              } else if (this.type == 'action_items') {
-                newData[i]['status__name'] = isPast(new Date(newData[i]['due_date'])) ? 'Overdue' : 'Pending';
-              }
+              newData[i]['status__name'] = newData[i]['expected_due_date'] ? (isPast(endOfDay(new Date(newData[i]['expected_due_date']))) ? 'Overdue' : 'Pending') : 'Pending';
             }
           } else {
-            newData[i]['status__name'] = 'Pending';
+            if (newData[i]['status'] && newData[i]['status']['name'] == 'Resolved') {
+              newData[i]['status__name'] = 'Resolved';
+            } else {
+              newData[i]['status__name'] = newData[i]['due_date'] ? (isPast(endOfDay(new Date(newData[i]['due_date']))) ? 'Overdue' : 'Pending') : 'Pending';
+            }
           }
         }
       }
