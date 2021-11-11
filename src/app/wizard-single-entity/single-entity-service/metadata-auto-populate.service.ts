@@ -174,7 +174,15 @@ export class MetaDataAutoPopulateService {
           this.isSetCampaignAdTargetDefaultsDFP = true;
           let wizard = JSON.parse(sessionStorage.getItem("wizard"));
           if (wizard && wizard[meta['lookUpServerKey']] && wizard[meta['lookUpServerKey']]['name'] === meta['lookUpServerValue']) {
-            this.service.getBaseURL(meta['url'] + res['id']).subscribe(data => {
+            let params = {};
+            if (wizard && meta['lookUpForExtarparams']) {
+              meta['lookUpForExtarparams'].forEach(param => {
+                  if(wizard && wizard[param['key']] && wizard[param['key']].hasOwnProperty("id")) {
+                       params[param['value']] = wizard[param['key']]['id'];
+                  }
+              });
+            }
+            this.service.getBaseURL(meta['url'] + res['id'] + '&' + this.service.toQueryParams(params)).subscribe(data => {
               if (data && data.results && data.results.length > 0) {
                 let filterRes = data.results.filter(el => { if (el && el[lookUpKey]) { delete el[lookUpKey] } return el });
                 let mappingObj = meta['mappingObj'];
