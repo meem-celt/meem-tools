@@ -7,7 +7,7 @@
     backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div class="col card rounded mb-3" *ngFor="let widget of widgetsData; let i = index;" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
-            <span class="icon t-16 icon2-campaign"></span><span
+            <span class="icon" [ngClass]="getCustomCss(widget,'icon')"></span><span
                 class="t-14 pw-color ml-2 text-capitalize">{{ getTitle(widget,i) }}</span>
         </div>
         <div class="row loadingAnim">
