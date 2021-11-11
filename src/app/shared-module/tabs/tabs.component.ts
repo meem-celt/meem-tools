@@ -661,9 +661,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     const tableOptions = document.getElementById('menus');
     if (tableOptions) {
       const parentWidth = document.getElementById('tabs').offsetWidth;
-      const tabContainerWidth = parentWidth - tableOptions.offsetWidth;
+      const tabContainerWidth = parentWidth - tableOptions.offsetWidth - 225;
       if (tabContainerWidth) {
-        this.calculateTabWidth(tabContainerWidth * 0.7);
+        this.calculateTabWidth(tabContainerWidth);
         this.initialLoaded = false;
         this.getTabs();
       }
