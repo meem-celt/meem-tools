@@ -24,8 +24,6 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	deliveryData = {};
 	stateData = { "On Track": 0, "Over Performing": 0, "At Risk": 0 };
 	originalOrder = (): number => { return 0; }
-	bookedRevenue = 0;
-	deliveredRevenue = 0;
 	expandDeliveryStatus = false;
 	width = "60%";
 	componentStatus;
@@ -167,10 +165,6 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		this.expandEvent.emit(this.expandDeliveryStatus);
 		this.endTime = new Date().getTime();
 		this.mixpanelWidgetEvent();
-	}
-
-	getPercentage(bookedRevenue, deliveredRevenue) {
-		return Math.round((bookedRevenue / deliveredRevenue) * 100).toString().concat("%");
 	}
 
 	refreshPushStatus() {
