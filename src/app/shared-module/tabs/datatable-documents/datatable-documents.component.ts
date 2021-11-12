@@ -95,6 +95,7 @@ export class DatatableDocumentsComponent implements OnInit {
     switch (form) {
       case 'uploadRODocuments':
         if (this.isConfigDisabled) {
+          this.utilsService.clearToast();
           this.utilsService.setToast('Approvals need to be revoked to be able to add documents for this lead', 'error');
         } else {
           this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': LEAD_UPLOAD_RO });

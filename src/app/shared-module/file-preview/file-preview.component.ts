@@ -58,6 +58,7 @@ export class FilePreviewComponent {
 
   openEditModal() {
     if (this.isConfigDisabled) {
+      this.utilService.clearToast();
       this.utilService.setToast('Approvals need to be revoked to edit this document', 'error');
     } else {
       this.closeModal();
@@ -77,6 +78,7 @@ export class FilePreviewComponent {
 
   openDeleteModal() {
     if (this.isConfigDisabled) {
+      this.utilService.clearToast();
       this.utilService.setToast('Approvals need to be revoked to delete this document', 'error');
     } else {
       this.dataShare.showDialogBox({
