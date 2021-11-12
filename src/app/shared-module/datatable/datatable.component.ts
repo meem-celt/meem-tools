@@ -606,7 +606,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.loadingIndicator = false;
             this.initialLoad = false;
             this.outputRowCount(updateAllCount);
-            this.getExpandSwapDataForMetrics();
             this.toggleMinHeight();
             this.endTime = new Date().getTime();
             this.mixPanelDataTableUpdatedEvent();
@@ -635,33 +634,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.table) {
       this.table.recalculate();
     }
-  }
-
-
-  getExpandSwapDataForMetrics() {
-    let swapLimit = 20;
-    let submissionParams = this.getSubmissionParams();
-
-    if (this.sortingFilter.length > 0) {
-      submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
-    }
-
-    if (this.filters['monthSelection__range']) {
-      submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
-      submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
-      delete this.filters['monthSelection__range'];
-    } else if (this.filters['programmaticPartner']) {
-      this.filters['partner__name'] = this.filters['programmaticPartner'];
-      delete this.filters['programmaticPartner'];
-    }
-
-    if (this.limit === 20) {
-      swapLimit = 10;
-    }
-
-    this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, this.offset, this.filters, swapLimit).subscribe((result) => {
-      this.swapRows = [...result['results']];
-    });
   }
 
   outputRowCount(updateAllCount: boolean) {
@@ -727,7 +699,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.loadingIndicator = false;
           this.initialLoad = false;
           this.outputRowCount(false);
-          this.getExpandSwapDataForMetrics();
           this.toggleMinHeight();
         });
     } else {
