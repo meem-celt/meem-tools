@@ -38,23 +38,13 @@ export class InfoComponent implements OnInit {
       widget.forEach(tab => {
         if (tab.hasOwnProperty('meta') && tab.meta.hasOwnProperty('widget')) {
           this.service.getWidgetCount(tab.countEndPoint).subscribe(res => {
-            info = {};
-            info['key'] = tab.name;
-            info['xpos'] = tab.meta.widget.xpos;
-            info['ypos'] = tab.meta.widget.ypos;
-            info['name'] = this.getCapitalize(tab.meta.widget.name);
+            info = { key: tab.name, xpos: tab.meta.widget.xpos, ypos: tab.meta.widget.ypos, name: this.getCapitalize(tab.meta.widget.name), title: tab.meta.widget.title };
             info['count'] = res;
-            info['title'] = tab.meta.widget.title;
             let ind = Number(tab.meta.widget.xpos);
             this.widgets[ind].push(info);
           }, (error => {
-            info = {};
-            info['key'] = tab.name;
-            info['xpos'] = tab.meta.widget.xpos;
-            info['ypos'] = tab.meta.widget.ypos;
-            info['name'] = this.getCapitalize(tab.meta.widget.name);
+            info = { key: tab.name, xpos: tab.meta.widget.xpos, ypos: tab.meta.widget.ypos, name: this.getCapitalize(tab.meta.widget.name), title: tab.meta.widget.title };
             info['count'] = 0;
-            info['title'] = tab.meta.widget.title;
             let ind = Number(tab.meta.widget.xpos);
             this.widgets[ind].push(info);
           }));
@@ -93,10 +83,7 @@ export class InfoComponent implements OnInit {
 
 
   sortArrayAsc(widgetData) {
-    widgetData.sort(function (a, b) {
-      return a.ypos - b.ypos;
-    });
-    return widgetData;
+    return widgetData.sort((a, b) => a.ypos - b.ypos);
   }
 
   getTitle(widgetData, xpos) {
@@ -119,13 +106,16 @@ export class InfoComponent implements OnInit {
         else if (data.xpos === "1" && data.ypos === "1") { return 'warning' }
         else if (data.xpos === "2" && data.ypos === "2") { return 'info' }
         else return 'bgcolor';
-      case 'span1': if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
-      else return 'pw-color';
-      case 'span2': if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
-      else return 'sgt-color';
-      case 'icon' : if(data[0].xpos == '0') {return 't-16 icon2-campaign'}
-      else if(data[0].xpos == '1') {return 'icon2-leads'}
-      else if(data[0].xpos == '2') {return 'icon2-goals'}
+      case 'span1': 
+        if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
+        else return 'pw-color';
+      case 'span2': 
+        if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
+        else return 'sgt-color';
+      case 'icon' : 
+        if(data[0].xpos == '0') {return 't-16 icon2-campaign'}
+        else if(data[0].xpos == '1') {return 'icon2-leads'}
+        else if(data[0].xpos == '2') {return 'icon2-goals'}
     }
   }
 
