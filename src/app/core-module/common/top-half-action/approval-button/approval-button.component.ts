@@ -199,7 +199,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.mixpanelWidgetEvent('approval', 'Submitted', true, ['NA']);
 
           if (this.buttonText == 'Submit For Approval') {
-            this.dataShare.toggleReloadDatatable(true);
+            this.dataShare.setDocumentsTab(true);
           }
         }
       }, err => {

@@ -41,6 +41,7 @@ export class DatatableDocumentsComponent implements OnInit {
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router) {
     this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
       if (result) {
+        this.disabledConfig();
         this.roDocuments = [];
         this.dealGridDocuments = [];
         this.supportingDocuments = [];
@@ -59,6 +60,11 @@ export class DatatableDocumentsComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.disabledConfig();
+    this.loaded = true;
+  }
+
+  disabledConfig() {
     if (this.router.url.includes('leadDetail')) {
       this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
         if (result) {
@@ -76,7 +82,6 @@ export class DatatableDocumentsComponent implements OnInit {
         }
       });
     }
-    this.loaded = true;
   }
 
   getDocuments() {
