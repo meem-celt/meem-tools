@@ -94,6 +94,12 @@ export class CreativesModalComponent {
 
     setTimeout(() => {
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+
+      // Reset form field values
+      this.formFields.forEach(form => {
+        form.value = '';
+      })
+
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
 
       if (event instanceof File) {

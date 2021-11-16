@@ -54,6 +54,10 @@ export class CreativesListComponent {
     this.overallForm.removeAt(index);
     this.creativeIds.splice(index, 1);
     this.files.splice(index, 1);
+
+    if (index > 1) {
+        this.setActiveFileIndex(index - 1);
+    } 
   }
 
   checkIfImage(filename) {
