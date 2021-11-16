@@ -212,17 +212,18 @@ export class CreativesModalComponent {
           let array = new FormArray([]);
           newForm.addControl('trackers', array);
 
-          events.forEach(event => {
+          for (let event of events) {
             let formFields = this.formFields.filter(field => field.metaData['tab'] === "trackers");
             let form = this.fieldCS.toFormGroup(formFields);
 
             form.controls['eventId'].setValue(event.event);
             form.controls['url'].setValue(event.url);
             array.push(form);
-          })
+          }
+
+          this.files.push(ad);
+          this.overallForm.push(newForm);
         })
-        this.files.push(ad);
-        this.overallForm.push(newForm);
       })
     }
   }
