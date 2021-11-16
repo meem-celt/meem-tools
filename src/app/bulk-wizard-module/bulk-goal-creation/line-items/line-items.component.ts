@@ -1,6 +1,7 @@
 import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'bulk-goal-line-items',
@@ -20,9 +21,11 @@ export class LineItemsComponent implements OnChanges {
   bulkNode = 'goals';
   bulkUploadFile: NgxFileDropEntry[] = [];
   revenueTypes: [];
+  isbulkUploadFile = false;
 
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService, private utilsService: UtilsService) {
     this.dealType();
+    this.isbulkUploadFile = this.utilsService.isPageComponentActions('isbulkUploadFile');
   }
 
   ngOnChanges(changes: SimpleChanges) {

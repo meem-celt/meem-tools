@@ -61,6 +61,16 @@ export class UtilsService {
     return pageConfig;
   }
 
+  isPageComponentActions(action) {
+    let isPageComponentAction = false;
+    const pageComponentActions = this.getPageComponentActions();
+    let index = pageComponentActions.findIndex(el => el.name.includes(action));
+    if(index > -1) {
+      isPageComponentAction = true;
+    }
+    return isPageComponentAction;
+  }
+
   getToasterTimeout(msgType) {
     let timeout = 2000;
     let pageComponentActions = this.getPageComponentActions();
