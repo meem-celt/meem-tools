@@ -56,18 +56,26 @@ export class CreativesService {
                 submissionData['trackers'] = [];
     
                 // Step 2 : Create the trackers needed.
-                formData['trackers'].forEach(tracker => {
+                for (let tracker of formData['trackers']) {
                     let obj = {
                         event: tracker['eventId']['id'],
                         url: tracker['url'],
                         omsAd: submissionData['omsAd']
                     }
-                    this.service.createVPOMSAdTracker(obj).toPromise().then(result => {
-                        submissionData['trackers'].push(result.id);
-                    }).catch(error => {
-                        return false;
-                    })
-                })
+                    if (tracker['id']) {
+                        this.service.patchVPOMSAdTracker(obj, tracker['id']).toPromise().then(result => {
+                            submissionData['trackers'] = [...submissionData['trackers'], result.id];
+                        }).catch(error => {
+                            return false;
+                        })
+                    } else {
+                        this.service.createVPOMSAdTracker(obj).toPromise().then(result => {
+                            submissionData['trackers'].push(result.id);
+                        }).catch(error => {
+                            return false;
+                        })
+                    }
+                }
     
                 // Step 3 : Create the creative
                 if (submissionData['type'] === 'standard') {

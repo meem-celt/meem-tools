@@ -114,7 +114,7 @@ export class CreativesModalComponent {
       this.overallForm.push(newForm);
       this.activeFileIndex = this.overallForm.length - 1;
       this.hide = false;
-    }, 500);
+    }, 1000);
   }
 
   handleFileIndexChanged(event) {
@@ -218,6 +218,8 @@ export class CreativesModalComponent {
 
             form.controls['eventId'].setValue(event.event);
             form.controls['url'].setValue(event.url);
+            form.controls['id'].setValue(event.id);
+
             array.push(form);
           }
 

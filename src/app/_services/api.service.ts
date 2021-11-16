@@ -797,6 +797,10 @@ export class ApiService {
     return this.http.patch<any>(this.config.adservers + 'vp_oms_ad_tracker/' + id + '/', data, { headers: this.headers })
   }
 
+  deleteVPOMSAdTracker(id): Observable<any> {
+    return this.http.delete<any>(this.config.adservers + 'vp_oms_ad_tracker/' + id + '/', { headers: this.headers })
+  }
+
   patchVPAsset(data, id): Observable<any> {
     return this.http.patch<any>(this.config.adservers + 'vp_asset/' + id + '/', data, { headers: new HttpHeaders() })
   }

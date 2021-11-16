@@ -2,7 +2,7 @@
     <button (click)="close.emit(true)" class="btn btn-link btn-md pr-3">
         Cancel
     </button>
-    <button (click)="submit.emit(true)" class="btn btn-primary btn-md mr-3">
+    <button [disabled]="!form.valid || disabled" (click)="handleSubmit()" class="btn btn-primary btn-md mr-3">
         Save
     </button>
 </div>
