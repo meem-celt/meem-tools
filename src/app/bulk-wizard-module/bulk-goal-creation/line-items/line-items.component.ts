@@ -25,7 +25,7 @@ export class LineItemsComponent implements OnChanges {
 
   constructor(private api: ApiService, private utilsService: UtilsService) {
     this.dealType();
-    this.isbulkUploadFile = this.utilsService.isPageComponentActions('isbulkUploadFile');
+    this.isbulkUploadFile = this.utilsService.isPageComponentActions('isFileUploadEnabled');
   }
 
   ngOnChanges(changes: SimpleChanges) {
