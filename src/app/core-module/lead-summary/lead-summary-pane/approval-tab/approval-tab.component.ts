@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-approval-tab',
@@ -27,7 +28,8 @@ export class ApprovalTabComponent implements OnInit {
 
   constructor(private apiService: ApiService,
     private dataShare: DataShareService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private mixpanelService: MixpanelService) { }
 
   isLeadApproving = false;
 
@@ -122,16 +124,18 @@ export class ApprovalTabComponent implements OnInit {
             this.isLeadApproving = false;
             this.approvalTable = [];
             this.dataShare.closeDialogBox();
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
+            this.utilService.setToast('Approvals have been revoked successfully', 'success');
             this.dataShare.toggleReloadDatatable(true);
             this.getApprovalStatus(this.leadId);
             this.dataShare.setApprovalRequiredStatus(true);
+            this.mixpanelWidgetEvent('Revoked', true, ['NA']);
           }
         }, err => {
           if(err) {
             this.isLeadApproving = false;
             this.dataShare.closeDialogBox();
-            this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
+            this.utilService.setToast('Approvals have not been revoked', 'error');
+            this.mixpanelWidgetEvent('Revoked', false, this.utilService.errorToList(err['error']));
           }
         });
       }
@@ -178,4 +182,8 @@ export class ApprovalTabComponent implements OnInit {
     });
   }
 
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(type: string, success: boolean, error: string[]) {
+    this.mixpanelService.approvalEvent(type, success, error, this.leadId.toString());
+  }
 }
