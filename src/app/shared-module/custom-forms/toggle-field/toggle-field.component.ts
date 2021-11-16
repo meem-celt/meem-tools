@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -15,9 +15,9 @@ export class ToggleFieldComponent implements AfterViewInit {
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
 
-  constructor(private cdr: ChangeDetectorRef) {
-    document.documentElement.style.setProperty('--toggleFieldTransformValue', "65px");
-  }
+  @ViewChild('toggle') toggleRef: ElementRef;
+
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
       if (this.form.controls[this.fields.key].value !== undefined) {
@@ -35,6 +35,8 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   setCustom() {
+    this.toggleRef.nativeElement.style.width = '90px';
+
     if (this.fields.metaData) {
       if (this.fields.metaData['activeName']) {
         this.activeName = this.fields.metaData['activeName'];
@@ -43,10 +45,11 @@ export class ToggleFieldComponent implements AfterViewInit {
         this.inActiveName = this.fields.metaData['inActiveName'];
       }
       if (this.fields.metaData['width']) {
-        this.width = this.fields.metaData['width'];
-        document.documentElement.style.setProperty('--toggleFieldTransformValue', (this.width - 25).toString().concat("px"));
+        this.toggleRef.nativeElement.style.width = this.fields.metaData['width'] + 'px';
       }
     }
+    
+    this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (this.toggleRef.nativeElement.offsetWidth - 25).toString().concat('px'));
   }
 
   setCustomValue() {
@@ -75,9 +78,4 @@ export class ToggleFieldComponent implements AfterViewInit {
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(this.active);
   }
-
-  get sliderProperty() {
-    return  (this.width - 25).toString().concat('px');
-  }
-
 }
