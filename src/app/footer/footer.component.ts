@@ -10,7 +10,7 @@ export class FooterComponent {
   darkDarkBackgroundPage = ['/dashboard', '/login'];
   fullDarkPage = 'shadow-blue-color';
   isLoginPage = false;
-
+  isLearnPage = false;
 
   constructor(private router: Router) {
     this.checkURL(router.url);
@@ -27,11 +27,17 @@ export class FooterComponent {
     } else {
       this.isLoginPage = false;
     }
+
+    if (url.includes('/learn') || urlAfterRedirects.includes('/learn')) {
+      this.isLearnPage = true;
+    } else {
+      this.isLearnPage = false;
+    }
+
     if (this.darkDarkBackgroundPage.some(el => url.includes(el))) {
       this.fullDarkPage = 'shadow-blue-color';
     } else {
       this.fullDarkPage = 'd-color';
     }
   }
-
 }
