@@ -327,7 +327,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.dataShare.closeDialogBox();
         this.utilService.setToast('Approvals have been revoked successfully', 'success');
         this.checkForLeadApproval();
-        this.dataShare.toggleReloadDatatable(true);
+        this.dataShare.setDocumentsTab(true);
         this.mixpanelWidgetEvent('approval', 'Revoked', true, ['NA']);
       }
     }, err => {
