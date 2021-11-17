@@ -15,7 +15,7 @@ export class LineItemsComponent implements OnInit {
   }
 
   view(id: string) {
-    document.getElementById(id).scrollIntoView();
+    document.getElementById(id).scrollIntoView({behavior: 'smooth', block: 'center'});
   }
 
 }
