@@ -6,6 +6,7 @@ import { Component, OnInit } from '@angular/core';
   styleUrls: ['./learn-nav.component.scss']
 })
 export class LearnNavComponent implements OnInit {
+
   constructor() { }
 
   ngOnInit(): void {
@@ -21,4 +22,5 @@ export class LearnNavComponent implements OnInit {
     script.defer = true;
     body.appendChild(script);
   }
+  
 }

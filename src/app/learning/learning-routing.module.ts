@@ -10,7 +10,7 @@ import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-do
 import { CampaignsComponent } from './campaigns/campaigns.component';
 import { GoalsComponent } from './goals/goals.component';
 import { LineItemsComponent } from './line-items/line-items.component';
-import { OldHomeComponent } from './old-home/old-home.component';
+import { LeadsComponent } from './leads/leads.component';
 import { ProposalsComponent } from './proposals/proposals.component';
 import { TicketsComponent } from './tickets/tickets.component';
 import { AdvertiserDetailComponent } from './advertiser-detail/advertiser-detail.component';
@@ -31,7 +31,7 @@ const routes: Routes = [
   {path: 'campaigns', component: CampaignsComponent, canActivate: [AuthGuard] },
   {path: 'goals', component: GoalsComponent, canActivate: [AuthGuard] },
   {path: 'lineItems', component: LineItemsComponent, canActivate: [AuthGuard] },
-  {path: 'oldHome', component: OldHomeComponent, canActivate: [AuthGuard] },
+  {path: 'leads', component: LeadsComponent, canActivate: [AuthGuard] },
   {path: 'proposals', component: ProposalsComponent, canActivate: [AuthGuard] },
   {path: 'tickets', component: TicketsComponent, canActivate: [AuthGuard] },
   {path: 'advertiserDetail', component: AdvertiserDetailComponent, canActivate: [AuthGuard] },

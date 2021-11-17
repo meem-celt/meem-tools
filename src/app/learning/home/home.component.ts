@@ -9,12 +9,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./home.component.scss']
 })
 export class HomeComponent implements OnInit {
+
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) { }
   
-  ngOnInit() {
+  ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'Learn', 'title': 'Learning' });
     this.breadcrumbService.addBreadcrumb({ type: 'Learn', label: 'Learning', url: this.router.url });
   }
+
 }

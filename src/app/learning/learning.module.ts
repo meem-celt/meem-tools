@@ -12,7 +12,7 @@ import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-do
 import { CampaignsComponent } from './campaigns/campaigns.component';
 import { GoalsComponent } from './goals/goals.component';
 import { LineItemsComponent } from './line-items/line-items.component';
-import { OldHomeComponent } from './old-home/old-home.component';
+import { LeadsComponent } from './leads/leads.component';
 import { ProposalsComponent } from './proposals/proposals.component';
 import { TicketsComponent } from './tickets/tickets.component';
 import { AdvertiserDetailComponent } from './advertiser-detail/advertiser-detail.component';
@@ -35,7 +35,7 @@ import { RevenueReconciliationComponent } from './revenue-reconciliation/revenue
     CampaignsComponent,
     GoalsComponent,
     LineItemsComponent,
-    OldHomeComponent,
+    LeadsComponent,
     ProposalsComponent,
     TicketsComponent,
     AdvertiserDetailComponent,
