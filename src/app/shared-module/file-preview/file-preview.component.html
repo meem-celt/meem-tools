@@ -56,12 +56,12 @@
                         </div>
                     </div>
                     <div class="mx-4">
-                        <div class="t-12 fw-400 p-2 ml-0 mr-3 mb-4 mt-2 font-italic note rounded" *ngIf="isConfigDisabled">
+                        <div class="t-12 fw-400 p-2 ml-2 mt-2 font-italic note rounded" *ngIf="isConfigDisabled">
                             Approvals need to be revoked to edit this document
                         </div>
                     </div>
                     <div class="col-body">
-                        <div class="row m-0">
+                        <div class="row mx-0 my-3">
                             <div class="col-5 ml-auto">
                                 <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
                                         class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
@@ -69,7 +69,7 @@
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
-                        <div *ngIf="docFormGroup === 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                        <div *ngIf="docFormGroup === 'uploadROLeadForm'" class="ml-2 grid-container">
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy" }}
@@ -106,7 +106,7 @@
                             <div class="meta-empty-box-white w-100 h-100">
                             </div>
                         </div>
-                        <div *ngIf="docFormGroup !== 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                        <div *ngIf="docFormGroup !== 'uploadROLeadForm'" class="ml-2 grid-container">
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">-</div>
