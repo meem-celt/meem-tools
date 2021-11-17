@@ -14,4 +14,8 @@ export class AdvertiserDetailComponent implements OnInit {
     this.dataShare.setStickyHeaderTitle({ 'page': 'Learn', 'title': 'Learning' });
   }
 
+  view(id: string) {
+    document.getElementById(id).scrollIntoView();
+  }
+
 }
