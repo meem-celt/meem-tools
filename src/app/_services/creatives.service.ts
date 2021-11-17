@@ -44,6 +44,7 @@ export class CreativesService {
 
         let adData = {
             name: submissionData['name'],
+            enabled: submissionData['enabled'],
             vpDevices: submissionData['vpDevices'],
             campaignAdTarget: submissionData['campaignAdTarget'],
             adOptions: submissionData['adOptions'],
