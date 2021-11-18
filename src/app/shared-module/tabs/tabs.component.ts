@@ -132,6 +132,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           this.removeEntityTab();
         }
       });
+      this.router.events.forEach((event: any) => {
+        this.currentTab = undefined;
+      });
   }
 
   ngAfterViewInit() {
