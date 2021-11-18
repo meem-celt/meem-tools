@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, Input } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { LEAD_UPLOAD_DEAL_GRID, LEAD_UPLOAD_RO, LEAD_UPLOAD_SUPPORTING } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-datatable-documents',
@@ -13,41 +14,38 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./datatable-documents.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class DatatableDocumentsComponent implements OnInit {
-  public loaded: boolean = false;
-  public urlId: string;
+export class DatatableDocumentsComponent implements OnInit, OnDestroy {
+  loaded: boolean = false;
+  urlId: string;
 
-  public reloadSubscription;
+  reloadSubscription: Subscription;
 
   // Document Arrays
-  public roDocuments = [];
-  public dealGridDocuments = [];
-  public supportingDocuments = [];
+  roDocuments = [];
+  dealGridDocuments = [];
+  supportingDocuments = [];
 
   // For File Preview
-  public currentDocArray = [];
-  public currentFormGroup = '';
+  currentDocArray = [];
+  currentFormGroup = '';
 
-  @Input() public roDocUrl = '';
-  @Input() public dealGridUrl = '';
-  @Input() public supportingDocsUrl = '';
+  @Input() roDocUrl = '';
+  @Input() dealGridUrl = '';
+  @Input() supportingDocsUrl = '';
 
-  public uploadFormGroup: string = '';
+  uploadFormGroup: string = '';
 
-  public isConfigDisabled = false;
-  public typeRo = false;
+  isConfigDisabled = false;
+  typeRo = false;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router) {
     this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
       if (result) {
         this.disabledConfig();
-        this.roDocuments = [];
-        this.dealGridDocuments = [];
-        this.supportingDocuments = [];
         this.getDocuments();
       }
-    })
+    });
   }
 
   ngAfterViewInit() {
@@ -66,6 +64,8 @@ export class DatatableDocumentsComponent implements OnInit {
 
   disabledConfig() {
     if (this.router.url.includes('leadDetail')) {
+      this.isConfigDisabled = false;
+
       this.pageConfig.getButtonConfig('isEdit').subscribe(result => {
         if (result) {
           let buttonConfig = [];
@@ -85,6 +85,10 @@ export class DatatableDocumentsComponent implements OnInit {
   }
 
   getDocuments() {
+    this.roDocuments = [];
+    this.dealGridDocuments = [];
+    this.supportingDocuments = [];
+
     this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
       this.roDocuments = [...result.results];
     })
@@ -140,5 +144,9 @@ export class DatatableDocumentsComponent implements OnInit {
         default:
           break;
     }
+  }
+
+  ngOnDestroy() {
+    this.reloadSubscription.unsubscribe();
   }
 }
