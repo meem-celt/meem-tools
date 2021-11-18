@@ -554,7 +554,7 @@ export class RevenueChartLineComponent {
         ChartistVerticalHint({
           valueSuffix: ' ' + this.max_currency.symbol,
           seriesLabel: [],
-          verticalhintOffset: { x: 10, y: this.tooltipOffset }
+          verticalhintOffset: { x: 0, y: this.tooltipOffset }
         })
       )
 
