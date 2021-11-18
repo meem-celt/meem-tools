@@ -49,7 +49,9 @@ export class ToggleFieldComponent implements AfterViewInit {
       }
     }
     
-    this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (this.toggleRef.nativeElement.offsetWidth - 25).toString().concat('px'));
+    setTimeout(() => {
+      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (this.toggleRef.nativeElement.offsetWidth - 25).toString().concat('px'));
+    }, 250);
   }
 
   setCustomValue() {
