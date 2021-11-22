@@ -17,14 +17,19 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   firstOption: Options;
   maxCheckAble: number;
   searchText: string = '';
+  monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+];
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
-  // ngOnChanges(changes: SimpleChanges) {
-  //   this.firstOption = changes.fields.currentValue.options;
-  //   this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
-  //   this.getData();
-  // }
+  ngOnChanges(changes: SimpleChanges) {
+    // this.firstOption = changes.fields.currentValue.options;
+    // this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
+    if(changes.fields.currentValue && !changes.fields.firstChange) {
+      this.getData();
+    }
+  }
 
   ngAfterViewInit() {
     // this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
@@ -61,7 +66,22 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         }
         this.options.splice(0, 0, this.firstOption);
       }
-    } else if (this.fields.key.includes('dimension')) {
+    } else if (this.fields.key.includes('month')) {
+      let currentYear = new Date().getFullYear();
+      const currentMonth = new Date().getMonth()
+      this.options = [];
+      let j=0;
+      
+        for (let i = currentMonth; i >= 0; i--) {
+          this.options.push({ 'id': j++, 'name': this.monthNames[i] + ' ' + currentYear, 'value': {month: (i+1).toString(), year: currentYear.toString()} });
+          
+          //Logic to push previous year months also to the dropdown
+          if(i === 0 && currentYear == new Date().getFullYear()) {
+            currentYear -= 1;
+            i = 12;
+          }
+        }
+      } else if (this.fields.key.includes('dimension')) {
       /* Dimension Filter Options */
       let dimensionFilterOptions = [
         { 'id': 1, 'name': 'Advertiser', 'value': 'advertiser', 'filterValue': 'advertiser__name' },

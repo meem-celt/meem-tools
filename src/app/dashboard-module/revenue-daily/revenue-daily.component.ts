@@ -1,0 +1,69 @@
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
+import { cloneDeep } from 'lodash';
+
+@Component({
+  selector: 'app-revenue-daily',
+  templateUrl: './revenue-daily.component.html',
+  styleUrls: ['./revenue-daily.component.scss'],
+  animations: [topHalfLoadingAnimation]
+})
+export class RevenueDailyComponent implements OnInit {
+
+  initialLoad: boolean = false;
+  resultArrived: boolean = false;
+
+  @Output() public expandDashboardGraph = new EventEmitter();
+
+  /* Dropdown Metric Options */
+  dropdownMetrics = [
+    { label: 'Target', value: 'target' },
+    { label: 'Booked', value: 'booked_revenue' },
+    { label: 'Delivered', value: 'delivered_revenue' }
+  ]
+  dateRangeDropdown = [
+    { label: 'Year', value: 'Year' },
+    { label: 'Month', value: 'Month' }
+  ]
+  
+  selectedDateRange = this.dateRangeDropdown[0];
+  selectedMetric = this.dropdownMetrics[2];
+  selectedDimensionMetric: any;
+  expand: boolean = false;
+  selectedTime = 'Year';
+
+  lineGraph = true;
+  graphHeight;
+  overallParams;
+
+  constructor() {
+    this.initialLoad = true;
+  }
+
+  toggleExpand() {
+    this.expand = !this.expand;
+    this.expandDashboardGraph.emit();
+    this.graphHeight = this.expand ? '598px' : '298px';
+  }
+
+
+  changeMetric(value) {
+    this.selectedMetric = value;
+  }
+
+  ngOnInit() { }
+
+  isResultArrived(event) {
+    if(event) {
+      this.resultArrived = true;
+      this.overallParams = event;
+    }
+  }
+
+  changeDateRange(event) {
+      this.selectedDateRange = event
+      this.selectedTime = event.value;
+      this.selectedMetric = cloneDeep(this.selectedMetric);
+  }
+}
+
