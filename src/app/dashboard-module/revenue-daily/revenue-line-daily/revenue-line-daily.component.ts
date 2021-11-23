@@ -603,7 +603,8 @@ export class RevenueLineDailyComponent {
       this.revenueGraphOptions.plugins.push(
         ChartistVerticalHint({
           valueSuffix: ' ' + this.max_currency.symbol,
-          seriesLabel: []
+          seriesLabel: [],
+          verticalhintOffset: {x: 0, y: 31}
         })
       )
 

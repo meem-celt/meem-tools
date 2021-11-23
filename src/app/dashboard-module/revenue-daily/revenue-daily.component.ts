@@ -43,7 +43,7 @@ export class RevenueDailyComponent implements OnInit {
   toggleExpand() {
     this.expand = !this.expand;
     this.expandDashboardGraph.emit();
-    this.graphHeight = this.expand ? '598px' : '298px';
+    this.graphHeight = this.expand ? '568px' : '268px';
   }
 
 
