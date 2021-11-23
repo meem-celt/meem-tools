@@ -232,6 +232,10 @@ export class TopHeaderComponent implements OnInit {
     this.reportPane = !this.reportPane;
   }
 
+  openHistoryPane() {
+    this.dataShare.toggleHistoryPane({ 'isOpened': true, 'activeURL': this.router.url });
+  }
+
   ngOnDestroy() {
     this.titleSubscription.unsubscribe();
   }
