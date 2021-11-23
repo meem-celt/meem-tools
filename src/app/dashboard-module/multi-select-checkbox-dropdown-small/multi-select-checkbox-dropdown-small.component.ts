@@ -61,17 +61,17 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
         }
         this.options.splice(0, 0, this.firstOption);
       } else {
-        for (let i = 1; i <= 5; i++) {
-          this.options.push({ 'id': i, 'name': String(currentYear - i + 1), 'value': currentYear - i + 1 });
+          for (let i = 1; i <= 5; i++) {
+            this.options.push({ 'id': i, 'name': String(currentYear - i + 1), 'value': currentYear - i + 1 });
+          }
+          this.options.splice(0, 0, this.firstOption);
         }
-        this.options.splice(0, 0, this.firstOption);
-      }
-    } else if (this.fields.key.includes('month')) {
-      let currentYear = new Date().getFullYear();
-      const currentMonth = new Date().getMonth()
-      this.options = [];
-      let j=0;
-      
+      } else if (this.fields.key.includes('month')) {
+        let currentYear = new Date().getFullYear();
+        const currentMonth = new Date().getMonth()
+        this.options = [];
+        let j=1;
+        
         for (let i = currentMonth; i >= 0; i--) {
           this.options.push({ 'id': j++, 'name': this.monthNames[i] + ' ' + currentYear, 'value': {month: (i+1).toString(), year: currentYear.toString()} });
           

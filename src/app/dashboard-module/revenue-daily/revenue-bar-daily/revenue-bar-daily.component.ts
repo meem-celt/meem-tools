@@ -249,7 +249,7 @@ export class RevenueBarDailyComponent {
         this.selectedDimension = this.changeToFirstObjectIfSelectedDimensionNotExist(this.selectedDimension);
       }
       this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
-      this.filterForm.controls['month-bar'].setValue([{ 'id': 0, 'name': this.monthNames[this.currentMonth] + ' ' + this.currentYear, 'value': {month: (this.currentMonth+1).toString(), year: this.currentYear.toString()}}]);
+      this.filterForm.controls['month-bar'].setValue([{ 'id': 1, 'name': this.monthNames[this.currentMonth] + ' ' + this.currentYear, 'value': {month: (this.currentMonth+1).toString(), year: this.currentYear.toString()}}]);
       
       this.changeDimension(this.selectedDimension);
       this.dimensionsLoaded = true;
@@ -347,8 +347,7 @@ export class RevenueBarDailyComponent {
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
-    this.filterForm.controls['month-bar'].setValue([{ 'id': 0, 'name': this.monthNames[this.currentMonth] + ' ' + this.currentYear, 'value': {month: (this.currentMonth+1).toString(), year: this.currentYear.toString()}}]);
-    this.changeDimension(this.selectedDimension);
+    this.filterForm.controls['month-bar'].setValue([{ 'id': 1, 'name': this.monthNames[this.currentMonth] + ' ' + this.currentYear, 'value': {month: (this.currentMonth+1).toString(), year: this.currentYear.toString()}}]);
     this.optionChanged.emit(this.selectedMetric);
   }
 
