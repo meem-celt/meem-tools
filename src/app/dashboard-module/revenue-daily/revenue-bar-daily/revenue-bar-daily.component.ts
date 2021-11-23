@@ -103,7 +103,7 @@ export class RevenueBarDailyComponent {
 
   revenueGraphData = { series: [], labels: [] };
   revenueGraphOptions: IBarChartOptions = {
-    height: '298px',
+    height: '268px',
     width: '100%',
     seriesBarDistance: 30,
     axisX: {
@@ -348,6 +348,7 @@ export class RevenueBarDailyComponent {
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
     this.filterForm.controls['month-bar'].setValue([{ 'id': 1, 'name': this.monthNames[this.currentMonth] + ' ' + this.currentYear, 'value': {month: (this.currentMonth+1).toString(), year: this.currentYear.toString()}}]);
+    this.changeDimension(this.selectedDimension);
     this.optionChanged.emit(this.selectedMetric);
   }
 
@@ -741,7 +742,16 @@ export class RevenueBarDailyComponent {
         this.revenueGraphData.series = [];
         this.revenueGraphData.series.push({ "name": yearname, "actualData": revenueGraphList});
       } else {
-        this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList});
+        let dataAlreadyExist = false;
+        for(let data of this.revenueGraphData.series) {
+          if(data.name.month == passedYear.value.month && data.name.year == passedYear.value.year) {
+            dataAlreadyExist = true;
+            return;
+          }
+        }
+        if(!dataAlreadyExist) {
+          this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList});
+        }
       }
 
       let valueLengthMatches = false;

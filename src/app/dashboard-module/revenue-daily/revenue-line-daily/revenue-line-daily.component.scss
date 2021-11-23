@@ -63,6 +63,12 @@
         .chart-series-c {
             background-color: $light-gray;
         }
+        &.reset-section {
+            height: 30px;
+            .ml-auto {
+                margin-top: -8px;
+            }
+        }
     }
     .chart-wrapper {
         display: block;

@@ -90,7 +90,7 @@ export class RevenueLineDailyComponent {
   revenueGraphData = { series: [], labels: [] };
 
   revenueGraphOptions: ILineChartOptions = {
-    height: '298px',
+    height: '268px',
     width: '100%',
     axisX: {
       showGrid: true,
