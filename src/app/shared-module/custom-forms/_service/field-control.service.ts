@@ -605,6 +605,11 @@ export class FieldControlService {
             values[field['key']] = formValue[field['key']];
           }
           break;
+        case (InputFieldConfig.simpleDropDown):
+          if (formValue[field['key']]) {
+            values[field['key']] = formValue[field['key']]['id'];
+          }
+          break;
         default:
           values[field['key']] = formValue[field['key']];
           break;
