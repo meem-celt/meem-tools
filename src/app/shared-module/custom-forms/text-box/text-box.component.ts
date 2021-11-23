@@ -124,6 +124,7 @@ export class TextBoxComponent implements AfterViewInit {
   checkIfAlreadyExist(value?) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
+      this.fields.metaData['editValue'] = this.fields.value;
       if (this.fields.metaData && this.fields.metaData.editValue) {
         if (this.fields.metaData.editValue && value === this.fields.metaData.editValue) {
           this.isValueExist = false;
@@ -136,11 +137,11 @@ export class TextBoxComponent implements AfterViewInit {
         // check for already saved value from API
         if (this.fields.metaData && this.fields.metaData['checkForExistingValue'] && this.fields.value) {
           if (this.fields.metaData['name']) {
-            this.params['name'] = this.form.controls[this.fields.key].value;
-            this.service.getAssociationsCount(this.fields.metaData['name'], this.params['name']).subscribe(res => {
+            this.params['name__iexact'] = this.form.controls[this.fields.key].value;
+            this.service.getAssociationsCount(this.fields.metaData['name'], this.params).subscribe(res => {
               if (res > 0) {
                 this.fields.metaData['editValue'] = this.fields.value;
-                this.isValueExist = false;;
+                this.isValueExist = false;
                 if (this.form.errors && this.form.errors['incorrect'] === true) {
                   this.form.setErrors(null);
                   this.form.controls[this.fields.key].setErrors(null);
@@ -169,7 +170,7 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   checkForValueAndSetErrors(value) {
-    if (this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
+    if (value !== undefined && value !== null && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
       let url = this.fields.url + value;
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {

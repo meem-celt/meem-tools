@@ -100,8 +100,9 @@ export class HeaderComponent implements OnInit {
           break;
         case 'bulkWizard':
           localStorage.removeItem(config.sessionStorage);
+          this.modalService['data'] = {id: 12,name: config.key}
           this.modalService.show(BulkWizardComponent, {
-            id: 14, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
             ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
           });
           break;

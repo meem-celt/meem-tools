@@ -2,13 +2,12 @@ import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Utility } from '../../../../_helper/utils';
 import { Subscription } from 'rxjs';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-approval-button',
@@ -57,7 +56,8 @@ export class ApprovalButtonComponent implements OnInit {
     private errorsHandling: ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
-    private utilService: UtilsService
+    private utilService: UtilsService,
+    private mixpanelService: MixpanelService
   ) {
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {
@@ -196,6 +196,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.checkForLeadApproval();
           this.checkErrors(res);
           this.setSubmitForApprovalToaster('success');
+          this.mixpanelWidgetEvent('approval', 'Submitted', true, ['NA']);
         }
       }, err => {
         this.isSubmit = false;
@@ -203,10 +204,8 @@ export class ApprovalButtonComponent implements OnInit {
         this.checkForLeadApproval();
         this.setSubmitForApprovalToaster('error');
         this.loaded = false;
-
-        if (err && err['error']) {
-          this.checkErrors(err['error']);
-        }
+        this.checkErrors(err['error']);
+        this.mixpanelWidgetEvent('approval', 'Submitted', false, this.utilService.errorToList(err['error']));
       });
     }
   }
@@ -218,17 +217,20 @@ export class ApprovalButtonComponent implements OnInit {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.setSubmitForApprovalToaster('success');
+        this.mixpanelWidgetEvent('approval', 'Submitted to OMS', true, ['NA']);
       }, err => {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.setSubmitForApprovalToaster('error');
         this.loaded = false;
+        this.checkErrors(err['error']);
+        this.mixpanelWidgetEvent('approval', 'Submitted to OMS', false, this.utilService.errorToList(err['error']));
       });
     }
   }
 
   checkErrors(res) {
-    if ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0)) {
+    if (res && ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0))) {
       this.utilService.setErrors(res)
     }
   }
@@ -298,6 +300,7 @@ export class ApprovalButtonComponent implements OnInit {
       this.api.pushCampaignORProposalToAdServer(this.context, this.pageId, adServerIds).subscribe(result => {
         if (result) {
           this.dataShare.toggleCampaignPushAdServerStatus(true);
+          this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), true, ['NA']);
         }
       }, (err) => {
         if (err && err['error'] && err['error']['errors'] && err['error']['errors'].length > 0) {
@@ -306,6 +309,7 @@ export class ApprovalButtonComponent implements OnInit {
           }
           this.utilService.setErrors(err['error']);
           this.utilService.setToast('This ' + this.context + ' cannot be pushed to Adserver because it contains errors', 'error');
+          this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), false, this.utilService.errorToList(err['error']));
         } 
       });
     }
@@ -319,12 +323,15 @@ export class ApprovalButtonComponent implements OnInit {
         this.dataShare.closeDialogBox();
         this.utilService.setToast('Approvals have been revoked successfully', 'success');
         this.checkForLeadApproval();
+        this.mixpanelWidgetEvent('approval', 'Revoked', true, ['NA']);
       }
     }, err => {
       if (err) {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.utilService.setToast('Approvals have not been revoked', 'error');
+        this.checkErrors(err['error']);
+        this.mixpanelWidgetEvent('approval', 'Revoked', false, this.utilService.errorToList(err['error']));
       }
     });
   }
@@ -523,8 +530,16 @@ export class ApprovalButtonComponent implements OnInit {
   }
 
   toggleRevenueReconcilation() {
-    //open recon side pane in lead and goal detail page
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title: string, type: string, success: boolean, error: string[]) {
+    if (title == 'approval') {
+      this.mixpanelService.approvalEvent(type, success, error, this.pageId.toString());
+    } else {
+      this.mixpanelService.pushEvent(type, success, error, this.pageId.toString());
+    }
   }
 
   ngOnDestroy() {

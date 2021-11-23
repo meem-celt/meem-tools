@@ -76,6 +76,7 @@ export class TicketsFiltersComponent implements OnInit {
     });
 
     setTimeout(() => {
+      this.form.markAsUntouched();
       this.onSubmit();
       this.cdr.detectChanges();
       this.isReset = false;

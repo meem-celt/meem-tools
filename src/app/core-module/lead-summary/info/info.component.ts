@@ -52,7 +52,14 @@ export class InfoComponent implements OnInit {
               info['name'] = this.getCapitalize(tab.meta.widget.name);
               info['count'] = res;
               this.widgets[key].push(info);
-            });
+            },(error=>{
+              info = {};
+              info['key'] = tab.name;
+              info['pos'] = tab.meta.widget.pos;
+              info['name'] = this.getCapitalize(tab.meta.widget.name);
+              info['count'] = 0;
+              this.widgets[key].push(info);
+            }));
           }
         })
       })

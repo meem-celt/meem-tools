@@ -3057,3 +3057,14 @@ td > .btn-default {
 .modal-open .modal {
 	overflow-y: hidden;
 }
+
+.w-slider-dot {
+    width: 25px;
+    height: 25px;
+    border-radius: 100%;
+
+	&.w-active {
+		background-color: rgb(56, 181, 185);
+		color: white;
+	}
+}

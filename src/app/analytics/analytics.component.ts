@@ -2,7 +2,6 @@ import { Component } from '@angular/core';
 import { MixpanelService } from '../_services/mixpanel.service';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { environment } from 'src/environments/environment';
 import { ApiService } from '../_services/api.service';
 import { PrefrencesService } from '../_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
@@ -33,13 +32,17 @@ export class AnalyticsComponent {
     private service: ApiService,
     private preferences: PrefrencesService,
   ) {
-    this.initializeMixPanel();
+    this.mixpanelService.initializeMixPanel();
 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
-        if (!event['url'].includes('/login') && !this.mixpanelService.superProperties && sessionStorage.getItem('userProfileDetails')) {
-          this.mixpanelService.addSuperProperties();
+        if (!this.mixpanelService.superProperties) {
+          if (localStorage.getItem('userProfileDetails')) {
+            this.mixpanelService.addSuperProperties();
+          } else if (localStorage.getItem('currentUser')) {
+            this.newSuperProperties();
+          }
           this.getSessionData();
         }
       }
@@ -98,16 +101,6 @@ export class AnalyticsComponent {
       }
     });
   }
-
-  initializeMixPanel() {
-    // this.preferences.getPreferences().subscribe(result => {
-      // this.mixPanelProjectToken = result[result.findIndex(x => x['name'] === "mixPanelProjectToken")]['value'];
-      // this.mixpanelService.mixPanelEnabled = result[result.findIndex(x => x['name'] === "mixPanelEnabled")]['value'];
-      this.mixPanelProjectToken = environment.mixpanelToken;
-      this.mixpanelService.mixPanelEnabled = true;
-      this.mixpanelService.initializeMixPanel(this.mixPanelProjectToken);
-    // });
-  }
   
   pageLoadedEvent(currentPage: string) {
     this.previousPage = this.currentPage;
@@ -122,22 +115,29 @@ export class AnalyticsComponent {
       previousPage: this.previousPage,
       currentPage: this.currentPage,
       timeSpentOnPageStart1: this.timeSpentOnPageStart1,
-      timeSpentOnPageStart2: this.timeSpentOnPageStart2,
-      timeSpentOnPageEnd: this.timeSpentOnPageEnd
+      timeSpentOnPageStart2: this.timeSpentOnPageStart2
     };
 
     sessionStorage.setItem('mixpanelAnalytics', JSON.stringify(obj));
   }
 
   getSessionData() {
-    let obj;
-    obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
+    if (sessionStorage.getItem('mixpanelAnalytics')) {
+      let obj;
+      obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
+  
+      this.previousPage = obj.previousPage;
+      this.currentPage = obj.currentPage;
+      this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
+      this.timeSpentOnPageStart2 = obj.timeSpentOnPageStart2;
+    }
+  }
 
-    this.previousPage = obj.previousPage;
-    this.currentPage = obj.currentPage;
-    this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
-    this.timeSpentOnPageStart2 = obj.timeSpentOnPageStart2;
-    this.timeSpentOnPageEnd = obj.timeSpentOnPageEnd;
+  newSuperProperties() {
+    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name').subscribe(result => {            
+      localStorage.setItem('userProfileDetails', JSON.stringify(result));
+      this.mixpanelService.addSuperProperties();
+    });
   }
 
   fullStoryUser(preferences,users) {

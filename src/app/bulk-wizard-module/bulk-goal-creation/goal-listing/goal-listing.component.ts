@@ -24,6 +24,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() tabConfig: string;
   @Input() goalDefaultDFP: any;
   @Input() validation: BulkWizardValidationService;
+  @Input() leadType: any;
   
   existing = true;
   submit = true;
@@ -200,7 +201,12 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   getCampaignType(revenueType) {
-    const data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
+    let data;
+    if (this.bulkOperationType === 'proposal') {
+      data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType && el['leadType']['id'] === this.leadType['id']);
+    } else {
+      data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
+    }
     if (data.length > 0) {
       let output = {};
       for (let [key, value] of Object.entries(data[0])) {

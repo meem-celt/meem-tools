@@ -140,6 +140,9 @@ export class RevenueFiltersComponent implements OnInit {
         if (this.form.controls['org'].value.id !== res.id) {
           this.form.controls['org'].setValue(res);
         }
+        this.form.markAsUntouched();
+        this.onSubmit();
+        this.isReset = false;
       });
     } else {
       this.formFields.forEach(el => {
@@ -152,9 +155,10 @@ export class RevenueFiltersComponent implements OnInit {
       if (this.form.controls['programmaticPartner'].value.length > 0 && this.form.controls['programmaticPartner'].value[0]['name'] !== 'All' || this.form.controls['programmaticPartner'].value.length === 0) {
         this.form.controls['programmaticPartner'].setValue([{ "id": 0, "name": "All" }]);
       }
+      this.form.markAsUntouched();
+      this.onSubmit();
+      this.isReset = false;
     }
-    this.onSubmit();
-    this.isReset = false;
   }
 
   onSubmit() {

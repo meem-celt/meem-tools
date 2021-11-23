@@ -84,8 +84,8 @@
 
             <footer class="footer mx-4 py-3">
                 <div class="d-flex justify-content-end" *ngIf="isSave">
-                    <!-- <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
-                       class="btn btn-link btn-md" style="min-height:40px" *ngIf="!isAnotherButton">Save & Create New</button> -->
+                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
+                       class="btn btn-link btn-md" style="min-height:40px" *ngIf="!isAnotherButton">Save & Create New</button>
                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
                        class="btn btn-link btn-md" style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
                     <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=true;onSubmit()"
