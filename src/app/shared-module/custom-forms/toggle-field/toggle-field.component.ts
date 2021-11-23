@@ -20,15 +20,15 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-      this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
-        if (value!== undefined) {
-          this.active = Boolean(value);
-        }
-      });
-      this.setCustom();
-      setTimeout(() => {
-        this.setCustomValue();
-      }, 500);
+    this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+      if (value !== undefined) {
+        this.active = Boolean(value);
+      }
+    });
+    this.setCustom();
+    setTimeout(() => {
+      this.setCustomValue();
+    }, 500);
   }
 
   setCustom() {
@@ -47,12 +47,14 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   setCustomValue() {
-    if (this.fields.metaData) {
+    if (this.fields.metaData && this.fields.metaData['initialValue']) {
       if (this.fields.metaData['initialValue'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null)) {
         this.setValue(this.fields.metaData['initialValue']);
       } else {
         if (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null) {
           this.setValue(false);
+        } else {
+          this.setValue(this.form.controls[this.fields.key].value);
         }
       }
     } else {
@@ -74,7 +76,7 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   get sliderProperty() {
-    return  (this.width - 25).toString().concat('px');
+    return (this.width - 25).toString().concat('px');
   }
 
 }

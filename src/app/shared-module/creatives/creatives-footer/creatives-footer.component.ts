@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input } from '@angular/core';
+import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'creatives-footer',
@@ -15,6 +15,12 @@ export class CreativesFooterComponent {
   disabled: boolean = false;
 
   constructor() { }
+
+  ngOnChanges(changes:SimpleChanges) {
+    if (changes.form && changes.form.currentValue !== undefined) {
+      this.form = changes.form.currentValue;
+    }
+  }
 
   handleSubmit() {
     this.submit.emit(true);

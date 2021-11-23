@@ -181,6 +181,7 @@ export class CreativesModalComponent {
       }
 
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+      newForm['isEditForm'] = true;
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
       formFields = this.fieldCS.toFormFieldObjects(formFields);

@@ -1,4 +1,4 @@
-<div class="creatives-footer d-flex justify-content-end">
+<div *ngIf="form" class="creatives-footer d-flex justify-content-end">
     <button (click)="close.emit(true)" class="btn btn-link btn-md pr-3">
         Cancel
     </button>

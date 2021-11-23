@@ -83,7 +83,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isEntityTabExpanded = false;
   showEntityTab = false;
   entityTabSubscription;
-
+  currentTab: any;
   loadFromSubscription: string;
 
   constructor(private service: ApiService,
@@ -131,6 +131,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         if (result) {
           this.removeEntityTab();
         }
+      });
+      this.router.events.forEach((event: any) => {
+        this.currentTab = undefined;
       });
   }
 
@@ -203,6 +206,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   loadTab(activeTab, dynamicTab = false) {
+    this.currentTab = activeTab;
     this.active = activeTab.name;
     this.activeControlType = activeTab.controlType;
     this.formGroup = activeTab.formGroup;
@@ -249,7 +253,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
     }
 
-    if (this.activeControlType === 'datatableDocuments' || this.activeControlType === 'creativesModal') {
+    if (this.activeControlType === 'datatableDocuments' || this.activeControlType === 'creativesModal') {      
       this.isSummaryPaneHidden.emit(true);
     } else {
       this.isSummaryPaneHidden.emit(false);
@@ -279,6 +283,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         let url = DatatableUrlReform.urlReform(el.url + this.urlId);
         this.service.getTabCount(url).subscribe(result => {
           if (result > 0) {
+            this.initialLoaded = false;
             this.getData(el.tabConfigName);
           }
         })
@@ -631,7 +636,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             this.loadTab(this.data[0]);
           }
         } else {
-          this.loadTab(this.data[0]);
+          if(this.currentTab){
+            this.loadTab(this.currentTab);
+          }else{
+            this.loadTab(this.data[0]);
+          }
+          
         }
       }
       this.isShowAble = this.result[0].isShowAble;
@@ -659,14 +669,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       if (tabContainerWidth) {
         this.calculateTabWidth(tabContainerWidth * 0.7);
         this.initialLoaded = false;
+        this.getTabs();
       }
     } else {
       if (!this.initialLoaded) {
-        const tabs = document.getElementById('dynamicTabs' + this.pageName);
-        if (!tabs) {
-          this.getTabs();
-          this.initialLoaded = true;
-        }
+        this.getTabs();
+        this.initialLoaded = true;
       }
     }
   }
