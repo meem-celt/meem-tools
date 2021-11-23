@@ -89,6 +89,21 @@ export class RevenueFiltersComponent implements OnInit {
             } else {
               this.initialLoad = true;
             }
+            if (el.metaData.hasOwnProperty('isHideOnValueChanges') && Array.isArray(el.metaData.isHideOnValueChanges)) {
+              const showValues = el.metaData.isHideOnValueChanges;
+              this.form.controls[el.metaData.dynamicKey].valueChanges.subscribe(values => {
+                if (values.hasOwnProperty('name')) {
+                  values = values.name;
+                  if (!showValues.includes(values)) {
+                    this.form.controls[el.key].disable();
+                    el.metaData.isHidden = true; 
+                  } else {
+                    el.metaData.isHidden = false; 
+                    this.form.controls[el.key].enable();
+                  }
+                }
+              });
+            }
           });
           let value = format(startOfMonth(new Date()), 'yyyy-MM-dd') + ',' + format(new Date(), 'yyyy-MM-dd');
           this.form.controls['monthSelection'].setValue(value);
@@ -164,8 +179,15 @@ export class RevenueFiltersComponent implements OnInit {
   onSubmit() {
     let submissionData = {};
     let mixpanelData = {};
+    let ORGWISEDATA = 'orgwise_data';
     if (this.formFields && this.form_name === 'Revenue Drill-Down') {
       this.formFields.forEach(field => {
+        if (field.key === 'drilldownDimension') {
+          if (this.form.controls[field.key].value) {
+            submissionData['dimension_id'] = this.form.controls[field.key].value.id;
+            mixpanelData['Dimension'] = this.form.controls[field.key].value.name;
+          }
+        }
         if (field.key === 'drilldownDimension') {
           if (this.form.controls[field.key].value) {
             submissionData['dimension_id'] = this.form.controls[field.key].value.id;
@@ -178,6 +200,12 @@ export class RevenueFiltersComponent implements OnInit {
             this.form.controls[field.key].value.map(el => { data.push((el.id).toString()); });
             submissionData['regionIds'] = data;
             mixpanelData['Region'] = this.form.controls[field.key].value.name;
+          }
+        }
+        if (field.key === ORGWISEDATA && !field.metaData.isHidden) {
+          if (this.form.controls[field.key].value === false || this.form.controls[field.key].value) {
+            submissionData[ORGWISEDATA] = this.form.controls[field.key].value;
+            mixpanelData[ORGWISEDATA] = this.form.controls[field.key].value;
           }
         }
         if (field.key === 'org') {
