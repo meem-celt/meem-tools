@@ -57,7 +57,6 @@ export class DataShareService {
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
     private bulkUploadValidationReady = new Subject<boolean>();
-    private historyPaneToggle = new BehaviorSubject<{}>({ });
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -529,12 +528,6 @@ export class DataShareService {
         return this.bulkUploadValidationReady.asObservable();
     }
 
-    toggleHistoryPane(state) {
-        this.historyPaneToggle.next(state);
-    }
 
-    getHistoryPane() {
-        return this.historyPaneToggle.asObservable();
-    }
     
 }

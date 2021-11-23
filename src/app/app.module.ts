@@ -69,7 +69,8 @@ import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
-import { HistoryPaneComponent } from './history-module/history-pane/history-pane.component';
+import { HistoryModule } from './history-module/history-module.module';
+
 
 @NgModule({
   declarations: [
@@ -91,8 +92,7 @@ import { HistoryPaneComponent } from './history-module/history-pane/history-pane
     FooterComponent,
     SidePaneCommonComponent,
     AnalyticsComponent,
-    LoaderComponent,
-    HistoryPaneComponent
+    LoaderComponent
     // FormatNumberPipe
   ],
   imports: [
@@ -121,7 +121,8 @@ import { HistoryPaneComponent } from './history-module/history-pane/history-pane
     BulkWizardModule,
     ErrorsHandlerModule,
     CoreModule,
-    WizardSingleEntityModule
+    WizardSingleEntityModule,
+    HistoryModule
   ],
   providers: [
     ApiService,
