@@ -742,14 +742,18 @@ export class RevenueBarDailyComponent {
         this.revenueGraphData.series = [];
         this.revenueGraphData.series.push({ "name": yearname, "actualData": revenueGraphList});
       } else {
-        let dataAlreadyExist = false;
-        for(let data of this.revenueGraphData.series) {
-          if(data.name.month == passedYear.value.month && data.name.year == passedYear.value.year) {
-            dataAlreadyExist = true;
-            return;
+        if(this.selectedTime == 'Month') {
+          let dataAlreadyExist = false;
+          for(let data of this.revenueGraphData.series) {
+            if(data.name.month == passedYear.value.month && data.name.year == passedYear.value.year) {
+              dataAlreadyExist = true;
+              return;
+            }
           }
-        }
-        if(!dataAlreadyExist) {
+          if(!dataAlreadyExist) {
+            this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList});
+          }
+        } else {
           this.revenueGraphData.series.push({ "name": passedYear.value, "actualData": revenueGraphList});
         }
       }
