@@ -21,7 +21,7 @@ export class TextBoxComponent implements AfterViewInit {
   changeListnerSubscriberForText: Subscription;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
-    private route: Router,private utilsService: UtilsService) { }
+    private route: Router, private utilsService: UtilsService) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -55,11 +55,12 @@ export class TextBoxComponent implements AfterViewInit {
       if (res) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
+        this.checkForParentAndSetErrors(res);
       }
     });
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
-    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
+    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist(); }
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
@@ -68,7 +69,7 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   disableOnUpdate() {
-    if(this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
+    if (this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
       this.form.controls[this.fields.key].disable();
     }
   }
@@ -167,6 +168,20 @@ export class TextBoxComponent implements AfterViewInit {
     this.isValueExist = false;
     this.form.setErrors(null);
     this.form.controls[this.fields.key].setErrors(null);
+  }
+
+  checkForParentAndSetErrors(value) {
+    if (value !== undefined && value !== null) {
+      if (this.fields.metaData['checkForParentAndSetErrors']) {
+        let parentValue = this.form.get([this.fields.metaData['checkForParentAndSetErrors']['lookUp']['lookUpKey']]).value;
+        let opt = this.fields.metaData['checkForParentAndSetErrors']['errors'].find(item => item.key === (parentValue['name'] ? parentValue['name'] : parentValue));
+        if (value < opt['min'] || value > opt['max']) {
+          this.form.controls[this.fields.key].setErrors({ 'customError': opt['error'] });
+        } else {
+          this.form.controls[this.fields.key].setErrors(null);
+        }
+      }
+    }
   }
 
   checkForValueAndSetErrors(value) {
@@ -299,4 +314,4 @@ export class TextBoxComponent implements AfterViewInit {
       }
     }
   }
-} 
+}
