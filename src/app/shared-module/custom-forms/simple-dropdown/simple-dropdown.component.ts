@@ -18,12 +18,21 @@ export class SimpleDropdownComponent implements AfterViewInit {
   ngAfterViewInit() {
     if (this.fields.metaData['hasCustomOptions']) {
       this.options = this.fields.metaData['customOptions'];
-      if (this.form['isEditForm'] && !this.form.controls[this.fields.key].value) {
-        this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
-      } else {
-        let opt = this.options.find(item => item.name === this.form.controls[this.fields.key].value);
-        this.form.controls[this.fields.key].setValue(opt);
-      }
+      if (this.form['isEditForm']) {
+        setTimeout(() => {
+          if (!this.form.controls[this.fields.key].value) {
+            this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
+          } else {
+              let opt;
+              if (this.fields.metaData['valueIDMapped']) {
+                opt = this.options.find(item => item['id'] === this.form.controls[this.fields.key].value);
+              } else {
+                opt = this.options.find(item => item.name === this.form.controls[this.fields.key].value);
+              }
+              this.form.controls[this.fields.key].setValue(opt);
+          }
+        }, 1000);
+      } 
     }
     if (this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue('IS');
