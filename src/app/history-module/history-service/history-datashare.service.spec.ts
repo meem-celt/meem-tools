@@ -1,13 +1,14 @@
 import { TestBed } from '@angular/core/testing';
+import { HistoryDatashareService } from './history-datashare.service';
 
-import { CommonDatashareService } from './common-datashare.service';
+
 
 describe('CommonDatashareService', () => {
-  let service: CommonDatashareService;
+  let service: HistoryDatashareService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(CommonDatashareService);
+    service = TestBed.inject(HistoryDatashareService);
   });
 
   it('should be created', () => {

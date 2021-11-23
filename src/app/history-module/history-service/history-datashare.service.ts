@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 @Injectable({
   providedIn: 'root'
 })
-export class CommonDatashareService {
+export class HistoryDatashareService {
   private historyPaneToggle = new BehaviorSubject<{}>({});
   constructor() { }
 

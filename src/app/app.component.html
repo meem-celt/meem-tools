@@ -36,3 +36,7 @@
 <app-common-loader></app-common-loader>
 
 <app-analytics></app-analytics>
+
+<div class="side-pane" *ngIf="historyButtonToggle" [ngClass]="historyButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-history-pane></app-history-pane>
+</div>

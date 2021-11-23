@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { CommonDatashareService } from '../history-service/common-datashare.service';
+import { HistoryDatashareService } from '../history-service/history-datashare.service';
 
 @Component({
   selector: 'app-history-pane',
@@ -10,7 +10,7 @@ import { CommonDatashareService } from '../history-service/common-datashare.serv
 })
 export class HistoryPaneComponent implements OnInit {
 
-  constructor(private historyDataShare: CommonDatashareService,
+  constructor(private historyDataShare: HistoryDatashareService,
     private router: Router) {
       this.historyDataShare.getHistoryPane().subscribe(res => {
         console.log(res)

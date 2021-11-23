@@ -5,7 +5,7 @@ import { NotificationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { Title } from '@angular/platform-browser';
-import { CommonDatashareService } from '../history-module/history-service/common-datashare.service';
+import { HistoryDatashareService } from '../history-module/history-service/history-datashare.service';
 
 @Component({
   selector: 'app-top-header',
@@ -37,7 +37,7 @@ export class TopHeaderComponent implements OnInit {
     private snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private titleService: Title,
-    private historyDataShare: CommonDatashareService) {
+    private historyDataShare: HistoryDatashareService) {
       router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';

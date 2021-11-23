@@ -6,7 +6,7 @@ import { NgxFileDropModule } from 'ngx-file-drop';
 import { CoreModule } from '../core-module/core.module';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { HistoryPaneComponent } from './history-pane/history-pane.component';
-import { CommonDatashareService } from './history-service/common-datashare.service';
+import { HistoryDatashareService } from './history-service/history-datashare.service';
 
 
 
@@ -20,6 +20,7 @@ import { CommonDatashareService } from './history-service/common-datashare.servi
     NgxFileDropModule,
     CoreModule
   ],
-  providers: [CommonDatashareService],
+  exports: [HistoryPaneComponent],
+  providers: [HistoryDatashareService]
 })
 export class HistoryModule { }

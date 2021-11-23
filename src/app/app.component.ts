@@ -7,6 +7,7 @@ import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { SnackbarService } from './snackbar/service/snackbar.service';
 import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
+import { HistoryDatashareService } from './history-module/history-service/history-datashare.service';
 
 @Component({
   selector: 'app-root',
@@ -30,6 +31,7 @@ export class AppComponent {
   parentEntityId;
   isConfigDisabled = false;
   errorMessage;
+  historyButtonToggle = false;
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -38,7 +40,8 @@ export class AppComponent {
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
     private route: ActivatedRoute,
-    private errorsHandling : ErrorHandlingService) {
+    private errorsHandling : ErrorHandlingService,
+    private historyDataShare : HistoryDatashareService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationStart) {
         document.querySelector("body").style.overflow = "auto";
@@ -129,6 +132,11 @@ export class AppComponent {
         } else {
           document.querySelector("body").style.overflow = "auto";
         }
+      }
+    });
+    this.historyDataShare.getHistoryPane().subscribe(result => {
+      if (result) {
+        this.historyButtonToggle = result['isOpened'];;
       }
     });
     this.showSnackBar();
