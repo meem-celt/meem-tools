@@ -279,26 +279,26 @@ export class UtilsService {
     let config;
     this.pageConfig.getButtonConfig('isSideHeader').subscribe((result: any) => {
       config = result.find(ele => ele.formName == formName);
-    });
-    if (config) {
-      switch (config.type) {
-        case 'lineItemWizard':
-          if (config && config.type) {
-            this.disableCreateorEditButton(config, '/core/leadDetail',leadId).then(isDisabled => {
-              if (isDisabled) {
-                if (config['snackbarMessage']) {
-                  this.setToast(config['snackbarMessage'], 'error');
+      if (config) {
+        switch (config.type) {
+          case 'lineItemWizard':
+            if (config && config.type) {
+              this.disableCreateorEditButton(config, '/core/leadDetail',leadId).then(isDisabled => {
+                if (isDisabled) {
+                  if (config['snackbarMessage']) {
+                    this.setToast(config['snackbarMessage'], 'error');
+                  }
+                  return;
+                } else {
+                  this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': true });
                 }
-                return;
-              } else {
-                this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': true });
-              }
-            });
-          }
-
-          break;
+              });
+            }
+  
+            break;
+        }
       }
-    }
+    });
   }
 
   setCreateEntityForm(config) {
