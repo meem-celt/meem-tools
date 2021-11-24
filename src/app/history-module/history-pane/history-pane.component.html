@@ -1,4 +1,8 @@
-<div class="h-100 pane-tabs" style="overflow: hidden;" backdrop (clickBackDrop)="closeNav()">
+<div class="h-100" style="overflow: hidden;" backdrop (clickBackDrop)="closeNav()">
+    <div class="d-flex justify-content-between align-items-start px-4 mt-4">
+        <div class="sbh-20 d-color ts6 cursor" style="max-width: 500px; min-width: 500px;">History</div>
+        <div class="cursor mt-1" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
+    </div>
     <!-- <div *ngIf="data && goalName">
         <div class="d-flex justify-content-between align-items-start my-4 px-0 mx-4">
             <div class="sbh-12 d-color d-flex flex-row" style="max-width: 500px; min-width: 500px;">
@@ -16,21 +20,19 @@
         </div>
         <div class="cursor mt-1" (click)="closeNav()" [hidden]="goalName"><span
                 class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
-    </div>
+    </div>-->
 
     <div class="pane-tabs mt-3 mx-4">
         <div class="mt-4 t-14 pb-2 d-flex justify-content-start">
-            <span class="cursor ts6" [ngClass]="tab===1 ? 'active': 'cove-gray-color'" (click)="tab=1">Revenue Recon</span>
-            <span class="pl-5 cursor ts6" [ngClass]="tab===2 ? 'active': 'cove-gray-color'" (click)="tab=2">Recon
-                History</span>
+            <span class="cursor ts6" [ngClass]="tab===1 ? 'active': 'cove-gray-color'" (click)="tab=1">Push History</span>
         </div>
     </div>
 
-    <div class="" *ngIf="tab === 1" [ngClass]="{'lead-pane' : contextName === 'Lead','goal-pane' : contextName === 'Goal'}" style="overflow-y: scroll;" >
+    <!-- <div class="" *ngIf="tab === 1" [ngClass]="{'lead-pane' : contextName === 'Lead','goal-pane' : contextName === 'Goal'}" style="overflow-y: scroll;" >
         <app-revenue-recon [pageId]="id" [leadName]="leadNameClick" [contextName]="contextName"></app-revenue-recon>
-    </div>
-
-    <div *ngIf="tab === 2" style="height: calc(100vh - 200px);overflow-y: scroll;">
-        <app-recon-history [pageId]="id" [contextName]="contextName" [leadName]="data.name"></app-recon-history>
     </div> -->
+
+    <div *ngIf="tab === 1" style="height: calc(100vh - 100px);overflow-y: scroll;">
+        <app-global-push-history></app-global-push-history>
+    </div> 
 </div>

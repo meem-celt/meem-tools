@@ -9,11 +9,10 @@ import { HistoryDatashareService } from '../history-service/history-datashare.se
   styleUrls: ['./history-pane.component.scss']
 })
 export class HistoryPaneComponent implements OnInit {
-
+  tab = 1;
   constructor(private historyDataShare: HistoryDatashareService,
     private router: Router) {
       this.historyDataShare.getHistoryPane().subscribe(res => {
-        console.log(res)
          if(res && res['isOpened']) {
  
          }
@@ -21,7 +20,6 @@ export class HistoryPaneComponent implements OnInit {
      }
 
   ngOnInit(): void {
-    console.log("wdbh")
   }
 
 
