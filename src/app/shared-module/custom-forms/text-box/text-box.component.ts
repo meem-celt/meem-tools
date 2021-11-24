@@ -52,7 +52,7 @@ export class TextBoxComponent implements AfterViewInit {
     }, 0);
 
     this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
-      if (res) {
+      if (res !== undefined || res !== null) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
@@ -174,11 +174,13 @@ export class TextBoxComponent implements AfterViewInit {
     if (value !== undefined && value !== null) {
       if (this.fields.metaData['checkForParentAndSetErrors']) {
         let parentValue = this.form.get([this.fields.metaData['checkForParentAndSetErrors']['lookUp']['lookUpKey']]).value;
-        let opt = this.fields.metaData['checkForParentAndSetErrors']['errors'].find(item => item.key === (parentValue['name'] ? parentValue['name'] : parentValue));
-        if (value < opt['min'] || value > opt['max']) {
-          this.form.controls[this.fields.key].setErrors({ 'customError': opt['error'] });
-        } else {
-          this.form.controls[this.fields.key].setErrors(null);
+        if (parentValue) {
+          let opt = this.fields.metaData['checkForParentAndSetErrors']['errors'].find(item => item.key === (parentValue['name'] ? parentValue['name'] : parentValue));
+          if (value < opt['min'] || value > opt['max']) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': opt['error'] });
+          } else {
+            this.form.controls[this.fields.key].setErrors(null);
+          } 
         }
       }
     }
