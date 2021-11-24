@@ -91,7 +91,8 @@ export class RevenueBarDailyComponent {
       'metrics': [this.selectedMetric.value],
       'order_by': [
         {
-          'field_name': 'year'
+          'field_name': this.selectedMetric.value + '__sum',
+          'sort_order': "descending"
         }
       ],
       'pagination': {
@@ -267,6 +268,7 @@ export class RevenueBarDailyComponent {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined && this.dimensionsLoaded) {
       this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
+      this.defaultParams.report_parameters.order_by[0]['field_name'] = changes.selectedMetrics.currentValue.value+ '__sum';
 
       // retain selected filters
       if (changes.overallParams && changes.overallParams.currentValue !== undefined) {
@@ -306,6 +308,7 @@ export class RevenueBarDailyComponent {
     this.selectedDimension = this.dimensionFilterOptions[0]
     this.defaultParams.report_parameters.dimension_filters = [];
     this.defaultParams.report_parameters.metrics = [this.selectedMetric.value];
+    this.defaultParams.report_parameters.order_by[0]['field_name'] = this.selectedMetric.value + '__sum';
     this.defaultParams.report_parameters.pagination.offset = 0;
     this.selectedYear = String(new Date().getFullYear()).concat(' (This year)');
     this.selectedMonth = this.monthNames[this.currentMonth] + ' ' + this.currentYear;
