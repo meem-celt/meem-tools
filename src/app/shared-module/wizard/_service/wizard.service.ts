@@ -57,8 +57,14 @@ export class WizardService {
                     value['endTime'] = format(new Date(dates[1]), 'HH:mm:ss');
 
                     break;
-                case 'name':
                 case 'lineItemOption':
+                    if(formValue[key].hasOwnProperty('id')) {
+                        value[key] = formValue[key].id;
+                    }else if(formValue[key]){
+                        value[key] = formValue[key];
+                    }
+                    break;
+                case 'name':
                 case 'value':
                 case 'rateCard':
                 case 'original_value':

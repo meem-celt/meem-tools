@@ -530,6 +530,18 @@ export class TargetingComponent {
   }
 
   onSubmit(formWizard) {
+    let activeUrl,urlId,isDuplicateData,snackBarText;
+    [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    this.dataShare.getDuplicateData().subscribe(state=>{
+      isDuplicateData = state;
+      if(isDuplicateData){
+        snackBarText = 'Duplicated';
+      }else{
+        snackBarText = 'Created';
+      }
+    });
+
+    console.log(isDuplicateData);
     if (this.targetingType === 'goal') {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
@@ -591,28 +603,38 @@ export class TargetingComponent {
             if (this.insideWizard) {
               this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
               this.wizardService.setClearDisplayData(true);
-              this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-                if (this.wizardService.edit) {
-                  this.utilService.setToast('Line item updated successfully','success');
-                } else {
-                  this.utilService.setToast('Line item created successfully','success');
-                }
-              });
+              if(isDuplicateData && activeUrl.includes('leadDetail')){
+                this.dataShare.toggleReloadDatatable(true);
+                this.utilService.setToast(`Line item ${snackBarText} successfully`,'success');
+              }else{
+                this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
+                  if (this.wizardService.edit) {
+                    this.utilService.setToast('Line item updated successfully','success');
+                  } else {
+                    this.utilService.setToast(`Line item ${snackBarText} successfully`,'success');
+                  }
+                });
+              }
             } else {
               this.setToast('Line item targeting has been updated', 'success');
             }
           }
         }, err => {
           if (this.insideWizard) {
-            this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-              if (this.wizardService.edit) {
-                this.utilService.setToast('Line item updated successfully','success');
-              } else {
-                this.utilService.setToast('Line item created successfully','success');
-              }
-              this.setToast('Line item targeting could not be updated','error');
-              this.disableUpdate.emit(false);
-            });
+            if (isDuplicateData && activeUrl.includes('leadDetail')) {
+              this.dataShare.toggleReloadDatatable(true);
+              this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
+            } else {
+              this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
+                if (this.wizardService.edit) {
+                  this.utilService.setToast('Line item updated successfully', 'success');
+                } else {
+                  this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
+                }
+                this.setToast('Line item targeting could not be updated', 'error');
+                this.disableUpdate.emit(false);
+              });
+            }
           } else {
             this.setToast('Line item targeting could not be updated','error');
             this.disableUpdate.emit(false);

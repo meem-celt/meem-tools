@@ -57,6 +57,7 @@ export class DataShareService {
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
     private bulkUploadValidationReady = new Subject<boolean>();
+    private checkDuplicateData = new BehaviorSubject<boolean>(false);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -528,5 +529,12 @@ export class DataShareService {
         return this.bulkUploadValidationReady.asObservable();
     }
 
+    setDuplicateData(state) {
+        this.checkDuplicateData.next(state);
+    }
+
+    getDuplicateData() {
+        return this.checkDuplicateData.asObservable();
+    }
     
 }

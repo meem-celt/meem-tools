@@ -253,6 +253,54 @@ export class UtilsService {
     return error;
   }
 
+  checkRouteToIncludeIcon(pageComponents,iconName:string) {
+    let topHalfIcons, flag = false;
+    let index = pageComponents.findIndex(el => el.name.includes("topHalfIcons"));
+    if (index > -1) {
+      let str = pageComponents[index];
+      topHalfIcons = JSON.parse(str.name);
+      topHalfIcons['topHalfIcons'][iconName].forEach(route => {
+        if (this.router.url.includes(route)) {
+          flag = true;
+        }
+      });
+    }
+
+    return flag;
+  }
+
+  getFormNameFromUrl(url){
+    if(url.includes('lineItemDetail')){
+      return 'lineItemWizard';
+    }
+  }
+
+  setDuplicateEntityForm(formName, id, leadId?:any) {
+    let config;
+    this.pageConfig.getButtonConfig('isSideHeader').subscribe((result: any) => {
+      config = result.find(ele => ele.formName == formName);
+    });
+    if (config) {
+      switch (config.type) {
+        case 'lineItemWizard':
+          if (config && config.type) {
+            this.disableCreateorEditButton(config, '/core/leadDetail',leadId).then(isDisabled => {
+              if (isDisabled) {
+                if (config['snackbarMessage']) {
+                  this.setToast(config['snackbarMessage'], 'error');
+                }
+                return;
+              } else {
+                this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': true });
+              }
+            });
+          }
+
+          break;
+      }
+    }
+  }
+
   setCreateEntityForm(config) {
     switch (config.type) {
       case 'bulkWizard':
@@ -281,7 +329,7 @@ export class UtilsService {
         break;
       case 'lineItemWizard':
         localStorage.removeItem(config.sessionStorage);
-        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
+        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': false });
         break;
       case 'documentUpload':
         this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
@@ -340,7 +388,7 @@ export class UtilsService {
               });
               break;
             case 'lineItemWizard':
-              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
+              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'], 'duplicateData': false });
               break;
             case 'sidePane':
               this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'key': form, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });

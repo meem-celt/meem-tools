@@ -8,7 +8,7 @@
             [index]="index" [control]="'basicDetailsComponentDSTVDigital'"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponentDSTVDigital'" (formValid)="setValidation($event)" [id]="id"
             [index]="index" [control] = "'rateDetailsComponentDSTVDigital'"></app-rate-details> 
-            <app-basic-details *ngSwitchCase="'basicDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
+            <app-basic-details *ngSwitchCase="'basicDetailsComponent'" [isDuplicateData]="isDuplicateData" (formValid)="setValidation($event)" [id]="id"
                 [index]="index"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
                 [index]="index"></app-rate-details>
