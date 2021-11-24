@@ -1,0 +1,2 @@
+<app-global-push-history (contextualHistoryEvent)="goToContextualHistoryTab($event)" *ngIf="isGlobalHistoryTab"></app-global-push-history>
+<app-contextual-push-history *ngIf="isContextualHistoryTab" [id]="historyID" [name]="historyName"></app-contextual-push-history>

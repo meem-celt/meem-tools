@@ -10,18 +10,26 @@ import { HistoryDatashareService } from '../history-service/history-datashare.se
 })
 export class HistoryPaneComponent implements OnInit {
   tab = 1;
+  isShowDetailData = false;
+  detailsData;
   constructor(private historyDataShare: HistoryDatashareService,
     private router: Router) {
-      this.historyDataShare.getHistoryPane().subscribe(res => {
-         if(res && res['isOpened']) {
- 
-         }
-      });
-     }
+    this.historyDataShare.getHistoryPane().subscribe(res => {
+      if (res && res['isOpened']) {
+
+      }
+    });
+  }
 
   ngOnInit(): void {
   }
 
+  goToContextualHistoryTab(event) {
+    if (event && event['isShowDetailsData']) {
+      this.isShowDetailData = true;
+      this.detailsData = event;
+    }
+  }
 
   closeNav() {
     this.historyDataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });

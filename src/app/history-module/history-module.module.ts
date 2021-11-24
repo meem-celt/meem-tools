@@ -7,12 +7,14 @@ import { CoreModule } from '../core-module/core.module';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { HistoryPaneComponent } from './history-pane/history-pane.component';
 import { HistoryDatashareService } from './history-service/history-datashare.service';
-import { GlobalPushHistoryComponent } from './history-pane/global-push-history/global-push-history.component';
+import { PushHistoryComponent } from './history-pane/push-history/push-history.component';
+import { ContextualPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-push-history.component';
+import { GlobalPushHistoryComponent } from './history-pane/push-history/global-push-history/global-push-history.component';
 
 
 
 @NgModule({
-  declarations: [HistoryPaneComponent, GlobalPushHistoryComponent],
+  declarations: [HistoryPaneComponent, GlobalPushHistoryComponent, ContextualPushHistoryComponent, PushHistoryComponent],
   imports: [
     CommonModule,
     SharedModuleModule,
