@@ -648,7 +648,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   // Function to get Width of Tab Container
   calculateTabWidth(tabContainerWidth: number) {
     if (this.loopValue !== undefined && this.loopValue.length > 0) {
-      this.showMax = this.getMaxIndex(this.loopValue, true, tabContainerWidth);
+      let loopValue = [{ name: 'Overall' }, ...this.loopValue];
+      this.showMax = this.getMaxIndex(loopValue, true, tabContainerWidth);
     } else {
       if (this.result && Array.isArray(this.result) && this.result.length > 0) {
         this.showMax = this.getMaxIndex(this.result[0]['tab'], false, tabContainerWidth);
