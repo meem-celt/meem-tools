@@ -1,0 +1,107 @@
+<span
+  class="icon3-newsfeed loadNewsFeedClass ic-16"
+  (click)="loadNewsFeed()"
+></span>
+
+<div class="custom-modal" *ngIf="displaySidePane">
+  <div class="cmBackDrop" (click)="closeNewsFeed()"></div>
+  <div style="height: calc(100vh - 0px)" [ngClass]="{
+      'news-div open': displaySidePane == true,
+      'side-pane-close': closeSidePane == true
+    }" >
+    <div class="d-flex sidePaneMain">
+      <div class="sidePaneInner">
+        <div class="nfsidepane-header d-flex">
+          <div class="sbh-20 d-color cursor d-flex flex-row text-nowrap">
+            <span class="icon3-newsfeed ic-22 header_icon"></span>
+            <span>News Feed</span>
+          </div>
+
+          <div class="icons">
+            <div class="icon2-search l-color" [ngClass]="{ search_toggle_icon: OpenSearch == true }" (click)="searchToggle()"></div>
+            <div class="is_search_div" [ngClass]="{
+                open_serach: OpenSearch == true,
+                CloseSearch: OpenSearch == false
+              }">
+              <form>
+                <input
+                  autocomplete="off"
+                  id="searchinput"
+                  (keyup)="onKey($event)"
+                  #searchval
+                  type="text"
+                  class="is_search"
+                  placeholder="Search news feed"
+                  autofocus
+                />
+                <span class="icon2-cross close_serch" *ngIf="showClearIocn" (click)="clearInput()"></span>
+              </form>
+            </div>
+            <div class="icon2-cross l-color" (click)="closeNewsFeed()"></div>
+          </div>
+        </div>
+        <div class="section_advrt_name" *ngIf="showAdv">
+          <span class="advrt_letter" *ngIf="!clinetInfo?.logo">
+            {{getFirstLetter(clinetInfo?.name)}}
+          </span>
+
+          <img [src]="clinetInfo?.logo" *ngIf="clinetInfo?.logo" />
+
+          <span class="advrt_name_tag">{{ clinetInfo?.name }}</span>
+        </div>
+        <hr div class="line" />
+
+        <!-- [ngClass]="divClicked(news.id) ? 'clicked' : 'notClicked'"-->
+        <div class="nfsidepane-body search-results" id="nfsidepane-body" style="overflow-y: scroll; overflow-x: hidden" (scroll)="scroll()">
+          <ng-container *ngFor="let news of newsFeed;index as i">
+            <div class="newsDiv newsTitleDiv" id="newsDiv" (click)="openNewTab(news.url)">
+              <div class="leftContent">
+                <div class="sbh-12 l-color mb-2">{{ news.username }}</div>
+                <a [tooltip]="news.text">
+                  <div class="newsTitle truncatedText" #newsTitleText>
+                    {{ ellipseTextTrunc(news["text"],i) }}
+                  </div>
+                </a>
+                <div class="sbh-12 l-color mt-2">
+                  {{ timeAgo(news["date"]) }} | <span>{{ news["Title"] }}</span>
+                </div>
+              </div>
+              <div class="rightContent" *ngIf="!(news.media == 'No media url available')">
+                <img  src="{{ news.media }}" [ngStyle]="{'width.px': 81,'height.px': 78,'border-radius.px': 6}"/>
+              </div>
+            </div>
+          </ng-container>
+          
+
+          <div class="spinner" *ngIf="fetching && !looking">
+            <div class="d-flex text-center align-items-center">
+              <span class="spinner-border text-primary align-middle"></span>
+              <span class="p-3 t-12 ts6 d-color">Fetching Details</span>
+            </div>
+          </div> 
+
+          <div class="spinner" *ngIf="looking">
+            <div class="d-flex text-center align-items-center">
+              <span class="spinner-border text-primary align-middle"></span>
+              <span class="p-3 t-12 ts6 d-color">Looking for news with the keyword</span>
+            </div>
+          </div>
+
+          <div class="spinner" *ngIf="fullyLoad">
+            <div class="d-flex">
+              <span class="text-center shb-14 blue-haze-color my-4">
+                We don't have anymore NewsFeed to show here
+              </span>
+            </div>
+          </div>
+
+          <div class="text-center noSearchResults" *ngIf="noSearchResults && !fullyLoad && !loaded">
+            <span class="text-center shb-14 blue-haze-color my-4">
+              We don't have any search results for this keyword
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
