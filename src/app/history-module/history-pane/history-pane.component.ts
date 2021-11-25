@@ -11,6 +11,8 @@ import { HistoryDatashareService } from '../history-service/history-datashare.se
 export class HistoryPaneComponent implements OnInit {
   tab = 1;
   isShowDetailData = false;
+  isShowLogErrorData = false;
+  isSwitchTocontextualTab = false;
   detailsData;
   constructor(private historyDataShare: HistoryDatashareService,
     private router: Router) {
@@ -27,6 +29,16 @@ export class HistoryPaneComponent implements OnInit {
   goToContextualHistoryTab(event) {
     if (event && event['isShowDetailsData']) {
       this.isShowDetailData = true;
+      this.isShowLogErrorData = false;
+      this.detailsData = event;
+    }
+  }
+
+  goToErrorLogTab(event) {
+    if (event && event['isShowErrorLogData']) {
+      this.isShowDetailData = true;
+      this.isShowLogErrorData = true;
+      this.isSwitchTocontextualTab = false;
       this.detailsData = event;
     }
   }

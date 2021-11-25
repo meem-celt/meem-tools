@@ -1,2 +1,3 @@
 <app-global-push-history *ngIf="isGlobalHistoryTab" (contextualHistoryEvent)="goToContextualHistoryTab($event)"></app-global-push-history>
-<app-contextual-push-history *ngIf="isContextualHistoryTab" [id]="historyID" [name]="historyName"></app-contextual-push-history>
+<app-contextual-push-history *ngIf="isContextualHistoryTab" [id]="historyID" [name]="historyName" (switchToDebulgLogEvent)="goToDebugLogTab($event)"></app-contextual-push-history>
+<app-debug-log-meassage *ngIf="isDebugLogTab" [debugLogData]="debugLogData"  [historyID]="historyID" [historyName]="historyName" (contextualHistoryEvent)="goToContextualHistoryTab($event)"></app-debug-log-meassage>

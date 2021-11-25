@@ -16,12 +16,4 @@ export class HistoryDatashareService {
   getHistoryPane() {
     return this.historyPaneToggle.asObservable();
   }
-
-  toggleContextualHistoryPane(state) {
-    this.contextualhistoryPaneToggle.next(state);
-  }
-
-  getContextualHistoryPane() {
-    return this.contextualhistoryPaneToggle.asObservable();
-  }
 }

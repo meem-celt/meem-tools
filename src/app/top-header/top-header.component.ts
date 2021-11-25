@@ -5,7 +5,6 @@ import { NotificationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { Title } from '@angular/platform-browser';
-import { HistoryDatashareService } from '../history-module/history-service/history-datashare.service';
 
 @Component({
   selector: 'app-top-header',
@@ -36,8 +35,7 @@ export class TopHeaderComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private snackbarService: SnackbarService,
     private route: ActivatedRoute,
-    private titleService: Title,
-    private historyDataShare: HistoryDatashareService) {
+    private titleService: Title) {
       router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';
@@ -232,10 +230,6 @@ export class TopHeaderComponent implements OnInit {
   openReportPane() {
     document.querySelector("body").style.overflow = "hidden";
     this.reportPane = !this.reportPane;
-  }
-
-  openHistoryPane() {
-    this.historyDataShare.toggleHistoryPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
   ngOnDestroy() {

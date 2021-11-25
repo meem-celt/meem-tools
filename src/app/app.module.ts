@@ -70,6 +70,7 @@ import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/sid
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 import { HistoryModule } from './history-module/history-module.module';
+import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 
 
 @NgModule({
@@ -92,7 +93,8 @@ import { HistoryModule } from './history-module/history-module.module';
     FooterComponent,
     SidePaneCommonComponent,
     AnalyticsComponent,
-    LoaderComponent
+    LoaderComponent,
+    ChangeHistoryButtonComponent
     // FormatNumberPipe
   ],
   imports: [

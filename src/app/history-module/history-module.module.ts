@@ -11,11 +11,12 @@ import { PushHistoryComponent } from './history-pane/push-history/push-history.c
 import { ContextualPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-push-history.component';
 import { GlobalPushHistoryComponent } from './history-pane/push-history/global-push-history/global-push-history.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
+import { DebugLogMeassageComponent } from './history-pane/push-history/debug-log-meassage/debug-log-meassage.component';
 
 
 
 @NgModule({
-  declarations: [HistoryPaneComponent, GlobalPushHistoryComponent, ContextualPushHistoryComponent, PushHistoryComponent],
+  declarations: [HistoryPaneComponent, GlobalPushHistoryComponent, ContextualPushHistoryComponent, PushHistoryComponent, DebugLogMeassageComponent],
   imports: [
     CommonModule,
     SharedModuleModule,

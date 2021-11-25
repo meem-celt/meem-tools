@@ -10,7 +10,8 @@
                 <div class="cursor pb-color" style="max-width: 250px;" (click)="isShowDetailData=false;" appEllipses>Push History
                 </div>
                 &nbsp;/&nbsp;
-                <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses>{{detailsData.name}}</div>
+                <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses *ngIf="!isShowLogErrorData">{{detailsData.name}}</div>
+                <div class="cursor pb-color" style="max-width: 250px;" appEllipses *ngIf="isShowLogErrorData" (click)="isSwitchTocontextualTab=true;isShowLogErrorData=false">{{detailsData.name}}</div>             
             </div>
             <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
         </div>
@@ -37,6 +38,6 @@
     </div> -->
 
     <div *ngIf="tab === 1" style="height: calc(100vh - 100px);overflow-y: scroll;">
-        <app-push-history [isShowDetailData]="isShowDetailData" (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)"></app-push-history>
+        <app-push-history [isShowDetailData]="isShowDetailData" [isSwitchTocontextualTab]="isSwitchTocontextualTab" (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)" (switchToErrorLogEvent)="goToErrorLogTab($event)"></app-push-history>
     </div>
 </div>
