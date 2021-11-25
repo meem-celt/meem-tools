@@ -253,7 +253,7 @@ export class UtilsService {
     return error;
   }
 
-  checkRouteToIncludeIcon(pageComponents,iconName:string) {
+  checkRouteToIncludeIcon(pageComponents, iconName: string) {
     let topHalfIcons, flag = false;
     let index = pageComponents.findIndex(el => el.name.includes("topHalfIcons"));
     if (index > -1) {
@@ -265,7 +265,6 @@ export class UtilsService {
         }
       });
     }
-
     return flag;
   }
 

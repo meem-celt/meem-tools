@@ -71,7 +71,6 @@ export class WizardComponent {
         this.isConfigDisabled = state['isConfigDisabled'];
         this.errorMessage = state['errorMessage'];
         this.isDuplicateData = state['duplicateData'];
-        this.dataShare.setDuplicateData(this.isDuplicateData);
         document.querySelector("body").style.overflow = "hidden";
       } else {
         document.querySelector("body").style.overflow = "auto";

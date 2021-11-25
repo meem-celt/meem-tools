@@ -12,7 +12,7 @@
                 [index]="index"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
                 [index]="index"></app-rate-details>
-            <app-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [targetingData]="displayData"
+            <app-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [targetingData]="displayData" [isDuplicateData]="isDuplicateData"
                 [preset]="preset" [isReset]="isReset" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index"
                 [loaderPosition]="40">
             </app-targeting>

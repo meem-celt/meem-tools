@@ -226,25 +226,7 @@ export class FieldControlService {
   }
 
   duplicateEntityName(name) {
-    let ind = name.toLowerCase().lastIndexOf("copy");
-    let lastIndex = ind + 4;
-    if (ind > -1) {
-      let subStr = name.substring(lastIndex);
-      if (subStr.length >= 0) {
-        let len = subStr.length;
-        if (len === 0) {
-          name = name.concat(1);
-        } else if (len > 0) {
-          if (!isNaN(subStr)) {
-            name = name.substring(0,lastIndex).concat(parseInt(subStr) + 1);
-          }else{
-            name = name.concat('_copy');
-          }
-        }
-      }
-    } else {
-      name = name.concat('_copy');
-    }
+    name = name.concat('_copy');
     return name;
   }
 

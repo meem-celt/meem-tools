@@ -39,6 +39,7 @@ export class TargetingComponent {
   @Input() targetingData: any;
   @Input() preset: any;
   @Input() isReset;
+  @Input() isDuplicateData;
   @Input() isUpdate: boolean = false;
   @Input() insideWizard;
   @Input() presetShowDropDown = false;
@@ -530,18 +531,14 @@ export class TargetingComponent {
   }
 
   onSubmit(formWizard) {
-    let activeUrl,urlId,isDuplicateData,snackBarText;
+    let activeUrl, urlId, snackBarText;
     [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-    this.dataShare.getDuplicateData().subscribe(state=>{
-      isDuplicateData = state;
-      if(isDuplicateData){
-        snackBarText = 'Duplicated';
-      }else{
-        snackBarText = 'Created';
-      }
-    });
+    if (this.isDuplicateData) {
+      snackBarText = 'Duplicated';
+    } else {
+      snackBarText = 'Created';
+    }
 
-    console.log(isDuplicateData);
     if (this.targetingType === 'goal') {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
@@ -603,7 +600,7 @@ export class TargetingComponent {
             if (this.insideWizard) {
               this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
               this.wizardService.setClearDisplayData(true);
-              if(isDuplicateData && activeUrl.includes('leadDetail')){
+              if(this.isDuplicateData && activeUrl.includes('leadDetail')){
                 this.dataShare.toggleReloadDatatable(true);
                 this.utilService.setToast(`Line item ${snackBarText} successfully`,'success');
               }else{
@@ -621,7 +618,7 @@ export class TargetingComponent {
           }
         }, err => {
           if (this.insideWizard) {
-            if (isDuplicateData && activeUrl.includes('leadDetail')) {
+            if (this.isDuplicateData && activeUrl.includes('leadDetail')) {
               this.dataShare.toggleReloadDatatable(true);
               this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
             } else {
