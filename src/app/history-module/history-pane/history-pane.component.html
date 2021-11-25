@@ -7,7 +7,7 @@
     <div *ngIf="isShowDetailData && detailsData">
         <div class="d-flex justify-content-between align-items-start my-4 px-0 mx-4">
             <div class="sbh-12 d-color d-flex flex-row" style="max-width: 500px; min-width: 500px;">
-                <div class="cursor pb-color" style="max-width: 250px;" (click)="closeNav()" appEllipses>Push History
+                <div class="cursor pb-color" style="max-width: 250px;" (click)="isShowDetailData=false;" appEllipses>Push History
                 </div>
                 &nbsp;/&nbsp;
                 <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses>{{detailsData.name}}</div>
@@ -37,6 +37,6 @@
     </div> -->
 
     <div *ngIf="tab === 1" style="height: calc(100vh - 100px);overflow-y: scroll;">
-        <app-push-history (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)"></app-push-history>
+        <app-push-history [isShowDetailData]="isShowDetailData" (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)"></app-push-history>
     </div>
 </div>

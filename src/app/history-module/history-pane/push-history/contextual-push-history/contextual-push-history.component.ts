@@ -1,4 +1,5 @@
 import { Component, Input, OnInit } from '@angular/core';
+import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-contextual-push-history',
@@ -9,12 +10,147 @@ export class ContextualPushHistoryComponent implements OnInit {
   @Input() id: any;
   @Input() name: string;
   loaded = false;
-  constructor() { }
+  contextualHistoryData;
+  isHistoryStateOpen = {};
+
+  searchText: string = "";
+  searchInput = false;
+  uiElement = 'recon-goal';
+  searchShowable: boolean = true;
+  campaignData;
+  private subject: Subject<any> = new Subject();
+  constructor() { 
+    for (let i = 0; i < 1; i++) {
+      this.isHistoryStateOpen[i] = true;
+    }
+  }
 
   ngOnInit(): void {
     setTimeout(() => {
       this.loaded = true;
+      this.contextualHistoryData = {
+        id: 12124323,
+        name: this.name,
+        type: 'campaign',
+        trackerData: [
+          { "name": "DFP Tracker", "value": "124365467", "formatting": "" },
+          { "name": "Invidi Tacker", "value": "435645", "formatting": "" },
+          { "name": "Campaign Analyst", "value": "Akhil", "formatting": "" }
+        ],
+        "pushHistoryData": [
+          {
+            "server": "DFP",
+            "id": 23422213,
+            "name": "Campaign_dummy_main_46",
+            "totalEntity": 10,
+            "lastUpdateBy": "Akhil",
+            "modified_date": "2021-11-18T09:18:18.483450Z",
+            "failed": 2,
+            "entityData": [{
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Success",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            },
+            {
+              "type": "proposal-line-item",
+              "name": "Goal 1",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            },
+            {
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            }]
+          },
+          {
+            "server": "DFP",
+            "id": 23422213,
+            "name": "Campaign_dummy_main_46",
+            "totalEntity": 10,
+            "lastUpdateBy": "Akhil",
+            "modified_date": "2021-11-18T09:18:18.483450Z",
+            "failed": 2,
+            "entityData": [{
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            },
+            {
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            },
+            {
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            }]
+          },
+          {
+            "server": "DFP",
+            "id": 23422213,
+            "name": "Campaign_dummy_main_46",
+            "totalEntity": 10,
+            "lastUpdateBy": "Akhil",
+            "modified_date": "2021-11-18T09:18:18.483450Z",
+            "failed": 2,
+            "entityData": [{
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            },
+            {
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            },
+            {
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id":456879
+            }]
+          }
+        ]
+      }
     }, 2000);
   }
 
+  toggleChevron(isOpen: boolean, i: number) {
+    this.isHistoryStateOpen[i] = isOpen;
+  }
+
+  onKeyUp(ev) {
+
+  }
+
+  getFilterData() {
+
+  }
 }

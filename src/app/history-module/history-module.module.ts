@@ -10,6 +10,7 @@ import { HistoryDatashareService } from './history-service/history-datashare.ser
 import { PushHistoryComponent } from './history-pane/push-history/push-history.component';
 import { ContextualPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-push-history.component';
 import { GlobalPushHistoryComponent } from './history-pane/push-history/global-push-history/global-push-history.component';
+import { AccordionModule } from 'ngx-bootstrap/accordion';
 
 
 
@@ -20,6 +21,7 @@ import { GlobalPushHistoryComponent } from './history-pane/push-history/global-p
     SharedModuleModule,
     SnackbarModule,
     ModalModule.forRoot(),
+    AccordionModule.forRoot(),
     NgxFileDropModule,
     CoreModule
   ],
