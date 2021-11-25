@@ -100,7 +100,7 @@ export class CampaignDetailComponent {
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
-            this.adServer = result['adServer'];
+            this.adServer = result['adServer'][0];
             this.campaignTargetingData = result;
             this.loaded = true;
             setTimeout(() => {

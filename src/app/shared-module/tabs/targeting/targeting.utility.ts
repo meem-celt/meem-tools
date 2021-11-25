@@ -383,7 +383,7 @@ export class TargetingUtlity {
         }
         submissionData['targetingJSON'] = {};
         activePresetType.forEach(preset => {
-            if (allFormConfigurations[preset.code] && typeof(allFormConfigurations[preset.code][0] === 'object') && allFormConfigurations[preset.code][0].form[0].name === preset.form__name) {
+            if (allFormConfigurations[preset.code] && typeof (allFormConfigurations[preset.code][0] === 'object') && allFormConfigurations[preset.code][0].form[0].name === preset.form__name) {
                 if (!allFormConfigurations[preset.code][0].isArray) {
                     submissionData['targetingJSON'][preset.code] = {};
                     allFormConfigurations[preset.code][0].fields.forEach(form => {
@@ -409,7 +409,7 @@ export class TargetingUtlity {
                                     } else {
                                         if (val && val.hasOwnProperty('id')) {
                                             values.push(val['id']);
-                                        } else if(val && Number.isInteger(Number(val))){
+                                        } else if (val && Number.isInteger(Number(val))) {
                                             values.push(val);
                                         }
                                     }
@@ -465,23 +465,23 @@ export class TargetingUtlity {
                                     let videoPosition = { 'positionType': '', 'podPositions': [] };
                                     if (!Object.values(value).includes('')) {
                                         if (value.podPositions && value.midrollIndex) {
-                                        let isPositionTypeExist = false;
-                                        let positionIndex = 0;
-                                        targetedPositions.some((el,index) => { if (el && el['positionType'] === value.positionType.id && el['midrollIndex'] ===  parseInt(value.midrollIndex)) { isPositionTypeExist = true; positionIndex = index; return isPositionTypeExist } });
-                                         if(isPositionTypeExist) {
-                                            targetedPositions[positionIndex]['midrollIndex'] = parseInt(value.midrollIndex);
-                                            targetedPositions[positionIndex]['podPositions'] = [...targetedPositions[positionIndex]['podPositions'], ...(value.podPositions.map(el => el.id))];
-                                         } else {
-                                            videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
-                                            videoPosition.positionType = value.positionType.id;
-                                            if (value.podPositions) {
-                                                value.podPositions.filter(el => {
-                                                    videoPosition['podPositions'].push(el.id);
-                                                });
+                                            let isPositionTypeExist = false;
+                                            let positionIndex = 0;
+                                            targetedPositions.some((el, index) => { if (el && el['positionType'] === value.positionType.id && el['midrollIndex'] === parseInt(value.midrollIndex)) { isPositionTypeExist = true; positionIndex = index; return isPositionTypeExist } });
+                                            if (isPositionTypeExist) {
+                                                targetedPositions[positionIndex]['midrollIndex'] = parseInt(value.midrollIndex);
+                                                targetedPositions[positionIndex]['podPositions'] = [...targetedPositions[positionIndex]['podPositions'], ...(value.podPositions.map(el => el.id))];
+                                            } else {
+                                                videoPosition['midrollIndex'] = parseInt(value.midrollIndex);
+                                                videoPosition.positionType = value.positionType.id;
+                                                if (value.podPositions) {
+                                                    value.podPositions.filter(el => {
+                                                        videoPosition['podPositions'].push(el.id);
+                                                    });
+                                                }
                                             }
-                                         }
-                                         targetedPositions.push(videoPosition);
-                                        }            
+                                            targetedPositions.push(videoPosition);
+                                        }
                                     }
                                 });
                             }
@@ -546,6 +546,25 @@ export class TargetingUtlity {
                 }
             }
         });
+        return submissionData;
+    }
+
+    public static getSubmissionDataForCampaignTargeting(formValues, vpOverrideOptions) {
+        let submissionData = {};
+
+        for (let key in formValues) {
+            if (key !== 'vpOverrideOptions') {
+                submissionData[key] = formValues[key];
+            } else if (key === 'vpOverrideOptions') {
+                for (let option of vpOverrideOptions) {
+                    if (formValues['vpOverrideOptions'].includes(option.name)) {
+                        submissionData[option['name']] = true;
+                    } else {
+                        submissionData[option['name']] = false;
+                    }
+                }
+            }
+        }
         return submissionData;
     }
 

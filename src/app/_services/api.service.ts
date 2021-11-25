@@ -175,6 +175,10 @@ export class ApiService {
     return this.http.get<any>(this.config.radioButtonOptions, { headers: this.headers });
   }
 
+  getCheckboxOptions(name): Observable<any> {
+    return this.http.get<any>(this.config.checkboxOptions + '?uiElement__name=' + name + '&fields=id,name&');
+  }
+
   getDropdownOptions(fields, element) : Observable<any> {
     return this.http.get<any>(`${this.config.dropdownOptions}?fields=${fields}&uiElement__name=${element}&noPagination=true&ordering=orderingNumber`, { headers: this.headers })
   }
@@ -408,6 +412,10 @@ export class ApiService {
 
   setCampaignTargetingData(data, id) {
     return this.http.post(this.config.campaignSummary + id + '/create_or_update_targeting/', data, { headers: this.headers });
+  }
+
+  patchCampaign(data, id) {
+    return this.http.patch(this.config.core + '/campaign/' + id + '/', data, { headers: this.headers });
   }
   
   setAdTargetingData(data, id) {
