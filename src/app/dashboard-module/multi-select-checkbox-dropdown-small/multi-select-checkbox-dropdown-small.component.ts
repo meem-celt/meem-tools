@@ -26,7 +26,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   ngOnChanges(changes: SimpleChanges) {
     // this.firstOption = changes.fields.currentValue.options;
     // this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
-    if(changes.fields.currentValue && !changes.fields.firstChange) {
+    if(changes.fields?.currentValue && !changes.fields?.firstChange) {
       this.getData();
     }
   }
