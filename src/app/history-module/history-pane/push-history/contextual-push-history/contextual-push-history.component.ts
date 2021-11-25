@@ -67,7 +67,7 @@ export class ContextualPushHistoryComponent implements OnInit {
             },
             {
               "type": "proposal-line-item",
-              "name": "Goal 1",
+              "name": "Proposal line item 13576785357867",
               "status": "Fail",
               "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
               "modified_date": "2021-11-18T09:18:18.483450Z",
@@ -75,7 +75,7 @@ export class ContextualPushHistoryComponent implements OnInit {
             },
             {
               "type": "goal",
-              "name": "Goal 1",
+              "name": "goal4557689687978687",
               "status": "Fail",
               "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
               "modified_date": "2021-11-18T09:18:18.483450Z",
@@ -108,7 +108,7 @@ export class ContextualPushHistoryComponent implements OnInit {
             },
             {
               "type": "goal",
-              "name": "Goal 1",
+              "name": "Gtfhbvhhhhhhhhhhhhhhhhhhhhhhhhhhhl 1",
               "status": "Fail",
               "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
               "modified_date": "2021-11-18T09:18:18.483450Z",

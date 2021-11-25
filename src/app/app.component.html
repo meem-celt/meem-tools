@@ -38,5 +38,5 @@
 <app-analytics></app-analytics>
 
 <div class="side-pane" *ngIf="historyButtonToggle" [ngClass]="historyButtonToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-    <app-history-pane></app-history-pane>
+    <app-history-pane  *ngIf="historyButtonToggle" appPaneClose></app-history-pane>
 </div>

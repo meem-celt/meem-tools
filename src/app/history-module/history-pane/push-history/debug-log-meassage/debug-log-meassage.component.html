@@ -1,5 +1,5 @@
 <div class="mx-4" *ngIf="debugLogData">
-    <span class="icon2-chevron-left slate-gray-color ic-7 my-4 cursor" (click)="goToContetualTab()"></span>
+    <span class="icon2-chevron-left slate-gray-color ic-7 my-4 cursor" (click)="goToContextualTab()"></span>
     <div class="d-flex flex-row justify-content-between">
         <div class="d-flex flex-row">
             <div class="d-flex flex-column mr-2">
@@ -9,8 +9,8 @@
             <div class="danger-color t-12 opacity-8 fw-700 pt-1">FAILED</div>
         </div>
         <div class="float-right pull-right pt-1">
-            <div class="d-flex flex-column">
-                <span class="icon2-goals ic-16 d-color px-2" *ngIf="debugLogData && debugLogData.type && debugLogData.type === 'goal'"></span>
+            <div class="d-flex flex-column align-items-end">
+                <span class="icon2-goals ic-16 d-color px-0" *ngIf="debugLogData && debugLogData.type && debugLogData.type === 'goal'"></span>
                 <div class="icon3-proposal-line-item ic-20 d-color px-1 d-flex"
                   *ngIf="debugLogData && debugLogData.type && debugLogData.type === 'proposal-line-item'"><span class="path1"></span><span
                     class="path2"></span><span class="path3"></span><span class="path4"></span><span

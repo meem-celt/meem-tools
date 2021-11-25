@@ -19,7 +19,7 @@ export class DebugLogMeassageComponent implements OnInit {
     }
   }
 
-  goToContetualTab() {
+  goToContextualTab() {
     this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': this.historyID, 'name': this.historyName });
   }
 
