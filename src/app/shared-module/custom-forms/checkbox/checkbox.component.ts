@@ -43,6 +43,7 @@ export class CheckboxComponent implements AfterViewInit {
       } else {
         this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.forEach(item => {
           this.selectedOptions.push(item);
+          this.setValue(item);
         })
       }
     });
@@ -54,11 +55,13 @@ export class CheckboxComponent implements AfterViewInit {
       Object.keys(result).forEach(key => {
         if (result[key]) {
           this.selectedOptions.push(key);
+          this.setValue(key);
         }
       })
       /* If all options are selected */
       if (this.selectedOptions.length === this.options.length - 1) {
         this.selectedOptions.push(this.options[0]['name']);
+        this.setValue(this.options[0]['name']);
       }
     })
   }

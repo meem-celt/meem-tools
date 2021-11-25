@@ -554,10 +554,10 @@ export class TargetingUtlity {
 
         for (let key in formValues) {
             if (key !== 'vpOverrideOptions') {
-                submissionData[key] = formValues[key];
+                submissionData[key] = (formValues[key]['id'] ? formValues[key]['id'] : formValues[key]);
             } else if (key === 'vpOverrideOptions') {
                 for (let option of vpOverrideOptions) {
-                    if (formValues['vpOverrideOptions'].includes(option.name)) {
+                    if (formValues['vpOverrideOptions'] && formValues['vpOverrideOptions'].includes(option.name)) {
                         submissionData[option['name']] = true;
                     } else {
                         submissionData[option['name']] = false;
