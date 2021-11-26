@@ -42,7 +42,7 @@ export class RevenueLineDailyComponent {
     { label: 'Delivered', value: 'delivered_revenue' }
   ]
 
-  uiElement__name = 'revenue-analysis-daily-line-chart';
+  uiElement__name = 'revenue-daily-line-chart';
 
   /* Dimension Filter Options */
   dimensionFilterOptions = [];
