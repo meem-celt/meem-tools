@@ -23,17 +23,12 @@ export class SimpleDropdownComponent implements AfterViewInit {
           if (!this.form.controls[this.fields.key].value) {
             this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
           } else {
-              let opt;
-              if (this.fields.metaData['valueIDMapped']) {
-                opt = this.options.find(item => item['id'] === (this.form.controls[this.fields.key].value['id'] ? this.form.controls[this.fields.key].value['id'] : this.form.controls[this.fields.key].value));
-              } else {
-                opt = this.options.find(item => item.name === (this.form.controls[this.fields.key].value['name'] ? this.form.controls[this.fields.key].value['name'] : this.form.controls[this.fields.key].value));
-              }
+              let opt = this.getOption();
               this.form.controls[this.fields.key].setValue(opt);
           }
         }, 1000);
       } else {
-          this.form.controls[this.fields.key].setValue(this.form.controls[this.fields.key].value);
+        this.form.controls[this.fields.key].setValue(this.form.controls[this.fields.key].value);
       }
     }
     if (this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
@@ -41,13 +36,29 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
   }
 
+  getOption() {
+    let opt;
+    if (this.fields.metaData['valueIDMapped']) {
+      opt = this.options.find(item => item['id'] === (this.form.controls[this.fields.key].value['id'] ? this.form.controls[this.fields.key].value['id'] : this.form.controls[this.fields.key].value));
+    } else {
+      opt = this.options.find(item => item.name === (this.form.controls[this.fields.key].value['name'] ? this.form.controls[this.fields.key].value['name'] : this.form.controls[this.fields.key].value));
+    }
+    return opt;
+  }
+
   getValue() {
     if (!this.fields.metaData['hasCustomOptions']) {
       let val = this.form.controls[this.fields.key].value === 'IS_NOT' ? 'IS NOT' : this.form.controls[this.fields.key].value;
       return val;
-    } else if (this.fields.metaData['hasCustomOptions']) {
-      let val = this.form.controls[this.fields.key].value ? this.form.controls[this.fields.key].value['name'] : null;
-      return val;
+    } else if (this.fields.metaData['hasCustomOptions'] && this.form.controls[this.fields.key].value) {
+      let opt = this.getOption();
+      if (opt['name']) {
+        return opt['name'];
+      } else {
+        return opt;
+      }
+    } else {
+      return null;
     }
   }
 
