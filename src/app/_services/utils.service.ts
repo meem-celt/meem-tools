@@ -268,9 +268,11 @@ export class UtilsService {
     return flag;
   }
 
-  getFormNameFromUrl(url){
-    if(url.includes('lineItemDetail')){
+  getFormNameFromUrl(url) {
+    if (url.includes('lineItemDetail')) {
       return 'lineItemWizard';
+    } else if (url.includes('proposalLineItemDetail')) {
+      return 'goalCreateFromSingleEntityWizard';
     }
   }
 
@@ -295,6 +297,14 @@ export class UtilsService {
             }
   
             break;
+          case 'singleEntityFormWizard':
+            localStorage.removeItem(config.sessionStorage);
+            this.modalService.show(WizardMainComponent, {
+              id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+              ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id, 'duplicateData': true }
+            });
+
+            break;
         }
       }
     });
@@ -313,7 +323,7 @@ export class UtilsService {
         localStorage.removeItem(config.sessionStorage);
         this.modalService.show(WizardMainComponent, {
           id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, 'duplicateData': false }
         });
         break;
       case 'formWizard':
@@ -376,7 +386,7 @@ export class UtilsService {
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(WizardMainComponent, {
                 id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage']}
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'], 'duplicateData': false}
               });
               break;
             case 'formWizard':

@@ -1,8 +1,8 @@
 <div class="wizard-modal wizard-bg h-100" *ngIf="activeWizardTab && loaded">
     <div class="header bw-color">
         <div class="row m-0">
-            <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
-            <div *ngIf="id" class="col-11 p-0 h-24">
+            <div *ngIf="!id || (id && duplicateData)" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+            <div *ngIf="id && !duplicateData" class="col-11 p-0 h-24">
                 <span>Edit {{ wizardTitle }}</span>
                 <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
                     {{ errorMessage }}
@@ -63,8 +63,8 @@
             </button>
             <button (click)="handleTabChanged(1);isFormSubmitted = true" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">
-                <span *ngIf="!id">Create {{ wizardTitle }}</span>
-                <span *ngIf="id">Edit {{ wizardTitle }}</span>
+                <span *ngIf="!id || (id && duplicateData)">Create {{ wizardTitle }}</span>
+                <span *ngIf="id && !duplicateData">Edit {{ wizardTitle }}</span>
             </button>
         </div>
     </div>
