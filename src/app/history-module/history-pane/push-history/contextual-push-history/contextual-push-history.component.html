@@ -79,16 +79,16 @@
     <table class="col mt-0 mb-2 mr-0 loadingAnim" *ngIf="contextualData.length > 0">
       <thead>
         <tr class="row main-row m-0 border rounded">
-          <th scope="row" class="col-3 sbh-10 px-2 m-auto">
+          <th scope="row" class="col-4 sbh-10 px-2 m-auto">
             <p class="m-0 p-0 text-uppercase ts6">Enity</p>
           </th>
-          <th scope="row" class="col-3 sbh-10 px-2 m-auto">
+          <th scope="row" class="col-2 sbh-10 px-2 m-auto">
             <p class="m-0 p-0 text-uppercase ts6">Status</p>
           </th>
-          <th scope="row" class="col-3 sbh-10 px-2 m-auto">
+          <th scope="row" class="col-4 sbh-10 px-2 m-auto">
             <p class="m-0 p-0 text-uppercase ts6">Reason</p>
           </th>
-          <th scope="row" class="col-3 sbh-10 px-2 m-auto">
+          <th scope="row" class="col-2 sbh-10 px-2 m-auto">
             <p class="m-0 p-0 text-uppercase ts6">Timestamp</p>
           </th>
         </tr>
@@ -98,7 +98,7 @@
           *ngIf="contextualData.length > 0 && getFilterCount(contextualData | filter:searchTextDict[index]) > 0">
           <tr class="row mx-0  report lead-history"
             *ngFor="let ctx of contextualData | filter:searchTextDict[index]; let i = index;">
-            <td class="col-3 t-12 px-2 d-color mt-3">
+            <td class="col-4 t-12 px-2 d-color mt-3">
               <div class="d-flex flex-row align-items-center">
                 <span class="icon2-goals ic-16 d-color px-2" *ngIf="ctx && ctx.type && ctx.type === 'goal'"></span>
                 <div class="icon3-proposal-line-item ic-20 d-color px-1 d-flex"
@@ -111,7 +111,7 @@
                 </div>
               </div>
             </td>
-            <td class="col-3 px-2 mt-3">
+            <td class="col-2 px-2 mt-3">
               <div class="d-flex flex-column">
                 <span class="text-uppercase sbh-10"
                   [ngClass]="ctx.status === 'Success' ? 'success-color' : 'danger-color'">{{ctx.status}}</span>
@@ -119,8 +119,8 @@
                   (click)="goToDebugLog(ctx)">Error: 404</span>
               </div>
             </td>
-            <td class="col-3 t-10 fw-100 px-2 d-color mt-3" appEllipses> {{ ctx.message }} </td>
-            <td class="col-3 t-10 fw-100 px-2 d-color mt-3"> {{ ctx.history_time }} </td>
+            <td class="col-4 t-10 fw-400 px-2 d-color mt-3" appEllipses> {{ ctx.message }} </td>
+            <td class="col-2 t-10 fw-400 px-2 d-color mt-3"> {{ ctx.history_time }} </td>
           </tr>
         </div>
         <div

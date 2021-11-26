@@ -6,7 +6,8 @@ import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output
 })
 export class PushHistoryComponent implements OnInit {
   @Input() isShowDetailData: Boolean;
-  @Input() isSwitchTocontextualTab:Boolean;
+  @Input() isSwitchTocontextualTab: Boolean;
+  @Input() isSwitchToDebugLogTab: Boolean;
   @Output() public switchTocontextualHistoryEvent = new EventEmitter<{}>();
   @Output() public switchToErrorLogEvent = new EventEmitter<{}>();
   isGlobalHistoryTab = true;
@@ -21,18 +22,19 @@ export class PushHistoryComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.isShowDetailData) {      
-      if(changes.isShowDetailData.currentValue) {
-        this.isContextualHistoryTab= changes.isShowDetailData.currentValue;
-        this.isGlobalHistoryTab  = this.isDebugLogTab = !changes.isShowDetailData.currentValue;
-      } else {
-        this.isGlobalHistoryTab = !changes.isShowDetailData.currentValue;
-        this.isContextualHistoryTab = this.isDebugLogTab = changes.isShowDetailData.currentValue;
+    if (changes.isSwitchTocontextualTab && changes.isSwitchTocontextualTab.currentValue) {
+      this.isContextualHistoryTab = changes.isSwitchTocontextualTab.currentValue;
+      this.isGlobalHistoryTab = this.isDebugLogTab = !changes.isSwitchTocontextualTab.currentValue;
+    } else {
+      if(!changes.isSwitchToDebugLogTab) {
+        this.isGlobalHistoryTab = !changes.isSwitchTocontextualTab.currentValue;
+        this.isContextualHistoryTab = this.isDebugLogTab = changes.isSwitchTocontextualTab.currentValue;
       }
     }
-    if (changes.isSwitchTocontextualTab) {
-      this.isContextualHistoryTab = changes.isSwitchTocontextualTab.currentValue;
-      this.isGlobalHistoryTab  = this.isDebugLogTab = !changes.isSwitchTocontextualTab.currentValue;
+
+    if (changes.isSwitchToDebugLogTab && changes.isSwitchToDebugLogTab.currentValue) {
+      this.isDebugLogTab = changes.isSwitchToDebugLogTab.currentValue;
+      this.isGlobalHistoryTab = this.isContextualHistoryTab = !changes.isSwitchToDebugLogTab.currentValue;
     }
   }
 
@@ -41,7 +43,7 @@ export class PushHistoryComponent implements OnInit {
       this.isGlobalHistoryTab = this.isDebugLogTab = false;
       this.isContextualHistoryTab = true;
       this.historyID = event['id'];
-      this.historyName= event['name'];
+      this.historyName = event['name'];
       this.switchTocontextualHistoryEvent.emit({ 'isShowDetailsData': true, 'name': event['name'] });
     }
   }
@@ -51,7 +53,7 @@ export class PushHistoryComponent implements OnInit {
       this.isGlobalHistoryTab = this.isContextualHistoryTab = false;
       this.isDebugLogTab = true;
       this.historyID = event['id'];
-      this.historyName= event['name'];
+      this.historyName = event['name'];
       this.debugLogData = event['debugLogData'];
       this.switchToErrorLogEvent.emit({ 'isShowErrorLogData': true, 'name': event['name'] });
     }
