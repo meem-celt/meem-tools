@@ -15,20 +15,21 @@ export class ContextualPushHistoryComponent implements OnInit {
   loaded = false;
   contextualHistoryData;
   isHistoryStateOpen = {};
-
-  searchText: string = "";
-  searchInput = false;
-  uiElement = 'recon-goal';
+  searchTextDict = {};
+  searchInputDict = {};
   searchShowable: boolean = true;
   campaignData;
   private subject: Subject<any> = new Subject();
   constructor() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchText = searchTextValue.target.value;
-      // this.searchFilter(searchTextValue);
+      if (searchTextValue) {
+        this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
+      }
     });
     for (let i = 0; i < 3; i++) {
-      if(i === 0) {
+      this.searchInputDict[i] = false;
+      this.searchTextDict[i] = '';
+      if (i === 0) {
         this.isHistoryStateOpen[i] = true;
       } else {
         this.isHistoryStateOpen[i] = false;
@@ -49,6 +50,39 @@ export class ContextualPushHistoryComponent implements OnInit {
           { "name": "Campaign Analyst", "value": "Akhil", "formatting": "" }
         ],
         "pushHistoryData": [
+          {
+            "server": "DFP",
+            "id": 23422213,
+            "name": "Campaign_dummy_main_46",
+            "totalEntity": 10,
+            "lastUpdateBy": "Akhil",
+            "modified_date": "2021-11-18T09:18:18.483450Z",
+            "failed": 2,
+            "entityData": [{
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Success",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id": 456879
+            },
+            {
+              "type": "proposal-line-item",
+              "name": "Proposal line item 13576785357867",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id": 456879
+            },
+            {
+              "type": "goal",
+              "name": "goal4557689687978687",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id": 456879
+            }]
+          },
           {
             "server": "DFP",
             "id": 23422213,
@@ -129,7 +163,7 @@ export class ContextualPushHistoryComponent implements OnInit {
       }
       this.contextualHistoryData['pushHistoryData'].forEach(element => {
         ReconReportsTimeConversion.getTimeDifference(element, element['modified_date']);
-        if(element && element['entityData']) {
+        if (element && element['entityData']) {
           element['entityData'].forEach(el => {
             ReconReportsTimeConversion.getTimeDifference(el, el['modified_date']);
           });
@@ -139,12 +173,11 @@ export class ContextualPushHistoryComponent implements OnInit {
   }
 
   toggleChevron(isOpen: boolean, i: number) {
-    console.log(isOpen)
     this.isHistoryStateOpen[i] = isOpen;
   }
 
-  onKeyUp(searchTextValue) {
-    this.subject.next(searchTextValue);
+  onKeyUp(searchTextValue, index) {
+    this.subject.next({ text: searchTextValue, index: index });
   }
 
   getFilterData() {
@@ -152,7 +185,12 @@ export class ContextualPushHistoryComponent implements OnInit {
   }
 
   goToDebugLog(data) {
-    this.switchToDebulgLogEvent.emit({ 'isOpened': true, 'debugLogData': data , 'name' : this.contextualHistoryData.name, 'id' : this.id });
+    this.switchToDebulgLogEvent.emit({ 'isOpened': true, 'debugLogData': data, 'name': this.contextualHistoryData.name, 'id': this.id });
+  }
+
+  getFilterCount(filterData) {
+    const length = filterData[0] !== -1 ? filterData.length : 0;
+    return length;
   }
 
 }
