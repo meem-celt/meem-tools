@@ -19,6 +19,8 @@ export class ContextualPushHistoryComponent implements OnInit {
   searchInputDict = {};
   searchShowable: boolean = true;
   campaignData;
+  filters = {};
+  uiElement = 'contextualHistory';
   private subject: Subject<any> = new Subject();
   constructor() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -180,8 +182,16 @@ export class ContextualPushHistoryComponent implements OnInit {
     this.subject.next({ text: searchTextValue, index: index });
   }
 
-  getFilterData() {
-
+  getFilterData(event, index?) {
+    //console.log(this.filters);
+    this.contextualHistoryData['pushHistoryData'][index]['entityData'] = [{
+      "type": "goal",
+      "name": "Gtfhbvhhhhhhhhhhhhhhhhhhhhhhhhhhhl 1",
+      "status": "Fail",
+      "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+      "modified_date": "2021-11-18T09:18:18.483450Z",
+      "id": 456879
+    }];
   }
 
   goToDebugLog(data) {

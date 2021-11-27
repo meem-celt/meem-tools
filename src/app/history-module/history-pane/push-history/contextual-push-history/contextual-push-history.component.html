@@ -50,10 +50,11 @@
 
 <ng-template #contextualHistory let-contextualData="contextualData" let-isStateOpen="isStateOpen" let-index="index">
   <div class="col text-right" *ngIf="contextualData.length > 0">
-    <div class="row mt-n3" [ngStyle]="{'display': isStateOpen ? 'block' : 'none'}">
+    <div class="row mt-n3 d-flex flex-row" [ngStyle]="{'display': isStateOpen ? 'block' : 'none'}">
       <div class="col float-right px-0">
-        <!-- <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData()">
-        </app-filter> -->
+        <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData($event,index)"
+          class="mx-4">
+        </app-filter>
       </div>
       <div class="float-right">
         <span clickOutside class="d-inline-flex pl-0">
