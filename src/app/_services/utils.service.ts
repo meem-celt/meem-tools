@@ -279,7 +279,7 @@ export class UtilsService {
   setDuplicateEntityForm(formName, id, leadId?:any) {
     let config;
     this.pageConfig.getButtonConfig('isSideHeader').subscribe((result: any) => {
-      config = result.find(ele => ele.formName == formName);
+      config = result.find(ele => ele.key == formName);
       if (config) {
         switch (config.type) {
           case 'lineItemWizard':
