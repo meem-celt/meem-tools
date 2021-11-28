@@ -29,17 +29,7 @@ export class HistoryPaneComponent implements OnInit {
           if (this.contextualHisTabRouteArr && this.contextualHisTabRouteArr.length > 0) {
             this.contextualHisTabRouteArr.forEach(route => {
               if (this.router.url.includes(route)) {
-                let data = {};
-                this.dataShare.getStickyHeaderTitle().subscribe(result => {
-                  if (result && result['data'] && result['data']['name'] && result['data']['id']) {
-                    data['name'] = result['data']['name'];
-                    data['id'] = result['data']['id'];
-                    data['isShowDetailsData'] = true;
-                  }
-                  if(data && data.hasOwnProperty('id') && data.hasOwnProperty('name')) {
-                         this.goToContextualHistoryTab(data);
-                  }
-                });
+                this.getHistoryTabInfoBasedOnRoute(route);
               }
             });
           }
@@ -48,9 +38,7 @@ export class HistoryPaneComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-    this.route.params.subscribe(params => console.log(params));
-  }
+  ngOnInit(): void {}
 
   goToContextualHistoryTab(event) {
     if (event && event['isShowDetailsData']) {
@@ -65,6 +53,45 @@ export class HistoryPaneComponent implements OnInit {
       this.isShowDetailData = this.isSwitchTocontextualTab = true;
       this.isSwitchToDebugLogTab = false;
       this.detailsData = event;
+    }
+  }
+
+  getTitledataFromStickyHeader() {
+    let titleData = {};
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      if (result && result['data'] && result['data']['name'] && result['data']['id']) {
+        titleData = result['data'];
+        return titleData;
+      }
+    });
+    return titleData;
+  }
+
+  setContextualHistoryParams(titleData) {
+    let paramsData = { 'id': titleData['id'], 'name': titleData['name'], 'isShowDetailsData': true }
+    if (paramsData && paramsData['id'] && paramsData['name']) {
+      this.goToContextualHistoryTab(paramsData);
+    }
+  }
+
+  getHistoryTabInfoBasedOnRoute(route) {
+    let titleData = this.getTitledataFromStickyHeader();
+    if (titleData) {
+      switch (route) {
+        case ('goalDetail'):
+          if (titleData && titleData['campaign']) {
+            this.setContextualHistoryParams(titleData)
+          }
+          break;
+        case ('proposalLineItemDetail'):
+          if (titleData && titleData['proposal']) {
+            this.setContextualHistoryParams(titleData['proposal'])
+          }
+          break;
+        default:
+          this.setContextualHistoryParams(titleData)
+          break;
+      }
     }
   }
 
