@@ -12,6 +12,7 @@ import { ContextualPushHistoryComponent } from './history-pane/push-history/cont
 import { GlobalPushHistoryComponent } from './history-pane/push-history/global-push-history/global-push-history.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { DebugLogMeassageComponent } from './history-pane/push-history/debug-log-meassage/debug-log-meassage.component';
+import { ApiService } from '../_services/api.service';
 
 
 
@@ -27,6 +28,6 @@ import { DebugLogMeassageComponent } from './history-pane/push-history/debug-log
     CoreModule
   ],
   exports: [HistoryPaneComponent],
-  providers: [HistoryDatashareService]
+  providers: [HistoryDatashareService, ApiService]
 })
 export class HistoryModule { }

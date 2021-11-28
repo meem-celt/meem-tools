@@ -150,6 +150,7 @@ import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
 import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
+import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
 
 @NgModule({
   declarations: [
@@ -280,7 +281,8 @@ import { GridContainerComponent } from './grid-container/grid-container/grid-con
     ContentTreeWrapperComponent,
     ContentTreeComponent,
     NotificationsPermissionsComponent,
-    GridContainerComponent
+    GridContainerComponent,
+    FormatTimeDifferencePipe
   ],
   imports: [
     CommonModule,
@@ -356,7 +358,8 @@ import { GridContainerComponent } from './grid-container/grid-container/grid-con
     TicketSummaryPaneComponent,
     FormatTimePipe,
     NotificationsPermissionsComponent,
-    GridContainerComponent
+    GridContainerComponent,
+    FormatTimeDifferencePipe
   ],
   providers: [
     FormatNumberPipe,
@@ -366,7 +369,8 @@ import { GridContainerComponent } from './grid-container/grid-container/grid-con
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe,
-    FormatTimePipe
+    FormatTimePipe,
+    FormatTimeDifferencePipe
   ],
 })
 export class SharedModuleModule { }

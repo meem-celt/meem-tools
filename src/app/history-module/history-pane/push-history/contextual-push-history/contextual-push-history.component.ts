@@ -1,7 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 
 @Component({
   selector: 'app-contextual-push-history',
@@ -163,14 +162,6 @@ export class ContextualPushHistoryComponent implements OnInit {
           }
         ]
       }
-      this.contextualHistoryData['pushHistoryData'].forEach(element => {
-        ReconReportsTimeConversion.getTimeDifference(element, element['modified_date']);
-        if (element && element['entityData']) {
-          element['entityData'].forEach(el => {
-            ReconReportsTimeConversion.getTimeDifference(el, el['modified_date']);
-          });
-        }
-      });
     }, 2000);
   }
 

@@ -1,7 +1,6 @@
 import { AfterViewInit, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { HistoryDatashareService } from 'src/app/history-module/history-service/history-datashare.service';
-import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 
 @Component({
   selector: 'app-global-push-history',
@@ -46,9 +45,6 @@ export class GlobalPushHistoryComponent implements OnInit,AfterViewInit {
     for (let i = 0; i <= 20; i++) {
       this.gloabalPushHistoryData.push(x);
     }
-    this.gloabalPushHistoryData.map(report => {
-      report = ReconReportsTimeConversion.getTimeDifference(report, report['modified_date']);
-    });
     setTimeout(() => {
       this.loaded = true;
     }, 2000);
