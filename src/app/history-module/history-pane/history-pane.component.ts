@@ -16,6 +16,7 @@ export class HistoryPaneComponent implements OnInit {
   isSwitchTocontextualTab = false;
   detailsData;
   contextualHisTabRouteArr = [];
+  currentHistoryTab = 'globalHistoryTab';
   constructor(private historyDataShare: HistoryDatashareService,
     private router: Router,
     private route: ActivatedRoute,
@@ -42,17 +43,17 @@ export class HistoryPaneComponent implements OnInit {
 
   goToContextualHistoryTab(event) {
     if (event && event['isShowDetailsData']) {
-      this.isShowDetailData = this.isSwitchTocontextualTab = true;
-      this.isSwitchToDebugLogTab = false;
+      this.currentHistoryTab = 'contextualHistoryTab';
       this.detailsData = event;
+      this.isShowDetailData = true;
     }
   }
 
   goToErrorLogTab(event) {
     if (event && event['isShowErrorLogData']) {
-      this.isShowDetailData = this.isSwitchTocontextualTab = true;
-      this.isSwitchToDebugLogTab = false;
+      this.currentHistoryTab = 'debugLogTab';
       this.detailsData = event;
+      this.isShowDetailData = true;
     }
   }
 

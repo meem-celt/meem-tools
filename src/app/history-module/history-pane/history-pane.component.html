@@ -8,13 +8,13 @@
         <div class="d-flex justify-content-between align-items-start my-4 px-0 mx-4">
             <div class="sbh-12 d-color d-flex flex-row" style="max-width: 500px; min-width: 500px;">
                 <div class="cursor pb-color" style="max-width: 250px;"
-                    (click)="isSwitchToDebugLogTab = false;isSwitchTocontextualTab = false" appEllipses>Push History
+                    (click)="currentHistoryTab='globalHistoryTab';isShowDetailData=false" appEllipses>Push History
                 </div>
-                <span *ngIf="isSwitchTocontextualTab || isSwitchToDebugLogTab">&nbsp;/&nbsp;</span>
+                <span *ngIf="currentHistoryTab==='contextualHistoryTab' || currentHistoryTab==='debugLogTab'">&nbsp;/&nbsp;</span>
                 <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses
-                    *ngIf="isSwitchTocontextualTab">{{detailsData.name}}</div>
-                <div class="cursor pb-color" style="max-width: 250px;" appEllipses *ngIf="isSwitchToDebugLogTab"
-                    (click)="isSwitchTocontextualTab=true;isSwitchToDebugLogTab=false">{{detailsData.name}}</div>
+                    *ngIf="currentHistoryTab==='contextualHistoryTab'">{{detailsData.name}}</div>
+                <div class="cursor pb-color" style="max-width: 250px;" appEllipses *ngIf="currentHistoryTab==='debugLogTab'"
+                    (click)="currentHistoryTab='contextualHistoryTab';">{{detailsData.name}}</div>
             </div>
             <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
         </div>
@@ -27,8 +27,7 @@
         </div>
     </div>
     <div *ngIf="tab === 1" style="height: calc(100vh - 100px);overflow-y: scroll;">
-        <app-push-history [isShowDetailData]="isShowDetailData" [isSwitchTocontextualTab]="isSwitchTocontextualTab"
-            [isSwitchToDebugLogTab]="isSwitchToDebugLogTab"
+        <app-push-history [isShowDetailData]="isShowDetailData" [currentHistoryTab]="currentHistoryTab"
             (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)"
             (switchToErrorLogEvent)="goToErrorLogTab($event)"></app-push-history>
     </div>
