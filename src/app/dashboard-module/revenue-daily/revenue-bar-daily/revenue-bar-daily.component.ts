@@ -73,6 +73,13 @@ export class RevenueBarDailyComponent {
   selectedDrilldown = '';
   selectedRegion = 'All Regions';
   showRegionDropdown: boolean = false;
+  selectedFilters = {
+    dimension : {},
+    region : [],
+    drillDown : [],
+    year : [],
+    month: []
+  }
 
   expand: boolean = false;
   resultTotal: number = 0;
@@ -106,6 +113,7 @@ export class RevenueBarDailyComponent {
   revenueGraphOptions: IBarChartOptions = {
     height: '268px',
     width: '100%',
+    low: 0,
     seriesBarDistance: 30,
     axisX: {
       showGrid: true,
@@ -249,8 +257,14 @@ export class RevenueBarDailyComponent {
       } else {
         this.selectedDimension = this.changeToFirstObjectIfSelectedDimensionNotExist(this.selectedDimension);
       }
-      this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
-      this.filterForm.controls['month-bar'].setValue([{ 'id': 1, 'name': this.monthNames[this.currentMonth] + ' ' + this.currentYear, 'value': {month: (this.currentMonth+1).toString(), year: this.currentYear.toString()}}]);
+
+      if(!this.filterForm.controls['year-bar']?.value?.length) {
+        this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
+      }
+
+      if(!this.filterForm.controls['month-bar']?.value?.length) {
+        this.filterForm.controls['month-bar'].setValue([{ 'id': 1, 'name': this.monthNames[this.currentMonth] + ' ' + this.currentYear, 'value': {month: (this.currentMonth+1).toString(), year: this.currentYear.toString()}}]);
+      }
       
       this.changeDimension(this.selectedDimension);
       this.dimensionsLoaded = true;
@@ -297,8 +311,28 @@ export class RevenueBarDailyComponent {
     }
 
     if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue && !changes.selectedDimensionMetric.previousValue) {
-      this.selectedDimension = this.changeToFirstObjectIfSelectedDimensionNotExist(changes.selectedDimensionMetric.currentValue);
-      this.changeDimension(this.selectedDimension);
+      this.filterForm.controls['region-bar'].setValue(changes.selectedDimensionMetric.currentValue['region']);
+
+      this.filterForm.controls['year-bar'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
+      if(changes.selectedDimensionMetric.currentValue['year']?.length) {
+        this.filterForm.controls['year-bar'].setValue(changes.selectedDimensionMetric.currentValue['year']);
+      }
+
+      this.filterForm.controls['month-bar'].setValue([{ 'id': 1, 'name': this.monthNames[this.currentMonth] + ' ' + this.currentYear, 'value': {month: (this.currentMonth+1).toString(), year: this.currentYear.toString()}}]);
+      if(changes.selectedDimensionMetric.currentValue['month']?.length) {
+        this.filterForm.controls['month-bar'].setValue(changes.selectedDimensionMetric.currentValue['month']);
+      }
+
+      this.selectedDimension = this.changeToFirstObjectIfSelectedDimensionNotExist(changes.selectedDimensionMetric.currentValue['dimension']);
+      this.updateFilterField(this.selectedDimension);
+      if(this.filterForm.controls['region-bar'].value?.length) {
+        this.changeSalesRegion();
+      }
+
+      this.filterForm.controls['name-bar'].setValue([{ 'id': 0, 'name': 'All' }]);
+      if(changes.selectedDimensionMetric.currentValue['drillDown']?.length) {
+        this.filterForm.controls['name-bar'].setValue(changes.selectedDimensionMetric.currentValue['drillDown']);
+      }
     }
   }
 
@@ -437,7 +471,7 @@ export class RevenueBarDailyComponent {
       if (this.filterForm.controls['year-bar'].value && this.filterForm.controls['year-bar'].value.length > 1) {
         this.selectedYear = this.filterForm.controls['year-bar'].value.length + ' years';
       } else {
-        this.selectedYear = this.filterForm.controls['year-bar'].value[0].name;
+        this.selectedYear = this.filterForm.controls['year-bar'].value[0]?.name;
       }
   
       let selectedYears = this.filterForm.controls['year-bar'].value;
@@ -530,11 +564,14 @@ export class RevenueBarDailyComponent {
       this.selectedRegion = "All Regions";
       this.selectedDrilldown = "All";
     }
-    
+
     this.cdr.detectChanges();
   }
 
   changeDimension(value, emit=false, changeFromTemplate=false) {
+    this.selectedFilters.dimension = value;
+    this.selectedFilters.year = this.filterForm.controls['year-bar']?.value;
+    this.selectedFilters.month = this.filterForm.controls['month-bar']?.value;
     this.showRegionDropdown = false;
     if(value.plural_form == "salespersons") {
       this.showRegionDropdown = true;
@@ -542,7 +579,7 @@ export class RevenueBarDailyComponent {
     
     this.selectedDimension = value;
     if (emit) {
-      this.changedDimensionMetric.emit(value);
+      this.changedDimensionMetric.emit(this.selectedFilters);
     }
 
     if (this.selectedDimension.value !== '') {
@@ -599,6 +636,9 @@ export class RevenueBarDailyComponent {
   }
 
   changeDrilldownOptions() {
+    this.selectedFilters.drillDown = this.filterForm.controls['name-bar'].value;
+    this.selectedFilters.year = this.filterForm.controls['year-bar']?.value;
+    this.selectedFilters.month = this.filterForm.controls['month-bar']?.value;
     this.drilldownOpen = false;
     let dimensionFilters = [];
     this.defaultParams.report_parameters.pagination.offset = 0;
@@ -614,8 +654,8 @@ export class RevenueBarDailyComponent {
     if (this.filterForm.controls['name-bar'].value.length > 1) {
       this.selectedDrilldown = this.filterForm.controls['name-bar'].value.length + ' ' + this.selectedDimension.plural_form;
     } else {
-      this.selectedDrilldown = this.filterForm.controls['name-bar'].value[0].name;
-      if (this.selectedDrilldown.length > 15) {
+      this.selectedDrilldown = this.filterForm.controls['name-bar'].value[0]?.name;
+      if (this.selectedDrilldown?.length > 15) {
         this.selectedDrilldown = this.selectedDrilldown.substring(0, 10).concat('...', this.selectedDrilldown.substring(this.selectedDrilldown.length - 3, this.selectedDrilldown.length))
       }
     }
@@ -647,11 +687,11 @@ export class RevenueBarDailyComponent {
         ]
       }
     }
-
+    this.changedDimensionMetric.emit(this.selectedFilters);
     this.changeDateRange();
   }
 
-  changeSalesRegion() {
+  changeSalesRegion(changeFromTemplate = false) {
     this.filterForm.controls['name-bar'].setValue([{ 'id': 0, 'name': 'All' }]);
     this.selectedDrilldown = 'All'
     let dimensionFilters = [];
@@ -734,7 +774,13 @@ export class RevenueBarDailyComponent {
         })
       )
     }
-    this.changeDateRange();
+    this.selectedFilters.region = this.filterForm.controls['region-bar'].value;
+    this.selectedFilters.year = this.filterForm.controls['year-bar']?.value;
+    this.selectedFilters.month = this.filterForm.controls['month-bar']?.value;
+    this.changedDimensionMetric.emit(this.selectedFilters);
+    if(changeFromTemplate) {
+      this.changeDateRange();
+    }
   }
 
   async getData(params, passedYear , index) {

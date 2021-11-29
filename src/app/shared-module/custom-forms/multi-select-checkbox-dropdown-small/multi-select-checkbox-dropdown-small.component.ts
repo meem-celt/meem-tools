@@ -95,8 +95,10 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   isChecked(id) {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       const data = this.form.controls[this.fields.key].value;
-      if (data.findIndex(x => x.id === id) !== -1) {
-        return true;
+      if(data?.length) {
+        if (data.findIndex(x => x.id === id) !== -1) {
+          return true;
+        }
       }
     }
     return false;
