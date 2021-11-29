@@ -185,7 +185,7 @@
           if(event.target.classList.contains('top-30')) {
             $toolTip.style.top = '-30px';
           }
-          if(chart.data.labels[chart.data.labels.length - 1] === event.target.id) {
+          if(chart.data.labels[chart.data.labels.length - 1] === event.target.id && chart.data.labels.length != 1) {
             $toolTip.style.right = '0px';
             $toolTip.style.overflow = 'hidden';
           }
