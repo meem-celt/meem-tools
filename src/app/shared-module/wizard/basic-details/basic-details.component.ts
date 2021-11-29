@@ -70,7 +70,7 @@ export class BasicDetailsComponent implements OnInit {
   loadFormData(id) {
     if (this.formAPI) {
       this.service.getLineItem(id, '?depth=1').subscribe(result => {
-        if(this.isDuplicateData){
+        if (this.isDuplicateData && result && result['name']) {
           result['name'] = this.fieldCS.duplicateEntityName(result['name']);
         }
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);

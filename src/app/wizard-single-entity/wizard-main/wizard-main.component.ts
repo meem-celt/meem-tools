@@ -126,7 +126,7 @@ export class WizardMainComponent implements OnInit {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
         this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
-          if(this.duplicateData){
+          if (this.duplicateData && result && result['name']) {
             result['name'] = this.fieldCS.duplicateEntityName(result['name']);
           }
           sessionStorage.setItem("wizard", JSON.stringify(result));

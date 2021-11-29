@@ -45,7 +45,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       this.pageId = params['id'];
     });
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result.hasOwnProperty('data') && result['data'].hasOwnProperty('lead')) {
+      if (result && result.hasOwnProperty('data') && result['data'].hasOwnProperty('lead')) {
         this.leadId = result['data']['lead']['id'];
       } else if (result.hasOwnProperty('data') && result['data'].hasOwnProperty('proposal')) {
         this.leadId = result['data']['proposal']['lead']['id'];

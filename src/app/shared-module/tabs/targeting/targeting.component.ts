@@ -600,12 +600,12 @@ export class TargetingComponent {
             if (this.insideWizard) {
               this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
               this.wizardService.setClearDisplayData(true);
-              if(this.isDuplicateData && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')){
+              if (this.isDuplicateData && activeUrl && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')) {
                 this.dataShare.toggleReloadDatatable(true);
-                this.utilService.setToast(`Line item ${snackBarText} successfully`,'success');
+                this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
               }else{
                 this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-                  if (this.wizardService.edit) {
+                  if (this.wizardService && this.wizardService.edit) {
                     this.utilService.setToast('Line item updated successfully','success');
                   } else {
                     this.utilService.setToast(`Line item ${snackBarText} successfully`,'success');
@@ -618,12 +618,12 @@ export class TargetingComponent {
           }
         }, err => {
           if (this.insideWizard) {
-            if (this.isDuplicateData && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')) {
+            if (this.isDuplicateData && activeUrl && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')) {
               this.dataShare.toggleReloadDatatable(true);
               this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
             } else {
               this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-                if (this.wizardService.edit) {
+                if (this.wizardService && this.wizardService.edit) {
                   this.utilService.setToast('Line item updated successfully', 'success');
                 } else {
                   this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');

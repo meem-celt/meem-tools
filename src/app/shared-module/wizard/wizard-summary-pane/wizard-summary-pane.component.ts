@@ -74,19 +74,27 @@ export class WizardSummaryPaneComponent {
   ngOnChanges(changes) {
     if (changes && changes.id && changes.id.currentValue && this.isDuplicateData) {
       this.service.getLineItem(changes.id.currentValue, '').subscribe(result => {
-        this.lineItemdata = result;
-        this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
-        this.setRateCardName();
+        if (result) {
+          this.lineItemdata = result;
+          if (this.lineItemdata && this.lineItemdata.originalRate && this.lineItemdata.rate) {
+            this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
+            this.setRateCardName();
+          }
+        }
       })
       this.loadTargetingComponent();
       this.cdr.detectChanges();
     } else if(changes && changes.id && changes.id.currentValue && !this.isDuplicateData){
       this.service.getLineItem(changes.id.currentValue, '').subscribe(result => {
-        this.lineItemdata = result;
-        this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
-        this.setRateCardName();
-        this.setTypeName();
-        this.setTimeString();
+        if (result) {
+          this.lineItemdata = result;
+          if (this.lineItemdata && this.lineItemdata.originalRate && this.lineItemdata.rate) {
+            this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
+            this.setRateCardName();
+            this.setTypeName();
+            this.setTimeString();
+          }
+        }
       })
       this.loadTargetingComponent();
       this.cdr.detectChanges();
@@ -119,7 +127,7 @@ export class WizardSummaryPaneComponent {
 
   setTypeName() {
     this.service.getLineItemOptions().subscribe(result => {
-      if (this.lineItemdata['lineItemOption']) {
+      if (this.lineItemdata && this.lineItemdata['lineItemOption'] && result && result.results) {
         let item = result.results.find(item => item.id === this.lineItemdata['lineItemOption']);
         if(item) {
           this.typeName = item.name;

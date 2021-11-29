@@ -269,12 +269,14 @@ export class UtilsService {
   }
 
   getFormNameFromUrl(url) {
-    if (url.includes('lineItemDetail')) {
-      return 'createLineItem';
-    } else if (url.includes('proposalLineItemDetail')) {
-      return 'proposalLICreateFromSingleEntityWizard';
-    } else if (url.includes('goalDetail')) {
-      return 'goalCreateFromSingleEntityWizard';
+    if (url) {
+      if (url.includes('lineItemDetail')) {
+        return 'createLineItem';
+      } else if (url.includes('proposalLineItemDetail')) {
+        return 'proposalLICreateFromSingleEntityWizard';
+      } else if (url.includes('goalDetail')) {
+        return 'goalCreateFromSingleEntityWizard';
+      }
     }
   }
 
@@ -282,22 +284,20 @@ export class UtilsService {
     let config;
     this.pageConfig.getButtonConfig('isSideHeader').subscribe((result: any) => {
       config = result.find(ele => ele.key == formName);
-      if (config) {
+      if (config && config.type) {
         switch (config.type) {
           case 'lineItemWizard':
-            if (config && config.type) {
-              this.disableCreateorEditButton(config, '/core/leadDetail',leadId).then(isDisabled => {
-                if (isDisabled) {
-                  if (config['snackbarMessage']) {
-                    this.setToast(config['snackbarMessage'], 'error');
-                  }
-                  return;
-                } else {
-                  this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': true });
+            this.disableCreateorEditButton(config, '/core/leadDetail', leadId).then(isDisabled => {
+              if (isDisabled) {
+                if (config['snackbarMessage']) {
+                  this.setToast(config['snackbarMessage'], 'error');
                 }
-              });
-            }
-  
+                return;
+              } else {
+                this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': true });
+              }
+            });
+
             break;
           case 'singleEntityFormWizard':
             localStorage.removeItem(config.sessionStorage);
