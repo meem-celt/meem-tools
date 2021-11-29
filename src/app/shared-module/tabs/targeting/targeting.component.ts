@@ -600,7 +600,7 @@ export class TargetingComponent {
             if (this.insideWizard) {
               this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
               this.wizardService.setClearDisplayData(true);
-              if(this.isDuplicateData && activeUrl.includes('leadDetail')){
+              if(this.isDuplicateData && (activeUrl.includes('leadDetail') || activeUrl === '/core')){
                 this.dataShare.toggleReloadDatatable(true);
                 this.utilService.setToast(`Line item ${snackBarText} successfully`,'success');
               }else{
@@ -618,7 +618,7 @@ export class TargetingComponent {
           }
         }, err => {
           if (this.insideWizard) {
-            if (this.isDuplicateData && activeUrl.includes('leadDetail')) {
+            if (this.isDuplicateData && (activeUrl.includes('leadDetail') || activeUrl === '/core')) {
               this.dataShare.toggleReloadDatatable(true);
               this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
             } else {
