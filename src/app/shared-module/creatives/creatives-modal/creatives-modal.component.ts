@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 @Component({
   selector: 'creatives-modal',
   templateUrl: './creatives-modal.component.html',
@@ -31,6 +32,10 @@ export class CreativesModalComponent {
   formFields = [];
   formGroupName = "createAd";
 
+  /* Subscription */
+  pageReloadSubscribe: Subscription;
+  initialLoad: boolean = true;
+
 
   @ViewChild('creativesModal', { static: true }) creativesModal;
 
@@ -41,8 +46,13 @@ export class CreativesModalComponent {
     private modalService: BsModalService,
     private route: ActivatedRoute,
     private creativesService: CreativesService
-  ) { }
-
+  ) {
+    this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {
+      if (result && !this.initialLoad) {
+        this.loadForm(this.formGroupName);
+      }
+    });
+  }
 
   ngOnInit(): void {
     // this.getTabs(this.name);
@@ -52,10 +62,22 @@ export class CreativesModalComponent {
         this.urlId = params["id"];
       }
     });
+
     this.loadForm(this.formGroupName);
+    this.initialLoad = false;
+  }
+
+  resetVariables() {
+    this.files = [];
+    this.creativeIds = [];
+    this.activeFileIndex = 0;
+    this.tabs = [];
+    this.overallForm = new FormArray([]);
+    this.formFields = [];
   }
 
   loadForm(formGroupName) {
+    this.resetVariables();
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
         // Set the tabs needed
@@ -186,7 +208,7 @@ export class CreativesModalComponent {
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
       formFields = this.fieldCS.toFormFieldObjects(formFields);
       this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
-      
+
       // Get the creative details
       await this.service.getVPCreative(ad.id).toPromise().then(result => {
         let creative = result.results[0];
@@ -240,5 +262,6 @@ export class CreativesModalComponent {
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.modalService.hide(12);
+    this.pageReloadSubscribe.unsubscribe();
   }
 }

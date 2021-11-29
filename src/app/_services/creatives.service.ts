@@ -1,12 +1,14 @@
 import { Injectable } from '@angular/core';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { ApiService } from './api.service';
+import { DataShareService } from './dataShare.service';
 
 @Injectable({
     providedIn: 'root'
 })
 export class CreativesService {
     constructor(
+        private dataShare: DataShareService,
         private snackbarService: SnackbarService,
         private service: ApiService
     ) { }
@@ -90,8 +92,10 @@ export class CreativesService {
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
                         this.addSnackbar("Creative updated successfully");
+                        this.reloadPageAndTab();
                     }).catch(error => {
                         this.addSnackbar("Creative could not be updated");
+                        this.reloadPageAndTab();
                         return false;
                     })
                 } else if (submissionData['type'] === 'thirdparty') {
@@ -107,8 +111,10 @@ export class CreativesService {
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
                         this.addSnackbar("Creative updated successfully");
+                        this.reloadPageAndTab();
                     }).catch(error => {
                         this.addSnackbar("Creative could not be updated");
+                        this.reloadPageAndTab();
                         return false;
                     })
                 } else {
@@ -121,8 +127,10 @@ export class CreativesService {
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
                         this.addSnackbar("Creative updated successfully");
+                        this.reloadPageAndTab();
                     }).catch(error => {
                         this.addSnackbar("Creative could not be updated");
+                        this.reloadPageAndTab();
                         return false;
                     })
                 }
@@ -165,8 +173,10 @@ export class CreativesService {
                         };
                         this.service.createVPCreative(creativeData).toPromise().then(result => {
                             this.addSnackbar("Creative created successfully");
+                            this.reloadPageAndTab();
                         }).catch(error => {
                             this.addSnackbar("Creative could not be created");
+                            this.reloadPageAndTab();
                             return false;
                         })
                     })
@@ -182,8 +192,10 @@ export class CreativesService {
                     };
                     this.service.createVPCreative(creativeData).toPromise().then(result => {
                         this.addSnackbar("Creative created successfully");
+                        this.reloadPageAndTab();
                     }).catch(error => {
                         this.addSnackbar("Creative could not be created");
+                        this.reloadPageAndTab();
                         return false;
                     })
                 } else {
@@ -195,8 +207,10 @@ export class CreativesService {
                     };
                     this.service.createVPCreative(creativeData).toPromise().then(result => {
                         this.addSnackbar("Creative created successfully");
+                        this.reloadPageAndTab();
                     }).catch(error => {
                         this.addSnackbar("Creative could not be created");
+                        this.reloadPageAndTab();
                         return false;
                     })
                 }
@@ -206,6 +220,12 @@ export class CreativesService {
         }
 
         return true;
+    }
+
+    // Reload Page and Tab
+    reloadPageAndTab() {
+        this.dataShare.setTabReload('Ads');
+        // this.dataShare.setPageReload(true);
     }
 
     addSnackbar(msg) {
