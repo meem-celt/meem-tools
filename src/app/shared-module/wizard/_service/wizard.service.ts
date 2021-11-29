@@ -58,7 +58,7 @@ export class WizardService {
 
                     break;
                 case 'lineItemOption':
-                    if(formValue[key].hasOwnProperty('id')) {
+                    if(formValue[key] && formValue[key].hasOwnProperty('id')) {
                         value[key] = formValue[key].id;
                     }else if(formValue[key]){
                         value[key] = formValue[key];

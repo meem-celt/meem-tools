@@ -270,8 +270,10 @@ export class UtilsService {
 
   getFormNameFromUrl(url) {
     if (url.includes('lineItemDetail')) {
-      return 'lineItemWizard';
+      return 'createLineItem';
     } else if (url.includes('proposalLineItemDetail')) {
+      return 'proposalLICreateFromSingleEntityWizard';
+    } else if (url.includes('goalDetail')) {
       return 'goalCreateFromSingleEntityWizard';
     }
   }
