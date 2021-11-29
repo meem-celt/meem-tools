@@ -12,6 +12,7 @@ export class ContextualPushHistoryComponent implements OnInit {
   @Input() name: string;
   @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
   loaded = false;
+  accordianLoaded = {};
   contextualHistoryData;
   isHistoryStateOpen = {};
   searchTextDict = {};
@@ -23,12 +24,13 @@ export class ContextualPushHistoryComponent implements OnInit {
   private subject: Subject<any> = new Subject();
   constructor() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      if (searchTextValue) {
+      if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
         this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
       }
     });
     for (let i = 0; i < 3; i++) {
       this.searchInputDict[i] = false;
+      this.accordianLoaded[i] = false;
       this.searchTextDict[i] = '';
       if (i === 0) {
         this.isHistoryStateOpen[i] = true;
@@ -167,6 +169,12 @@ export class ContextualPushHistoryComponent implements OnInit {
 
   toggleChevron(isOpen: boolean, i: number) {
     this.isHistoryStateOpen[i] = isOpen;
+    if(isOpen) {
+      this.accordianLoaded[i] = true;
+      setTimeout(() => {
+         this.accordianLoaded[i] = false;
+      },200);
+    }
   }
 
   onKeyUp(searchTextValue, index) {

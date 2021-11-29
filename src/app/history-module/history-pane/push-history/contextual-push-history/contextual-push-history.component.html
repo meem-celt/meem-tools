@@ -95,7 +95,12 @@
           </th>
         </tr>
       </thead>
-      <tbody>
+      <div class="d-flex align-items-center justify-content-center h-100" *ngIf="accordianLoaded[index]">
+        <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem; z-index: 10000; top: 2rem">
+          <span class="sr-only">Loading...</span>
+        </div>
+      </div>
+      <tbody *ngIf="!accordianLoaded[index]">
         <div class="mr-0 history"
           *ngIf="contextualData.length > 0 && getFilterCount(contextualData | filter:searchTextDict[index]) > 0">
           <tr class="row mx-0  report lead-history"
