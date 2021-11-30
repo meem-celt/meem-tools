@@ -543,6 +543,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.options = [];
       }
 
+      if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+        if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
+          result['results'] = this.utilsService.getAppendedData(result['results'], this.fields['metaData']['appendField']);
+        }
+      }
       this.options = this.options.concat(result['results']);
 
       if (this.fields['metaData']['showAll']) {
