@@ -31,6 +31,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   @Input() dataManagedExternal: boolean = false;
   @Input() dataResetExternal: boolean = false;
   @Input() loaderPosition: number = 50;
+  @Input() showLoader: boolean = true;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -104,7 +105,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     if (changes.formName && changes.formName.currentValue) {
       this.initialLoad = false;
       this.loader = true;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      if (this.showLoader) {
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      }
       this.formName = changes.formName.currentValue;
       this.form = this.fieldCS.toFormGroup([]);
       this.fields = [];
@@ -141,7 +144,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       }
       if ((this.id === undefined || this.id === null) && !this.externalData) {
         this.loader = false;
-        this.dataShare.setLoaderState({ loading: false });
+        if (this.showLoader) {
+          this.dataShare.setLoaderState({ loading: false });
+        }
       }
       if (fields.isMainForm) {
         this.formSubmitUrl = fields.url;
@@ -165,7 +170,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   setDataToExistingForm(data, callExternalData = false, keys = null) {
     if (this.formAPI) {
       this.loader = true;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      if (this.showLoader) {
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      }
       setTimeout(() => {
         this.externalData = null;
       }, 5000);
@@ -195,7 +202,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         setTimeout(() => {
           setTimeout(() => {
             this.loader = false;
-            this.dataShare.setLoaderState({ loading: false });
+            if (this.showLoader) {
+              this.dataShare.setLoaderState({ loading: false });
+            }
           }, 500);
           if (keys && Array.isArray(keys)) {
             this.fieldCS.setValueToFormControl(this.form, this.fields.filter(el => keys.includes(el.key)), combineData);
@@ -205,14 +214,18 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         }, callExternalData ? 500 : 200);
       } else {
         this.loader = false;
-        this.dataShare.setLoaderState({ loading: false });
+        if (this.showLoader) {
+          this.dataShare.setLoaderState({ loading: false });
+        }
         this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       }
       // this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
     } else {
       setTimeout(() => {
         this.loader = false;
-        this.dataShare.setLoaderState({ loading: false });
+        if (this.showLoader) {
+          this.dataShare.setLoaderState({ loading: false });
+        }
         this.setDataToExistingForm(data, callExternalData);
       }, 500);
     }
@@ -245,7 +258,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         "depth": this.metaValues && this.metaValues['useCustomDepth'] ? this.metaValues['useCustomDepth'] : 1
       };
       this.loader = true;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      if (this.showLoader) {
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      }
       this.form['isEditForm'] = true;
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         if (result.hasOwnProperty('customFields')) {
@@ -256,7 +271,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         this.setDataToExistingForm(result);
         setTimeout(() => {
           this.loader = false;
-          this.dataShare.setLoaderState({ loading: false });
+          if (this.showLoader) {
+            this.dataShare.setLoaderState({ loading: false });
+          }
         }, 1200);
       });
     } else if (this.id) {

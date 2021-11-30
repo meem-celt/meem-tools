@@ -23,6 +23,7 @@ export class DataShareService {
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private tabChanged = new BehaviorSubject<boolean>(true);
     private resetUploadModal = new BehaviorSubject<boolean>(true);
+    private reloadTabCount = new BehaviorSubject<boolean>(false);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
@@ -244,6 +245,14 @@ export class DataShareService {
 
     getStickyHeaderTitle() {
         return this.stickyHeaderTitle.asObservable();
+    }
+
+    toggleReloadTabCount(state) {
+        this.reloadTabCount.next(state);
+    }
+
+    getToggleReloadTabCount() {
+        return this.reloadTabCount.asObservable();
     }
 
     toggleReloadDatatable(state) {

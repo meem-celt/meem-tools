@@ -66,7 +66,7 @@
             </button>
             <button (click)="ngOnDestroy()" type="button" [disabled]="!isFormValid||isProcessing" class="btn wizard-btn ml-auto"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(isCentPercentComplete||isProcessing)">
-                Finish
+                Close
             </button>
         </div>
     </div>

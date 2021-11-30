@@ -16,7 +16,7 @@
         <div *ngIf="showListing[adServer.name]">
             <div class="px-3" *ngIf="bulkOperationType" [ngClass]="(existing || (!existing && !getObjectKeysOfGoalTemplateControls(adServer.id))) ? 'd-none' : ''">
                 <app-common-form [formName]="'goalTemplate_' + bulkOperationType + '_' + adServer.name"
-                    (outputFormGroup)="setFormGroupTemplate($event, adServer.id)"></app-common-form>
+                    (outputFormGroup)="setFormGroupTemplate($event, adServer.id)" [showLoader]="false"></app-common-form>
             </div>
             <div *ngFor="let goals of getGoals(adServer);let i=index;" class="cursor p-3 t-14 goal"
                 (click)="$event.preventDefault();setGoalSelected(adServer.id, i);$event.stopPropagation();"

@@ -170,7 +170,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.loadData();
       }
     }, error => {
-      console.log(error);
       this.loadData();
     });
   }
@@ -232,7 +231,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   loadData() {
-    this.dataShare.setLoaderState({ loading: false });
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
@@ -246,6 +244,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
       this.data = data['lineItems'];
       this.processedData = processedData['lineItems'];
+      this.dataShare.setLoaderState({ loading: false });
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
         const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
@@ -261,6 +260,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             });
             Object.assign(data, { 'lineItems': this.data });
             Object.assign(processedData, { 'lineItems': this.processedData });
+            this.dataShare.setLoaderState({ loading: false });
           }
         });
       }

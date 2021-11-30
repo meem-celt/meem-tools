@@ -3,6 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BulkService } from '../_service/bulkprocess.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'bulk-wizard',
@@ -49,6 +50,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   isCentPercentComplete = false;
 
   constructor(private modalService: BsModalService,
+    private router: Router,
     private service: ApiService,
     private dataShare: DataShareService) {
   }
@@ -263,6 +265,17 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   submitUpdated() {
     this.submit += 1;
+  }
+
+  toNavigate() {
+    if (this.router.url.includes(this.wizardRedirectionURL)) {
+      this.dataShare.toggleReloadTabCount(true);
+      this.dataShare.toggleReloadDatatable(true);
+    } else {
+      this.router.navigate([this.wizardRedirectionURL]);
+    }
+
+    this.ngOnDestroy();
   }
 
   @HostListener('contextmenu', ['$event'])
