@@ -28,7 +28,7 @@
                             <div class="row m-0 d-flex justify-content-between align-items-center">
                                 <ng-container *ngFor="let field of formFields">
                                     <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'trackers'"
-                                        [fields]="field" [form]="a">
+                                        [fields]="field" [form]="a" [rowForm]="'true'">
                                     </app-input-fields>
                                 </ng-container>
                                 <div class="hover-options-text ml-2 cursor" (click)="deleteItem(i)">

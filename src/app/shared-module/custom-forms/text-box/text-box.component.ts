@@ -16,6 +16,7 @@ import { FieldControlService } from '../_service/field-control.service';
 export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() rowForm;
   isValueExist = false;
   params = {};
   changeListnerSubscriberForText: Subscription;

@@ -53,8 +53,9 @@ export class CreativesWizardTabComponent {
   deleteItem(index) {
     this.array = this.form.get(this.formArrayName) as FormArray;
     this.service.deleteVPOMSAdTracker(this.array.controls[index]['controls']['id']['value']).subscribe(result => {
-      this.array.removeAt(index);
       return result;
     })
+    // Remove from UI.
+    this.array.removeAt(index);
   }
 }

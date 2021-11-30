@@ -1,6 +1,6 @@
 <div [formGroup]="form" *ngIf="fields">
     <div [ngSwitch]="fields.controlType">
-        <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
+        <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form" [rowForm]="rowForm"></app-text-box>
         <app-multi-select-checkbox-dropdown *ngSwitchCase="'multiSelectCheckboxDropdown'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown>
         <app-multi-select-checkbox-dropdown-togglable *ngSwitchCase="'multiSelectCheckboxDropdownTogglable'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown-togglable>
         <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-typehead-dropdown>
