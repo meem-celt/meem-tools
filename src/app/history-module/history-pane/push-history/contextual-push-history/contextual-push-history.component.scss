@@ -11,10 +11,7 @@ hr {
     background-color:#E2E4EC;;
     height: 1px;
 }
-
-
-
-  
+ 
 ::ng-deep accordion-group {
   .card {
     width: 100%;
@@ -104,4 +101,8 @@ th {
  tr:nth-child(even) {
     background-color: $white-color;
  }
+}
+
+.history-search {
+  min-height: 30px;
 }
