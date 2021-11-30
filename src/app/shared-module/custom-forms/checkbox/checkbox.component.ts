@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnInit} from '@angular/core';
+import { AfterViewInit, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -16,8 +16,9 @@ export class CheckboxComponent implements AfterViewInit {
   options: any[];
   urlId: any;
   selectedOptions = [];
+  initialLoad: boolean = true;
 
-  constructor (
+  constructor(
     private route: ActivatedRoute,
     private service: ApiService
   ) { }
@@ -61,23 +62,31 @@ export class CheckboxComponent implements AfterViewInit {
       /* If all options are selected */
       if (this.selectedOptions.length === this.options.length - 1) {
         this.selectedOptions.push(this.options[0]['name']);
-        this.setValue(this.options[0]['name']);
+        this.setValue(this.options[0]);
       }
     })
   }
 
   setValue(option) {
     if (option.id !== 0) {
-      if (this.selectedOptions.includes(option.name)) {
+      if (this.selectedOptions.includes(option['name'] ? option['name'] : option)) {
         this.selectedOptions = this.selectedOptions.filter(opt => (opt !== option.name && opt !== "All"));
       } else {
-        this.selectedOptions.push(option.name)
+        this.selectedOptions.push(option['name'] ? option['name'] : option)
+      }
+      /* If all options are selected */
+      if (this.selectedOptions.length === this.options.length - 1) {
+        this.selectedOptions.push(this.options[0]['name']);
       }
     } else if (option.id === 0) {
-      if (this.selectedOptions.length < this.options.length - 1) {
+      if ((this.selectedOptions.length < this.options.length - 1)) {
         this.selectedOptions = this.options.map(opt => opt.name);
-      } else {
+      }
+      else if (this.selectedOptions.includes("All") && !this.initialLoad) {
+        // Uncheck case.
         this.selectedOptions = [];
+      } else {
+        this.initialLoad = false;
       }
     }
     /* If you want to emit name and not id for options, set useName in metadata */
