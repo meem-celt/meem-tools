@@ -93,7 +93,7 @@
       }
 
       on('mouseover', null, function (event) {
-        var $point = event.target;
+        var $point = event.target.classList.contains('ct-bar-top')? event.target.previousSibling: event.target;
         var tooltipText = '';
 
         var isPieChart = (chart instanceof Chartist.Pie) ? $point : $point.parentNode;
