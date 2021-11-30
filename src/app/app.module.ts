@@ -69,6 +69,7 @@ import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
+import { BaseComponent } from './base/base.component';
 
 @NgModule({
   declarations: [
@@ -90,8 +91,8 @@ import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-e
     FooterComponent,
     SidePaneCommonComponent,
     AnalyticsComponent,
-    LoaderComponent
-    // FormatNumberPipe
+    LoaderComponent,
+    BaseComponent
   ],
   imports: [
     BrowserModule,
