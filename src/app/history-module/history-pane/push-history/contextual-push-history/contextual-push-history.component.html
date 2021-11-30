@@ -66,12 +66,12 @@
           <span *ngIf="searchShowable && searchTextDict && searchTextDict[index].length === 0">
             <a href="Javascript:;"
               (click)="searchInputDict[index] = !searchInputDict[index];searchTextDict[index]='';$event.stopPropagation()">
-              <span class="icon2-search sg-color cursor ic-16 pl-0"></span></a>
+              <span class="icon2-search pw-color cursor ic-16 pl-0"></span></a>
           </span>
           <span *ngIf="searchTextDict && searchTextDict[index].length > 0">
             <a href="Javascript:;"
               (click)="searchInputDict[index] = !searchInputDict[index];searchTextDict[index]='';$event.stopPropagation()">
-              <span class="icon2-cross sg-color ic-8 cursor pl-0"></span></a>
+              <span class="icon2-cross pw-color ic-8 cursor pl-0"></span></a>
           </span>
         </span>
       </div>
