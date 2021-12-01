@@ -106,3 +106,12 @@ th {
 .history-search {
   min-height: 30px;
 }
+
+.spinner-container {
+  min-height:calc(100vh - 100px);
+}
+
+.contextual-history-scroll {
+  height:calc(100vh - 100px);
+  overflow-y: scroll;
+}

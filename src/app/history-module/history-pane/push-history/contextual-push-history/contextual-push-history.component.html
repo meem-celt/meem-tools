@@ -1,57 +1,58 @@
-<div class="d-flex align-items-center justify-content-center h-100" *ngIf="!loaded">
+<div class="d-flex align-items-center justify-content-center h-100 spinner-container" *ngIf="!loaded">
   <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
     <span class="sr-only">Loading...</span>
   </div>
 </div>
-<div class="mx-4" *ngIf="contextualHistoryData && loaded">
-  <div class="d-flex flex-row ">
-    <span class="icon2-campaign ic-24 w-color px-2"
-      *ngIf="contextualHistoryData && contextualHistoryData.type && contextualHistoryData.type === 'campaign'"></span>
-    <span class="icon3-proposal ic-24 w-color px-2"
-      *ngIf="contextualHistoryData && contextualHistoryData.type && contextualHistoryData.type === 'proposal'"></span>
-    <div class="row d-flex flex-column mx-2">
-      <div class="sbh-20 d-color" style="max-width: 250px;" appEllipses>{{ contextualHistoryData.name }}</div>
-      <div class="sbh-10 d-color mt-2 op-5">
-        <span class="text-uppercase">{{ contextualHistoryData.type }}: {{ contextualHistoryData.id }}</span>
+<div class="contextual-history-scroll">
+  <div class="mx-4" *ngIf="contextualHistoryData && loaded">
+    <div class="d-flex flex-row ">
+      <span class="icon2-campaign ic-24 w-color px-2"
+        *ngIf="contextualHistoryData && contextualHistoryData.type && contextualHistoryData.type === 'campaign'"></span>
+      <span class="icon3-proposal ic-24 w-color px-2"
+        *ngIf="contextualHistoryData && contextualHistoryData.type && contextualHistoryData.type === 'proposal'"></span>
+      <div class="row d-flex flex-column mx-2">
+        <div class="sbh-20 d-color" style="max-width: 250px;" appEllipses>{{ contextualHistoryData.name }}</div>
+        <div class="sbh-10 d-color mt-2 op-5">
+          <span class="text-uppercase">{{ contextualHistoryData.type }}: {{ contextualHistoryData.id }}</span>
+        </div>
       </div>
     </div>
-  </div>
-  <app-grid-container [data_dict]="contextualHistoryData.trackerData"
-    [metaCountDisplay]=contextualHistoryData.trackerData.length></app-grid-container>
-  <accordion class="loadingAnim" *ngFor="let data of contextualHistoryData.pushHistoryData; let i = index;">
-    <accordion-group [isOpen]="isHistoryStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
-      <div accordion-heading>
-        <div class="row d-flex justify-content-between mx-0">
-          <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.modified_date | formatTimeDifference }} |
-            {{ data.lastUpdateBy }}
+    <app-grid-container [data_dict]="contextualHistoryData.trackerData"
+      [metaCountDisplay]=contextualHistoryData.trackerData.length></app-grid-container>
+    <accordion class="loadingAnim" *ngFor="let data of contextualHistoryData.pushHistoryData; let i = index;">
+      <accordion-group [isOpen]="isHistoryStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
+        <div accordion-heading>
+          <div class="row d-flex justify-content-between mx-0">
+            <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.modified_date | formatTimeDifference }} |
+              {{ data.lastUpdateBy }}
+            </div>
+            <span class="float-right pull-right mx-0">
+              <span [ngClass]="isHistoryStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+            </span>
           </div>
-          <span class="float-right pull-right mx-0">
-            <span [ngClass]="isHistoryStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
-          </span>
         </div>
-      </div>
-      <div class="d-flex flex-row mx-0" accordion-heading>
-        <div class="t-10 d-color op-5">
-          <span>{{ data.server }} | {{ data.id }}</span>
-          <span class="px-3">Total Entity: {{ data.totalEntity }}</span>
-          <span class="">Failed: {{ data.failed }}</span>
+        <div class="d-flex flex-row mx-0" accordion-heading>
+          <div class="t-10 d-color op-5">
+            <span>{{ data.server }} | {{ data.id }}</span>
+            <span class="px-3">Total Entity: {{ data.totalEntity }}</span>
+            <span class="">Failed: {{ data.failed }}</span>
+          </div>
         </div>
-      </div>
-      <span
-        *ngTemplateOutlet="contextualHistory;context:{contextualData: data.entityData, isStateOpen : isHistoryStateOpen[i], index : i}"></span>
-    </accordion-group>
-    <hr>
-  </accordion>
-  <div *ngIf="contextualHistoryData.pushHistoryData && contextualHistoryData.pushHistoryData.length > 0"
-    class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+        <span
+          *ngTemplateOutlet="contextualHistory;context:{contextualData: data.entityData, isStateOpen : isHistoryStateOpen[i], index : i}"></span>
+      </accordion-group>
+      <hr>
+    </accordion>
+    <div *ngIf="contextualHistoryData.pushHistoryData && contextualHistoryData.pushHistoryData.length > 0"
+      class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+  </div>
 </div>
-
 <div *ngIf="!contextualHistoryData && loaded" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
   History To Be Displayed</div>
 
 <ng-template #contextualHistory let-contextualData="contextualData" let-isStateOpen="isStateOpen" let-index="index">
   <div class="col text-right history-search" *ngIf="contextualData.length > 0">
-    <div class="row mt-n3 d-flex flex-row"  [ngStyle]="{'display': isStateOpen ? 'block' : 'none'}">
+    <div class="row mt-n3 d-flex flex-row" [ngStyle]="{'display': isStateOpen ? 'block' : 'none'}">
       <div class="col px-0 mx-2">
         <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData($event,index)"
           class="mx-2">
@@ -96,7 +97,8 @@
         </tr>
       </thead>
       <div class="d-flex align-items-center justify-content-center h-100" *ngIf="accordianLoaded[index]">
-        <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem; z-index: 10000; top: 2rem">
+        <div class="spinner-border text-primary " role="status"
+          style="width: 2rem; height: 2rem; z-index: 10000; top: 2rem">
           <span class="sr-only">Loading...</span>
         </div>
       </div>

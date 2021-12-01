@@ -26,7 +26,7 @@
                 History</span>
         </div>
     </div>
-    <div *ngIf="tab === 1" style="height: calc(100vh - 100px);overflow-y: scroll;">
+    <div *ngIf="tab === 1">
         <app-push-history [isShowDetailData]="isShowDetailData" [currentHistoryTab]="currentHistoryTab"
             (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)"
             (switchToErrorLogEvent)="goToErrorLogTab($event)"></app-push-history>

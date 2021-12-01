@@ -19,3 +19,12 @@
 .history:nth-child(even) {
     background-color: $white-color;
 }
+
+.spinner-container {
+    min-height:calc(100vh - 100px);
+}
+
+.global-history-scroll {
+    height:calc(100vh - 100px);
+    overflow-y: scroll;
+}
