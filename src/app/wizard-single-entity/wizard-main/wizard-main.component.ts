@@ -328,8 +328,10 @@ export class WizardMainComponent implements OnInit {
           this.apiCount = 0;
           this.dataShare.setLoaderState({ loading: false });
           this.ngOnDestroy();
-          (!isError) ? this.utilService.setToast(successMessage, 'success') : this.utilService.setToast(errorMessage, 'error');
-          this.dataShare.toggleReloadDatatable(true);
+          setTimeout(() => {
+            this.dataShare.toggleReloadDatatable(true);
+            (!isError) ? this.utilService.setToast(successMessage, 'success') : this.utilService.setToast(errorMessage, 'error');
+          }, 500);
         } else {
           this.redirectToNewlyCreated(successMessage, errorMessage, isError);
         }
