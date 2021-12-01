@@ -57,7 +57,9 @@ export class CreativesListComponent {
 
     if (index > 1) {
         this.setActiveFileIndex(index - 1);
-    } 
+    } else {
+      this.setActiveFileIndex(0);
+    }
   }
 
   checkIfImage(filename) {

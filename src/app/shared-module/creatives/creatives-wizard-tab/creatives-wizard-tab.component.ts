@@ -15,6 +15,7 @@ export class CreativesWizardTabComponent {
   @Input() formFields;
   @Input() files = [];
   @Input() tabs = [];
+  @Input() resetToMainTab: boolean = false;
   @Input() hide: boolean = false;
 
   tab = "mainTab";
@@ -33,6 +34,9 @@ export class CreativesWizardTabComponent {
         this.form.addControl(this.formArrayName, this.array);
         this.addItem();
       }
+    }
+    if (changes && changes.resetToMainTab && changes.resetToMainTab.currentValue !== undefined) {
+      this.tab = "mainTab";
     }
   }
 

@@ -26,6 +26,7 @@ export class CreativesModalComponent {
   activeFileIndex: number = 0;
   hide: boolean = false;
   tabs = [];
+  resetToMainTab: boolean = false;
 
   /* Form Variables */
   overallForm = new FormArray([]);
@@ -47,11 +48,11 @@ export class CreativesModalComponent {
     private route: ActivatedRoute,
     private creativesService: CreativesService
   ) {
-    this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {
-      if (result && !this.initialLoad) {
-        this.loadForm(this.formGroupName);
-      }
-    });
+    // this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {
+    //   if (result && !this.initialLoad) {
+    //     this.loadForm(this.formGroupName);
+    //   }
+    // });
   }
 
   ngOnInit(): void {
@@ -141,6 +142,7 @@ export class CreativesModalComponent {
 
       this.overallForm.push(newForm);
       this.activeFileIndex = this.overallForm.length - 1;
+      this.resetToMainTab = !this.resetToMainTab;
       this.hide = false;
     }, 1000);
   }
@@ -149,6 +151,7 @@ export class CreativesModalComponent {
     this.hide = true;
     setTimeout(() => {
       this.activeFileIndex = event;
+      this.resetToMainTab = !this.resetToMainTab;
       this.hide = false;
     }, 500);
   }
