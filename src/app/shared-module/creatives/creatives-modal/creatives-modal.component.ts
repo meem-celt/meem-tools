@@ -79,6 +79,7 @@ export class CreativesModalComponent {
 
   loadForm(formGroupName) {
     this.resetVariables();
+    this.dataShare.setLoaderState({ loading: true });
     this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
       if (Array.isArray(result['results'])) {
         // Set the tabs needed
@@ -97,6 +98,7 @@ export class CreativesModalComponent {
 
   handleCreativeAdd(event) {
     this.hide = true;
+    this.dataShare.setLoaderState({ loading: true });
 
     let obj = {
       'type': null,
@@ -143,15 +145,18 @@ export class CreativesModalComponent {
       this.overallForm.push(newForm);
       this.activeFileIndex = this.overallForm.length - 1;
       this.resetToMainTab = !this.resetToMainTab;
+      this.dataShare.setLoaderState({ loading: false });
       this.hide = false;
     }, 1000);
   }
 
   handleFileIndexChanged(event) {
     this.hide = true;
+    this.dataShare.setLoaderState({ loading: true });
     setTimeout(() => {
       this.activeFileIndex = event;
       this.resetToMainTab = !this.resetToMainTab;
+      this.dataShare.setLoaderState({ loading: false });
       this.hide = false;
     }, 500);
   }
@@ -260,6 +265,7 @@ export class CreativesModalComponent {
         })
       })
     }
+    this.dataShare.setLoaderState({ loading: false });
   }
 
   ngOnDestroy() {
