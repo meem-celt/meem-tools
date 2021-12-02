@@ -197,6 +197,10 @@ export class ApprovalButtonComponent implements OnInit {
           this.checkErrors(res);
           this.setSubmitForApprovalToaster('success');
           this.mixpanelWidgetEvent('approval', 'Submitted', true, ['NA']);
+
+          if (this.buttonText == 'Submit For Approval') {
+            this.dataShare.setDocumentsTab(true);
+          }
         }
       }, err => {
         this.isSubmit = false;
@@ -323,6 +327,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.dataShare.closeDialogBox();
         this.utilService.setToast('Approvals have been revoked successfully', 'success');
         this.checkForLeadApproval();
+        this.dataShare.setDocumentsTab(true);
         this.mixpanelWidgetEvent('approval', 'Revoked', true, ['NA']);
       }
     }, err => {
