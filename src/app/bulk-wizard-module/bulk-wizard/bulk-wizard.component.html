@@ -64,7 +64,7 @@
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(!isCentPercentComplete&&!isProcessing)">
                 Create
             </button>
-            <button (click)="ngOnDestroy()" type="button" [disabled]="!isFormValid||isProcessing" class="btn wizard-btn ml-auto"
+            <button (click)="toNavigate()" type="button" [disabled]="!isFormValid||isProcessing" class="btn wizard-btn ml-auto"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(isCentPercentComplete||isProcessing)">
                 Close
             </button>

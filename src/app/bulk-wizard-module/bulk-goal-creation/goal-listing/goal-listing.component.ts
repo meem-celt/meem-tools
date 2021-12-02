@@ -53,6 +53,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
+      this.existing = this.data[this.bulkNode].filter(el => el.hasOwnProperty('id')).length > 0;
       // this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
@@ -285,9 +286,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);
+        this.setGoalSelected(adserver.id, this.getGoals(adserver).length - 1);
       }
     });
-    
   }
 
   addRawPushGoalData(server, default_data) {

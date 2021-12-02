@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, AfterViewInit, OnDestroy } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Subscription } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -65,7 +66,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   }
 
   ngAfterViewInit() {
-    this.formValueChangeSubscriprion = this.form.statusChanges.subscribe(() => {
+    this.formValueChangeSubscriprion = this.form.statusChanges.pipe(debounceTime(500)).subscribe(() => {
       this.isFormValid.emit(this.form.valid);
     });
     setTimeout(() => {

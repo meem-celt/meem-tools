@@ -21,6 +21,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   activeGoalData: any;
   activeDTTabData: any;
   bulkOperationType: string;
+  initialLoad = true;
 
   constructor(private dataShare: DataShareService) {
     this.setBulkOperationType();
@@ -29,6 +30,10 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
       if (result) {
         this.loadData();
         this.getOverallData();
+        if (this.initialLoad && this.data.length < 1) {
+          this.dataShare.setTabReload('New Goals');
+          this.initialLoad = false;
+        }
       }
     });
   }
