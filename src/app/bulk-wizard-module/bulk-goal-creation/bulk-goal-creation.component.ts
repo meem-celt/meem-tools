@@ -416,7 +416,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (Array.isArray(entityData) && entityData.length === 0 && lineItemData && this.isAutoCreate) {
         const extraData = {
           'lineItem': element['id'],
-          'name': element['name'].concat('_1'),
+          'name': element['name'],
         }
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
         if (checkTypeMeta && checkTypeMeta['key']) {

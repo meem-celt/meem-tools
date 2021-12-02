@@ -188,7 +188,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (this.data) {
       this.loaded = false;
       let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
-      this.loadTab(tab);
+      if (tab) {
+        this.loadTab(tab);
+      }
       setTimeout(() => {
         this.loaded = true;
       }, 100);

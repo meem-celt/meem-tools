@@ -185,7 +185,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   get goalName() {
     let count = 1;
     if (this.getGoals().length > 0) {
-      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)))) + 1;
+      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)) ? Number(el['name'].slice(-1)) : (this.getGoals().length + 1))) + 1;
       return this.data['name'] + "_" + count;
     } else if (this.getGoals().length == 0) {
       return this.data['name'];

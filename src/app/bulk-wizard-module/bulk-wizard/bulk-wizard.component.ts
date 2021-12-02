@@ -293,6 +293,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("wizardProcessedLineItems");
     sessionStorage.removeItem("wizardValidations");
     this.dataShare.setTabChanged(true);
-    this.modalService.hide(this.modalService['data'].id?this.modalService['data'].id:'');
+    this.modalService.hide(12);
   }
 }

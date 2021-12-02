@@ -30,10 +30,6 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
       if (result) {
         this.loadData();
         this.getOverallData();
-        if (this.initialLoad && this.data.length < 1) {
-          this.dataShare.setTabReload('New Goals');
-          this.initialLoad = false;
-        }
       }
     });
   }
@@ -88,6 +84,10 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
       }
     }
 
+    if (this.initialLoad && this.data.length < 1) {
+      this.dataShare.setTabReload('New Goal');
+      this.initialLoad = false;
+    }
   }
 
   getOverallData() {
@@ -101,5 +101,4 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
       });
     }
   }
-
 }
