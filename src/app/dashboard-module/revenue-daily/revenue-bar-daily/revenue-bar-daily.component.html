@@ -62,7 +62,7 @@
     <!-- Reset section --> 
     <div class="loadingAnim row options-row reset-section">
         <div *ngIf="resultArrived" class="d-flex ml-auto">
-            <div class="t-14 my-3 d-flex justify-content-end p-0 legend-section">
+            <div class="t-14 my-3 d-flex justify-content-end p-0 legend-section" *ngIf="!resultEmpty">
                 <div class="series-indicators bd-color">
                     <span class="t-10 cg-color indicator-wrapper"
                         *ngFor="let series of revenueGraphData.series; let i = index">

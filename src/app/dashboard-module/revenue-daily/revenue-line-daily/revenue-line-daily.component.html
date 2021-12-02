@@ -65,21 +65,20 @@
          <!-- Reset section --> 
         <div class="loadingAnim row options-row reset-section">
             <div *ngIf="resultArrived" class="d-flex ml-auto">
-                <div
-                class="t-14 my-3 d-flex justify-content-end p-0 legend-section">
-                <div class="series-indicators bd-color">
-                    <span class="t-10 cg-color indicator-wrapper"
-                        *ngFor="let series of revenueGraphData.series; let i = index">
-                        <span *ngIf="series && series['background-color']">
-                            <span class="indicator" [ngStyle]="{'background-color': series['background-color']}"></span>
-                            <span>{{ series.name }}</span>
+                <div class="t-14 my-3 d-flex justify-content-end p-0 legend-section" *ngIf="!resultEmpty">
+                    <div class="series-indicators bd-color">
+                        <span class="t-10 cg-color indicator-wrapper"
+                            *ngFor="let series of revenueGraphData.series; let i = index">
+                            <span *ngIf="series && series['background-color']">
+                                <span class="indicator" [ngStyle]="{'background-color': series['background-color']}"></span>
+                                <span>{{ series.name }}</span>
+                            </span>
                         </span>
-                    </span>
+                    </div>
                 </div>
-            </div>
-            <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 2px;">
-                <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
-            </div>
+                <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 2px;">
+                    <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
+                </div>
             </div>
         </div>
     </form>
