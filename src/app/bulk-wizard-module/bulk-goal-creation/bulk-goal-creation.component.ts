@@ -170,6 +170,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.loadData();
       }
     }, error => {
+      console.log(error);
       this.loadData();
     });
   }
