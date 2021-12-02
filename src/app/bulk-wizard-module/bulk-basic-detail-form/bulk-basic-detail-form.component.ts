@@ -30,7 +30,6 @@ export class BulkBasicDetailFormComponent implements OnChanges {
     }
   }
 
-
   loadForm() {
     this.externalData = JSON.parse(sessionStorage.getItem("wizard"));
   }

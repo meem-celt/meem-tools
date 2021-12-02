@@ -39,7 +39,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (!changes.submit.firstChange) {
+    if (changes.submit && !changes.submit.firstChange) {
       this.valueUpdated.emit(true);
     }
   }
@@ -85,7 +85,9 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
     }
 
     if (this.initialLoad && this.data.length < 1) {
-      this.dataShare.setTabReload('New Goal');
+      setTimeout(() => {
+        this.dataShare.setTabReload('New Goal');
+      }, 500);
       this.initialLoad = false;
     }
   }

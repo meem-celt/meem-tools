@@ -272,7 +272,8 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       this.dataShare.toggleReloadTabCount(true);
       this.dataShare.toggleReloadDatatable(true);
     } else {
-      this.router.navigate([this.wizardRedirectionURL]);
+      const rawData = JSON.parse(sessionStorage.getItem('wizard'));
+      this.router.navigate([this.wizardRedirectionURL, rawData['lead']['id']]);
     }
 
     this.ngOnDestroy();
