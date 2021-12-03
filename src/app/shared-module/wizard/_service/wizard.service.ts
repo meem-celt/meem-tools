@@ -40,6 +40,8 @@ export class WizardService {
                 case 'lineItem_bulk_upload_config': 
                     if(formValue && formValue[key]) {
                         value[key] = formValue[key].id;
+                    }else if(formValue && !formValue[key]){
+                        value[key] = '';
                     }
                     break;
                 case 'lead':
@@ -62,6 +64,8 @@ export class WizardService {
                         value[key] = formValue[key].id;
                     }else if(formValue && formValue[key]){
                         value[key] = formValue[key];
+                    }else if(formValue && !formValue[key]){
+                        value[key] = '';
                     }
                     break;
                 case 'name':

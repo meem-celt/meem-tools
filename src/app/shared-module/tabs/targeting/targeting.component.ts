@@ -602,6 +602,7 @@ export class TargetingComponent {
               this.wizardService.setClearDisplayData(true);
               if (this.isDuplicateData && activeUrl && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')) {
                 this.dataShare.toggleReloadDatatable(true);
+                this.dataShare.setLeadMetaDataState(true);
                 this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
               }else{
                 this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {

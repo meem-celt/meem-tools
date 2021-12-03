@@ -330,7 +330,7 @@ export class WizardMainComponent implements OnInit {
           successMessage = `${this.wizardTitle} duplicated successfully`;
           errorMessage = `${this.wizardTitle} could not be duplicated`;
         }
-        if (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core') {
+        if (activeUrl.includes('leadDetail') || activeUrl.includes('lineItemDetail')|| activeUrl.includes('revenueDrilldown') || activeUrl === '/core') {
           this.apiCount = 0;
           this.dataShare.setLoaderState({ loading: false });
           this.ngOnDestroy();

@@ -572,14 +572,20 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValue(value, dynamic = false) {
     this.initial_state = false;
-    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
-      || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
+    if (value && value.hasOwnProperty('id') && this.valueDropDown && this.valueDropDown.hasOwnProperty('id')) {
+      if ((JSON.stringify(value.id) !== JSON.stringify(this.valueDropDown['id']))
+        || JSON.stringify(value.id) !== JSON.stringify(this.form.controls[this.fields.key].value.id)) {
+        this.valueDropDown = value;
+        this.form.controls[this.fields.key].setValue(value);
+      } else if (!dynamic && JSON.stringify(value.id) === JSON.stringify(this.valueDropDown['id'])) {
+        this.valueDropDown = '';
+        this.form.controls[this.fields.key].setValue(null);
+      }
+    } else if (value && value.hasOwnProperty('id') && !this.valueDropDown) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
-    } else if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
-      this.valueDropDown = '';
-      this.form.controls[this.fields.key].setValue(null);
     }
+   
     if (!dynamic) {
       this.show = !this.show;
     }
