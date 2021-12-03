@@ -882,11 +882,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               closeable: false,
               class: "btn btn-danger sbh-14 btn-lg",
               onClick: () => {
-                if (this.deleteAllowedCheckConfig) {
-                  this.deleteAllowedCheck(id, url);
-                } else {
-                  this.delete(id, url);
-                }
+                this.deleteAllowedCheck(id, url);
               }
             }
           ]
@@ -1200,18 +1196,22 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   deleteAllowedCheck(id: string, url: string) {
-    this.service.getBaseURL(this.deleteAllowedCheckConfig['url'] + id).subscribe(result => {
-      if (result && result['results'] && result['results'][0]) {
+    if (this.deleteAllowedCheckConfig) {
+      this.service.getBaseURL(this.deleteAllowedCheckConfig['url'] + id).subscribe(result => {
+        if (result && result['results'] && result['results'][0]) {
+          this.dataShare.closeDialogBox();
+          this.utilService.clearToast();
+          this.utilService.setToast(this.deleteAllowedCheckConfig['message'], 'error');
+        } else {
+          this.delete(id, url);
+        }
+      }, error => {
         this.dataShare.closeDialogBox();
-        this.utilService.clearToast();
-        this.utilService.setToast(this.deleteAllowedCheckConfig['message'], 'error');
-      } else {
-        this.delete(id, url);
-      }
-    }, error => {
-      this.dataShare.closeDialogBox();
-      alert("Either Configurations missing or check for error");
-    });
+        alert("Either Configurations missing or check for error");
+      });
+    } else {
+      this.delete(id, url);
+    }
   }
 
   delete(id: string, url: string) {

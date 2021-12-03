@@ -365,18 +365,22 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   deleteAllowedCheck(server, index) {
-    this.api.getBaseURL(this.deleteAllowedCheckConfig['url'] + this.getGoals(server)[index]['id']).subscribe(result => {
-      if (result && result['results'] && result['results'][0]) {
+    if (this.deleteAllowedCheckConfig) {
+      this.api.getBaseURL(this.deleteAllowedCheckConfig['url'] + this.getGoals(server)[index]['id']).subscribe(result => {
+        if (result && result['results'] && result['results'][0]) {
+          this.dataShare.closeDialogBox();
+          this.utilService.clearToast();
+          this.utilService.setToast(this.deleteAllowedCheckConfig['message'], 'error');
+        } else {
+          this.deleteTrigger(server.id, index);
+        }
+      }, error => {
         this.dataShare.closeDialogBox();
-        this.utilService.clearToast();
-        this.utilService.setToast(this.deleteAllowedCheckConfig['message'], 'error');
-      } else {
-        this.deleteTrigger(server.id, index)
-      }
-    }, error => {
-      this.dataShare.closeDialogBox();
-      alert("Either Configurations missing or check for error");
-    });
+        alert("Either Configurations missing or check for error");
+      });
+    } else {
+      this.deleteTrigger(server.id, index);
+    }
   }
 
   deleteTrigger(server, index) {
