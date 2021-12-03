@@ -12,12 +12,14 @@ export class RadioComponent implements AfterViewInit {
   @Input() form: FormGroup;
 
   options: any[];
+  disabled: boolean = false;
 
   constructor(private service: ApiService) {
   }
 
   ngAfterViewInit() {
     this.getOptions();
+    this.disableOnUpdate();
   }
 
   getOptions() {
@@ -35,6 +37,12 @@ export class RadioComponent implements AfterViewInit {
         }
       }
     });
+  }
+
+  disableOnUpdate() {
+    if(this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
+      this.disabled = true;      
+    }
   }
 
   setValue(option) {

@@ -170,7 +170,9 @@ export class CreativesModalComponent {
         {
           text: "Cancel",
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => { }
+          onClick: () => {
+            this.dataShare.closeDialogBox();
+          }
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
@@ -183,13 +185,7 @@ export class CreativesModalComponent {
   }
 
   handleFormSubmit() {
-    let urlId = '';
-
-    this.route.params.subscribe(params => {
-      if ('id' in params) {
-        urlId = params["id"];
-      }
-    });
+    let urlId = location.href.split('/')[location.href.split('/').length - 1];
 
     let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
     this.files[this.activeFileIndex]['isSubmitted'] = true;
@@ -271,6 +267,7 @@ export class CreativesModalComponent {
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.modalService.hide(12);
+    this.dataShare.closeDialogBox();
     this.pageReloadSubscribe.unsubscribe();
   }
 }
