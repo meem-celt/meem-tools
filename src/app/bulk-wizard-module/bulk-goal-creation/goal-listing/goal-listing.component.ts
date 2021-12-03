@@ -6,6 +6,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkWizardValidationService } from '../../_service/validation.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-goal-listing',
@@ -25,6 +26,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() goalDefaultDFP: any;
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
+  @Input() deleteAllowedCheckConfig: any;
   
   existing = true;
   submit = true;
@@ -39,7 +41,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   bulkNode = 'goals';
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
-    private api: ApiService) { }
+    private api: ApiService, private utilService: UtilsService) { }
 
   ngOnInit(): void {
     // this.createNewForm();
@@ -360,6 +362,21 @@ export class GoalListingComponent implements OnInit, OnChanges {
           this.data[this.bulkNode].filter(el => el.server.id === server && el.hasOwnProperty("id")))
       }
     }
+  }
+
+  deleteAllowedCheck(server, index) {
+    this.api.getBaseURL(this.deleteAllowedCheckConfig['url'] + this.getGoals(server)[index]['id']).subscribe(result => {
+      if (result && result['results'] && result['results'][0]) {
+        this.dataShare.closeDialogBox();
+        this.utilService.clearToast();
+        this.utilService.setToast(this.deleteAllowedCheckConfig['message'], 'error');
+      } else {
+        this.deleteTrigger(server.id, index)
+      }
+    }, error => {
+      this.dataShare.closeDialogBox();
+      alert("Either Configurations missing or check for error");
+    });
   }
 
   deleteTrigger(server, index) {

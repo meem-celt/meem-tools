@@ -111,6 +111,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   activeUrl;
   reloadSubscription: Subscription;
   disableCreateEntity = false;
+  deleteAllowedCheckConfig;
   
   // Mixpanel
   startTime: number;
@@ -378,6 +379,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataURL = result.dataURL;
             }
           }
+        }
+        if (result['meta'] && result['meta']['deleteAllowedCheck']) {
+          this.deleteAllowedCheckConfig = result['meta']['deleteAllowedCheck'];
         }
         this.dataTableTitle = result.name;
         this.columns = result.columns;
@@ -878,7 +882,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               closeable: false,
               class: "btn btn-danger sbh-14 btn-lg",
               onClick: () => {
-                this.delete(id, url);
+                if (this.deleteAllowedCheckConfig) {
+                  this.deleteAllowedCheck(id, url);
+                } else {
+                  this.delete(id, url);
+                }
               }
             }
           ]
@@ -1189,6 +1197,21 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         alert("Either Configurations missing or check for error");
       });
     }
+  }
+
+  deleteAllowedCheck(id: string, url: string) {
+    this.service.getBaseURL(this.deleteAllowedCheckConfig['url'] + id).subscribe(result => {
+      if (result && result['results'] && result['results'][0]) {
+        this.dataShare.closeDialogBox();
+        this.utilService.clearToast();
+        this.utilService.setToast(this.deleteAllowedCheckConfig['message'], 'error');
+      } else {
+        this.delete(id, url);
+      }
+    }, error => {
+      this.dataShare.closeDialogBox();
+      alert("Either Configurations missing or check for error");
+    });
   }
 
   delete(id: string, url: string) {
