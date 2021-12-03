@@ -28,6 +28,7 @@
     </div>
     <div *ngIf="tab === 1">
         <app-push-history [isShowDetailData]="isShowDetailData" [currentHistoryTab]="currentHistoryTab"
+        [detailsData] = "detailsData"
             (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)"
             (switchToErrorLogEvent)="goToErrorLogTab($event)"></app-push-history>
     </div>

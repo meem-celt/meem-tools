@@ -27,7 +27,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
       "type": "campaign",
       "id": 23422213,
       "name": "Campaign_dummy_main_1",
-      "totalEntity": 10,
+      "totalEntity": 5,
       "lastUpdateBy": "Akhil",
       "modified_date": "2021-11-18T09:18:18.483450Z"
     },
@@ -35,22 +35,22 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
       "type": "proposal",
       "id": 23422213,
       "name": "Proposal_dummy_main_1",
-      "totalEntity": 10,
+      "totalEntity": 5,
       "lastUpdateBy": "Sachin",
       "modified_date": "2021-11-04T12:27:30.220085Z"
     }];
   }
 
   ngAfterViewInit() {
-    let x = {
-      "type": "campaign",
-      "id": 23422213,
-      "name": "Campaign_dummy_main_46",
-      "totalEntity": 10,
-      "lastUpdateBy": "Akhil",
-      "modified_date": "2021-11-18T09:18:18.483450Z"
-    };
     for (let i = 0; i < 13; i++) {
+      let x = {
+        "type": i%2 === 0 ? 'campaign' : 'proposal',
+        "id": 23422213 + i,
+        "name": i%2 === 0 ?  'Campaign_demo _' + i : 'Proposal_demo _' + i,
+        "totalEntity": 10,
+        "lastUpdateBy": i%2 === 0 ? 'Akhil' : 'Sachin',
+        "modified_date": "2021-11-18T09:18:18.483450Z"
+      };
       this.gloabalPushHistoryData.push(x);
     }
     setTimeout(() => {
@@ -58,8 +58,8 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
     }, 2000);
   }
 
-  onClick(id, name) {
-    this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': id, 'name': name });
+  onClick(id, name, type) {
+    this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': id, 'name': name, 'type' : type });
     // this.historyDatashareService.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url });
     // this.historyDatashareService.toggleContextualHistoryPane({
     //   'isOpened': true, 'activeURL': this.router.url,
@@ -71,7 +71,6 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
   scroll() {
     let obj = document.getElementById('global-history-scroll');
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    console.log(objScrollHeight, (obj.scrollHeight - obj.offsetHeight), this.startHistory)
     if ((objScrollHeight + 1 === (obj.scrollHeight - obj.offsetHeight) || objScrollHeight === (obj.scrollHeight - obj.offsetHeight)) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
       this.getGloabalHistoryData();
@@ -81,18 +80,18 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
   getGloabalHistoryData() {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
-      let x = {
-        "type": "campaign",
-        "id": 23422213,
-        "name": "Campaign_dummy_main_1",
-        "totalEntity": 10,
-        "lastUpdateBy": "Akhil",
-        "modified_date": "2021-11-18T09:18:18.483450Z"
-      }
       let result = []
       // this.api.getReportsJob('report_history', this.params).subscribe(result => {
       setTimeout(() => {
         for (let i = 0; i < 15; i++) {
+          let x = {
+            "type": i%2 === 0 ? 'campaign' : 'proposal',
+            "id": 23422213 + this.startHistory + i,
+            "name": i%2 === 0 ?  'Campaign_demo _' + this.startHistory + i : 'Proposal_demo _' + this.startHistory +i,
+            "totalEntity": 10,
+            "lastUpdateBy": i%2 === 0 ? 'Akhil' : 'Sachin',
+            "modified_date": "2021-11-18T09:18:18.483450Z"
+          };
           result.push(x);
         }
         if (result.length > 0) {

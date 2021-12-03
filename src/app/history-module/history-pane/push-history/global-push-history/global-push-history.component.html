@@ -7,7 +7,7 @@
   id="global-history-scroll" class="global-history-scroll" (scroll)="scroll()">
   <div>
     <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor history"
-      (click)="onClick(data.id, data.name)" *ngFor="let data of gloabalPushHistoryData;let i=index"
+      (click)="onClick(data.id, data.name, data.type)" *ngFor="let data of gloabalPushHistoryData;let i=index"
       style="min-height: 82px;">
       <span class="icon2-campaign ic-24 w-color px-2" *ngIf="data && data.type && data.type === 'campaign'"></span>
       <span class="icon3-proposal ic-24 w-color px-2" *ngIf="data && data.type && data.type === 'proposal'"><span

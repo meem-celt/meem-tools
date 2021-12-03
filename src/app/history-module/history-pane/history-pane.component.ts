@@ -30,6 +30,8 @@ export class HistoryPaneComponent implements OnInit {
           if (this.contextualHisTabRouteArr && this.contextualHisTabRouteArr.length > 0) {
             this.contextualHisTabRouteArr.forEach(route => {
               if (this.router.url.includes(route)) {
+                this.currentHistoryTab = 'contextualHistoryTab';
+                this.isShowDetailData = true;
                 this.getHistoryTabInfoBasedOnRoute(route);
               }
             });
@@ -69,7 +71,7 @@ export class HistoryPaneComponent implements OnInit {
   }
 
   setContextualHistoryParams(titleData) {
-    let paramsData = { 'id': titleData['id'], 'name': titleData['name'], 'isShowDetailsData': true }
+    let paramsData = { 'id': titleData['id'], 'name': titleData['name'], 'isShowDetailsData': true , 'type' : titleData['type']};
     if (paramsData && paramsData['id'] && paramsData['name']) {
       this.goToContextualHistoryTab(paramsData);
     }
@@ -81,16 +83,19 @@ export class HistoryPaneComponent implements OnInit {
       switch (route) {
         case ('goalDetail'):
           if (titleData && titleData['campaign']) {
-            this.setContextualHistoryParams(titleData)
+            titleData['campaign']['type'] = 'campaign';
+            this.setContextualHistoryParams(titleData['campaign']);
           }
           break;
         case ('proposalLineItemDetail'):
           if (titleData && titleData['proposal']) {
-            this.setContextualHistoryParams(titleData['proposal'])
+            titleData['proposal']['type'] = 'proposal';
+            this.setContextualHistoryParams(titleData['proposal']);
           }
           break;
         default:
-          this.setContextualHistoryParams(titleData)
+          titleData['type'] = route === 'campaignDetail' ? 'campaign' : 'proposal';
+          this.setContextualHistoryParams(titleData);
           break;
       }
     }

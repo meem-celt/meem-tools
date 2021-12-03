@@ -9,6 +9,7 @@ export class PushHistoryComponent implements OnInit {
   @Input() isSwitchTocontextualTab: Boolean;
   @Input() isSwitchToDebugLogTab: Boolean;
   @Input() currentHistoryTab: any;
+  @Input() detailsData: any;
   @Output() public switchTocontextualHistoryEvent = new EventEmitter<{}>();
   @Output() public switchToErrorLogEvent = new EventEmitter<{}>();
   isGlobalHistoryTab = true;
@@ -16,6 +17,7 @@ export class PushHistoryComponent implements OnInit {
   isDebugLogTab = false;
   historyID;
   historyName;
+  historyType;
   debugLogData = {};
   constructor() { }
 
@@ -23,6 +25,7 @@ export class PushHistoryComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
+
     if (changes && changes.currentHistoryTab && changes.currentHistoryTab.currentValue) {
       switch (changes.currentHistoryTab.currentValue) {
         case ('globalHistoryTab'):
@@ -39,26 +42,35 @@ export class PushHistoryComponent implements OnInit {
           break;
       }
     }
+     if(changes && changes.detailsData && changes.detailsData.currentValue && changes.detailsData.currentValue !== '') {
+          this.historyID = changes.detailsData.currentValue['id'];
+          this.historyName = changes.detailsData.currentValue['name'];
+          this.historyType = changes.detailsData.currentValue['type'];
+     }
   }
 
   goToContextualHistoryTab(event) {
+    console.log(event)
     if (event && event['isOpened']) {
       this.isGlobalHistoryTab = this.isDebugLogTab = false;
       this.isContextualHistoryTab = true;
       this.historyID = event['id'];
       this.historyName = event['name'];
-      this.switchTocontextualHistoryEvent.emit({ 'isShowDetailsData': true, 'name': event['name'] });
+      this.historyType = event['type'];
+      this.switchTocontextualHistoryEvent.emit({ 'isShowDetailsData': true, 'name': event['name'], 'type' : event['type'], 'id' : event['id'] });
     }
   }
 
   goToDebugLogTab(event) {
     if (event && event['isOpened']) {
+      console.log(event)
       this.isGlobalHistoryTab = this.isContextualHistoryTab = false;
       this.isDebugLogTab = true;
       this.historyID = event['id'];
       this.historyName = event['name'];
+      this.historyType = event['type'];
       this.debugLogData = event['debugLogData'];
-      this.switchToErrorLogEvent.emit({ 'isShowErrorLogData': true, 'name': event['name'] });
+      this.switchToErrorLogEvent.emit({ 'isShowErrorLogData': true, 'name': event['name'], 'type' : event['type'], 'id' : event['id'] });
     }
   }
 }

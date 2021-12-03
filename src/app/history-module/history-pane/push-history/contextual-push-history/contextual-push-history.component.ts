@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
@@ -10,6 +10,7 @@ import { debounceTime } from 'rxjs/operators';
 export class ContextualPushHistoryComponent implements OnInit {
   @Input() id: any;
   @Input() name: string;
+  @Input() type: string;
   @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
   loaded = false;
   accordianLoaded = {};
@@ -21,6 +22,14 @@ export class ContextualPushHistoryComponent implements OnInit {
   campaignData;
   filters = {};
   uiElement = 'contextualHistory';
+  extraStyle = {'h': '500px'};
+  startHistory = 0;
+  params = {
+    'limit': 5,
+    'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
+    'start': 0
+  }
+  scrollLoader = false;
   private subject: Subject<any> = new Subject();
   constructor() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -28,7 +37,7 @@ export class ContextualPushHistoryComponent implements OnInit {
         this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
       }
     });
-    for (let i = 0; i < 3; i++) {
+    for (let i = 0; i < 10; i++) {
       this.searchInputDict[i] = false;
       this.accordianLoaded[i] = false;
       this.searchTextDict[i] = '';
@@ -44,126 +53,62 @@ export class ContextualPushHistoryComponent implements OnInit {
     setTimeout(() => {
       this.loaded = true;
       this.contextualHistoryData = {
-        id: 12124323,
+        id: this.id,
         name: this.name,
-        type: 'campaign',
+        type: this.type,
         trackerData: [
           { "name": "DFP Tracker", "value": "124365467", "formatting": "" },
           { "name": "Invidi Tacker", "value": "435645", "formatting": "" },
           { "name": "Campaign Analyst", "value": "Akhil", "formatting": "" }
         ],
-        "pushHistoryData": [
-          {
-            "server": "DFP",
-            "id": 23422213,
-            "name": "Campaign_dummy_main_46",
-            "totalEntity": 10,
-            "lastUpdateBy": "Akhil",
+        "pushHistoryData": [ ]
+      }
+      for(let i=0; i< 10 ; i++) {
+       let x =  {
+          "server":  i%2 === 0 ? "DFP" : 'INVIDI',
+          "id": 1345435,
+          "name": "Campaign_dummy_main_46",
+          "totalEntity": 4,
+          "lastUpdateBy":  i%2 === 0 ? "Akhil" : "Sachin",
+          "modified_date": "2021-11-18T09:18:18.483450Z",
+          "failed": 2,
+          "entityData": [
+            {
+            "type": "goal",
+            "name": "Goal 1",
+            "status": "Success",
+            "message": " ",
             "modified_date": "2021-11-18T09:18:18.483450Z",
-            "failed": 2,
-            "entityData": [{
-              "type": "goal",
-              "name": "Goal 1",
-              "status": "Success",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "proposal-line-item",
-              "name": "Proposal line item 13576785357867",
-              "status": "Fail",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "goal",
-              "name": "goal4557689687978687",
-              "status": "Fail",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            }]
+            "id": 456879
           },
           {
-            "server": "DFP",
-            "id": 23422213,
-            "name": "Campaign_dummy_main_46",
-            "totalEntity": 10,
-            "lastUpdateBy": "Akhil",
+            "type": "proposal-line-item",
+            "name": "Proposal line item 785357867",
+            "status": "Fail",
+            "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
             "modified_date": "2021-11-18T09:18:18.483450Z",
-            "failed": 2,
-            "entityData": [{
-              "type": "goal",
-              "name": "Goal 1",
-              "status": "Success",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "proposal-line-item",
-              "name": "Proposal line item 13576785357867",
-              "status": "Fail",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "goal",
-              "name": "goal4557689687978687",
-              "status": "Fail",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            }]
+            "id": 456879
           },
           {
-            "server": "DFP",
-            "id": 23422213,
-            "name": "Campaign_dummy_main_46",
-            "totalEntity": 10,
-            "lastUpdateBy": "Akhil",
+            "type": "goal",
+            "name": "goal4557689687978687",
+            "status": "Fail",
+            "message": "Inventory targeting is missing",
             "modified_date": "2021-11-18T09:18:18.483450Z",
-            "failed": 2,
-            "entityData": [{
-              "type": "goal",
-              "name": "Goal 1",
-              "status": "Fail",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "goal",
-              "name": "Goal 1",
-              "status": "Fail",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "goal",
-              "name": "Gtfhbvhhhhhhhhhhhhhhhhhhhhhhhhhhhl 1",
-              "status": "Fail",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            }]
+            "id": 456879
           },
           {
-            "server": "DFP",
-            "id": 23422213,
-            "name": "Campaign_dummy_main_46",
-            "totalEntity": 10,
-            "lastUpdateBy": "Akhil",
+            "type": "goal",
+            "name": "Goal 234254",
+            "status": "Success",
+            "message": " ",
             "modified_date": "2021-11-18T09:18:18.483450Z",
-            "failed": 2,
-            "entityData": []
+            "id": 456879
           }
         ]
       }
+      this.contextualHistoryData['pushHistoryData'].push(x);
+    }
     }, 2000);
   }
 
@@ -182,24 +127,153 @@ export class ContextualPushHistoryComponent implements OnInit {
   }
 
   getFilterData(event, index?) {
-    //console.log(this.filters);
-    this.contextualHistoryData['pushHistoryData'][index]['entityData'] = [{
-      "type": "goal",
-      "name": "Gtfhbvhhhhhhhhhhhhhhhhhhhhhhhhhhhl 1",
-      "status": "Fail",
-      "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-      "modified_date": "2021-11-18T09:18:18.483450Z",
-      "id": 456879
-    }];
+    if(this.filters && Object.keys(this.filters).length > 0) {
+      this.contextualHistoryData['pushHistoryData'][index]['entityData'] = [ {
+        "type": "goal",
+        "name": "Goal 1",
+        "status": "Success",
+        "message": " ",
+        "modified_date": "2021-11-18T09:18:18.483450Z",
+        "id": 456879
+      },
+      {
+        "type": "proposal-line-item",
+        "name": "Proposal line item 785357867",
+        "status": "Fail",
+        "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+        "modified_date": "2021-11-18T09:18:18.483450Z",
+        "id": 456879
+      }];
+    } else {
+      this.contextualHistoryData['pushHistoryData'][index]['entityData'] = [   {
+        "type": "goal",
+        "name": "Goal 1",
+        "status": "Success",
+        "message": " ",
+        "modified_date": "2021-11-18T09:18:18.483450Z",
+        "id": 456879
+      },
+      {
+        "type": "proposal-line-item",
+        "name": "Proposal line item 785357867",
+        "status": "Fail",
+        "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+        "modified_date": "2021-11-18T09:18:18.483450Z",
+        "id": 456879
+      },
+      {
+        "type": "goal",
+        "name": "goal4557689687978687",
+        "status": "Fail",
+        "message": "Inventory targeting is missing",
+        "modified_date": "2021-11-18T09:18:18.483450Z",
+        "id": 456879
+      },
+      {
+        "type": "goal",
+        "name": "Goal 234254",
+        "status": "Success",
+        "message": " ",
+        "modified_date": "2021-11-18T09:18:18.483450Z",
+        "id": 456879
+      }];
+    }
   }
 
   goToDebugLog(data) {
-    this.switchToDebulgLogEvent.emit({ 'isOpened': true, 'debugLogData': data, 'name': this.contextualHistoryData.name, 'id': this.id });
+    this.switchToDebulgLogEvent.emit({ 'isOpened': true, 'debugLogData': data, 'name': this.contextualHistoryData.name, 'id': this.id, 'type': this.contextualHistoryData.type });
   }
 
   getFilterCount(filterData) {
     const length = filterData[0] !== -1 ? filterData.length : 0;
     return length;
+  }
+
+  @HostListener('scroll')
+  scroll() {
+    let obj = document.getElementById('contextual-history-scroll');
+    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
+    if ((objScrollHeight + 1 === (obj.scrollHeight - obj.offsetHeight) || objScrollHeight === (obj.scrollHeight - obj.offsetHeight)) && this.startHistory !== null) {
+      this.params['start'] = this.startHistory;
+      if(!this.scrollLoader)
+      this.getContextualHistoryData();
+    }
+  }
+
+  getContextualHistoryData() {
+    if (this.startHistory !== null) {
+      this.scrollLoader = true;
+      let result = []
+      // this.api.getReportsJob('report_history', this.params).subscribe(result => {
+      setTimeout(() => {
+        for (let i = 0; i < 10; i++) {
+          let x =  {
+            "server":  i%2 === 0 ? "DFP" : 'INVIDI',
+            "id": 1345435,
+            "name": "Campaign_dummy_main_46",
+            "totalEntity": 4,
+            "lastUpdateBy":  i%2 === 0 ? "Akhil" : "Sachin",
+            "modified_date": "2021-11-18T09:18:18.483450Z",
+            "failed": 2,
+            "entityData": [
+              {
+              "type": "goal",
+              "name": "Goal 1",
+              "status": "Success",
+              "message": " ",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id": 456879
+            },
+            {
+              "type": "proposal-line-item",
+              "name": "Proposal line item 785357867",
+              "status": "Fail",
+              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id": 456879
+            },
+            {
+              "type": "goal",
+              "name": "goal4557689687978687",
+              "status": "Fail",
+              "message": "Inventory targeting is missing",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id": 456879
+            },
+            {
+              "type": "goal",
+              "name": "Goal 234254",
+              "status": "Success",
+              "message": " ",
+              "modified_date": "2021-11-18T09:18:18.483450Z",
+              "id": 456879
+            }
+          ]
+        }
+           result.push(x);
+        }
+        if (result.length > 0) {
+          this.contextualHistoryData['pushHistoryData'] = this.contextualHistoryData['pushHistoryData'].concat(result);
+          this.startHistory += 10;
+          
+          for (let i = this.startHistory ; i < this.startHistory + 10; i++) {
+            this.searchInputDict[i] = false;
+            this.accordianLoaded[i] = false;
+            this.searchTextDict[i] = '';
+            this.isHistoryStateOpen[i] = false;
+          }
+          let params = {
+            'limit': 5,
+            'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
+            'start': 0
+          }
+        }
+        this.scrollLoader = false;
+        if (this.startHistory === 10) {
+          this.startHistory = null;
+        }
+      }, 1000);
+    }
   }
 
 }
