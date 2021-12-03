@@ -1182,7 +1182,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }, error => {
         this.dataShare.closeDialogBox();
         this.fetch(this.offset, true);
-        alert("Either Configurations missing or check for error");
+        this.utilService.setToast('Either Configurations missing or check for error', 'error');
       });
     } else {
       this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
@@ -1190,7 +1190,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.fetch(this.offset, true);
       }, error => {
         this.dataShare.closeDialogBox();
-        alert("Either Configurations missing or check for error");
+        this.utilService.setToast('Either Configurations missing or check for error', 'error');
       });
     }
   }
@@ -1207,7 +1207,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }
       }, error => {
         this.dataShare.closeDialogBox();
-        alert("Either Configurations missing or check for error");
+        this.utilService.setToast('Either Configurations missing or check for error', 'error');
       });
     } else {
       this.delete(id, url);
@@ -1223,7 +1223,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
         this.utilService.setToast(error["error"]['message'], 'error');
       } else {
-        alert("Either Configurations missing or check for error");
+        this.utilService.setToast('Either Configurations missing or check for error', 'error');
       }
     });
   }
@@ -1234,7 +1234,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.fetch(this.offset, true);
     }, error => {
       this.dataShare.closeDialogBox();
-      alert("Either Configurations missing or check for error");
+      this.utilService.setToast('Either Configurations missing or check for error', 'error');
     });
   }
 

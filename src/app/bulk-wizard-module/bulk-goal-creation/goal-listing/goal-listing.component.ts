@@ -376,7 +376,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
         }
       }, error => {
         this.dataShare.closeDialogBox();
-        alert("Either Configurations missing or check for error");
+        this.utilService.setToast('Either Configurations missing or check for error', 'error');
       });
     } else {
       this.deleteTrigger(server.id, index);
