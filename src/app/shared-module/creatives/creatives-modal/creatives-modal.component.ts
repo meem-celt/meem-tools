@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { ActivatedRoute } from '@angular/router';
+import { Utility } from 'src/app/_helper/utils';
 import { Subscription } from 'rxjs';
 @Component({
   selector: 'creatives-modal',
@@ -185,7 +186,7 @@ export class CreativesModalComponent {
   }
 
   handleFormSubmit() {
-    let urlId = location.href.split('/')[location.href.split('/').length - 1];
+    let urlId = Utility.getIdAndUrl(location.href)[1];
 
     let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
     this.files[this.activeFileIndex]['isSubmitted'] = true;
