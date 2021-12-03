@@ -135,10 +135,16 @@ export class WizardMainComponent implements OnInit {
         })
       } else {
         this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+          if (this.duplicateData && result && result['name']) {
+            result['name'] = this.fieldCS.duplicateEntityName(result['name']);
+          }
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
         })
+      }
+      if (this.duplicateData) {
+        this.id = null;
       }
     } else {
       sessionStorage.setItem("wizard", JSON.stringify({}));
@@ -316,7 +322,7 @@ export class WizardMainComponent implements OnInit {
           errorMessage = `${this.wizardTitle} could not be updated`;
         }
         this.redirectToNewlyCreated(successMessage, errorMessage, isError);
-      } else if (this.id && this.duplicateData) {
+      } else if (this.duplicateData) {
         if (metaDataURL) {
           successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'].replace('created', 'duplicated') : `${this.wizardTitle} duplicated successfully`;
           errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'].replace('created', 'duplicated') : `${this.wizardTitle} could not be duplicated`;
@@ -536,7 +542,7 @@ export class WizardMainComponent implements OnInit {
   }
 
   checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey) {
-    if (this.id && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
+    if (this.id && !this.duplicateData && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
       event.value[lookUpKey] = null;
       this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
     } else {

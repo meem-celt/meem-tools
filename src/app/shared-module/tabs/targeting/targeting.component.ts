@@ -534,9 +534,9 @@ export class TargetingComponent {
     let activeUrl, urlId, snackBarText;
     [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
     if (this.isDuplicateData) {
-      snackBarText = 'Duplicated';
+      snackBarText = 'duplicated';
     } else {
-      snackBarText = 'Created';
+      snackBarText = 'created';
     }
 
     if (this.targetingType === 'goal') {
