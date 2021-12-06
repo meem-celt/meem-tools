@@ -13,8 +13,9 @@ import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip'
 import { topHalfLoadingAnimation } from '../../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../../_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
-import { addMonths } from 'date-fns';
+import { addMonths, isSameYear } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
+import { DashboardUtilService } from '../../dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-bar-chart',
@@ -182,9 +183,13 @@ export class RevenueBarChartComponent {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
-    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+  constructor(private apiService: ApiService, 
+    private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, 
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService,
+    private dashboardUtil: DashboardUtilService
+    ) {
     this.lastYear = addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
@@ -365,14 +370,9 @@ export class RevenueBarChartComponent {
 
       /* Check if the year is prior to current year */
       if (selectedYears[i].name === "Last 1 Year") {
-        let today = new Date();
-        let year = selectedYears[i].value;
-        let month = this.lastYear.getMonth() + 2;
-        let utcDate = today.getUTCDate();
-        params.report_parameters.date_range.start_date = year + '-' + month +'-01';
-        let start_date = new Date(params.report_parameters.date_range.start_date)
-        let end_date = addMonths(start_date, +12);
-        params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' + (utcDate);
+        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year()
+        params.report_parameters.date_range.start_date = timeRange.start_date;
+        params.report_parameters.date_range.end_date = timeRange.end_date;
       }
       else {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
@@ -571,11 +571,9 @@ export class RevenueBarChartComponent {
       if (passedYear.name === "Last 1 Year") {
         let year = passedYear.value.toString().substr(-2);
         year = parseInt(year) + 1;
-        let currentDate = new Date();
-        let currentMonth = currentDate.getMonth();
         let yearname;
-        if (currentMonth === 11) {
-          yearname = passedYear.value;
+        if(isSameYear(new Date(params.report_parameters.date_range.start_date), new Date(params.report_parameters.date_range.end_date))) {
+          yearname = new Date(params.report_parameters.date_range.start_date).getFullYear();
         } else {
           yearname = passedYear.value + '-' + year;
         }

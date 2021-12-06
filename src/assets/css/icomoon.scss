@@ -218,6 +218,10 @@
   content: "\e954";
   color: #2f325a;
 }
+.icon-table-duplicate:hover::before {
+  content: "\e954";
+  color: #228cff;
+}
 .icon-type_pg .path1:before {
   content: "\e90c";
   color: rgb(227, 231, 245);
