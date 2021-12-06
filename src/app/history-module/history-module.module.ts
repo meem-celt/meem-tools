@@ -14,11 +14,13 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { DebugLogMeassageComponent } from './history-pane/push-history/debug-log-meassage/debug-log-meassage.component';
 import { ApiService } from '../_services/api.service';
 import { RouterModule } from '@angular/router';
+import { ContextualLevelPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-level-push-history/contextual-level-push-history.component';
+import { HistoryLoaderComponent } from './history-loader/history-loader.component';
 
 
 
 @NgModule({
-  declarations: [HistoryPaneComponent, GlobalPushHistoryComponent, ContextualPushHistoryComponent, PushHistoryComponent, DebugLogMeassageComponent],
+  declarations: [HistoryPaneComponent, GlobalPushHistoryComponent, ContextualPushHistoryComponent, PushHistoryComponent, DebugLogMeassageComponent, ContextualLevelPushHistoryComponent, HistoryLoaderComponent],
   imports: [
     CommonModule,
     SharedModuleModule,

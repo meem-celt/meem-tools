@@ -1,8 +1,4 @@
-<div class="d-flex align-items-center justify-content-center h-100 spinner-container" *ngIf="!loaded">
-  <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;z-index: 10000;">
-    <span class="sr-only">Loading...</span>
-  </div>
-</div>
+<app-history-loader [loaded]="loaded"></app-history-loader>
 <div class="mr-1 loadingAnim" *ngIf="gloabalPushHistoryData && gloabalPushHistoryData.length >= 0 && loaded"
   id="global-history-scroll" class="global-history-scroll" (scroll)="scroll()">
   <div>

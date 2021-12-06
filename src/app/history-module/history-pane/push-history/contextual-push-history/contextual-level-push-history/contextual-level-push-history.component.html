@@ -1,0 +1,143 @@
+<app-history-loader [loaded]="loaded"></app-history-loader>
+<div *ngIf="contextualLevelHistoryData && loaded">
+    <div class="mr-4">
+        <app-grid-container [data_dict]="contextualLevelHistoryData.trackerData"
+            [metaCountDisplay]="contextualLevelHistoryData.trackerData.length"></app-grid-container>
+    </div>
+    <div class="contextual-history-scroll pr-4" id="contextual-history-scroll" (scroll)="scroll()">
+        <accordion class="loadingAnim" *ngFor="let data of contextualLevelHistoryData.pushHistoryData; let i = index;">
+            <accordion-group [isOpen]="isHistoryStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
+                <div accordion-heading>
+                    <div class="row d-flex justify-content-between mx-0">
+                        <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.modified_date | formatTimeDifference }}
+                            |
+                            {{ data.lastUpdateBy }}
+                        </div>
+                        <span class="float-right pull-right mx-0">
+                            <span [ngClass]="isHistoryStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="d-flex flex-row mx-0" accordion-heading>
+                    <div class="t-10 d-color op-5">
+                        <span>{{ data.server }} | {{ data.id }}</span>
+                        <span class="px-3">Total Entity: {{ data.totalEntity }}</span>
+                        <span class="">Failed: {{ data.failed }}</span>
+                    </div>
+                </div>
+                <span
+                    *ngTemplateOutlet="contextualHistory;context:{contextualData: data.entityData, isStateOpen : isHistoryStateOpen[i], index : i}"></span>
+            </accordion-group>
+            <hr>
+        </accordion>
+        <div *ngIf="contextualLevelHistoryData.pushHistoryData && contextualLevelHistoryData.pushHistoryData.length > 0"
+            class="text-center shb-14 text-uppercase blue-haze-color my-4">
+            <span *ngIf="!scrollLoader">End of the List</span>
+            <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;"
+                *ngIf="scrollLoader">
+            </div>
+        </div>
+    </div>
+</div>
+<div *ngIf="!contextualLevelHistoryData && loaded" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
+    History To Be Displayed</div>
+
+<ng-template #contextualHistory let-contextualData="contextualData" let-isStateOpen="isStateOpen" let-index="index">
+    <div class="col text-right history-search" *ngIf="contextualData.length > 0">
+        <div class="row mt-n3 d-flex flex-row" [ngStyle]="{'display': isStateOpen ? 'block' : 'none'}">
+            <div class="col px-0 mx-2">
+                <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData($event,index)"
+                    class="mx-2">
+                </app-filter>
+            </div>
+            <div>
+                <span clickOutside class="d-inline-flex pl-0">
+                    <span>
+                        <input class="material-text-field" *ngIf="searchInputDict && searchInputDict[index]" type="text"
+                            placeholder="Search" (keyup)="onKeyUp($event,index);$event.stopPropagation()">
+                    </span>
+                    <span *ngIf="searchShowable && searchTextDict && searchTextDict[index].length === 0">
+                        <a href="Javascript:;"
+                            (click)="searchInputDict[index] = !searchInputDict[index];searchTextDict[index]='';$event.stopPropagation()">
+                            <span class="icon2-search pw-color cursor ic-16 pl-0"></span></a>
+                    </span>
+                    <span *ngIf="searchTextDict && searchTextDict[index].length > 0">
+                        <a href="Javascript:;"
+                            (click)="searchInputDict[index] = !searchInputDict[index];searchTextDict[index]='';$event.stopPropagation()">
+                            <span class="icon2-cross pw-color ic-8 cursor pl-0"></span></a>
+                    </span>
+                </span>
+            </div>
+        </div>
+    </div>
+    <div>
+        <table class="col mt-0 mb-2 mr-0 loadingAnim" *ngIf="contextualData.length > 0">
+            <thead>
+                <tr class="row main-row m-0 border rounded">
+                    <th scope="row" class="col-4 sbh-10 px-2 m-auto">
+                        <p class="m-0 p-0 text-uppercase ts6">Enity</p>
+                    </th>
+                    <th scope="row" class="col-2 sbh-10 px-2 m-auto">
+                        <p class="m-0 p-0 text-uppercase ts6">Status</p>
+                    </th>
+                    <th scope="row" class="col-4 sbh-10 px-2 m-auto">
+                        <p class="m-0 p-0 text-uppercase ts6">Reason</p>
+                    </th>
+                    <th scope="row" class="col-2 sbh-10 px-2 m-auto">
+                        <p class="m-0 p-0 text-uppercase ts6">Timestamp</p>
+                    </th>
+                </tr>
+            </thead>
+            <div class="d-flex align-items-center justify-content-center h-100 pt-3" *ngIf="accordianLoaded[index]">
+                <div class="spinner-border text-primary " role="status"
+                    style="width: 2rem; height: 2rem; z-index: 10000; top: 2rem">
+                    <span class="sr-only">Loading...</span>
+                </div>
+            </div>
+            <tbody *ngIf="!accordianLoaded[index]">
+                <div class="mr-0 history"
+                    *ngIf="contextualData.length > 0 && getFilterCount(contextualData | filter:searchTextDict[index]) > 0">
+                    <tr class="row mx-0  report lead-history"
+                        *ngFor="let ctx of contextualData | filter:searchTextDict[index]; let i = index;">
+                        <td class="col-4 t-12 px-2 d-color mt-3">
+                            <div class="d-flex flex-row align-items-center">
+                                <span class="icon2-goals ic-16 d-color px-2"
+                                    *ngIf="ctx && ctx.type && ctx.type === 'goal'"></span>
+                                <div class="icon3-proposal-line-item ic-20 d-color px-1 d-flex"
+                                    *ngIf="ctx && ctx.type && ctx.type === 'proposal-line-item'"><span
+                                        class="path1"></span><span class="path2"></span><span class="path3"></span><span
+                                        class="path4"></span><span class="path5"></span></div>
+                                <div class="d-flex flex-column mx-3">
+                                    <span class="sbh-12 fw-400 d-color manatee-color" appEllipses>{{ ctx.name |
+                                        titlecase }}</span>
+                                    <span class="sbh-10 fw-400 manatee-color">{{ ctx.id }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="col-2 px-2 mt-3">
+                            <div class="d-flex flex-column">
+                                <span class="text-uppercase sbh-10"
+                                    [ngClass]="ctx.status === 'Success' ? 'success-color' : 'danger-color'">{{ctx.status}}</span>
+                                <span class="sbh-10 fw-400 pb-color cursor" *ngIf="ctx.status === 'Fail'"
+                                    (click)="goToDebugLog(ctx)">Error: 404</span>
+                            </div>
+                        </td>
+                        <td class="col-4 t-10 fw-400 px-2 d-color mt-3 cursor" appEllipses placement="left"
+                            *ngIf="ctx.message && ctx.message !== ' '"> {{ ctx.message }} </td>
+                        <td class="col-4 t-10 fw-400 px-2 d-color mt-3 cursor" appEllipses placement="left"
+                            *ngIf="!ctx.message || ctx.message  === ' '"> - </td>
+                        <td class="col-2 t-10 fw-400 px-2 d-color mt-3"> {{ ctx.modified_date | formatTimeDifference }}
+                        </td>
+                    </tr>
+                </div>
+                <div
+                    *ngIf="getFilterCount(contextualData | filter:searchTextDict[index]) === 0 && searchTextDict[index].length > 0">
+                    <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
+                    </div>
+                </div>
+            </tbody>
+        </table>
+        <div *ngIf="contextualData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">
+            No History To Be Displayed</div>
+    </div>
+</ng-template>

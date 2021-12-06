@@ -50,7 +50,6 @@ export class PushHistoryComponent implements OnInit {
   }
 
   goToContextualHistoryTab(event) {
-    console.log(event)
     if (event && event['isOpened']) {
       this.isGlobalHistoryTab = this.isDebugLogTab = false;
       this.isContextualHistoryTab = true;
@@ -63,7 +62,6 @@ export class PushHistoryComponent implements OnInit {
 
   goToDebugLogTab(event) {
     if (event && event['isOpened']) {
-      console.log(event)
       this.isGlobalHistoryTab = this.isContextualHistoryTab = false;
       this.isDebugLogTab = true;
       this.historyID = event['id'];
