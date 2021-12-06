@@ -28,3 +28,7 @@
     height:calc(100vh - 100px);
     overflow-y: scroll;
 }
+
+.history-name:hover {
+    color: $primary-blue !important;
+}

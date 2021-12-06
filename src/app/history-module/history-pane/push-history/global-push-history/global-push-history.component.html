@@ -13,7 +13,13 @@
       <span class="icon3-proposal ic-24 w-color px-2" *ngIf="data && data.type && data.type === 'proposal'"><span
           class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
       <div class="row d-flex flex-column w-75">
-        <div class="sbh-14 d-color" style="max-width: 250px;" appEllipses>{{ data.name }}</div>
+        <div class="d-flex flex-row" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false">
+          <div class="sbh-14 d-color history-name" style="max-width: 250px;" appEllipses>{{ data.name }}</div>
+          <!-- <a class="icon3-proposal ic-20 pb-color mx-2 history-icon-link" (click)="$event.stopPropagation()"
+            [routerLink]="data.type === 'campaign' ? ['/core/campaignDetail/', data.id] : ['/core/proposalDetail/', data.id]"
+            target="_blank" *ngIf="data && data.type && isNavigationLink"><span class="path1"></span><span class="path2"></span><span
+              class="path3"></span><span class="path4"></span></a> -->
+        </div>
         <div class="sbh-10 d-color mt-2 op-5">
           <span class="text-uppercase">{{ data.type }}: {{ data.id }}</span> |
           <span>TotalEntity : {{ data.totalEntity }} </span>

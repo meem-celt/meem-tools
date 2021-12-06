@@ -14,6 +14,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
   @Output() public contextualHistoryEvent = new EventEmitter<{}>();
   startHistory = 0;
   showHistoryId: number;
+  isNavigationLink = false;
   params = {
     'limit': 15,
     'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",

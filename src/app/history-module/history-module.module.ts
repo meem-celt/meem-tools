@@ -13,6 +13,7 @@ import { GlobalPushHistoryComponent } from './history-pane/push-history/global-p
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { DebugLogMeassageComponent } from './history-pane/push-history/debug-log-meassage/debug-log-meassage.component';
 import { ApiService } from '../_services/api.service';
+import { RouterModule } from '@angular/router';
 
 
 
@@ -25,7 +26,8 @@ import { ApiService } from '../_services/api.service';
     ModalModule.forRoot(),
     AccordionModule.forRoot(),
     NgxFileDropModule,
-    CoreModule
+    CoreModule,
+    RouterModule
   ],
   exports: [HistoryPaneComponent],
   providers: [HistoryDatashareService, ApiService]
