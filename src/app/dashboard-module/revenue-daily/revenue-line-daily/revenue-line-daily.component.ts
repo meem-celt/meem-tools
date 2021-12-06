@@ -12,7 +12,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, startOfYear, add, format, addMonths} from 'date-fns';
+import { toDate, startOfYear, add, format, addMonths, isSameYear} from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../dashboard-util.service';
@@ -562,10 +562,10 @@ export class RevenueLineDailyComponent {
 
       if (passedYear.name === "Last 1 Year") {
         let year = passedYear.value.toString().substr(-2);
-         year = parseInt(year) + 1;
+        year = parseInt(year) + 1;
         let yearname;
-        if(passedParams.report_parameters.date_range.start_date.slice(0,4) == passedParams.report_parameters.date_range.end_date.slice(0,4)) {
-          yearname = passedParams.report_parameters.date_range.start_date.slice(0,4)
+        if (isSameYear(new Date(passedParams.report_parameters.date_range.start_date), new Date(passedParams.report_parameters.date_range.end_date))) {
+          yearname = new Date(passedParams.report_parameters.date_range.start_date).getFullYear();
         } else {
           yearname = passedYear.value + '-' + year;
         }

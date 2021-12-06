@@ -13,8 +13,8 @@ export class DashboardUtilService {
   public getTimeRangeForLast1Year(): any{
     let startDate = addMonths(this.today, -11);
     const timeRange ={
-      'start_date': startDate.getFullYear() + '-' + format(startDate, 'MM') +'-01',
-      'end_date': this.today.getFullYear() + '-' + format(this.today, 'MM') + '-' +this.today.getUTCDate()
+      'start_date': format(startDate, 'yyyy-MM-01'),
+      'end_date': format(this.today, 'yyyy-MM-dd')
     }
     return timeRange
   }

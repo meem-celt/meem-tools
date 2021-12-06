@@ -12,7 +12,7 @@ import * as Chartist from 'chartist';
 import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add, format } from 'date-fns';
+import { toDate, startOfYear, add, format, isSameYear } from 'date-fns';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { addMonths } from 'date-fns';
@@ -513,8 +513,8 @@ export class RevenueChartLineComponent {
         let year = passedYear.value.toString().substr(-2);
         year = parseInt(year) + 1;
         let yearname;
-        if (passedParams.report_parameters.date_range.start_date.slice(0,4) == passedParams.report_parameters.date_range.end_date.slice(0,4)) {
-          yearname = passedParams.report_parameters.date_range.start_date.slice(0,4)
+        if (isSameYear(new Date(passedParams.report_parameters.date_range.start_date), new Date(passedParams.report_parameters.date_range.end_date))) {
+          yearname = new Date(passedParams.report_parameters.date_range.start_date).getFullYear();
         } else {
           yearname = passedYear.value + '-' + year;
         }

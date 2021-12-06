@@ -13,7 +13,7 @@ import * as ChartistTooltip from '../../../../assets/js/chartist-plugin-tooltip'
 import { topHalfLoadingAnimation } from '../../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { NumberFormat } from '../../../_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
-import { addMonths } from 'date-fns';
+import { addMonths, isSameYear } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { DashboardUtilService } from '../../dashboard-util.service';
 
@@ -732,8 +732,8 @@ export class RevenueBarDailyComponent {
         let year = passedYear.value.toString().substr(-2);
         year = parseInt(year) + 1;
         let yearname;
-        if (params.report_parameters.date_range.start_date.slice(0,4) == params.report_parameters.date_range.end_date.slice(0,4)) {
-          yearname = params.report_parameters.date_range.start_date.slice(0,4)
+        if(isSameYear(new Date(params.report_parameters.date_range.start_date), new Date(params.report_parameters.date_range.end_date))) {
+          yearname = new Date(params.report_parameters.date_range.start_date).getFullYear();
         } else {
           yearname = passedYear.value + '-' + year;
         }
