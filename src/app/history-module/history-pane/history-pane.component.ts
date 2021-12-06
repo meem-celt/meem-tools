@@ -30,8 +30,6 @@ export class HistoryPaneComponent implements OnInit {
           if (this.contextualHisTabRouteArr && this.contextualHisTabRouteArr.length > 0) {
             this.contextualHisTabRouteArr.forEach(route => {
               if (this.router.url.includes(route)) {
-                this.currentHistoryTab = 'contextualHistoryTab';
-                this.isShowDetailData = true;
                 this.getHistoryTabInfoBasedOnRoute(route);
               }
             });
@@ -73,6 +71,8 @@ export class HistoryPaneComponent implements OnInit {
   setContextualHistoryParams(titleData) {
     let paramsData = { 'id': titleData['id'], 'name': titleData['name'], 'isShowDetailsData': true , 'type' : titleData['type']};
     if (paramsData && paramsData['id'] && paramsData['name']) {
+      this.currentHistoryTab = 'contextualHistoryTab';
+      this.isShowDetailData = true;
       this.goToContextualHistoryTab(paramsData);
     }
   }
