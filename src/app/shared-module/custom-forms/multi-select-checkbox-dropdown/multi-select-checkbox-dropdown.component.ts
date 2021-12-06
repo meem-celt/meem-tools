@@ -25,11 +25,15 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
   offset: number = 0;
   setHeight: string = 'h40';
   loading = false;
+  singleCheckbox = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) { }
 
   ngAfterViewInit() {
+    if (this.fields.metaData && this.fields.metaData['singleCheckbox']) {
+      this.singleCheckbox = true;
+    }
     this.getHeight();
     this.setDefaultOption();
     this.getData();

@@ -837,9 +837,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.COMMENT):
         this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
         break;
-      // case (DatatableConfig.DUPLICATE):
-      //   this.getEndActionUrl();
-      //   break;
       case (DatatableConfig.ARCHIVE):
         this.dataShare.showDialogBox({
           icon: "icon2-warning",
@@ -911,7 +908,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (leadPaneConfig && leadPaneConfig.id && leadPaneConfig.name) {
           this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': leadPaneConfig.id, 'name': leadPaneConfig.name, 'page': 'leadDetail' });
         }
-
         break;
 
       case (DatatableConfig.GOALRECON):
@@ -919,17 +915,36 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (goalPaneConfig && goalPaneConfig.id && goalPaneConfig.name) {
           this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalPaneConfig.id, 'name': goalPaneConfig.name, 'page': 'goalDetail' });
         }
-
         break;
 
       case (DatatableConfig.APPROVALPANE):
         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
-
         break;
       
       case (DatatableConfig.DUPLICATE):
-        this.utilService.setDuplicateEntityForm(event.formName, id);
-
+        if (event.formName === 'lead') {
+          this.dataShare.showDialogBox({
+            title: "Additional Options for Duplicating Lead",
+            formName: "leadDuplicate",
+            actions: [
+              {
+                text: "Cancel",
+                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                onClick: () => { }
+              }, {
+                text: "Duplicate",
+                closeable: false,
+                class: "btn btn-primary sbh-14 btn-lg",
+                param: true,
+                onClick: (param) => {
+                  this.duplicateLead(param, id);
+                }
+              }
+            ]
+          });
+        } else {
+          this.utilService.setDuplicateEntityForm(event.formName, id);
+        }
         break;
       // default:
       //   this.header="Default";
@@ -938,9 +953,30 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  dialogCallBack(event) {
-    this.fetch(this.offset);
-    this.reloadComponent.emit(event)
+  duplicateLead(param, id) {
+    let depth: number;
+
+    if (param) {
+      if (param.hasOwnProperty('targeting')) {
+        if (param['targeting']) {
+          depth = 2;
+        } else {
+          depth = 1;
+        }
+      } else {
+        depth = 0;
+      }
+    }
+    
+    this.service.postBaseURL('core/lead/' + id + '/copy/', { depth: depth }).subscribe(result => {
+      this.router.navigate(['/core/leadDetail', result.id]).then(() => {
+        this.dataShare.closeDialogBox();
+        this.utilService.setToast('Lead created successfully', 'success');
+      });
+    }, () => {
+      this.dataShare.closeDialogBox();
+      this.utilService.setToast('Lead could not be created', 'error');
+    });
   }
 
   getIdFromMetadData(event, action) {

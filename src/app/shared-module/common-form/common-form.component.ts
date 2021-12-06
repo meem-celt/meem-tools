@@ -320,7 +320,8 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
                 return;
             }
             if (value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
-                || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value)))) {
+                || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value))
+                || (field['controlType'] === InputFieldConfig.radio && !this.checkIsPreviousSame(field['key'], value)))) {
               // this.form.controls[field['key']].setValue(value);
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
