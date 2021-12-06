@@ -12,10 +12,10 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, startOfYear, add, format } from 'date-fns';
+import { toDate, startOfYear, add, format, addMonths} from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
+import { DashboardUtilService } from '../../dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-line-daily',
@@ -188,9 +188,15 @@ export class RevenueLineDailyComponent {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
-    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+  constructor(
+    private apiService: ApiService,
+    private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef,
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService,
+    private dashboardUtil: DashboardUtilService
+
+    ) {
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year',
@@ -340,14 +346,9 @@ export class RevenueLineDailyComponent {
       /* Check if the year is prior to current year */
       if (selectedYears[i].name === "Last 1 Year") {
         this.lastYearGraph = true;
-        let today = new Date();
-        let year = selectedYears[i].value;
-        let month = this.lastYear.getMonth() + 1;
-        let utcDate = today.getUTCDate();
-        params.report_parameters.date_range.start_date = year + '-' + month +'-01';
-        let start_date = new Date(params.report_parameters.date_range.start_date)
-        let end_date = addMonths(start_date, 12);
-        params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' +(utcDate);
+        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year()
+        params.report_parameters.date_range.start_date = timeRange.start_date;
+        params.report_parameters.date_range.end_date = timeRange.end_date;
       }
       else {
         this.lastYearGraph = false;
@@ -561,12 +562,10 @@ export class RevenueLineDailyComponent {
 
       if (passedYear.name === "Last 1 Year") {
         let year = passedYear.value.toString().substr(-2);
-        year = parseInt(year) + 1;
-        let currDate = new Date();
-        let m = currDate.getMonth();
+         year = parseInt(year) + 1;
         let yearname;
-        if (m === 11) {
-          yearname = passedYear.value;
+        if(passedParams.report_parameters.date_range.start_date.slice(0,4) == passedParams.report_parameters.date_range.end_date.slice(0,4)) {
+          yearname = passedParams.report_parameters.date_range.start_date.slice(0,4)
         } else {
           yearname = passedYear.value + '-' + year;
         }

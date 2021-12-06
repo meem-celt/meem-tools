@@ -17,6 +17,7 @@ import { toDate, startOfYear } from 'date-fns';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { DashboardUtilService } from '../dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-chart-bar',
@@ -170,9 +171,14 @@ export class RevenueChartBarComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
-    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+  constructor(
+    private apiService: ApiService,
+    private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef,
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService,
+    private dashboardUtil: DashboardUtilService
+    ) {
     this.lastYear = addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
@@ -295,14 +301,9 @@ export class RevenueChartBarComponent implements OnInit {
 
       /* Check if the year is prior to current year */
       if (selectedYears[i].name === "Last 1 Year") {
-        let today = new Date();
-        let year = selectedYears[i].value;
-        let month = this.lastYear.getMonth() + 1;
-        let utcDate = today.getUTCDate();
-        params.report_parameters.date_range.start_date = year + '-' + month +'-01';
-        let start_date = new Date(params.report_parameters.date_range.start_date)
-        let end_date = addMonths(start_date, 12);
-        params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' +(utcDate);
+        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year()
+        params.report_parameters.date_range.start_date = timeRange.start_date;
+        params.report_parameters.date_range.end_date = timeRange.end_date;
       } else {
         params.report_parameters.date_range.start_date = selectedYears[i].value + '-01-01';
         params.report_parameters.date_range.end_date = selectedYears[i].value + '-12-31';
@@ -477,11 +478,9 @@ export class RevenueChartBarComponent implements OnInit {
       if (passedYear.name === "Last 1 Year") {
         let year = passedYear.value.toString().substr(-2);
         year = parseInt(year) + 1;
-        let currDate = new Date();
-        let m = currDate.getMonth();
         let yearname;
-        if (m === 11) {
-          yearname = passedYear.value;
+        if (params.report_parameters.date_range.start_date.slice(0,4) == params.report_parameters.date_range.end_date.slice(0,4)) {
+          yearname = params.report_parameters.date_range.start_date.slice(0,4)
         } else {
           yearname = passedYear.value + '-' + year;
         }
