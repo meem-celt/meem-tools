@@ -926,6 +926,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.APPROVALPANE):
         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
 
+        break;
+      
+      case (DatatableConfig.DUPLICATE):
+        this.utilService.setDuplicateEntityForm(event.formName, id);
+
+        break;
       // default:
       //   this.header="Default";
       //   this.instructions="Default";

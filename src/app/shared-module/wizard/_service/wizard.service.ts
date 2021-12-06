@@ -38,12 +38,14 @@ export class WizardService {
                 case 'billable_metric':
                 case 'brand':
                 case 'lineItem_bulk_upload_config': 
-                    if(formValue[key]) {
+                    if(formValue && formValue[key]) {
                         value[key] = formValue[key].id;
+                    }else if(formValue && !formValue[key]){
+                        value[key] = '';
                     }
                     break;
                 case 'lead':
-                    if(formValue[key] && !leadId) {
+                    if(formValue && formValue[key] && !leadId) {
                         value[key] = formValue[key].id;
                     }
                     break;
@@ -57,8 +59,16 @@ export class WizardService {
                     value['endTime'] = format(new Date(dates[1]), 'HH:mm:ss');
 
                     break;
-                case 'name':
                 case 'lineItemOption':
+                    if(formValue && formValue[key] && formValue[key].hasOwnProperty('id')) {
+                        value[key] = formValue[key].id;
+                    }else if(formValue && formValue[key]){
+                        value[key] = formValue[key];
+                    }else if(formValue && !formValue[key]){
+                        value[key] = '';
+                    }
+                    break;
+                case 'name':
                 case 'value':
                 case 'rateCard':
                 case 'original_value':

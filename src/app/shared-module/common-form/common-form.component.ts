@@ -26,6 +26,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   @Input() id: number;
   @Input() form: FormGroup;
   @Input() submit: number;
+  @Input() duplicateData?: boolean;
   @Input() externalData: any;
   @Input() acceptExternalData: boolean;
   @Input() dataManagedExternal: boolean = false;
@@ -155,7 +156,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         this.addMore = fields.showAddMore;
       }
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
-      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
+      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
     });
@@ -246,7 +247,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       };
       this.loader = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
-      this.form['isEditForm'] = true;
+      if (this.duplicateData) {
+        this.form['isEditForm'] = false;
+      }else{
+        this.form['isEditForm'] = true;
+      }
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         if (result.hasOwnProperty('customFields')) {
           Object.assign(result, result['customFields']);
@@ -263,7 +268,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       if (this.acceptExternalData) {
         this.setDataToExistingForm(this.externalData, false, keys);
       }
-      this.form['isEditForm'] = true;
+      if (this.duplicateData) {
+        this.form['isEditForm'] = false;
+      }else{
+        this.form['isEditForm'] = true;
+      }
     }
   }
 

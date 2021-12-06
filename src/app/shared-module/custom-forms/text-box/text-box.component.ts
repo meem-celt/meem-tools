@@ -59,7 +59,10 @@ export class TextBoxComponent implements AfterViewInit {
     });
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
-    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
+    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist(); }
+    else if (this.form && this.form['isDuplicateEntity']) {
+      this.checkIfAlreadyExist(this.fields.value);
+    }
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
