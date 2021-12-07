@@ -955,21 +955,21 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   duplicateLead(param, id) {
-    let depth: number;
+    let copy_depth: number;
 
     if (param) {
       if (param.hasOwnProperty('targeting')) {
         if (param['targeting']) {
-          depth = 2;
+          copy_depth = 2;
         } else {
-          depth = 1;
+          copy_depth = 1;
         }
       } else {
-        depth = 0;
+        copy_depth = 0;
       }
     }
     
-    this.service.postBaseURL('core/lead/' + id + '/copy/', { depth: depth }).subscribe(result => {
+    this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe(result => {
       this.router.navigate(['/core/leadDetail', result.id]).then(() => {
         this.dataShare.closeDialogBox();
         this.utilService.setToast('Lead created successfully', 'success');
