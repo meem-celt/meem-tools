@@ -33,6 +33,9 @@ export class AnalyticsComponent {
     private preferences: PrefrencesService,
   ) {
     this.mixpanelService.initializeMixPanel();
+    this.preferences.getPreferences().subscribe(preferences => {
+      this.globalPreferances = preferences;
+    });
 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
@@ -53,18 +56,17 @@ export class AnalyticsComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
-        }else{
+        } else {
           if (this.initialLoad) {
             this.initialLoad = false;
-            this.preferences.getPreferences().subscribe(preferences => {
-              if (preferences) {
-                this.service.getUserProfileDetails().subscribe(users => {
-                  this.fullStoryUser(preferences, users);
-                  this.userPilot(preferences, users);
-                });
-                this.loadHotjar(preferences);
-              }
-            });
+            if (this.globalPreferances) {
+              this.service.getUserProfileDetails().subscribe(user => {
+                this.fullStoryUser(this.globalPreferances, user);
+                this.userPilot(this.globalPreferances, user);
+              });
+              this.loadHotjar(this.globalPreferances);
+            }
+          } else {
             userpilotInitiatorSDK.reload();
           }
         }
