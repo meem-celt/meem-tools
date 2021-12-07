@@ -3,27 +3,27 @@
   id="global-history-scroll" class="global-history-scroll" (scroll)="scroll()">
   <div>
     <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor history"
-      (click)="onClick(data.id, data.name, data.type)" *ngFor="let data of gloabalPushHistoryData;let i=index"
+      (click)="onClick(data.object_id, data.entityName, data.entityType)" *ngFor="let data of gloabalPushHistoryData;let i=index"
       style="min-height: 82px;">
-      <span class="icon2-campaign ic-24 w-color px-2" *ngIf="data && data.type && data.type === 'campaign'"></span>
-      <span class="icon3-proposal ic-24 w-color px-2" *ngIf="data && data.type && data.type === 'proposal'"><span
+      <span class="icon2-campaign ic-24 w-color px-2" *ngIf="data && data.entityType && data.entityType === 'Order'"></span>
+      <span class="icon3-proposal ic-24 w-color px-2" *ngIf="data && data.entityType && data.entityType === 'proposal'"><span
           class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
       <div class="row d-flex flex-column w-75">
         <div class="d-flex flex-row" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false">
-          <div class="sbh-14 d-color history-name" style="max-width: 250px;" appEllipses>{{ data.name }}</div>
+          <div class="sbh-14 d-color history-name" style="max-width: 250px;" appEllipses>{{ data.entityName }}</div>
           <!-- <a class="icon3-proposal ic-20 pb-color mx-2 history-icon-link" (click)="$event.stopPropagation()"
             [routerLink]="data.type === 'campaign' ? ['/core/campaignDetail/', data.id] : ['/core/proposalDetail/', data.id]"
             target="_blank" *ngIf="data && data.type && isNavigationLink"><span class="path1"></span><span class="path2"></span><span
               class="path3"></span><span class="path4"></span></a> -->
         </div>
         <div class="sbh-10 d-color mt-2 op-5">
-          <span class="text-uppercase">{{ data.type }}: {{ data.id }}</span> |
-          <span>TotalEntity : {{ data.totalEntity }} </span>
+          <span class="text-uppercase">{{ data.entityType }}: {{ data.object_id }}</span> |
+          <span>TotalEntity : {{ data.total_entity_count }} </span>
         </div>
       </div>
       <div class="row d-flex flex-column align-items-end mx-0">
         <div class="t-10 d-color op-5 text-nowrap">
-          {{ data.lastUpdateBy }}
+          {{ data.analyst_name }}
         </div>
         <div class="t-10 manatee-color text-nowrap">
           {{ data.modified_date | formatTimeDifference }}
