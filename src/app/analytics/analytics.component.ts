@@ -23,7 +23,6 @@ export class AnalyticsComponent {
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
-  globalPreferances: any;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -33,9 +32,6 @@ export class AnalyticsComponent {
     private preferences: PrefrencesService,
   ) {
     this.mixpanelService.initializeMixPanel();
-    this.preferences.getPreferences().subscribe(preferences => {
-      this.globalPreferances = preferences;
-    });
 
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
@@ -59,13 +55,15 @@ export class AnalyticsComponent {
         } else {
           if (this.initialLoad) {
             this.initialLoad = false;
-            if (this.globalPreferances) {
-              this.service.getUserProfileDetails().subscribe(user => {
-                this.fullStoryUser(this.globalPreferances, user);
-                this.userPilot(this.globalPreferances, user);
-              });
-              this.loadHotjar(this.globalPreferances);
-            }
+            this.preferences.getPreferences().subscribe(preferences => {
+              if (preferences) {
+                this.service.getUserProfileDetails().subscribe(user => {
+                  this.fullStoryUser(preferences, user);
+                  this.userPilot(preferences, user);
+                });
+                this.loadHotjar(preferences);
+              }
+            });
           } else {
             userpilotInitiatorSDK.reload();
           }
