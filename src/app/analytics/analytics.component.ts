@@ -65,8 +65,9 @@ export class AnalyticsComponent {
               }
             });
           } else {
-            userpilotInitiatorSDK.reload();
+            userpilotInitiatorSDK.init();
           }
+          userpilotInitiatorSDK.reload();
         }
       }
     });
