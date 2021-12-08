@@ -1,6 +1,7 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-contextual-level-push-history',
@@ -25,91 +26,21 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   startHistory = 0;
   params = {
     'limit': 5,
-    'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
     'start': 0
   }
   tab=1;
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
-  constructor() {
+  constructor(private api: ApiService) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
         this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
       }
     });
-    for (let i = 0; i < 5; i++) {
-      this.searchInputDict[i] = false;
-      this.accordianLoaded[i] = false;
-      this.searchTextDict[i] = '';
-      if (i === 0) {
-        this.isHistoryStateOpen[i] = true;
-      } else {
-        this.isHistoryStateOpen[i] = false;
-      }
-    }
   }
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.loaded = true;
-      this.contextualLevelHistoryData = {
-        id: this.id,
-        name: this.name,
-        type: this.type,
-        trackerData: [
-          { "name": "DFP Tracker", "value": "124365467", "formatting": "" },
-          { "name": "Invidi Tacker", "value": "435645", "formatting": "" },
-          { "name": "Campaign Analyst", "value": "Akhil", "formatting": "" }
-        ],
-        "pushHistoryData": [ ]
-      }
-      for(let i=0; i< 5 ; i++) {
-       let x =  {
-          "server":  i%2 === 0 ? "DFP" : 'INVIDI',
-          "id": 1345435,
-          "name": "Campaign_dummy_main_46",
-          "totalEntity": 4,
-          "lastUpdateBy":  i%2 === 0 ? "Akhil" : "Sachin",
-          "modified_date": "2021-11-18T09:18:18.483450Z",
-          "failed": 2,
-          "entityData": [
-            {
-            "type": "goal",
-            "name": "Goal 1",
-            "status": "Success",
-            "message": " ",
-            "modified_date": "2021-11-18T09:18:18.483450Z",
-            "id": 456879
-          },
-          {
-            "type": "proposal-line-item",
-            "name": "Proposal line item 785357867",
-            "status": "Fail",
-            "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-            "modified_date": "2021-11-18T09:18:18.483450Z",
-            "id": 456879
-          },
-          {
-            "type": "goal",
-            "name": "goal4557689687978687",
-            "status": "Fail",
-            "message": "Inventory targeting is missing",
-            "modified_date": "2021-11-18T09:18:18.483450Z",
-            "id": 456879
-          },
-          {
-            "type": "goal",
-            "name": "Goal 234254",
-            "status": "Success",
-            "message": " ",
-            "modified_date": "2021-11-18T09:18:18.483450Z",
-            "id": 456879
-          }
-        ]
-      }
-      this.contextualLevelHistoryData['pushHistoryData'].push(x);
-    }
-    }, 2000);
+    this.getContextualHistoryData();
   }
 
   toggleChevron(isOpen: boolean, i: number) {
@@ -204,75 +135,33 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
       let result = []
-      // this.api.getReportsJob('report_history', this.params).subscribe(result => {
-      setTimeout(() => {
-        for (let i = 0; i < 5; i++) {
-          let x =  {
-            "server":  i%2 === 0 ? "DFP" : 'INVIDI',
-            "id": 1345435,
-            "name": "Campaign_dummy_main_46",
-            "totalEntity": 4,
-            "lastUpdateBy":  i%2 === 0 ? "Akhil" : "Sachin",
-            "modified_date": "2021-11-18T09:18:18.483450Z",
-            "failed": 2,
-            "entityData": [
-              {
-              "type": "goal",
-              "name": "Goal 1",
-              "status": "Success",
-              "message": " ",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "proposal-line-item",
-              "name": "Proposal line item 785357867",
-              "status": "Fail",
-              "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "goal",
-              "name": "goal4557689687978687",
-              "status": "Fail",
-              "message": "Inventory targeting is missing",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            },
-            {
-              "type": "goal",
-              "name": "Goal 234254",
-              "status": "Success",
-              "message": " ",
-              "modified_date": "2021-11-18T09:18:18.483450Z",
-              "id": 456879
-            }
-          ]
-        }
-           result.push(x);
-        }
-        if (result.length > 0) {
-          this.contextualLevelHistoryData['pushHistoryData'] = this.contextualLevelHistoryData['pushHistoryData'].concat(result);
-          this.startHistory += 5;
-          
-          for (let i = this.startHistory ; i < this.startHistory + 10; i++) {
-            this.searchInputDict[i] = false;
-            this.accordianLoaded[i] = false;
-            this.searchTextDict[i] = '';
-            this.isHistoryStateOpen[i] = false;
-          }
-          let params = {
-            'limit': 5,
-            'fields': "id,name,alias,start_date,end_date,time_updated,author,share_with,is_global_report,report_status,report_meta",
-            'start': 0
-          }
-        }
+      this.params['object_id'] = this.id;
+      this.params['content_type'] =  this.type === 'campaign' || this.type === 'Order'? 388 : 437;
+      this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
+         if(result && result.push_history_data) {
+              this.contextualLevelHistoryData = result;
+              for (let i = 0; i < this.contextualLevelHistoryData.push_history_data.length; i++) {
+                this.searchInputDict[i] = false;
+                this.accordianLoaded[i] = false;
+                this.searchTextDict[i] = '';
+                if (i === 0) {
+                  this.isHistoryStateOpen[i] = true;
+                } else {
+                  this.isHistoryStateOpen[i] = false;
+                }
+              }
+              if(result && result.push_history_data && result.push_history_data.length > 0) {
+                this.startHistory += result.push_history_data.length;
+              } else {
+                this.startHistory = null;
+              }
+         }
+        this.loaded = true;
         this.scrollLoader = false;
-        if (this.startHistory === 20) {
-          this.startHistory = null;
-        }
-      }, 1000);
+      }, err => {
+        this.scrollLoader = false;
+        this.loaded = true;
+      });
     }
   }
 

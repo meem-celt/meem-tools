@@ -48,11 +48,11 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
         if(result && result.results && result.results.length > 0) {
           this.gloabalPushHistoryData = this.gloabalPushHistoryData.concat(result.results);
           this.startHistory += 15;
-          this.loaded = true;
-          this.scrollLoader = false;
         } else {
           this.startHistory = null;
         }
+        this.loaded = true;
+        this.scrollLoader = false;
       }, err => {
         this.scrollLoader = false;
         this.loaded = true;
