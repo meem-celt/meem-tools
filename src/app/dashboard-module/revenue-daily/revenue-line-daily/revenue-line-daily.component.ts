@@ -303,6 +303,12 @@ export class RevenueLineDailyComponent {
     if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue && !changes.selectedDimensionMetric.previousValue && !this.firstRun) { 
       this.resetFilters(true);
       this.firstRun = true;
+
+      if(changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
+        this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
+        this.selectedMetric = changes.selectedMetrics.currentValue;
+      }
+
       if(changes.selectedDimensionMetric.currentValue['region']?.length) {
         this.filterForm.controls['region'].setValue(changes.selectedDimensionMetric.currentValue['region']);
       }
