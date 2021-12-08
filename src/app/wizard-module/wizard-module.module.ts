@@ -49,7 +49,10 @@ import { GoalNameComponent } from './bulk-goal-creation/goal-listing/goal-name/g
     CoreModule
   ],
   providers: [WizardService],
-  exports: [WizardComponent,
-    BasicDetailFormComponent]
+  exports: [
+    WizardComponent,
+    BasicDetailFormComponent,
+    WizardTabComponent
+  ]
 })
 export class WizardModule { }

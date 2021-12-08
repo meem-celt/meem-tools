@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { BulkWizardComponent } from './bulk-wizard/bulk-wizard.component';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
-import { BulkWizardTabComponent } from './bulk-wizard-tab/bulk-wizard-tab.component';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { BulkWizardService } from './_service/bulk-wizard.service';
 import { BulkItemDetailComponent } from './bulk-item-detail/bulk-item-detail.component';
@@ -36,7 +35,6 @@ import { WizardModule } from '../wizard-module/wizard-module.module';
 @NgModule({
   declarations: [
     BulkWizardComponent,
-    BulkWizardTabComponent,
     BulkItemDetailComponent,
     ItemListComponent,
     BulkCardComponent,

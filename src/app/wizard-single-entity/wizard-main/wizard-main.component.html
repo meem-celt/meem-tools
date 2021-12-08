@@ -16,9 +16,9 @@
         </div>
         <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
             <div class="col pl-0" *ngFor="let wizardTab of wizardTabs">
-                <app-wizard-tab-single-entity [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
+                <wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
                     [order]="wizardTab.orderingNumber">
-                </app-wizard-tab-single-entity>
+                </wizard-tab>
             </div>
         </div>
     </div>
