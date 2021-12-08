@@ -52,13 +52,13 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   metaValues: any = {};
 
   formFieldOrderingState: OrderingState[] = [];
+  deleteKeys: string[] = [];
 
   formAPI: any;
   formValueChangeSubscriprion: Subscription;
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
       private api: ApiService, private fb: FormBuilder) { }
-
 
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
@@ -124,15 +124,13 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     }
   }
 
-
-  getFormConfigurations(formName): void {
+  getFormConfigurations(formName: string, parentKey?: string): void {
     this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.formConfigurationsLoaded = true;
       this.loadForm(result.results);
-      this.setFormOrderingState(result.results);
+      this.setFormOrderingState(result.results, parentKey);
     });
   }
-
 
   loadForm(formData) {
     formData.forEach(fields => {
@@ -209,7 +207,6 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         this.dataShare.setLoaderState({ loading: false });
         this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       }
-      // this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
     } else {
       setTimeout(() => {
         this.loader = false;
@@ -287,10 +284,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     return results;
   }
 
-  setFormOrderingState(formData) {
-    let maxFormNumber = 0, maxOrderingNumber = 0;
+  setFormOrderingState(formData: any, parentKey: string) {
+    let maxOrderingNumber = 0;
     if (this.formFieldOrderingState.length > 0) {
-      maxFormNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.formOrder));
       maxOrderingNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.orderingNumber));
     }
     formData.forEach(fields => {
@@ -298,16 +294,25 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         maxOrderingNumber += 1;
         const t: OrderingState = {
           key: field['key'],
-          formOrder: maxFormNumber + 1,
-          orderingNumber: maxOrderingNumber
+          orderingNumber: maxOrderingNumber,
+          parentKey: parentKey,
+          isDynamic: field['isDynamic']
         }
         this.formFieldOrderingState.push(t);
       });
     });
   }
 
-  deleteFormOrderingStateUsingFormOrder(formOrder) {
-    this.formFieldOrderingState = this.formFieldOrderingState.filter(el => el.formOrder <= formOrder);
+  deleteFormOrderingStateUsingFormOrder(parentKey: string) {
+    this.formFieldOrderingState.forEach((el, index) => {
+      if (el.parentKey === parentKey) {
+        if (el.isDynamic) {
+          this.deleteFormOrderingStateUsingFormOrder(el.key);
+        }
+
+        this.deleteKeys.push(el.key);
+      }
+    });
   }
 
   dynamicValueChangeListener(formData) {
@@ -321,24 +326,23 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
             }
             if (value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
                 || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value)))) {
-              // this.form.controls[field['key']].setValue(value);
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
-                const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);
-                this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
-                this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
-                this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
-                this.removeKeysFromStorage.emit(keys);
+                this.deleteKeys = [];
+                this.deleteFormOrderingStateUsingFormOrder(field['key']);
+                this.formFieldOrderingState = this.formFieldOrderingState.filter(el => !this.deleteKeys.includes(el.key));
+                this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, this.deleteKeys);
+                this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, this.deleteKeys);
+                this.removeKeysFromStorage.emit(this.deleteKeys);
               }
               this.addMore = "";
-              this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value));
+              this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value), field['key']);
             }
           });
         }
       });
     });
   }
-
 
   checkIsPreviousSame(key, value) {
     if (this.previousValues && this.previousValues.hasOwnProperty(key)) {
