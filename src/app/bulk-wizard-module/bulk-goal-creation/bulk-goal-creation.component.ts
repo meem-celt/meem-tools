@@ -15,7 +15,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
   @Output() public tabNotmoved = new EventEmitter<number>();
-  @Output() public emitOverrideTitle = new EventEmitter<string>();
   @Output() public overrideSubmitURL = new EventEmitter<string>();
   @Input() submit: number;
   @Input() tabConfig: any;
@@ -32,6 +31,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   overrideTitle = "Goal";
   bulkOperationType: string;
   existingBulkOperationURL: string;
+  title: string;
 
   adServer = undefined;
   selectedGoalIndex = undefined;
@@ -73,6 +73,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.validationReady = true;
       }
     });
+    if (this.tabConfig && this.tabConfig.meta && this.tabConfig.meta.title) {
+      this.title = this.tabConfig.meta.title;
+    }
   }
 
   ngAfterViewInit() {
@@ -210,7 +213,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideTitle')
       && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
       this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
-      this.emitOverrideTitle.emit("Add ".concat(this.overrideTitle));
+      this.title = "Add ".concat(this.overrideTitle);
       sessionStorage.setItem("bulkOperationType", this.overrideTitle);
     }
   }

@@ -32,7 +32,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   caption: string = "Enter Details";
   submit = 0;
   loaded = false;
-  title = "";
   isFormValid = false;
   populated = false;
   wizardData: any;
@@ -134,14 +133,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.isProcessing = true;  
     this.submit += 1;
     this.jump += jump;
-    // if (this.activeTabIndex != 0) {
-      //   setTimeout(() => {
-        //     this.changeTab(true);
-        //   }, 50);
-        // }
-        setTimeout(() => {
-          this.isProcessing = false;
-          this.changeTabFlag = 0;
+    
+    setTimeout(() => {
+      this.isProcessing = false;
+      this.changeTabFlag = 0;
     }, 1500);
   }
 
@@ -150,11 +145,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.changeTabFlag = 0;
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
-      this.title = this.activeWizardTab.meta['title'];
-    } else {
-      this.title = null;
-    }
 
     setTimeout(() => {
       this.tabChangeFlag = true;
