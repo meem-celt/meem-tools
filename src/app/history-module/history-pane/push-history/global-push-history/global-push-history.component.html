@@ -5,9 +5,7 @@
     <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor history"
       (click)="onClick(data.object_id, data.entityName, data.entityType)" *ngFor="let data of gloabalPushHistoryData;let i=index"
       style="min-height: 82px;">
-      <span class="icon2-campaign ic-24 w-color px-2" *ngIf="data && data.entityType && data.entityType === 'Order'"></span>
-      <span class="icon3-proposal ic-24 w-color px-2" *ngIf="data && data.entityType && data.entityType === 'proposal'"><span
-          class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
+      <span *ngIf="data && data.entityType" [innerHTML]="data.entityType | iconHtml : 'ic-24 w-color px-2'"></span>      
       <div class="row d-flex flex-column w-75">
         <div class="d-flex flex-row" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false">
           <div class="sbh-14 d-color history-name" style="max-width: 250px;" appEllipses>{{ data.entityName }}</div>
@@ -17,7 +15,7 @@
               class="path3"></span><span class="path4"></span></a> -->
         </div>
         <div class="sbh-10 d-color mt-2 op-5">
-          <span class="text-uppercase">{{ data.entityType }}: {{ data.object_id }}</span> |
+          <span class="text-uppercase">{{ data.entityType === 'Order' ? 'campaign' : data.entityType }}: {{ data.object_id }}</span> |
           <span>TotalEntity : {{ data.total_entity_count }} </span>
         </div>
       </div>

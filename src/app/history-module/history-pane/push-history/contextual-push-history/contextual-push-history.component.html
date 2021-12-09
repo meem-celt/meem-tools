@@ -1,10 +1,7 @@
 <app-history-loader [loaded]="loaded"></app-history-loader>
 <div class="ml-4" *ngIf="contextualHistoryData && loaded">
-  <div class="d-flex flex-row ">
-    <span class="icon2-campaign ic-24 w-color px-2"
-      *ngIf="contextualHistoryData && contextualHistoryData.type && contextualHistoryData.type === 'campaign'"></span>
-    <span class="icon3-proposal ic-24 w-color px-2"
-      *ngIf="contextualHistoryData && contextualHistoryData.type && contextualHistoryData.type === 'proposal'"></span>
+  <div class="d-flex flex-row">
+    <span *ngIf="contextualHistoryData && contextualHistoryData.type" [innerHTML]=" contextualHistoryData.type | iconHtml : 'ic-24 w-color px-2'"></span>  
     <div class="row d-flex flex-column mx-2">
       <div class="sbh-20 d-color text-nowrap" style="max-width: 250px;" appEllipses>{{ contextualHistoryData.name }}
       </div>

@@ -28,7 +28,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
   ngAfterViewInit() { }
 
   onClick(id, name, type) {
-    this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': id, 'name': name, 'type' : type });
+    this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': id, 'name': name, 'type' : type === 'Order' ? 'campaign' : type });
   }
 
   @HostListener('scroll')
