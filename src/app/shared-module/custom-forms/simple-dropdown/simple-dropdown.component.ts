@@ -19,26 +19,28 @@ export class SimpleDropdownComponent implements AfterViewInit {
     if (this.fields.metaData['hasCustomOptions']) {
       this.options = this.fields.metaData['customOptions'];
       if (this.form['isEditForm']) {
-        setTimeout(() => {
-          if (!this.form.controls[this.fields.key].value && this.fields.metaData['defaultOptionOnEdit']) {
-            this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
-            this.showValue = this.fields.metaData['defaultOptionOnEdit'];
-          }
-          if (this.form.controls[this.fields.key].value) {
-            if (this.fields.metaData['useID']) {
-              let option = this.options[this.options.findIndex(el => el['id'] == this.form.controls[this.fields.key].value)];
-              this.showValue = option['name'];
-            } else {
-              this.showValue = this.form.controls[this.fields.key].value;
-            }
-          }
-        }, 1000);
+        if (!this.form.controls[this.fields.key].value && this.fields.metaData['defaultOptionOnEdit']) {
+          this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
+          this.showValue = this.fields.metaData['defaultOptionOnEdit'];
+        }
       }
     }
     if (this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue('IS');
       this.showValue = 'IS';
     }
+    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      if (val) {
+        if (this.fields.metaData['useID']) {
+          let option = this.options[this.options.findIndex(el => el['id'] == val)];
+          this.showValue = option['name'];
+        } else {
+          this.showValue = val;
+        }
+      } else {
+        this.showValue = '';
+      }
+    });
     this.cdr.detectChanges();
   }
 
@@ -52,7 +54,6 @@ export class SimpleDropdownComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(opt.name);
     }
 
-    this.showValue = opt.name;
     this.show = false;
   }
 
