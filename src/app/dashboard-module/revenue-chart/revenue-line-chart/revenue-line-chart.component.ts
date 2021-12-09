@@ -40,7 +40,8 @@ export class RevenueLineChartComponent {
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
     { label: 'Booked', value: 'booked_revenue' },
-    { label: 'Delivered', value: 'delivered_revenue' }
+    { label: 'Net Delivered', value: 'delivered_revenue' },
+    { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
 
   uiElement__name = 'revenue-line-chart';
