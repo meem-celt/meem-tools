@@ -1,6 +1,7 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -31,7 +32,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   tab=1;
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService, private textFilter: FilterPipe) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
         this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
@@ -57,59 +58,59 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     this.subject.next({ text: searchTextValue, index: index });
   }
 
-  getFilterData(event, index?) {
-    if(this.filters && Object.keys(this.filters).length > 0) {
-      this.contextualLevelHistoryData['pushHistoryData'][index]['entityData'] = [ {
-        "type": "goal",
-        "name": "Goal 1",
-        "status": "Success",
-        "message": " ",
-        "modified_date": "2021-11-18T09:18:18.483450Z",
-        "id": 456879
-      },
-      {
-        "type": "proposal-line-item",
-        "name": "Proposal line item 785357867",
-        "status": "Fail",
-        "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-        "modified_date": "2021-11-18T09:18:18.483450Z",
-        "id": 456879
-      }];
-    } else {
-      this.contextualLevelHistoryData['pushHistoryData'][index]['entityData'] = [   {
-        "type": "goal",
-        "name": "Goal 1",
-        "status": "Success",
-        "message": " ",
-        "modified_date": "2021-11-18T09:18:18.483450Z",
-        "id": 456879
-      },
-      {
-        "type": "proposal-line-item",
-        "name": "Proposal line item 785357867",
-        "status": "Fail",
-        "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-        "modified_date": "2021-11-18T09:18:18.483450Z",
-        "id": 456879
-      },
-      {
-        "type": "goal",
-        "name": "goal4557689687978687",
-        "status": "Fail",
-        "message": "Inventory targeting is missing",
-        "modified_date": "2021-11-18T09:18:18.483450Z",
-        "id": 456879
-      },
-      {
-        "type": "goal",
-        "name": "Goal 234254",
-        "status": "Success",
-        "message": " ",
-        "modified_date": "2021-11-18T09:18:18.483450Z",
-        "id": 456879
-      }];
-    }
-  }
+  // getFilterData(event, index?) {
+  //   if(this.filters && Object.keys(this.filters).length > 0) {
+  //     this.contextualLevelHistoryData['pushHistoryData'][index]['entityData'] = [ {
+  //       "type": "goal",
+  //       "name": "Goal 1",
+  //       "status": "Success",
+  //       "message": " ",
+  //       "modified_date": "2021-11-18T09:18:18.483450Z",
+  //       "id": 456879
+  //     },
+  //     {
+  //       "type": "proposal-line-item",
+  //       "name": "Proposal line item 785357867",
+  //       "status": "Fail",
+  //       "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+  //       "modified_date": "2021-11-18T09:18:18.483450Z",
+  //       "id": 456879
+  //     }];
+  //   } else {
+  //     this.contextualLevelHistoryData['pushHistoryData'][index]['entityData'] = [   {
+  //       "type": "goal",
+  //       "name": "Goal 1",
+  //       "status": "Success",
+  //       "message": " ",
+  //       "modified_date": "2021-11-18T09:18:18.483450Z",
+  //       "id": 456879
+  //     },
+  //     {
+  //       "type": "proposal-line-item",
+  //       "name": "Proposal line item 785357867",
+  //       "status": "Fail",
+  //       "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
+  //       "modified_date": "2021-11-18T09:18:18.483450Z",
+  //       "id": 456879
+  //     },
+  //     {
+  //       "type": "goal",
+  //       "name": "goal4557689687978687",
+  //       "status": "Fail",
+  //       "message": "Inventory targeting is missing",
+  //       "modified_date": "2021-11-18T09:18:18.483450Z",
+  //       "id": 456879
+  //     },
+  //     {
+  //       "type": "goal",
+  //       "name": "Goal 234254",
+  //       "status": "Success",
+  //       "message": " ",
+  //       "modified_date": "2021-11-18T09:18:18.483450Z",
+  //       "id": 456879
+  //     }];
+  //   }
+  // }
 
   goToDebugLog(data) {
     this.switchToDebulgLogEvent.emit({ 'isOpened': true, 'debugLogData': data, 'name': this.contextualLevelHistoryData.name, 'id': this.id, 'type': this.contextualLevelHistoryData.type });
@@ -162,6 +163,21 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
         this.scrollLoader = false;
         this.loaded = true;
       });
+    }
+  }
+
+  filterSearchTextData($event, index) {
+    if($event) {
+      let filterSearchData = this.textFilter.transform(this.contextualLevelHistoryData.push_history_data[index].entity_data, $event);
+      this.contextualLevelHistoryData.push_history_data[index].entity_data = filterSearchData[0] !== -1 ? filterSearchData : [];
+    } else {
+      console.log($event)
+    }
+  }
+
+  getFilterData(filters, index) {
+    if(filters) {
+      console.log(filters)
     }
   }
 

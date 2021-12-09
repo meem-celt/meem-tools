@@ -29,6 +29,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public rowCount = new EventEmitter<number>();
   @Output() public outputData = new EventEmitter<any>();
   @Output() public reloadComponent = new EventEmitter<any>();
+  @Output() public searchText = new EventEmitter<any>();
+  @Output() public filterParams = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -140,6 +142,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
           this.searchFilter(searchTextValue);
+          if(this.externalData) {
+            this.searchText.emit(searchTextValue);
+          }
       }
     });
     this.getButtonConfigForDatatable();
@@ -628,6 +633,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           });
       }
     } else {
+      if(this.filters) {
+        this.filterParams.emit(this.filters);
+      }
       this.count = this.externalData ? this.externalData.length : 0;
       this.rows = DtExtraFilterUtils.paginate(this.externalData, this.limit, this.page);
       this.loadingIndicator = false;

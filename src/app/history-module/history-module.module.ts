@@ -16,6 +16,7 @@ import { ApiService } from '../_services/api.service';
 import { RouterModule } from '@angular/router';
 import { ContextualLevelPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-level-push-history/contextual-level-push-history.component';
 import { HistoryLoaderComponent } from './history-loader/history-loader.component';
+import { FilterPipe } from '../_pipes/filter/filter.pipe';
 
 
 
@@ -32,6 +33,6 @@ import { HistoryLoaderComponent } from './history-loader/history-loader.componen
     RouterModule
   ],
   exports: [HistoryPaneComponent],
-  providers: [HistoryDatashareService, ApiService]
+  providers: [HistoryDatashareService, ApiService, FilterPipe]
 })
 export class HistoryModule { }

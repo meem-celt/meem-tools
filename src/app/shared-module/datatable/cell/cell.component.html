@@ -37,6 +37,14 @@
             </span>
         </div>
     </span>
+    <span *ngIf="cellColumn.columnType==='timeStamp'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatTimeDifference }}</span>
+    <span  *ngIf="cellColumn.columnType==='contextualStatus'" [ngClass]="endAction ? 'end-date' : ''">
+        <div class="d-flex flex-column">
+            <span class="text-uppercase sbh-10"
+                [ngClass]="cellValue === 'SUCCESS' ? 'success-color' : 'danger-color'">{{cellValue}}</span>
+            <span class="sbh-10 fw-400 pb-color cursor" *ngIf="cellValue === 'FAIL'">Error: 404</span>
+        </div>
+    </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'" 
         [ngClass]="endAction ? 'end-date' : ''" class="cell-status" [cellValue]="cellValue">
     </app-multi-step-progressbar>

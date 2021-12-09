@@ -43,7 +43,9 @@
     History To Be Displayed</div>
 
 <ng-template #contextualHistory let-contextualData="contextualData" let-isStateOpen="isStateOpen" let-index="index">
-    <div class="col text-right history-search" *ngIf="contextualData.length > 0">
+    <app-tabs [pageName]="'Contextual History'" [externalData]="contextualData" [minHeight]="'230px'"
+    [limit]="5" [minHeight]="'200px'" (searchText)="filterSearchTextData($event, index)" (filterParams)="getFilterData($event, index)"></app-tabs>
+    <!-- <div class="col text-right history-search" *ngIf="contextualData.length > 0">
         <div class="row mt-n3 d-flex flex-row" [ngStyle]="{'display': isStateOpen ? 'block' : 'none'}">
             <div class="col px-0 mx-2">
                 <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData($event,index)"
@@ -139,5 +141,5 @@
         </table>
         <div *ngIf="contextualData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">
             No History To Be Displayed</div>
-    </div>
+    </div> -->
 </ng-template>
