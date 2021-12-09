@@ -5,24 +5,19 @@
                 <span class="icon3-Back slate-gray-color ic-7 cursor mr-1 mt-1"
                     (click)="goToContextualTab()"></span>
                 <div class="d-flex flex-column mx-2">
-                    <div class="d-color sb-20">{{ debugLogData.name }}</div>
-                    <div class="sbh-10 d-color mt-1">{{ debugLogData.id }}</div>
+                    <div class="d-color sb-20">{{ debugLogData.entityName }}</div>
+                    <div class="sbh-10 d-color mt-1">{{ debugLogData.object_id }}</div>
                 </div>
                 <div class="danger-color t-12 opacity-8 fw-700 pt-1">FAILED</div>
             </div>
             <div class="float-right pull-right pt-1">
                 <div class="d-flex flex-column align-items-end">
-                    <span class="icon2-goals ic-16 d-color px-0"
-                        *ngIf="debugLogData && debugLogData.type && debugLogData.type === 'goal'"></span>
-                    <div class="icon3-proposal-line-item ic-20 d-color px-1 d-flex"
-                        *ngIf="debugLogData && debugLogData.type && debugLogData.type === 'proposal-line-item'"><span
-                            class="path1"></span><span class="path2"></span><span class="path3"></span><span
-                            class="path4"></span><span class="path5"></span></div>
+                    <span *ngIf="debugLogData && debugLogData.entityType" [innerHTML]="debugLogData.entityType | iconHtml : 'ic-20 d-color mr-1'"></span>
                     <div class="t-12" style="color: #8A8B9F;">{{ debugLogData.modified_date | formatTimeDifference }} </div>
                 </div>
             </div>
         </div>
         <div class="sbh-14 fw-400 d-color mt-4 mb-3">Debug Log</div>
-        <div class="t-12 d-color op-8">{{ debugLogData.message }}</div>
+        <div class="t-12 d-color op-8">{{ debugLogData && debugLogData.entity_log_data && debugLogData.entity_log_data['responseData'] ? debugLogData.entity_log_data['responseData'] : "No Data Found"  }}</div>
     </div>
 </div>

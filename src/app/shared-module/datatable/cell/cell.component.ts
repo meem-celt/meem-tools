@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, E
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
+import { HistoryDatashareService } from 'src/app/history-module/history-service/history-datashare.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -31,13 +32,21 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   isUpdated = false;
   cellRef: ElementRef;
   reference_period;
+  contentTypeValue;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig :PageComponentActionsService) { }
+    private pageConfig :PageComponentActionsService,
+    private historyShare: HistoryDatashareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.changed) {
+      if(changes.changed && changes.changed.currentValue) {
+        if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
+          this.cellColumn.columnType === 'contentType' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
+              this.contentTypeValue = changes.changed.currentValue[this.rowIndex];
+        }
+      }
       this.isUpdated = false;
     }
   }
@@ -158,7 +167,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         }
       } else {
-        this.cell.nativeElement.innerHTML = this.text;
+        this.cell.nativeElement.innerHTML = this.text ? this.text : '-';
         this.truncatedText = undefined;
       }
       this.isUpdated = true;
@@ -274,6 +283,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.endAction = isApproval > -1 ? false : true;
     } else {
       this.endAction = true;
+    }
+  }
+
+  goToDebugLog(cellValue) {
+    if(this.rowIndex >= 0 && this.changed) {
+      let data = this.changed[this.rowIndex];
+      this.historyShare.toggleDebugLog({ 'isOpened': true, 'data': data});
     }
   }
 }

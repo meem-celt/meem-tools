@@ -1,6 +1,7 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { HistoryDatashareService } from 'src/app/history-module/history-service/history-datashare.service';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -32,10 +33,16 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   tab=1;
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
-  constructor(private api: ApiService, private textFilter: FilterPipe) {
+  constructor(private api: ApiService, private textFilter: FilterPipe, private historyDataShare: HistoryDatashareService) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
         this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
+      }
+    });
+
+    this.historyDataShare.getDebugLog().subscribe(res => {
+      if (res && res['isOpened'] && this.contextualLevelHistoryData) {
+        this.switchToDebulgLogEvent.emit({ 'isOpened': true, 'debugLogData': res['data'], 'name': this.contextualLevelHistoryData.entityName, 'id': this.contextualLevelHistoryData.object_id, 'type': this.contextualLevelHistoryData.entityType });
       }
     });
   }
@@ -60,56 +67,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
 
   // getFilterData(event, index?) {
   //   if(this.filters && Object.keys(this.filters).length > 0) {
-  //     this.contextualLevelHistoryData['pushHistoryData'][index]['entityData'] = [ {
-  //       "type": "goal",
-  //       "name": "Goal 1",
-  //       "status": "Success",
-  //       "message": " ",
-  //       "modified_date": "2021-11-18T09:18:18.483450Z",
-  //       "id": 456879
-  //     },
-  //     {
-  //       "type": "proposal-line-item",
-  //       "name": "Proposal line item 785357867",
-  //       "status": "Fail",
-  //       "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-  //       "modified_date": "2021-11-18T09:18:18.483450Z",
-  //       "id": 456879
-  //     }];
-  //   } else {
-  //     this.contextualLevelHistoryData['pushHistoryData'][index]['entityData'] = [   {
-  //       "type": "goal",
-  //       "name": "Goal 1",
-  //       "status": "Success",
-  //       "message": " ",
-  //       "modified_date": "2021-11-18T09:18:18.483450Z",
-  //       "id": 456879
-  //     },
-  //     {
-  //       "type": "proposal-line-item",
-  //       "name": "Proposal line item 785357867",
-  //       "status": "Fail",
-  //       "message": "A very very looooooooooooooooooooooooooooooooooooooooooooong reason",
-  //       "modified_date": "2021-11-18T09:18:18.483450Z",
-  //       "id": 456879
-  //     },
-  //     {
-  //       "type": "goal",
-  //       "name": "goal4557689687978687",
-  //       "status": "Fail",
-  //       "message": "Inventory targeting is missing",
-  //       "modified_date": "2021-11-18T09:18:18.483450Z",
-  //       "id": 456879
-  //     },
-  //     {
-  //       "type": "goal",
-  //       "name": "Goal 234254",
-  //       "status": "Success",
-  //       "message": " ",
-  //       "modified_date": "2021-11-18T09:18:18.483450Z",
-  //       "id": 456879
-  //     }];
-  //   }
+  //}
   // }
 
   goToDebugLog(data) {
@@ -125,7 +83,8 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   scroll() {
     let obj = document.getElementById('contextual-history-scroll');
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    if ((objScrollHeight + 1 === (obj.scrollHeight - obj.offsetHeight) || objScrollHeight === (obj.scrollHeight - obj.offsetHeight)) && this.startHistory !== null) {
+    if ((objScrollHeight + 1 === (obj.scrollHeight - obj.offsetHeight) || objScrollHeight === (obj.scrollHeight - obj.offsetHeight)
+      || objScrollHeight - 1 === (obj.scrollHeight - obj.offsetHeight)) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
       if(!this.scrollLoader)
       this.getContextualHistoryData();
@@ -135,28 +94,34 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   getContextualHistoryData() {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
-      let result = []
       this.params['object_id'] = this.id;
-      this.params['content_type'] =  this.type === 'campaign' || this.type === 'Order'? 388 : 437;
+      this.params['content_type'] = this.type === 'campaign' || this.type === 'Order' ? 388 : 437;
       this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
-         if(result && result.push_history_data) {
-              this.contextualLevelHistoryData = result;
-              for (let i = 0; i < this.contextualLevelHistoryData.push_history_data.length; i++) {
-                this.searchInputDict[i] = false;
-                this.accordianLoaded[i] = false;
-                this.searchTextDict[i] = '';
-                if (i === 0) {
-                  this.isHistoryStateOpen[i] = true;
-                } else {
-                  this.isHistoryStateOpen[i] = false;
-                }
-              }
-              if(result && result.push_history_data && result.push_history_data.length > 0) {
-                this.startHistory += result.push_history_data.length;
-              } else {
-                this.startHistory = null;
-              }
-         }
+        if (result && result.push_history_data) {
+          if (this.startHistory === 0) {
+            this.contextualLevelHistoryData = result;
+          } else {
+            this.contextualLevelHistoryData.push_history_data = this.contextualLevelHistoryData.push_history_data.concat(result.push_history_data);
+          }
+
+          for (let i = this.startHistory; i < this.contextualLevelHistoryData.push_history_data.length; i++) {
+            this.searchInputDict[i] = false;
+            this.accordianLoaded[i] = false;
+            this.searchTextDict[i] = '';
+            if (i === 0) {
+              this.isHistoryStateOpen[i] = true;
+            } else {
+              this.isHistoryStateOpen[i] = false;
+            }
+          }
+          if (result && result.push_history_data && result.push_history_data.length > 0) {
+            this.startHistory += result.push_history_data.length;
+          } else {
+            this.startHistory = null;
+          }
+        } else {
+          this.startHistory = null;
+        }
         this.loaded = true;
         this.scrollLoader = false;
       }, err => {
@@ -170,14 +135,12 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     if($event) {
       let filterSearchData = this.textFilter.transform(this.contextualLevelHistoryData.push_history_data[index].entity_data, $event);
       this.contextualLevelHistoryData.push_history_data[index].entity_data = filterSearchData[0] !== -1 ? filterSearchData : [];
-    } else {
-      console.log($event)
     }
   }
 
   getFilterData(filters, index) {
     if(filters) {
-      console.log(filters)
+   //   console.log(filters)
     }
   }
 

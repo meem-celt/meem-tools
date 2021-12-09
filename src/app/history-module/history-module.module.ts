@@ -17,6 +17,7 @@ import { RouterModule } from '@angular/router';
 import { ContextualLevelPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-level-push-history/contextual-level-push-history.component';
 import { HistoryLoaderComponent } from './history-loader/history-loader.component';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
+import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
 
 
 
@@ -33,6 +34,6 @@ import { FilterPipe } from '../_pipes/filter/filter.pipe';
     RouterModule
   ],
   exports: [HistoryPaneComponent],
-  providers: [HistoryDatashareService, ApiService, FilterPipe]
+  providers: [HistoryDatashareService, ApiService, FilterPipe, IconHtmlPipe]
 })
 export class HistoryModule { }

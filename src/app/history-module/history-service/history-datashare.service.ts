@@ -6,7 +6,7 @@ import { Injectable } from "@angular/core";
 })
 export class HistoryDatashareService {
   private historyPaneToggle = new BehaviorSubject<{}>({});
-  private contextualhistoryPaneToggle = new BehaviorSubject<{}>({});
+  private debugLogToggle = new BehaviorSubject<{}>({});
   constructor() { }
 
   toggleHistoryPane(state) {
@@ -15,5 +15,13 @@ export class HistoryDatashareService {
 
   getHistoryPane() {
     return this.historyPaneToggle.asObservable();
+  }
+
+  toggleDebugLog(state) {
+    this.debugLogToggle.next(state);
+  }
+
+  getDebugLog() {
+    return this.debugLogToggle.asObservable();
   }
 }

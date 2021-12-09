@@ -10,21 +10,21 @@
                 <div accordion-heading>
                     <div class="row d-flex justify-content-between mx-0">
                         <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.modified_date | formatTimeDifference }}
-                            |
-                            {{ data.analyst_name }}
+                            <!-- | -->
+                            <!-- {{ data.analyst_name }} -->
                         </div>
                         <span class="float-right pull-right mx-0">
                             <span [ngClass]="isHistoryStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
                         </span>
                     </div>
                 </div>
-                <div class="d-flex flex-row mx-0" accordion-heading>
+                <!-- <div class="d-flex flex-row mx-0" accordion-heading>
                     <div class="t-10 d-color op-5">
                         <span>{{ data.server }} | {{ data.taskId }}</span>
                         <span class="px-3">Total Entity: {{ data.total_entity }}</span>
                         <span class="">Failed: {{ data.failed }}</span>
                     </div>
-                </div>
+                </div> -->
                 <span
                     *ngTemplateOutlet="contextualHistory;context:{contextualData: data.entity_data, isStateOpen : isHistoryStateOpen[i], index : i}"></span>
             </accordion-group>

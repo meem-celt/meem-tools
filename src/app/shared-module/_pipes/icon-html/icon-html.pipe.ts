@@ -1,0 +1,55 @@
+import { DomSanitizer } from '@angular/platform-browser'
+import { Pipe, PipeTransform } from '@angular/core';
+
+@Pipe({
+  name: 'iconHtml'
+})
+export class IconHtmlPipe implements PipeTransform {
+  currencyFormat: string;
+  constructor(private sanitized: DomSanitizer) { }
+  transform(value: any, customClasses ?: any): any {
+    let html = '';
+    switch(value) {
+      case "goal":
+        html = `
+        <span class="icon2-goals ic-16 ${ customClasses ? customClasses : '' }"></span>
+        `
+        break;
+
+      case "proposal-line-item":
+      case "proposal line item":  
+        html = `
+        <div class="icon3-proposal-line-item px-1 d-flex ${ customClasses ? customClasses : '' }"><span
+            class="path1"></span><span class="path2"></span><span class="path3"></span><span
+            class="path4"></span><span class="path5"></span></div>
+        `
+        break;
+      
+      case "LineItem":
+        html = `
+        <span class="icon2-line-item ${ customClasses ? customClasses : '' }"></span>
+        `
+        break;
+        
+        case "Advertiser":
+          html = `
+          <span class="icon2-advertiser ${ customClasses ? customClasses : '' }"></span>
+          `
+          break; 
+
+          case "Brand":
+            html = `
+            <span class="icon2-brand ${ customClasses ? customClasses : '' }"></span>
+            `
+            break;
+          
+          case "Agency":
+            html = `
+            <span class="icon2-agency  ${ customClasses ? customClasses : '' }"></span>
+            `
+            break;
+    }    
+    return this.sanitized.bypassSecurityTrustHtml(html);
+  }
+
+}

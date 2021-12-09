@@ -43,6 +43,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
+  @Output() public datatableLoaded = new EventEmitter<any>();
 
   data: any;
   active: string;
@@ -733,5 +734,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     this.tabReloadSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
     this.entityTabSubscription.unsubscribe();
+  }
+
+  get(ev) {
+    console.log("ev")
   }
 }

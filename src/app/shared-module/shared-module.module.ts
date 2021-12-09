@@ -151,6 +151,7 @@ import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/conten
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
 import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
 import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
+import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 @NgModule({
   declarations: [
@@ -282,7 +283,8 @@ import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe'
     ContentTreeComponent,
     NotificationsPermissionsComponent,
     GridContainerComponent,
-    FormatTimeDifferencePipe
+    FormatTimeDifferencePipe,
+    IconHtmlPipe
   ],
   imports: [
     CommonModule,
@@ -359,7 +361,8 @@ import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe'
     FormatTimePipe,
     NotificationsPermissionsComponent,
     GridContainerComponent,
-    FormatTimeDifferencePipe
+    FormatTimeDifferencePipe,
+    IconHtmlPipe
   ],
   providers: [
     FormatNumberPipe,
