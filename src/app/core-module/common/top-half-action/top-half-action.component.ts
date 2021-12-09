@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router, NavigationEnd } from '@angular/router';
+import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -17,6 +17,8 @@ export class TopHalfActionComponent implements OnInit {
   enableDuplicateIcon: boolean;
   isApproval = false;
   topHalfIcons = [];
+  pageRoute: string;
+  pageId: any;
 
   constructor(
     private router: Router,
@@ -45,10 +47,9 @@ export class TopHalfActionComponent implements OnInit {
   }
 
   duplicateEntity() {
-    let activeUrl, urlId;
-    [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    [this.pageRoute, this.pageId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
 
-    if (activeUrl.includes('leadDetail')) {
+    if (this.pageRoute.includes('leadDetail')) {
       this.dataShare.showDialogBox({
         title: "Select items to duplicate",
         formName: "leadDuplicate",
@@ -63,14 +64,14 @@ export class TopHalfActionComponent implements OnInit {
             class: "btn btn-primary sbh-14 btn-lg",
             param: true,
             onClick: (param) => {
-              this.duplicateLead(param, urlId);
+              this.duplicateLead(param, this.pageId);
             }
           }
         ]
       });
     } else {
-      let formName = this.utilService.getFormNameFromUrl(activeUrl);
-      this.utilService.setDuplicateEntityForm(formName, urlId ,this.leadId);
+      let formName = this.utilService.getFormNameFromUrl(this.pageRoute);
+      this.utilService.setDuplicateEntityForm(formName, this.pageId ,this.leadId);
     }
   }
 
