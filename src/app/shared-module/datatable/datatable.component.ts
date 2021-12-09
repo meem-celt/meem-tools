@@ -925,7 +925,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.DUPLICATE):
         if (event.formName === 'lead') {
           this.dataShare.showDialogBox({
-            title: "Additional Options for Duplicating Lead",
+            title: "Select items to duplicate",
             formName: "leadDuplicate",
             actions: [
               {
@@ -955,29 +955,27 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   duplicateLead(param, id) {
-    let copy_depth: number;
+    let copy_depth = 0;
 
-    if (param) {
-      if (param.hasOwnProperty('targeting')) {
-        if (param['targeting']) {
-          copy_depth = 2;
-        } else {
-          copy_depth = 1;
-        }
+    if (param && param.hasOwnProperty('targeting')) {
+      if (param['targeting']) {
+        copy_depth = 2;
       } else {
-        copy_depth = 0;
+        copy_depth = 1;
       }
     }
+
+    console.log(param);
     
-    this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe(result => {
-      this.router.navigate(['/core/leadDetail', result.id]).then(() => {
-        this.dataShare.closeDialogBox();
-        this.utilService.setToast('Lead created successfully', 'success');
-      });
-    }, () => {
-      this.dataShare.closeDialogBox();
-      this.utilService.setToast('Lead could not be created', 'error');
-    });
+    // this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe(result => {
+    //   this.router.navigate(['/core/leadDetail', result.id]).then(() => {
+    //     this.dataShare.closeDialogBox();
+    //     this.utilService.setToast('Lead created successfully', 'success');
+    //   });
+    // }, () => {
+    //   this.dataShare.closeDialogBox();
+    //   this.utilService.setToast('Lead could not be created', 'error');
+    // });
   }
 
   getIdFromMetadData(event, action) {

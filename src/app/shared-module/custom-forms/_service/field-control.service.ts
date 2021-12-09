@@ -744,7 +744,6 @@ export class FieldControlService {
     if (value.hasOwnProperty('name')) {
       additionalFormName += field['key'].toString().concat('_', value['name'].toString());
     } else if (field['controlType'] === InputFieldConfig.radio) {
-      console.log(value.replaceAll(' ', ''));
       additionalFormName += field['key'].toString().concat('_', value.toString().replaceAll(' ', ''));
     } else {
       additionalFormName += field['key'].toString().concat('_', value.toString());

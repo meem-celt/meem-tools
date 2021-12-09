@@ -67,6 +67,13 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     }
   }
 
+  singleCheckboxDefault() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty("singleCheckboxDefault")) {
+      this.form.controls[this.fields.key].setValue([this.options[0]]);
+      this.cdr.detectChanges();
+    }
+  }
+
   search(e) {
     this.searchSubject.next(e);
   }
@@ -87,6 +94,9 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       }
       this.loading = false;
       this.options.push.apply(this.options, [...result.results]);
+      if (this.offset === 0) {
+        this.singleCheckboxDefault();
+      }
       this.cdr.detectChanges();
     });
   }

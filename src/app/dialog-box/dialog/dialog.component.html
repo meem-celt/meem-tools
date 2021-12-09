@@ -6,7 +6,7 @@
             </div>
         </div>
 
-        <div class="sbh-12 my-3">
+        <div class="my-3" [ngClass]="dialog.formName ? 'sbh-14' : 'sbh-12'">
             {{ dialog.title }}
         </div>
         <div class="dropdown-divider" *ngIf="dialog.title"></div>
