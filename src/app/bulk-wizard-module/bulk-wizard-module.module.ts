@@ -28,7 +28,6 @@ import { CardComponent } from './bulk-goal-creation/line-items/card/card.compone
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { DatatableSummaryComponent } from './datatable-summary/datatable-summary.component';
 import { SummaryComponent } from './datatable-summary/summary/summary.component';
-import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.component';
 import { OverallLoaderComponent } from './datatable-summary/overall-loader/overall-loader.component';
 import { WizardModule } from '../wizard-module/wizard-module.module';
 
@@ -54,7 +53,6 @@ import { WizardModule } from '../wizard-module/wizard-module.module';
     CardComponent,
     DatatableSummaryComponent,
     SummaryComponent,
-    MetaGridComponent,
     OverallLoaderComponent
   ],
   imports: [

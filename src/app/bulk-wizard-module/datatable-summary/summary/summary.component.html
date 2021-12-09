@@ -1,10 +1,15 @@
 <div *ngIf="!data" class="d-flex w-100 align-items-center justify-content-center">Select an {{ name }}</div>
 
-<div #metaElement *ngIf="data">
-    <div class="mx-3 d-flex justify-content-between align-items-center my-4">
-        <div class="server-tag sbh-10 d-color bpw-color px-2 py-1" *ngIf="data.adServer && data.adServer.name"> {{ data.adServer.name }} </div>
+<div *ngIf="data && metaData" class="ml-4">
+    <div class="d-flex justify-content-start align-items-center my-4" *ngIf="data.server && data.server.name">
+        <div class="server-tag sbh-10 d-color bpw-color px-2 py-1">
+            {{ data.server.name }} 
+        </div>
     </div>
-    <wizard-meta-grid [data]="data" [keys]="keys"></wizard-meta-grid>
+    <!-- <div class="mx-3 d-flex justify-content-between align-items-center my-4">
+        <div class="server-tag sbh-10 d-color bpw-color px-2 py-1" *ngIf="data.adServer && data.adServer.name"> {{ data.adServer.name }} </div>
+    </div> -->
+    <app-meta-data-grid [data_dict]="metaData"></app-meta-data-grid>
 </div>
 <div class="ml-3" *ngIf="data" [ngStyle]="{'height': 'calc(100% - ' + metaHeight + 'px)'}" >
     <div class="pane-tabs">

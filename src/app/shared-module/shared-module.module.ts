@@ -149,6 +149,7 @@ import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progr
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
+import { MetaDataGridComponent } from './meta-data-grid/meta-data-grid.component';
 
 @NgModule({
   declarations: [
@@ -278,7 +279,8 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
     ContentTreeComponent,
-    NotificationsPermissionsComponent
+    NotificationsPermissionsComponent,
+    MetaDataGridComponent
   ],
   imports: [
     CommonModule,
@@ -353,7 +355,8 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     FormatTimePipe,
-    NotificationsPermissionsComponent
+    NotificationsPermissionsComponent,
+    MetaDataGridComponent
   ],
   providers: [
     FormatNumberPipe,
@@ -363,7 +366,9 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe,
-    FormatTimePipe
+    FormatTimePipe,
+    NumberFormatPipe,
+    FormatCurrencyPipe
   ],
 })
 export class SharedModuleModule { }

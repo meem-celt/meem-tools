@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { MetaGridComponent } from './meta-grid.component';
+import { MetaDataGridComponent } from './meta-data-grid.component';
 
-describe('MetaGridComponent', () => {
-  let component: MetaGridComponent;
-  let fixture: ComponentFixture<MetaGridComponent>;
+describe('LeadPaneComponent', () => {
+  let component: MetaDataGridComponent;
+  let fixture: ComponentFixture<MetaDataGridComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ MetaGridComponent ]
+      declarations: [ MetaDataGridComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(MetaGridComponent);
+    fixture = TestBed.createComponent(MetaDataGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
