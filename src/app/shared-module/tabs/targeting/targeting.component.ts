@@ -750,6 +750,17 @@ export class TargetingComponent {
         this.formValues = {};
         this.getActivePreset();
       });
+    } else if (this.targetingType === 'campaign') {
+      let params = {};
+      params['show_all_fields'] = 'true';
+      params['depth'] = 2;
+      this.service.getCampaign(this.targetingId.toString() + '/', params).subscribe(result => {
+        this.targetingData = result;
+        this.adServer = result['adServer'] && result['adServer'][0];
+        this.form = this.fieldCS.toFormGroup([]);
+        this.formValues = {};
+        this.setActiveTabOnload();
+      });
     } else {
       this.service.getTargetingTabLineItemDetails(this.targetingData.lineItem.id).subscribe(results => {
         if (results && results.lineItemDetails) {
