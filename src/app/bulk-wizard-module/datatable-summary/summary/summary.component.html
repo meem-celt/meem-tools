@@ -6,9 +6,6 @@
             {{ data.server.name }} 
         </div>
     </div>
-    <!-- <div class="mx-3 d-flex justify-content-between align-items-center my-4">
-        <div class="server-tag sbh-10 d-color bpw-color px-2 py-1" *ngIf="data.adServer && data.adServer.name"> {{ data.adServer.name }} </div>
-    </div> -->
     <app-meta-data-grid [data_dict]="metaData"></app-meta-data-grid>
 </div>
 <div class="ml-3" *ngIf="data" [ngStyle]="{'height': 'calc(100% - ' + metaHeight + 'px)'}" >
