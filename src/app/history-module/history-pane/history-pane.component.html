@@ -10,11 +10,13 @@
                 <div class="cursor pb-color" style="max-width: 250px;"
                     (click)="currentHistoryTab='globalHistoryTab';isShowDetailData=false" appEllipses>Push History
                 </div>
-                <span *ngIf="currentHistoryTab==='contextualHistoryTab' || currentHistoryTab==='debugLogTab'">&nbsp;/&nbsp;</span>
+                <span
+                    *ngIf="currentHistoryTab==='contextualHistoryTab' || currentHistoryTab==='debugLogTab'">&nbsp;/&nbsp;</span>
                 <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses
                     *ngIf="currentHistoryTab==='contextualHistoryTab'">{{ detailsData.name }}</div>
-                <div class="cursor pb-color" style="max-width: 250px;" appEllipses *ngIf="currentHistoryTab==='debugLogTab'"
-                    (click)="currentHistoryTab='contextualHistoryTab';">{{ detailsData.name }}</div>
+                <div class="cursor pb-color" style="max-width: 250px;" appEllipses
+                    *ngIf="currentHistoryTab==='debugLogTab'" (click)="currentHistoryTab='contextualHistoryTab';">{{
+                    detailsData.name }}</div>
             </div>
             <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
         </div>
@@ -28,8 +30,7 @@
     </div>
     <div *ngIf="tab === 1">
         <app-push-history [isShowDetailData]="isShowDetailData" [currentHistoryTab]="currentHistoryTab"
-        [detailsData] = "detailsData"
-            (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)"
+            [detailsData]="detailsData" (switchTocontextualHistoryEvent)="goToContextualHistoryTab($event)"
             (switchToErrorLogEvent)="goToErrorLogTab($event)"></app-push-history>
     </div>
 </div>

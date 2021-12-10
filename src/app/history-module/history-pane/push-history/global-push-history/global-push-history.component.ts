@@ -116,7 +116,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
 
   getHistoryTabInfoBasedOnRoute(route) {
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
-    if(titleData && Object.keys(titleData).length > 0) {
+    if (titleData && Object.keys(titleData).length > 0) {
       let params = {};
       if (titleData) {
         switch (route) {
@@ -132,7 +132,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
               }
             }
             break;
-  
+
           case ('lineItemDetail'):
             if (titleData && titleData['lead'] && titleData['lead']['id']
               && titleData['lead']['leadType'] && titleData['lead']['leadType'].name) {

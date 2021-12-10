@@ -31,7 +31,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     'limit': 5,
     'start': 0
   }
-  tab=1;
+  tab = 1;
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
   constructor(private api: ApiService, private textFilter: FilterPipe, private historyDataShare: HistoryDatashareService) {
@@ -54,22 +54,17 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
 
   toggleChevron(isOpen: boolean, i: number) {
     this.isHistoryStateOpen[i] = isOpen;
-    if(isOpen) {
+    if (isOpen) {
       this.accordianLoaded[i] = true;
       setTimeout(() => {
-         this.accordianLoaded[i] = false;
-      },500);
+        this.accordianLoaded[i] = false;
+      }, 500);
     }
   }
 
   onKeyUp(searchTextValue, index) {
     this.subject.next({ text: searchTextValue, index: index });
   }
-
-  // getFilterData(event, index?) {
-  //   if(this.filters && Object.keys(this.filters).length > 0) {
-  //}
-  // }
 
   goToDebugLog(data) {
     this.switchToDebulgLogEvent.emit({ 'isOpened': true, 'debugLogData': data, 'name': this.contextualLevelHistoryData.name, 'id': this.id, 'type': this.contextualLevelHistoryData.type });
@@ -87,8 +82,8 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     if ((objScrollHeight + 1 === (obj.scrollHeight - obj.offsetHeight) || objScrollHeight === (obj.scrollHeight - obj.offsetHeight)
       || objScrollHeight - 1 === (obj.scrollHeight - obj.offsetHeight)) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
-      if(!this.scrollLoader)
-      this.getContextualHistoryData();
+      if (!this.scrollLoader)
+        this.getContextualHistoryData();
     }
   }
 
@@ -113,7 +108,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
             this.entityDataDict[i] = this.contextualLevelHistoryData.push_history_data[i].entity_data;
             setTimeout(res => {
               this.isHistoryStateOpen[0] = true;
-            },500);
+            }, 500);
           }
           if (result && result.push_history_data && result.push_history_data.length > 0) {
             this.startHistory += result.push_history_data.length;
@@ -133,22 +128,13 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   }
 
   filterSearchTextData($event, index) {
-      let filterSearchData = this.textFilter.transform(this.entityDataDict[index], $event);
-      this.contextualLevelHistoryData.push_history_data[index].entity_data = filterSearchData[0] !== -1 ? filterSearchData : [];
-    // this.params['search'] = $event;
-    // this.params['start'] = 0;
-    // this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
-    //   if (result && result.push_history_data && result.push_history_data[index] && result.push_history_data[index].entity_data
-    //     && this.contextualLevelHistoryData && this.contextualLevelHistoryData.push_history_data && this.contextualLevelHistoryData.push_history_data[index]
-    //     && this.contextualLevelHistoryData.push_history_data[index].entity_data) {
-    //     this.contextualLevelHistoryData.push_history_data[index].entity_data = result.push_history_data[index].entity_data;
-    //   }
-    // });
+    let filterSearchData = this.textFilter.transform(this.entityDataDict[index], $event);
+    this.contextualLevelHistoryData.push_history_data[index].entity_data = filterSearchData[0] !== -1 ? filterSearchData : [];
   }
 
   getFilterData(filters, index) {
-    if(filters) {
-   //   console.log(filters)
+    if(filters && Object.keys(filters).length > 0) {
+      //   console.log(filters)
     }
   }
 

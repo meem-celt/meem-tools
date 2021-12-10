@@ -1,7 +1,8 @@
 <app-history-loader [loaded]="loaded"></app-history-loader>
 <div class="ml-4" *ngIf="contextualHistoryData && loaded">
   <div class="d-flex flex-row">
-    <span *ngIf="contextualHistoryData && contextualHistoryData.type" [innerHTML]=" contextualHistoryData.type | iconHtml : 'ic-24 w-color px-2'"></span>  
+    <span *ngIf="contextualHistoryData && contextualHistoryData.type"
+      [innerHTML]=" contextualHistoryData.type | iconHtml : 'ic-24 w-color px-2'"></span>
     <div class="row d-flex flex-column mx-2">
       <div class="sbh-20 d-color text-nowrap" style="max-width: 250px;" appEllipses>{{ contextualHistoryData.name }}
       </div>
@@ -17,6 +18,7 @@
     </div>
   </div>
   <div *ngIf="tab === 1">
-    <app-contextual-level-push-history [id]="id" [name]="name" [type]="type" (switchToDebulgLogEvent)="switchToDebulgLogEvent.emit($event)"></app-contextual-level-push-history>
+    <app-contextual-level-push-history [id]="id" [name]="name" [type]="type"
+      (switchToDebulgLogEvent)="switchToDebulgLogEvent.emit($event)"></app-contextual-level-push-history>
   </div>
 </div>

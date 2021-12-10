@@ -42,12 +42,12 @@ export class PushHistoryComponent implements OnInit {
           break;
       }
     }
-     if(changes && changes.detailsData && changes.detailsData.currentValue && changes.detailsData.currentValue !== '') {
-          this.historyID = changes.detailsData.currentValue['id'];
-          this.historyName = changes.detailsData.currentValue['name'];
-          this.historyType = changes.detailsData.currentValue['type'];
-          this.historyType = this.historyType === 'Order' ? 'campaign' :this.historyType;
-     }
+    if (changes && changes.detailsData && changes.detailsData.currentValue && changes.detailsData.currentValue !== '') {
+      this.historyID = changes.detailsData.currentValue['id'];
+      this.historyName = changes.detailsData.currentValue['name'];
+      this.historyType = changes.detailsData.currentValue['type'];
+      this.historyType = this.historyType === 'Order' ? 'campaign' : this.historyType;
+    }
   }
 
   goToContextualHistoryTab(event) {
@@ -57,7 +57,7 @@ export class PushHistoryComponent implements OnInit {
       this.historyID = event['id'];
       this.historyName = event['name'];
       this.historyType = event['type'] === 'Order' ? 'campaign' : event['type'];
-      this.switchTocontextualHistoryEvent.emit({ 'isShowDetailsData': true, 'name': event['name'], 'type' : event['type'], 'id' : event['id'] });
+      this.switchTocontextualHistoryEvent.emit({ 'isShowDetailsData': true, 'name': event['name'], 'type': event['type'], 'id': event['id'] });
     }
   }
 
@@ -69,7 +69,7 @@ export class PushHistoryComponent implements OnInit {
       this.historyName = event['name'];
       this.historyType = event['type'] === 'Order' ? 'campaign' : event['type'];
       this.debugLogData = event['debugLogData'];
-      this.switchToErrorLogEvent.emit({ 'isShowErrorLogData': true, 'name': event['name'], 'type' : event['type'], 'id' : event['id'] });
+      this.switchToErrorLogEvent.emit({ 'isShowErrorLogData': true, 'name': event['name'], 'type': event['type'], 'id': event['id'] });
     }
   }
 }

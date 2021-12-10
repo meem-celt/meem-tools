@@ -13,7 +13,7 @@ export class ContextualPushHistoryComponent implements OnInit {
   @Input() type: string;
   @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
   loaded = false;
-  tab=1;
+  tab = 1;
   contextualHistoryData;
   constructor() { }
 

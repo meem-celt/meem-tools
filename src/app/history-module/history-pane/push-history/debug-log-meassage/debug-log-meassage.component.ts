@@ -6,14 +6,14 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   styleUrls: ['./debug-log-meassage.component.scss']
 })
 export class DebugLogMeassageComponent implements OnInit {
-  @Input() debugLogData :any;
+  @Input() debugLogData: any;
   @Input() historyID: any;
   @Input() historyName: string;
   @Input() historyType: string;
   @Output() public contextualHistoryEvent = new EventEmitter<{}>();
   constructor() { }
 
-  ngOnInit(): void {}
+  ngOnInit(): void { }
 
   goToContextualTab() {
     this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': this.historyID, 'name': this.historyName, 'type': this.historyType });
