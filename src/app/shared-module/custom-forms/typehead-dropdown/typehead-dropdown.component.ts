@@ -24,7 +24,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   initial_state = true;
   fetchDropdOwnData = false;
   params = {};
-
+  initialLookUp = false;
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
@@ -157,12 +157,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
-      const value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
-      if (value) {
-        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
-      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if (value) {
+        if (!this.initialLookUp && this.form.controls[this.fields.key].value) {
+          this.initialLookUp = true;
+        } else if (value) {
           this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
         }
       });
