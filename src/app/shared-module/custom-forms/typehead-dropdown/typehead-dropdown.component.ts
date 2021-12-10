@@ -18,7 +18,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
-  valueDropDown: {};
+  valueDropDown: any;
   searchText: string = '';
   next = 0;
   initial_state = true;
@@ -118,7 +118,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
       && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
-      this.valueDropDown = this.form.controls[this.fields.key].value;
+      let dropDown = {};
+      dropDown['id'] = this.form.controls[this.fields.key].value["id"];
+      dropDown['name'] = this.form.controls[this.fields.key].value["name"];
+      this.valueDropDown = dropDown;
       this.initial_state = false;
     } else {
       if (this.form.controls && this.form.controls[this.fields.key]) {
@@ -572,20 +575,20 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValue(value, dynamic = false) {
     this.initial_state = false;
-    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
+    if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
+      this.valueDropDown = '';
+      this.form.controls[this.fields.key].setValue(null);
+    } else if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
-    } else if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
-      this.valueDropDown = '';
-      this.form.controls[this.fields.key].setValue(null);
     }
     if (!dynamic) {
       this.show = !this.show;
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
-    if(this.fields.metaData && this.fields.metaData.dynamicFormLoading){
+    if (this.fields.metaData && this.fields.metaData.dynamicFormLoading) {
       this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
     }
   }
