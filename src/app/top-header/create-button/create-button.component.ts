@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { CreateButton } from './createButton';
@@ -110,21 +110,7 @@ export class CreateButtonComponent implements OnInit {
   async toggle(config) {
     if (!this.isDisabled) {
       if (config && config.type) {
-        await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
-          if (isDisabled) {
-            this.isConfigDisabled = isDisabled;
-            if (config['snackbarMessage']) {
-              this.utilService.setToast(config['snackbarMessage'],'error');
-            }
-            return;
-          }
-        });
-  
-        if (!this.isConfigDisabled) {
-          this.utilService.setCreateEntityForm(config);
-        } else {
-          this.isConfigDisabled = false;
-        }
+        this.utilService.setCreateEntityForm(config, true, {}, {});
       }
 
       setTimeout(() => {

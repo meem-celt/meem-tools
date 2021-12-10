@@ -8,9 +8,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { SearchHistory } from './searchHistory.model';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
-import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DOCUMENT } from '@angular/common';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
 	selector: 'app-basic',
@@ -59,7 +59,8 @@ export class BasicComponent implements AfterViewInit {
 		private cell: ElementRef,
 		private modalService: BsModalService,
 		private cdr: ChangeDetectorRef,
-		@Inject(DOCUMENT) private document: Document) {
+		@Inject(DOCUMENT) private document: Document,
+		private utilService: UtilsService) {
 		this.getActiveSearchModels();
 		this.renderer.setStyle(this.document.body, 'overflow-y', 'hidden');
 	}
@@ -279,38 +280,11 @@ export class BasicComponent implements AfterViewInit {
 
 	openCreateWizard(config) {
 		if (config && config.type) {
-			switch (config.type) {
-				case 'formWizard':
-					localStorage.removeItem(config.sessionStorage);
-					this.modalService.show(WizardComponent, {
-						id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-						ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-					});
-					this.modalService.hide(55);
-					break;
-				case 'sidePane':
-					this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
-					this.modalService.hide(55);
-					break;
-				case 'lineItemWizard':
-					localStorage.removeItem(config.sessionStorage);
-					this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
-					this.modalService.hide(55);
-					break;
-				case 'link':
-					if (config.hasOwnProperty('redirectionURL')) {
-						window.open(config.redirectionURL, '_blank');
-					}
-					break;
-				case 'routeLink':
-					if (config.hasOwnProperty('redirectionURL')) {
-						this.modalService.hide(55);
-						this.router.navigateByUrl(config.redirectionURL);
-					}
-					break;
-				default:
-					break;
+			if (config.type !== 'link') {
+				this.modalService.hide(55);
 			}
+			
+			this.utilService.setCreateEntityForm(config, false, {}, {});
 		}
 	}
 
