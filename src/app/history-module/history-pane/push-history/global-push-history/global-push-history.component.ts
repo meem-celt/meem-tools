@@ -87,63 +87,22 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
     }
   }
 
-  getCampaignOrProposalByLead(type, params?) {
-    switch (type) {
-      case ('campaign'):
-        const valueCampaign = async () => await this.historyUtils.getCampainsByLead('', params);
-        valueCampaign().then(data => {
-          if (data) {
-            let ids = (data.map(el => el.id)).join();
-            this.params['campaign_id'] = ids;
-            this.getGloabalHistoryData();
-          }
-        });
-        break;
-
-      case ('proposal'):
-        const valueProposal = async () => await this.historyUtils.getProposalsByLead('', params);
-        valueProposal().then(data => {
-          if (data) {
-            let ids = (data.map(el => el.id)).join();
-            this.params['proposal_id'] = ids;
-            this.getGloabalHistoryData();
-          }
-        });
-        break;
-    }
-
-  }
-
   getHistoryTabInfoBasedOnRoute(route) {
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
     if (titleData && Object.keys(titleData).length > 0) {
-      let params = {};
       if (titleData) {
         switch (route) {
           case ('leadDetail'):
-            if (titleData['leadType'] && titleData['leadType'].name) {
-              const leadType = titleData['leadType'].name;
-              params['lead'] = titleData['id'];
-              params['fields'] = 'id';
-              if (leadType !== 'Preferred Deal' && leadType !== 'Programmatic Guaranteed') {
-                this.getCampaignOrProposalByLead('campaign', params);
-              } else {
-                this.getCampaignOrProposalByLead('proposal', params);
-              }
+            if (titleData && titleData['id']) {
+              this.params['lead_id'] = titleData['id'];
+              this.getGloabalHistoryData();
             }
             break;
 
           case ('lineItemDetail'):
-            if (titleData && titleData['lead'] && titleData['lead']['id']
-              && titleData['lead']['leadType'] && titleData['lead']['leadType'].name) {
-              const leadType = titleData['lead']['leadType'].name;
-              params['lead'] = titleData['lead']['id'];
-              params['fields'] = 'id';
-              if (leadType !== 'Private Deal') {
-                this.getCampaignOrProposalByLead('campaign', params);
-              } else {
-                this.getCampaignOrProposalByLead('proposal', params);
-              }
+            if (titleData && titleData['id']) {
+              this.params['lineitem_id'] = titleData['id'];
+              this.getGloabalHistoryData();
             }
             break;
           default:
