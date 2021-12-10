@@ -58,7 +58,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
       this.accordianLoaded[i] = true;
       setTimeout(() => {
          this.accordianLoaded[i] = false;
-      },200);
+      },500);
     }
   }
 

@@ -19,7 +19,7 @@ export class IconHtmlPipe implements PipeTransform {
 
       case "proposal":
         html = `
-        <span class="icon3-proposal ${customClasses ? customClasses : ''}"></span>
+        <span class="icon3-proposal ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
         `
         break;
 
