@@ -106,12 +106,11 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
           for (let i = this.startHistory; i < this.contextualLevelHistoryData.push_history_data.length; i++) {
             this.searchInputDict[i] = false;
             this.accordianLoaded[i] = false;
+            this.isHistoryStateOpen[i] = false;
             this.searchTextDict[i] = '';
-            if (i === 0) {
-              this.isHistoryStateOpen[i] = true;
-            } else {
-              this.isHistoryStateOpen[i] = false;
-            }
+            setTimeout(res => {
+              this.isHistoryStateOpen[0] = true;
+            },500);
           }
           if (result && result.push_history_data && result.push_history_data.length > 0) {
             this.startHistory += result.push_history_data.length;
@@ -132,6 +131,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
 
   filterSearchTextData($event, index) {
     this.params['search'] = $event;
+    this.params['start'] = 0;
     this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
       if (result && result.push_history_data && result.push_history_data[index] && result.push_history_data[index].entity_data
         && this.contextualLevelHistoryData && this.contextualLevelHistoryData.push_history_data && this.contextualLevelHistoryData.push_history_data[index]
