@@ -22,6 +22,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   isApproval = false;
   topHalfIcons: any;
   pageComponentActions = [];
+  wizardName: any;
   private routeSub: Subscription;
 
   constructor(
@@ -57,6 +58,10 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       }
     });
     this.pageConfig.getPageComponentActions().subscribe(pageComponents => {
+      let ind = pageComponents.findIndex(el => el.name.includes("wizardName"));
+      if (ind > -1) {
+        this.wizardName = pageComponents[ind];
+      }
       this.enableDuplicateIcon = this.utilsService.checkRouteToIncludeIcon(pageComponents, "duplicate");
     });
   }
@@ -71,10 +76,19 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   duplicateEntity() {
-    let activeUrl, urlId;
+    let activeUrl, urlId, formName;
     [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-    let formName = this.utilService.getFormNameFromUrl(activeUrl);
-    this.utilService.setDuplicateEntityForm(formName, urlId ,this.leadId);
+    if (this.wizardName && this.wizardName.hasOwnProperty('name')) {
+      let formDetails = JSON.parse(this.wizardName.name);
+      Object.entries(formDetails['wizardName']).forEach(([key]) => {
+        if (activeUrl.includes(key)) {
+          formName = formDetails['wizardName'][key];
+        }
+      });
+      if (formName) {
+        this.utilService.setDuplicateEntityForm(formName, urlId, this.leadId);
+      }
+    }
   }
 
   ngOnDestroy() {

@@ -268,18 +268,6 @@ export class UtilsService {
     return flag;
   }
 
-  getFormNameFromUrl(url) {
-    if (url) {
-      if (url.includes('lineItemDetail')) {
-        return 'createLineItem';
-      } else if (url.includes('proposalLineItemDetail')) {
-        return 'proposalLICreateFromSingleEntityWizard';
-      } else if (url.includes('goalDetail')) {
-        return 'goalCreateFromSingleEntityWizard';
-      }
-    }
-  }
-
   setDuplicateEntityForm(formName, id, leadId?:any) {
     let config;
     this.pageConfig.getButtonConfig('isSideHeader').subscribe((result: any) => {
