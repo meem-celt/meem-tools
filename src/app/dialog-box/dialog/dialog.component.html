@@ -25,7 +25,8 @@
                 </ng-container>
             </div>
             <div class="col-11" *ngIf="dialog.formName">
-                <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" (values)="submitForm($event)"></app-common-form>
+                <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" (values)="submitForm($event)"
+                    (formConfig)="formConfigListener($event)"></app-common-form>
             </div>
         </div>
         

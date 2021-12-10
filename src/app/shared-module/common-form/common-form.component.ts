@@ -22,6 +22,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
   @Output() public removeKeysFromStorage = new EventEmitter<Object>();
+  @Output() public formConfig = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -136,6 +137,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
 
   loadForm(formData) {
     formData.forEach(fields => {
+      this.formConfig.emit(fields);
       if(!this.initialLoad) {
         this.initialLoad = true;
         this.title = fields.title;

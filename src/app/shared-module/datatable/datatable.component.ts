@@ -937,8 +937,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 closeable: false,
                 class: "btn btn-primary sbh-14 btn-lg",
                 param: true,
-                onClick: (param) => {
-                  this.duplicateLead(param, id);
+                onClick: (param, config) => {
+                  this.duplicateLead(param, config, id);
                 }
               }
             ]
@@ -954,7 +954,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  duplicateLead(param, id) {
+  duplicateLead(param, config, id) {
     let copy_depth = 0;
 
     if (param && param.hasOwnProperty('targeting')) {
@@ -968,11 +968,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe(result => {
       this.router.navigate(['/core/leadDetail', result.id]).then(() => {
         this.dataShare.closeDialogBox();
-        this.utilService.setToast('Lead created successfully', 'success');
+        this.utilService.setToast(config.success_snackbar.message, 'success');
       });
     }, () => {
       this.dataShare.closeDialogBox();
-      this.utilService.setToast('Lead could not be created', 'error');
+      this.utilService.setToast(config.error_snackbar.message, 'error');
     });
   }
 

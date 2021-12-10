@@ -17,6 +17,7 @@ export class DialogComponent {
   param: any;
   form: FormGroup;
   paramAction: any;
+  formConfig: any;
 
   constructor(private dataShareService: DataShareService, private modalService: BsModalService) {
     this.dataShareService.getDialogBoxState().subscribe(dialog => {
@@ -66,6 +67,12 @@ export class DialogComponent {
     }
     Object.assign(data, event);
     this.param = data;
-    this.paramAction.onClick(this.param);
+    this.paramAction.onClick(this.param, this.formConfig);
+  }
+
+  formConfigListener(event) {
+    if (!this.formConfig) {
+      this.formConfig = event;
+    }
   }
 }

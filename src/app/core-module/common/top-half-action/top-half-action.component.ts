@@ -63,8 +63,8 @@ export class TopHalfActionComponent implements OnInit {
             closeable: false,
             class: "btn btn-primary sbh-14 btn-lg",
             param: true,
-            onClick: (param) => {
-              this.duplicateLead(param, this.pageId);
+            onClick: (param, config) => {
+              this.duplicateLead(param, config, this.pageId);
             }
           }
         ]
@@ -75,7 +75,7 @@ export class TopHalfActionComponent implements OnInit {
     }
   }
 
-  duplicateLead(param, id) {
+  duplicateLead(param, config, id) {
     let copy_depth = 0;
 
     if (param && param.hasOwnProperty('targeting')) {
@@ -89,11 +89,11 @@ export class TopHalfActionComponent implements OnInit {
     this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe(result => {
       this.router.navigate(['/core/leadDetail', result.id]).then(() => {
         this.dataShare.closeDialogBox();
-        this.utilService.setToast('Lead duplicated successfully', 'success');
+        this.utilService.setToast(config.success_snackbar.message, 'success');
       });
     }, () => {
       this.dataShare.closeDialogBox();
-      this.utilService.setToast('Lead could not be duplicated', 'error');
+      this.utilService.setToast(config.error_snackbar.message, 'success');
     });
   }
 }
