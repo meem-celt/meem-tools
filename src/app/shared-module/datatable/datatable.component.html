@@ -4,7 +4,7 @@
     </app-skelton-loader>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
-            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event)"></app-filter>
+            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event);"></app-filter>
         </span>
         <span *ngIf="downloadAble">
             <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
@@ -23,7 +23,7 @@
             </span>
             <span *ngIf="searchInput" class="pl-0">
                 <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
-                    (click)="filters['search']='';fetch(0);searchValue='';"></span>
+                    (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')"></span>
                 <input class="material-text-field" type="text" placeholder="Search" [ngClass]="darkBackground ? 'pw-color' : 'd-color'"
                     (ngModelChange)="onValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus>
             </span>

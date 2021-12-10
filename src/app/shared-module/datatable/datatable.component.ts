@@ -139,12 +139,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
+      if(this.externalData) {
+        this.searchText.emit(searchTextValue);
+      }
       if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
           this.searchFilter(searchTextValue);
-          if(this.externalData) {
-            this.searchText.emit(searchTextValue);
-          }
       }
     });
     this.getButtonConfigForDatatable();

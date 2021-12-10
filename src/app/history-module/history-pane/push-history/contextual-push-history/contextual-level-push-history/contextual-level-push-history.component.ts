@@ -2,6 +2,7 @@ import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@a
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { HistoryDatashareService } from 'src/app/history-module/history-service/history-datashare.service';
+import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -20,6 +21,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   isHistoryStateOpen = {};
   searchTextDict = {};
   searchInputDict = {};
+  entityDataDict = {};
   searchShowable: boolean = true;
   campaignData;
   filters = {};
@@ -32,7 +34,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   tab=1;
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
-  constructor(private api: ApiService, private historyDataShare: HistoryDatashareService) {
+  constructor(private api: ApiService, private textFilter: FilterPipe, private historyDataShare: HistoryDatashareService) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
         this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
@@ -108,6 +110,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
             this.accordianLoaded[i] = false;
             this.isHistoryStateOpen[i] = false;
             this.searchTextDict[i] = '';
+            this.entityDataDict[i] = this.contextualLevelHistoryData.push_history_data[i].entity_data;
             setTimeout(res => {
               this.isHistoryStateOpen[0] = true;
             },500);
@@ -130,15 +133,17 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   }
 
   filterSearchTextData($event, index) {
-    this.params['search'] = $event;
-    this.params['start'] = 0;
-    this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
-      if (result && result.push_history_data && result.push_history_data[index] && result.push_history_data[index].entity_data
-        && this.contextualLevelHistoryData && this.contextualLevelHistoryData.push_history_data && this.contextualLevelHistoryData.push_history_data[index]
-        && this.contextualLevelHistoryData.push_history_data[index].entity_data) {
-        this.contextualLevelHistoryData.push_history_data[index].entity_data = result.push_history_data[index].entity_data;
-      }
-    });
+      let filterSearchData = this.textFilter.transform(this.entityDataDict[index], $event);
+      this.contextualLevelHistoryData.push_history_data[index].entity_data = filterSearchData[0] !== -1 ? filterSearchData : [];
+    // this.params['search'] = $event;
+    // this.params['start'] = 0;
+    // this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
+    //   if (result && result.push_history_data && result.push_history_data[index] && result.push_history_data[index].entity_data
+    //     && this.contextualLevelHistoryData && this.contextualLevelHistoryData.push_history_data && this.contextualLevelHistoryData.push_history_data[index]
+    //     && this.contextualLevelHistoryData.push_history_data[index].entity_data) {
+    //     this.contextualLevelHistoryData.push_history_data[index].entity_data = result.push_history_data[index].entity_data;
+    //   }
+    // });
   }
 
   getFilterData(filters, index) {

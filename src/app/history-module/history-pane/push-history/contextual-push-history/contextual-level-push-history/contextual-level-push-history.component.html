@@ -25,8 +25,9 @@
                         <span class="">Failed: {{ data.failed }}</span>
                     </div>
                 </div> -->
-                <span
-                    *ngTemplateOutlet="contextualHistory;context:{contextualData: data.entity_data, isStateOpen : isHistoryStateOpen[i], index : i}"></span>
+                <span *ngIf="data.entity_data">
+                    <span *ngTemplateOutlet="contextualHistory;context:{contextualData: data.entity_data, isStateOpen : isHistoryStateOpen[i], index : i}"></span>
+                </span>
             </accordion-group>
             <hr>
         </accordion>
