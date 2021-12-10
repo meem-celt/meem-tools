@@ -2,6 +2,9 @@ import { Component, OnInit, ChangeDetectorRef, ViewChild, AfterViewInit, OnDestr
 import { Router, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subscription } from 'rxjs';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-top-half-action',
@@ -14,8 +17,11 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   includeReconIconRoutes = ['leadDetail', 'goalDetail'];
   // hideIcon = false;
   pageId;
+  leadId;
+  enableDuplicateIcon;
   isApproval = false;
-
+  topHalfIcons: any;
+  pageComponentActions = [];
   private routeSub: Subscription;
 
   constructor(
@@ -23,6 +29,9 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private dataShare: DataShareService,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService,
+    private pageConfig: PageComponentActionsService,
+    public utilService: UtilsService
   ) {
     // this.excludedRoutes.forEach(route => {
     //   if (router.url.includes(route)) {
@@ -35,11 +44,20 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     this.routeSub = this.route.params.subscribe(params => {
       this.pageId = params['id'];
     });
-
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      if (result && result.hasOwnProperty('data') && result['data'].hasOwnProperty('lead')) {
+        this.leadId = result['data']['lead']['id'];
+      } else if (result.hasOwnProperty('data') && result['data'].hasOwnProperty('proposal')) {
+        this.leadId = result['data']['proposal']['lead']['id'];
+      }
+    });
     this.includeReconIconRoutes.forEach(route => {
       if (this.router.url.includes(route)) {
         this.reconIcon = true;
       }
+    });
+    this.pageConfig.getPageComponentActions().subscribe(pageComponents => {
+      this.enableDuplicateIcon = this.utilsService.checkRouteToIncludeIcon(pageComponents, "duplicate");
     });
   }
 
@@ -50,6 +68,13 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   toggleRevenueReconcilation() {
     //open recon side pane in lead and goal detail page
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
+  }
+
+  duplicateEntity() {
+    let activeUrl, urlId;
+    [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    let formName = this.utilService.getFormNameFromUrl(activeUrl);
+    this.utilService.setDuplicateEntityForm(formName, urlId ,this.leadId);
   }
 
   ngOnDestroy() {

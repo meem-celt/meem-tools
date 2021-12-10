@@ -229,6 +229,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     this.offset = 0;
     this.rows = [];
+    this.swapRows = [];
     this.count = 0;
     this.dataTableTitle = '';
     this.footerTitle = '';
@@ -439,7 +440,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (meta_column) {
           this.columns.push(meta_column);
         }
-        this.loaded = true;
+        
         if (this.tableApiURL) {
           this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
         }
@@ -833,7 +834,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.hoverIcons) {
       let paneConfig = this.hoverIcons.filter(el => { return el.action === event.type })[0];
       if (paneConfig && paneConfig['metaData'] && paneConfig['metaData'].id && paneConfig['metaData'].name) {
-        return { 'id': this.swapRows[event.id][paneConfig['metaData'].id], 'name': this.swapRows[event.id][paneConfig['metaData'].name] };
+        return { 'id': this.rows[event.id][paneConfig['metaData'].id], 'name': this.rows[event.id][paneConfig['metaData'].name] };
       }
     }
   }
@@ -933,6 +934,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.APPROVALPANE):
         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
 
+        break;
+      
+      case (DatatableConfig.DUPLICATE):
+        this.utilService.setDuplicateEntityForm(event.formName, id);
+
+        break;
       // default:
       //   this.header="Default";
       //   this.instructions="Default";

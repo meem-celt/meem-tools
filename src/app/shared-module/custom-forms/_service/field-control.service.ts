@@ -225,6 +225,11 @@ export class FieldControlService {
     return fields.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
   }
 
+  duplicateEntityName(name) {
+    name = name.concat('_copy');
+    return name;
+  }
+
   setCustomFieldsData(patchData, values, customFields) {
     let formattedCustomFields = {};
     if (customFields && customFields.length > 0) {

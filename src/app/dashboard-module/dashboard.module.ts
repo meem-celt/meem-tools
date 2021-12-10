@@ -30,6 +30,9 @@ import { ProgrammaticBarChartComponent } from './programmatic-dashboard/programm
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { RevenueChartLineComponent } from './revenue-chart-line/revenue-chart-line.component';
 import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.component';
+import { RevenueDailyComponent } from './revenue-daily/revenue-daily.component';
+import { RevenueLineDailyComponent } from './revenue-daily/revenue-line-daily/revenue-line-daily.component';
+import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/revenue-bar-daily.component';
 
 @NgModule({
   declarations: [
@@ -53,6 +56,9 @@ import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.
     ProgrammaticBarChartComponent,
     RevenueChartLineComponent,
     RevenueChartBarComponent,
+    RevenueDailyComponent,
+    RevenueLineDailyComponent,
+    RevenueBarDailyComponent,
     ListPieWidgetComponent
   ],
   imports: [
