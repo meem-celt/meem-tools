@@ -635,12 +635,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             this.loadTab(this.data[0]);
           }
         } else {
-          if(this.currentTab){
+          if (this.currentTab && this.data.includes(this.currentTab)) {
             this.loadTab(this.currentTab);
-          }else{
+          } else {
             this.loadTab(this.data[0]);
           }
-          
         }
       }
       this.isShowAble = this.result[0].isShowAble;

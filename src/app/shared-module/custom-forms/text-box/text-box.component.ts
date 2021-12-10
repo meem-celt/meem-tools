@@ -129,7 +129,7 @@ export class TextBoxComponent implements AfterViewInit {
       // check if form is opened in edit state
       this.fields.metaData['editValue'] = this.fields.value;
       if (this.fields.metaData && this.fields.metaData.editValue) {
-        if (this.fields.metaData.editValue && value.toLowerCase() === this.fields.metaData.editValue.toLowerCase()) {
+        if (this.fields.metaData.editValue && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
           this.isValueExist = false;
           this.form.setErrors(null);
           this.form.controls[this.fields.key].setErrors(null);

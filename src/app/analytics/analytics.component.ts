@@ -23,7 +23,6 @@ export class AnalyticsComponent {
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
-  globalPreferances: any;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -53,20 +52,22 @@ export class AnalyticsComponent {
         if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
-        }else{
+        } else {
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.service.getUserProfileDetails().subscribe(users => {
-                  this.fullStoryUser(preferences, users);
-                  this.userPilot(preferences, users);
+                this.service.getUserProfileDetails().subscribe(user => {
+                  this.fullStoryUser(preferences, user);
+                  this.userPilot(preferences, user);
                 });
                 this.loadHotjar(preferences);
               }
             });
-            userpilotInitiatorSDK.reload();
+          } else {
+            userpilotInitiatorSDK.init();
           }
+          userpilotInitiatorSDK.reload();
         }
       }
     });
