@@ -47,27 +47,26 @@
   }
   
   /*------ ADDED CSS ---------*/
+  
   .on
   {
     display: none;
+    transform: translate(-60%,-50%);
+    color: white;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    margin-left: 4%;
   }
-  
-  .on, .off
-  {
+
+  .off {
+    transform: translate(-35%,-50%);
     color: white;
     position: absolute;
     top: 50%;
     left: 50%;
   }
 
-  .off {
-    transform: translate(-35%,-50%);
-  }
-
-  .on {
-    transform: translate(-60%,-50%);
-  }
-  
   input:checked+ .slider .on
   {display: block;}
   
