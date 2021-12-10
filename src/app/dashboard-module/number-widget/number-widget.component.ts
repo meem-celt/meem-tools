@@ -18,7 +18,8 @@ export class NumberWidgetComponent implements OnInit {
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
     { label: 'Booked', value: 'booked_revenue' },
-    { label: 'Delivered', value: 'delivered_revenue' }
+    { label: 'Net Delivered', value: 'delivered_revenue' },
+    { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
 
   selectedMetric = this.dropdownMetrics[1];
