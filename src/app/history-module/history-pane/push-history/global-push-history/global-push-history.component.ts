@@ -116,7 +116,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
 
   getHistoryTabInfoBasedOnRoute(route) {
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
-    if(Object.keys(titleData).length > 0) {
+    if(titleData && Object.keys(titleData).length > 0) {
       let params = {};
       if (titleData) {
         switch (route) {
