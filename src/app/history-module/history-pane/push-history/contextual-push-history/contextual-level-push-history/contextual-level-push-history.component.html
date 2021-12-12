@@ -13,7 +13,7 @@
                         </div>
                         <span class="float-right pull-right mx-0">
                             <span [ngClass]="isHistoryStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"
-                            [ngStyle]="{'display': i === 0 ? 'none' : ''}"></span>
+                                [ngStyle]="{'display': i === 0 ? 'none' : ''}"></span>
                         </span>
                     </div>
                 </div>
@@ -37,7 +37,13 @@
     History To Be Displayed</div>
 
 <ng-template #contextualHistory let-contextualData="contextualData" let-isStateOpen="isStateOpen" let-index="index">
-    <app-tabs [pageName]="'Contextual History'" [externalData]="contextualData" [minHeight]="'230px'" [limit]="5"
-        [minHeight]="'200px'" (searchText)="filterSearchTextData($event, index)"
-        (filterParams)="getFilterData($event, index)"></app-tabs>
+    <div *ngIf="accordianLoaded[index]" class="text-center shb-14 text-uppercase blue-haze-color">
+        <div class="spinner-border text-primary position-absolute" role="status"
+            style="width: 2rem; height: 2rem;z-index: 10000;top: 170px;">
+        </div>
+    </div>
+    <span [ngStyle]="{'visibility': !accordianLoaded[index] ? 'visible' : 'hidden'}">
+        <app-tabs [pageName]="'Contextual History'" [externalData]="contextualData" [minHeight]="'230px'" [limit]="5"
+            (searchText)="filterSearchTextData($event, index)" (filterParams)="getFilterData($event, index)"></app-tabs>
+    </span>
 </ng-template>

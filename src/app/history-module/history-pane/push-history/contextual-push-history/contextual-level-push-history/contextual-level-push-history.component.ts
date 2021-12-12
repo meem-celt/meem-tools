@@ -134,7 +134,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   }
 
   getFilterData(filters, index) {
-    if(filters && Object.keys(filters).length > 0) {
+    if (filters && Object.keys(filters).length > 0) {
       //   console.log(filters)
     }
   }
