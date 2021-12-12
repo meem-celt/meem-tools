@@ -3,6 +3,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-edit-button',
@@ -18,7 +19,8 @@ export class EditButtonComponent implements AfterViewInit {
   constructor(private router: Router,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private formUtilService: FormUtilService) { }
 
   ngAfterViewInit(): void {
     this.config(this.router.url.split("/").splice(0, this.router.url.split("/").length - 1).join("/"));
@@ -58,7 +60,7 @@ export class EditButtonComponent implements AfterViewInit {
         let editData = {
           id: id
         };
-        this.utilService.setCreateEntityForm(config, true, editData, {});
+        this.formUtilService.setCreateEntityForm(config, true, editData, {});
       }
 
       setTimeout(() => {

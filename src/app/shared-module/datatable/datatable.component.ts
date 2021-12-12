@@ -17,6 +17,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { Utility } from 'src/app/_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-datatable',
@@ -123,7 +124,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService
+    private mixpanelService: MixpanelService,
+    private formUtilService: FormUtilService
   ) {
     this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
@@ -929,7 +931,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
       
       case (DatatableConfig.DUPLICATE):
-        this.utilService.setDuplicateEntityForm(event.formName, id);
+        this.formUtilService.setDuplicateEntityForm(event.formName, id);
 
         break;
       // default:
@@ -1104,7 +1106,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
         if (config && config.type) {
-          this.utilService.setCreateEntityForm(config, true, {}, {});
+          this.formUtilService.setCreateEntityForm(config, true, {}, {});
         }
 
         setTimeout(() => {

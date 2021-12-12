@@ -10,7 +10,7 @@ import { SearchHistory } from './searchHistory.model';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DOCUMENT } from '@angular/common';
-import { UtilsService } from 'src/app/_services/utils.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
 	selector: 'app-basic',
@@ -60,7 +60,7 @@ export class BasicComponent implements AfterViewInit {
 		private modalService: BsModalService,
 		private cdr: ChangeDetectorRef,
 		@Inject(DOCUMENT) private document: Document,
-		private utilService: UtilsService) {
+		private formUtilService: FormUtilService) {
 		this.getActiveSearchModels();
 		this.renderer.setStyle(this.document.body, 'overflow-y', 'hidden');
 	}
@@ -284,7 +284,7 @@ export class BasicComponent implements AfterViewInit {
 				this.modalService.hide(55);
 			}
 			
-			this.utilService.setCreateEntityForm(config, false, {}, {});
+			this.formUtilService.setCreateEntityForm(config, false, {}, {});
 		}
 	}
 

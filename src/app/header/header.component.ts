@@ -9,7 +9,7 @@ import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
-import { UtilsService } from '../_services/utils.service';
+import { FormUtilService } from '../_services/form-util.service';
 
 @Component({
   selector: 'app-header',
@@ -34,7 +34,7 @@ export class HeaderComponent implements OnInit {
     private fcmService: MessagingService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
-    private utilService: UtilsService) {
+    private formUtilService: FormUtilService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
         if (result) {
           this.getUserDetails();
@@ -81,7 +81,7 @@ export class HeaderComponent implements OnInit {
 
   openCreateWizard(config) {
     if (config && config.type) {
-      this.utilService.setCreateEntityForm(config, false, {}, {});
+      this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
   }  
 

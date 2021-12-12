@@ -7,6 +7,7 @@ import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-create-button',
@@ -26,7 +27,8 @@ export class CreateButtonComponent implements OnInit {
     public router: Router,
     private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private formUtilService: FormUtilService) { }
 
   ngOnInit() {
     this.getAdServerList();
@@ -110,7 +112,7 @@ export class CreateButtonComponent implements OnInit {
   async toggle(config) {
     if (!this.isDisabled) {
       if (config && config.type) {
-        this.utilService.setCreateEntityForm(config, true, {}, {});
+        this.formUtilService.setCreateEntityForm(config, true, {}, {});
       }
 
       setTimeout(() => {

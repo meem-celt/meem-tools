@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subscription } from 'rxjs';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
@@ -32,7 +33,8 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private cdr: ChangeDetectorRef,
     private utilsService: UtilsService,
     private pageConfig: PageComponentActionsService,
-    public utilService: UtilsService
+    public utilService: UtilsService,
+    private formUtilService: FormUtilService
   ) {
     // this.excludedRoutes.forEach(route => {
     //   if (router.url.includes(route)) {
@@ -86,7 +88,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         }
       });
       if (formName) {
-        this.utilService.setDuplicateEntityForm(formName, urlId, this.leadId);
+        this.formUtilService.setDuplicateEntityForm(formName, urlId, this.leadId);
       }
     }
   }
