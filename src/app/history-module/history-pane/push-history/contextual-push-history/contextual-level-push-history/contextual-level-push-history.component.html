@@ -5,19 +5,19 @@
             [metaCountDisplay]="contextualLevelHistoryData.tracker_data.length"></app-grid-container>
     </div>
     <div class="contextual-history-scroll pr-4" id="contextual-history-scroll" (scroll)="scroll()">
-        <accordion class="loadingAnim"
-            *ngFor="let data of contextualLevelHistoryData.push_history_data; let i = index;">
+        <accordion *ngFor="let data of contextualLevelHistoryData.push_history_data; let i = index;">
             <accordion-group [isOpen]="isHistoryStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
                 <div accordion-heading>
                     <div class="row d-flex justify-content-between mx-0">
                         <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.modified_date | formatTimeDifference }}
                         </div>
                         <span class="float-right pull-right mx-0">
-                            <span [ngClass]="isHistoryStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                            <span [ngClass]="isHistoryStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"
+                            [ngStyle]="{'display': i === 0 ? 'none' : ''}"></span>
                         </span>
                     </div>
                 </div>
-                <span *ngIf="data.entity_data">
+                <span *ngIf="data.entity_data && isHistoryStateOpen[i]">
                     <span
                         *ngTemplateOutlet="contextualHistory;context:{contextualData: data.entity_data, isStateOpen : isHistoryStateOpen[i], index : i}"></span>
                 </span>

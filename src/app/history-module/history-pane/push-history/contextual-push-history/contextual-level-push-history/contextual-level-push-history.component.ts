@@ -123,6 +123,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
       }, err => {
         this.scrollLoader = false;
         this.loaded = true;
+        this.startHistory = null;
       });
     }
   }
