@@ -11,7 +11,7 @@ export class BasicDetailFormComponent implements OnChanges {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
   @Output() public outputFormListener = new EventEmitter<boolean>();
-
+  @Input() duplicateData?: boolean;
   @Input() id: number;
   @Input() formName: string;
   @Input() submit: number;

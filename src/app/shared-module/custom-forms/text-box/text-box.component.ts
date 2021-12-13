@@ -60,7 +60,11 @@ export class TextBoxComponent implements AfterViewInit {
     });
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
-    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist(); }
+    if (this.form && this.form['isEditForm']) {
+      this.checkIfAlreadyExist();
+    } else if (this.form && this.form['isDuplicateEntity']) {
+      this.checkIfAlreadyExist(this.fields.value);
+    }
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
@@ -127,7 +131,7 @@ export class TextBoxComponent implements AfterViewInit {
       // check if form is opened in edit state
       this.fields.metaData['editValue'] = this.fields.value;
       if (this.fields.metaData && this.fields.metaData.editValue) {
-        if (this.fields.metaData.editValue && value === this.fields.metaData.editValue) {
+        if (this.fields.metaData.editValue && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
           this.isValueExist = false;
           this.form.setErrors(null);
           this.form.controls[this.fields.key].setErrors(null);
@@ -180,7 +184,7 @@ export class TextBoxComponent implements AfterViewInit {
             this.form.controls[this.fields.key].setErrors({ 'customError': opt['error'] });
           } else {
             this.form.controls[this.fields.key].setErrors(null);
-          } 
+          }
         }
       }
     }

@@ -39,6 +39,7 @@ export class TargetingComponent {
   @Input() targetingData: any;
   @Input() preset: any;
   @Input() isReset;
+  @Input() isDuplicateData;
   @Input() isUpdate: boolean = false;
   @Input() insideWizard;
   @Input() presetShowDropDown = false;
@@ -555,6 +556,14 @@ export class TargetingComponent {
   }
 
   onSubmit(formWizard) {
+    let activeUrl, urlId, snackBarText;
+    [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    if (this.isDuplicateData) {
+      snackBarText = 'duplicated';
+    } else {
+      snackBarText = 'created';
+    }
+
     if (this.targetingType === 'goal') {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
@@ -633,28 +642,39 @@ export class TargetingComponent {
             if (this.insideWizard) {
               this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
               this.wizardService.setClearDisplayData(true);
-              this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-                if (this.wizardService.edit) {
-                  this.utilService.setToast('Line item updated successfully', 'success');
-                } else {
-                  this.utilService.setToast('Line item created successfully', 'success');
-                }
-              });
+              if (this.isDuplicateData && activeUrl && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')) {
+                this.dataShare.toggleReloadDatatable(true);
+                this.dataShare.setLeadMetaDataState(true);
+                this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
+              }else{
+                this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
+                  if (this.wizardService && this.wizardService.edit) {
+                    this.utilService.setToast('Line item updated successfully','success');
+                  } else {
+                    this.utilService.setToast(`Line item ${snackBarText} successfully`,'success');
+                  }
+                });
+              }
             } else {
               this.setToast('Line item targeting has been updated', 'success');
             }
           }
         }, err => {
           if (this.insideWizard) {
-            this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-              if (this.wizardService.edit) {
-                this.utilService.setToast('Line item updated successfully', 'success');
-              } else {
-                this.utilService.setToast('Line item created successfully', 'success');
-              }
-              this.setToast('Line item targeting could not be updated', 'error');
-              this.disableUpdate.emit(false);
-            });
+            if (this.isDuplicateData && activeUrl && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')) {
+              this.dataShare.toggleReloadDatatable(true);
+              this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
+            } else {
+              this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
+                if (this.wizardService && this.wizardService.edit) {
+                  this.utilService.setToast('Line item updated successfully', 'success');
+                } else {
+                  this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
+                }
+                this.setToast('Line item targeting could not be updated', 'error');
+                this.disableUpdate.emit(false);
+              });
+            }
           } else {
             this.setToast('Line item targeting could not be updated', 'error');
             this.disableUpdate.emit(false);

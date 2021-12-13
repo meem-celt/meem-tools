@@ -253,6 +253,70 @@ export class UtilsService {
     return error;
   }
 
+  checkRouteToIncludeIcon(pageComponents) {
+    let enableIcons = [];
+    let topHalfIcons = {};
+    let index = pageComponents.findIndex(el => el.name.includes("topHalfIcons"));
+
+    if (index > -1) {
+      topHalfIcons = JSON.parse(pageComponents[index].name);
+      let icons = Object.keys(topHalfIcons['topHalfIcons']);
+      icons.forEach(icon => {
+        topHalfIcons['topHalfIcons'][icon].forEach(route => {
+          if (this.router.url.includes(route)) {
+            enableIcons.push(icon);
+          }
+        });
+      });
+    }
+
+    return enableIcons;
+  }
+
+  getFormNameFromUrl(url) {
+    if (url) {
+      if (url.includes('lineItemDetail')) {
+        return 'createLineItem';
+      } else if (url.includes('proposalLineItemDetail')) {
+        return 'proposalLICreateFromSingleEntityWizard';
+      } else if (url.includes('goalDetail')) {
+        return 'goalCreateFromSingleEntityWizard';
+      }
+    }
+  }
+
+  setDuplicateEntityForm(formName, id, leadId?:any) {
+    let config;
+    this.pageConfig.getButtonConfig('isSideHeader').subscribe((result: any) => {
+      config = result.find(ele => ele.key == formName);
+      if (config && config.type) {
+        switch (config.type) {
+          case 'lineItemWizard':
+            this.disableCreateorEditButton(config, '/core/leadDetail', leadId).then(isDisabled => {
+              if (isDisabled) {
+                if (config['snackbarMessage']) {
+                  this.setToast(config['snackbarMessage'], 'error');
+                }
+                return;
+              } else {
+                this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': true });
+              }
+            });
+
+            break;
+          case 'singleEntityFormWizard':
+            localStorage.removeItem(config.sessionStorage);
+            this.modalService.show(WizardMainComponent, {
+              id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+              ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id, 'duplicateData': true }
+            });
+
+            break;
+        }
+      }
+    });
+  }
+
   setCreateEntityForm(config) {
     switch (config.type) {
       case 'bulkWizard':
@@ -266,7 +330,7 @@ export class UtilsService {
         localStorage.removeItem(config.sessionStorage);
         this.modalService.show(WizardMainComponent, {
           id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
+          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, 'duplicateData': false }
         });
         break;
       case 'formWizard':
@@ -281,7 +345,7 @@ export class UtilsService {
         break;
       case 'lineItemWizard':
         localStorage.removeItem(config.sessionStorage);
-        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
+        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': false });
         break;
       case 'documentUpload':
         this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
@@ -329,7 +393,7 @@ export class UtilsService {
               localStorage.removeItem(editConfig['sessionStorage']);
               this.modalService.show(WizardMainComponent, {
                 id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage']}
+                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'], 'duplicateData': false}
               });
               break;
             case 'formWizard':
@@ -340,7 +404,7 @@ export class UtilsService {
               });
               break;
             case 'lineItemWizard':
-              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
+              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'], 'duplicateData': false });
               break;
             case 'sidePane':
               this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'key': form, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
