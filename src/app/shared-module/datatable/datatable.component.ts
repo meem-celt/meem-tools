@@ -840,9 +840,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.COMMENT):
         this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
         break;
-      // case (DatatableConfig.DUPLICATE):
-      //   this.getEndActionUrl();
-      //   break;
       case (DatatableConfig.ARCHIVE):
         this.dataShare.showDialogBox({
           icon: "icon2-warning",
@@ -914,7 +911,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (leadPaneConfig && leadPaneConfig.id && leadPaneConfig.name) {
           this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': leadPaneConfig.id, 'name': leadPaneConfig.name, 'page': 'leadDetail' });
         }
-
         break;
 
       case (DatatableConfig.GOALRECON):
@@ -922,17 +918,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (goalPaneConfig && goalPaneConfig.id && goalPaneConfig.name) {
           this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalPaneConfig.id, 'name': goalPaneConfig.name, 'page': 'goalDetail' });
         }
-
         break;
 
       case (DatatableConfig.APPROVALPANE):
         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
-
         break;
       
       case (DatatableConfig.DUPLICATE):
         this.formUtilService.setDuplicateEntityForm(this.rowAction.key, id);
-
         break;
       // default:
       //   this.header="Default";
@@ -941,9 +934,26 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  dialogCallBack(event) {
-    this.fetch(this.offset);
-    this.reloadComponent.emit(event)
+  duplicateLead(param, config, id) {
+    let copy_depth = 0;
+
+    if (param && param.hasOwnProperty('targeting')) {
+      if (param['targeting']) {
+        copy_depth = 2;
+      } else {
+        copy_depth = 1;
+      }
+    }
+    
+    this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe(result => {
+      this.router.navigate(['/core/leadDetail', result.id]).then(() => {
+        this.dataShare.closeDialogBox();
+        this.utilService.setToast(config.success_snackbar.message, 'success');
+      });
+    }, () => {
+      this.dataShare.closeDialogBox();
+      this.utilService.setToast(config.error_snackbar.message, 'error');
+    });
   }
 
   getIdFromMetadData(event, action) {

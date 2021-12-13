@@ -22,6 +22,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
   @Output() public removeKeysFromStorage = new EventEmitter<Object>();
+  @Output() public formConfig = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -136,6 +137,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
 
   loadForm(formData) {
     formData.forEach(fields => {
+      this.formConfig.emit(fields);
       if(!this.initialLoad) {
         this.initialLoad = true;
         this.title = fields.title;
@@ -320,8 +322,8 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
                 return;
             }
             if (value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
-                || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value)))) {
-              // this.form.controls[field['key']].setValue(value);
+              || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value))
+              || (field['controlType'] === InputFieldConfig.radio && !this.checkIsPreviousSame(field['key'], value)))) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
                 const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);

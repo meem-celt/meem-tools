@@ -743,6 +743,8 @@ export class FieldControlService {
     }
     if (value.hasOwnProperty('name')) {
       additionalFormName += field['key'].toString().concat('_', value['name'].toString());
+    } else if (field['controlType'] === InputFieldConfig.radio) {
+      additionalFormName += field['key'].toString().concat('_', value.toString().replaceAll(' ', ''));
     } else {
       additionalFormName += field['key'].toString().concat('_', value.toString());
     }
