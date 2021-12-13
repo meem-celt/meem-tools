@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -10,7 +10,7 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './top-half-action.component.html',
   styleUrls: ['./top-half-action.component.scss']
 })
-export class TopHalfActionComponent implements OnInit, AfterViewInit {
+export class TopHalfActionComponent implements OnInit {
   isApproval = false;
   topHalfIcons: any;
   activeUrl: string;
@@ -20,7 +20,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
   constructor(
     private router: Router,
     private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService
   ) { }
@@ -36,10 +35,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit {
         }
       }
     });
-  }
-
-  ngAfterViewInit() {
-    // this.cdr.detectChanges();
   }
 
   dynamicFunction(name: string) {
