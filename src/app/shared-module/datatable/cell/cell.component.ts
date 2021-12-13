@@ -122,9 +122,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     return this.cellColumn.isRightAliged ? 'text-right' : '';
   }
 
-  actionEmitter(event, type) {
+  actionEmitter(event, type, formName?:any) {
     event.stopPropagation();
-    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex });
+    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex, 'formName':formName});
   }
 
   updateText() {

@@ -24,6 +24,7 @@ export class WizardFormPaneComponent {
   @Input() public controlType: string;
   @Input() public displayData;
   @Input() public disable: boolean;
+  @Input() public isDuplicateData: boolean;
   @Output() public tabChanged = new EventEmitter<String>();
   preset = 'LineItemTargetingPreset';
   page: string;

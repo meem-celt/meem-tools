@@ -132,6 +132,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           this.removeEntityTab();
         }
       });
+      this.router.events.forEach((event: any) => {
+        this.currentTab = undefined;
+      });
   }
 
   ngAfterViewInit() {
@@ -632,12 +635,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             this.loadTab(this.data[0]);
           }
         } else {
-          if(this.currentTab){
+          if (this.currentTab && this.data.includes(this.currentTab)) {
             this.loadTab(this.currentTab);
-          }else{
+          } else {
             this.loadTab(this.data[0]);
           }
-          
         }
       }
       this.isShowAble = this.result[0].isShowAble;
@@ -648,7 +650,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   // Function to get Width of Tab Container
   calculateTabWidth(tabContainerWidth: number) {
     if (this.loopValue !== undefined && this.loopValue.length > 0) {
-      this.showMax = this.getMaxIndex(this.loopValue, true, tabContainerWidth);
+      let loopValue = [{ name: 'Overall' }, ...this.loopValue];
+      this.showMax = this.getMaxIndex(loopValue, true, tabContainerWidth);
     } else {
       if (this.result && Array.isArray(this.result) && this.result.length > 0) {
         this.showMax = this.getMaxIndex(this.result[0]['tab'], false, tabContainerWidth);
@@ -661,9 +664,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     const tableOptions = document.getElementById('menus');
     if (tableOptions) {
       const parentWidth = document.getElementById('tabs').offsetWidth;
-      const tabContainerWidth = parentWidth - tableOptions.offsetWidth;
+      const tabContainerWidth = parentWidth - tableOptions.offsetWidth - 225;
       if (tabContainerWidth) {
-        this.calculateTabWidth(tabContainerWidth * 0.7);
+        this.calculateTabWidth(tabContainerWidth);
         this.initialLoaded = false;
         this.getTabs();
       }

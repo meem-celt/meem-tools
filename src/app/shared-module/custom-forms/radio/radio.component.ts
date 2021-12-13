@@ -12,6 +12,7 @@ export class RadioComponent implements AfterViewInit {
   @Input() form: FormGroup;
 
   options: any[];
+  vertical = false;
 
   constructor(private service: ApiService) {
   }
@@ -33,6 +34,9 @@ export class RadioComponent implements AfterViewInit {
             this.form.controls[this.fields.key].setValue(option[0].id);
           }
         }
+      }
+      if (this.fields.metaData['vertical']) {
+        this.vertical = true;
       }
     });
   }

@@ -22,10 +22,12 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
   @Output() public removeKeysFromStorage = new EventEmitter<Object>();
+  @Output() public formConfig = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
   @Input() submit: number;
+  @Input() duplicateData?: boolean;
   @Input() externalData: any;
   @Input() acceptExternalData: boolean;
   @Input() dataManagedExternal: boolean = false;
@@ -135,6 +137,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
 
   loadForm(formData) {
     formData.forEach(fields => {
+      this.formConfig.emit(fields);
       if(!this.initialLoad) {
         this.initialLoad = true;
         this.title = fields.title;
@@ -155,7 +158,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         this.addMore = fields.showAddMore;
       }
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
-      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
+      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
     });
@@ -246,7 +249,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       };
       this.loader = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
-      this.form['isEditForm'] = true;
+      if (this.duplicateData) {
+        this.form['isEditForm'] = false;
+      }else{
+        this.form['isEditForm'] = true;
+      }
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         if (result.hasOwnProperty('customFields')) {
           Object.assign(result, result['customFields']);
@@ -263,7 +270,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       if (this.acceptExternalData) {
         this.setDataToExistingForm(this.externalData, false, keys);
       }
-      this.form['isEditForm'] = true;
+      if (this.duplicateData) {
+        this.form['isEditForm'] = false;
+      }else{
+        this.form['isEditForm'] = true;
+      }
     }
   }
 
@@ -311,8 +322,8 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
                 return;
             }
             if (value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
-                || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value)))) {
-              // this.form.controls[field['key']].setValue(value);
+              || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value))
+              || (field['controlType'] === InputFieldConfig.radio && !this.checkIsPreviousSame(field['key'], value)))) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
                 const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);
