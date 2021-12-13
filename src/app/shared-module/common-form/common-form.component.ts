@@ -321,9 +321,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
             if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
                 return;
             }
-            if (value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
+            if ((value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
               || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value))
-              || (field['controlType'] === InputFieldConfig.radio && !this.checkIsPreviousSame(field['key'], value)))) {
+              || (typeof value === "string" && !this.checkIsPreviousSame(field['key'], value))
+              || (field['controlType'] === InputFieldConfig.radio && !this.checkIsPreviousSame(field['key'], value)))) 
+              || (typeof value === "boolean" && !this.checkIsPreviousSame(field['key'], value))) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
                 const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);
