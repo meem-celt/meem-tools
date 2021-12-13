@@ -24,6 +24,10 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   topHalfIcons: any;
   pageComponentActions = [];
   wizardName: any;
+  duplicateIcon: string;
+  formName: string;
+  activeUrl: string;
+  urlId: string;
   private routeSub: Subscription;
 
   constructor(
@@ -31,7 +35,6 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
     private dataShare: DataShareService,
     private route: ActivatedRoute,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService,
     private pageConfig: PageComponentActionsService,
     public utilService: UtilsService,
     private formUtilService: FormUtilService
@@ -44,6 +47,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   ngOnInit(): void {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
     this.routeSub = this.route.params.subscribe(params => {
       this.pageId = params['id'];
     });
@@ -59,12 +63,16 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
         this.reconIcon = true;
       }
     });
-    this.pageConfig.getPageComponentActions().subscribe(pageComponents => {
-      let ind = pageComponents.findIndex(el => el.name.includes("wizardName"));
-      if (ind > -1) {
-        this.wizardName = pageComponents[ind];
+    // Enable Duplicate Entity
+    this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {
+      if (result) {
+        let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
+        if (config && config['type']) {
+          this.enableDuplicateIcon = true;
+          this.duplicateIcon = config['icon_class'];
+          this.formName = config['key'];
+        }
       }
-      this.enableDuplicateIcon = this.utilsService.checkRouteToIncludeIcon(pageComponents, "duplicate");
     });
   }
 
@@ -78,19 +86,9 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   }
 
   duplicateEntity() {
-    let activeUrl, urlId, formName;
-    [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-    if (this.wizardName && this.wizardName.hasOwnProperty('name')) {
-      let formDetails = JSON.parse(this.wizardName.name);
-      Object.entries(formDetails['wizardName']).forEach(([key]) => {
-        if (activeUrl.includes(key)) {
-          formName = formDetails['wizardName'][key];
-        }
-      });
-      if (formName) {
-        this.formUtilService.setDuplicateEntityForm(formName, urlId, this.leadId);
+      if (this.formName) {
+        this.formUtilService.setDuplicateEntityForm(this.formName, this.urlId);
       }
-    }
   }
 
   ngOnDestroy() {

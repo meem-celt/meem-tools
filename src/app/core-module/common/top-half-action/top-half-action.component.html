@@ -35,7 +35,7 @@
         </div>
         <div *appPageComponentAction="'duplicateEntity'" class="mr-24 action"> 	
             <a (click)="duplicateEntity()" href="Javascript:;" class="t-12 cg-color" *ngIf="enableDuplicateIcon">
-                <span class="icon2-duplicate ic-16 mr-2"></span>
+                <span class="ic-16 mr-2" [ngClass]="duplicateIcon ? duplicateIcon : '' "></span>
                 <span class="">Duplicate</span>
             </a>
         </div>

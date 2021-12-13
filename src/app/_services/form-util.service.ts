@@ -111,7 +111,6 @@ export class FormUtilService {
         this.pageConfig.getButtonConfig('isEdit').subscribe(async result => {
             if (result) {
                 let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == url)));
-        
                 if (config && config['type']) {
                     let editData = {
                         id: id
@@ -122,34 +121,15 @@ export class FormUtilService {
         });
     }
 
-    setDuplicateEntityForm(formName, id, leadId?:any) {
-        let config;
-        this.pageConfig.getButtonConfig('isSideHeader').subscribe((result: any) => {
-            config = result.find(ele => ele.key == formName);
+    setDuplicateEntityForm(formName: any, id: string) {
+        this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {
+            let config = result.find(ele => ele.key === formName);
             if (config && config.type) {
-                switch (config.type) {
-                    case 'lineItemWizard':
-                        this.utilService.disableCreateorEditButton(config, '/core/leadDetail', leadId).then(isDisabled => {
-                            if (isDisabled) {
-                                if (config['snackbarMessage']) {
-                                    this.utilService.setToast(config['snackbarMessage'], 'error');
-                                }
-                                return;
-                            } else {
-                                this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': true });
-                            }
-                        });
-            
-                        break;
-                    case 'singleEntityFormWizard':
-                        localStorage.removeItem(config.sessionStorage);
-                        this.modalService.show(WizardMainComponent, {
-                            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id, 'duplicateData': true }
-                        });
-            
-                        break;
+                let editData = {
+                    id: id,
+                    duplicateData: true
                 }
+                this.setCreateEntityForm(config, true, editData, {});
             }
         });
     }
