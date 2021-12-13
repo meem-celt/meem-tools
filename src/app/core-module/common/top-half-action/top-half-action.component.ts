@@ -11,7 +11,6 @@ import { Utility } from 'src/app/_helper/utils';
   styleUrls: ['./top-half-action.component.scss']
 })
 export class TopHalfActionComponent implements OnInit {
-  isApproval = false;
   topHalfIcons: any;
   activeUrl: string;
   urlId: string;
