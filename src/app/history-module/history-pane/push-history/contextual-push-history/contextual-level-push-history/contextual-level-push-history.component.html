@@ -2,7 +2,7 @@
 <div *ngIf="contextualLevelHistoryData && loaded">
     <div class="mr-4" *ngIf="contextualLevelHistoryData.tracker_data">
         <app-grid-container [data_dict]="contextualLevelHistoryData.tracker_data"
-            [metaCountDisplay]="contextualLevelHistoryData.tracker_data.length"></app-grid-container>
+            [metaCountDisplay]="2"></app-grid-container>
     </div>
     <div class="contextual-history-scroll pr-4" id="contextual-history-scroll" (scroll)="scroll()">
         <accordion *ngFor="let data of contextualLevelHistoryData.push_history_data; let i = index;">
