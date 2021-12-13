@@ -5,14 +5,14 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { BaseComponent } from 'src/app/base/base.component';
+import { ParentComponent } from 'src/app/parent/parent.component';
 
 @Component({
   selector: 'app-typehead-dropdown',
   templateUrl: './typehead-dropdown.component.html',
   styleUrls: ['./typehead-dropdown.component.scss']
 })
-export class TypeheadDropdownComponent extends BaseComponent implements AfterViewInit {
+export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 

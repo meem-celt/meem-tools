@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-base',
+  selector: 'parent-app',
   template: ''
 })
-export class BaseComponent {
+export class ParentComponent {
 
   constructor() { }
 

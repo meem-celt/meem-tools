@@ -69,7 +69,7 @@ import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
-import { BaseComponent } from './base/base.component';
+import { ParentComponent } from './parent/parent.component';
 
 @NgModule({
   declarations: [
@@ -92,7 +92,7 @@ import { BaseComponent } from './base/base.component';
     SidePaneCommonComponent,
     AnalyticsComponent,
     LoaderComponent,
-    BaseComponent
+    ParentComponent
   ],
   imports: [
     BrowserModule,
