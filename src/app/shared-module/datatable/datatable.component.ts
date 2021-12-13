@@ -931,7 +931,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
       
       case (DatatableConfig.DUPLICATE):
-        this.formUtilService.setDuplicateEntityForm(event.formName, id);
+        this.formUtilService.setDuplicateEntityForm(this.rowAction.key, id);
 
         break;
       // default:

@@ -121,15 +121,15 @@ export class FormUtilService {
         });
     }
 
-    setDuplicateEntityForm(formName: any, id: string) {
+    setDuplicateEntityForm(url: any, id: string) {
         this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {
-            let config = result.find(ele => ele.key === formName);
+            let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == url)));
             if (config && config.type) {
-                let editData = {
+                let duplicateData = {
                     id: id,
                     duplicateData: true
                 }
-                this.setCreateEntityForm(config, true, editData, {});
+                this.setCreateEntityForm(config, true, {}, duplicateData);
             }
         });
     }

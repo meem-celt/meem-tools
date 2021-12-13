@@ -28,6 +28,7 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
   formName: string;
   activeUrl: string;
   urlId: string;
+  icons: any;
   private routeSub: Subscription;
 
   constructor(
@@ -64,31 +65,31 @@ export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy 
       }
     });
     // Enable Duplicate Entity
-    this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {
+    this.pageConfig.getButtonConfig('topHalfIcon').subscribe(async result => {
       if (result) {
-        let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
-        if (config && config['type']) {
-          this.enableDuplicateIcon = true;
-          this.duplicateIcon = config['icon_class'];
-          this.formName = config['key'];
+        let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
+        if (config) {
+          this.icons = config;
         }
       }
     });
+  }
+
+  dynamicFunction(name: string) {
+    this[name]();
   }
 
   ngAfterViewInit() {
     this.cdr.detectChanges();
   }
 
-  toggleRevenueReconcilation() {
+  reconcilePane() {
     //open recon side pane in lead and goal detail page
     this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
   duplicateEntity() {
-      if (this.formName) {
-        this.formUtilService.setDuplicateEntityForm(this.formName, this.urlId);
-      }
+        this.formUtilService.setDuplicateEntityForm(this.activeUrl, this.urlId);
   }
 
   ngOnDestroy() {
