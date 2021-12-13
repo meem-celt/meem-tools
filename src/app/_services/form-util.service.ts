@@ -90,6 +90,23 @@ export class FormUtilService {
                 }
                 // this.dataShare.toggleSidePaneState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
                 break;
+            case 'popupForm':
+                this.dataShare.showDialogBox({
+                    formName: config.key,
+                    ...extraOptions,
+                    actions: [
+                        {
+                            text: "Cancel",
+                            class: "btn btn-light btn-lg sbh-14 d-color mr-2"
+                        }, {
+                            text: "Duplicate",
+                            closeable: false,
+                            class: "btn btn-primary sbh-14 btn-lg",
+                            submit: true
+                        }
+                    ]
+                });
+                break;
             case 'documentUpload':
                 this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
                 break;

@@ -2,6 +2,9 @@ import { Component, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormGroup } from '@angular/forms';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dialog-box',
@@ -14,12 +17,16 @@ export class DialogComponent {
   dialog;
   isSubmit = false;
   submit = 0;
-  param: any;
   form: FormGroup;
-  paramAction: any;
   formConfig: any;
 
-  constructor(private dataShareService: DataShareService, private modalService: BsModalService) {
+  constructor(
+    private dataShareService: DataShareService, 
+    private modalService: BsModalService, 
+    private utilService: UtilsService,
+    private router: Router,
+    private api: ApiService
+  ) {
     this.dataShareService.getDialogBoxState().subscribe(dialog => {
       if (dialog) {
         if (dialog == 'close') {
@@ -52,27 +59,52 @@ export class DialogComponent {
   actionClick(action) {
     this.closeable(action.closeable);
 
-    if (action.param) {
+    if (action.submit) {
       this.submit++;
-      this.paramAction = action;
-    } else {
+    } else if (typeof action.onClick === 'function') {
       action.onClick();
     }
   }
 
   submitForm(event) {
-    let data = this.param;
-    if (!data) {
-      data = {};
+    let url = this.formConfig.url.includes('{0}') ? this.formConfig.url.replace('{0}', this.dialog.id) : (this.formConfig.url + this.dialog.id);
+    let param = event;
+
+    if (this.formConfig.meta['customParamFunction']) {
+      param = this[this.formConfig.meta['customParamFunction']](param);
     }
-    Object.assign(data, event);
-    this.param = data;
-    this.paramAction.onClick(this.param, this.formConfig);
+    
+    this.api.postBaseURL(url, param).subscribe(result => {
+      this.modalRef.hide();
+      this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
+
+      if (this.formConfig.meta['redirectionUrl']) {
+        this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
+      }
+    }, () => {
+      this.modalRef.hide();
+      this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
+    });
   }
 
   formConfigListener(event) {
     if (!this.formConfig) {
       this.formConfig = event;
+      this.dialog.title = event.title;
     }
+  }
+
+  duplicateLead(param) {
+    let copy_depth = 0;
+
+    if (param && param.hasOwnProperty('targeting')) {
+      if (param['targeting']) {
+        copy_depth = 2;
+      } else {
+        copy_depth = 1;
+      }
+    }
+
+    return { copy_depth: copy_depth };
   }
 }
