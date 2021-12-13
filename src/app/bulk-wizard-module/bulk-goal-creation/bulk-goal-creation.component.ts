@@ -48,6 +48,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   validationReady = false;
   isAutoCreate = false;
   isAutoCreateChanged = false;
+  leadType: any;
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
@@ -64,6 +65,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.setAdServerFilters(data['leadType']['name']);
       this.overridePageTitle(data['leadType']['name']);
       this.overrideType(data['leadType']['name']);
+      this.leadType = data['leadType'];
       this.setGoalDefaultDFP();
     }
     this.dataShare.getBulkUploadValidationReady().subscribe(result => {
@@ -139,16 +141,17 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   setGoalDefaultDFP() {
     let params = {
-      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,lineItemType,companionDeliveryOption,goalLimitType',
+      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,lineItemType,companionDeliveryOption,goalLimitType,leadType',
       'depth': 1,
       'noPagination': true
     }
-    this.api.getBaseURL('core/campaignAdTargetDefaultsDFP/?'.concat(this.api.toQueryParams(params))).subscribe(result => {
+    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp'; 
+    this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
       this.goalDefaultDFP.forEach(el => {
         el['campaignType']  = el['lineItemType'];
         return el;
-      })
+      });
     });
   }
 

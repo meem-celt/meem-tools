@@ -1,4 +1,4 @@
-<div [formGroup]="form" class="form-group">
+<div [formGroup]="form" class="form-group" [ngClass]="vertical ? 'm-0' : ''">
   <!-- <label [attr.for]="fields.key" *ngIf="fields.showLabel && fields.key !== 'lineItemOption'" class="ts6">{{fields.label}}</label> -->
   <label [attr.for]="fields.key" class="text-uppercase ts6">
     <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
@@ -16,4 +16,3 @@
     </fieldset>
   </div>
 </div>
-

@@ -9,6 +9,9 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MetaDataAutoPopulateService } from '../single-entity-service/metadata-auto-populate.service';
 import { debounceTime } from 'rxjs/operators';
 import { combineLatest, Subscription } from 'rxjs';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Utility } from 'src/app/_helper/utils';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 
 @Component({
   selector: 'app-wizard-main',
@@ -21,6 +24,7 @@ import { combineLatest, Subscription } from 'rxjs';
 export class WizardMainComponent implements OnInit {
   @Input() name: string;
   @Input() id;
+  @Input() duplicateData;
   @Input() isConfigDisabled: Boolean;
   @Input() errorMessage;
 
@@ -52,11 +56,18 @@ export class WizardMainComponent implements OnInit {
   apiCount = 0;
   isDisabled = false;
   changeListnerSubscriber: Subscription;
+  
+  // Mixpanel
+  activityStartTime = 0;
+  createId;
+
   constructor(private modalService: BsModalService,
     private router: Router,
     private service: ApiService,
     private utilService: UtilsService,
     private dataShare: DataShareService,
+    private mixpanelService: MixpanelService,
+    private fieldCS: FieldControlService,
     private wizardService: MetaDataAutoPopulateService) {
     document.querySelector("body").style.overflow = "hidden";
     this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
@@ -71,6 +82,7 @@ export class WizardMainComponent implements OnInit {
     this.getTabs(this.name);
     this.dataShare.setReloadtargeting(false);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    this.activityStartTime = new Date().getTime();
   }
 
   openModal() {
@@ -88,6 +100,7 @@ export class WizardMainComponent implements OnInit {
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
             this.dataShare.setReloadtargeting(true);
+            this.mixpanelWidgetEvent(false, 'WizardClosed', this.id ? this.id.toString() : '');
             this.ngOnDestroy();
           }
         }
@@ -113,16 +126,25 @@ export class WizardMainComponent implements OnInit {
     if (this.id) {
       if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
         this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+          if (this.duplicateData && result && result['name']) {
+            result['name'] = this.fieldCS.duplicateEntityName(result['name']);
+          }
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
         })
       } else {
         this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
+          if (this.duplicateData && result && result['name']) {
+            result['name'] = this.fieldCS.duplicateEntityName(result['name']);
+          }
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
           this.sessionStorageUpdate = true;
         })
+      }
+      if (this.duplicateData) {
+        this.id = null;
       }
     } else {
       sessionStorage.setItem("wizard", JSON.stringify({}));
@@ -286,25 +308,68 @@ export class WizardMainComponent implements OnInit {
   }
 
   toNavigate(customPostUrlLength, isError, metaDataURL) {
+    let activeUrl, urlId;
+    [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+
     if (this.apiCount === customPostUrlLength) {
-      let successMessage = this.id && metaDataURL['successMessage'] ? metaDataURL['successMessage'].replace('created', 'updated') : metaDataURL['successMessage'];
-      let errorMessage = this.id && metaDataURL['errorMessage'] ? metaDataURL['errorMessage'].replace('created', 'updated') : metaDataURL['errorMessage'];
-      if (this.navigationId && !isError) {
-        setTimeout(() => {
-          if(this.id) {
-            this.dataShare.setReloadtargeting(true);
-          }
-          this.utilService.setToast(successMessage ? successMessage : this.id ? `${this.wizardTitle} updated successfully` : `${this.wizardTitle} created successfully`, 'success');
-        },500);
-        this.apiCount = 0;
-        this.dataShare.setLoaderState({ loading: false });
-        this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
-        this.ngOnDestroy();
+      let successMessage, errorMessage;
+      if (this.id && !this.duplicateData) {
+        if (metaDataURL) {
+          successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'].replace('created', 'updated') : `${this.wizardTitle} updated successfully`;
+          errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'].replace('created', 'updated') : `${this.wizardTitle} could not be updated`;
+        } else {
+          successMessage = `${this.wizardTitle} updated successfully`;
+          errorMessage = `${this.wizardTitle} could not be updated`;
+        }
+        this.redirectToNewlyCreated(successMessage, errorMessage, isError);
+      } else if (this.duplicateData) {
+        if (metaDataURL) {
+          successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'].replace('created', 'duplicated') : `${this.wizardTitle} duplicated successfully`;
+          errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'].replace('created', 'duplicated') : `${this.wizardTitle} could not be duplicated`;
+        } else {
+          successMessage = `${this.wizardTitle} duplicated successfully`;
+          errorMessage = `${this.wizardTitle} could not be duplicated`;
+        }
+        if (activeUrl.includes('leadDetail') || activeUrl.includes('lineItemDetail')|| activeUrl.includes('revenueDrilldown') || activeUrl === '/core') {
+          this.apiCount = 0;
+          this.dataShare.setLoaderState({ loading: false });
+          this.ngOnDestroy();
+          setTimeout(() => {
+            this.dataShare.toggleReloadDatatable(true);
+            (!isError) ? this.utilService.setToast(successMessage, 'success') : this.utilService.setToast(errorMessage, 'error');
+          }, 500);
+        } else {
+          this.redirectToNewlyCreated(successMessage, errorMessage, isError);
+        }
       } else {
-        this.utilService.setToast(errorMessage ? errorMessage : this.id ? `${this.wizardTitle} could not be updated` : `${this.wizardTitle} could not be created`, 'error');
-        this.apiCount = 0;
-        this.dataShare.setLoaderState({ loading: false });
+        if (metaDataURL) {
+          successMessage = metaDataURL['successMessage'];
+          errorMessage = metaDataURL['errorMessage'];
+        } else {
+          successMessage = `${this.wizardTitle} created successfully`;
+          errorMessage = `${this.wizardTitle} could not be created`;
+        }
+        this.redirectToNewlyCreated(successMessage, errorMessage, isError);
       }
+    }
+  }
+
+  redirectToNewlyCreated(successMessage, errorMessage, isError) {
+    if (this.navigationId && !isError) {
+      setTimeout(() => {
+        if (this.id) {
+          this.dataShare.setReloadtargeting(true);
+        }
+        this.utilService.setToast(successMessage, 'success');
+      }, 500);
+      this.apiCount = 0;
+      this.dataShare.setLoaderState({ loading: false });
+      this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+      this.ngOnDestroy();
+    } else {
+      this.utilService.setToast(errorMessage, 'error');
+      this.apiCount = 0;
+      this.dataShare.setLoaderState({ loading: false });
     }
   }
 
@@ -342,10 +407,11 @@ export class WizardMainComponent implements OnInit {
         metaDataURL['url'] = eval(metaDataURL['url']);
       }
       if (newSubmitFormData) {
-        if (this.id && !isTargetingComponent) {
+        if (this.id && !isTargetingComponent && !this.duplicateData) {
           await this.service.putFormDataBaseURL(metaDataURL['url'], this.id, newSubmitFormData).toPromise().then(result => {
             if (result) {
               response = result;
+              this.createId = result.id;
               this.setKeysBasedOnAPIResponse(response, metaDataURL);
               return response;
             }
@@ -353,12 +419,14 @@ export class WizardMainComponent implements OnInit {
             isError = true;
             this.isFormSubmitted = false;
             this.isDisabled = false;
+            this.mixpanelWidgetEvent(false, '', this.id.toString());
             return response;
           });
         } else {
           await this.service.postBaseURL(metaDataURL['url'], newSubmitFormData).toPromise().then(result => {
             if (result) {
               response = result;
+              this.createId = result.id;
               this.setKeysBasedOnAPIResponse(response, metaDataURL);
               return response;
             }
@@ -366,6 +434,9 @@ export class WizardMainComponent implements OnInit {
             isError = true;
             this.isFormSubmitted = false;
             this.isDisabled = false;
+            if (!isTargetingComponent) {
+              this.mixpanelWidgetEvent(false, '', '');
+            }
             return response;
           });
         }
@@ -382,7 +453,7 @@ export class WizardMainComponent implements OnInit {
       let submitFormData;
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
       let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-      if (this.id) {
+      if (this.id && !this.duplicateData) {
         // Pass ID as parameter in body
         submitFormData = { id: parseInt(this.id, 0) };
 
@@ -394,7 +465,7 @@ export class WizardMainComponent implements OnInit {
             }
           });
         }
-      } else {
+      } else if(!this.id || (this.id && this.duplicateData)){
         submitFormData = data;
         fieldsProcessed.push('targetingJSON');
         Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
@@ -411,11 +482,15 @@ export class WizardMainComponent implements OnInit {
             apiOrderingSeqArr.forEach(element => {
               this.apiCount += 1;
               this.createEditWizardData(element, submitFormData, api_urls.length);
+              if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(true, 'NA', this.createId);
+              }
             });
           } else {
             if (urlCount === 1) {
               this.apiCount += 1;
               await this.createEditWizardData(api_urls[0], submitFormData, api_urls.length);
+              this.mixpanelWidgetEvent(true, 'NA', this.createId);
             }
           }
         }, Promise.resolve(0)));
@@ -467,7 +542,7 @@ export class WizardMainComponent implements OnInit {
   }
 
   checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey) {
-    if (this.id && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
+    if (this.id && !this.duplicateData && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
       event.value[lookUpKey] = null;
       this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
     } else {
@@ -533,5 +608,12 @@ export class WizardMainComponent implements OnInit {
       const meta = this.activeWizardTab.meta['setcampaignAdTargetDefaults'];
       this.wizardService.setcampaignAdTargetDefaults(event, meta);
     }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let type = this.id ? 'Update' : 'Create';
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
   }
 }

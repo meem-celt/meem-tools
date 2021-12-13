@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -15,23 +15,28 @@ export class ToggleFieldComponent implements AfterViewInit {
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
 
-  constructor(private cdr: ChangeDetectorRef) {
-    document.documentElement.style.setProperty('--toggleFieldTransformValue', "65px");
-  }
+  @ViewChild('toggle') toggleRef: ElementRef;
+
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
-    this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
-      if (value !== undefined) {
-        this.active = Boolean(value);
+      if (this.form.controls[this.fields.key].value !== undefined) {
+        this.active = Boolean(this.form.controls[this.fields.key].value);
       }
-    });
-    this.setCustom();
-    setTimeout(() => {
-      this.setCustomValue();
-    }, 500);
+      this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+        if (value!== undefined) {
+          this.active = Boolean(value);
+        }
+      });
+      this.setCustom();
+      setTimeout(() => {
+        this.setCustomValue();
+      }, 500);
   }
 
   setCustom() {
+    this.toggleRef.nativeElement.style.width = '90px';
+
     if (this.fields.metaData) {
       if (this.fields.metaData['activeName']) {
         this.activeName = this.fields.metaData['activeName'];
@@ -40,10 +45,12 @@ export class ToggleFieldComponent implements AfterViewInit {
         this.inActiveName = this.fields.metaData['inActiveName'];
       }
       if (this.fields.metaData['width']) {
-        this.width = this.fields.metaData['width'];
-        document.documentElement.style.setProperty('--toggleFieldTransformValue', (this.width - 25).toString().concat("px"));
+        this.toggleRef.nativeElement.style.width = this.fields.metaData['width'] + 'px';
       }
     }
+    setTimeout(() => {
+      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (this.toggleRef.nativeElement.getBoundingClientRect().width - 24).toString().concat('px'));
+    }, 500);
   }
 
   setCustomValue() {

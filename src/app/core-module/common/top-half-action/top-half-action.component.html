@@ -1,44 +1,19 @@
 <div class="d-flex flex-row align-items-center justify-content-end">
     <div class="px-0 d-flex flex-row justify-content-end col-9">
-        <div class="hover-options loadingAnim">
-            <div class="d-flex flex-row justify-content-end align-items-center">
-                <!-- <div *ngIf="!hideIcon" class="mr-24 action">
-            <a href="Javascript:;" class="cg-color">
-                <span
-                    class="d-flex align-items-center justify-content-center rounded-circle icon2-pinboard ic-12 oval align-middle"></span></a>
-        </div> -->
-                <!-- <div class="mr-24 action">
-            <a href="Javascript:;" class="t-12 cg-color">
-                <span class="icon2-download ic-16 mr-2"></span>
-                <span class="">Download</span>
-            </a>
-        </div> -->
-                <!-- <div class="mr-5 action">
-            <a href="Javascript:;" class="t-12 cg-color">
-                <span class="icon2-archive ic-16 mr-2"></span>
-                <span class="">Archive</span>
-            </a>
-        </div>
-        <div *ngIf="!hideIcon" class="mr-24 action">
-            <a href="Javascript:;" class="t-12 cg-color">
-                <span class="icon2-duplicate ic-16 mr-2"></span>
-                <span class="">Duplicate</span>
-            </a>
-        </div>
-        <div class="action">
-            <a href="Javascript:;" class="t-12 cg-color">
-                <span class="icon2-delete ic-16 mr-2"></span>
-                <span class="">Delete</span>
-            </a>
-        </div> -->
-            </div>
-        </div>
         <div class="d-flex flex-row justify-content-end align-items-center">
-            <span *appPageComponentAction="'reconcilePane'">
-                <div class="action" (click)="toggleRevenueReconcilation()" *ngIf="reconIcon">
+            <span *appPageComponentAction="'duplicateEntity'" class="mr-24 action">
+                <div *ngIf="topHalfIcons.includes('duplicate')" (click)="duplicateEntity()">
+                    <a href="Javascript:;" class="t-12 cg-color">
+                        <span class="icon2-duplicate ic-16 mr-2 align-middle"></span>
+                        <span>Duplicate</span>
+                    </a>
+                </div>
+            </span>
+            <span *appPageComponentAction="'reconcilePane'" class="action">
+                <div *ngIf="topHalfIcons.includes('reconcile')" (click)="toggleRevenueReconcilation()">
                     <a href="Javascript:;" class="t-12 cg-color">
                         <span class="icon2-recon ic-16 mr-2 align-middle"></span>
-                        <span class="">Reconcile Revenue</span>
+                        <span>Reconcile Revenue</span>
                     </a>
                 </div>
             </span>

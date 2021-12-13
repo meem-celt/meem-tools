@@ -5,7 +5,6 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
-import { format } from 'date-fns';
 import { ActivatedRoute, Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
@@ -51,7 +50,7 @@ export class UploadModalComponent {
   isScreenshotComponent;
   isChannelsComponent;
   isSidePaneEditMode;
-
+  noRedirection: boolean = false;
   // Copy for maintaining state of modal.
   copiedFiles = [];
   copiedDocumentIds = [];
@@ -85,7 +84,7 @@ export class UploadModalComponent {
           this.insidePane = true;
         }
         this.formGroupName = result['formGroupName'];
-        this.parentRecordId = result['recordId']
+        this.parentRecordId = result['recordId'];
         this.isNewRecord = result['recordId']? false: true;
         this.isGenericComponent = result['isGenericComponent'];
         this.isChannelsComponent = result['isChannelsComponent'];
@@ -122,6 +121,11 @@ export class UploadModalComponent {
 
     this.navigateIdSubscription = this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
       if (result['navigateId'] !== '') {
+        if (result['noRedirection']) {
+          this.noRedirection = true;
+        }else{
+          this.noRedirection = false;
+        }
         this.routeURL = result['navigationUrl'];
         this.navigateId = result['navigateId'];
         this.submitForm(true);
@@ -202,6 +206,7 @@ export class UploadModalComponent {
     }
     this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId });
     this.navigateId = '';
+    this.routeURL = '';
     this.dataShare.closeDialogBox();
     this.dataShare.setLoaderState({ loading: false });
   }
@@ -224,7 +229,6 @@ export class UploadModalComponent {
       this.dataShare.setLoaderState({ loading: false });
       return;
     }
-    let lead = localStorage.getItem('leadId');
     let form;
 
     this.successUpload = 0;
@@ -263,7 +267,7 @@ export class UploadModalComponent {
             } else {
               form = new FormData();
               form.append('name', doc['name']);
-              form.append('lead', lead);
+              form.append('lead', this.parentRecordId);
             }
           }
         }
@@ -303,7 +307,6 @@ export class UploadModalComponent {
     if (!this.insidePane) {
       this.dataShare.setLoaderState({ loading: true });
     }
-    let lead;
     let form;
     this.successUpload = 0;
     this.overallForm.setErrors({ 'invalid': true });
@@ -311,6 +314,16 @@ export class UploadModalComponent {
     this.pageId = routes[routes.length - 1];
     this.isNewRecord = (!isNaN(Number(this.pageId)) || !isNaN(Number(this.parentRecordId)))? false: true;
 
+    let currentId;
+
+    if (this.insidePane && this.navigateId) {
+      currentId = this.navigateId;
+    } else if (!isNaN(this.pageId)) {
+      currentId = this.pageId;
+    } else {
+      currentId = this.parentRecordId;
+    }
+  
     if (this.isNewRecord) { //Submit logic for new records
       if(uploadAfterCreation) {
         this.files = [...this.copiedFiles];
@@ -321,12 +334,6 @@ export class UploadModalComponent {
       }
     }
 
-    if (this.insidePane && this.navigateId) {
-      lead = this.navigateId;
-    } else {
-      lead = localStorage.getItem('leadId');
-    }
-
     // Upload each of the files.
     if (this.overallForm.value.length > 0) {
       this.uploadOverallFormLength = this.overallForm.value.length;
@@ -334,13 +341,14 @@ export class UploadModalComponent {
         this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
       }
       this.overallForm.value.forEach((doc, index) => {
+        
         if (doc['roNumber']) {
           form = new FormData();
           const values = this.fieldCS.toValues(this.formFields, doc)
           form = this.fieldCS.toFormDataFromJSON(values);
           form.append('document', this.files[index], this.files[index]['name']);
           this.checkForMetaParams(form, doc);
-          form.append('lead', lead);
+          form.append('lead', currentId);
         } else {
           if (this.isGenericComponent) {
             if (this.isScreenshotComponent) {
@@ -368,7 +376,7 @@ export class UploadModalComponent {
               form = new FormData();
               form.append('document', this.files[index], this.files[index]['name']);
               form.append('name', doc['name']);
-              form.append('lead', lead);
+              form.append('lead', currentId);
             }
           }
         }
@@ -426,7 +434,13 @@ export class UploadModalComponent {
       // if (this.isSidePaneEditMode) {
         this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
       // }
-      this.closeModal();
+      if(!this.noRedirection){
+        this.closeModal();
+      }else{
+        this.navigateId = '';
+        this.dataShare.closeDialogBox();
+        this.dataShare.setLoaderState({ loading: false });
+      }
     }
   }
 

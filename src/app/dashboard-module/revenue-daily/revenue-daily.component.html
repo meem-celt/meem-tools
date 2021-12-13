@@ -1,0 +1,38 @@
+<app-skelton-loader *ngIf="!initialLoad" height="412" backgroundColor="#2E3146"
+    backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div class="revenue-chart d-flex" [ngClass]="expand ? 'full-height': ''">
+    <div class="loadingAnim row options-row m-0">
+        <div class="col-6">
+            <span class="pw-color sbh-14">Revenue:</span>
+            <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dropdownMetrics"
+                [defaultOption]="selectedMetric" (optionChanged)="changeMetric($event)"></app-dashboard-dropdown>
+        </div>
+        <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
+            <div class="date-toggler row mr-3">
+                <a [ngClass]="lineGraph ? 'active' : ''" (click)="lineGraph = true" class="option t-10">
+                    <img src="./assets/images/icons/Line-Graph/line-graph.svg" class="op-5">
+                </a>
+                <a [ngClass]="lineGraph ? '' : 'active'" (click)="lineGraph = false" class="option t-10">
+                    <img src="./assets/images/icons/Bar-Graph/bar-graph.svg" class="op-5" style="height: 11px;">
+                </a>
+            </div>
+
+            <span *ngIf="lineGraph === true" class="l-color icon2-calendar mt-45p fs-12"></span>
+            <span *ngIf="lineGraph === true" class="l-color t-12 ml-2 mt-45p fs-12">Year</span>
+
+            <div *ngIf="lineGraph === false" class="dropdown d-flex align-items-center ml-2 t-12">
+                <span class="l-color icon2-calendar"></span>
+                <app-dashboard-dropdown [dashboardLarge]="true" [dropdownOptions]="dateRangeDropdown" [defaultOption]="selectedDateRange"
+                    (optionChanged)="changeDateRange($event)"></app-dashboard-dropdown>
+            </div>
+            <a class="cursor" (click)="toggleExpand()"><span class="ic-16 l-color ml-3"
+                    [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
+        </div>
+    </div>
+    <div>
+        <app-revenue-line-daily *ngIf="lineGraph === true" [selectedMetrics]="selectedMetric" (changedDimensionMetric)="selectedDimensionMetric=$event;"
+            [graphHeight]="graphHeight" (optionChanged)="changeMetric($event)" (isResultArrived)="isResultArrived($event)" [overallParams]="overallParams" [selectedDimensionMetric]="selectedDimensionMetric"></app-revenue-line-daily>
+        <app-revenue-bar-daily *ngIf="lineGraph === false" [selectedMetrics]="selectedMetric" (changedDimensionMetric)="selectedDimensionMetric=$event;" [selectedTime]="selectedTime"
+            [graphHeight]="graphHeight" (optionChanged)="changeMetric($event)" (isResultArrived)="isResultArrived($event)"  [overallParams]="overallParams" [selectedDimensionMetric]="selectedDimensionMetric"></app-revenue-bar-daily>
+    </div>
+</div>

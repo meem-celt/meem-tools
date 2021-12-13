@@ -95,10 +95,13 @@ export class GoalDetailComponent implements OnInit {
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.goalId = params['id'];
+
+      if (this.goalId) {
+        this.getGoalDetailsData();
+        this.getGoalTargetingData();
+        this.getSummaryData();
+      }
     });
-    this.getGoalDetailsData();
-    this.getGoalTargetingData();
-    this.getSummaryData();
   }
 
   onExpandDeliveryStatus(event) {

@@ -21,6 +21,7 @@ export class FilePreviewComponent {
   @Input() isGenericComponent;
   @Input() isScreenShotComponent;
   @Input() title = '';
+  @Input() isConfigDisabled = false;
   currentDoc = 0;
 
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;
@@ -56,41 +57,51 @@ export class FilePreviewComponent {
   }
 
   openEditModal() {
-    this.closeModal();
-    let routes = this.router.url.split('/');
-    const pageId = routes[routes.length - 1];
-    this.dataShare.setUploadModal({ 
-      'isOpened': true, 
-      'formGroupName': this.docFormGroup, 
-      'docs': [...this.docs], 
-      'currentDoc': this.currentDoc, 
-      'isGenericComponent': this.isGenericComponent, 
-      'isScreenShotComponent': this.isScreenShotComponent,
-      'recordId':  pageId
-    });
+    if (this.isConfigDisabled) {
+      this.utilService.clearToast();
+      this.utilService.setToast('Approvals need to be revoked to edit this document', 'error');
+    } else {
+      this.closeModal();
+      let routes = this.router.url.split('/');
+      const pageId = routes[routes.length - 1];
+      this.dataShare.setUploadModal({ 
+        'isOpened': true, 
+        'formGroupName': this.docFormGroup, 
+        'docs': [...this.docs], 
+        'currentDoc': this.currentDoc, 
+        'isGenericComponent': this.isGenericComponent, 
+        'isScreenShotComponent': this.isScreenShotComponent,
+        'recordId':  pageId
+      });
+    }
   }
 
   openDeleteModal() {
-    this.dataShare.showDialogBox({
-      icon: "icon2-warning",
-      title: "Delete " + this.title,
-      irreversible: true,
-      message: 'Are you sure you want to delete this ' + this.title + '?',
-      actions: [
-        {
-          text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
-        }, {
-          text: "Delete",
-          closeable: false,
-          class: "btn btn-danger sbh-14 btn-lg",
-          onClick: () => {
-            this.deleteDoc();
+    if (this.isConfigDisabled) {
+      this.utilService.clearToast();
+      this.utilService.setToast('Approvals need to be revoked to delete this document', 'error');
+    } else {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title: "Delete " + this.title,
+        irreversible: true,
+        message: 'Are you sure you want to delete this ' + this.title + '?',
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {}
+          }, {
+            text: "Delete",
+            closeable: false,
+            class: "btn btn-danger sbh-14 btn-lg",
+            onClick: () => {
+              this.deleteDoc();
+            }
           }
-        }
-      ]
-    });
+        ]
+      });
+    }
   }
 
   viewFullSize(url) {

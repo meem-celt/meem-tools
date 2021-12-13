@@ -19,7 +19,7 @@ import { Utility } from 'src/app/_helper/utils';
   }
 })
 
-export class ProposalDetailComponent {
+export class ProposalDetailComponent implements OnInit {
   @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
@@ -49,12 +49,6 @@ export class ProposalDetailComponent {
         private preferences: PrefrencesService,
         private utilService: UtilsService,
         private breadcrumbService: BreadcrumbService) {
-        this.route.params.subscribe(params => {
-            this.id = params['id'];
-            this.getBaseData();
-            this.getMetaData();
-        });
-
         this.dataShare.getGoalPane().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
@@ -75,6 +69,17 @@ export class ProposalDetailComponent {
                 } else {
                   document.querySelector("body").style.overflow = "auto";
                 }
+            }
+        });
+    }
+
+    ngOnInit() {
+        this.route.params.subscribe(params => {
+            this.id = params['id'];
+
+            if (this.id) {
+                this.getBaseData();
+                this.getMetaData();
             }
         });
     }

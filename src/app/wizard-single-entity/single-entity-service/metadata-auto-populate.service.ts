@@ -174,7 +174,15 @@ export class MetaDataAutoPopulateService {
           this.isSetCampaignAdTargetDefaultsDFP = true;
           let wizard = JSON.parse(sessionStorage.getItem("wizard"));
           if (wizard && wizard[meta['lookUpServerKey']] && wizard[meta['lookUpServerKey']]['name'] === meta['lookUpServerValue']) {
-            this.service.getBaseURL(meta['url'] + res['id']).subscribe(data => {
+            let params = {};
+            if (wizard && meta['lookUpForExtarparams']) {
+              meta['lookUpForExtarparams'].forEach(param => {
+                  if(wizard && wizard[param['key']] && wizard[param['key']].hasOwnProperty("id")) {
+                       params[param['value']] = wizard[param['key']]['id'];
+                  }
+              });
+            }
+            this.service.getBaseURL(meta['url'] + res['id'] + '&' + this.service.toQueryParams(params)).subscribe(data => {
               if (data && data.results && data.results.length > 0) {
                 let filterRes = data.results.filter(el => { if (el && el[lookUpKey]) { delete el[lookUpKey] } return el });
                 let mappingObj = meta['mappingObj'];
@@ -185,11 +193,17 @@ export class MetaDataAutoPopulateService {
                 if (filterRes && filterRes.length > 0) {
                   Object.keys(filterRes[0]).forEach(key => {
                     if (event.controls[key] && key !== lookUpKey) {
-                      const value = {
-                        'id' : filterRes[0][key]['id'],
-                        'name' : filterRes[0][key]['name']
+                      if ((filterRes && filterRes[0] && filterRes[0][key])) {
+                        if (filterRes[0][key].hasOwnProperty("id") && filterRes[0][key].hasOwnProperty("name")) {
+                          const value = {
+                            'id': filterRes[0][key]['id'],
+                            'name': filterRes[0][key]['name']
+                          }
+                          event.controls[key].setValue(value);
+                        } else {
+                          event.controls[key].setValue(filterRes[0][key]);
+                        }
                       }
-                      event.controls[key].setValue(value);
                     }
                   });
                 }

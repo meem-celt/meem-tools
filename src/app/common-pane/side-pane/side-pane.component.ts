@@ -604,11 +604,17 @@ export class SidePaneComponent implements OnInit, OnChanges {
               this.dataShare.toggleReloadDatatable(true);
               this.saved = true;
               this.closeNav(result.id);
+            }else{
+              if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
+                localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
+              }
+              this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': result.id ,'noRedirection':true});
             }
           }
-          this.dataShare.toggleReloadDatatable(true);
           this.reset();
           this.disabled = false;
+          this.dataShare.setLoaderState({ loading: false });
+          this.dataShare.toggleReloadDatatable(true);
           this.cdr.detectChanges();
         }, (error) => {
           this.utilService.setErrors(error,this.title);

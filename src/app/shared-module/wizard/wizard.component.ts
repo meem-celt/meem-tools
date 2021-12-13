@@ -4,6 +4,7 @@ import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { WizardService } from './_service/wizard.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-wizard',
@@ -35,8 +36,12 @@ export class WizardComponent {
   pageName;
   createAnother: Boolean = false;
   isConfigDisabled:Boolean;
+  isDuplicateData:Boolean;
   errorMessage;
   disable = false;
+  
+  // Mixpanel
+  activityStartTime = 0;
 
   @ViewChild('wizardModal', { static: true }) wizardModal;
 
@@ -44,6 +49,7 @@ export class WizardComponent {
     private modalService: BsModalService,
     private service: ApiService,
     private dataShare: DataShareService,
+    private mixpanelService: MixpanelService,
     private wizardService: WizardService
   ) {
     this.wizardStateSubscription = this.dataShare.getWizardState().subscribe(state => {
@@ -64,6 +70,7 @@ export class WizardComponent {
         this.createAnother = state['createAnother'];
         this.isConfigDisabled = state['isConfigDisabled'];
         this.errorMessage = state['errorMessage'];
+        this.isDuplicateData = state['duplicateData'];
         document.querySelector("body").style.overflow = "hidden";
       } else {
         document.querySelector("body").style.overflow = "auto";
@@ -75,6 +82,7 @@ export class WizardComponent {
         this.dataObj = {};
       }
     })
+    this.activityStartTime = new Date().getTime();
   }
 
 
@@ -179,6 +187,7 @@ export class WizardComponent {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
+            this.mixpanelWidgetEvent(false, 'WizardClosed', this.id ? this.id.toString() : '');
             this.confirmModalCloseFunc();
           }
         }
@@ -191,6 +200,13 @@ export class WizardComponent {
     this.dataObj = {};
     this.dataShare.setWizardRightClick({ right: false, index: 0 });
     this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true, keyboard: false });
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let type = this.id ? 'Update' : 'Create';
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.wizardEvent('Line Item', type, success, error, id, timeTaken);
   }
 
   ngOnDestroy() {
