@@ -11,7 +11,7 @@
                 class="t-14 pw-color ml-2 text-capitalize">{{ getTitle(widget,i) }}</span>
         </div>
         <div class="row loadingAnim">
-            <div class="col-4 vertical-line-end cursor" [ngClass]="getCustomCss(data,'div')" *ngFor="let data of sortArrayAsc(widget)" (click)="getDynamicTab(data.key)">
+            <div class="col-4 cursor" [ngClass]="getCustomCss(data,'div')" *ngFor="let data of sortArrayAsc(widget)" (click)="getDynamicTab(data.key)">
                 <span class="t-18" [ngClass]="getCustomCss(data,'span1')"> {{ data.count }}</span>
                 <span class="sbh-10 mt-1" [ngClass]="getCustomCss(data,'span2')" appEllipses>{{data.name}}
                     <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>

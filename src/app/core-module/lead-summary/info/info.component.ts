@@ -102,9 +102,10 @@ export class InfoComponent implements OnInit {
   getCustomCss(data, element) {
     switch (element) {
       case 'div':
-        if (data.xpos === "0" && data.ypos === "0") { return 'danger' }
-        else if (data.xpos === "1" && data.ypos === "1") { return 'warning' }
+        if (data.xpos === "0" && data.ypos === "0") { return 'danger vertical-line-end ' }
+        else if (data.xpos === "1" && data.ypos === "1") { return 'warning vertical-line-end ' }
         else if (data.xpos === "2" && data.ypos === "2") { return 'info' }
+        else if (data.ypos !== "2") { return 'vertical-line-end bgcolor' }
         else return 'bgcolor';
       case 'span1': 
         if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
