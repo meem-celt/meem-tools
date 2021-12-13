@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { Utility } from 'src/app/_helper/utils';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-top-half-action',
@@ -20,7 +21,8 @@ export class TopHalfActionComponent implements OnInit {
     private router: Router,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
-    private formUtilService: FormUtilService
+    private formUtilService: FormUtilService,
+    private api: ApiService
   ) { }
 
   ngOnInit(): void {
@@ -31,6 +33,24 @@ export class TopHalfActionComponent implements OnInit {
         let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
         if (config) {
           this.icons = config;
+
+          this.icons.forEach((icon, index) => {
+            let disabled = false;
+        
+            if (icon.meta['checkIfButtonDisabled']) {
+              this.api.getBaseURL(icon.meta['checkIfButtonDisabled']['url'] + this.urlId).toPromise().then(res => {
+                if (res && res.results && res.results.length > 0) {
+                  disabled = true;
+                }
+              }, err => {
+                if (err) {
+                  disabled = false;
+                }
+              });
+            }
+        
+            this.icons[index]['disabled'] = disabled;
+          });
         }
       }
     });
