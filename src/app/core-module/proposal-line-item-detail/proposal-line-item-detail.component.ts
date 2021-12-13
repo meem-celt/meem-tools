@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
+import { OnInit, ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -16,7 +16,7 @@ import { Utility } from 'src/app/_helper/utils';
     class: 'd-flex container-fluid'
   }
 })
-export class ProposalLineItemDetailComponent {
+export class ProposalLineItemDetailComponent implements OnInit {
 
   id: number;
   data: any;
@@ -61,14 +61,20 @@ export class ProposalLineItemDetailComponent {
         this.editButtonToggle = result['isOpened'];
       }
     });
+    document.documentElement.style.setProperty('--cards-columns-count', '4');
+  }
+
+  ngOnInit() {
     
     this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getData();
-      this.getMetaData();
-      this.getTargetingDetail();
+
+      if (this.id) {
+        this.getData();
+        this.getMetaData();
+        this.getTargetingDetail();
+      }
     });
-    document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
 
   getTargetingDetail() {
