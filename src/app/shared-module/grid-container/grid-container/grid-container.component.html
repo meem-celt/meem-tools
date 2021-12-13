@@ -4,7 +4,7 @@
     <span *ngIf="data.name">
       <div class="t-12 d-color" *ngIf="data.value" style="max-width: 150px;" appEllipses placement="left">{{ data.value
         }}</div>
-      <div class="t-12 d-color" *ngIf="!data.value">-</div>
+      <div class="t-12 d-color empty-value" *ngIf="!data.value"></div>
       <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
     </span>
     <div *ngIf="!data.name && !data.value" class="meta-empty-box-white w-100 h-100"></div>
