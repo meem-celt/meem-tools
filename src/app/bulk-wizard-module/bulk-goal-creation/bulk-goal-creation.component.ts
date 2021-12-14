@@ -76,8 +76,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       }
     });
 
-    if (this.tabConfig && this.tabConfig['meta'] && this.tabConfig['meta']['deleteAllowedCheck']) {
-      this.deleteAllowedCheckConfig = this.tabConfig['meta']['deleteAllowedCheck'];
+    if (this.tabConfig && this.tabConfig['meta'] && this.tabConfig['meta']['deleteAllowedCheck'] && this.tabConfig['meta']['deleteAllowedCheck'][this.bulkOperationType]) {
+      this.deleteAllowedCheckConfig = this.tabConfig['meta']['deleteAllowedCheck'][this.bulkOperationType];
     }
   }
 

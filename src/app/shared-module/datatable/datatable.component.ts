@@ -1195,10 +1195,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  deleteAllowedCheck(id: string, url: string) {
+  async deleteAllowedCheck(id: string, url: string) {
     if (this.deleteAllowedCheckConfig) {
       let deleteAllowed = true;
-      this.deleteAllowedCheckConfig.forEach(async config => {
+      for (let i = 0; i < this.deleteAllowedCheckConfig.length; i++) {
+        let config = this.deleteAllowedCheckConfig[i];
         await this.service.getBaseURL(config['url'] + id).toPromise().then(result => {
           if (result && result['results'] && result['results'][0] && (!config['checkField'] || result['results'][0][config['checkField']])) {
             this.dataShare.closeDialogBox();
@@ -1214,7 +1215,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (!deleteAllowed) {
           return;
         }
-      });
+      }
     }
     
     this.delete(id, url);

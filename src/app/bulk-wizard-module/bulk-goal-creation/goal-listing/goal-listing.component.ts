@@ -364,10 +364,11 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
   }
 
-  deleteAllowedCheck(server, index) {
+  async deleteAllowedCheck(server, index) {
     if (this.deleteAllowedCheckConfig) {
       let deleteAllowed = true;
-      this.deleteAllowedCheckConfig.forEach(async config => {
+      for (let i = 0; i < this.deleteAllowedCheckConfig.length; i++) {
+        let config = this.deleteAllowedCheckConfig[i];
         await this.api.getBaseURL(config['url'] + this.getGoals(server)[index]['id']).toPromise().then(result => {
           if (result && result['results'] && result['results'][0] && (!config['checkField'] || result['results'][0][config['checkField']])) {
             this.dataShare.closeDialogBox();
@@ -383,7 +384,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
         if (!deleteAllowed) {
           return;
         }
-      });
+      }
     }
     
     this.deleteTrigger(server.id, index);
