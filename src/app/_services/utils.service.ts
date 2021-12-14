@@ -253,19 +253,24 @@ export class UtilsService {
     return error;
   }
 
-  checkRouteToIncludeIcon(pageComponents, iconName: string) {
-    let topHalfIcons, flag = false;
+  checkRouteToIncludeIcon(pageComponents) {
+    let enableIcons = [];
+    let topHalfIcons = {};
     let index = pageComponents.findIndex(el => el.name.includes("topHalfIcons"));
+
     if (index > -1) {
-      let str = pageComponents[index];
-      topHalfIcons = JSON.parse(str.name);
-      topHalfIcons['topHalfIcons'][iconName].forEach(route => {
-        if (this.router.url.includes(route)) {
-          flag = true;
-        }
+      topHalfIcons = JSON.parse(pageComponents[index].name);
+      let icons = Object.keys(topHalfIcons['topHalfIcons']);
+      icons.forEach(icon => {
+        topHalfIcons['topHalfIcons'][icon].forEach(route => {
+          if (this.router.url.includes(route)) {
+            enableIcons.push(icon);
+          }
+        });
       });
     }
-    return flag;
+
+    return enableIcons;
   }
 
   getFormNameFromUrl(url) {

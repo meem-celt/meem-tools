@@ -93,7 +93,6 @@ import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goa
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
-import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from './wizard/wizard.component';
 import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
@@ -144,6 +143,7 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
@@ -274,6 +274,7 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
+    CheckboxComponent,
     FormatTimePipe,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
@@ -296,7 +297,6 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     SnackbarModule,
     RouterModule,
     TooltipModule.forRoot(),
-    DialogBoxModule,
     AccordionModule.forRoot(),
     CommonFormsModule
   ],

@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
@@ -19,7 +19,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
     class: 'd-flex container-fluid'
   }
 })
-export class LineItemDetailComponent {
+export class LineItemDetailComponent implements OnInit {
   id: number;
   data: any;
   end = 3;
@@ -109,14 +109,20 @@ export class LineItemDetailComponent {
         }, 500);
       }
     })
-    this.route.params.subscribe(params => {
-      this.id = params['id'];
-      this.getData();
-      this.getMetaData();
-      this.getLineItemDetails();
-    });
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
     document.documentElement.style.setProperty('--cards-columns-count', '4');
+  }
+
+  ngOnInit() {
+    this.route.params.subscribe(params => {
+      this.id = params['id'];
+
+      if (this.id) {
+        this.getData();
+        this.getMetaData();
+        this.getLineItemDetails();
+      }
+    });
   }
 
   getLineItemDetails() {

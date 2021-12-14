@@ -31,6 +31,7 @@ import { ImageUploadField } from '../image-upload/image-upload';
 import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
+import { CheckboxField } from '../checkbox/checkbox.field';
 import { format, parse } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -198,6 +199,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.contact):
         control = new ContactField(field);
+        break;
+      case (InputFieldConfig.checkbox):
+        control = new CheckboxField(field);
         break;
       default:
         control = null;
@@ -743,6 +747,8 @@ export class FieldControlService {
     }
     if (value.hasOwnProperty('name')) {
       additionalFormName += field['key'].toString().concat('_', value['name'].toString());
+    } else if (field['controlType'] === InputFieldConfig.radio) {
+      additionalFormName += field['key'].toString().concat('_', value.toString().replaceAll(' ', ''));
     } else {
       additionalFormName += field['key'].toString().concat('_', value.toString());
     }
