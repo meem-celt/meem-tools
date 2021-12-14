@@ -178,36 +178,45 @@ export class UtilsService {
   }
 
   async disableCreateorEditButton(buttonConfig, activeUrl, entityId ?: any) {
-    let isDisabled = false;
+    let returnDisabled = {
+      'isDisabled': false,
+      'snackbarMessage': '',
+      'open': true
+    };
     const activeRoute = this.router.url.split('/');
     const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
       let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
       const routerlist = meta['routerList'];
       if (routerlist) {
-        let matchRoute = activeUrl === 'editFromSidePane' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+        let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
         if (matchRoute && matchRoute.length > 0) {
           await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
             if (res && res.results) {
-              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField']) && !res.results[0]) {
-                isDisabled = true;
-                if (meta['snackbarMessage']) {
-                  await this.setClientNameConventionForSentence(meta['snackbarMessage']).then(msg => {
-                    buttonConfig['snackbarMessage'] = msg ? msg : meta['snackbarMessage'];
-                  });
+              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
+                returnDisabled['isDisabled'] = true;
+                returnDisabled['open'] = !(meta['open'] === false);
+                if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
+                  if (res.results[0][meta['snackbarUrl']['field']]) {
+                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
+                  } else {
+                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+                  }
+                } else if (meta['snackbarMessage']) {
+                  returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
                 }
               }
-              return isDisabled;
+              return returnDisabled;
             }
           }, err => {
             if (err) {
-              isDisabled = false;
+              returnDisabled['isDisabled'] = false;
             }
           });
         }
       }
     }
-    return isDisabled;
+    return returnDisabled;
   }
 
   async setClientNameConventionForSentence(error) {
