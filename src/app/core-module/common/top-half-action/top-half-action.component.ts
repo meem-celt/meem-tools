@@ -34,19 +34,19 @@ export class TopHalfActionComponent implements OnInit {
         if (config) {
           this.icons = config;
 
-          this.icons.forEach((icon, index) => {
+          this.icons.forEach(async (icon, index) => {
             let disabled = false;
         
-            if (icon.meta['checkIfButtonDisabled']) {
-              this.api.getBaseURL(icon.meta['checkIfButtonDisabled']['url'] + this.urlId).toPromise().then(res => {
-                if (res && res.results && res.results.length > 0) {
-                  disabled = true;
-                }
-              }, err => {
-                if (err) {
-                  disabled = false;
-                }
-              });
+            if (icon.meta && icon.meta['checkIfButtonDisabled']) {
+              let checkIfButtonDisabled = icon.meta['checkIfButtonDisabled'].find(el => el.route == this.activeUrl);
+
+              if (checkIfButtonDisabled) {
+                await this.api.getBaseURL(checkIfButtonDisabled['url'] + this.urlId).toPromise().then(res => {
+                  if (res && res.results && res.results.length > 0) {
+                    disabled = true;
+                  }
+                });
+              }
             }
         
             this.icons[index]['disabled'] = disabled;
