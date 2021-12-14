@@ -366,21 +366,27 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   deleteAllowedCheck(server, index) {
     if (this.deleteAllowedCheckConfig) {
-      this.api.getBaseURL(this.deleteAllowedCheckConfig['url'] + this.getGoals(server)[index]['id']).subscribe(result => {
-        if (result && result['results'] && result['results'][0]) {
+      let deleteAllowed = true;
+      this.deleteAllowedCheckConfig.forEach(async config => {
+        await this.api.getBaseURL(config['url'] + this.getGoals(server)[index]['id']).toPromise().then(result => {
+          if (result && result['results'] && result['results'][0] && (!config['checkField'] || result['results'][0][config['checkField']])) {
+            this.dataShare.closeDialogBox();
+            this.utilService.clearToast();
+            this.utilService.setToast(config['message'], 'error');
+            deleteAllowed = false;
+          }
+        }, error => {
           this.dataShare.closeDialogBox();
-          this.utilService.clearToast();
-          this.utilService.setToast(this.deleteAllowedCheckConfig['message'], 'error');
-        } else {
-          this.deleteTrigger(server.id, index);
+          this.utilService.setToast('Either Configurations missing or check for error', 'error');
+          deleteAllowed = false;
+        });
+        if (!deleteAllowed) {
+          return;
         }
-      }, error => {
-        this.dataShare.closeDialogBox();
-        this.utilService.setToast('Either Configurations missing or check for error', 'error');
       });
-    } else {
-      this.deleteTrigger(server.id, index);
     }
+    
+    this.deleteTrigger(server.id, index);
   }
 
   deleteTrigger(server, index) {
