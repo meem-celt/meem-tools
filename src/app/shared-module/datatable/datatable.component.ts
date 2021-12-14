@@ -1197,21 +1197,27 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   deleteAllowedCheck(id: string, url: string) {
     if (this.deleteAllowedCheckConfig) {
-      this.service.getBaseURL(this.deleteAllowedCheckConfig['url'] + id).subscribe(result => {
-        if (result && result['results'] && result['results'][0]) {
+      let deleteAllowed = true;
+      this.deleteAllowedCheckConfig.forEach(async config => {
+        await this.service.getBaseURL(config['url'] + id).toPromise().then(result => {
+          if (result && result['results'] && result['results'][0] && (!config['checkField'] || result['results'][0][config['checkField']])) {
+            this.dataShare.closeDialogBox();
+            this.utilService.clearToast();
+            this.utilService.setToast(config['message'], 'error');
+            deleteAllowed = false;
+          }
+        }, error => {
           this.dataShare.closeDialogBox();
-          this.utilService.clearToast();
-          this.utilService.setToast(this.deleteAllowedCheckConfig['message'], 'error');
-        } else {
-          this.delete(id, url);
+          this.utilService.setToast('Either Configurations missing or check for error', 'error');
+          deleteAllowed = false;
+        });
+        if (!deleteAllowed) {
+          return;
         }
-      }, error => {
-        this.dataShare.closeDialogBox();
-        this.utilService.setToast('Either Configurations missing or check for error', 'error');
       });
-    } else {
-      this.delete(id, url);
     }
+    
+    this.delete(id, url);
   }
 
   delete(id: string, url: string) {
