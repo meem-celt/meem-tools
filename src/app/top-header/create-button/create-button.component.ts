@@ -18,8 +18,8 @@ export class CreateButtonComponent implements OnInit {
   createConfig = [];
   adserverList = [];
   isConfigDisabled = false;
-  urlId;
-  activeUrl;
+  urlId: string;
+  activeUrl: string;
   isDisabled = false;
 
   constructor(
@@ -32,11 +32,11 @@ export class CreateButtonComponent implements OnInit {
 
   ngOnInit() {
     this.getAdServerList();
-    this.config(this.router.url);
+    this.config();
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
         this.createConfig = [];
-        this.config(val.url);
+        this.config();
       }
     });
   }
@@ -54,13 +54,13 @@ export class CreateButtonComponent implements OnInit {
     });
   }
 
-  config(url) {
+  config() {
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
     this.pageConfig.getButtonConfig(this.activeUrl).subscribe(result => {
       if (result) {
         let buttonConfig = [];
         result.reverse().forEach(el => {
-          let isConfigEdit = el['identifier'].findIndex(config => config.name === 'isEdit');
+          let isConfigEdit = el['identifier'].findIndex(config => ['isEdit', 'topHalfIcon'].includes(config.name));
           if (isConfigEdit === -1) {
             buttonConfig.push(el);
           }
@@ -86,7 +86,6 @@ export class CreateButtonComponent implements OnInit {
       }
     });
   }
-
 
   getButtonsAfterChecks(buttons) {
     let updatedButtons = [];
