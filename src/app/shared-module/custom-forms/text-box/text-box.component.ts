@@ -128,9 +128,11 @@ export class TextBoxComponent implements AfterViewInit {
   checkIfAlreadyExist(value?) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
-      // this.fields.metaData['editValue'] = this.fields.value;
+      if (this.fields.metaData && this.fields.metaData.hasOwnProperty('checkForExistingValue') && this.fields.metaData['checkForExistingValue']) {
+        this.fields.metaData['editValue'] = this.fields.value;
+      }
       if (this.fields.metaData && this.fields.metaData.editValue) {
-        if (this.fields.metaData.editValue && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
+        if (value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
           this.isValueExist = false;
           this.form.setErrors(null);
           this.form.controls[this.fields.key].setErrors(null);
