@@ -63,8 +63,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('global-history-scroll');
-    let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
-    if ((objScrollHeight + 1 === (obj.scrollHeight - obj.offsetHeight) || objScrollHeight === (obj.scrollHeight - obj.offsetHeight)) && this.startHistory !== null) {
+    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
       this.params['start'] = this.startHistory;
       this.getGloabalHistoryData();
     }

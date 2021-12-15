@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, Output, SimpleChange, SimpleChanges } from '@angular/core';
 @Component({
   selector: 'app-push-history',
-  templateUrl: './push-history.component.html',
-  styleUrls: ['./push-history.component.scss']
+  templateUrl: './push-history.component.html'
 })
 export class PushHistoryComponent implements OnInit {
   @Input() isShowDetailData: Boolean;
