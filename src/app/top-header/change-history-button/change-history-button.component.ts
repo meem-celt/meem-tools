@@ -19,3 +19,4 @@ export class ChangeHistoryButtonComponent implements OnInit {
     this.dataShare.toggleHistoryPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 }
+

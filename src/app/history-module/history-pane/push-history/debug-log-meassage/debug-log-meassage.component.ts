@@ -20,3 +20,4 @@ export class DebugLogMeassageComponent implements OnInit {
   }
 
 }
+
