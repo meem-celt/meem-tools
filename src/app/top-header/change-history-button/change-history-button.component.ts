@@ -4,8 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-change-history-button',
-  templateUrl: './change-history-button.component.html',
-  styleUrls: ['./change-history-button.component.scss']
+  templateUrl: './change-history-button.component.html'
 })
 export class ChangeHistoryButtonComponent implements OnInit {
 
@@ -19,4 +18,3 @@ export class ChangeHistoryButtonComponent implements OnInit {
     this.dataShare.toggleHistoryPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 }
-
