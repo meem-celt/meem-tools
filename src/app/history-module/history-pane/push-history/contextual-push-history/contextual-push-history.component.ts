@@ -1,6 +1,7 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-contextual-push-history',
@@ -15,11 +16,13 @@ export class ContextualPushHistoryComponent implements OnInit {
   loaded = false;
   tab = 1;
   contextualHistoryData;
-  constructor() { }
+  constructor(private dataShare: DataShareService) { }
 
   ngOnInit(): void {
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
     setTimeout(() => {
       this.loaded = true;
+      this.dataShare.setLoaderState({ loading: false });
       this.contextualHistoryData = {
         id: this.id,
         name: this.name,

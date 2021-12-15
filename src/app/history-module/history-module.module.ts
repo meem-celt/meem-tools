@@ -6,7 +6,6 @@ import { NgxFileDropModule } from 'ngx-file-drop';
 import { CoreModule } from '../core-module/core.module';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { HistoryPaneComponent } from './history-pane/history-pane.component';
-import { HistoryDatashareService } from './history-service/history-datashare.service';
 import { PushHistoryComponent } from './history-pane/push-history/push-history.component';
 import { ContextualPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-push-history.component';
 import { GlobalPushHistoryComponent } from './history-pane/push-history/global-push-history/global-push-history.component';
@@ -18,6 +17,7 @@ import { ContextualLevelPushHistoryComponent } from './history-pane/push-history
 import { HistoryLoaderComponent } from './history-loader/history-loader.component';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
+import { LoaderModule } from '../loader/loader.module';
 
 
 
@@ -31,9 +31,10 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     AccordionModule.forRoot(),
     NgxFileDropModule,
     CoreModule,
-    RouterModule
+    RouterModule,
+    LoaderModule
   ],
   exports: [HistoryPaneComponent],
-  providers: [HistoryDatashareService, ApiService, FilterPipe, IconHtmlPipe]
+  providers: [ApiService, FilterPipe, IconHtmlPipe]
 })
 export class HistoryModule { }

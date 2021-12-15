@@ -46,10 +46,12 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
           }
         });
         if (!isRouteFound) {
+          this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
           this.getGloabalHistoryData();
         }
       } else {
-        this.getGloabalHistoryData();
+          this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+          this.getGloabalHistoryData();
       }
     });
   }
@@ -79,10 +81,12 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
           this.startHistory = null;
         }
         this.loaded = true;
+        this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
         this.scrollLoader = false;
       }, err => {
         this.scrollLoader = false;
         this.loaded = true;
+        this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
       });
     }
   }

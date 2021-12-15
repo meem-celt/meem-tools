@@ -7,7 +7,6 @@ import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { SnackbarService } from './snackbar/service/snackbar.service';
 import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
-import { HistoryDatashareService } from './history-module/history-service/history-datashare.service';
 
 @Component({
   selector: 'app-root',
@@ -40,8 +39,7 @@ export class AppComponent {
     private breadcrumbService: BreadcrumbService,
     private snackbar: SnackbarService,
     private route: ActivatedRoute,
-    private errorsHandling : ErrorHandlingService,
-    private historyDataShare : HistoryDatashareService) {
+    private errorsHandling : ErrorHandlingService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationStart) {
         document.querySelector("body").style.overflow = "auto";
@@ -122,7 +120,7 @@ export class AppComponent {
         this.setOverflowStyle(result);
       }
     });
-    this.historyDataShare.getHistoryPane().subscribe(result => {
+    this.dataShare.getHistoryPane().subscribe(result => {
       if (result) {
         this.historyButtonToggle = result['isOpened'];
       }

@@ -71,6 +71,7 @@ import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 import { HistoryModule } from './history-module/history-module.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
+import { LoaderModule } from './loader/loader.module';
 
 
 @NgModule({
@@ -93,7 +94,6 @@ import { ChangeHistoryButtonComponent } from './top-header/change-history-button
     FooterComponent,
     SidePaneCommonComponent,
     AnalyticsComponent,
-    LoaderComponent,
     ChangeHistoryButtonComponent
     // FormatNumberPipe
   ],
@@ -124,7 +124,8 @@ import { ChangeHistoryButtonComponent } from './top-header/change-history-button
     ErrorsHandlerModule,
     CoreModule,
     WizardSingleEntityModule,
-    HistoryModule
+    HistoryModule,
+    LoaderModule
   ],
   providers: [
     ApiService,

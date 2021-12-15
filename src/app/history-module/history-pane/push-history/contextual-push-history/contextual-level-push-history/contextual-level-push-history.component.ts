@@ -1,9 +1,9 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { HistoryDatashareService } from 'src/app/history-module/history-service/history-datashare.service';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-contextual-level-push-history',
@@ -34,14 +34,16 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   tab = 1;
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
-  constructor(private api: ApiService, private textFilter: FilterPipe, private historyDataShare: HistoryDatashareService) {
+  constructor(private api: ApiService,
+    private textFilter: FilterPipe,
+    private dataShare: DataShareService) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
         this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
       }
     });
 
-    this.historyDataShare.getDebugLog().subscribe(res => {
+    this.dataShare.getDebugLog().subscribe(res => {
       if (res && res['isOpened'] && this.contextualLevelHistoryData) {
         this.switchToDebulgLogEvent.emit({ 'isOpened': true, 'debugLogData': res['data'], 'name': this.contextualLevelHistoryData.entityName, 'id': this.contextualLevelHistoryData.object_id, 'type': this.contextualLevelHistoryData.entityType });
       }
@@ -49,6 +51,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
     this.getContextualHistoryData();
   }
 
@@ -119,10 +122,12 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
           this.startHistory = null;
         }
         this.loaded = true;
+        this.dataShare.setLoaderState({ loading: false });
         this.scrollLoader = false;
       }, err => {
         this.scrollLoader = false;
         this.loaded = true;
+        this.dataShare.setLoaderState({ loading: false });
         this.startHistory = null;
       });
     }

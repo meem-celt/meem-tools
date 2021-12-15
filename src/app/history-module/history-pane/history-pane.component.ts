@@ -2,7 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { HistoryDatashareService } from '../history-service/history-datashare.service';
 import { HistoryUtilsService } from '../history-service/history-utils/history-utils.service';
 
 @Component({
@@ -19,13 +18,12 @@ export class HistoryPaneComponent implements OnInit {
   contextualHisTabRouteArr = [];
   currentHistoryTab;
   loaded = false;
-  constructor(private historyDataShare: HistoryDatashareService,
-    private router: Router,
+  constructor(private router: Router,
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
     private historyUtils: HistoryUtilsService) {
-    this.historyDataShare.getHistoryPane().subscribe(res => {
+    this.dataShare.getHistoryPane().subscribe(res => {
       if (res && res['isOpened']) {
         this.pageConfig.getPageComponentActions().subscribe(result => {
           const contextualHisIndex = result.findIndex(el => el.name.includes("contextualHistoryTabs"));
@@ -122,6 +120,6 @@ export class HistoryPaneComponent implements OnInit {
   }
 
   closeNav() {
-    this.historyDataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
+    this.dataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
   }
 }

@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { HistoryDatashareService } from 'src/app/history-module/history-service/history-datashare.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-change-history-button',
@@ -10,12 +10,12 @@ import { HistoryDatashareService } from 'src/app/history-module/history-service/
 export class ChangeHistoryButtonComponent implements OnInit {
 
   constructor(private router: Router,
-    private historyDataShare: HistoryDatashareService) { }
+    private dataShare: DataShareService) { }
 
   ngOnInit(): void {
   }
 
   openHistoryPane() {
-    this.historyDataShare.toggleHistoryPane({ 'isOpened': true, 'activeURL': this.router.url });
+    this.dataShare.toggleHistoryPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 }

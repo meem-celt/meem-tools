@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, E
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
-import { HistoryDatashareService } from 'src/app/history-module/history-service/history-datashare.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -37,7 +37,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     private preferences: PrefrencesService,
     private renderer: Renderer2,
     private pageConfig :PageComponentActionsService,
-    private historyShare: HistoryDatashareService) { }
+    private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.changed) {
@@ -289,7 +289,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   goToDebugLog(cellValue) {
     if(this.rowIndex >= 0 && this.changed) {
       let data = this.changed[this.rowIndex];
-      this.historyShare.toggleDebugLog({ 'isOpened': true, 'data': data});
+      this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data});
     }
   }
 }
