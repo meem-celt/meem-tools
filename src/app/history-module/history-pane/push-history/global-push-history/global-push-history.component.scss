@@ -1,9 +1,5 @@
 @import 'voiro-color';
 
-.revenue {
-    border-radius: 6px;;
-}
-
 .history:hover {
     background-color: $hue !important;
 }
@@ -18,10 +14,6 @@
 
 .history:nth-child(even) {
     background-color: $white-color;
-}
-
-.spinner-container {
-    min-height:calc(100vh - 100px);
 }
 
 .global-history-scroll {
