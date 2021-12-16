@@ -47,11 +47,11 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
         });
         if (!isRouteFound) {
           this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
-          this.getGloabalHistoryData();
+          this.getGlobalHistoryData();
         }
       } else {
           this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
-          this.getGloabalHistoryData();
+          this.getGlobalHistoryData();
       }
     });
   }
@@ -65,7 +65,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
     let obj = document.getElementById('global-history-scroll');
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
       this.params['start'] = this.startHistory;
-      this.getGloabalHistoryData();
+      this.getGlobalHistoryData();
     }
   }
 
@@ -98,18 +98,18 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
           case ('leadDetail'):
             if (titleData && titleData['id']) {
               this.params['lead_id'] = titleData['id'];
-              this.getGloabalHistoryData();
+              this.getGlobalHistoryData();
             }
             break;
 
           case ('lineItemDetail'):
             if (titleData && titleData['id']) {
               this.params['lineitem_id'] = titleData['id'];
-              this.getGloabalHistoryData();
+              this.getGlobalHistoryData();
             }
             break;
           default:
-            this.getGloabalHistoryData();
+            this.getGlobalHistoryData();
             break;
         }
       }
