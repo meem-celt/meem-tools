@@ -28,19 +28,25 @@ export class SimpleDropdownComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue('IS');
       this.showValue = 'IS';
     }
+    // For initial setup on edit mode.
+    this.findValue(this.form.controls[this.fields.key].value);
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val) {
-        if (this.fields.metaData['useID']) {
-          let option = this.options[this.options.findIndex(el => el['id'] == val)];
-          this.showValue = option['name'];
-        } else {
-          this.showValue = val;
-        }
-      } else {
-        this.showValue = '';
-      }
+      this.findValue(val);
     });
     this.cdr.detectChanges();
+  }
+
+  findValue(val) {
+    if (val) {
+      if (this.fields.metaData['useID']) {
+        let option = this.options[this.options.findIndex(el => el['id'] == val)];
+        this.showValue = option['name'];
+      } else {
+        this.showValue = val;
+      }
+    } else {
+      this.showValue = '';
+    }
   }
 
   setValue(opt) {
