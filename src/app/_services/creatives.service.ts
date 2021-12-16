@@ -29,9 +29,6 @@ export class CreativesService {
             }
         })
 
-        // Handle insertion point
-        submissionData['insertionPoint'] = submissionData['insertionPoint']['id'];
-
         switch (submissionData['type']) {
             case 'Standard':
                 submissionData['type'] = 'standard';
