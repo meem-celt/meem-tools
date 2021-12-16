@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 
 @Component({
-  selector: 'app-debug-log-meassage',
-  templateUrl: './debug-log-meassage.component.html',
-  styleUrls: ['./debug-log-meassage.component.scss']
+  selector: 'app-debug-log-message',
+  templateUrl: './debug-log-message.component.html',
+  styleUrls: ['./debug-log-message.component.scss']
 })
-export class DebugLogMeassageComponent implements OnInit {
+export class DebugLogMessageComponent implements OnInit {
   @Input() debugLogData: any;
   @Input() historyID: any;
   @Input() historyName: string;

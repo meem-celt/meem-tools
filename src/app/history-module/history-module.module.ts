@@ -10,7 +10,7 @@ import { PushHistoryComponent } from './history-pane/push-history/push-history.c
 import { ContextualPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-push-history.component';
 import { GlobalPushHistoryComponent } from './history-pane/push-history/global-push-history/global-push-history.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
-import { DebugLogMeassageComponent } from './history-pane/push-history/debug-log-meassage/debug-log-meassage.component';
+import { DebugLogMessageComponent } from './history-pane/push-history/debug-log-message/debug-log-message.component';
 import { ApiService } from '../_services/api.service';
 import { RouterModule } from '@angular/router';
 import { ContextualLevelPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-level-push-history/contextual-level-push-history.component';
@@ -22,7 +22,7 @@ import { LoaderModule } from '../loader/loader.module';
 
 
 @NgModule({
-  declarations: [HistoryPaneComponent, GlobalPushHistoryComponent, ContextualPushHistoryComponent, PushHistoryComponent, DebugLogMeassageComponent, ContextualLevelPushHistoryComponent, HistoryLoaderComponent],
+  declarations: [HistoryPaneComponent, GlobalPushHistoryComponent, ContextualPushHistoryComponent, PushHistoryComponent, DebugLogMessageComponent, ContextualLevelPushHistoryComponent, HistoryLoaderComponent],
   imports: [
     CommonModule,
     SharedModuleModule,

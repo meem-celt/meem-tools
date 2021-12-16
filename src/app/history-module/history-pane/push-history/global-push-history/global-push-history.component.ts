@@ -69,7 +69,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
     }
   }
 
-  getGloabalHistoryData() {
+  getGlobalHistoryData() {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
       this.api.getGlobalPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {

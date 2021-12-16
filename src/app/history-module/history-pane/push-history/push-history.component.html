@@ -2,6 +2,6 @@
 </app-global-push-history>
 <app-contextual-push-history *ngIf="isContextualHistoryTab" [id]="historyID" [name]="historyName" [type]="historyType"
     (switchToDebulgLogEvent)="goToDebugLogTab($event)"></app-contextual-push-history>
-<app-debug-log-meassage *ngIf="isDebugLogTab" [debugLogData]="debugLogData" [historyID]="historyID"
+<app-debug-log-message *ngIf="isDebugLogTab" [debugLogData]="debugLogData" [historyID]="historyID"
     [historyName]="historyName" [historyType]="historyType" (contextualHistoryEvent)="goToContextualHistoryTab($event)">
-</app-debug-log-meassage>
+</app-debug-log-message>
