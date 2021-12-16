@@ -128,6 +128,9 @@ export class CreativesModalComponent {
 
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
 
+      // Set default ad status 
+      newForm.controls['enabled'].setValue(true);
+
       if (event instanceof File) {
         newForm.controls['name'].setValue(event['name'].split('.')[0]);
         newForm.controls['type'].setValue('Standard');
