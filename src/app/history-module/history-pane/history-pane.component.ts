@@ -10,10 +10,8 @@ import { HistoryUtilsService } from '../history-service/history-utils/history-ut
   styleUrls: ['./history-pane.component.scss']
 })
 export class HistoryPaneComponent implements OnInit {
-  tab = 1;
+  tab = 'pushHistoryTab';
   isShowDetailData = false;
-  isSwitchToDebugLogTab = false;
-  isSwitchTocontextualTab = false;
   detailsData;
   contextualHisTabRouteArr = [];
   currentHistoryTab;
@@ -37,10 +35,10 @@ export class HistoryPaneComponent implements OnInit {
               }
             });
             if (!isRouteFound) {
-              this.goTotGlobalHistoryTab();
+              this.switchBetweenHistoryTabs('globalHistoryTab');
             }
           } else {
-            this.goTotGlobalHistoryTab();
+            this.switchBetweenHistoryTabs('globalHistoryTab');
           }
         });
       }
@@ -49,24 +47,18 @@ export class HistoryPaneComponent implements OnInit {
 
   ngOnInit(): void { }
 
-  goTotGlobalHistoryTab() {
-    this.loaded = true;
-    this.currentHistoryTab = 'globalHistoryTab';
-  }
+  switchBetweenHistoryTabs(tab, event?) {
+    this.currentHistoryTab = tab;
+    switch (tab) {
+      case ('globalHistoryTab'):
+        this.loaded = true;
+        break;
 
-  goToContextualHistoryTab(event) {
-    if (event && event['isShowDetailsData']) {
-      this.currentHistoryTab = 'contextualHistoryTab';
-      this.detailsData = event;
-      this.isShowDetailData = true;
-    }
-  }
-
-  goToErrorLogTab(event) {
-    if (event && event['isShowErrorLogData']) {
-      this.currentHistoryTab = 'debugLogTab';
-      this.detailsData = event;
-      this.isShowDetailData = true;
+      case ('contextualHistoryTab'):
+      case ('debugLogTab'):
+        this.detailsData = event;
+        this.isShowDetailData = true;
+        break;
     }
   }
 
@@ -87,7 +79,7 @@ export class HistoryPaneComponent implements OnInit {
       this.currentHistoryTab = 'contextualHistoryTab';
       this.isShowDetailData = true;
       this.loaded = true;
-      this.goToContextualHistoryTab(paramsData);
+      this.switchBetweenHistoryTabs('contextualHistoryTab', paramsData);
     }
   }
 
