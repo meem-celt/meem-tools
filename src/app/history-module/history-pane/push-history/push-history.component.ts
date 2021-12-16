@@ -9,9 +9,7 @@ export class PushHistoryComponent implements OnInit {
   @Input() detailsData: any;
   @Output() public switchTocontextualHistoryEvent = new EventEmitter<{}>();
   @Output() public switchToErrorLogEvent = new EventEmitter<{}>();
-  historyID;
-  historyName;
-  historyType;
+  historyData = {};
   debugLogData = {};
   constructor() { }
 
@@ -21,19 +19,19 @@ export class PushHistoryComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
 
     if (changes && changes.detailsData && changes.detailsData.currentValue && changes.detailsData.currentValue !== '') {
-      this.historyID = changes.detailsData.currentValue['id'];
-      this.historyName = changes.detailsData.currentValue['name'];
-      this.historyType = changes.detailsData.currentValue['type'];
-      this.historyType = this.historyType === 'Order' ? 'campaign' : this.historyType;
+      this.historyData['id'] = changes.detailsData.currentValue['id'];
+      this.historyData['name'] = changes.detailsData.currentValue['name'];
+      this.historyData['type'] = changes.detailsData.currentValue['type'];
+      this.historyData['type'] = this.historyData['type'] === 'Order' ? 'campaign' : this.historyData['type'];
     }
   }
 
   goToContextualHistoryTab(event) {
     if (event && event['isOpened']) {
       this.currentHistoryTab = 'contextualHistoryTab';
-      this.historyID = event['id'];
-      this.historyName = event['name'];
-      this.historyType = event['type'] === 'Order' ? 'campaign' : event['type'];
+      this.historyData['id'] = event['id'];
+      this.historyData['name'] = event['name'];
+      this.historyData['type'] = event['type'] === 'Order' ? 'campaign' : event['type'];
       this.switchTocontextualHistoryEvent.emit({ 'isShowDetailsData': true, 'name': event['name'], 'type': event['type'], 'id': event['id'] });
     }
   }
@@ -41,9 +39,9 @@ export class PushHistoryComponent implements OnInit {
   goToDebugLogTab(event) {
     if (event && event['isOpened']) {
       this.currentHistoryTab = 'debugLogTab';
-      this.historyID = event['id'];
-      this.historyName = event['name'];
-      this.historyType = event['type'] === 'Order' ? 'campaign' : event['type'];
+      this.historyData['id'] = event['id'];
+      this.historyData['name'] = event['name'];
+      this.historyData['type'] = event['type'] === 'Order' ? 'campaign' : event['type'];
       this.debugLogData = event['debugLogData'];
       this.switchToErrorLogEvent.emit({ 'isShowErrorLogData': true, 'name': event['name'], 'type': event['type'], 'id': event['id'] });
     }
