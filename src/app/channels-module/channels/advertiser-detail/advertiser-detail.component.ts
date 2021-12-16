@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-advertiser-detail',
@@ -15,15 +16,15 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 })
 export class AdvertiserDetailComponent implements OnInit {
   id: string;
-  advertiser;
+  advertiser: any;
   advertiserMetaData = [];
-  advertiserSummaryData;
+  advertiserSummaryData: any;
   page = DatatableConfig.ADVERTISER;
   expandTableView = false;
   field = 'advertiser__id';
   expandRevenue: boolean = false;
   end = 2;
-  count = 0;
+  count: any;
   filters = {};
   tagEnd = 3;
   tagCount;
@@ -32,12 +33,10 @@ export class AdvertiserDetailComponent implements OnInit {
   advertiserLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  metaDataParams = { 'fields': 'id,name,logoImage,tags,object_state', 'depth': '1' };
-  channelsMetaParams = { 'fields': 'advertiserType,vertical,salesPersons', 'depth': '2' };
-
+  componentName: string;
   dataSubscription: any;
   editButtonToggle = false;
-
+  configs: any;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -45,15 +44,22 @@ export class AdvertiserDetailComponent implements OnInit {
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService,private utilsService: UtilsService) {
      }
   ngOnInit() {
+    this.componentName = this.route.component['name'];
     this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getAdvertiser();
+      if (this.componentName) {
+        this.service.getComponentConfig(this.componentName).subscribe(configs => {
+          if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
+            this.configs = configs[0].config.url;
+            this.getAdvertiser(configs[0].config);
+          }
+        })
+      }
       this.getAdvertiserSummary();
     });
-    document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
@@ -62,46 +68,32 @@ export class AdvertiserDetailComponent implements OnInit {
     });
   }
 
-  getAdvertiser() {
+  getAdvertiser(configs) {
+    let metaData: any;
     this.startTime = new Date().getTime();
     this.advertiserLoaded = false;
-    this.advertiserMetaData = [];
     this.count = 0;
-    this.dataSubscription = this.service.getChannelsAdverstiserMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
+    this.dataSubscription = this.service.getChannelsAdverstiserMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
       this.advertiser = data;
-      if(this.advertiser.tags) {
+      if (this.advertiser.tags) {
         this.tagCount = this.advertiser.tags.length;
       }
       if (!this.advertiser.logoImage) {
         this.advertiser['background_color'] = this.dataShare.getRandomColor();
       }
       this.changeDetector.detectChanges();
-      if(this.advertiser) {
-        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.advertiser, 'name':'Advertiser'});
-        this.breadcrumbService.addBreadcrumb({type: 'Advertiser Detail', label: this.advertiser.name, url: this.router.url });
+      if (this.advertiser) {
+        this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.advertiser, 'name': 'Advertiser' });
+        this.breadcrumbService.addBreadcrumb({ type: 'Advertiser Detail', label: this.advertiser.name, url: this.router.url });
       }
-    });
-
-    this.service.getChannelsMetaData('advertiser', this.id, this.service.toQueryParams(this.channelsMetaParams)).subscribe(res => {
       this.advertiserLoaded = true;
-      let metaDataKeys = Object.keys(res);
-      for (let key of metaDataKeys) {
-        if (key === 'salesPersons') {
-          let name = null;
-          if (res.hasOwnProperty(key) && res[key].length > 0 && res[key][0].hasOwnProperty('user')) {
-            name = res[key].map(el => el.user.first_name).join(", ");
-          }
-          this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: {'name' : name } });
-        } else {
-          this.advertiserMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
-        }
-        this.count++;
-      }
+      [metaData, this.count] = this.utilsService.getMetaDataConfigsFormat(configs, this.advertiser);
+      this.advertiserMetaData = metaData;
       this.end = this.count > 3 ? 5 : 2;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Metadata');
-    }, error => {
-    this.advertiserMetaData = [];
+    }, (error) => {
+      this.advertiserMetaData = [];
     });
   }
   
@@ -125,7 +117,7 @@ export class AdvertiserDetailComponent implements OnInit {
   }
   
   reloadPage(event) {
-    this.getAdvertiser();
+    this.getAdvertiser(this.configs);
     this.getAdvertiserSummary();
   }
 

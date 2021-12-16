@@ -471,6 +471,24 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
+  getMetaDataConfigsFormat(configs:any,data:any) {
+    let metaData = [],count=0;
+    Object.entries(data).filter(([key,value]) => value === null).map(([key]) => data[key] = '');
+    Object.entries(configs.dataDict).forEach(([key]) => {
+      let metaValue;
+      if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
+        let arrayKey = configs.dataDict[key].arrayKey.split('__');
+        metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
+      } else if(configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']){
+        let metaKey = configs.dataDict[key].key.split('__');
+        metaValue = metaKey[1] ? (data[metaKey[0]][metaKey[1]] ? data[metaKey[0]][metaKey[1]] : '') : (data[metaKey[0]] ? data[metaKey[0]] : '');
+      }
+      metaData.push({ name: key, value: metaValue, pos:configs.dataDict[key]['pos'] });
+      count++;
+    });
+    metaData.sort((a, b) => a.pos - b.pos);
+    return [metaData,count];
+  }
   
   getIdFroRoute() {
     const routes = this.router.url.split('/');

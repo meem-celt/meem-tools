@@ -353,6 +353,10 @@ export class ApiService {
     return this.http.get<any>(this.config.advertiser + id + '/?' + params, { headers: this.headers });
   }
 
+  getComponentConfig(name): Observable<any> {
+    return this.http.get<any>(this.config.componentConfig + name , { headers: this.headers });
+  }
+
   getChannelsMetaData(channel, id, params): Observable<any> {
     return this.http.get<any>(this.config[channel] + id + '/?' + params, { headers: this.headers });
   }
@@ -797,4 +801,5 @@ export class ApiService {
   getCountOnDateRange(url,key) {
     return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?created_date__date=' + key , { headers: this.headers });
   }
+
 }
