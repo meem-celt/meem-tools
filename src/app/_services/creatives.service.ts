@@ -47,6 +47,7 @@ export class CreativesService {
             vpDevices: submissionData['vpDevices'] ? submissionData['vpDevices'] : [],
             campaignAdTarget: submissionData['campaignAdTarget'],
             adOptions: submissionData['adOptions'] ? submissionData['adOptions'] : [],
+            adFormat: submissionData['adFormat'] ? submissionData['adFormat'].id : [],
         }
 
         //Step 1 : Create the Ad
