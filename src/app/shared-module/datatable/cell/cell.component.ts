@@ -20,7 +20,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() cellColumn: any;
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
-  @Input() changed: any;
+  @Input() changedData: any;
   @Input() pageComponentActions = [];
 
 
@@ -40,11 +40,11 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.changed) {
-      if(changes.changed && changes.changed.currentValue) {
+    if (changes.changedData) {
+      if(changes.changedData && changes.changedData.currentValue) {
         if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
           this.cellColumn.columnType === 'contentType' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-              this.contentTypeValue = changes.changed.currentValue[this.rowIndex];
+              this.contentTypeValue = changes.changedData.currentValue[this.rowIndex];
         }
       }
       this.isUpdated = false;
@@ -287,8 +287,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   goToDebugLog(cellValue) {
-    if(this.rowIndex >= 0 && this.changed) {
-      let data = this.changed[this.rowIndex];
+    if(this.rowIndex >= 0 && this.changedData) {
+      let data = this.changedData[this.rowIndex];
       this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data});
     }
   }

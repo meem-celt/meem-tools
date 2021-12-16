@@ -31,7 +31,6 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     'limit': 5,
     'start': 0
   }
-  tab = 1;
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
   constructor(private api: ApiService,
