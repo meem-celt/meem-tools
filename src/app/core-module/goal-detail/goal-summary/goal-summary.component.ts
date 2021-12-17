@@ -571,7 +571,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         for (let param in goalDetails['custom_parameter_targeting']) {
           let temp = this.getCustomParameterTableData(goalDetails['custom_parameter_targeting'][param]);
           if (temp) {
-            let displayName = goalDetails['custom_parameter_targeting'][param]['parameterName'].split('acp')[1];
+            let displayName = goalDetails['custom_parameter_targeting'][param]['parameterName'].split('acp_')[1];
             displayName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
             this.table.push({
               "table": temp,

@@ -41,7 +41,7 @@ export class TargetingComponent {
   @Input() isReset;
   @Input() isDuplicateData;
   @Input() isUpdate: boolean = false;
-  @Input() insideWizard;
+  @Input() insideWizard: boolean;
   @Input() presetShowDropDown = false;
   @Input() index;
   @Input() submitTrigger;
@@ -67,6 +67,7 @@ export class TargetingComponent {
   showPresetDropDown = false;
   disabled = false;
   isLoadOnce = false;
+  isTargeting:boolean = true;
 
 
   constructor(private service: ApiService,
@@ -270,7 +271,7 @@ export class TargetingComponent {
             }
           }
           /* For Invidi Custom Paramter Targeting */
-          if ("custom_parameter_targeting" in this.targetingData) {
+          if ("custom_parameter_targeting" in this.targetingData && this.targetingData["custom_parameter_targeting"].length > 0) {
             result.results[0] && result.results[0].fields.forEach(key => {
               if (key.metaData.type === 'include') {
                 let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
@@ -286,7 +287,9 @@ export class TargetingComponent {
                 }
               } else if (key.metaData.type === 'ignoreParent') {
                 let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
-                this.formValues[form_name][key.key] = form_data.ignoreParent;
+                if (form_data && form_data['ignoreParent']) {
+                  this.formValues[form_name][key.key] = form_data.ignoreParent;
+                }
               }
             })
           }
@@ -411,8 +414,8 @@ export class TargetingComponent {
             config.field = TargetingUtlity.processTrackerAndURL(config.fields, this.targetingData);
           } else if (formName === 'contentTargeting') {
             config.field = TargetingUtlity.processContentTargeting(config.fields, this.targetingData);
-          } else {
-            config.field = this.processFormData(config.fields, formName);
+          } else if (config.meta && config.meta["custom_parameter_targeting"]){
+            config.field = TargetingUtlity.processCustomParameterTargeting(config.fields, this.targetingData, formName);
           }
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);

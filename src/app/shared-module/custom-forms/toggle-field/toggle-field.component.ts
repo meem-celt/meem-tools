@@ -9,6 +9,7 @@ import { FormGroup } from '@angular/forms';
 export class ToggleFieldComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() isTargeting: boolean;
   width = 90;
   active;
 
