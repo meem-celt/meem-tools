@@ -23,7 +23,7 @@
         <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form"></app-month-range-picker>
         <app-basic-dropdown *ngSwitchCase="'basicDropdown'" [fields]="fields" [form]="form"></app-basic-dropdown>
         <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form"></app-image-upload>
-        <app-toggle-field *ngSwitchCase="'toggle'" [fields]="fields" [form]="form"></app-toggle-field>
+        <app-toggle-field *ngSwitchCase="'toggle'" [isTargeting]="isTargeting" [fields]="fields" [form]="form"></app-toggle-field>
         <app-discount-calculator *ngSwitchCase="'discountCalculator'" [fields]="fields" [form]="form"></app-discount-calculator>
         <app-upload-button *ngSwitchCase="'uploadButton'" [fields]="fields" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup"></app-upload-button>
         <app-date-range-picker-with-timepicker *ngSwitchCase="'datepickerRangeWithTimepicker'" [fields]="fields" [form]="form"></app-date-range-picker-with-timepicker>

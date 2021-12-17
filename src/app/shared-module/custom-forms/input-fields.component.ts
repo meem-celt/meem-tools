@@ -13,6 +13,7 @@ export class InputFieldsComponent {
   @Input() form: FormGroup;
   @Input() formName: string;
   @Input() uploadFormGroup: string;
+  @Input() isTargeting: boolean;
   @Output() valueChanges = new EventEmitter();
 
   constructor() {
