@@ -309,9 +309,13 @@ export class TextBoxComponent implements AfterViewInit {
         this.form.controls[lookUpKey].valueChanges.subscribe((value) => { 
               if(value && value.hasOwnProperty('name') && value['name'] === lookUpValue) {
                 this.form.controls[this.fields.key].reset();
+                if(this.fields.metaData['disableBasedOnOtherFieldValues']['value']) {
+                  const value = this.fields.metaData['disableBasedOnOtherFieldValues']['value'];
+                  this.form.controls[this.fields.key].setValue(value);
+                }
                 if(this.fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
                   this.form.controls[this.fields.key].disable();
-                }
+                } 
               } else {
                 this.form.controls[this.fields.key].enable();
               }
