@@ -48,10 +48,31 @@ export class TargetingUtlity {
         return fields;
     }
 
-    public static processCustomParameterTargeting(fields, targetingData) {
+    public static processCustomParameterTargeting(fields, targetingData, formName) {
+        const selectedTargetingIdx = targetingData['custom_parameter_targeting'].findIndex(item => item['parameterName'] === formName);
         fields.forEach(field => {
             const key = field.key;
-            field.value = targetingData['custom_parameter_targeting'] ? targetingData['custom_parameter_targeting'][key] : '';
+            if (key.includes('ignoreParent')) {
+                field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx]['ignoreParent'];
+            } else if (key.includes('include')) {
+                const rules = targetingData['custom_parameter_targeting'][selectedTargetingIdx].rules.filter(rule => rule.ruleType === 'AT_LEAST_ONE_OF');
+                rules.forEach(rule => {
+                    if (rule['value']) {
+                        rule['name'] = rule['value'];
+                        delete rule['value'];
+                    }
+                })
+                field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx][key] = rules;
+            } else {
+                const rules = targetingData['custom_parameter_targeting'][selectedTargetingIdx].rules.filter(rule => rule.ruleType === 'NONE_OF');
+                rules.forEach(rule => {
+                    if (rule['value']) {
+                        rule['name'] = rule['value'];
+                        delete rule['value'];
+                    }
+                })
+                field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx][key] = rules;
+            }
         });
         return fields;
     }
@@ -381,8 +402,9 @@ export class TargetingUtlity {
     public static appendToTargetingStructure(submissionData, form__name, rules, targeting_structure) {
         if (submissionData['targetingJSON']['custom_parameter_targeting'].find(item => item.parameterName === form__name)) {
             let idx = submissionData['targetingJSON']['custom_parameter_targeting'].findIndex(item => item.parameterName === form__name);
-            submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'] = [];
-            submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'].push(rules);
+            rules.forEach(rule => {
+                submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'].push(rule);
+            })
         } else {
             targeting_structure['rules'] = rules;
             submissionData['targetingJSON']['custom_parameter_targeting'].push(targeting_structure);
@@ -483,7 +505,6 @@ export class TargetingUtlity {
                         }
                     });
                 } else {
-                    console.log(preset.code, preset);
                     submissionData['targetingJSON'][preset.code] = {};
                     if (preset.code === 'keyValueTargeting') {
                         let keyValueArr = [];

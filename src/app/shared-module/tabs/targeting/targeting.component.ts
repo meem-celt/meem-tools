@@ -287,7 +287,9 @@ export class TargetingComponent {
                 }
               } else if (key.metaData.type === 'ignoreParent') {
                 let form_data = this.targetingData["custom_parameter_targeting"].find(item => item.parameterName === form_name);
-                this.formValues[form_name][key.key] = form_data.ignoreParent;
+                if (form_data && form_data['ignoreParent']) {
+                  this.formValues[form_name][key.key] = form_data.ignoreParent;
+                }
               }
             })
           }
@@ -413,7 +415,7 @@ export class TargetingComponent {
           } else if (formName === 'contentTargeting') {
             config.field = TargetingUtlity.processContentTargeting(config.fields, this.targetingData);
           } else if (config.meta && config.meta["custom_parameter_targeting"]){
-            config.field = TargetingUtlity.processCustomParameterTargeting(config.fields, formName);
+            config.field = TargetingUtlity.processCustomParameterTargeting(config.fields, this.targetingData, formName);
           }
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
