@@ -1,9 +1,11 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { HistoryUtilsService } from 'src/app/history-module/history-service/history-utils/history-utils.service';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-contextual-level-push-history',
@@ -28,14 +30,20 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
   uiElement = 'contextualHistory';
   startHistory = 0;
   params = {
-    'limit': 5,
     'start': 0
   }
+  contextualParams = {};
   scrollLoader = false;
   private subject: Subject<any> = new Subject();
   constructor(private api: ApiService,
     private textFilter: FilterPipe,
-    private dataShare: DataShareService) {
+    private pageConfig: PageComponentActionsService,
+    private dataShare: DataShareService,
+    private historyUtils: HistoryUtilsService) {
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+        this.historyUtils.getPushHistoryParams(result, this.contextualParams, 'contextualPushHistory');
+    });
+
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       if (searchTextValue && searchTextValue['text'] && searchTextValue['text'].target) {
         this.searchTextDict[searchTextValue['index']] = searchTextValue['text'].target.value;
@@ -91,7 +99,8 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
       this.params['object_id'] = this.id;
-      this.params['content_type'] = this.type === 'campaign' || this.type === 'Order' ? 388 : 437;
+      this.params['content_type'] = this.type === 'campaign' || this.type === 'Order' ? this.contextualParams['campaign_content_type'] : this.contextualParams['proposal_content_type'];
+      console.log(this.params);
       this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
         if (result && result.push_history_data) {
           if (this.startHistory === 0) {

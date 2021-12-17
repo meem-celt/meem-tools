@@ -19,9 +19,6 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
   isNavigationLink = false;
   globalHisTabRouteArr = [];
   params = {
-    'campaign_content_type': 388,
-    'proposal_content_type': 437,
-    'limit': 15,
     'start': 0
   }
   constructor(private api: ApiService,
@@ -29,6 +26,9 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
     private historyUtils: HistoryUtilsService) {
+      this.pageConfig.getPageComponentActions().subscribe(result => {
+          this.historyUtils.getPushHistoryParams(result,this.params);
+      });
   }
 
   ngOnInit(): void { }
@@ -75,7 +75,7 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
       this.api.getGlobalPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
         if (result && result.results && result.results.length > 0) {
           this.gloabalPushHistoryData = this.gloabalPushHistoryData.concat(result.results);
-          this.startHistory += 15;
+          this.startHistory += result.results.length;
         } else {
           this.startHistory = null;
         }
