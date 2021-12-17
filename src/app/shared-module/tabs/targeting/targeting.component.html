@@ -102,7 +102,7 @@
                         </div>
                         <div class="col-7 ml-5 pl-5">
                             <div *ngFor="let field of formFields">
-                                <app-tracker-part *ngIf="field.key == 'trackerOption'" [insideWizard]="insideWizard" [fields]="field" [form]="form">
+                                <app-tracker-part *ngIf="field.key == 'trackerOption'" [fields]="field" [form]="form">
                                 </app-tracker-part>
                             </div>
                         </div>
