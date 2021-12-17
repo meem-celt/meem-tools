@@ -406,7 +406,7 @@ export class TargetingUtlity {
             let idx = submissionData['targetingJSON']['custom_parameter_targeting'].findIndex(item => item.parameterName === form__name);
             rules.forEach(rule => {
                 submissionData['targetingJSON']['custom_parameter_targeting'][idx]['rules'].push(rule);
-            })
+            });
         } else {
             targeting_structure['rules'] = rules;
             submissionData['targetingJSON']['custom_parameter_targeting'].push(targeting_structure);
@@ -416,9 +416,13 @@ export class TargetingUtlity {
     public static getCustomParameterRules(key, values, form__name, submissionData) {
         let targeting_structure = {
             'parameterName': form__name,
+            'ignoreParent': false
         };
         let rules = [];
-        if (key.includes('include')) {
+        if (key.includes('ignoreParent')) {
+            targeting_structure['ignoreParent'] = values;
+            this.appendToTargetingStructure(submissionData, form__name, rules, targeting_structure);
+        } else if (key.includes('include')) {
             for (let val of values) {
                 let obj = {
                     "value": val.name,
