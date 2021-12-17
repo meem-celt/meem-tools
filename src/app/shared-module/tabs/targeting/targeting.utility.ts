@@ -50,30 +50,32 @@ export class TargetingUtlity {
 
     public static processCustomParameterTargeting(fields, targetingData, formName) {
         const selectedTargetingIdx = targetingData['custom_parameter_targeting'].findIndex(item => item['parameterName'] === formName);
-        fields.forEach(field => {
-            const key = field.key;
-            if (key.includes('ignoreParent')) {
-                field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx]['ignoreParent'];
-            } else if (key.includes('include')) {
-                const rules = targetingData['custom_parameter_targeting'][selectedTargetingIdx].rules.filter(rule => rule.ruleType === 'AT_LEAST_ONE_OF');
-                rules.forEach(rule => {
-                    if (rule['value']) {
-                        rule['name'] = rule['value'];
-                        delete rule['value'];
-                    }
-                })
-                field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx][key] = rules;
-            } else {
-                const rules = targetingData['custom_parameter_targeting'][selectedTargetingIdx].rules.filter(rule => rule.ruleType === 'NONE_OF');
-                rules.forEach(rule => {
-                    if (rule['value']) {
-                        rule['name'] = rule['value'];
-                        delete rule['value'];
-                    }
-                })
-                field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx][key] = rules;
-            }
-        });
+        if (selectedTargetingIdx > -1) {
+            fields.forEach(field => {
+                const key = field.key;
+                if (key.includes('ignoreParent')) {
+                    field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx]['ignoreParent'];
+                } else if (key.includes('include')) {
+                    const rules = targetingData['custom_parameter_targeting'][selectedTargetingIdx].rules.filter(rule => rule.ruleType === 'AT_LEAST_ONE_OF');
+                    rules.forEach(rule => {
+                        if (rule['value']) {
+                            rule['name'] = rule['value'];
+                            delete rule['value'];
+                        }
+                    })
+                    field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx][key] = rules;
+                } else {
+                    const rules = targetingData['custom_parameter_targeting'][selectedTargetingIdx].rules.filter(rule => rule.ruleType === 'NONE_OF');
+                    rules.forEach(rule => {
+                        if (rule['value']) {
+                            rule['name'] = rule['value'];
+                            delete rule['value'];
+                        }
+                    })
+                    field.value = targetingData['custom_parameter_targeting'][selectedTargetingIdx][key] = rules;
+                }
+            });   
+        }
         return fields;
     }
 
@@ -414,7 +416,6 @@ export class TargetingUtlity {
     public static getCustomParameterRules(key, values, form__name, submissionData) {
         let targeting_structure = {
             'parameterName': form__name,
-            'ignoreParent': false,
         };
         let rules = [];
         if (key.includes('include')) {
