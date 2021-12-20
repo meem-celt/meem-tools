@@ -37,7 +37,7 @@
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
                     <bulk-wizard-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
+                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" (mixpanelTitle)="titleEvent($event)"
                         [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
                         (tabNotmoved)="jump=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
                     </bulk-wizard-goal-creation>

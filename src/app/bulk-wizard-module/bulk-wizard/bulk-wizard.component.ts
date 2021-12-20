@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BulkService } from '../_service/bulkprocess.service';
 import { Router } from '@angular/router';
+import { MixpanelService } from "src/app/_services/mixpanel.service";
 
 @Component({
   selector: 'bulk-wizard',
@@ -47,14 +48,18 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   LineItemCount = 0;
   isProcessing = false;
   isCentPercentComplete = false;
+  activityStartTime: number;
+  mixpanelTitle: string;
 
   constructor(private modalService: BsModalService,
     private router: Router,
     private service: ApiService,
-    private dataShare: DataShareService) {
+    private dataShare: DataShareService,
+    private mixpanelService: MixpanelService) {
   }
 
   ngOnInit(): void {
+    this.activityStartTime = new Date().getTime();
     this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
     document.querySelector("body").style.overflow = "hidden";
@@ -80,6 +85,8 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
+            let timeTaken = new Date().getTime() - this.activityStartTime;
+            this.mixpanelService.wizardEvent(this.mixpanelTitle, '', false, 'WizardClosed', '', timeTaken);
             this.ngOnDestroy();
           }
         }
@@ -192,7 +199,9 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         const mataDataAPI = checkForLeadType['value'][leadType];
         this.activeWizardTab.meta = mataDataAPI ? this.activeWizardTab['meta'][mataDataAPI] : this.activeWizardTab['meta'][checkForLeadType['value']['default']];
       }
-      let bulkService = new BulkService(this.service, this.dataShare);
+      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService);
+      bulkService.mixpanelTitle = this.mixpanelTitle;
+      bulkService.activityStartTime = this.activityStartTime;
       bulkService.processData(this.activeWizardTab.meta, data, rawData);
       this.dataShare.toggleReloadDatatable(true);
     }
@@ -267,6 +276,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     }
 
     this.ngOnDestroy();
+  }
+
+  titleEvent(event: string) {
+    this.mixpanelTitle = event;
   }
 
   @HostListener('contextmenu', ['$event'])

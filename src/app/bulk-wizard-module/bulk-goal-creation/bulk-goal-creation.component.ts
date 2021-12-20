@@ -12,10 +12,11 @@ import { BulkWizardValidationService } from '../_service/validation.service';
   styleUrls: ['./bulk-goal-creation.component.scss']
 })
 export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnInit {
-  @Output() public valueUpdated = new EventEmitter<boolean>();
-  @Output() public isValid = new EventEmitter<boolean>();
-  @Output() public tabNotmoved = new EventEmitter<number>();
-  @Output() public overrideSubmitURL = new EventEmitter<string>();
+  @Output() valueUpdated = new EventEmitter<boolean>();
+  @Output() isValid = new EventEmitter<boolean>();
+  @Output() tabNotmoved = new EventEmitter<number>();
+  @Output() overrideSubmitURL = new EventEmitter<string>();
+  @Output() mixpanelTitle = new EventEmitter<string>();
   @Input() submit: number;
   @Input() tabConfig: any;
   @Input() tabID: number;
@@ -214,6 +215,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
       this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
       this.title = "Add ".concat(this.overrideTitle);
+      this.mixpanelTitle.emit('Bulk ' + this.overrideTitle);
       sessionStorage.setItem("bulkOperationType", this.overrideTitle);
     }
   }
