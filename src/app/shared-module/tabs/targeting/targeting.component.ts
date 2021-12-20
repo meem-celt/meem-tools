@@ -1,8 +1,7 @@
-import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { bottomHalfLoadingAnimation } from '../../_shared-utility/skelton-loader/dataLoadingAnimations';
 import * as uuid from 'uuid';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -75,7 +74,6 @@ export class TargetingComponent {
     private dataShare: DataShareService,
     private wizardService: WizardService,
     private fb: FormBuilder,
-    private snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private utilService: UtilsService) {
     this.wizardService.getEditModesTabsVisited().subscribe(result => {
@@ -732,6 +730,6 @@ export class TargetingComponent {
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
-    this.snackbarService.clear();
+    this.utilService.clearToast();
   }
 }

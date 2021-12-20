@@ -1,6 +1,5 @@
 import { Injectable } from '@angular/core';
 import { ClientNameConventionService } from './clientNameConvention.service';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { ApiService } from './api.service';
 import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
@@ -19,7 +18,6 @@ import { environment } from 'src/environments/environment';
 })
 export class UtilsService {
   constructor(private clientNameService: ClientNameConventionService,
-    private snackbarService: SnackbarService,
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
@@ -77,25 +75,27 @@ export class UtilsService {
     return timeout;
   }
 
-  setToast(msg,msgType) {
-    this.snackbarService.add({
+  setToast(msg: any, msgType: string, extraOptions?: any) {
+    this.dataShare.setSnackbar({action : 'add', data: {
       msg: msg,
       action: [
         {
           text: "Close",
-          onClick: (snack) => {
-            this.snackbarService.remove(snack);
+          onClick: (snack: any) => {
+            this.clearToast(snack.id);
           }
-        }],
-      timeout: this.getToasterTimeout(msgType)
-    });
+        }
+      ],
+      timeout: this.getToasterTimeout(msgType),
+      ...extraOptions
+    }});
   }
 
   clearToast(id?: string) {
     if (id) {
-      this.snackbarService.remove(id);
+      this.dataShare.setSnackbar({ action: 'remove', id: id });
     } else {
-      this.snackbarService.clear();
+      this.dataShare.setSnackbar({ action: 'clear' });
     }
   }
 

@@ -1,6 +1,6 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { Snack } from '../model/snack.model';
-import { SnackbarService } from '../service/snackbar.service';
+import { Component } from '@angular/core';
+import { Snack } from 'src/app/_models/snackbar';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-snackbar',
@@ -8,34 +8,19 @@ import { SnackbarService } from '../service/snackbar.service';
   styleUrls: ['./snackbar.component.scss']
 })
 export class SnackbarComponent {
-
-  // @Input() position: 'top-left' | 'top-center' | 'top-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
-  @Input() iconClass: string;
-  @Input() html: string;
-  @Input() max: number;
-  @Input() background: string;
-  @Input() accent: string;
-  @Input() color: string;
-  @Input() customClass: any;
-  @Input() timeout: number;
-
-  @Output() public onAdd: EventEmitter<any> = new EventEmitter<any>();
-  @Output() public onRemove: EventEmitter<any> = new EventEmitter<any>();
-  @Output() public onClear: EventEmitter<boolean> = new EventEmitter<boolean>();
-
   snacks: Array<Snack> = [];
 
-  constructor(private snackbarService: SnackbarService) {
-    this.snackbarService.get().subscribe(snack => {
-        if (snack) {
-          if (snack.action === 'add') {
-            this.add(snack.data);
-          } else if (snack.action === 'remove') {
-            this.remove(snack.id);
-          } else if (snack.action === 'clear') {
-            this.clear();
-          }
+  constructor(private dataShare: DataShareService) {
+    this.dataShare.getSnackbar().subscribe(snack => {
+      if (snack) {
+        if (snack.action === 'add') {
+          this.add(snack.data);
+        } else if (snack.action === 'remove') {
+          this.remove(snack.id);
+        } else if (snack.action === 'clear') {
+          this.clear();
         }
+      }
     });
   }
 
@@ -43,14 +28,10 @@ export class SnackbarComponent {
     let timeout;
     const id = this.uuid();
 
-    if (this.max && this.max > 0 && this.snacks.length === this.max) {
-      this.remove(this.snacks[0].id);
-    }
-
-    if (snack.timeout || this.timeout) {
+    if (snack.timeout) {
       timeout = setTimeout(() => {
         this.remove(id);
-      }, snack.timeout || this.timeout)
+      }, snack.timeout)
     }
 
     const data = Object.assign({id: id, timeoutObj: timeout}, snack);
@@ -68,9 +49,6 @@ export class SnackbarComponent {
       snack.onAdd(data);
     }
 
-    if (this.onAdd) {
-      this.onAdd.emit(data);
-    }
     this.snacks.push(data);
   }
 
@@ -82,10 +60,6 @@ export class SnackbarComponent {
         snack.onRemove(snack);
       }
 
-      if (this.onRemove) {
-        this.onRemove.emit(snack);
-      }
-
       if (snack.timeoutObj) {
         clearTimeout(snack.timeoutObj);
       }
@@ -95,15 +69,7 @@ export class SnackbarComponent {
   }
 
   clear() {
-    // this.snacks.forEach(snack => {
-    //   this.remove(snack.id);
-    // });
-
     this.snacks = [];
-
-    if (this.onClear) {
-      this.onClear.emit(true);
-    }
   }
 
   uuid() {
@@ -157,5 +123,4 @@ export class SnackbarComponent {
       return '#fff';
     }
   }
-
 }

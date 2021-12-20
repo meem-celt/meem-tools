@@ -5,7 +5,6 @@ import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
-import { SnackbarService } from './snackbar/service/snackbar.service';
 import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
 
 @Component({
@@ -36,7 +35,6 @@ export class AppComponent {
     private dataShare: DataShareService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
-    private snackbar: SnackbarService,
     private route: ActivatedRoute,
     private errorsHandling : ErrorHandlingService) {
     this.router.events.forEach((event:any) => {
@@ -131,7 +129,6 @@ export class AppComponent {
         }
       }
     });
-    this.showSnackBar();
     this.openTabUsingQueryParams();
   }
 
@@ -182,11 +179,4 @@ export class AppComponent {
       }, 100);
     }
   }
-
-  showSnackBar() {
-    this.dataShare.getSnackBarShow().subscribe((result: any) => {
-      this.snackbar.add(result);
-    });
-  }
-
 }

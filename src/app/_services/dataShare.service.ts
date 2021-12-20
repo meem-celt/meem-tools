@@ -41,7 +41,6 @@ export class DataShareService {
     private tabReload = new BehaviorSubject<string>('');
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
-    public snackBarShow = new BehaviorSubject<{}>(null);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
@@ -58,6 +57,7 @@ export class DataShareService {
     private loader = new BehaviorSubject<{}>({ loading: false });
     public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
+    private snackbar = new BehaviorSubject<any>(null);
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -416,14 +416,6 @@ export class DataShareService {
         return this.isShowDropDown.asObservable();
     }
 
-    setSnackbarShow(state) {
-        this.snackBarShow.next(state);
-    }
-
-    getSnackBarShow() {
-        return this.snackBarShow.asObservable();
-    }
-
     toggleApprovalPane(state) {
         this.approvalPane.next(state);
     }
@@ -537,5 +529,11 @@ export class DataShareService {
     getBulkUploadValidationReady() {
         return this.bulkUploadValidationReady.asObservable();
     }
-    
+
+    setSnackbar(state) {
+        this.snackbar.next(state);
+    }
+    getSnackbar() {
+        return this.snackbar.asObservable();
+    }
 }

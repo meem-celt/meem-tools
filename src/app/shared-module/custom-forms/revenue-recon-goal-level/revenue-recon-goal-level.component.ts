@@ -5,7 +5,7 @@ import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { topHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -45,7 +45,8 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   reconOptionsFormLoad = false;
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
-    private router: Router, private dataShare: DataShareService, private cdr: ChangeDetectorRef, private snackbarService: SnackbarService) {
+    private router: Router, private dataShare: DataShareService, private cdr: ChangeDetectorRef, 
+    private utilService: UtilsService) {
     this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         if (result['isOpened']) {
@@ -223,15 +224,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
         this.reconOptionsFormLoad = false;
         this.formArr = [];
         this.overrideRevenueIdsArr = [];
-        this.dataShare.setSnackbarShow({
-          iconClass: 'icon-approved',
-          msg: 'Recon Data Updated Successfully',
-          action: [{
-              text: "Close"
-          }],
-          color: '#2F325A;',
-          timeout: 2500
-        });
+        this.utilService.setToast('Recon Data Updated Successfully', 'success', { iconClass: 'icon-approved', color: '#2F325A;' });
       }
     });
   }

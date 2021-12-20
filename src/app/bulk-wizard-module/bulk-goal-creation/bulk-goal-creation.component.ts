@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit } from '@angular/core';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -51,7 +51,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   leadType: any;
 
   constructor(private api: ApiService,
-    private snackbarService: SnackbarService,
+    private utilService: UtilsService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService) { 
       this.dataShare.setLoaderState({ loading: true });
@@ -311,19 +311,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       // this.isValid.emit(Boolean(status[0]));
     } else {
       this.tabNotmoved.emit(1);
-      this.snackbarService.clear();
-      this.snackbarService.add({
-        html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
-        msg: 'forms is incomplete',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 4000
-      });
+      this.utilService.clearToast();
+      this.utilService.setToast('forms is incomplete', 'error', { html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>" });
     }
   }
 

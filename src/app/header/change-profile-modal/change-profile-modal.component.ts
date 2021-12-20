@@ -2,9 +2,8 @@ import { Component, ViewChild, Output, EventEmitter } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
 import { ImageCroppedEvent, base64ToFile } from 'ngx-image-cropper';
-import { Snack } from 'src/app/snackbar/model/snack.model';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-change-profile-modal',
@@ -22,12 +21,12 @@ export class ChangeProfileModalComponent {
 
 	@Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeProfileModal', { static: true }) changeProfileModal;
+
   constructor(
-    private dataShare: DataShareService,
+    private utilService: UtilsService,
     private apiService: ApiService,
     private modalService: BsModalService
-  ) {
-   }
+  ) { }
 
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
@@ -42,15 +41,7 @@ export class ChangeProfileModalComponent {
           reader.readAsDataURL(file);
         })
       } else {
-        const snackMsg: Snack = {
-          iconClass: 'icon2-error',
-          msg: 'Allowed file types are .png, .jpeg and .tiff',
-          action: [{
-            text: "Close",
-          }],
-          timeout: 5000
-        };
-        this.dataShare.setSnackbarShow(snackMsg);
+        this.utilService.setToast('Allowed file types are .png, .jpeg and .tiff', 'error');
       }
     }
   }
@@ -107,15 +98,7 @@ export class ChangeProfileModalComponent {
         this.closeModal();
         this.imageChanged.emit(true);
         this.isDefaultImage = false;
-        const snackMsg: Snack = {
-          iconClass: 'icon-approved',
-          msg: msg,
-          action: [{
-            text: "Close",
-          }],
-          timeout: 5000
-        };
-        this.dataShare.setSnackbarShow(snackMsg);
+        this.utilService.setToast(msg, 'success');
       }
     })
   }

@@ -2,10 +2,10 @@ import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, 
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { OrderingState, SnackBarMessage } from '../_models/common-pane.models';
+import { OrderingState } from 'src/app/_models/orderingState';
+import { SnackBarMessage } from 'src/app/_models/snackbar';
 import { format } from 'date-fns';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -77,7 +77,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private fieldCS: FieldControlService,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
-    private snackbarService: SnackbarService,
     private fb: FormBuilder,
     private mixpanelService: MixpanelService,
     private utilService: UtilsService) {
@@ -646,17 +645,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   showSnackBar(message: SnackBarMessage) {
-    this.snackbarService.add({
-      iconClass: message.icon_class,
-      msg: message.message,
-      timeout: message.time_out,
-      action: [{
-        text: "Close",
-        onClick: (snack) => {
-          this.snackbarService.remove(snack);
-        }
-      }]
-    });
+    this.utilService.setToast(message.message, 'error', { iconClass: message.icon_class, timeout: message.time_out });
   }
 
   checkForValidation() {

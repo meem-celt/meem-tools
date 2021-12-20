@@ -65,8 +65,6 @@ import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-inp
 import { KeyValueInputFieldsComponent } from './custom-forms/key-value/key-value-input-fields/key-value-input-fields.component';
 import { KeyPartComponent } from './custom-forms/key-value/key-value-input-fields/key-part/key-part.component';
 import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
-import { SnackbarModule } from '../snackbar/snackbar.module';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
 import { VideoPositionInputFieldsComponent } from './custom-forms/video-position/video-position-input-fields/video-position-input-fields.component';
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
@@ -293,7 +291,6 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TreeModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
-    SnackbarModule,
     RouterModule,
     TooltipModule.forRoot(),
     DialogBoxModule,
@@ -359,7 +356,6 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
-    SnackbarService,
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe,

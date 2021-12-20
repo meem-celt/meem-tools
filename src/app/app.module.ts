@@ -54,7 +54,6 @@ import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
-import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
@@ -136,7 +135,6 @@ import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-e
     TruncatePipe,
     MessagingService,
     NotificationShare,
-    SnackbarService,
     PageComponentActionsService,
     MixpanelService
   ],
