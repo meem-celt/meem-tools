@@ -1,7 +1,7 @@
 import { BehaviorSubject, Subject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
-import { DialogModel } from "../dialog-box/model/dialog.modal";
+import { DialogModel } from "../_models/dialog.modal";
 
 @Injectable()
 export class DataShareService {

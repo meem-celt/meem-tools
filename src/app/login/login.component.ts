@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
-import { LoginModel } from './login';
+import { LoginModel } from '../_models/login';
 import { AuthenticationService } from '../_services/authentication.service';
 import { TextboxField } from '../shared-module/custom-forms/text-box/textbox-field';
 import { BaseInputField } from '../shared-module/custom-forms/base-input-field';
