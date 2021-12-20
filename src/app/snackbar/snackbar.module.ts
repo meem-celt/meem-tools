@@ -1,6 +1,6 @@
 import { NgModule, ModuleWithProviders } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SnackbarComponent } from './snackbar/snackbar.component';
+import { SnackbarComponent } from './snackbar.component';
 
 @NgModule({
   imports: [CommonModule],
