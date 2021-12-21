@@ -1,4 +1,5 @@
 import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'creatives-footer',
@@ -14,7 +15,7 @@ export class CreativesFooterComponent {
 
   disabled: boolean = false;
 
-  constructor() { }
+  constructor(private dataShare: DataShareService) { }
 
   ngOnChanges(changes:SimpleChanges) {
     if (changes.form && changes.form.currentValue !== undefined) {
@@ -29,6 +30,7 @@ export class CreativesFooterComponent {
     // To prevent multiple API calls
     setTimeout(() => {
       this.disabled = false;
+      this.dataShare.setPageReload(true);
     }, 2000);
   }
 }
