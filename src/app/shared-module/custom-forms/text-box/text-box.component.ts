@@ -195,7 +195,7 @@ export class TextBoxComponent implements AfterViewInit {
 
   checkForValueAndSetErrors(value) {
     if (value !== undefined && value !== null && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-      let url = this.fields.url + value;
+      let url = this.fields.url + encodeURIComponent(value);
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
           if (this.fields.metaData['customParentField']) {
