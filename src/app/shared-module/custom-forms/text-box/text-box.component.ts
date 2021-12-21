@@ -289,11 +289,38 @@ export class TextBoxComponent implements AfterViewInit {
             .subscribe(async (change) => {
               if (change) {
                 let isChangeDataValid = true;
+                const isDisableAutopoulateOnEdit = this.fields.metaData['setValueBasedOnKeysValue']['isDisableAutopoulateOnEdit'];
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
                   if (value) {
                     this.form.controls[this.fields.key].setValue(value);
+                  }
+                }
+                if (this.form['isEditForm'] && isDisableAutopoulateOnEdit) {
+                  return;
+                }
+                if (this.fields.metaData['setValueBasedOnKeysValue']['setValueUsingUrl']) {
+                  const url = this.fields.metaData['setValueBasedOnKeysValue']['url'];
+                  const id = change && change[0] && change[0].hasOwnProperty("id") ? change[0]['id'] : '';
+                  if (url && id) {
+                    this.service.getBaseURL(url + id).subscribe(res => {
+                      if (res && res.results) {
+                        const data = res.results;
+                        let autoPopulateValue;
+                        if (this.fields.metaData['setValueBasedOnKeysValue']['setTextValue']) {
+                          autoPopulateValue = res.results[0] && res.results[0].hasOwnProperty(this.fields.key) ? res.results[0][this.fields.key] : '';
+                        } else {
+                          if (data.hasOwnProperty('name')) {
+                            autoPopulateValue = data.results[0].name;
+                          }
+                        }
+                        this.form.controls[this.fields.key].setValue(autoPopulateValue);
+                        if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
+                          this.form.controls[this.fields.key].disable();
+                        }
+                      }
+                    });
                   }
                 }
               }
