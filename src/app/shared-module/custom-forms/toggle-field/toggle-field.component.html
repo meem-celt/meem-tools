@@ -5,10 +5,10 @@
             <app-label-tooltip [fields]="fields" [form]="form" class="ml-1"></app-label-tooltip>
             <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span>
         </div>
-        <label class="switch" [style.width.px]="width">
-            <input type="checkbox" id="togBtn" [checked]="active" (change)="active=!active;change($event);" [ngClass]="{'error':form.get(fields.key).errors?.customError }">
-            <div class="slider round t-12" [style]="'--toggleFieldTransformValue:' + sliderProperty">
-               <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName}}</span>
+        <label #toggle class="switch">
+            <input type="checkbox" [checked]="active" (change)="active=!active;change($event);" [ngClass]="{'error':form.get(fields.key).errors?.customError }">
+            <div class="slider round t-12">
+               <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName }}</span>
             </div>
         </label>
     </div>

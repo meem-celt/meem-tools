@@ -1,6 +1,7 @@
 import { Component, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'dialog-box',
@@ -12,6 +13,11 @@ export class DialogComponent {
   modalRef: BsModalRef;
   dialog;
   isSubmit = false;
+  submit = 0;
+  param: any;
+  form: FormGroup;
+  paramAction: any;
+  formConfig: any;
 
   constructor(private dataShareService: DataShareService, private modalService: BsModalService) {
     this.dataShareService.getDialogBoxState().subscribe(dialog => {
@@ -40,6 +46,33 @@ export class DialogComponent {
       this.modalRef.hide();
     } else {
       this.isSubmit = true;
+    }
+  }
+
+  actionClick(action) {
+    this.closeable(action.closeable);
+
+    if (action.param) {
+      this.submit++;
+      this.paramAction = action;
+    } else {
+      action.onClick();
+    }
+  }
+
+  submitForm(event) {
+    let data = this.param;
+    if (!data) {
+      data = {};
+    }
+    Object.assign(data, event);
+    this.param = data;
+    this.paramAction.onClick(this.param, this.formConfig);
+  }
+
+  formConfigListener(event) {
+    if (!this.formConfig) {
+      this.formConfig = event;
     }
   }
 }

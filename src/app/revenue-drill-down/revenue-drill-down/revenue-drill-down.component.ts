@@ -72,7 +72,7 @@ export class RevenueDrillDownComponent implements OnInit {
   ]
   regularWidgetMappings = [
     {
-      label: 'Delivered',
+      label: 'Net Delivered',
       isMain: false,
       isBar: true,
       value: 'total_delivered_revenue'
@@ -224,7 +224,7 @@ export class RevenueDrillDownComponent implements OnInit {
       this.widgetMappings = this.regularWidgetMappings;
       this.revenueReconciledHeader = {
         title: 'Revenue',
-        subtitle: 'Delivered'
+        subtitle: 'Net Delivered'
       }
       this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
         this.summaryData = res;

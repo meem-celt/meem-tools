@@ -93,7 +93,6 @@ import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goa
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
-import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from './wizard/wizard.component';
 import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
@@ -298,7 +297,6 @@ import { MetaDataGridComponent } from './meta-data-grid/meta-data-grid.component
     SnackbarModule,
     RouterModule,
     TooltipModule.forRoot(),
-    DialogBoxModule,
     AccordionModule.forRoot(),
     CommonFormsModule
   ],

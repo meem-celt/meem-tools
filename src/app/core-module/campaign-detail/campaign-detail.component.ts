@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { OnInit, Component, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -19,7 +19,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
         class: 'd-flex container-fluid'
     }
 })
-export class CampaignDetailComponent {
+export class CampaignDetailComponent implements OnInit {
     @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
@@ -53,12 +53,6 @@ export class CampaignDetailComponent {
         private mixpanelService: MixpanelService,
         private preferences: PrefrencesService,
         private utilService: UtilsService) {
-        this.route.params.subscribe(params => {
-            this.id = params['id'];
-            this.getBaseData();
-            this.getMetaData();
-        });
-
         this.dataShare.getGoalPane().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
@@ -84,6 +78,17 @@ export class CampaignDetailComponent {
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.editButtonToggle = result['isOpened'];
+            }
+        });
+    }
+
+    ngOnInit() {
+        this.route.params.subscribe(params => {
+            this.id = params['id'];
+
+            if (this.id) {
+                this.getBaseData();
+                this.getMetaData();
             }
         });
     }

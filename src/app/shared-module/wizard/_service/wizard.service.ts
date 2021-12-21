@@ -37,13 +37,18 @@ export class WizardService {
                 case 'roDoc':
                 case 'billable_metric':
                 case 'brand':
+                case 'lineItemOption':
                 case 'lineItem_bulk_upload_config': 
-                    if(formValue[key]) {
+                    if(formValue && formValue[key] && formValue[key].hasOwnProperty('id')) {
                         value[key] = formValue[key].id;
+                    }else if(formValue && formValue[key]){
+                        value[key] = formValue[key];
+                    }else if(formValue && !formValue[key]){
+                        value[key] = '';
                     }
                     break;
                 case 'lead':
-                    if(formValue[key] && !leadId) {
+                    if(formValue && formValue[key] && !leadId) {
                         value[key] = formValue[key].id;
                     }
                     break;
@@ -58,7 +63,6 @@ export class WizardService {
 
                     break;
                 case 'name':
-                case 'lineItemOption':
                 case 'value':
                 case 'rateCard':
                 case 'original_value':

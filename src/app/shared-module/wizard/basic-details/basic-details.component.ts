@@ -14,6 +14,7 @@ import { Subscription } from 'rxjs';
 export class BasicDetailsComponent implements OnInit {
   @Output() public formValid = new EventEmitter<boolean>();
   @Input() submitForm: boolean;
+  @Input() isDuplicateData?: boolean;
   @Input() id: number;
   @Input() index;
   @Input() control;
@@ -69,12 +70,17 @@ export class BasicDetailsComponent implements OnInit {
   loadFormData(id) {
     if (this.formAPI) {
       this.service.getLineItem(id, '?depth=1').subscribe(result => {
+        if (this.isDuplicateData && result && result['name']) {
+          result['name'] = this.fieldCS.duplicateEntityName(result['name']);
+          this.form['isDuplicateEntity'] = true;
+        } else {
+          this.form['isEditForm'] = true;
+        }
         let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
         this.fields = this.fieldCS.toFormFieldObjects(formFields);
         this.fieldCS.setValueToFormControl(this.form, this.fields, result);
         this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, true);
         this.visitStateArr[this.index] = true;
-        this.form['isEditForm'] = true;
         setTimeout(() => {
           this.dataShare.setLoaderState({ loading: false });
           this.loaded = true;
