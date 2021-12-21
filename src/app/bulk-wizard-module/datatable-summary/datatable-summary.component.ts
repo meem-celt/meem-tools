@@ -85,7 +85,9 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
     }
 
     if (this.initialLoad && this.data.length < 1) {
-      this.dataShare.setTabReload({ fromQuery: true, dtTabName: 'New ' + this.bulkOperationType });
+      setTimeout(() => {
+        this.dataShare.setTabReload('New ' + this.bulkOperationType);
+      }, 500);
       this.initialLoad = false;
     }
   }
