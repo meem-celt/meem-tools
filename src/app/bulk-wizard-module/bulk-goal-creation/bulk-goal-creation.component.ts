@@ -67,7 +67,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.overridePageTitle(data['leadType']['name']);
       this.overrideType(data['leadType']['name']);
       this.leadType = data['leadType'];
-      let params = {};
       this.setGoalDefaultDFP();
     }
     this.dataShare.getBulkUploadValidationReady().subscribe(result => {
@@ -139,20 +138,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.loadGoalTemplateAndLineItemMeta(leadId);
       }, 50);
     }
-  }
-
-  async getRevenueType() {
-    let revenue_type;
-    await this.api.getLineItem(this.data.id, "?/fields=revenue_type")
-      .subscribe((result) => {
-        if (result) {
-          if (result && result['revenue_type']['id']) {
-            revenue_type = result['revenue_type']['id'];
-            return revenue_type;
-          }
-        }
-      });
-      return revenue_type; 
   }
 
   setGoalDefaultDFP() {
