@@ -184,6 +184,7 @@ export class CreativesService {
                         vastUri: submissionData['vastUri'],
                         omsAd: submissionData['omsAd'],
                         type: submissionData['type'],
+                        clickDestinationUri: submissionData['clickDestinationUri'],
                         insertionPoint: submissionData['insertionPoint'],
                         vpaidStrict: submissionData['vpaidStrict'] ? submissionData['vpaidStrict'] : false,
                         vpaidCountdown: submissionData['vpaidCountdown'] ? submissionData['vpaidCountdown'] : false

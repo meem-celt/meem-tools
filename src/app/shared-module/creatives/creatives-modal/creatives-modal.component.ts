@@ -49,11 +49,11 @@ export class CreativesModalComponent {
     private route: ActivatedRoute,
     private creativesService: CreativesService
   ) {
-    // this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {
-    //   if (result && !this.initialLoad) {
-    //     this.loadForm(this.formGroupName);
-    //   }
-    // });
+    this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {
+      if (result && !this.initialLoad) {
+        this.loadForm(this.formGroupName);
+      }
+    });
   }
 
   ngOnInit(): void {
@@ -197,7 +197,7 @@ export class CreativesModalComponent {
       this.files[this.activeFileIndex]['isSaved'] = false;
     } else {
       this.files[this.activeFileIndex]['isSaved'] = true;
-    }
+    };
   }
 
   /* Load Existing Creatives for Edit Flow */
@@ -272,6 +272,6 @@ export class CreativesModalComponent {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.modalService.hide(12);
     this.dataShare.closeDialogBox();
-    // this.pageReloadSubscribe.unsubscribe();
+    this.pageReloadSubscribe.unsubscribe();
   }
 }
