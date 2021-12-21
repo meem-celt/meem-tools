@@ -164,7 +164,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
     }
     params['start'] = this.next;
     if (this.searchText) {
-      params['search'] = encodeURI(this.searchText);
+      params['search'] = encodeURIComponent(this.searchText);
     }
 
     if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {

@@ -86,7 +86,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
       'start': this.offset
     };
     if (this.searchTerm && this.searchTerm.length > 0) {
-      params['search'] = encodeURI(this.searchTerm);
+      params['search'] = encodeURIComponent(this.searchTerm);
     }
     this.service.getTypeHeadSearch(this.fields.url + '&' + this.service.toQueryParams(params)).subscribe((result) => {
       if (this.offset === 0) {
