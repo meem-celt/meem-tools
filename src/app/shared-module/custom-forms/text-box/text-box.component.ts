@@ -289,7 +289,7 @@ export class TextBoxComponent implements AfterViewInit {
             .subscribe(async (change) => {
               if (change) {
                 let isChangeDataValid = true;
-                const isDisableAutopoulateOnEdit = this.fields.metaData['setValueBasedOnKeysValue']['isDisableAutopoulateOnEdit'];
+                const isDisableAutopopulateOnEdit = this.fields.metaData['setValueBasedOnKeysValue']['isDisableAutopopulateOnEdit'];
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
@@ -297,7 +297,7 @@ export class TextBoxComponent implements AfterViewInit {
                     this.form.controls[this.fields.key].setValue(value);
                   }
                 }
-                if (this.form['isEditForm'] && isDisableAutopoulateOnEdit) {
+                if (this.form['isEditForm'] && isDisableAutopopulateOnEdit) {
                   return;
                 }
                 if (this.fields.metaData['setValueBasedOnKeysValue']['setValueUsingUrl']) {
