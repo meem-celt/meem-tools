@@ -40,7 +40,7 @@
                     </button>
                     <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
                         role="menu" aria-labelledby="button-animated">
-                        <li role="menuitem" *ngFor="let presetType of activePresetType;" >
+                        <li class="cursor" role="menuitem" *ngFor="let presetType of activePresetType;" >
                             <a class="dropdown-item" 
                                 (click)="showPresetDropDown = !showPresetDropDown;
                                 onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);">
