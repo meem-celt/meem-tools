@@ -19,6 +19,14 @@ export class CardComponent {
     return 0;
   }
 
-  
-  
+  get checkAllStatus() {
+    if (this.data && this.data.hasOwnProperty('goals') && this.revenueTypes) {
+      let allGoals = [].concat.apply([], this.data.goals);
+      let status = [...new Set(allGoals.map(el => el.formValidationStatus))];
+      if ((status.length === 1 && status[0].toString().toLowerCase() === 'completed') || allGoals.length === 0) {
+        return true;
+      } 
+    }
+    return false;
+  }
 }
