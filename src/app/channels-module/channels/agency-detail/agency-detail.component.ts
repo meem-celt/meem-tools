@@ -7,6 +7,7 @@ import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimatio
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-agency-detail',
@@ -34,8 +35,11 @@ export class AgencyDetailComponent implements OnInit {
   revenueLoaded = false;
   summaryLoaded = false;
   configs: any;
-  componentName: string;
-  dataSubscription: any;
+  componentName = "AgencyDetailComponent";
+  dataSubscription: Subscription;
+  reloadSubscription: Subscription;
+  routeSub: Subscription;
+  componentSub: Subscription;
   editButtonToggle = false;
 
   // Mixpanel
@@ -49,8 +53,7 @@ export class AgencyDetailComponent implements OnInit {
      }
   ngOnInit() {
     this.dataShare.setStickyHeaderTitle("AGENCY");
-    this.componentName = this.route.component['name'];
-    this.route.params.subscribe(params => {
+    this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
       if (this.componentName) {
         this.service.getComponentConfig(this.componentName).subscribe(configs => {
@@ -75,28 +78,30 @@ export class AgencyDetailComponent implements OnInit {
     this.agencyLoaded = false;
     this.count = 0;
     let metaData: any;
-    this.dataSubscription = this.service.getChannelsAgencyMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
-      this.agency = data;
-      if (this.agency.tags) {
-        this.tagCount = this.agency.tags.length;
-      }
-      if (!this.agency.logoImage) {
-        this.agency['background_color'] = this.dataShare.getRandomColor();
-      }
-      this.changeDetector.detectChanges();
-      if (this.agency) {
-        this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.agency, 'name': 'Agency' });
-        this.breadcrumbService.addBreadcrumb({ type: 'Agency Detail', label: this.agency.name, url: this.router.url });
-      }
-      this.agencyLoaded = true;
-      [metaData, this.count] = this.utilsService.getMetaDataConfigsFormat(configs, this.agency);
-      this.agencyMetaData = metaData;
-      this.end = this.count > 3 ? 5 : 2;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Metadata');
-    }, error => {
-      this.agencyMetaData = [];
-    });
+    if (this.configs) {
+      this.dataSubscription = this.service.getChannelsAgencyMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
+        this.agency = data;
+        if (this.agency.tags) {
+          this.tagCount = this.agency.tags.length;
+        }
+        if (!this.agency.logoImage) {
+          this.agency['background_color'] = this.dataShare.getRandomColor();
+        }
+        this.changeDetector.detectChanges();
+        if (this.agency) {
+          this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.agency, 'name': 'Agency' });
+          this.breadcrumbService.addBreadcrumb({ type: 'Agency Detail', label: this.agency.name, url: this.router.url });
+        }
+        this.agencyLoaded = true;
+        [metaData, this.count] = this.utilsService.getMetaDataConfigsFormat(configs, this.agency);
+        this.agencyMetaData = metaData;
+        this.end = this.count > 3 ? 5 : 2;
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent('Metadata');
+      }, error => {
+        this.agencyMetaData = [];
+      });
+    }
   }
 
   getAgencySummary() {

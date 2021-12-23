@@ -12,8 +12,15 @@ export class MetadataComponent implements OnInit {
   @Input() metaLoaded: any;
   @Input() count: number;
   @Input() end: number;
-  constructor() { }
+  constructor() {
+   }
   ngOnInit(): void {
     document.documentElement.style.setProperty('--cards-columns-count', '3');
+  }
+
+  ngOnChanges() {
+    if (this.count === 0) {
+      this.count = this.metaData.length;
+    }
   }
 }

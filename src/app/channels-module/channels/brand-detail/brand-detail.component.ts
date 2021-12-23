@@ -7,6 +7,7 @@ import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimatio
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-brand-detail',
@@ -34,8 +35,11 @@ export class BrandDetailComponent implements OnInit {
   revenueLoaded = false;
   summaryLoaded = false;
   configs: any;
-  componentName: string;
-  dataSubscription: any;
+  componentName = "BrandDetailComponent";
+  dataSubscription: Subscription;
+  reloadSubscription: Subscription;
+  routeSub: Subscription;
+  componentSub: Subscription;
   editButtonToggle = false;
 
   // Mixpanel
@@ -49,8 +53,7 @@ export class BrandDetailComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.componentName = this.route.component['name'];
-    this.route.params.subscribe(params => {
+    this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
       if (this.componentName) {
         this.service.getComponentConfig(this.componentName).subscribe(configs => {
@@ -75,28 +78,30 @@ export class BrandDetailComponent implements OnInit {
     this.count = 0;
     let metaData: any;
     this.brandLoaded = false;
-    this.dataSubscription = this.service.getChannelsBrandMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
-      this.brand = data;
-      if (this.brand.tags) {
-        this.tagCount = this.brand.tags.length;
-      }
-      if (!this.brand.logoImage) {
-        this.brand['background_color'] = this.dataShare.getRandomColor();
-      }
-      this.changeDetector.detectChanges();
-      if (this.brand) {
-        this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.brand, 'name': 'Brand' });
-        this.breadcrumbService.addBreadcrumb({ type: 'Brand Detail', label: this.brand.name, url: this.router.url });
-      }
-      this.brandLoaded = true;
-      [metaData, this.count] = this.utilsService.getMetaDataConfigsFormat(configs, this.brand);
-      this.brandMetaData = metaData;
-      this.end = this.count > 3 ? 5 : 2;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Metadata');
-    }, error => {
-      this.brandMetaData = [];
-    });
+    if (this.configs) {
+      this.dataSubscription = this.service.getChannelsBrandMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
+        this.brand = data;
+        if (this.brand.tags) {
+          this.tagCount = this.brand.tags.length;
+        }
+        if (!this.brand.logoImage) {
+          this.brand['background_color'] = this.dataShare.getRandomColor();
+        }
+        this.changeDetector.detectChanges();
+        if (this.brand) {
+          this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.brand, 'name': 'Brand' });
+          this.breadcrumbService.addBreadcrumb({ type: 'Brand Detail', label: this.brand.name, url: this.router.url });
+        }
+        this.brandLoaded = true;
+        [metaData, this.count] = this.utilsService.getMetaDataConfigsFormat(configs, this.brand);
+        this.brandMetaData = metaData;
+        this.end = this.count > 3 ? 5 : 2;
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent('Metadata');
+      }, error => {
+        this.brandMetaData = [];
+      });
+    }
   }
 
   getBrandSummary() {
