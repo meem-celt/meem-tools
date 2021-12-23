@@ -41,13 +41,14 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.changedData) {
-      if(changes.changedData && changes.changedData.currentValue) {
-        if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
-          this.cellColumn.columnType === 'contentType' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-              this.contentTypeValue = changes.changedData.currentValue[this.rowIndex];
-        }
-      }
       this.isUpdated = false;
+    }
+
+    if(changes.rowIndex) {
+      if(changes.rowIndex.currentValue >=0 && this.cellColumn  && this.cellColumn.columnType &&
+        this.cellColumn.columnType === 'contentType' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
+            this.contentTypeValue = this.changedData[this.rowIndex];
+      }
     }
   }
 

@@ -100,7 +100,6 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
       this.scrollLoader = true;
       this.params['object_id'] = this.id;
       this.params['content_type'] = this.type === 'campaign' || this.type === 'Order' ? this.contextualParams['campaign_content_type'] : this.contextualParams['proposal_content_type'];
-      console.log(this.params);
       this.api.getContextualPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
         if (result && result.push_history_data) {
           if (this.startHistory === 0) {
