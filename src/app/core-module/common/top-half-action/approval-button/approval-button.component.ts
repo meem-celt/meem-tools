@@ -206,7 +206,6 @@ export class ApprovalButtonComponent implements OnInit {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.checkForLeadApproval();
-        this.setSubmitForApprovalToaster('error');
         this.loaded = false;
         this.checkErrors(err['error'], err['status'], () => { this.setSubmitForApprovalToaster('error'); });
         this.mixpanelWidgetEvent('approval', 'Submitted', false, this.utilService.errorToList(err['error']));
