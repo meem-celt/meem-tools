@@ -50,8 +50,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   isAutoCreateChanged = false;
   leadType: any;
 
-  deleteAllowedCheckConfig;
-
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
     private fieldCS: FieldControlService,
@@ -75,10 +73,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.validationReady = true;
       }
     });
-
-    if (this.tabConfig && this.tabConfig['meta'] && this.tabConfig['meta']['deleteAllowedCheck'] && this.tabConfig['meta']['deleteAllowedCheck'][this.bulkOperationType]) {
-      this.deleteAllowedCheckConfig = this.tabConfig['meta']['deleteAllowedCheck'][this.bulkOperationType];
-    }
   }
 
   ngAfterViewInit() {

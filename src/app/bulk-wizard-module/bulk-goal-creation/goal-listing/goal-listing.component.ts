@@ -26,7 +26,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() goalDefaultDFP: any;
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
-  @Input() deleteAllowedCheckConfig: any;
   
   existing = true;
   submit = true;
