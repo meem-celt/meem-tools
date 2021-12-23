@@ -882,7 +882,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               closeable: false,
               class: "btn btn-danger sbh-14 btn-lg",
               onClick: () => {
-                this.deleteAllowedCheck(id, url);
+                this.delete(id, url);
               }
             }
           ]
@@ -1182,7 +1182,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }, error => {
         this.dataShare.closeDialogBox();
         this.fetch(this.offset, true);
-        this.utilService.setToast('Either Configurations missing or check for error', 'error');
+        if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
+          this.utilService.setToast(error["error"]['message'], 'error');
+        } else {
+          this.utilService.setToast('Either Configurations missing or check for error', 'error');
+        }
       });
     } else {
       this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
@@ -1190,35 +1194,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.fetch(this.offset, true);
       }, error => {
         this.dataShare.closeDialogBox();
-        this.utilService.setToast('Either Configurations missing or check for error', 'error');
+        if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
+          this.utilService.setToast(error["error"]['message'], 'error');
+        } else {
+          this.utilService.setToast('Either Configurations missing or check for error', 'error');
+        }
       });
     }
-  }
-
-  async deleteAllowedCheck(id: string, url: string) {
-    if (this.deleteAllowedCheckConfig) {
-      let deleteAllowed = true;
-      for (let i = 0; i < this.deleteAllowedCheckConfig.length; i++) {
-        let config = this.deleteAllowedCheckConfig[i];
-        await this.service.getBaseURL(config['url'] + id).toPromise().then(result => {
-          if (result && result['results'] && result['results'][0] && (!config['checkField'] || result['results'][0][config['checkField']])) {
-            this.dataShare.closeDialogBox();
-            this.utilService.clearToast();
-            this.utilService.setToast(config['message'], 'error');
-            deleteAllowed = false;
-          }
-        }, error => {
-          this.dataShare.closeDialogBox();
-          this.utilService.setToast('Either Configurations missing or check for error', 'error');
-          deleteAllowed = false;
-        });
-        if (!deleteAllowed) {
-          return;
-        }
-      }
-    }
-    
-    this.delete(id, url);
   }
 
   delete(id: string, url: string) {
@@ -1241,7 +1223,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.fetch(this.offset, true);
     }, error => {
       this.dataShare.closeDialogBox();
-      this.utilService.setToast('Either Configurations missing or check for error', 'error');
+      if (error && "status" in error && error["status"] == 405 && "error" in error && "message" in error["error"]) {
+        this.utilService.setToast(error["error"]['message'], 'error');
+      } else {
+        this.utilService.setToast('Either Configurations missing or check for error', 'error');
+      }
     });
   }
 

@@ -22,9 +22,9 @@
                 (click)="$event.preventDefault();setGoalSelected(adServer.id, i);$event.stopPropagation();"
                 [ngClass]="i===getSelectedGoal(adServer.id) ? 'active-bg': ''">
                 <wizard-goal-name [goal]="goals" [isSelected]="i===getSelectedGoal(adServer.id)"
-                        [goalName]="goals.name"
+                        [goalName]="goals.name" [existing]="existing"
                         (valueChanges)="updateGoalName(adServer, i, $event);" 
-                        (triggerDelete)="deleteAllowedCheck(adServer, i)"></wizard-goal-name>
+                        (triggerDelete)="deleteTrigger(adServer.id, i)"></wizard-goal-name>
             </div>
             <div class="t-12 pb-color cursor ts-6 p-3" [ngClass]="existing ? 'd-none' : ''"
                 (click)="addItem(adServer);">+ Add {{ operationTitle }}</div>

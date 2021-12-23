@@ -364,32 +364,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
   }
 
-  async deleteAllowedCheck(server, index) {
-    if (this.deleteAllowedCheckConfig) {
-      let deleteAllowed = true;
-      for (let i = 0; i < this.deleteAllowedCheckConfig.length; i++) {
-        let config = this.deleteAllowedCheckConfig[i];
-        await this.api.getBaseURL(config['url'] + this.getGoals(server)[index]['id']).toPromise().then(result => {
-          if (result && result['results'] && result['results'][0] && (!config['checkField'] || result['results'][0][config['checkField']])) {
-            this.dataShare.closeDialogBox();
-            this.utilService.clearToast();
-            this.utilService.setToast(config['message'], 'error');
-            deleteAllowed = false;
-          }
-        }, error => {
-          this.dataShare.closeDialogBox();
-          this.utilService.setToast('Either Configurations missing or check for error', 'error');
-          deleteAllowed = false;
-        });
-        if (!deleteAllowed) {
-          return;
-        }
-      }
-    }
-    
-    this.deleteTrigger(server.id, index);
-  }
-
   deleteTrigger(server, index) {
     if (this.goalSelected && this.goalSelected[server] && this.goalSelected[server]['index'] === index && this.goalSelected[server]['existing'] === this.existing) {
       this.goalSelected[server] = undefined;

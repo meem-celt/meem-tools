@@ -9,11 +9,10 @@ export class GoalNameComponent {
   @Input() goal: any;
   @Input() goalName: any;
   @Input() isSelected = false;
-  
+  @Input() existing;
   @Output() public valueChanges = new EventEmitter<any>();
   @Output() public triggerDelete = new EventEmitter<boolean>();
   editMode = false;
-
 
   constructor() { }
 
