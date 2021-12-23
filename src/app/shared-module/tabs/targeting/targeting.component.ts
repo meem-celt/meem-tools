@@ -484,10 +484,8 @@ export class TargetingComponent {
             // check for the first feild having valid data and return
             if (!isFormControlValid) {
               Object.keys(val).forEach(key => {
-                if (val[key] !== undefined) {
-                  if (val[key] !== '' && val[key].length !== 0) {
+                if (val[key] !== undefined && val[key] !== null && val[key] !== '' && val[key].length !== 0) {
                     isFormControlValid = true;
-                  }
                 } else {
                   isFormControlValid = false;
                 }

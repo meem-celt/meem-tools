@@ -633,7 +633,7 @@ export class TargetingUtlity {
                         submissionData['targetingJSON'][preset.meta['parentKey']] = {};
                         submissionData['targetingJSON'][preset.meta['parentKey']][preset.form__name] = valueArr;
                     } else {
-                        let formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.controls[allFormConfigurations[preset.code][0].form[0].name].value : '';
+                        let formValues = currentForm.controls[allFormConfigurations[preset.code][0].form[0].name] ? currentForm.getRawValue()[preset.form__name] : '';
                         if (!formValues) {
                             formValues = currentForm.controls[preset.code] ? currentForm.controls[preset.code].value : [];
                         }
