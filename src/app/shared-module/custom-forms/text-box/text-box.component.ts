@@ -20,6 +20,7 @@ export class TextBoxComponent implements AfterViewInit {
   isValueExist = false;
   params = {};
   changeListnerSubscriberForText: Subscription;
+  decimalPlaces = 2;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
     private route: Router, private utilsService: UtilsService) { }
@@ -38,11 +39,13 @@ export class TextBoxComponent implements AfterViewInit {
 
     if (this.form.controls[this.fields.key].value) {
       if (typeof (this.form.controls[this.fields.key].value) === 'number') {
+        if (this.fields.metaData && this.fields.metaData.decimalPlaces) {
+          this.decimalPlaces = this.fields.metaData.decimalPlaces;
+        }
         //checking if value has decimal value or not
-        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(2);
+        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces);
         this.form.controls[this.fields.key].setValue(value);
       }
-
     }
 
     //set email validator
@@ -135,7 +138,7 @@ export class TextBoxComponent implements AfterViewInit {
         this.fields.metaData['editValue'] = this.fields.value;
       }
       if (this.fields.metaData && this.fields.metaData.editValue) {
-        if (value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
+        if (this.fields.metaData.editValue && value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
           this.isValueExist = false;
           this.form.setErrors(null);
           this.form.controls[this.fields.key].setErrors(null);
@@ -311,11 +314,38 @@ export class TextBoxComponent implements AfterViewInit {
             .subscribe(async (change) => {
               if (change) {
                 let isChangeDataValid = true;
+                const isDisableAutopopulateOnEdit = this.fields.metaData['setValueBasedOnKeysValue']['isDisableAutopopulateOnEdit'];
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
                   if (value) {
                     this.form.controls[this.fields.key].setValue(value);
+                  }
+                }
+                if (this.form['isEditForm'] && isDisableAutopopulateOnEdit) {
+                  return;
+                }
+                if (this.fields.metaData['setValueBasedOnKeysValue']['setValueUsingUrl']) {
+                  const url = this.fields.metaData['setValueBasedOnKeysValue']['url'];
+                  const id = change && change[0] && change[0].hasOwnProperty("id") ? change[0]['id'] : '';
+                  if (url && id) {
+                    this.service.getBaseURL(url + id).subscribe(res => {
+                      if (res && res.results) {
+                        const data = res.results;
+                        let autoPopulateValue;
+                        if (this.fields.metaData['setValueBasedOnKeysValue']['setTextValue']) {
+                          autoPopulateValue = res.results[0] && res.results[0].hasOwnProperty(this.fields.key) ? res.results[0][this.fields.key] : '';
+                        } else {
+                          if (data.hasOwnProperty('name')) {
+                            autoPopulateValue = data.results[0].name;
+                          }
+                        }
+                        this.form.controls[this.fields.key].setValue(autoPopulateValue);
+                        if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
+                          this.form.controls[this.fields.key].disable();
+                        }
+                      }
+                    });
                   }
                 }
               }
