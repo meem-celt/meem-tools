@@ -258,7 +258,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
     }
 
-    if (this.activeControlType === 'datatableDocuments') {
+    if (this.activeControlType === 'datatableDocuments' || this.activeControlType === 'creativesModal') {      
       this.isSummaryPaneHidden.emit(true);
     } else {
       this.isSummaryPaneHidden.emit(false);
@@ -288,6 +288,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         let url = DatatableUrlReform.urlReform(el.url + this.urlId);
         this.service.getTabCount(url).subscribe(result => {
           if (result > 0) {
+            this.initialLoaded = false;
             this.getData(el.tabConfigName);
           }
         })
@@ -677,11 +678,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       }
     } else {
       if (!this.initialLoaded) {
-        const tabs = document.getElementById('dynamicTabs' + this.pageName);
-        if (!tabs) {
-          this.getTabs();
-          this.initialLoaded = true;
-        }
+        this.getTabs();
+        this.initialLoaded = true;
       }
     }
   }

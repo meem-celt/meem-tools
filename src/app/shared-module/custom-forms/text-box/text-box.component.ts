@@ -16,20 +16,21 @@ import { FieldControlService } from '../_service/field-control.service';
 export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() rowForm;
   isValueExist = false;
   params = {};
   changeListnerSubscriberForText: Subscription;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
-    private route: Router,private utilsService: UtilsService) { }
+    private route: Router, private utilsService: UtilsService) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
-      if (this.fields.metaData.defaultValue) {
-        this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
-      }
+    }
+    if (this.fields.metaData.defaultValue) {
+      this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
     }
     if (this.fields.metaData && this.fields.metaData.type) {
       this.fields.type = this.fields.metaData.type;
@@ -52,15 +53,17 @@ export class TextBoxComponent implements AfterViewInit {
     }, 0);
 
     this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
-      if (res) {
+      if (res !== undefined || res !== null) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
+        this.checkForParentAndSetErrors(res);
       }
     });
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
-    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist(); }
-    else if (this.form && this.form['isDuplicateEntity']) {
+    if (this.form && this.form['isEditForm']) {
+      this.checkIfAlreadyExist();
+    } else if (this.form && this.form['isDuplicateEntity']) {
       this.checkIfAlreadyExist(this.fields.value);
     }
     this.setValueOnRouteMatch();
@@ -72,7 +75,7 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   disableOnUpdate() {
-    if(this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
+    if (this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
       this.form.controls[this.fields.key].disable();
     }
   }
@@ -128,9 +131,11 @@ export class TextBoxComponent implements AfterViewInit {
   checkIfAlreadyExist(value?) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
-      this.fields.metaData['editValue'] = this.fields.value;
+      if (this.fields.metaData && this.fields.metaData.hasOwnProperty('checkForExistingValue') && this.fields.metaData['checkForExistingValue']) {
+        this.fields.metaData['editValue'] = this.fields.value;
+      }
       if (this.fields.metaData && this.fields.metaData.editValue) {
-        if (this.fields.metaData.editValue && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
+        if (value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
           this.isValueExist = false;
           this.form.setErrors(null);
           this.form.controls[this.fields.key].setErrors(null);
@@ -171,6 +176,22 @@ export class TextBoxComponent implements AfterViewInit {
     this.isValueExist = false;
     this.form.setErrors(null);
     this.form.controls[this.fields.key].setErrors(null);
+  }
+
+  checkForParentAndSetErrors(value) {
+    if (value !== undefined && value !== null) {
+      if (this.fields.metaData['checkForParentAndSetErrors']) {
+        let parentValue = this.form.get([this.fields.metaData['checkForParentAndSetErrors']['lookUp']['lookUpKey']]).value;
+        if (parentValue) {
+          let opt = this.fields.metaData['checkForParentAndSetErrors']['errors'].find(item => item.key === (parentValue['name'] ? parentValue['name'] : parentValue));
+          if (value < opt['min'] || value > opt['max']) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': opt['error'] });
+          } else {
+            this.form.controls[this.fields.key].setErrors(null);
+          }
+        }
+      }
+    }
   }
 
   checkForValueAndSetErrors(value) {
