@@ -181,7 +181,7 @@ export class UtilsService {
     let returnDisabled = {
       'isDisabled': false,
       'snackbarMessage': '',
-      'open': true
+      'open': false
     };
     const activeRoute = this.router.url.split('/');
     const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
@@ -195,7 +195,7 @@ export class UtilsService {
             if (res && res.results) {
               if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
                 returnDisabled['isDisabled'] = true;
-                returnDisabled['open'] = !(meta['open'] === false);
+                returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
                 if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
                   if (res.results[0][meta['snackbarUrl']['field']]) {
                     returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];

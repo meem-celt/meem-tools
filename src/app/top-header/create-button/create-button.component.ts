@@ -60,7 +60,7 @@ export class CreateButtonComponent implements OnInit {
       if (result) {
         let buttonConfig = [];
         result.reverse().forEach(el => {
-          let isConfigEdit = el['identifier'].findIndex(config => ['isEdit', 'topHalfIcon'].includes(config.name));
+          let isConfigEdit = el['identifier'].findIndex(config => ['isEdit', 'topHalfIcon', 'isDuplicate'].includes(config.name));
           if (isConfigEdit === -1) {
             buttonConfig.push(el);
           }
