@@ -248,6 +248,23 @@ export class WizardMainComponent implements OnInit {
     this.displayData = JSON.parse(sessionStorage.getItem('wizard'));
   }
 
+  get getFormGroup() {
+    if (this.wizardData && this.wizardData.meta && this.wizardData.meta.dynamicFormLoading
+      && this.activeWizardTab.formGroup.includes(this.wizardData.meta.dynamicFormLoading.formGroup)) {
+      let dynamicFormLoading = this.wizardData.meta.dynamicFormLoading;
+      if (dynamicFormLoading.storageType && dynamicFormLoading.storageType === "sessionStorage") {
+        let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
+        let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
+        this.activeWizardTab.formGroup = formGroup.split(' ').join('_');
+        return this.activeWizardTab.formGroup;
+      } else {
+        return this.activeWizardTab.formGroup;
+      }
+    } else {
+      return this.activeWizardTab.formGroup;
+    }
+  }
+
   get keyValue() {
     if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getkey')) {
       const key = this.activeWizardTab['meta']['getKey'];
