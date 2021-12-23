@@ -111,7 +111,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   activeUrl;
   reloadSubscription: Subscription;
   disableCreateEntity = false;
-  deleteAllowedCheckConfig;
   
   // Mixpanel
   startTime: number;
@@ -379,9 +378,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataURL = result.dataURL;
             }
           }
-        }
-        if (result['meta'] && result['meta']['deleteAllowedCheck']) {
-          this.deleteAllowedCheckConfig = result['meta']['deleteAllowedCheck'];
         }
         this.dataTableTitle = result.name;
         this.columns = result.columns;

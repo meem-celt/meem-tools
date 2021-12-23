@@ -6,7 +6,6 @@ import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { BulkWizardValidationService } from '../../_service/validation.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'wizard-goal-listing',
@@ -40,7 +39,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   bulkNode = 'goals';
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
-    private api: ApiService, private utilService: UtilsService) { }
+    private api: ApiService) { }
 
   ngOnInit(): void {
     // this.createNewForm();
