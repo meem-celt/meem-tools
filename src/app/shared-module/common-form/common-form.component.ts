@@ -69,9 +69,6 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     this.formValueChangeSubscriprion = this.form.statusChanges.subscribe(() => {
       this.isFormValid.emit(this.form.valid);
     });
-    setTimeout(() => {
-      this.outputFormGroup.emit(this.form);
-    }, 500);
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -161,6 +158,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
+      setTimeout(() => {
+        this.outputFormGroup.emit(this.form);
+      }, 500);
     });
     this.dynamicValueChangeListener(formData);
   }
