@@ -194,7 +194,6 @@ export class LeadDetailComponent implements OnInit {
 
   ngOnInit() {
     this.routeSub = this.route.params.subscribe(params => {
-      console.log(params);
       this.id = params['id'];
 
       if (this.id) {
