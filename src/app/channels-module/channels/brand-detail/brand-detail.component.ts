@@ -58,7 +58,7 @@ export class BrandDetailComponent implements OnInit {
       if (this.componentName) {
         this.service.getComponentConfig(this.componentName).subscribe(configs => {
           if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
-            this.configs = configs[0].config.url;
+            this.configs = configs[0].config;
             this.getBrand(configs[0].config);
           }
         });
