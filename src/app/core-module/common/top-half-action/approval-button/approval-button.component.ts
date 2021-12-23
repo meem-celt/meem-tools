@@ -337,7 +337,6 @@ export class ApprovalButtonComponent implements OnInit {
       if (err) {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
-        console.log(err);
         this.checkErrors(err['error'], err['status'], () => { this.utilService.setToast('Approvals have not been revoked', 'error'); });
         this.mixpanelWidgetEvent('approval', 'Revoked', false, this.utilService.errorToList(err['error']));
       }
