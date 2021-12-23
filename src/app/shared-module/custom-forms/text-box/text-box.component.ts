@@ -19,6 +19,7 @@ export class TextBoxComponent implements AfterViewInit {
   isValueExist = false;
   params = {};
   changeListnerSubscriberForText: Subscription;
+  decimalPlaces = 2;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
     private route: Router,private utilsService: UtilsService) { }
@@ -37,11 +38,13 @@ export class TextBoxComponent implements AfterViewInit {
 
     if (this.form.controls[this.fields.key].value) {
       if (typeof (this.form.controls[this.fields.key].value) === 'number') {
+        if (this.fields.metaData && this.fields.metaData.decimalPlaces) {
+          this.decimalPlaces = this.fields.metaData.decimalPlaces;
+        }
         //checking if value has decimal value or not
-        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(2);
+        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces);
         this.form.controls[this.fields.key].setValue(value);
       }
-
     }
 
     //set email validator
@@ -129,7 +132,7 @@ export class TextBoxComponent implements AfterViewInit {
       // check if form is opened in edit state
       this.fields.metaData['editValue'] = this.fields.value;
       if (this.fields.metaData && this.fields.metaData.editValue) {
-        if (this.fields.metaData.editValue && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
+        if (this.fields.metaData.editValue && value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
           this.isValueExist = false;
           this.form.setErrors(null);
           this.form.controls[this.fields.key].setErrors(null);
