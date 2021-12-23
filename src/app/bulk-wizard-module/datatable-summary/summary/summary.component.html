@@ -1,6 +1,6 @@
 <div *ngIf="!data" class="d-flex w-100 align-items-center justify-content-center">Select an {{ name }}</div>
 
-<div *ngIf="data && metaData" class="ml-4">
+<div *ngIf="data && metaData" class="ml-4" #metaElement>
     <div class="d-flex justify-content-start align-items-center my-4" *ngIf="data.server && data.server.name">
         <div class="server-tag sbh-10 d-color bpw-color px-2 py-1">
             {{ data.server.name }} 

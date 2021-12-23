@@ -14,7 +14,7 @@
         </div>
     </div>
     <div class="col-3 p-0" [ngClass]="activeGoalData ? 'd-block' : 'd-none'">
-        <div class="pt-1 sbh-14 d-color border-bottom">
+        <div class="sbh-14 d-color border-bottom">
             <div class="p-3">{{ activeGoalData?.name }}</div>
         </div>
         <wizard-summary [data]="activeGoalData" [keys]="summaryKeys" class=""></wizard-summary>

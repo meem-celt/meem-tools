@@ -34,7 +34,7 @@
                         (submitUpdated)="submitUpdated()" (lineItemUrl)="lineItemUrl = $event"></bulk-wizard-item-detail>
                     <bulk-wizard-review-detail *ngSwitchCase="'reviewDetailsComponent'"></bulk-wizard-review-detail>
                     <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
-                        [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
+                        [pageName]="activeWizardTab['uiElement']" [meta]="activeWizardTab['meta']"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
                     <bulk-wizard-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" (mixpanelTitle)="titleEvent($event)"

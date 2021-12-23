@@ -28,16 +28,25 @@ export class SummaryComponent implements AfterViewInit, OnChanges {
       this.targetingCount = 0;
       this.getMetaData();
     }
+    if (changes.keys && changes.keys.currentValue) {
+      this.keys = changes.keys.currentValue;
+      this.targetingCount = 0;
+      this.getMetaData();
+    }
   }
 
   getMetaData() {
-    this.keys.forEach(key => {
-      let value = '';
-      key['keys'].forEach((el, i) => {
-        value += this.format(this.data[el.key], el.type) + (key['keys'].length - 1 != i ? key.separator : '');
+    if (this.data && this.keys) {
+      console.log(this.data);
+      console.log(this.keys);
+      this.keys.forEach(key => {
+        let value = '';
+        key['keys'].forEach((el, i) => {
+          value += this.format(this.data[el.key], el.type) + (key['keys'].length - 1 != i ? key.separator : '');
+        });
+        this.metaData.push({ name: key.name, value: value, formatting: '' });
       });
-      this.metaData.push({ name: key.name, value: value, formatting: '' });
-    });
+    }
   }
 
   format(val: any, type: string) {
