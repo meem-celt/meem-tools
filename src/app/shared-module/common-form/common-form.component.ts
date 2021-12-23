@@ -55,6 +55,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
 
   formAPI: any;
   formValueChangeSubscriprion: Subscription;
+  dynamicSubscriptions = [];
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
       private api: ApiService, private fb: FormBuilder) { }
@@ -315,7 +316,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
-          this.form.controls[field['key']].valueChanges.subscribe(value => {
+          let subscription = this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
             if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
                 return;
@@ -334,16 +335,38 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
                 this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, this.deleteKeys);
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, this.deleteKeys);
                 this.removeKeysFromStorage.emit(this.deleteKeys);
+                this.removeDynamicSubscriptions(this.deleteKeys);
+                this.removePreviousValues(this.deleteKeys);
               }
               this.addMore = "";
               this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value), field['key']);
             }
           });
+          this.dynamicSubscriptions.push({ key: field['key'], subscription: subscription })
         }
       });
     });
   }
 
+  removeDynamicSubscriptions(keys: string[]) {
+    keys.forEach(key => {
+      if (this.dynamicSubscriptions) {
+        let index = this.dynamicSubscriptions.findIndex(el => el.key == key);
+        if (index > -1) {
+          this.dynamicSubscriptions[index]['subscription'].unsubscribe();
+          this.dynamicSubscriptions.splice(index, 1);
+        }
+      }
+    });
+  }
+
+  removePreviousValues(keys: string[]) {
+    keys.forEach(key => {
+      if (this.previousValues && this.previousValues[key]) {
+        delete this.previousValues[key];
+      }
+    });
+  }
 
   checkIsPreviousSame(key, value) {
     if (this.previousValues && this.previousValues.hasOwnProperty(key)) {
