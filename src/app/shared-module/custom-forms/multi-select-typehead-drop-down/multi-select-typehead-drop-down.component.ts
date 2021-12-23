@@ -79,7 +79,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
     this.checkIfAppendId();
-    this.checkIfSelectAll();
     // remove multiple objects with same ids
     if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 0) {
       const filteredArr = this.form.controls[this.fields.key].value.reduce((acc, current) => {
@@ -120,13 +119,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
       let routes = this.route.url.split('/');
       const pageId = routes[routes.length - 1];
       this.fields.url += pageId + '&';
-    }
-  }
-
-  // Select all options by default.
-  checkIfSelectAll() {
-    if (this.fields.metaData['selectAll']) {
-      this.setValue(this.options);
     }
   }
 

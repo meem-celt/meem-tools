@@ -21,6 +21,8 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
   initial_state = true;
   fetchDropdOwnData = false;
   valid = true;
+  disableSearch = false;
+  disable = false;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef, private fieldCS: FieldControlService) {
@@ -60,6 +62,9 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
     this.setDefaultValueSelf();
     this.setSearchFilterByKey();
     this.setSearchFilterByLocalStorageKey();
+    this.setDisableSearch();
+    this.checkIfSelectAll();
+    this.setDisable();
 
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
       this.valueDropDown = result ? result : [];
@@ -276,6 +281,31 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
     }
     this.form.controls[this.fields.key].setValue(values);
   };
+
+  setDisableSearch() {
+    if (this.fields.metaData && this.fields.metaData['disableSearch']) {
+      this.disableSearch = true;
+    }
+  }
+
+  checkIfSelectAll() {
+    if (this.fields.metaData && this.fields.metaData['selectAll']) {
+      if (this.options.length == 0) {
+        setTimeout(() => {
+          this.checkIfSelectAll();
+        }, 250);
+      } else {
+        this.form.controls[this.fields.key].setValue(this.options);
+        this.valueDropDown = [...this.options];
+      }
+    }
+  }
+
+  setDisable() {
+    if (this.fields.metaData && this.fields.metaData['disableByDefault']) {
+      this.disable = true;
+    }
+  }
 
   @HostListener('scroll') scroll() {
     let obj = document.getElementById('typehead-dropdown-scroller');

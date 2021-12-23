@@ -391,9 +391,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             const extraLineItemMappingForProposal =  this.tabConfig.meta['extraLineItemMappingForProposal'];
             if(extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemMetaMapping']) {
               let extraMappingData =  Utility.renameKeyWithNewName(extraLineItemMappingForProposal['lineItemMetaMapping'], this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
-              // if (extraLineItemMappingForProposal && "deafultAdServer" in extraLineItemMappingForProposal) {
-              //   defaultAdServer = {"server": extraLineItemMappingForProposal['deafultAdServer'] };
-              // }
               Object.assign(lineItemData, extraMappingData);
             }
           }   
@@ -412,46 +409,48 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         }
         temp.push(this.validation.formValidataion(el, processed));
       });
-      if (Array.isArray(entityData) && entityData.length === 0 && lineItemData && this.isAutoCreate) {
+      if (this.isAutoCreate) {
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-        wizardData['server'].forEach((element: any, index: number) => {
-          const extraData = {
-            'lineItem': element['id'],
-            'name': element['name'].concat('_' + (index + 1)),
-          }
-          if (checkTypeMeta && checkTypeMeta['key']) {
-            if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
-              switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
-                case (true):
-                  if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
-                    extraData['proposal'] = this.proposal;
-                  }
-                  break;
-                default:
-                  if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
-                    extraData['campaign'] = this.campaign;
-                  }
-                  break;
+        wizardData['server'].forEach((element: any) => {
+          if (Array.isArray(entityData) && entityData.filter(el => el['name'] == element['name']).length === 0) {
+            const extraData = {
+              'lineItem': element['id'],
+              'name': this.goalName(entityData, element['name'])
+            }
+            if (checkTypeMeta && checkTypeMeta['key']) {
+              if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
+                switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
+                  case (true):
+                    if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
+                      extraData['proposal'] = this.proposal;
+                    }
+                    break;
+                  default:
+                    if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
+                      extraData['campaign'] = this.campaign;
+                    }
+                    break;
+                }
               }
             }
-          }
-          let value = {};
-          let server = { server: element };
-          if (lineItemData.server.id === element.id) {
-            value = Object.assign(value, lineItemData, extraData, server);
-          } else {
-            value = Object.assign(value, extraData, server);
-          }
-          if (value.hasOwnProperty('revenueType') && value['revenueType'] 
-                && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
-            const data = this.getCampaignType(value['revenueType']['id']);
-            if (data) {
-              Object.assign(value, data);
+            let value = {};
+            let server = { server: element };
+            if (lineItemData && lineItemData.server.id === element.id) {
+              value = Object.assign(value, lineItemData, extraData, server);
+            } else {
+              value = Object.assign(value, extraData, server);
             }
-          }
-          const goal = this.validation.formValidataion(value, processed);
-          if (goal) {
-            temp.push(goal);
+            if (value.hasOwnProperty('revenueType') && value['revenueType'] 
+                  && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
+              const data = this.getCampaignType(value['revenueType']['id']);
+              if (data) {
+                Object.assign(value, data);
+              }
+            }
+            const goal = this.validation.formValidataion(value, processed);
+            if (goal) {
+              temp.push(goal);
+            }
           }
         });
       }
@@ -459,5 +458,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       output.push(element);
     });
     return output;
+  }
+
+  goalName(data: any, name: string) {
+    let count = 1;
+    if (this.data.length > 0) {
+      count = Math.max(...this.data.filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)) ? Number(el['name'].slice(-1)) : data.length)) + 1;
+      return name + "_" + count;
+    } else if (this.data.length == 0) {
+      return name;
+    }
   }
 }
