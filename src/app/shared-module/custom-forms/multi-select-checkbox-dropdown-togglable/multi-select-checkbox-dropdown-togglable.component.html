@@ -10,7 +10,7 @@
             [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state}"
             class="form-control cursor" [id]="fields.key" [value]="getValue()"
             [placeholder]="fields.placeHolder"
-                [formControlName]="fields.key" readonly="readonly" appFieldFocus>
+                readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
                 <button class="btn btn-default h-100">
                     <span [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark']}" class=" ic-20"></span>

@@ -114,13 +114,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       param[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
       this.getData(param);
     }
-
-    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown = result ? result : [];
-    });
-    this.cdr.detectChanges();
   }
-
 
   setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
@@ -131,10 +125,6 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
         this.getData(param);
       });
     }
-
-    this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
-      this.valueDropDown = result ? result : [];
-    });
   }
 
   @HostListener('document:mousedown', ['$event'])
@@ -146,7 +136,6 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
         this.fetchDropdOwnData = false;
       }
     }
-
   }
 
   getValue() {
@@ -214,19 +203,6 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       } else {
         this.getData();
       }
-    }
-  }
-
-  setValue(value) {
-    this.initial_state = false;
-    if (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) {
-      this.valueDropDown = [value];
-      this.form.controls[this.fields.key].setValue([value]);
-      this.show = !this.show;
-    } else {
-      this.valueDropDown = '';
-      this.form.controls[this.fields.key].setValue('');
-      this.show = !this.show;
     }
   }
 
