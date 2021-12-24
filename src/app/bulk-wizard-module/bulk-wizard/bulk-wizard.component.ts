@@ -151,11 +151,15 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     if (this.activeWizardTab.meta) {
       if (this.activeWizardTab.meta.clearTab) {
         let data = JSON.parse(sessionStorage.getItem('wizard'))
-        delete data['lineItems'];
-        sessionStorage.setItem('wizard', JSON.stringify(data));
+        if (data && data['lineItems']) {
+          delete data['lineItems'];
+          sessionStorage.setItem('wizard', JSON.stringify(data));
+        }
         let dataProcessed = JSON.parse(sessionStorage.getItem('wizard'))
-        delete dataProcessed['lineItems'];
-        sessionStorage.setItem('wizardProcessed', JSON.stringify(dataProcessed));
+        if (dataProcessed && dataProcessed['lineItems']) {
+          delete dataProcessed['lineItems'];
+          sessionStorage.setItem('wizardProcessed', JSON.stringify(dataProcessed));
+        }
       }
       if (this.activeWizardTab.meta.title) {
         this.title = this.activeWizardTab.meta['title'];
