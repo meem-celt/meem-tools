@@ -482,7 +482,13 @@ export class UtilsService {
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
         } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
           let metaKey = configs.dataDict[key].key.split('__');
-          metaValue = metaKey[1] ? (data[metaKey[0]][metaKey[1]] ? data[metaKey[0]][metaKey[1]] : '') : (data[metaKey[0]] ? data[metaKey[0]] : '');
+          let metaData = data;
+          if(metaKey){
+            metaKey.forEach(key => {
+              metaValue = metaData[key]
+              metaData = metaValue;
+            });
+          }
         }
         metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] });
         count++;
