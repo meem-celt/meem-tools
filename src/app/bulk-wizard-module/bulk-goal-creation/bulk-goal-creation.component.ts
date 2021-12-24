@@ -410,11 +410,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       });
       if (this.isAutoCreate) {
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-        wizardData['server'].forEach((adserver: any) => {
+        let goalNumber = this.goalMax(entityData);
+        wizardData['server'].forEach((adserver: any, index) => {
           if (Array.isArray(entityData) && entityData.filter(el => el['server']['id'] == adserver['id']).length === 0) {
             const extraData = {
               'lineItem': element['id'],
-              'name': this.goalName(entityData, element['name'])
+              'name': element['name'] + ((goalNumber + index) === 1 ? '' : ('_' + goalNumber + index))
             }
             if (checkTypeMeta && checkTypeMeta['key']) {
               if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
@@ -459,13 +460,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return output;
   }
 
-  goalName(data: any, name: string) {
+  goalMax(data: any) {
     let count = 1;
-    if (this.data.length > 0) {
-      count = Math.max(...this.data.filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)) ? Number(el['name'].slice(-1)) : data.length)) + 1;
-      return name + "_" + count;
-    } else if (this.data.length == 0) {
-      return name;
+    if (data.length > 0) {
+      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
     }
+    return count;
   }
 }
