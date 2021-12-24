@@ -412,7 +412,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (this.isAutoCreate) {
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
         wizardData['server'].forEach((element: any) => {
-          if (Array.isArray(entityData) && entityData.filter(el => el['name'] == element['name']).length === 0) {
+          if (Array.isArray(entityData) && entityData.filter(el => el['server']['id'] == element['id']).length === 0) {
             const extraData = {
               'lineItem': element['id'],
               'name': this.goalName(entityData, element['name'])
@@ -435,7 +435,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             }
             let value = {};
             let server = { server: element };
-            if (lineItemData && lineItemData.server.id === element.id) {
+            if (lineItemData && lineItemData.server && lineItemData.server.id === element.id) {
               value = Object.assign(value, lineItemData, extraData, server);
             } else {
               value = Object.assign(value, extraData, server);
