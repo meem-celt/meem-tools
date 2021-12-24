@@ -46,6 +46,9 @@ export class AppComponent {
         if(this.router.navigated) {
           this.errorsHandling.clear();
         }
+        if(this.historyButtonToggle) {
+          this.dataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url });
+        }
       }
       if (event instanceof NavigationEnd) {
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
@@ -121,6 +124,7 @@ export class AppComponent {
       }
     });
     this.dataShare.getHistoryPane().subscribe(result => {
+      console.log(result)
       if (result) {
         this.historyButtonToggle = result['isOpened'];
       }

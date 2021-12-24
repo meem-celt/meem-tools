@@ -61,6 +61,12 @@ export class IconHtmlPipe implements PipeTransform {
             <span class="icon2-agency  ${customClasses ? customClasses : ''}"></span>
             `
         break;
+        
+      default:
+        html = `
+            <div class=" ${customClasses ? customClasses : ''}"></div>
+            `
+        break;
     }
     return this.sanitized.bypassSecurityTrustHtml(html);
   }
