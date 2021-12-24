@@ -37,8 +37,6 @@ export class SummaryComponent implements AfterViewInit, OnChanges {
 
   getMetaData() {
     if (this.data && this.keys) {
-      console.log(this.data);
-      console.log(this.keys);
       this.keys.forEach(key => {
         let value = '';
         key['keys'].forEach((el, i) => {
