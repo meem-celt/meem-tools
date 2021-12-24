@@ -356,6 +356,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
           this.form.controls[field['key']].valueChanges.subscribe(value => {
+            if(!value.hasOwnProperty('id')){
+              let val = { "id": value, "name": value }
+              value = val;
+            }
             Object.assign(this.currentValues, { [field['key']]: value });
             if (value && !this.checkIsPreviousSame(field['key'], value) && value.hasOwnProperty('name')) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
