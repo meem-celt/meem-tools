@@ -440,12 +440,17 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             if (lineItemData && lineItemData.server && lineItemData.server.id === adserver.id) {
               value = Object.assign(value, lineItemData, extraData, server);
             } else {
-              let autoData = this.allLineItemMeta.filter(el => el['id'] === element['id'])[0];
-              delete autoData['id'];
-              if (autoData['lineItem_bulk_upload_config']) {
-                delete autoData['lineItem_bulk_upload_config'];
+              let lineItem = {};
+              if (this.allLineItemMeta) {
+                let autoData = {...[...this.allLineItemMeta.filter(el => el['id'] === element['id'])][0]};
+                if (autoData) {
+                  delete autoData['id'];
+                  if (autoData['lineItem_bulk_upload_config']) {
+                    delete autoData['lineItem_bulk_upload_config'];
+                  }
+                  lineItem = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, autoData);
+                }
               }
-              let lineItem = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, autoData);
               value = Object.assign(value, lineItem, extraData, server);
             }
             if (value.hasOwnProperty('revenueType') && value['revenueType'] 
