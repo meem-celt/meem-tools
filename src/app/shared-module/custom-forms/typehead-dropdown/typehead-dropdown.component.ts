@@ -159,10 +159,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if (value) {
-          this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
-        } else {
+        if (!value) {
           this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
+        } else if (value) {
+          this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
         }
       });
     }
