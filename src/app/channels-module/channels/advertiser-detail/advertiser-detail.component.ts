@@ -54,7 +54,7 @@ export class AdvertiserDetailComponent implements OnInit {
     this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
       if (this.componentName) {
-        this.service.getComponentConfig(this.componentName).subscribe(configs => {
+        this.componentSub = this.service.getComponentConfig(this.componentName).subscribe(configs => {
           if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
             this.configs = configs[0].config;
             this.getAdvertiser(configs[0].config);
