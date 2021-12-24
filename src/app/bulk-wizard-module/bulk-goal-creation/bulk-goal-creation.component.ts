@@ -411,12 +411,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (this.isAutoCreate) {
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
         let goalNumber = this.goalMax(entityData);
-        wizardData['server'].forEach((adserver: any, index) => {
+        let serverNumber = 0;
+        wizardData['server'].forEach((adserver: any) => {
           if (Array.isArray(entityData) && entityData.filter(el => el['server']['id'] == adserver['id']).length === 0) {
             const extraData = {
               'lineItem': element['id'],
-              'name': element['name'] + ((goalNumber + index) === 1 ? '' : ('_' + goalNumber + index))
+              'name': element['name'] + ((goalNumber + serverNumber) === 1 ? '' : ('_' + (goalNumber + serverNumber)))
             }
+            serverNumber++;
             if (checkTypeMeta && checkTypeMeta['key']) {
               if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
                 switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
@@ -438,7 +440,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             if (lineItemData && lineItemData.server && lineItemData.server.id === adserver.id) {
               value = Object.assign(value, lineItemData, extraData, server);
             } else {
-              value = Object.assign(value, extraData, server);
+              let autoData = this.allLineItemMeta.filter(el => el['id'] === element['id'])[0];
+              if (autoData && autoData['lineItem_bulk_upload_config']) {
+                delete autoData['lineItem_bulk_upload_config'];
+              }
+              let lineItem = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, autoData);
+              value = Object.assign(value, lineItem, extraData, server);
             }
             if (value.hasOwnProperty('revenueType') && value['revenueType'] 
                   && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
@@ -463,7 +470,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   goalMax(data: any) {
     let count = 1;
     if (data.length > 0) {
-      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
+      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(data['name'] + '_') ? Number(el['name'].slice(-1)) : 0)));
+      count += (count == 0 ? 2 : 1);
     }
     return count;
   }
