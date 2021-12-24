@@ -32,6 +32,7 @@ export class ToggleFieldComponent implements AfterViewInit {
       setTimeout(() => {
         this.setCustomValue();
       }, 500);
+      this.cdr.detectChanges();
   }
 
   setCustom() {
