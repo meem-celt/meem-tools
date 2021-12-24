@@ -2,7 +2,7 @@
 
 .grid-container {
     display: grid;
-    grid-template-columns: repeat(var(--grid_columns_count), minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     border: 1px solid rgba($color: $dark-gray, $alpha: 0.2);
     grid-column-gap: 1px;
     grid-row-gap: 1px;
