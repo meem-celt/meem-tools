@@ -441,7 +441,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               value = Object.assign(value, lineItemData, extraData, server);
             } else {
               let autoData = this.allLineItemMeta.filter(el => el['id'] === element['id'])[0];
-              if (autoData && autoData['lineItem_bulk_upload_config']) {
+              delete autoData['id'];
+              if (autoData['lineItem_bulk_upload_config']) {
                 delete autoData['lineItem_bulk_upload_config'];
               }
               let lineItem = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, autoData);
