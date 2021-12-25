@@ -9,9 +9,9 @@ import { FormGroup } from '@angular/forms';
 export class ToggleFieldComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  width = 90;
-  active;
-
+  width: number;
+  active: boolean;
+  isDisabled: boolean = false;
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
 
@@ -75,8 +75,12 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   change(event) {
+    this.isDisabled = true;
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(this.active);
+    setTimeout(()=>{
+      this.isDisabled = false;
+    },500);
   }
 }
