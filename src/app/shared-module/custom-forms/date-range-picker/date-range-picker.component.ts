@@ -196,17 +196,18 @@ export class DateRangePickerComponent implements AfterViewInit {
       let meta = this.fields.metaData['setDefaultData'];
       if (this.form.controls[meta['lookUpKey']]) {
         this.form.controls[meta['lookUpKey']].valueChanges.subscribe(val => {
-          if (val && !this.form.controls[this.fields.key].value) {
+          if (val) {
             const lookUpId = this.form.controls[meta['lookUpKey']].value.id;
             this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
               if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {
                 this.form.controls[this.fields.key].setValue(res.results[0][meta['range_keys']['start_date']] + "," + res.results[0][meta['range_keys']['end_date']]);
-                this.getDateValue();
                 this.checkIfDisabled();
               }
             });
           } else {
-            this.form.controls[this.fields.key].setValue(null);
+            this.fields.disabled = false;
+            this.form.controls[this.fields.key].enable();
+            this.form.controls[this.fields.key].setValue(null); 
           }
         });
       }
