@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -24,14 +25,18 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   initial_state = true;
   fetchDropdOwnData = false;
   params = {};
-
+  urlId: any;
+  activeUrl: any;
+  initialLookUp = false;
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService) {
+    private utilsService: UtilsService,
+    private router: Router) {
   }
 
   ngAfterViewInit() {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
@@ -164,6 +169,16 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
       });
     }
+    if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
+      this.form.controls[this.fields.metaData['subLookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+        if (!value) {
+          this.setValuesForLookUp(null, this.fields.metaData['subLookUp']);
+        } else if (value) {
+          this.setValuesForLookUp(value, this.fields.metaData['subLookUp']);
+        }
+        
+      });
+    }
   }
 
   setValuesForLookUp(value, lookUp) {
@@ -275,8 +290,34 @@ export class TypeheadDropdownComponent implements AfterViewInit {
           let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
           url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
         }
+      } else if (this.form['isEditForm'] && lookUp['getCustomUrl']) {
+        this.show = false;
+        if (lookUp['getCustomUrl'].hasOwnProperty('url') && lookUp['getCustomUrl'].hasOwnProperty('key')) {
+          let customUrl = lookUp['getCustomUrl']['url'];
+          customUrl = customUrl + this.urlId;
+          this.service.getBaseURL(customUrl).subscribe(result => {
+            if (result['results'].length > 0) {
+              let metaKey = lookUp['getCustomUrl']['key'].split('__');
+              let data = result['results'][0];
+              let metaData = data, metaValue: any, values = {};
+              if (metaKey) {
+                metaKey.forEach(key => {
+                  metaValue = metaData[key]
+                  metaData = metaValue;
+                });
+                if (metaValue.hasOwnProperty('id') && metaValue.hasOwnProperty('name')) {
+                  values = { id: metaValue['id'], name: metaValue['name'] };
+                  this.setValue(values, true);
+                }
+              }
+            }
+            else {
+              this.setValue(null, true);
+            }
+          });
+        }
       } else {
-        url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';
+        url = url + lookUp['lookUpKey'] + '=' + id + '&';
       }
       if (lookUp['setUrlByField']) {
         url = this.fields.metaData['lookUp']['fieldUrl'];
