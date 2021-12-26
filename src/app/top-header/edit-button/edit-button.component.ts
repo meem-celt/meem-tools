@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -41,9 +41,7 @@ export class EditButtonComponent implements AfterViewInit {
           if (buttonConfig[0] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['isSetConfigType']) {
             this.setFormType(buttonConfig);
           }
-          let routes = this.router.url.split('/');
-          let id = routes[routes.length - 1];
-          this.isEditDisabled = await this.utilService.checkIfEnityEditEnabled(id,this.activeUrl);
+          this.isEditDisabled = await this.utilService.checkIfEnityEditEnabled(buttonConfig);
           this.editConfig = buttonConfig[0];
         } else {
           this.editConfig = null;
@@ -55,7 +53,7 @@ export class EditButtonComponent implements AfterViewInit {
   async toggleEdit(config) {
     if (!this.isDisabled) {
       this.isDisabled = true;
-      const id = this.utilService.getIdFroRoute();
+      const id = this.utilService.getIdFromRoute();
       if (config && config.type) {
         let editData = {
           id: id
@@ -70,7 +68,7 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   setFormType(buttonConfig) {
-    const id = this.utilService.getIdFroRoute();
+    const id = this.utilService.getIdFromRoute();
     const param = buttonConfig[0]['meta']['param'].join(',');
     const url = buttonConfig[0]['meta']['url'] + 'id=' + id + '&fields=' + param + '&';
     this.service.getBaseURL(url).subscribe(result => {
