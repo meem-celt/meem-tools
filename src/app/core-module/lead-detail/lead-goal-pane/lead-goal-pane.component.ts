@@ -1,9 +1,10 @@
-import { Component, OnInit, Input, AfterViewInit, SimpleChanges } from '@angular/core';
+import { Component, Input, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-lead-goal-pane',
@@ -24,10 +25,10 @@ export class LeadGoalPaneComponent {
 
   constructor(private dataShare: DataShareService,
     private router: Router,
+    private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
     private service: ApiService,
     private formUtilService: FormUtilService) { }
-
 
     ngOnChanges(changes: SimpleChanges) {
       if (changes.id && changes.id.currentValue !== undefined) {
@@ -71,7 +72,16 @@ export class LeadGoalPaneComponent {
   }
 
   async checkIfEditEnabled() {
-    this.isButtonDisabled = await this.utilService.checkIfEnityEditEnabled(this.id,'/core/goalDetail');
+    this.isButtonDisabled = false;
+    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
+      if (result) {
+        let buttonConfig = [];
+        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === '/core/goalDetail') { buttonConfig.push(el) } }));
+        if (buttonConfig.length > 0) {
+          this.isButtonDisabled = await this.utilService.checkIfEnityEditEnabled(buttonConfig);
+        }
+      }
+    });
   }
 
   openEditPaneTrigger() {
