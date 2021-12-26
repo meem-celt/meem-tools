@@ -278,7 +278,7 @@ export class UtilsService {
 
   async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
-    const id = entityId ? entityId : this.getIdFroRoute();
+    const id = entityId ? entityId : this.getIdFromRoute();
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
       let meta = buttonConfig['meta']['checkIfHidden'];
       const routerlist = meta['routerList'];
@@ -301,37 +301,24 @@ export class UtilsService {
     return isDisabled;
   }
 
-  async checkIfEnityEditEnabled(id, url) {
+  async checkIfEnityEditEnabled(buttonConfig: any) {
     let isConfigDisabled = false;
-    await this.pageConfig.getButtonConfig('isEdit').toPromise().then(async result => {
-      if (result) {
-        let buttonConfig = [];
-        let editConfig = {};
-
-        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
-        if (buttonConfig.length > 0) {
-          editConfig = buttonConfig[0];
-        } else {
-          editConfig = null;
+    let id = this.getIdFromRoute();
+    if (buttonConfig[0] && buttonConfig[0]['type'] && buttonConfig[0]['meta'] && buttonConfig[0]['meta']['checkIfButtonDisabled']) {
+      await this.service.getBaseURL(buttonConfig[0]['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
+        if (res && res.results && res.results.length > 0) {
+          isConfigDisabled = true;
         }
-        if (editConfig && editConfig['type'] && editConfig['meta'] && editConfig['meta']['checkIfButtonDisabled']) {
-          await this.service.getBaseURL(editConfig['meta']['checkIfButtonDisabled']['url'] + id).toPromise().then(res => {
-            if (res && res.results && res.results.length > 0) {
-              isConfigDisabled = true;
-            }
-          }, err => {
-            if (err) {
-              isConfigDisabled = false;
-            }
-          });
+      }, err => {
+        if (err) {
+          isConfigDisabled = false;
         }
-      }
-    });
+      });
+    }
     return isConfigDisabled;
   }
 
-  
-  getIdFroRoute() {
+  getIdFromRoute() {
     const routes = this.router.url.split('/');
     return routes[routes.length - 1];
   }
