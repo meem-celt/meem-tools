@@ -20,6 +20,7 @@ import { StatusHTMLPipe } from './_pipes/status-html/status-html.pipe';
 import { DateRangePickerComponent } from './custom-forms/date-range-picker/date-range-picker.component';
 import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/typehead-dropdown.component';
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
+import { BooleanCheckboxComponent } from './custom-forms/boolean-checkbox/boolean-checkbox.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
 import { TagsComponent } from './custom-forms/tags/tags.component';
 import { DictToArrayPipe } from 'src/app/_pipes/dictToArray/dict-to-array.pipe';
@@ -93,7 +94,6 @@ import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goa
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
-import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from './wizard/wizard.component';
 import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
@@ -144,11 +144,23 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
+
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
+
+/* Creatives Components */ 
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
+import { CreativesEmptyStateComponent } from '../shared-module/creatives/creatives-empty-state/creatives-empty-state.component';
+import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
+import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
+import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
+import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
+import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
 
 @NgModule({
   declarations: [
@@ -182,6 +194,7 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     EllipsesDirective,
     ArrayExpandDirective,
     SimpleDropdownComponent,
+    BooleanCheckboxComponent,
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
@@ -274,7 +287,16 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
+    CheckboxComponent,
     FormatTimePipe,
+    CreativesEmptyStateComponent,
+    CreativesFooterComponent,
+    CreativesLinksComponent,
+    CreativesListComponent,
+    CreativesPreviewComponent,
+    CreativesModalComponent,
+    CreativesSearchComponent,
+    CreativesWizardTabComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
     ContentTreeComponent,
@@ -296,7 +318,6 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     SnackbarModule,
     RouterModule,
     TooltipModule.forRoot(),
-    DialogBoxModule,
     AccordionModule.forRoot(),
     CommonFormsModule
   ],
@@ -304,6 +325,7 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TabsComponent,
     FilterComponent,
     InputFieldsComponent,
+    UploadComponent,
     MultiSelectCheckboxDropdownSmallComponent,
     FormatNumberPipe,
     FilterComponent,

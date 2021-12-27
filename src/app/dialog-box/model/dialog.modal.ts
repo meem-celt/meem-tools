@@ -3,13 +3,15 @@ class Action {
     onClick: Function;
     class: string;
     closeable?: boolean;
+    param?: boolean;
 }
 
 export class DialogModel {
-    icon: string;
+    icon?: string;
     title?: string;
     irreversible?: boolean;
-    message: string;
+    message?: string;
     actions: Array<Action>;
-    isBackdropDisabled?: boolean
+    isBackdropDisabled?: boolean;
+    formName?: string;
 }

@@ -8,11 +8,11 @@
             [index]="index" [control]="'basicDetailsComponentDSTVDigital'"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponentDSTVDigital'" (formValid)="setValidation($event)" [id]="id"
             [index]="index" [control] = "'rateDetailsComponentDSTVDigital'"></app-rate-details> 
-            <app-basic-details *ngSwitchCase="'basicDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
+            <app-basic-details *ngSwitchCase="'basicDetailsComponent'" [isDuplicateData]="isDuplicateData" (formValid)="setValidation($event)" [id]="id"
                 [index]="index"></app-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
                 [index]="index"></app-rate-details>
-            <app-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [targetingData]="displayData"
+            <app-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [targetingData]="displayData" [isDuplicateData]="isDuplicateData"
                 [preset]="preset" [isReset]="isReset" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index"
                 [loaderPosition]="40">
             </app-targeting>
@@ -26,7 +26,7 @@
             <span class="mr-1 icon2-chevron-left ic-10"></span>
             Previous
         </button>
-        <button *ngIf="!last" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto" [disabled]="!formValid" >
+        <button *ngIf="!last" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto" [disabled]="!formValid || isProcessing">
             Next
             <span class="ml-1 icon2-chevron-right ic-10"  [ngClass]="!formValid ? 'op5 cursor-disabled' : 'op1'"></span>
         </button>

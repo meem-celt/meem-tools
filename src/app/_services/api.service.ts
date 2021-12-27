@@ -134,6 +134,10 @@ export class ApiService {
     return this.http.get<any>(this.config.ad + id + '/get_meta/', { headers:  this.headers });
   }
 
+  getCreatives(id): Observable<any> {
+    return this.http.get<any>(this.config.ad + '?depth=1&campaignAdTarget=' + id, { headers: this.headers })
+  }
+
   getGoalStateDataById(id): Observable<GoalStateObject> {
     return this.http.get<GoalStateObject>(this.config.goalDetail + id + '/getGoalStateData/', { headers: this.headers });
   }
@@ -173,6 +177,10 @@ export class ApiService {
 
   getRadioButtonOptions(): Observable<any> {
     return this.http.get<any>(this.config.radioButtonOptions, { headers: this.headers });
+  }
+
+  getCheckboxOptions(name): Observable<any> {
+    return this.http.get<any>(this.config.checkboxOptions + '?uiElement__name=' + name + '&fields=id,name&');
   }
 
   getDropdownOptions(fields, element) : Observable<any> {
@@ -402,6 +410,18 @@ export class ApiService {
     return this.http.post(this.config.goal + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
+  getCampaignTargetingData(id): Observable<any> {
+    return this.http.get<any>(this.config.core + '/campaign/' + id + '/targeting_details/', { headers: this.headers });
+  }
+
+  setCampaignTargetingData(data, id) {
+    return this.http.post(this.config.campaignSummary + id + '/create_or_update_targeting/', data, { headers: this.headers });
+  }
+
+  patchCampaign(data, id) {
+    return this.http.patch(this.config.core + '/campaign/' + id + '/', data, { headers: this.headers });
+  }
+  
   setAdTargetingData(data, id) {
     return this.http.post(this.config.ad + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
@@ -767,6 +787,54 @@ export class ApiService {
   
   getListPieWidgetDataNext(url: string) {
     return this.http.get(url, { headers: this.headers });
+  }
+
+  createAd(data): Observable<any> {
+    return this.http.post<any>(this.config.ad, data, { headers: this.headers });
+  }
+
+  createVPOMSAdTracker(data): Observable<any> {
+    return this.http.post<any>(this.config.adservers + 'vp_oms_ad_tracker/', data, { headers: this.headers })
+  }
+
+  createVPAsset(data): Observable<any> {
+    return this.http.post<any>(this.config.adservers + 'vp_asset/', data, { headers: new HttpHeaders() })
+  }
+
+  createVPCreative(data): Observable<any> {
+    return this.http.post<any>(this.config.adservers + 'vp_creative/', data, { headers: this.headers })
+  }
+
+  patchAd(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.ad + id + '/', data, { headers: this.headers });
+  }
+
+  patchVPOMSAdTracker(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.adservers + 'vp_oms_ad_tracker/' + id + '/', data, { headers: this.headers })
+  }
+
+  deleteVPOMSAdTracker(id): Observable<any> {
+    return this.http.delete<any>(this.config.adservers + 'vp_oms_ad_tracker/' + id + '/', { headers: this.headers })
+  }
+
+  patchVPAsset(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.adservers + 'vp_asset/' + id + '/', data, { headers: new HttpHeaders() })
+  }
+
+  getVPAsset(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_asset/' + id + '/', { headers: new HttpHeaders() })
+  }
+
+  patchVPCreative(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.adservers + 'vp_creative/' + id + '/', data, { headers: this.headers })
+  }
+
+  getVPCreative(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_creative/?depth=1&omsAd=' + id, { headers: this.headers })
+  }
+
+  getVPTracker(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_oms_ad_tracker/?depth=1&omsAd=' + id, { headers: this.headers })
   }
 
   registerDevice(data) {

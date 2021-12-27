@@ -4,6 +4,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { BulkService } from '../_service/bulkprocess.service';
 import { BulkWizardValidationService } from '../_service/validation.service';
 
 @Component({
@@ -145,7 +146,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       'depth': 1,
       'noPagination': true
     }
-    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp'; 
+    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';  
     this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
       this.goalDefaultDFP.forEach(el => {
@@ -354,13 +355,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       return wizardData["proposals"]["id"];
     }
     return null;
-  }
-
-  getCampaignType(revenueType) {
-    const data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
-    if (data.length > 0) {
-      return data[0];
-    }
   }
 
   async processData(data, processed=false) {

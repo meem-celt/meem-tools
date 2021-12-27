@@ -247,4 +247,22 @@ export class BulkService {
         return singleData;
     }
 
+    getCampaignType(revenueType, bulkOperationType, goalDefaultDFP, leadType) {
+        let data;
+        if (bulkOperationType === 'proposal') {
+          data = goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType && el['leadType']['id'] === leadType['id']);
+        } else {
+          data = goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
+        }
+        if (data.length > 0) {
+          let output = {};
+          for (let [key, value] of Object.entries(data[0])) {
+              if (key && value) {
+                output[key] = value['id']
+              }
+          }
+          return output;
+        }
+      }
+
 }

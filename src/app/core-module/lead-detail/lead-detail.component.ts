@@ -79,7 +79,13 @@ export class LeadDetailComponent implements OnInit {
     private mixpanelService: MixpanelService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.toggleCampaignPushAdServerStatus(false);
-
+    
+    this.dataShare.getLeadMetaDataState().subscribe(result=>{
+      if(result){
+        this.getMetaData();
+        this.dataShare.setLeadMetaDataState(false);
+      }
+    })
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
@@ -189,7 +195,10 @@ export class LeadDetailComponent implements OnInit {
   ngOnInit() {
     this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getLeadData();
+
+      if (this.id) {
+        this.getLeadData();
+      }
     });
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
@@ -213,6 +222,7 @@ export class LeadDetailComponent implements OnInit {
       this.data_dict = [];
     });
   }
+
   getData() {
     this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
       this.data = result;

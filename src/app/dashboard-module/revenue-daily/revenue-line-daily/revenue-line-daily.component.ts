@@ -12,10 +12,10 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, startOfYear, add, format } from 'date-fns';
+import { toDate, startOfYear, add, format, addMonths, isSameYear} from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
+import { DashboardUtilService } from '../../dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-line-daily',
@@ -39,10 +39,11 @@ export class RevenueLineDailyComponent {
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
     { label: 'Booked', value: 'booked_revenue' },
-    { label: 'Delivered', value: 'delivered_revenue' }
+    { label: 'Net Delivered', value: 'delivered_revenue' },
+    { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
 
-  uiElement__name = 'revenue-line-chart';
+  uiElement__name = 'revenue-daily-line-chart';
 
   /* Dimension Filter Options */
   dimensionFilterOptions = [];
@@ -51,19 +52,31 @@ export class RevenueLineDailyComponent {
 
   selectedMetric = this.dropdownMetrics[2];
   currentYear = new Date().getFullYear();
-  selectedYear = String(new Date().getFullYear()).concat(' (This year)');
+  selectedYear = "Last 1 Year";
   lastYear = new Date();
   lastYearGraph: boolean = true;
   currencyFormat: string;
   disableNextRangeButton = true;
   disablePrevRangeButton = false;
+  isRightIconHidden = true;
+  isLeftIconHidden = false;
   /* Filter Form */
   dateRangeOpen = false;
   drilldownOpen = false;
+  regionOpen = false;
   filterForm: FormGroup;
   filterField: BaseInputField<any>[];
 
   selectedDrilldown = '';
+  selectedRegion = 'All Regions';
+  showRegionDropdown: boolean = false;
+  selectedFilters = {
+    dimension : {},
+    region : [],
+    drillDown : [],
+    year : [],
+    month: []
+  }
 
   expand: boolean = false;
   resultEmpty: boolean = false;
@@ -92,6 +105,7 @@ export class RevenueLineDailyComponent {
   revenueGraphOptions: ILineChartOptions = {
     height: '268px',
     width: '100%',
+    low: 0,
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
@@ -188,9 +202,15 @@ export class RevenueLineDailyComponent {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
-    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+  constructor(
+    private apiService: ApiService,
+    private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef,
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService,
+    private dashboardUtil: DashboardUtilService
+
+    ) {
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year',
@@ -200,7 +220,33 @@ export class RevenueLineDailyComponent {
         maxCheckAble: 3,
         options: { 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() },
         metaData: { 'isProgrammatic': true }
-      })
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'dimension',
+        label: 'DIMENSION',
+        url: '',
+        placeHolder: '',
+        maxCheckAble: 1
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'month',
+        label: 'MONTH',
+        url: '',
+        placeHolder: 'Search',
+        maxCheckAble: 3,
+        options: {},
+        metaData: { 'isProgrammatic': true }
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'region',
+        label: 'REGION',
+        url: `core/salesRegion/?fields=id,name&__isnull=false&`,
+        placeHolder: 'Search',
+        maxCheckAble: 3,
+        options: { 'id': 0, 'name': 'All Regions' },
+        metaData: { 'isProgrammatic': true },
+        toggle: true
+      }),
     ];
     this.lastYear = addMonths(this.lastYear, -12);
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
@@ -255,17 +301,42 @@ export class RevenueLineDailyComponent {
       }
     }
 
-    if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue && !changes.selectedDimensionMetric.previousValue && !this.firstRun) {
+    if (changes.selectedDimensionMetric && changes.selectedDimensionMetric.currentValue && !changes.selectedDimensionMetric.previousValue && !this.firstRun) { 
+      this.resetFilters(true);
       this.firstRun = true;
-      this.selectedDimension = changes.selectedDimensionMetric.currentValue;
-      this.changeDimension(this.selectedDimension);
+
+      if(changes.selectedMetrics && changes.selectedMetrics.currentValue !== undefined) {
+        this.defaultParams.report_parameters.metrics = [changes.selectedMetrics.currentValue.value];
+        this.selectedMetric = changes.selectedMetrics.currentValue;
+      }
+
+      if(changes.selectedDimensionMetric.currentValue['region']?.length) {
+        this.filterForm.controls['region'].setValue(changes.selectedDimensionMetric.currentValue['region']);
+      }
+     
+      if(changes.selectedDimensionMetric.currentValue['year']?.length) {
+        this.filterForm.controls['year'].setValue(changes.selectedDimensionMetric.currentValue['year']);
+      }
+
+      this.selectedDimension = changes.selectedDimensionMetric.currentValue['dimension'];
+      this.updateFilterField(this.selectedDimension);
+      if(this.filterForm.controls['region']?.value?.length) {
+        this.changeSalesRegion();
+      }
+
+      if(changes.selectedDimensionMetric.currentValue['drillDown']?.length) {
+        this.filterForm.controls['name'].setValue(changes.selectedDimensionMetric.currentValue['drillDown']);
+      }
+
+      this.selectedFilters.month = changes.selectedDimensionMetric.currentValue['month'];
+      this.changeDimension(changes.selectedDimensionMetric.currentValue['dimension']);
     }
   }
 
   // Reset All Filters
-  resetFilters() {
+  resetFilters(callOnToggle = false) {
     this.resetDate();
-    this.selectedYear =  String(new Date().getFullYear()).concat(' (This year)');
+    this.selectedYear =  "Last 1 Year";
     this.selectedMetric = this.dropdownMetrics[2];
     this.selectedDimension = this.dimensionFilterOptions[0];
     this.defaultParams.report_parameters.dimension_filters = [];
@@ -277,40 +348,75 @@ export class RevenueLineDailyComponent {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() },
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() },
         metaData: { 'isProgrammatic': true }
-      })
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'dimension',
+        label: 'DIMENSION',
+        url: '',
+        placeHolder: '',
+        maxCheckAble: 1
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'month',
+        label: 'MONTH',
+        url: '',
+        placeHolder: 'Search',
+        maxCheckAble: 3,
+        options: {},
+        metaData: { 'isProgrammatic': true }
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'region',
+        label: 'REGION',
+        url: `core/salesRegion/?fields=id,name&__isnull=false&`,
+        placeHolder: 'Search',
+        maxCheckAble: 3,
+        options: { 'id': 0, 'name': 'All Regions' },
+        metaData: { 'isProgrammatic': true },
+        toggle: true
+      }),
     ];
     this.filterForm = this.fieldCS.toFormGroup(this.filterField);
     this.filterForm.controls['year'].setValue([{ 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() }]);
+    this.filterForm.controls['region'].setValue([{ 'id': 0, 'name': 'All Regions'}]);
     this.selectedDrilldown = 'All';
-    this.changeDimension(this.selectedDimension);
-    this.optionChanged.emit(this.selectedMetric);
+    this.selectedRegion = "All Regions";
+    if(!callOnToggle) {
+      this.changeDimension(this.selectedDimension);
+      this.optionChanged.emit(this.selectedMetric);
+    }
   }
 
   actionPerformed(dir) {
     if (dir === 'prevDateRange' && !this.disablePrevRangeButton) {
       this.disableNextRangeButton = false;
+      this.isRightIconHidden = false;
       this.lastYear = addMonths(this.lastYear, -12);
       this.filterForm.controls['year'].value[0].value = this.lastYear.getFullYear();
       if (this.lastYear.getFullYear() <= 2017) {
         this.disablePrevRangeButton = true;
+        this.isLeftIconHidden = true;
       }
       this.changeDateRange();
     } else if (dir === 'nextDateRange' && !this.disableNextRangeButton) {
       this.disablePrevRangeButton = false;
+      this.isLeftIconHidden = false;
       this.lastYear = addMonths(this.lastYear, 12);
       this.filterForm.controls['year'].value[0].value = this.lastYear.getFullYear();
       this.changeDateRange();
       let currentYear = addMonths(new Date(), -12);
       if (this.lastYear.getFullYear() === currentYear.getFullYear()) {
         this.disableNextRangeButton = true;
+        this.isRightIconHidden = true;
       }
     }
   }
 
   applyChanges() {
     this.resetDate();
+    this.emitFilters();
     this.changeDateRange();
   }
 
@@ -340,14 +446,9 @@ export class RevenueLineDailyComponent {
       /* Check if the year is prior to current year */
       if (selectedYears[i].name === "Last 1 Year") {
         this.lastYearGraph = true;
-        let today = new Date();
-        let year = selectedYears[i].value;
-        let month = this.lastYear.getMonth() + 2;
-        let utcDate = today.getUTCDate();
-        params.report_parameters.date_range.start_date = year + '-' + month +'-01';
-        let start_date = new Date(params.report_parameters.date_range.start_date)
-        let end_date = addMonths(start_date,+12);
-        params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' +(utcDate);
+        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year()
+        params.report_parameters.date_range.start_date = timeRange.start_date;
+        params.report_parameters.date_range.end_date = timeRange.end_date;
       }
       else {
         this.lastYearGraph = false;
@@ -364,7 +465,7 @@ export class RevenueLineDailyComponent {
     this.changeDateRange();
   }
 
-  updateFilterField(newFilter) {
+  updateFilterField(newFilter, changeFromTemplate=false) {
     if (newFilter.url_field) {
       newFilter = newFilter.url_field;
     } else {
@@ -372,6 +473,8 @@ export class RevenueLineDailyComponent {
     }
 
     let currentYearValue = this.filterForm.controls['year'].value;
+    let currentRegionValue = this.filterForm.controls['region'].value;
+    let currentNameValue = this.filterForm.controls['name']?.value? this.filterForm.controls['name']?.value : [{ 'id': 0, 'name': 'All' }];
 
     this.filterField.push(
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
@@ -383,23 +486,55 @@ export class RevenueLineDailyComponent {
         options: { 'id': 0, 'name': 'All' }
       })
     )
-    this.filterForm = this.fieldCS.toFormGroup(this.filterField);
-    this.filterForm.controls['year'].setValue(currentYearValue);
-    if (this.retained_dimension_filters) {
-      this.filterField[1]['toggle'] = true;
-      this.filterForm.controls['name'].setValue(this.retained_dimension_filters);
-    } else {
-      this.filterForm.controls['name'].setValue([{ 'id': 0, 'name': 'All' }]);
+
+    let salesRegionFilter = '';
+    if(this.filterForm.controls['region'].value?.length && this.filterForm.controls['region'].value?.id != 0) {
+      salesRegionFilter = '&salesRegion__in=';
+
+      this.filterForm.controls['region'].value.forEach(val => {
+        if(val.id) {
+          salesRegionFilter += val.id + ','
+        }
+      })
+      salesRegionFilter = salesRegionFilter.slice(0, -1)
     }
+    
+    let nameBarIndex = this.filterField.findIndex(res => res.key == "name");
+    if(nameBarIndex > -1) {
+      this.filterField.splice(nameBarIndex, 1);
+      this.filterField[nameBarIndex] = new MultiSelectCheckboxDropdownSmallFieldSharedModule({
+        key: 'name',
+        label: 'name',
+        url: `core/${newFilter}/?fields=id,name&__isnull=false${salesRegionFilter}&`,
+        placeHolder: `Search`,
+        maxCheckAble: 1000,
+        options: { 'id': 0, 'name': 'All' }
+      })
+    }
+
+    this.filterForm = this.fieldCS.toFormGroup(this.filterField);
+    this.filterForm.controls['name'].reset();
+    this.filterForm.controls['year'].setValue(currentYearValue);
+    this.filterForm.controls['region'].setValue(currentRegionValue);
+    this.filterForm.controls['name'].setValue(currentNameValue);
+    if(changeFromTemplate) {
+      this.filterForm.controls['region'].setValue([{ 'id': 0, 'name': 'All Regions'}]);
+      this.filterForm.controls['name'].setValue([{ 'id': 0, 'name': 'All' }]);
+      this.selectedRegion = "All Regions";
+      this.selectedDrilldown = "All";
+    }
+
     this.cdr.detectChanges();
   }
 
-  changeDimension(value, emit=false) {
-    this.selectedDimension = value;
-    if (emit) {
-      this.changedDimensionMetric.emit(value);
+  changeDimension(value, changeFromTemplate=false) {
+    this.selectedFilters.dimension = value;
+    this.showRegionDropdown = false;
+    if(value.plural_form == "salespersons") {
+      this.showRegionDropdown = true;
     }
-    this.defaultParams.report_parameters.dimension_filters = [];
+    
+    this.selectedDimension = value;
 
     if (this.selectedDimension.value) {
       this.defaultParams.report_parameters.dimensions = [this.selectedDimension.value];
@@ -415,16 +550,43 @@ export class RevenueLineDailyComponent {
         url: '',
         placeHolder: 'Search',
         maxCheckAble: 3,
-        options: { 'id': 0, 'name': "Last 1 Year", 'value': this.lastYear.getFullYear() },
+        options: { 'id': 0, 'name':  "Last 1 Year", 'value': this.lastYear.getFullYear() },
         metaData: { 'isProgrammatic': true }
-      })
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'dimension',
+        label: 'DIMENSION',
+        url: '',
+        placeHolder: '',
+        maxCheckAble: 1
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'month',
+        label: 'MONTH',
+        url: '',
+        placeHolder: 'Search',
+        maxCheckAble: 3,
+        options: {},
+        metaData: { 'isProgrammatic': true }
+      }),
+      new MultiSelectCheckboxDropdownSmallField({
+        key: 'region',
+        label: 'REGION',
+        url: `core/salesRegion/?fields=id,name&__isnull=false&`,
+        placeHolder: 'Search',
+        maxCheckAble: 3,
+        options: { 'id': 0, 'name': 'All Regions' },
+        metaData: { 'isProgrammatic': true },
+        toggle: true
+      }),
     ];
 
     if (this.selectedDimension.value) {
-      this.updateFilterField(this.selectedDimension);
+      this.updateFilterField(this.selectedDimension, changeFromTemplate);
       this.changeDrilldownOptions();
     } else {
       this.changeDateRange();
+      this.emitFilters();
     }
   }
 
@@ -463,8 +625,8 @@ export class RevenueLineDailyComponent {
     if (this.filterForm.controls['name'].value.length > 1) {
       this.selectedDrilldown = this.filterForm.controls['name'].value.length + ' ' + this.selectedDimension.plural_form;
     } else {
-      this.selectedDrilldown = this.filterForm.controls['name'].value[0].name;
-      if (this.selectedDrilldown.length > 15) {
+      this.selectedDrilldown = this.filterForm.controls['name'].value[0]?.name;
+      if (this.selectedDrilldown?.length > 15) {
         this.selectedDrilldown = this.selectedDrilldown.substring(0, 10).concat('...', this.selectedDrilldown.substring(this.selectedDrilldown.length - 3, this.selectedDrilldown.length))
       }
     }
@@ -479,7 +641,68 @@ export class RevenueLineDailyComponent {
         }
         dimensionFilters.push(filter);
       })
+    } else {
+      if(this.selectedRegion == "All Regions") {
+        dimensionFilters.push(nullFilter);
+      } else {
+        this.filterForm.controls['region'].value.forEach(val => {
+          let filter = {
+            'field': "sales_person__salesRegion",
+            'value': val.id,
+            'operator_string': '=',
+            'include': true
+          }
+          dimensionFilters.push(filter);
+        })
+      }
+    }
+    this.defaultParams.report_parameters.dimension_filters = [
+      {
+        'filters': dimensionFilters,
+        'operator_string': 'or'
+      }
+    ]
+    this.emitFilters();
+    this.changeDateRange();
+  }
 
+  changeSalesRegion(changeFromTemplate = false) {
+    if(!changeFromTemplate) {
+      if(!this.filterForm.controls['region'].value || this.filterForm.controls['region'].value.length == 0){
+        this.filterForm.controls['region'].setValue([{ 'id': 0, 'name': 'All Regions'}]);
+      }
+    }
+    this.filterForm.controls['name'].setValue([{ 'id': 0, 'name': 'All' }]);
+    this.selectedDrilldown = 'All'
+    let dimensionFilters = [];
+    this.regionOpen = false;
+
+    if (this.filterForm.controls['region'].value.length > 1) {
+      this.selectedRegion = this.filterForm.controls['region'].value.length + ' ' + 'salesregions';
+    } else {
+      this.selectedRegion = this.filterForm.controls['region'].value[0].name;
+      if (this.selectedRegion.length > 15) {
+        this.selectedRegion = this.selectedRegion.substring(0, 10).concat('...', this.selectedRegion.substring(this.selectedRegion.length - 3, this.selectedRegion.length))
+      }
+    }
+    let nullFilter = {
+      'field': this.selectedDimension.value,
+      'value': null,
+      'operator_string': '=',
+      'include': false
+    };
+    this.defaultParams.report_parameters.dimensions = ["sales_person__user__name"];
+
+    if(this.selectedRegion !== 'All Regions') {
+      this.filterForm.controls['region'].value.forEach(val => {
+        let filter = {
+          'field': "sales_person__salesRegion",
+          'value': val.id,
+          'operator_string': '=',
+          'include': true
+        }
+        dimensionFilters.push(filter);
+      })
       this.defaultParams.report_parameters.dimension_filters = [
         {
           'filters': dimensionFilters,
@@ -487,15 +710,60 @@ export class RevenueLineDailyComponent {
         }
       ]
     } else {
-      dimensionFilters.push(nullFilter);
-      this.defaultParams.report_parameters.dimension_filters = [
-        {
-          'filters': dimensionFilters,
+        dimensionFilters.push(nullFilter);
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+          }
+        ]
+    }
+    let salesRegionFilter = '';
+    if(this.filterForm.controls['region'].value?.length && this.filterForm.controls['region'].value?.id != 0) {
+      salesRegionFilter = '&salesRegion__in=';
+
+      this.filterForm.controls['region'].value.forEach(val => {
+        if(val.id) {
+          salesRegionFilter += val.id + ','
         }
-      ]
+      })
+      salesRegionFilter = salesRegionFilter.slice(0, -1)
     }
 
-    this.changeDateRange();
+    let nameIndex = this.filterField.findIndex(res => res.key == "name");
+
+    if(nameIndex > -1) {
+      this.filterField.splice(nameIndex, 1);
+      this.filterField[nameIndex] = new MultiSelectCheckboxDropdownSmallFieldSharedModule({
+        key: 'name',
+        label: 'name',
+        url: `core/salesPerson/?fields=id,name&__isnull=false${salesRegionFilter}&`,
+        placeHolder: `Search`,
+        maxCheckAble: 1000,
+        options: { 'id': 0, 'name': 'All' }
+      })
+    } else {
+      this.filterField.push(
+        new MultiSelectCheckboxDropdownSmallFieldSharedModule({
+          key: 'name',
+          label: 'name',
+          url: `core/salesPerson/?fields=id,name&__isnull=false${salesRegionFilter}&`,
+          placeHolder: `Search`,
+          maxCheckAble: 1000,
+          options: { 'id': 0, 'name': 'All' }
+        })
+      )
+    }
+    this.emitFilters();
+    if(changeFromTemplate) {
+      this.changeDateRange();
+    }
+  }
+
+  emitFilters() {
+    this.selectedFilters.drillDown = this.filterForm.controls['name']?.value;
+    this.selectedFilters.year = this.filterForm.controls['year']?.value;
+    this.selectedFilters.region = this.filterForm.controls['region']?.value;
+    this.changedDimensionMetric.emit(this.selectedFilters);
   }
 
   getData(passedParams, passedYear, totalLength) {
@@ -562,11 +830,9 @@ export class RevenueLineDailyComponent {
       if (passedYear.name === "Last 1 Year") {
         let year = passedYear.value.toString().substr(-2);
         year = parseInt(year) + 1;
-        let currDate = new Date();
-        let m = currDate.getMonth();
         let yearname;
-        if (m === 11) {
-          yearname = passedYear.value;
+        if (isSameYear(new Date(passedParams.report_parameters.date_range.start_date), new Date(passedParams.report_parameters.date_range.end_date))) {
+          yearname = new Date(passedParams.report_parameters.date_range.start_date).getFullYear();
         } else {
           yearname = passedYear.value + '-' + year;
         }
@@ -665,7 +931,9 @@ export class RevenueLineDailyComponent {
       this.filterForm.controls['year'].value[ind].value = this.lastYear.getFullYear();
     }
     this.disableNextRangeButton = true;
+    this.isRightIconHidden = true;
     this.disablePrevRangeButton = false;
+    this.isLeftIconHidden = false;
   }
 
   getChartColor(series) {
