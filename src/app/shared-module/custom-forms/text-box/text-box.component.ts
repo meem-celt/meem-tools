@@ -346,6 +346,8 @@ export class TextBoxComponent implements AfterViewInit {
                         }
                       }
                     });
+                  } else {
+                    this.form.controls[this.fields.key].setValue(null);
                   }
                 }
               }
