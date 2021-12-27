@@ -490,7 +490,7 @@ export class UtilsService {
             });
           }
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] });
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe']});
         count++;
       });
     }
