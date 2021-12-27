@@ -4,6 +4,7 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { BulkService } from '../_service/bulkprocess.service';
 import { BulkWizardValidationService } from '../_service/validation.service';
 
@@ -55,6 +56,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
     private fieldCS: FieldControlService,
+    private mixpanelService: MixpanelService,
     private dataShare: DataShareService) { 
       this.dataShare.setLoaderState({ loading: true });
       this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
@@ -438,7 +440,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let value = Object.assign({}, lineItemData, extraData, defaultAdServer);
         if (value.hasOwnProperty('revenueType') && value['revenueType'] 
               && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
-          let bulkService = new BulkService(this.api, this.dataShare);
+          let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
           const data = bulkService.getCampaignType(value['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
           if (data) {
             Object.assign(value, data);
