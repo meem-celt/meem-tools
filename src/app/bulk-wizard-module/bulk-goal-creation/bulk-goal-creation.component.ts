@@ -413,7 +413,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let goalNumber = this.goalMax(entityData, element['name']);
         let serverNumber = 0;
         wizardData['server'].forEach((adserver: any) => {
-          if (Array.isArray(entityData) && entityData.filter(el => el['server']['id'] == adserver['id']).length === 0) {
+          if (Array.isArray(entityData) && entityData.filter(el => el['server'] === adserver['id'] || el['server']['id'] === adserver['id']).length === 0) {
             const extraData = {
               'lineItem': element['id'],
               'name': element['name'] + ((goalNumber + serverNumber) === 1 ? '' : ('_' + (goalNumber + serverNumber)))
