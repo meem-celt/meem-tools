@@ -38,6 +38,7 @@ export class DataShareService {
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName': null });
+    private pageReload = new BehaviorSubject<boolean>(false);
     private tabReload = new BehaviorSubject<string>('');
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
@@ -56,6 +57,7 @@ export class DataShareService {
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
+    public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
 
     toggleWizardState(state) {
@@ -87,6 +89,12 @@ export class DataShareService {
     }
     setUploadModal(state) {
         this.toggleUploadModal.next(state);
+    }
+    getPageReload() {
+        return this.pageReload.asObservable();
+    }
+    setPageReload(state) {
+        this.pageReload.next(state);
     }
     getTabReload() {
         return this.tabReload.asObservable();
@@ -512,6 +520,7 @@ export class DataShareService {
     getToggleWidgets() {
         return this.entityTabReload.asObservable();
     }
+
     setLoaderState(state) {
         this.loader.next(state);
     }
@@ -520,6 +529,14 @@ export class DataShareService {
         return this.loader.asObservable();
     }
 
+    setLeadMetaDataState(state) {
+        this.leadMetaData.next(state);
+    }
+
+    getLeadMetaDataState() {
+        return this.leadMetaData.asObservable();
+    }
+    
     setBulkUploadValidationReady(state) {
         this.bulkUploadValidationReady.next(state);
     }
@@ -527,6 +544,5 @@ export class DataShareService {
     getBulkUploadValidationReady() {
         return this.bulkUploadValidationReady.asObservable();
     }
-
     
 }

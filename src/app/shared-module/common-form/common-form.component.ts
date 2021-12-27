@@ -22,10 +22,12 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
   @Output() public isFormValid = new EventEmitter<boolean>();
   @Output() public removeKeysFromStorage = new EventEmitter<Object>();
+  @Output() public formConfig = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
   @Input() submit: number;
+  @Input() duplicateData?: boolean;
   @Input() externalData: any;
   @Input() acceptExternalData: boolean;
   @Input() dataManagedExternal: boolean = false;
@@ -51,13 +53,13 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   metaValues: any = {};
 
   formFieldOrderingState: OrderingState[] = [];
+  deleteKeys: string[] = [];
 
   formAPI: any;
   formValueChangeSubscriprion: Subscription;
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
       private api: ApiService, private fb: FormBuilder) { }
-
 
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
@@ -123,18 +125,17 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     }
   }
 
-
-  getFormConfigurations(formName): void {
+  getFormConfigurations(formName: string, parentKey?: string): void {
     this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.formConfigurationsLoaded = true;
       this.loadForm(result.results);
-      this.setFormOrderingState(result.results);
+      this.setFormOrderingState(result.results, parentKey);
     });
   }
 
-
   loadForm(formData) {
     formData.forEach(fields => {
+      this.formConfig.emit(fields);
       if(!this.initialLoad) {
         this.initialLoad = true;
         this.title = fields.title;
@@ -155,7 +156,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         this.addMore = fields.showAddMore;
       }
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
-      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
+      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
     });
@@ -208,7 +209,6 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         this.dataShare.setLoaderState({ loading: false });
         this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       }
-      // this.fieldCS.setValueToFormControl(this.form, this.fields, this.externalData);
     } else {
       setTimeout(() => {
         this.loader = false;
@@ -246,7 +246,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       };
       this.loader = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
-      this.form['isEditForm'] = true;
+      if (this.duplicateData) {
+        this.form['isEditForm'] = false;
+      }else{
+        this.form['isEditForm'] = true;
+      }
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         if (result.hasOwnProperty('customFields')) {
           Object.assign(result, result['customFields']);
@@ -263,7 +267,11 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       if (this.acceptExternalData) {
         this.setDataToExistingForm(this.externalData, false, keys);
       }
-      this.form['isEditForm'] = true;
+      if (this.duplicateData) {
+        this.form['isEditForm'] = false;
+      }else{
+        this.form['isEditForm'] = true;
+      }
     }
   }
 
@@ -278,10 +286,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     return results;
   }
 
-  setFormOrderingState(formData) {
-    let maxFormNumber = 0, maxOrderingNumber = 0;
+  setFormOrderingState(formData: any, parentKey: string) {
+    let maxOrderingNumber = 0;
     if (this.formFieldOrderingState.length > 0) {
-      maxFormNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.formOrder));
       maxOrderingNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.orderingNumber));
     }
     formData.forEach(fields => {
@@ -289,16 +296,25 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
         maxOrderingNumber += 1;
         const t: OrderingState = {
           key: field['key'],
-          formOrder: maxFormNumber + 1,
-          orderingNumber: maxOrderingNumber
+          orderingNumber: maxOrderingNumber,
+          parentKey: parentKey,
+          isDynamic: field['isDynamic']
         }
         this.formFieldOrderingState.push(t);
       });
     });
   }
 
-  deleteFormOrderingStateUsingFormOrder(formOrder) {
-    this.formFieldOrderingState = this.formFieldOrderingState.filter(el => el.formOrder <= formOrder);
+  deleteFormOrderingStateUsingFormOrder(parentKey: string) {
+    this.formFieldOrderingState.forEach((el, index) => {
+      if (el.parentKey === parentKey) {
+        if (el.isDynamic) {
+          this.deleteFormOrderingStateUsingFormOrder(el.key);
+        }
+
+        this.deleteKeys.push(el.key);
+      }
+    });
   }
 
   dynamicValueChangeListener(formData) {
@@ -310,26 +326,28 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
             if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
                 return;
             }
-            if (value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
-                || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value)))) {
-              // this.form.controls[field['key']].setValue(value);
+            if ((value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))
+              || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value))
+              || (typeof value === "string" && !this.checkIsPreviousSame(field['key'], value))
+              || (field['controlType'] === InputFieldConfig.radio && !this.checkIsPreviousSame(field['key'], value)))) 
+              || (typeof value === "boolean" && !this.checkIsPreviousSame(field['key'], value))) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
-                const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);
-                this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
-                this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
-                this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
-                this.removeKeysFromStorage.emit(keys);
+                this.deleteKeys = [];
+                this.deleteFormOrderingStateUsingFormOrder(field['key']);
+                this.formFieldOrderingState = this.formFieldOrderingState.filter(el => !this.deleteKeys.includes(el.key));
+                this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, this.deleteKeys);
+                this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, this.deleteKeys);
+                this.removeKeysFromStorage.emit(this.deleteKeys);
               }
               this.addMore = "";
-              this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value));
+              this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value), field['key']);
             }
           });
         }
       });
     });
   }
-
 
   checkIsPreviousSame(key, value) {
     if (this.previousValues && this.previousValues.hasOwnProperty(key)) {
