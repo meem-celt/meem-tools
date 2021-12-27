@@ -32,6 +32,7 @@ import { DatatableSummaryComponent } from './datatable-summary/datatable-summary
 import { SummaryComponent } from './datatable-summary/summary/summary.component';
 import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.component';
 import { OverallLoaderComponent } from './datatable-summary/overall-loader/overall-loader.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 
 @NgModule({
@@ -70,7 +71,8 @@ import { OverallLoaderComponent } from './datatable-summary/overall-loader/overa
     TreeModule,
     FormsModule,
     ReactiveFormsModule,
-    NgxFileDropModule
+    NgxFileDropModule,
+    TooltipModule.forRoot()
   ],
   providers: [BulkWizardService],
   exports: [BulkWizardComponent],
