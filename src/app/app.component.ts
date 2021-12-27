@@ -30,6 +30,7 @@ export class AppComponent {
   parentEntityId;
   isConfigDisabled = false;
   errorMessage;
+  historyButtonToggle = false;
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -44,6 +45,9 @@ export class AppComponent {
         document.querySelector("body").style.overflow = "auto";
         if(this.router.navigated) {
           this.errorsHandling.clear();
+        }
+        if(this.historyButtonToggle) {
+          this.dataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url });
         }
       }
       if (event instanceof NavigationEnd) {
@@ -94,11 +98,7 @@ export class AppComponent {
           this.router.navigate([this.navigationUrl, result['navigateId']]);
           this.navigationUrl = '';
         }
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
+        this.setOverflowStyle(result);
       }
     });
     this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
@@ -108,11 +108,7 @@ export class AppComponent {
         this.paneKey = result['key'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
+        this.setOverflowStyle(result);
       }
     });
     this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -124,15 +120,26 @@ export class AppComponent {
           this.paneKey = result['key'];
           this.isActionItemPane = result['isActionItemPane'];
         }
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
+        this.setOverflowStyle(result);
       }
+    });
+    this.dataShare.getHistoryPane().subscribe(result => {
+      console.log(result)
+      if (result) {
+        this.historyButtonToggle = result['isOpened'];
+      }
+      this.setOverflowStyle(result);
     });
     this.showSnackBar();
     this.openTabUsingQueryParams();
+  }
+
+  setOverflowStyle(result) {
+    if (result['isOpened']) {
+      document.querySelector("body").style.overflow = "hidden";
+    } else {
+      document.querySelector("body").style.overflow = "auto";
+    }
   }
 
   openTabUsingQueryParams() {

@@ -42,6 +42,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Output() public outputData = new EventEmitter<any>();
   @Output() public changeActiveTab = new EventEmitter<any>();
   @Output() public reloadComponent = new EventEmitter<any>();
+  @Output() public searchText = new EventEmitter<any>();
+  @Output() public filterParams = new EventEmitter<any>();
 
   data: any;
   active: string;

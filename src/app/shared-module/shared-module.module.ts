@@ -151,6 +151,9 @@ import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progr
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
+import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
+import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
+import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 /* Creatives Components */ 
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
@@ -300,7 +303,10 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
     ContentTreeComponent,
-    NotificationsPermissionsComponent
+    NotificationsPermissionsComponent,
+    GridContainerComponent,
+    FormatTimeDifferencePipe,
+    IconHtmlPipe
   ],
   imports: [
     CommonModule,
@@ -375,7 +381,10 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     FormatTimePipe,
-    NotificationsPermissionsComponent
+    NotificationsPermissionsComponent,
+    GridContainerComponent,
+    FormatTimeDifferencePipe,
+    IconHtmlPipe
   ],
   providers: [
     FormatNumberPipe,
@@ -385,7 +394,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe,
-    FormatTimePipe
+    FormatTimePipe,
+    FormatTimeDifferencePipe
   ],
 })
 export class SharedModuleModule { }
