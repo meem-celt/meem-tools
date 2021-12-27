@@ -22,7 +22,7 @@
                 (click)="$event.preventDefault();setGoalSelected(adServer.id, i);$event.stopPropagation();"
                 [ngClass]="i===getSelectedGoal(adServer.id) ? 'active-bg': ''">
                 <wizard-goal-name [goal]="goals" [isSelected]="i===getSelectedGoal(adServer.id)"
-                        [goalName]="goals.name"
+                        [goalName]="goals.name" [existing]="existing"
                         (valueChanges)="updateGoalName(adServer, i, $event);" 
                         (triggerDelete)="deleteTrigger(adServer.id, i)"></wizard-goal-name>
             </div>
