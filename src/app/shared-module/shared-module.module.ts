@@ -151,6 +151,7 @@ import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progr
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
+import { MetaDataGridComponent } from './meta-data-grid/meta-data-grid.component';
 import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
 import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
@@ -304,6 +305,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     ContentTreeWrapperComponent,
     ContentTreeComponent,
     NotificationsPermissionsComponent,
+    MetaDataGridComponent,
     GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe
@@ -382,6 +384,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TicketSummaryPaneComponent,
     FormatTimePipe,
     NotificationsPermissionsComponent,
+    MetaDataGridComponent,
     GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe
@@ -395,6 +398,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     ClientNameConventionService,
     ClientNameConventionPipe,
     FormatTimePipe,
+    NumberFormatPipe,
+    FormatCurrencyPipe,
     FormatTimeDifferencePipe
   ],
 })

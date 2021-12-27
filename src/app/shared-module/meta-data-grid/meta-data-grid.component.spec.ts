@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BasicDetailFormComponent } from './bulk-basic-detail-form.component';
+import { MetaDataGridComponent } from './meta-data-grid.component';
 
-describe('BasicDetailFormComponent', () => {
-  let component: BasicDetailFormComponent;
-  let fixture: ComponentFixture<BasicDetailFormComponent>;
+describe('LeadPaneComponent', () => {
+  let component: MetaDataGridComponent;
+  let fixture: ComponentFixture<MetaDataGridComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ BasicDetailFormComponent ]
+      declarations: [ MetaDataGridComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(BasicDetailFormComponent);
+    fixture = TestBed.createComponent(MetaDataGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

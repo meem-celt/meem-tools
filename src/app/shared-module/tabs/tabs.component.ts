@@ -64,11 +64,11 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   dealGridUrl = '';
   supportingDocsUrl = '';
 
-  /* Generic Doc Tab Meta */
   documentsGenericMeta;
   documentReloadSubscription;
   tabReloadSubscription;
   reloadSubscription;
+  reloadTabCountSubscription;
 
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -105,7 +105,13 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             this.loaded = true;
           }, 1500);
         }
-      })
+      });
+      this.reloadTabCountSubscription = this.dataShare.getToggleReloadTabCount().subscribe(result => {
+        if (result) {
+          this.getTabCount();
+        }
+      });
+
       this.tabReloadSubscription = this.dataShare.getTabReload().subscribe(result => {
         if (result) {
           if (result['fromQuery']) {
@@ -186,10 +192,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   loadTabFromSubscription(result) {
-    if (this.data) {
+    if (this.data && this.loaded) {
       this.loaded = false;
       let tab = this.data.find(item => item.displayName ? item.displayName === result : item.name === result);
-      this.loadTab(tab);
+      if (tab) {
+        this.loadTab(tab);
+      }
       setTimeout(() => {
         this.loaded = true;
       }, 100);
@@ -736,5 +744,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     this.tabReloadSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
     this.entityTabSubscription.unsubscribe();
+    this.reloadTabCountSubscription.unsubscribe();
   }
 }

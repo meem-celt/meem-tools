@@ -13,11 +13,11 @@ import { BulkWizardValidationService } from '../_service/validation.service';
   styleUrls: ['./bulk-goal-creation.component.scss']
 })
 export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnInit {
-  @Output() public valueUpdated = new EventEmitter<boolean>();
-  @Output() public isValid = new EventEmitter<boolean>();
-  @Output() public tabNotmoved = new EventEmitter<number>();
-  @Output() public emitOverrideTitle = new EventEmitter<string>();
-  @Output() public overrideSubmitURL = new EventEmitter<string>();
+  @Output() valueUpdated = new EventEmitter<boolean>();
+  @Output() isValid = new EventEmitter<boolean>();
+  @Output() tabNotmoved = new EventEmitter<number>();
+  @Output() overrideSubmitURL = new EventEmitter<string>();
+  @Output() mixpanelTitle = new EventEmitter<string>();
   @Input() submit: number;
   @Input() tabConfig: any;
   @Input() tabID: number;
@@ -33,6 +33,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   overrideTitle = "Goal";
   bulkOperationType: string;
   existingBulkOperationURL: string;
+  title: string;
 
   adServer = undefined;
   selectedGoalIndex = undefined;
@@ -74,6 +75,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.validationReady = true;
       }
     });
+    if (this.tabConfig && this.tabConfig.meta && this.tabConfig.meta.title) {
+      this.title = this.tabConfig.meta.title;
+    }
   }
 
   ngAfterViewInit() {
@@ -211,7 +215,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideTitle')
       && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
       this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
-      this.emitOverrideTitle.emit("Add ".concat(this.overrideTitle));
+      this.title = "Add ".concat(this.overrideTitle);
+      this.mixpanelTitle.emit('Bulk ' + this.overrideTitle);
       sessionStorage.setItem("bulkOperationType", this.overrideTitle);
     }
   }
@@ -233,7 +238,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   loadData() {
-    this.dataShare.setLoaderState({ loading: false });
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
@@ -247,6 +251,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
       this.data = data['lineItems'];
       this.processedData = processedData['lineItems'];
+      this.dataShare.setLoaderState({ loading: false });
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
         const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
@@ -262,6 +267,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             });
             Object.assign(data, { 'lineItems': this.data });
             Object.assign(processedData, { 'lineItems': this.processedData });
+            this.dataShare.setLoaderState({ loading: false });
           }
         });
       }
@@ -410,7 +416,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (Array.isArray(entityData) && entityData.length === 0 && lineItemData && this.isAutoCreate) {
         const extraData = {
           'lineItem': element['id'],
-          'name': element['name'].concat('_1'),
+          'name': element['name'],
         }
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
         if (checkTypeMeta && checkTypeMeta['key']) {

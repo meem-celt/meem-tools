@@ -10,10 +10,11 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public isValid = new EventEmitter<boolean>();
   @Output() public centPercentage = new EventEmitter<boolean>();
-
   @Input() pageName: any;
   @Input() submit: any;
-  @Input() summaryKeys: [];
+  @Input() meta: any;
+
+  summaryKeys: [];
   data: any = [];
   overallData: any;
   height = '600px';
@@ -21,6 +22,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   activeGoalData: any;
   activeDTTabData: any;
   bulkOperationType: string;
+  initialLoad = true;
 
   constructor(private dataShare: DataShareService) {
     this.setBulkOperationType();
@@ -38,12 +40,13 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (!changes.submit.firstChange) {
+    if (changes.submit && !changes.submit.firstChange) {
       this.valueUpdated.emit(true);
     }
   }
 
   ngAfterViewInit() {
+    this.summaryKeys = this.meta[this.bulkOperationType == 'Goal' ? 'goals' : 'proposalLineItems']['summaryKeys'];
     this.isValid.emit(true);
     setTimeout(() => {
       if (window.innerHeight) {
@@ -83,6 +86,12 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
       }
     }
 
+    if (this.initialLoad && this.data.length == 0) {
+      setTimeout(() => {
+        this.dataShare.setTabReload('New ' + this.bulkOperationType);
+      }, 500);
+      this.initialLoad = false;
+    }
   }
 
   getOverallData() {
@@ -96,5 +105,4 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
       });
     }
   }
-
 }
