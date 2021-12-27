@@ -410,7 +410,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       });
       if (this.isAutoCreate) {
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-        let goalNumber = this.goalMax(entityData);
+        let goalNumber = this.goalMax(entityData, element['name']);
         let serverNumber = 0;
         wizardData['server'].forEach((adserver: any) => {
           if (Array.isArray(entityData) && entityData.filter(el => el['server']['id'] == adserver['id']).length === 0) {
@@ -473,10 +473,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return output;
   }
 
-  goalMax(data: any) {
+  goalMax(data: any, name: string) {
     let count = 1;
     if (data.length > 0) {
-      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(data['name'] + '_') ? Number(el['name'].slice(-1)) : 0)));
+      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(name + '_') ? Number(el['name'].slice(-1)) : 0)));
       count += (count == 0 ? 2 : 1);
     }
     return count;
