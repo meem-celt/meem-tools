@@ -286,6 +286,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);
+        this.goalSelected = {};
         this.setGoalSelected(adserver.id, this.getGoals(adserver).length - 1);
       }
     });

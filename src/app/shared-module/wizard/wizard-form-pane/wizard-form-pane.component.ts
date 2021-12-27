@@ -30,6 +30,7 @@ export class WizardFormPaneComponent {
   page: string;
   isReset = false;
   isAction = true;
+  isProcessing = false;
   leadType = 'direct';
 
   constructor(private dataShare: DataShareService, private fieldCS: FieldControlService) {
@@ -55,11 +56,15 @@ export class WizardFormPaneComponent {
   }
 
   handleTabChanged(dir) {
+    this.isProcessing = true;
     if (dir === 'r') {
       this.nextClicked = true;
     } else {
       this.nextClicked = false;
     }
+    setTimeout(() => {
+      this.isProcessing = false;
+    }, 750);
     this.tabChanged.emit(dir);
   }
 
