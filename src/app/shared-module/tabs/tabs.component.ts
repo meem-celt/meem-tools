@@ -1,7 +1,7 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { format, startOfMonth, endOfMonth } from 'date-fns';
 import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { bottomHalfLoadingAnimation } from '../_shared-utility/dataLoadingAnimations';
@@ -9,6 +9,7 @@ import { DtExtraFilterUtils } from '../datatable/_utils/dtExtrafilter';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { filter } from 'rxjs/operators';
 
 @Component({
   selector: 'app-tabs',
@@ -132,8 +133,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           this.removeEntityTab();
         }
       });
-      this.router.events.forEach((event: any) => {
+      
+      router.events.pipe(
+        filter(event => event instanceof NavigationEnd)  
+      ).subscribe((event: NavigationEnd) => {
         this.currentTab = undefined;
+        this.dataShare.setEntityTab(this.currentTab);
       });
   }
 
@@ -253,7 +258,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
     }
 
-    if (this.activeControlType === 'datatableDocuments') {
+    if (this.activeControlType === 'datatableDocuments' || this.activeControlType === 'creativesModal') {      
       this.isSummaryPaneHidden.emit(true);
     } else {
       this.isSummaryPaneHidden.emit(false);
@@ -283,6 +288,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         let url = DatatableUrlReform.urlReform(el.url + this.urlId);
         this.service.getTabCount(url).subscribe(result => {
           if (result > 0) {
+            this.initialLoaded = false;
             this.getData(el.tabConfigName);
           }
         })
@@ -672,11 +678,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       }
     } else {
       if (!this.initialLoaded) {
-        const tabs = document.getElementById('dynamicTabs' + this.pageName);
-        if (!tabs) {
-          this.getTabs();
-          this.initialLoaded = true;
-        }
+        this.getTabs();
+        this.initialLoaded = true;
       }
     }
   }

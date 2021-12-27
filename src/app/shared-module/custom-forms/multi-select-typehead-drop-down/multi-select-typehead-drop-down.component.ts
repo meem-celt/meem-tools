@@ -322,7 +322,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
 
   getData() {
     if (this.searchText) {
-      this.params['search'] = this.searchText;
+      this.params['search'] = encodeURIComponent(this.searchText);
     }
     this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {

@@ -63,6 +63,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
 
   getData() {
     if (this.searchTerm) {
+      this.searchTerm = encodeURIComponent(this.searchTerm);
       this.service.getTypeHeadSearch(this.fields.url + 'search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
         if (this.offset === 0) {
           this.options = [];
