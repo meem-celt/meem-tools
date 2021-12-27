@@ -40,7 +40,7 @@
                     <div class="custom-control custom-checkbox my-2 d-flex"
                         *ngFor="let option of options; let i = index;">
                         <input class="custom-control-input" type="checkbox" id="item{{option.id}}{{fields.key}}" (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
-                        <label class="align-items-center d-flex custom-control-label t-12 d-color"
+                        <label class="align-items-center d-flex custom-control-label t-12 d-color cursor"
                             for="item{{option.id}}{{fields.key}}">
                             {{option.name}}
                         </label>
