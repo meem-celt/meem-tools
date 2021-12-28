@@ -126,7 +126,7 @@ export class TargetingComponent {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.targetingData) {
-      if (this.targetingType === 'goal' && this.adServer) {
+      if (this.adServer && !this.preset) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
         this.formLoaderCounter = 0;
@@ -142,6 +142,8 @@ export class TargetingComponent {
           this.targetingData = values ? values : {};
         } else {
           this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
+          this.formLoaderCounter = 0;
+          this.form = this.fieldCS.toFormGroup([]);
         }
       }
       if (!this.isLoadOnce) {
