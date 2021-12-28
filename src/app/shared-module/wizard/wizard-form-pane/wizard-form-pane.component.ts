@@ -24,11 +24,13 @@ export class WizardFormPaneComponent {
   @Input() public controlType: string;
   @Input() public displayData;
   @Input() public disable: boolean;
+  @Input() public isDuplicateData: boolean;
   @Output() public tabChanged = new EventEmitter<String>();
   preset = 'LineItemTargetingPreset';
   page: string;
   isReset = false;
   isAction = true;
+  isProcessing = false;
   leadType = 'direct';
 
   constructor(private dataShare: DataShareService, private fieldCS: FieldControlService) {
@@ -54,11 +56,15 @@ export class WizardFormPaneComponent {
   }
 
   handleTabChanged(dir) {
+    this.isProcessing = true;
     if (dir === 'r') {
       this.nextClicked = true;
     } else {
       this.nextClicked = false;
     }
+    setTimeout(() => {
+      this.isProcessing = false;
+    }, 750);
     this.tabChanged.emit(dir);
   }
 

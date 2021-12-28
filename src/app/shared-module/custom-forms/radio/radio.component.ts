@@ -12,12 +12,15 @@ export class RadioComponent implements AfterViewInit {
   @Input() form: FormGroup;
 
   options: any[];
+  disabled: boolean = false;
+  vertical = false;
 
   constructor(private service: ApiService) {
   }
 
   ngAfterViewInit() {
     this.getOptions();
+    this.disableOnUpdate();
   }
 
   getOptions() {
@@ -34,7 +37,16 @@ export class RadioComponent implements AfterViewInit {
           }
         }
       }
+      if (this.fields.metaData['vertical']) {
+        this.vertical = true;
+      }
     });
+  }
+
+  disableOnUpdate() {
+    if(this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
+      this.disabled = true;      
+    }
   }
 
   setValue(option) {

@@ -1,5 +1,6 @@
 <div class="revenue-bar-chart d-flex" [ngClass]="expand ? 'full-height': ''" @top-half>
     <div class="loadingAnim row options-row">
+
         <!-- Date Range Dropdown -->
         <div [ngClass]="selectedYear.includes('This year') ? 'dr-col-lg' : 'dr-col-sm'"
             class="dropdown align-items-center py-3" (click)="dateRangeBarOpen = !dateRangeBarOpen" clickOutside
@@ -12,17 +13,20 @@
                 <form [formGroup]="filterForm">
                     <app-multi-select-checkbox-dropdown-small-db [fields]="selectedTime=='Year'? filterField[0]: filterField[2]" [form]="filterForm">
                     </app-multi-select-checkbox-dropdown-small-db>
-                    <button (click)="changeDateRange(); $event.stopPropagation()"
+                    <button (click)="changeDateRange(true); $event.stopPropagation()"
                         class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
                 </form>
             </div>
         </div>
+
         <!-- Dimension Dropdown -->
         <div *ngIf="dimensionsLoaded" class="dropdown d-flex dr-col align-items-center py-3 t-12">
             <span class="icon2-drilldown cg-color ic-12 mr-1"></span>
             <app-dashboard-dropdown [dropdownOptions]="dimensionFilterOptions" [defaultOption]="selectedDimension"
                 (optionChanged)="changeDimension($event, true)"></app-dashboard-dropdown>
         </div>
+
+        <!-- Region Dropdown -->
         <div *ngIf="filterField[3] && showRegionDropdown" class="dropdown dr-col py-3 text-nowrap" (click)="regionOpen = !regionOpen" clickOutside
             (clickOutside)="regionOpen = false">
             <span class="t-12 l-color ml-1 mr-2 text-nowrap w-50">{{selectedRegion}}</span>
@@ -32,11 +36,12 @@
                 <form [formGroup]="filterForm">
                     <app-multi-select-checkbox-dropdown-small [fields]="filterField[3]" [form]="filterForm">
                     </app-multi-select-checkbox-dropdown-small>
-                    <button (click)="changeSalesRegion($event); $event.stopPropagation()"
+                    <button (click)="changeSalesRegion(true); $event.stopPropagation()"
                         class="btn btn-primary bottom-right-submit-button btn-block mt-2">Apply</button>
                 </form>
             </div>
         </div>
+
         <!-- Drilldown -->
         <div *ngIf="filterField[4]" class="dropdown dr-col py-3 text-nowrap" (click)="drilldownOpen = !drilldownOpen" clickOutside
             (clickOutside)="drilldownOpen = false">
@@ -53,9 +58,11 @@
             </div>
         </div>
     </div>
+
+    <!-- Reset section --> 
     <div class="loadingAnim row options-row reset-section">
         <div *ngIf="resultArrived" class="d-flex ml-auto">
-            <div class="t-14 my-3 d-flex justify-content-end p-0">
+            <div class="t-14 my-3 d-flex justify-content-end p-0 legend-section" *ngIf="!resultEmpty">
                 <div class="series-indicators bd-color">
                     <span class="t-10 cg-color indicator-wrapper"
                         *ngFor="let series of revenueGraphData.series; let i = index">
@@ -65,11 +72,12 @@
                     </span>
                 </div>
             </div>
-            <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 3px;">
+            <div class="ml-2 py-3 d-flex justify-content-end p-0" style="margin-top: 2px;">
                 <a (click)="resetFilters()" class="t-12 link-btn">Reset</a>
             </div>
         </div>
     </div>
+
     <!-- Transitional Loader -->
     <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
         <app-dashboard-loader></app-dashboard-loader>
@@ -80,11 +88,11 @@
             [events]="revenueGraphEvents"></x-chartist>
         <a class="graph-prev" (click)="actionPerformed('l')" *ngIf="!isLeftIconHidden"
             [ngClass]="leftOffsetLimitReached ? 'op5 cursor-disabled' : 'op1'">
-            <span class="ic-10 cg-color icon2-chevron-left"></span>
+            <span class="icon2-chevron-left w-color chart-control-round p-2 d-flex align-items-center justify-content-center"></span>
         </a>
         <a class="graph-next" *ngIf="!isRightIconHidden" (click)="actionPerformed('r')"
             [ngClass]="rightOffsetLimitReached ? 'op5 cursor-disabled' : 'op1'">
-            <span class="ic-10 cg-color icon2-chevron-right"></span>
+            <span class="icon2-chevron-right w-color chart-control-round p-2 d-flex align-items-center justify-content-center"></span>
         </a>
     </div>
 </div>

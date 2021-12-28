@@ -224,6 +224,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     this.offset = 0;
     this.rows = [];
+    this.swapRows = [];
     this.count = 0;
     this.dataTableTitle = '';
     this.footerTitle = '';
@@ -434,7 +435,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (meta_column) {
           this.columns.push(meta_column);
         }
-        this.loaded = true;
+        
         if (this.tableApiURL) {
           this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
         }
@@ -825,7 +826,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.hoverIcons) {
       let paneConfig = this.hoverIcons.filter(el => { return el.action === event.type })[0];
       if (paneConfig && paneConfig['metaData'] && paneConfig['metaData'].id && paneConfig['metaData'].name) {
-        return { 'id': this.swapRows[event.id][paneConfig['metaData'].id], 'name': this.swapRows[event.id][paneConfig['metaData'].name] };
+        return { 'id': this.rows[event.id][paneConfig['metaData'].id], 'name': this.rows[event.id][paneConfig['metaData'].name] };
       }
     }
   }
@@ -837,9 +838,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.COMMENT):
         this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
         break;
-      // case (DatatableConfig.DUPLICATE):
-      //   this.getEndActionUrl();
-      //   break;
       case (DatatableConfig.ARCHIVE):
         this.dataShare.showDialogBox({
           icon: "icon2-warning",
@@ -911,7 +909,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (leadPaneConfig && leadPaneConfig.id && leadPaneConfig.name) {
           this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': leadPaneConfig.id, 'name': leadPaneConfig.name, 'page': 'leadDetail' });
         }
-
         break;
 
       case (DatatableConfig.GOALRECON):
@@ -919,12 +916,37 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (goalPaneConfig && goalPaneConfig.id && goalPaneConfig.name) {
           this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalPaneConfig.id, 'name': goalPaneConfig.name, 'page': 'goalDetail' });
         }
-
         break;
 
       case (DatatableConfig.APPROVALPANE):
         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
-
+        break;
+      
+      case (DatatableConfig.DUPLICATE):
+        if (event.formName === 'lead') {
+          this.dataShare.showDialogBox({
+            title: "Select items to duplicate",
+            formName: "leadDuplicate",
+            actions: [
+              {
+                text: "Cancel",
+                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                onClick: () => { }
+              }, {
+                text: "Duplicate",
+                closeable: false,
+                class: "btn btn-primary sbh-14 btn-lg",
+                param: true,
+                onClick: (param, config) => {
+                  this.duplicateLead(param, config, id);
+                }
+              }
+            ]
+          });
+        } else {
+          this.utilService.setDuplicateEntityForm(event.formName, id);
+        }
+        break;
       // default:
       //   this.header="Default";
       //   this.instructions="Default";
@@ -932,9 +954,26 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  dialogCallBack(event) {
-    this.fetch(this.offset);
-    this.reloadComponent.emit(event)
+  duplicateLead(param, config, id) {
+    let copy_depth = 0;
+
+    if (param && param.hasOwnProperty('targeting')) {
+      if (param['targeting']) {
+        copy_depth = 2;
+      } else {
+        copy_depth = 1;
+      }
+    }
+    
+    this.service.postBaseURL('core/lead/' + id + '/copy/', { copy_depth: copy_depth }).subscribe(result => {
+      this.router.navigate(['/core/leadDetail', result.id]).then(() => {
+        this.dataShare.closeDialogBox();
+        this.utilService.setToast(config.success_snackbar.message, 'success');
+      });
+    }, () => {
+      this.dataShare.closeDialogBox();
+      this.utilService.setToast(config.error_snackbar.message, 'error');
+    });
   }
 
   getIdFromMetadData(event, action) {

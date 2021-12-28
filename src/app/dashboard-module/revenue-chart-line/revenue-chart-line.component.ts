@@ -12,11 +12,12 @@ import * as Chartist from 'chartist';
 import * as ChartistVerticalHint from '../../../assets/js/chartist-plugin-verticalhint';
 import * as ChartistTooltip from '../../../assets/js/chartist-plugin-tooltip';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfYear, add, format } from 'date-fns';
+import { toDate, startOfYear, add, format, isSameYear } from 'date-fns';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { NumberFormat } from '../../_utility/NumberFormat';
 import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { DashboardUtilService } from '../dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-chart-line',
@@ -35,7 +36,8 @@ export class RevenueChartLineComponent {
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
     { label: 'Booked', value: 'booked_revenue' },
-    { label: 'Delivered', value: 'delivered_revenue' }
+    { label: 'Net Delivered', value: 'delivered_revenue' },
+    { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
 
   /* Dimension Filter Options */
@@ -92,6 +94,7 @@ export class RevenueChartLineComponent {
     height: '298px',
     width: '100%',
     lineSmooth: false,
+    low: 0,
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
@@ -178,9 +181,14 @@ export class RevenueChartLineComponent {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
-    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+  constructor(
+    private apiService: ApiService, 
+    private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, 
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService,
+    private dashboardUtil: DashboardUtilService
+    ) {
     this.lastYear = addMonths(this.lastYear, -12);
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
@@ -267,14 +275,9 @@ export class RevenueChartLineComponent {
 
       if (selectedYears[i].name === "Last 1 Year") {
         this.lastYearGraph = true;
-        let today = new Date();
-        let year = selectedYears[i].value;
-        let month = this.lastYear.getMonth() + 2;
-        let utcDate = today.getUTCDate();
-        params.report_parameters.date_range.start_date = year + '-' + month +'-01';
-        let start_date = new Date(params.report_parameters.date_range.start_date)
-        let end_date = addMonths(start_date,+12);
-        params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' +(utcDate);
+        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year()
+        params.report_parameters.date_range.start_date = timeRange.start_date;
+        params.report_parameters.date_range.end_date = timeRange.end_date;
       }
       else if (selectedYears[i].value < currentYear) {
         this.lastYearGraph = false;
@@ -511,11 +514,9 @@ export class RevenueChartLineComponent {
       if (passedYear.name === "Last 1 Year") {
         let year = passedYear.value.toString().substr(-2);
         year = parseInt(year) + 1;
-        let currDate = new Date();
-        let m = currDate.getMonth();
         let yearname;
-        if (m === 11) {
-          yearname = passedYear.value;
+        if (isSameYear(new Date(passedParams.report_parameters.date_range.start_date), new Date(passedParams.report_parameters.date_range.end_date))) {
+          yearname = new Date(passedParams.report_parameters.date_range.start_date).getFullYear();
         } else {
           yearname = passedYear.value + '-' + year;
         }
