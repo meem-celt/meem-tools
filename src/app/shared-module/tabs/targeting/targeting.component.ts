@@ -416,7 +416,9 @@ export class TargetingComponent {
             config.field = TargetingUtlity.processContentTargeting(config.fields, this.targetingData);
           } else if (config.meta && config.meta["custom_parameter_targeting"]){
             config.field = TargetingUtlity.processCustomParameterTargeting(config.fields, this.targetingData, formName);
-          }
+          } else {
+            config.field = this.processFormData(config.fields, formName);
+          } 
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
