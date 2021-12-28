@@ -47,7 +47,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   validation: BulkWizardValidationService;
   validationReady = false;
   isAutoCreate = false;
-  isAutoCreateChanged = false;
+  // isAutoCreateChanged = false;
   leadType: any;
 
   constructor(private api: ApiService,
@@ -91,23 +91,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   changeLeadDetection(leadId) {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
-    const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     this.isAutoCreateGoals(data, leadId)
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0 && data['lineItems'][0].hasOwnProperty('id')) {
-      const lineItemID = data['lineItems'][0]['id'];
-      this.api.getBaseURL('core/lineItem/'.concat(lineItemID.toString(), '/?fields=lead')).subscribe(result => {
-        this.isAutoCreateChanged = sessionStorage.getItem('is_autoCreate') === 'true' ? true : false !== this.isAutoCreate;
-        if (result && result.hasOwnProperty('lead') && (result['lead'] !== leadId || this.isAutoCreateChanged)) {
-          delete data['lineItems'];
-          delete processedData['lineItems'];
-          sessionStorage.setItem("wizard", JSON.stringify(data));
-          sessionStorage.setItem("wizardProcessed", JSON.stringify(processedData));
-          this.loadExistingData(leadId);
-          sessionStorage.setItem('is_autoCreate', this.isAutoCreate.toString());
-        } else {
-          this.loadData();
-        }
-      });
+      this.loadData();
     } else {
       this.loadExistingData(leadId);
     }

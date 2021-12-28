@@ -38,7 +38,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (!changes.submit.firstChange) {
+    if (changes.submit !== undefined && !changes.submit.firstChange) {
       this.valueUpdated.emit(true);
     }
   }

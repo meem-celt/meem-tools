@@ -216,7 +216,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       }
       let bulkService = new BulkService(this.service, this.dataShare);
       bulkService.processData(this.activeWizardTab.meta, data, rawData);
-      this.dataShare.toggleReloadDatatable(true);
     }
   }
 
