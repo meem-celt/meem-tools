@@ -1,6 +1,5 @@
-import { Component, OnInit, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-simple-dropdown',
@@ -10,43 +9,60 @@ import { FieldControlService } from '../_service/field-control.service';
 export class SimpleDropdownComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  operatorValue;
   options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
+  showValue: string = '';
   show = false;
-  constructor(private fieldCS: FieldControlService, private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData['hasCustomOptions']) {
       this.options = this.fields.metaData['customOptions'];
-      if (this.form['isEditForm'] && !this.form.controls[this.fields.key].value) {
-        this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
+      if (this.form['isEditForm']) {
+        if (!this.form.controls[this.fields.key].value && this.fields.metaData['defaultOptionOnEdit']) {
+          this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
+          this.showValue = this.fields.metaData['defaultOptionOnEdit'];
+        }
       }
     }
-    if (this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value && !this.fields.metaData['hasCustomOptions']) {
+    if ((this.form.controls[this.fields.key].value === '' || !this.form.controls[this.fields.key].value) && !this.fields.metaData['hasCustomOptions']) {
       this.form.controls[this.fields.key].setValue('IS');
+      this.showValue = 'IS';
     }
+    // For initial setup on edit mode.
+    this.findValue(this.form.controls[this.fields.key].value);
+    this.form.controls[this.fields.key].valueChanges.subscribe(val => {
+      this.findValue(val);
+    });
+    this.cdr.detectChanges();
   }
 
-  getValue() {
-    if (!this.fields.metaData['hasCustomOptions']) {
-      let val = this.form.controls[this.fields.key].value === 'IS_NOT' ? 'IS NOT' : this.form.controls[this.fields.key].value;
-      return val;
-    } else if (this.fields.metaData['hasCustomOptions']) {
-      let val = this.form.controls[this.fields.key].value ? this.form.controls[this.fields.key].value['name'] : null;
-      return val;
+  findValue(val) {
+    if (val) {
+      if (this.fields.metaData['useID']) {
+        let option = this.options[this.options.findIndex(el => el['id'] == val)];
+        this.showValue = option['name'];
+      } else {
+        this.showValue = val;
+      }
+    } else {
+      this.showValue = '';
     }
   }
 
   setValue(opt) {
-    if (!this.fields.metaData['hasCustomOptions']) {
+    if (this.fields.metaData['useID']) {
+      this.form.controls[this.fields.key].setValue(opt.id);
+    } else {
       if (opt.name === 'IS NOT') {
         opt.name = "IS_NOT";
       }
       this.form.controls[this.fields.key].setValue(opt.name);
-    } else if (this.fields.metaData['hasCustomOptions']) {
-      this.form.controls[this.fields.key].setValue(opt);
     }
+    this.form.controls[this.fields.key].markAsDirty();
+    this.form.controls[this.fields.key].markAsTouched();
+
     this.show = false;
+    this.cdr.detectChanges();
   }
 
   isSelect(opt) {

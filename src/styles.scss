@@ -2155,8 +2155,7 @@ i.icon.negotiation {
 .revenue-recon-side-pane-open {
 	width: 576px;
 	right : 0;
-	}	
-
+}
 
 label {
     font-size: 10px;
@@ -3041,6 +3040,10 @@ td > .btn-default {
 	
 .modal-custom-width {
 	max-width: 720px !important;
+}
+
+.creatives-modal-width {
+	max-width: 1280px;
 }
 
 .dashwrap {
