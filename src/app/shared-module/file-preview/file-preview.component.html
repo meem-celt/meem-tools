@@ -28,15 +28,19 @@
                     <div class="row m-0">
                         <div class="col-12 text-center">
                             <span *ngIf="docs[currentDoc]['title']" style="width: 200px" appEllipses
-                            class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['title']}}</span>
+                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</span>
                             <span *ngIf="!docs[currentDoc]['title']" style="width: 200px" appEllipses
-                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name']}}</span>
-                            &bull;
-                            <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
-                                Size</a>
-                            &bull;
-                            <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
-                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName'])"  (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">Download</a>
+                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</span>
+                            <span *ngIf="docs && docs[currentDoc] && docs[currentDoc]['document']">
+                                &bull;
+                                <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
+                                    Size</a>
+                                &bull;
+                                <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [href]="docs[currentDoc]['document']"
+                                    [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
+                                <a *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
+                                    (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">Download</a>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -44,9 +48,9 @@
                     <div class="header">
                         <div class="row m-0">
                             <div *ngIf="docs[currentDoc]['title']" style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
-                                {{docs[currentDoc]['title']}}</div>
+                                {{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</div>
                             <div *ngIf="!docs[currentDoc]['title']" style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
-                                {{docs[currentDoc]['name']}}</div>
+                                {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
                             <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                                 <img src="./assets/icons/ModalCross.svg" />
                             </button>
