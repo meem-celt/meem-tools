@@ -94,6 +94,7 @@ export class RevenueLineChartComponent {
   revenueGraphOptions: ILineChartOptions = {
     height: '298px',
     width: '100%',
+    low: 0,
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },

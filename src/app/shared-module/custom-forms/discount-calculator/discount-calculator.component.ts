@@ -43,7 +43,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
       this.form.valueChanges.subscribe((value) => {
         if (this.form.getRawValue()[parentField]) {
           if (!this.fields.metaData['discountMode']) {
-            this.discount = Number(((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100);
+            this.discount = Number((((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100).toFixed(2));
           } else {
             let multiplier = (100 - this.discount);
             multiplier = multiplier / 100;
