@@ -3,6 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
@@ -58,29 +59,31 @@ export class FormUtilService {
 
         switch (config.type) {
             case 'bulkWizard':
-                localStorage.removeItem(config.sessionStorage);
                 this.modalService.show(BulkWizardComponent, {
                     id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
                     ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
             case 'singleEntityFormWizard':
-                localStorage.removeItem(config.sessionStorage);
                 this.modalService.show(WizardMainComponent, {
                     id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
                     ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
             case 'formWizard':
-                localStorage.removeItem(config.sessionStorage);
                 this.modalService.show(WizardComponent, {
                     id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
                     ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
             case 'lineItemWizard':
-                localStorage.removeItem(config.sessionStorage);
                 this.dataShare.toggleWizardState({ 'open': true, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, ...editData, ...configDisabled, ...extraOptions });
+                break;
+            case 'creativesModal':
+                this.modalService.show(CreativesModalComponent, {
+                  id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
+                  ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, id }
+                });
                 break;
             case 'sidePane':
                 if (!editData || Object.keys(editData).length === 0) {
