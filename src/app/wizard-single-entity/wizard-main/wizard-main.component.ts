@@ -7,7 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MetaDataAutoPopulateService } from '../single-entity-service/metadata-auto-populate.service';
-import { debounceTime } from 'rxjs/operators';
+import { debounceTime, startWith } from 'rxjs/operators';
 import { combineLatest, Subscription } from 'rxjs';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -246,6 +246,23 @@ export class WizardMainComponent implements OnInit {
 
   updateDisplayData() {
     this.displayData = JSON.parse(sessionStorage.getItem('wizard'));
+  }
+
+  get getFormGroup() {
+    if (this.wizardData && this.wizardData.meta && this.wizardData.meta.dynamicFormLoading
+      && this.activeWizardTab.formGroup.includes(this.wizardData.meta.dynamicFormLoading.formGroup)) {
+      let dynamicFormLoading = this.wizardData.meta.dynamicFormLoading;
+      if (dynamicFormLoading.storageType && dynamicFormLoading.storageType === "sessionStorage") {
+        let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
+        let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
+        this.activeWizardTab.formGroup = formGroup.split(' ').join('_');
+        return this.activeWizardTab.formGroup;
+      } else {
+        return this.activeWizardTab.formGroup;
+      }
+    } else {
+      return this.activeWizardTab.formGroup;
+    }
   }
 
   get keyValue() {
@@ -534,8 +551,10 @@ export class WizardMainComponent implements OnInit {
     wizardProcessed = { ...wizardProcessed, ...change };
     sessionStorage.setItem("wizard", JSON.stringify(wizard));
     sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-    if (isMetaPopulate && change[lookUpKey]) {
-      this.wizardService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'id': change[lookUpKey]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta, 'lookUpKey': lookUpKey });
+    if (isMetaPopulate) {
+      if(change[lookUpKey]) {
+        this.wizardService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'id': change[lookUpKey]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta, 'lookUpKey': lookUpKey });
+      }
     } else {
       this.wizardService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'key': this.activeWizardTab.meta['populateMetadataModal']['key'], 'meta': this.activeWizardTab.meta, 'lookUpKey': lookUpKey });
     }
@@ -557,7 +576,14 @@ export class WizardMainComponent implements OnInit {
       let isListnerFormValid = true;
       if (lookUpKeys && lookUpKeys.length > 0) {
         let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+        lookUpkeysChangeListner = lookUpKeys.map(el => {
+          if (el && event && event.controls && event.controls[el]) {
+            if (event.controls[el].value) {
+              return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+            }
+            return event.controls[el].valueChanges.pipe(startWith(""));
+          }
+        });
         lookUpKeys.some(el => {
           if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
             isListnerFormValid = false;
@@ -569,6 +595,9 @@ export class WizardMainComponent implements OnInit {
           this.changeListnerSubscriber = combineLatest(lookUpkeysChangeListner)
             .pipe(debounceTime(500))
             .subscribe((change) => {
+              if (change.some(el => el === "" || el === null || el === undefined)) {
+                return; 
+              }
               let wizard = JSON.parse(sessionStorage.getItem("wizard"));
               let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
               if (wizard) {

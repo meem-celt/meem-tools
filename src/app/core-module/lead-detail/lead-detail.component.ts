@@ -195,7 +195,10 @@ export class LeadDetailComponent implements OnInit {
   ngOnInit() {
     this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getLeadData();
+
+      if (this.id) {
+        this.getLeadData();
+      }
     });
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }

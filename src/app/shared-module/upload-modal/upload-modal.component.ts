@@ -471,7 +471,7 @@ export class UploadModalComponent {
   handleFileUpload(files) {
     this.files = [...this.files, files];
     this.formFields.forEach(form => {
-      form.value = '';
+      form.value = null;
     })
     
     this.hide = true;

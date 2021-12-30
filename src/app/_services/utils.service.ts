@@ -4,6 +4,7 @@ import { ApiService } from './api.service';
 import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
@@ -253,19 +254,24 @@ export class UtilsService {
     return error;
   }
 
-  checkRouteToIncludeIcon(pageComponents, iconName: string) {
-    let topHalfIcons, flag = false;
+  checkRouteToIncludeIcon(pageComponents) {
+    let enableIcons = [];
+    let topHalfIcons = {};
     let index = pageComponents.findIndex(el => el.name.includes("topHalfIcons"));
+
     if (index > -1) {
-      let str = pageComponents[index];
-      topHalfIcons = JSON.parse(str.name);
-      topHalfIcons['topHalfIcons'][iconName].forEach(route => {
-        if (this.router.url.includes(route)) {
-          flag = true;
-        }
+      topHalfIcons = JSON.parse(pageComponents[index].name);
+      let icons = Object.keys(topHalfIcons['topHalfIcons']);
+      icons.forEach(icon => {
+        topHalfIcons['topHalfIcons'][icon].forEach(route => {
+          if (this.router.url.includes(route)) {
+            enableIcons.push(icon);
+          }
+        });
       });
     }
-    return flag;
+
+    return enableIcons;
   }
 
   getFormNameFromUrl(url) {
@@ -341,6 +347,15 @@ export class UtilsService {
       case 'lineItemWizard':
         localStorage.removeItem(config.sessionStorage);
         this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, 'duplicateData': false });
+        break;
+      case 'creativesModal':
+        const activeRoute = this.router.url.split('/');
+        const urlId = activeRoute[activeRoute.length - 1];
+        localStorage.removeItem(config.sessionStorage);
+        this.modalService.show(CreativesModalComponent, {
+          id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
+          ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, urlId }
+        });
         break;
       case 'documentUpload':
         this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
@@ -466,6 +481,32 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
+  getMetaDataConfigsFormat(configs:any,data:any) {
+    let metaData = [],count=0;
+    if (configs && data) {
+      Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
+      Object.entries(configs.dataDict).forEach(([key]) => {
+        let metaValue;
+        if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
+          let arrayKey = configs.dataDict[key].arrayKey.split('__');
+          metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
+        } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
+          let metaKey = configs.dataDict[key].key.split('__');
+          let metaData = data;
+          if(metaKey){
+            metaKey.forEach(key => {
+              metaValue = metaData[key]
+              metaData = metaValue;
+            });
+          }
+        }
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe']});
+        count++;
+      });
+    }
+    metaData.sort((a, b) => a.pos - b.pos);
+    return [metaData,count];
+  }
   
   getIdFroRoute() {
     const routes = this.router.url.split('/');

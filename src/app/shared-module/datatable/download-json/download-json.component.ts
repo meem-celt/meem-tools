@@ -109,8 +109,9 @@ export class DownloadJSONComponent implements OnChanges {
 
   downloadFile(data: any) {
     var newBlob = new Blob([data]);
-    if (window.navigator && window.navigator.msSaveOrOpenBlob) {
-      window.navigator.msSaveOrOpenBlob(newBlob);
+    const navigator = (window.navigator as any);
+    if (navigator && navigator.msSaveOrOpenBlob) {
+      navigator.msSaveOrOpenBlob(newBlob);
       return;
     }
 

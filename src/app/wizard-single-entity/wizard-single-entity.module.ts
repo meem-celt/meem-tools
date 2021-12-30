@@ -1,7 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WizardMainComponent } from './wizard-main/wizard-main.component';
-import { WizardTabSingleEntityComponent } from './wizard-tab-single-entity/wizard-tab-single-entity.component';
 import { CoreModule } from '../core-module/core.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { NgxFileDropModule } from 'ngx-file-drop';
@@ -10,7 +9,11 @@ import { SingleEntityDeliveryDetailsFormComponent } from './single-entity-delive
 import { SingleEntityTargetingComponent } from './single-entity-targeting/single-entity-targeting.component';
 import { WizardModule } from '../wizard-module/wizard-module.module';
 @NgModule({
-  declarations: [WizardMainComponent, WizardTabSingleEntityComponent, SingleEntityDeliveryDetailsFormComponent, SingleEntityTargetingComponent],
+  declarations: [
+    WizardMainComponent, 
+    SingleEntityDeliveryDetailsFormComponent, 
+    SingleEntityTargetingComponent
+  ],
   imports: [
     CommonModule,
     SharedModuleModule,
@@ -19,6 +22,6 @@ import { WizardModule } from '../wizard-module/wizard-module.module';
     CoreModule,
     WizardModule
   ],
-  exports: [WizardTabSingleEntityComponent],
+  exports: [],
 })
 export class WizardSingleEntityModule { }
