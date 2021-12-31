@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, FormArray } from '@angular/forms';
 import { TargetingUtlity } from '../targeting/targeting.utility';
 import { Subscription } from 'rxjs';
-import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
+import { OrderingState } from 'src/app/_models/orderingState';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
