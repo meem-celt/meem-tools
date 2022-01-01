@@ -7,7 +7,7 @@
         <div class="d-flex align-items-center" *ngIf="snackbar.html" [innerHTML]="snackbar.html"></div>
         <div class="snack-action d-flex flex-row-reverse">
             <div *ngFor="let action of snackbar.action" class="t-14 mr-3" (click)="action.onClick()"
-                [ngStyle]="{color: action.color || accent}">
+                [style]="action.color ? ('color: ' + action.color) : ''">
                 {{action.text}}
             </div>
         </div>
