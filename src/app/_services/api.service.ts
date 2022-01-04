@@ -738,11 +738,11 @@ export class ApiService {
   }
 
   getProposal(url, params) {
-    return this.http.get<any>(this.config.proposal + url + "/?" + this.toQueryParams(params), { headers: this.headers });   
+    return this.http.get<any>(this.config.proposal + url + (url && url.includes('/') ? "?" : '/?') + this.toQueryParams(params), { headers: this.headers });   
   }
 
   getProposalLineItem(url, params) {
-    return this.http.get<any>(this.config.proposalLineItem + url + "/?" + this.toQueryParams(params), { headers: this.headers });   
+    return this.http.get<any>(this.config.proposalLineItem + url +  (url && url.includes('/') ? "?" : '/?') + this.toQueryParams(params), { headers: this.headers });   
   }
 
   postProposalLineItemTargeting(id, data) {
@@ -864,5 +864,13 @@ export class ApiService {
 
   getCountOnDateRange(url,key) {
     return this.http.get<any>(this.config.gethost() + 'core/' + url + '/count/?created_date__date=' + key , { headers: this.headers });
+  }
+
+  getGlobalPushHistory(fields) {
+    return this.http.get<any>(this.config.bigbrother + 'jobTracker/global_push_history/?' + fields , { headers: this.headers });
+  }
+
+  getContextualPushHistory(fields) {
+    return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
   }
 }
