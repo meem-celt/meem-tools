@@ -1,0 +1,43 @@
+<div class="creatives-modal bw-color">
+    <div *ngIf="showHeader" class="header">
+        <h4 class="sbh-14 d-color pull-left">Creatives</h4>
+        <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+            <img src="./assets/icons/ModalCross.svg" />
+        </button>
+    </div>
+    <div
+        [ngClass]="showHeader ? 'has-header' : 'h-100'" 
+        class="row m-0">
+        <!-- Left Pane -->
+        <div class="col-3 h-100 p-0">
+            <creatives-search></creatives-search>
+            <creatives-list
+                [files]="files"
+                [overallForm]="overallForm"
+                [creativeIds]="creativeIds"
+                [activeFileIndex]="activeFileIndex"
+                (fileIndexChanged)="handleFileIndexChanged($event)"
+            ></creatives-list>
+            <creatives-links
+                (createNewBlock)="handleCreativeAdd($event)"
+            ></creatives-links>
+        </div>
+        <!-- Right Pane -->
+        <div class="col-9 h-100 p-0">
+            <creatives-wizard-tab
+                [tabs]="tabs"
+                [hide]="hide"
+                [resetToMainTab]="resetToMainTab"
+                [formFields]="formFields"
+                [files]="files"
+                [activeFileIndex]="activeFileIndex"
+                [form]="overallForm.controls[activeFileIndex]"
+            ></creatives-wizard-tab>
+            <creatives-footer 
+                [form]="overallForm.controls[activeFileIndex]"
+                (submit)="handleFormSubmit()"
+                (close)="closeModal()"
+            ></creatives-footer>
+        </div>
+    </div>
+</div>

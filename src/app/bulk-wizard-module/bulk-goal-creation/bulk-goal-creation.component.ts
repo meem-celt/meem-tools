@@ -4,6 +4,8 @@ import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { BulkService } from '../_service/bulkprocess.service';
 import { BulkWizardValidationService } from '../_service/validation.service';
 
 @Component({
@@ -12,11 +14,11 @@ import { BulkWizardValidationService } from '../_service/validation.service';
   styleUrls: ['./bulk-goal-creation.component.scss']
 })
 export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnInit {
-  @Output() public valueUpdated = new EventEmitter<boolean>();
-  @Output() public isValid = new EventEmitter<boolean>();
-  @Output() public tabNotmoved = new EventEmitter<number>();
-  @Output() public emitOverrideTitle = new EventEmitter<string>();
-  @Output() public overrideSubmitURL = new EventEmitter<string>();
+  @Output() valueUpdated = new EventEmitter<boolean>();
+  @Output() isValid = new EventEmitter<boolean>();
+  @Output() tabNotmoved = new EventEmitter<number>();
+  @Output() overrideSubmitURL = new EventEmitter<string>();
+  @Output() mixpanelTitle = new EventEmitter<string>();
   @Input() submit: number;
   @Input() tabConfig: any;
   @Input() tabID: number;
@@ -32,6 +34,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   overrideTitle = "Goal";
   bulkOperationType: string;
   existingBulkOperationURL: string;
+  title: string;
 
   adServer = undefined;
   selectedGoalIndex = undefined;
@@ -53,6 +56,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
     private fieldCS: FieldControlService,
+    private mixpanelService: MixpanelService,
     private dataShare: DataShareService) { 
       this.dataShare.setLoaderState({ loading: true });
       this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
@@ -73,6 +77,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         this.validationReady = true;
       }
     });
+    if (this.tabConfig && this.tabConfig.meta && this.tabConfig.meta.title) {
+      this.title = this.tabConfig.meta.title;
+    }
   }
 
   ngAfterViewInit() {
@@ -145,7 +152,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       'depth': 1,
       'noPagination': true
     }
-    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp'; 
+    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';  
     this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
       this.goalDefaultDFP.forEach(el => {
@@ -210,7 +217,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('overrideTitle')
       && this.tabConfig.meta['overrideTitle'].hasOwnProperty(leadType)) {
       this.overrideTitle = this.tabConfig.meta['overrideTitle'][leadType];
-      this.emitOverrideTitle.emit("Add ".concat(this.overrideTitle));
+      this.title = "Add ".concat(this.overrideTitle);
+      this.mixpanelTitle.emit('Bulk ' + this.overrideTitle);
       sessionStorage.setItem("bulkOperationType", this.overrideTitle);
     }
   }
@@ -232,7 +240,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   loadData() {
-    this.dataShare.setLoaderState({ loading: false });
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
@@ -246,6 +253,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
       this.data = data['lineItems'];
       this.processedData = processedData['lineItems'];
+      this.dataShare.setLoaderState({ loading: false });
     } else {
       if (data && data.hasOwnProperty('lead') && data['lead'].hasOwnProperty('id')) {
         const params = { 'fields': 'id,name,startDate,endDate,rate,quantity,value,discount', 'lead': data['lead']['id'] };
@@ -261,6 +269,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             });
             Object.assign(data, { 'lineItems': this.data });
             Object.assign(processedData, { 'lineItems': this.processedData });
+            this.dataShare.setLoaderState({ loading: false });
           }
         });
       }
@@ -357,13 +366,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return null;
   }
 
-  getCampaignType(revenueType) {
-    const data = this.goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
-    if (data.length > 0) {
-      return data[0];
-    }
-  }
-
   async processData(data, processed=false) {
     let output = [];
     let checkTypeMeta;
@@ -416,7 +418,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       if (Array.isArray(entityData) && entityData.length === 0 && lineItemData && this.isAutoCreate) {
         const extraData = {
           'lineItem': element['id'],
-          'name': element['name'].concat('_1'),
+          'name': element['name'],
         }
         let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
         if (checkTypeMeta && checkTypeMeta['key']) {
@@ -438,7 +440,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         let value = Object.assign({}, lineItemData, extraData, defaultAdServer);
         if (value.hasOwnProperty('revenueType') && value['revenueType'] 
               && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
-          const data = this.getCampaignType(value['revenueType']['id']);
+          let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
+          const data = bulkService.getCampaignType(value['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
           if (data) {
             Object.assign(value, data);
           }

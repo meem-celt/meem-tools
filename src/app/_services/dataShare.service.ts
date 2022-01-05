@@ -23,6 +23,7 @@ export class DataShareService {
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private tabChanged = new BehaviorSubject<boolean>(true);
     private resetUploadModal = new BehaviorSubject<boolean>(true);
+    private reloadTabCount = new BehaviorSubject<boolean>(false);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
@@ -38,6 +39,7 @@ export class DataShareService {
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
     private targetingReset = new BehaviorSubject<{}>({ 'isReset': false, 'data': null, 'formName': null });
+    private pageReload = new BehaviorSubject<boolean>(false);
     private tabReload = new BehaviorSubject<string>('');
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
@@ -58,7 +60,9 @@ export class DataShareService {
     private loader = new BehaviorSubject<{}>({ loading: false });
     public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
-
+    private historyPaneToggle = new BehaviorSubject<{}>({});
+    private debugLogToggle = new BehaviorSubject<{}>({});
+    
     toggleWizardState(state) {
         this.toggleWizard.next(state);
     }
@@ -88,6 +92,12 @@ export class DataShareService {
     }
     setUploadModal(state) {
         this.toggleUploadModal.next(state);
+    }
+    getPageReload() {
+        return this.pageReload.asObservable();
+    }
+    setPageReload(state) {
+        this.pageReload.next(state);
     }
     getTabReload() {
         return this.tabReload.asObservable();
@@ -245,6 +255,14 @@ export class DataShareService {
 
     getStickyHeaderTitle() {
         return this.stickyHeaderTitle.asObservable();
+    }
+
+    toggleReloadTabCount(state) {
+        this.reloadTabCount.next(state);
+    }
+
+    getToggleReloadTabCount() {
+        return this.reloadTabCount.asObservable();
     }
 
     toggleReloadDatatable(state) {
@@ -536,6 +554,22 @@ export class DataShareService {
 
     getBulkUploadValidationReady() {
         return this.bulkUploadValidationReady.asObservable();
+    }
+
+    toggleHistoryPane(state) {
+        this.historyPaneToggle.next(state);
+    }
+
+    getHistoryPane() {
+        return this.historyPaneToggle.asObservable();
+    }
+
+    toggleDebugLog(state) {
+        this.debugLogToggle.next(state);
+    }
+
+    getDebugLog() {
+        return this.debugLogToggle.asObservable();
     }
     
 }

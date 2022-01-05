@@ -1,5 +1,5 @@
 <div [ngClass]="fields.metaData && fields.metaData['isHidden'] ? 'd-none': 'd-block'">
-    <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3" [ngClass]="isTargeting ? 'w-80' : ''">
         <div class="d-flex w-75">
             <span class="sbh-10 ts6 sgt-color text-uppercase label">{{ fields.label }}</span>
             <app-label-tooltip [fields]="fields" [form]="form" class="ml-1"></app-label-tooltip>
