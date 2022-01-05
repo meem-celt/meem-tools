@@ -19,6 +19,7 @@ export class SelectTimeZoneComponent implements OnInit {
   }
 
   getData() {
+    let formValue = this.form.controls[this.fields.key].value;
     this.service.getTypeHeadSearch(this.fields['url']).subscribe((result) => {
       this.options = result.results;
       if (this.fields.metaData && this.fields.metaData.length > 0) {
@@ -30,7 +31,11 @@ export class SelectTimeZoneComponent implements OnInit {
         ));
         //set by defalut value
         if (this.options && this.options.length > 0) {
-          this.form.controls[this.fields.key].setValue(this.options[0].name);
+          this.options.forEach(element => {
+            if (element.name === formValue) {
+              this.form.controls[this.fields.key].setValue(element.name);
+            }
+          });
         }
       }
     });

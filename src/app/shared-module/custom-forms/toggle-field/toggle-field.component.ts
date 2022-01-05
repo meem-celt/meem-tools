@@ -12,6 +12,7 @@ export class ToggleFieldComponent implements AfterViewInit {
   @Input() isTargeting: boolean;
   width: number;
   active: boolean;
+  isDisabled: boolean = false;
 
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
@@ -94,9 +95,13 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   change(event) {
+    this.isDisabled = true;
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(this.active);
+    setTimeout(()=>{
+      this.isDisabled = false;
+    },500);
   }
 
   get sliderProperty() {
