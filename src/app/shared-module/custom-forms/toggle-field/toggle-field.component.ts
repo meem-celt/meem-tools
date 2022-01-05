@@ -10,7 +10,7 @@ export class ToggleFieldComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() isTargeting: boolean;
-  width: number = 90;
+  width: number;
   active: boolean;
   isDisabled: boolean = false;
 
@@ -51,9 +51,23 @@ export class ToggleFieldComponent implements AfterViewInit {
         this.toggleRef.nativeElement.style.width = this.fields.metaData['width'] + 'px';
       }
     }
-    setTimeout(() => {
-      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (this.toggleRef.nativeElement.getBoundingClientRect().width - 24).toString().concat('px'));
-    }, 500);
+    
+    this.setFieldTransform();
+  }
+
+  setFieldTransform() {
+    let offsetWidth = parseInt(this.toggleRef.nativeElement.getBoundingClientRect().width);
+
+    if (offsetWidth != 0) {
+      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - 24).toString().concat('px'));
+      this.width = offsetWidth;
+    }
+      
+    if (offsetWidth == 0 || !this.width || this.width != offsetWidth) {
+      setTimeout(() => {
+        this.setFieldTransform();
+      }, 150);
+    }
   }
 
   setCustomValue() {
