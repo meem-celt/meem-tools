@@ -9,8 +9,10 @@ import { FormGroup } from '@angular/forms';
 export class ToggleFieldComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  width = 90;
-  active;
+  @Input() isTargeting: boolean;
+  width: number = 90;
+  active: boolean;
+  isDisabled: boolean = false;
 
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
@@ -32,6 +34,7 @@ export class ToggleFieldComponent implements AfterViewInit {
       setTimeout(() => {
         this.setCustomValue();
       }, 500);
+      this.cdr.detectChanges();
   }
 
   setCustom() {
@@ -54,12 +57,14 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   setCustomValue() {
-    if (this.fields.metaData) {
-      if (this.fields.metaData['initialValue'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null)) {
+    if (this.fields.metaData && this.fields.metaData['initialValue']) {
+      if (this.fields.metaData['initialValue'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null || this.form.controls[this.fields.key].value === '')) {
         this.setValue(this.fields.metaData['initialValue']);
       } else {
         if (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null) {
           this.setValue(false);
+        } else {
+          this.setValue(this.form.controls[this.fields.key].value);
         }
       }
     } else {
@@ -72,11 +77,21 @@ export class ToggleFieldComponent implements AfterViewInit {
   setValue(value) {
     this.active = value;
     this.form.controls[this.fields.key].setValue(this.active);
+    this.cdr.detectChanges();
   }
 
   change(event) {
+    this.isDisabled = true;
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(this.active);
+    setTimeout(()=>{
+      this.isDisabled = false;
+    },500);
   }
+
+  get sliderProperty() {
+    return (this.width - 25).toString().concat('px');
+  }
+
 }

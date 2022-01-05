@@ -1,0 +1,23 @@
+<div class="ml-4" *ngIf="contextualHistoryData && loaded">
+  <div class="d-flex flex-row">
+    <span *ngIf="contextualHistoryData && contextualHistoryData.type"
+      [innerHTML]=" contextualHistoryData.type | iconHtml : 'ic-24 w-color px-2'"></span>
+    <div class="row d-flex flex-column mx-2">
+      <div class="sbh-20 d-color text-nowrap" style="max-width: 250px;" appEllipses>{{ contextualHistoryData.name }}
+      </div>
+      <div class="sbh-10 d-color mt-2 op-5">
+        <span class="text-uppercase">{{ contextualHistoryData.type }}: {{ contextualHistoryData.id }}</span>
+      </div>
+    </div>
+  </div>
+  <div class="pane-tabs my-4 mx-n4">
+    <div class="mt-4 t-14 pb-2 d-flex justify-content-start mx-4">
+      <span class="cursor ts6" [ngClass]="tab===1 ? 'active': 'cove-gray-color'" (click)="tab=1">Push
+        History</span>
+    </div>
+  </div>
+  <div *ngIf="tab === 1">
+    <app-contextual-level-push-history [id]="id" [name]="name" [type]="type"
+      (switchToDebulgLogEvent)="switchToDebulgLogEvent.emit($event)"></app-contextual-level-push-history>
+  </div>
+</div>

@@ -20,6 +20,7 @@ import { StatusHTMLPipe } from './_pipes/status-html/status-html.pipe';
 import { DateRangePickerComponent } from './custom-forms/date-range-picker/date-range-picker.component';
 import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/typehead-dropdown.component';
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
+import { BooleanCheckboxComponent } from './custom-forms/boolean-checkbox/boolean-checkbox.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
 import { TagsComponent } from './custom-forms/tags/tags.component';
 import { DictToArrayPipe } from 'src/app/_pipes/dictToArray/dict-to-array.pipe';
@@ -143,11 +144,27 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
+
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
+import { MetaDataGridComponent } from './meta-data-grid/meta-data-grid.component';
+import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
+import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
+import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
+
+/* Creatives Components */ 
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
+import { CreativesEmptyStateComponent } from '../shared-module/creatives/creatives-empty-state/creatives-empty-state.component';
+import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
+import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
+import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
+import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
+import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
 
 @NgModule({
   declarations: [
@@ -181,6 +198,7 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     EllipsesDirective,
     ArrayExpandDirective,
     SimpleDropdownComponent,
+    BooleanCheckboxComponent,
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
@@ -273,11 +291,24 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
+    CheckboxComponent,
     FormatTimePipe,
+    CreativesEmptyStateComponent,
+    CreativesFooterComponent,
+    CreativesLinksComponent,
+    CreativesListComponent,
+    CreativesPreviewComponent,
+    CreativesModalComponent,
+    CreativesSearchComponent,
+    CreativesWizardTabComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
     ContentTreeComponent,
-    NotificationsPermissionsComponent
+    NotificationsPermissionsComponent,
+    MetaDataGridComponent,
+    GridContainerComponent,
+    FormatTimeDifferencePipe,
+    IconHtmlPipe
   ],
   imports: [
     CommonModule,
@@ -302,6 +333,7 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TabsComponent,
     FilterComponent,
     InputFieldsComponent,
+    UploadComponent,
     MultiSelectCheckboxDropdownSmallComponent,
     FormatNumberPipe,
     FilterComponent,
@@ -351,7 +383,11 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     FormatTimePipe,
-    NotificationsPermissionsComponent
+    NotificationsPermissionsComponent,
+    MetaDataGridComponent,
+    GridContainerComponent,
+    FormatTimeDifferencePipe,
+    IconHtmlPipe
   ],
   providers: [
     FormatNumberPipe,
@@ -361,7 +397,10 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe,
-    FormatTimePipe
+    FormatTimePipe,
+    NumberFormatPipe,
+    FormatCurrencyPipe,
+    FormatTimeDifferencePipe
   ],
 })
 export class SharedModuleModule { }

@@ -94,6 +94,7 @@ export class RevenueChartLineComponent {
     height: '298px',
     width: '100%',
     lineSmooth: false,
+    low: 0,
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
