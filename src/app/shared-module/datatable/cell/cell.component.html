@@ -37,6 +37,30 @@
             </span>
         </div>
     </span>
+    <span *ngIf="cellColumn.columnType==='timeStamp'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatTimeDifference }}</span>
+    <span *ngIf="cellColumn.columnType==='contextualStatus'" [ngClass]="endAction ? 'end-date' : ''">
+        <div class="d-flex flex-column">
+            <span class="text-uppercase sbh-10" [ngClass]="cellValue === 'SUCCESS' ? 'success-color' : 'danger-color'">{{
+                cellValue }}</span>
+            <span class="sbh-10 fw-400 pb-color cursor" *ngIf="cellValue === 'FAILED' && changedData[this.rowIndex] && changedData[this.rowIndex]['entity_log_data']
+                 && changedData[this.rowIndex]['entity_log_data']['response_data']" (click)="goToDebugLog(cellValue)">Error:
+                404</span>
+        </div>
+    </span>
+    <span *ngIf="cellColumn.columnType==='contentType' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
+        <div class="d-flex flex-row align-items-center"
+            *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn']">
+            <div *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
+                <span *ngIf="columnValue && columnValue.type === 'icon'" [ngClass]="endAction ? 'end-date' : ''"
+                    class="cell-status" [innerHTML]="contentTypeValue[columnValue.key] | iconHtml : 'ic-20 d-color mr-1'"></span>
+                <div class="d-flex flex-column mx-3" *ngIf="columnValue && columnValue.type ==='rawText'">
+                    <span class="sbh-12 fw-400 d-color manatee-color" appEllipses style="max-width: 100px;">
+                        {{ contentTypeValue[columnValue.key] ?  contentTypeValue[columnValue.key] : "-" }}</span>
+                    <span class="sbh-10 fw-400 manatee-color">{{ contentTypeValue[columnValue.secondKey] ? contentTypeValue[columnValue.secondKey] : "-" }}</span>
+                </div>
+            </div>
+        </div>
+    </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'" 
         [ngClass]="endAction ? 'end-date' : ''" class="cell-status" [cellValue]="cellValue">
     </app-multi-step-progressbar>

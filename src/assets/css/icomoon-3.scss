@@ -24,7 +24,19 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
-  
+
+  .icon3-back:before {
+    content: "\e726";
+    color: #6c7499;
+  }
+  .icon3-newsfeed:before {
+    content: "\e724";
+    color: #8990ad;
+  }
+  .icon3-lms:before {
+    content: "\e725";
+    color: #8c93b8;
+  }
   .icon3-warning-circle .path1:before { 
     content: "\e721"; 
     color: rgb(255, 152, 0); 
