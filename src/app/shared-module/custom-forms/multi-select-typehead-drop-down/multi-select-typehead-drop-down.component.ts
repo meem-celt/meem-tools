@@ -52,19 +52,19 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    // this.getData();
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.calculateTagsShowAble();
       this.updateControllerValueIfOnlyIDExists();
     }
     this.form.controls[this.fields.key].valueChanges.subscribe((result) => {
+      this.textareaTags = [];
       this.valueDropDown = result ? result : [];
       this.updateControllerValueIfOnlyIDExists();
       this.calculateTagsShowAble();
-      if (!result) {
-        this.textareaTags = [];
-      }
+      setTimeout(() => {
+        this.calculateTagsShowAble();
+      }, 1500);
     });
 
     this.getData();
@@ -190,7 +190,7 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
           if (el.hasOwnProperty("name")) {
             const nameLength = (el.name.length * 4);
             width += nameLength;
-            if (textareaWidth > width && index == -1) {
+            if (textareaWidth > width) {
               this.textareaTags.push(el);
             }
           }

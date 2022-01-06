@@ -56,11 +56,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
                           && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue.id)
                           ||  (!prevValue && selectedValue && selectedValue.hasOwnProperty('id'))) {
               let values = Object.assign({}, event.value);
-              // Object.keys(values).forEach( key => {
-              //   if (values[key]) {
-              //     values[key] = null;
-              //   }
-              // })
               this.savePresetDataToCurrentGoal(selectedValue, values);
             }
           }
@@ -185,23 +180,45 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     } else {
       console.error("goal Template fields are not configured.")
     }
-    // const params = { 'fields': 'targetingJSON,environmentType,isRORevenueValueLocked' };
     if (data && data.hasOwnProperty('id')) {
       this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
         Object.assign(result, {'goalTemplate': data});
-        if (this.bulkOperationType === "proposal" && this.tabConfig.meta && "extraLineItemMappingForProposal" in this.tabConfig.meta) {
-          if ("goalTemplateMapping" in this.tabConfig.meta["extraLineItemMappingForProposal"]) {
-            result = Utility.renameKeyWithNewName(this.tabConfig.meta["extraLineItemMappingForProposal"]["goalTemplateMapping"], result);
+        let goalTemplateData = {};
+        if (this.tabConfig && this.tabConfig['meta']) {
+          if (this.bulkOperationType === "proposal") {
+            const extraLineItemMappingForProposal = this.tabConfig['meta']['extraLineItemMappingForProposal'];
+            if (extraLineItemMappingForProposal && "goalTemplateMapping" in extraLineItemMappingForProposal) {
+              goalTemplateData = Utility.renameKeyWithNewName(extraLineItemMappingForProposal['goalTemplateMapping'], result);
+            }
+            if (extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemDetailsExtraParams']) {
+              let fields = extraLineItemMappingForProposal['lineItemDetailsExtraParams'][result.name];
+              if (fields) {
+                Object.assign(goalTemplateData, fields);
+              }
+            }
+          } else {
+            const extraLineItemMappingForGoal = this.tabConfig['meta']['extraLineItemMappingForGoal'];
+            if (extraLineItemMappingForGoal && "goalTemplateMapping" in extraLineItemMappingForGoal) {
+              goalTemplateData = Utility.renameKeyWithNewName(extraLineItemMappingForGoal['goalTemplateMapping'], result);
+            }
           }
         }
-        result = Object.assign({}, values, result);
-        if (result.hasOwnProperty('id')) {
-          delete result['id'];
-        }
-        if (result.hasOwnProperty('name')) {
-          delete result['name'];
-        }
-        Object.assign(this.getDataAdserver(), result);
+
+        // console.log(goalTemplateData);
+        // Object.assign(goalTemplateData, values);
+        // if (goalTemplateData.hasOwnProperty('id')) {
+        //   delete goalTemplateData['id'];
+        // }
+        // if (goalTemplateData.hasOwnProperty('name')) {
+        //   delete goalTemplateData['name'];
+        // }
+        Object.assign(this.getDataAdserver(), goalTemplateData);
+        // let changeData = this.getDataAdserver();
+        // console.log(changeData);
+        // changeData = goalTemplateData;
+        // console.log(this.data[this.bulkNode].filter(
+        //   el => (this.goalSelection.existing ? el.hasOwnProperty('id') : !el.hasOwnProperty('id'))).filter(
+        //   id => id.server.id === this.goalSelection.adserver)[this.goalSelection.goalIndex]);
         this.goalData = this.getDataAdserver();
         this.valueUpdated.emit(false);
       });

@@ -232,8 +232,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.setAdServerFilters(data['leadType']['name']);
       this.overridePageTitle(data['leadType']['name']);
       this.overrideType(data['leadType']['name']);
-      // this.getBulkOperationData(data['lead'], data['leadType']['name']);
     }
+
+    sessionStorage.setItem('clearCheck', this.bulkOperationType === 'goal' ? this.campaign() : this.proposal());
 
     if (data && data.hasOwnProperty('lineItems') && data['lineItems'].length > 0) {
       this.data = data['lineItems'];
@@ -333,20 +334,18 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.swapLineItemSelected = $event;
   }
 
-
-
-  get campaign() {
+  campaign() {
     let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-    if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]){
-      return wizardData["campaigns"]["id"];
+    if (wizardData && wizardData.hasOwnProperty("campaigns")){
+      return wizardData["campaigns"]['id'];
     }
     return null;
   }
 
-  get proposal() {
+  proposal() {
     let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-    if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]){
-      return wizardData["proposals"]["id"];
+    if (wizardData && wizardData.hasOwnProperty("proposals")){
+      return wizardData["proposals"]['id'];
     }
     return null;
   }
@@ -412,12 +411,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
                 switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
                   case (true):
                     if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
-                      extraData['proposal'] = this.proposal;
+                      extraData['proposal'] = this.proposal();
                     }
                     break;
                   default:
                     if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
-                      extraData['campaign'] = this.campaign;
+                      extraData['campaign'] = this.campaign();
                     }
                     break;
                 }
@@ -441,9 +440,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               }
               value = Object.assign(value, lineItem, extraData, server);
             }
-            if (value.hasOwnProperty('revenueType') && value['revenueType'] 
-                  && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
-              const data = this.getCampaignType(value['revenueType']['id']);
+            if (value['revenueType'] && value['revenueType']['id'] && !value['campaignType']) {
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
+              const data = bulkService.getCampaignType(value['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
               if (data) {
                 Object.assign(value, data);
               }
