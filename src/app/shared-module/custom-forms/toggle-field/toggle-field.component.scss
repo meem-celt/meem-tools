@@ -47,27 +47,24 @@
   }
   
   /*------ ADDED CSS ---------*/
-  .on
-  {
-    display: none;
-  }
   
-  .on, .off
-  {
+  .on {
+    display: none;
+    transform: translate(-50%,-50%);
     color: white;
     position: absolute;
     top: 50%;
-    left: 50%;
+    left: calc(50% - 8px);
   }
 
   .off {
-    transform: translate(-35%,-50%);
+    transform: translate(-50%,-50%);
+    color: white;
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 8px);
   }
 
-  .on {
-    transform: translate(-60%,-50%);
-  }
-  
   input:checked+ .slider .on
   {display: block;}
   

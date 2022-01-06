@@ -53,6 +53,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
+      this.existing = this.data[this.bulkNode].filter(el => el.hasOwnProperty('id')).length > 0;
       // this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
@@ -184,9 +185,11 @@ export class GoalListingComponent implements OnInit, OnChanges {
   get goalName() {
     let count = 1;
     if (this.getGoals().length > 0) {
-      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)))) + 1;
+      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)) ? Number(el['name'].slice(-1)) : this.getGoals().length)) + 1;
+      return this.data['name'] + "_" + count;
+    } else if (this.getGoals().length == 0) {
+      return this.data['name'];
     }
-    return this.data['name'] + "_" + count;
   }
 
   getProcessedData(data) {
@@ -283,14 +286,10 @@ export class GoalListingComponent implements OnInit, OnChanges {
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);
-
-        //  Set the selected goal.
-        let newIndex = this.getGoals(adserver).length - 1;
         this.goalSelected = {};
-        this.setGoalSelected(adserver.id, newIndex);
+        this.setGoalSelected(adserver.id, this.getGoals(adserver).length - 1);
       }
     });
-    
   }
 
   addRawPushGoalData(server, default_data) {

@@ -33,7 +33,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   form: FormGroup;
   submit = 0;
   hide = false;
-  selectGoal = false;
+  selectGoal = true;
   showTargeting = true;
   adServerList = [];
   fixedAdServerID: number;
@@ -92,7 +92,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     if (changes.selectedGoalDelete && changes.selectedGoalDelete.currentValue) {
       this.selectedGoalDelete = changes.selectedGoalDelete.currentValue;
     }
-    this.selectGoal = false;
     if (this.adserverSelection && this.goalIndex >= 0) {
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined)
         && (this.goalSelection.existing === null || this.goalSelection.existing === undefined)
@@ -132,6 +131,14 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
       if (!(this.goalSelection.goalIndex >= 0 && this.goalSelection.adserver)) {
         this.valueUpdated.emit(true);
+      }
+    }
+  }
+
+  statusUpdate(event) {
+    if (!this.selectedGoalDelete) {
+      if (this.tab === 1) {
+        Object.assign(this.getDataAdserver(), { 'formValidationStatus': event ? 'completed' : 'pending completion' });
       }
     }
   }
