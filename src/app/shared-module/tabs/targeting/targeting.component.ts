@@ -125,7 +125,7 @@ export class TargetingComponent {
 
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.targetingData && !changes.targetingData.previousValue) {
+    if (changes.targetingData) {
       if (this.adServer && !this.preset) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
         this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
@@ -142,6 +142,8 @@ export class TargetingComponent {
           this.targetingData = values ? values : {};
         } else {
           this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
+          this.formLoaderCounter = 0;
+          this.form = this.fieldCS.toFormGroup([]);
         }
       }
       if (!this.isLoadOnce) {
@@ -416,7 +418,9 @@ export class TargetingComponent {
             config.field = TargetingUtlity.processContentTargeting(config.fields, this.targetingData);
           } else if (config.meta && config.meta["custom_parameter_targeting"]){
             config.field = TargetingUtlity.processCustomParameterTargeting(config.fields, this.targetingData, formName);
-          }
+          } else {
+            config.field = this.processFormData(config.fields, formName);
+          } 
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
