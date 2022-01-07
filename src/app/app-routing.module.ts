@@ -13,6 +13,7 @@ const routes: Routes = [
   { path: 'tickets', loadChildren: () => import('./tickets/tickets.module'). then(m => m.TicketsModule), canActivate: [AuthGuard]},
   { path: 'packages', loadChildren: () => import('./packages/packages.module'). then(m => m.PackagesModule), canActivate: [AuthGuard]},
   { path: 'training', loadChildren: () => import('./training/training.module'). then(m => m.TrainingModule), canActivate: [AuthGuard]},
+  { path: 'simulation', loadChildren: () => import('./simulation-module/simulation.module'). then(m => m.SimulationModule), canActivate: [AuthGuard]},
   { path: 'login', component: LoginComponent },
   { path: 'login/:uidb36/:key', component: LoginComponent },
   { path: '**', redirectTo: 'login'}

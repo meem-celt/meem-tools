@@ -72,6 +72,7 @@ import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-e
 import { HistoryModule } from './history-module/history-module.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
+import { SimulationModule } from './simulation-module/simulation.module';
 
 
 @NgModule({
@@ -125,7 +126,8 @@ import { LoaderModule } from './loader/loader.module';
     CoreModule,
     WizardSingleEntityModule,
     HistoryModule,
-    LoaderModule
+    LoaderModule,
+    SimulationModule
   ],
   providers: [
     ApiService,
