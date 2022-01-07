@@ -21,11 +21,7 @@
     <div class="d-flex flex-row mb-1" *ngIf="data.value.formatting === 'icons'">
       <a [routerLink]="'/' + iconInfo.redirectUrl" *ngFor="let iconInfo of data.value.value">
         <span tooltip="{{iconInfo['tooltipText']}}" placement="top" container="body"
-          class="{{iconInfo.icon}} ic-20 icon mr-3 cursor">
-            <span *ngIf="iconInfo.icon == 'icon3-proposal'" class="path1"></span>
-            <span *ngIf="iconInfo.icon == 'icon3-proposal'" class="path2"></span>
-            <span *ngIf="iconInfo.icon == 'icon3-proposal'" class="path3"></span>
-            <span *ngIf="iconInfo.icon == 'icon3-proposal'" class="path4"></span>
+          [innerHTML]=" iconInfo.icon | iconHtml : 'ic-20 icon mr-3 cursor'">
         </span>
       </a>
     </div>
