@@ -1,20 +1,20 @@
 <div class="row flex-column col h-100 px-0 m-0">
-    <app-skelton-loader *ngIf="!loaded" height="95" mClass='mb-3' backgroundColor="#2E3146"
+    <app-skelton-loader *ngIf="!loaded" height="94" mClass='mb-3' backgroundColor="#2E3146"
         backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <app-skelton-loader *ngIf="!loaded" height="95" mClass='mb-3' backgroundColor="#2E3146"
+    <app-skelton-loader *ngIf="!loaded" height="94" mClass='mb-3' backgroundColor="#2E3146"
         backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <app-skelton-loader *ngIf="!loaded" height="95" backgroundColor="#2E3146"
-        backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div class="col card rounded" [ngClass]="i > 1 ? '' : 'mb-3'" *ngFor="let widget of widgetsData; let i = index;" @top-half>
+    <app-skelton-loader *ngIf="!loaded" height="94" backgroundColor="#2E3146"
+    backgroundAnimationColor='#22263C'></app-skelton-loader>
+    <div class="col card rounded" [ngClass]="i>1?'':'mb-3'" *ngFor="let widget of widgetsData; let i = index;" @top-half>
         <div class="row mx-0 p-0 mt-3 pt-1 mb-2 align-items-center">
-            <span class="icon" [ngClass]="getCustomCss(widget, 'icon')"></span><span
-                class="t-14 pw-color ml-2 text-capitalize">{{ getTitle(widget, i) }}</span>
+            <span class="icon" [ngClass]="getCustomCss(widget,'icon')"></span><span
+                class="t-14 pw-color ml-2 text-capitalize">{{ getTitle(widget,i) }}</span>
         </div>
         <div class="row loadingAnim">
-            <div class="col-4 cursor" [ngClass]="data ? getCustomCss(data, 'div') : ''" *ngFor="let data of sortArrayAsc(widget)" (click)="getDynamicTab(data.key)">
-                <span class="t-18" [ngClass]="data ? getCustomCss(data, 'span1') : ''"> {{ data.count }}</span>
-                <span class="sbh-10 mt-1" [ngClass]="data ? getCustomCss(data, 'span2') : ''" appEllipses>{{ data.name }}
-                    <i class="live_badge" *ngIf="data && data.name === 'LIVE'"></i>
+            <div class="col-4 cursor" [ngClass]="getCustomCss(data,'div')" *ngFor="let data of sortArrayAsc(widget)" (click)="getDynamicTab(data.key)">
+                <span class="t-18" [ngClass]="getCustomCss(data,'span1')"> {{ data.count }}</span>
+                <span class="sbh-10 mt-1" [ngClass]="getCustomCss(data,'span2')" appEllipses>{{data.name}}
+                    <i class="live_badge" *ngIf="data.name === 'LIVE'"></i>
                 </span>
             </div>
         </div>
