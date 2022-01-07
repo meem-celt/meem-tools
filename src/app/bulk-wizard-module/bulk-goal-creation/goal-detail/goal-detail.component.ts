@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { pairwise, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -10,7 +11,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './goal-detail.component.html',
   styleUrls: ['./goal-detail.component.scss']
 })
-export class GoalDetailComponent implements AfterViewInit, OnChanges {
+export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public formValid = new EventEmitter<boolean>(false);
   @Input() lineItemChanged: number;
@@ -37,6 +38,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   showTargeting = true;
   adServerList = [];
   fixedAdServerID: number;
+  goalTemplateSubscription: Subscription;
 
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
@@ -48,8 +50,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   listen(event) {
     this.form = event;
-    if (event && event.controls.hasOwnProperty('goalTemplate')) {
-      event.controls['goalTemplate'].valueChanges
+    if (event.controls.hasOwnProperty('goalTemplate')) {
+      this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if ((prevValue === 1 && !selectedValue) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
@@ -204,21 +206,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
           }
         }
 
-        // console.log(goalTemplateData);
-        // Object.assign(goalTemplateData, values);
-        // if (goalTemplateData.hasOwnProperty('id')) {
-        //   delete goalTemplateData['id'];
-        // }
-        // if (goalTemplateData.hasOwnProperty('name')) {
-        //   delete goalTemplateData['name'];
-        // }
         Object.assign(this.getDataAdserver(), goalTemplateData);
-        // let changeData = this.getDataAdserver();
-        // console.log(changeData);
-        // changeData = goalTemplateData;
-        // console.log(this.data[this.bulkNode].filter(
-        //   el => (this.goalSelection.existing ? el.hasOwnProperty('id') : !el.hasOwnProperty('id'))).filter(
-        //   id => id.server.id === this.goalSelection.adserver)[this.goalSelection.goalIndex]);
         this.goalData = this.getDataAdserver();
         this.valueUpdated.emit(false);
       });
@@ -290,5 +278,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       return this.getGoals(this.goalSelection.adserver, processedGoal)[this.goalSelection.goalIndex];
     }
     return {};
+  }
+
+  ngOnDestroy(): void {
+    if (this.goalTemplateSubscription) {
+      this.goalTemplateSubscription.unsubscribe();
+    }
   }
 }

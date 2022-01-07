@@ -270,7 +270,7 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
         setTimeout(() => {
           this.checkIfSelectAll();
         }, 250);
-      } else {
+      } else if (!this.form.controls[this.fields.key].value) {
         this.form.controls[this.fields.key].setValue(this.options);
         this.valueDropDown = [...this.options];
       }

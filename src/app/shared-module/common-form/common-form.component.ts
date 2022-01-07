@@ -3,7 +3,7 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
-import { Utility } from 'src/app/_helper/utils';
+// import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { InputFieldConfig } from '../_config/input-field.config';
@@ -72,6 +72,18 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     this.formValueChangeSubscriprion = this.form.statusChanges.pipe(debounceTime(500)).subscribe(() => {
       this.isFormValid.emit(this.form.valid);
     });
+
+    this.outputFormGroupEmitter();
+  }
+
+  outputFormGroupEmitter() {
+    if (this.form && Object.keys(this.form.controls).length > 0) {
+      this.outputFormGroup.emit(this.form);
+    } else {
+      setTimeout(() => {
+        this.outputFormGroupEmitter();
+      }, 500);
+    }
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -91,9 +103,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     if (changes.externalData && changes.externalData.currentValue) {
       if (!changes.externalData.firstChange && this.formName) {
         this.externalData = changes.externalData.currentValue;
-        if (!Utility.deepEqual(changes.externalData.previousValue, changes.externalData.currentValue)) {
+        // if (!Utility.deepEqual(changes.externalData.previousValue, changes.externalData.currentValue)) {
           this.setDataToExistingForm(this.externalData, true);
-        }
+        // }
       } else {
         this.externalData = changes.externalData.currentValue;
       }
