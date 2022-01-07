@@ -357,10 +357,10 @@ export class FieldControlService {
                 startTime = field.metaData['range_keys']['start_dateTime'];
                 endKey = field.metaData['range_keys']['end_dateTime'];
                 endTime = field.metaData['range_keys']['end_dateTime'];
-                value[startKey] = value[startKey].endsWith('Z')? value[startKey].slice(0, -1): value[startKey];
-                value[endKey] = value[endKey].endsWith('Z')? value[endKey].slice(0, -1): value[endKey];
-                startDate = new Date(value[startKey]);
-                endDate = new Date(value[endKey]);
+                const timezoneOffsetInMS = new Date().getTimezoneOffset() * 60000;
+                startDate = new Date(new Date(value[startKey]).getTime() + timezoneOffsetInMS);
+                endDate = new Date(new Date(value[endKey]).getTime() + timezoneOffsetInMS);
+                
               } else {
                 startKey = field.metaData['range_keys']['start_date'];
                 startTime = field.metaData['range_keys']['start_time'];
