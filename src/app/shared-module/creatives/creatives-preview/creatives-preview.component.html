@@ -2,6 +2,7 @@
     <div *ngSwitchCase="'Standard'">
         <div *ngIf="file.file">
             <label class="text-uppercase ts6">Creative Preview</label>
+            <a (click)="resetPreview()" class="float-right t-12 link-btn">Reset</a>
             <div class="image-preview-wrapper">
                 <span class="image-icon icon2-image"></span>
                 <div class="d-color t-14 mt-2" appEllipses>

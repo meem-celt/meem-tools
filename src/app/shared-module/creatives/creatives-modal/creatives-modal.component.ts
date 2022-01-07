@@ -108,14 +108,8 @@ export class CreativesModalComponent {
       'isSaved': false,
     }
 
-    if (event instanceof File) {
-      obj.type = 'file';
-      obj.file = event;
-    } else {
-      obj.type = event;
-      obj.file = null;
-    }
-
+    obj.type = event;
+    obj.file = null;
     this.files.push(obj);
 
     setTimeout(() => {
@@ -131,19 +125,17 @@ export class CreativesModalComponent {
       // Set default ad status 
       newForm.controls['enabled'].setValue(true);
 
-      if (event instanceof File) {
-        newForm.controls['name'].setValue(event['name'].split('.')[0]);
-        newForm.controls['type'].setValue('Standard');
-      } else {
-        newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
-        switch (event) {
-          case 'link':
-            newForm.controls['type'].setValue('Third-Party Ad');
-            break;
-          case 'placeholder':
-            newForm.controls['type'].setValue('Placeholder');
-            break;
-        }
+      newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
+      switch (event) {
+        case 'link':
+          newForm.controls['type'].setValue('Third-Party Ad');
+          break;
+        case 'placeholder':
+          newForm.controls['type'].setValue('Placeholder');
+          break;
+        case 'standard':
+          newForm.controls['type'].setValue('Standard');
+          break;
       }
 
       this.overallForm.push(newForm);

@@ -30,6 +30,10 @@ export class CreativesPreviewComponent {
     }
   }
 
+  resetPreview() {
+    console.log('what needs to be done?');
+  }
+
   getImageDimensions(file) {
     if (this.checkIfImage(file.name)) {
       let img = new Image();
