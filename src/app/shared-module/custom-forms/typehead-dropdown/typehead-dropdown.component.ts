@@ -294,8 +294,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
         if (lookUp['wizardLookUpKey']) {
           const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizardProcessed';
-          let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
-          url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
+          if (sessionStorage.getItem(sessionStorageKey)) {
+            let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
+            url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
+          }
         }
       } else if (this.form['isEditForm'] && lookUp['getCustomUrl']) {
         this.show = false;
