@@ -403,7 +403,13 @@ export class FieldControlService {
               }
             }
             break;
+          // case (InputFieldConfig.typeheadDropdown):
+          //   if (formGroup.controls[field['key']].value === undefined) {
+          //     formGroup.controls[field['key']].setValue(field['value']);
+          //   }
+          //   break;
           default:
+            console.log(field['value']);
             formGroup.controls[field['key']].setValue(field['value']);
             break;
         }
@@ -596,7 +602,7 @@ export class FieldControlService {
         case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
-            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id') && !field['metaData']['useObject']) {
+            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id')) {
               values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
             } else if(formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) {
               values[field['key']] = formValue[field['key']];

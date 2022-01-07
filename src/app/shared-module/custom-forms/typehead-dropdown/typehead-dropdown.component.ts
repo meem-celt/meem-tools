@@ -633,7 +633,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.form.controls[this.fields.key].setValue(null);
     }
     if (!dynamic) {
-      this.show = !this.show;
+      this.show = false;
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
