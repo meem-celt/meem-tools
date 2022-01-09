@@ -4,6 +4,7 @@ import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
 import { toDate, startOfMonth, startOfYear } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { PrefrencesService } from '../../_services/preferences.service';
 
 @Component({
   selector: 'app-fill-rate-widget',
@@ -22,25 +23,57 @@ export class FillRateWidgetComponent implements OnInit {
         'start_date': '',
         'end_date': ''
       },
-      'metrics': ['fillRate'],
+      'dimensions': [
+        'dimension__name',
+        'month'
+      ],
+      'dimension_filters': [],
+      'metrics': [],
     }
-  }
-  fillRate = 0;
+  };
+  rate = 0;
   updatedTimeStamp = new Date();
+  dropdownOptions = [];
+  selectedOption = {};
   
   // Mixpanel
   startTime: number;
   endTime: number;
 
   constructor(private apiService: ApiService,
-    private mixpanelService: MixpanelService) { }
+    private mixpanelService: MixpanelService,
+    private preferences: PrefrencesService) { }
 
   ngOnInit() {
-    this.changeDateRange(false);
-    this.getData();
+    this.preferences.getPreferences().subscribe(result => {
+      const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
+      const ecpm = result.findIndex(x => x['name'] === "general__dimension_wise_ecpm_args");
+
+      if (result[fillRate] && result[ecpm]) {
+        let fillRateOption = { name: 'Fill rate', value: 'fillRate', dropdown: Object.keys(result[fillRate]) };
+        let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: Object.keys(result[ecpm]) };
+        this.dropdownOptions.push(fillRateOption);
+        this.dropdownOptions.push(ecpmOption);
+
+        Object.keys(result[fillRate]).forEach(key => {
+          if (result[fillRate][key]['default']) {
+            this.selectedOption['option'] = fillRateOption;
+            this.selectedOption['subOption'] = key;
+          }
+        });
+        Object.keys(result[ecpm]).forEach(key => {
+          if (result[ecpm][key]['default']) {
+            this.selectedOption['option'] = ecpmOption;
+            this.selectedOption['subOption'] = key;
+          }
+        });
+
+        this.changeDateRange(false);
+      }
+    });
   }
 
-  changeDateRange(isYearly) {
+  changeDateRange(isYearly: boolean) {
     if (isYearly) {
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
       this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
@@ -53,25 +86,27 @@ export class FillRateWidgetComponent implements OnInit {
 
   getData() {
     this.startTime = new Date().getTime();
+    this.params.report_parameters.metrics = [this.selectedOption['option']['value']];
+    this.params.report_parameters.dimension_filters = [this.selectedOption['subOption']];
     this.resultArrived = false;
-    this.fillRate = 0;
+    this.rate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
       if (Array.isArray(result) && result.length === 0) {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
         result = result[0];
-        if (result.fillRate__sum) {
-          this.fillRate = result.fillRate__sum;
+        let key = this.selectedOption['option']['value'] + '__sum';
+        if (result[key]) {
+          this.rate = result[key];
         } else {
-          this.fillRate = 0;
+          this.rate = 0;
         }
       }
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    })
+    });
 
-    // Get Fill Rate Updated Timestamp
     this.apiService.getFillRateUpdatedTime().subscribe(result => {
       this.initialLoad = true;
       this.resultArrived = false;
@@ -84,11 +119,12 @@ export class FillRateWidgetComponent implements OnInit {
         }
         this.resultArrived = true;
       }, 100);
-    })
+    });
   }
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Fill Rate', false, this.startTime, this.endTime);
+    let name = this.selectedOption['option']['name'] + ' - ' + this.selectedOption['subOption'];
+    this.mixpanelService.widgetUpdated(name, false, this.startTime, this.endTime);
   }
 }

@@ -1,4 +1,5 @@
 @import 'voiro-color';
+
 .number-widget {
     height: 196px;
     display: flex;
@@ -7,9 +8,6 @@
     .options-row {
         height: 50px;
         border-bottom: 1px solid $dashboard-row-border;
-        .col-6 {
-            padding: 16px;
-        }
         .dropdown-toggle {
             margin-left: 4px;
             padding: 0;
