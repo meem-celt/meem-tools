@@ -443,7 +443,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             }
             if (value.hasOwnProperty('revenueType') && value['revenueType'] 
                   && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
-              const data = this.getCampaignType(value['revenueType']['id']);
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
+              const data = bulkService.getCampaignType(value['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
               if (data) {
                 Object.assign(value, data);
               }
