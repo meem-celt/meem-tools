@@ -1,20 +1,17 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
   selector: 'app-dashboard-multi-dropdown',
   templateUrl: './dashboard-multi-dropdown.component.html',
   styleUrls: ['./dashboard-multi-dropdown.component.scss']
 })
-export class DashboardMultiDropdownComponent implements OnInit {
+export class DashboardMultiDropdownComponent {
   @Output() optionChanged = new EventEmitter<{}>();
   @Input() dropdownOptions = [];
   @Input() selectedOption = {};
   isExpanded: boolean = false;
 
   constructor() { }
-
-  ngOnInit(): void {
-  }
 
   handleOptionChange(option: any, subOption: string) {
     this.selectedOption = { 'option': option, 'subOption': subOption };
