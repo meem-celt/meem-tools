@@ -45,7 +45,11 @@ export class FillRateWidgetComponent implements OnInit {
     private preferences: PrefrencesService) { }
 
   ngOnInit() {
-    this.preferences.getPreferences().subscribe(result => {
+    this.getMetricOptions();
+  }
+
+  async getMetricOptions() {
+    await this.preferences.getPreferences().toPromise().then(result => {
       const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
       const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
 
@@ -69,10 +73,9 @@ export class FillRateWidgetComponent implements OnInit {
             this.selectedOption['subOption'] = key;
           }
         });
-
-        this.changeDateRange(false);
       }
     });
+    this.changeDateRange(false);
   }
 
   changeDateRange(isYearly: boolean) {
@@ -88,8 +91,8 @@ export class FillRateWidgetComponent implements OnInit {
 
   getData() {
     this.startTime = new Date().getTime();
-    this.params.report_parameters.metrics = [this.selectedOption['option']['value']];
-    this.params.report_parameters.dimension_filters = [this.selectedOption['subOption']];
+    // this.params.report_parameters.metrics = [this.selectedOption['option']['value']];
+    // this.params.report_parameters.dimension_filters = [this.selectedOption['subOption']];
     this.resultArrived = false;
     this.rate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
