@@ -403,10 +403,13 @@ export class FieldControlService {
               }
             }
             break;
-          default:
-            if (field['value'] !== formGroup.controls[field['key']].value) {
+          case (InputFieldConfig.typeheadDropdown):
+            if (formGroup.controls[field['key']].value === undefined || field.metaData['overwrite']) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
+            break;
+          default:
+            formGroup.controls[field['key']].setValue(field['value']);
             break;
         }
       }
