@@ -47,7 +47,7 @@ export class FillRateWidgetComponent implements OnInit {
   ngOnInit() {
     this.preferences.getPreferences().subscribe(result => {
       const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
-      const ecpm = result.findIndex(x => x['name'] === "general__dimension_wise_ecpm_args");
+      const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
 
       if (result[fillRate] && result[ecpm]) {
         let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: Object.keys(result[fillRate]) };
