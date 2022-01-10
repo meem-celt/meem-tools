@@ -623,7 +623,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   setValue(value, dynamic = false) {
-    debugger
     this.initial_state = false;
     if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
