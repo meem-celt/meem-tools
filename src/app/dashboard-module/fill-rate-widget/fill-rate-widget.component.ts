@@ -50,19 +50,21 @@ export class FillRateWidgetComponent implements OnInit {
       const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
 
       if (result[fillRate] && result[ecpm]) {
-        let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: Object.keys(result[fillRate]) };
-        let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: Object.keys(result[ecpm]) };
+        let fillRateValues = result[fillRate]['value'];
+        let ecpmValues = result[ecpm]['value'];
+        let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: Object.keys(fillRateValues) };
+        let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: Object.keys(ecpmValues) };
         this.dropdownOptions.push(fillRateOption);
         this.dropdownOptions.push(ecpmOption);
 
-        Object.keys(result[fillRate]).forEach(key => {
-          if (result[fillRate][key]['default']) {
+        Object.keys(fillRateValues).forEach(key => {
+          if (fillRateValues[key]['default']) {
             this.selectedOption['option'] = fillRateOption;
             this.selectedOption['subOption'] = key;
           }
         });
-        Object.keys(result[ecpm]).forEach(key => {
-          if (result[ecpm][key]['default']) {
+        Object.keys(ecpmValues).forEach(key => {
+          if (ecpmValues[key]['default']) {
             this.selectedOption['option'] = ecpmOption;
             this.selectedOption['subOption'] = key;
           }
