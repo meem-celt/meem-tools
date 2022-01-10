@@ -2,9 +2,9 @@
     <button
         (click)="isExpanded = !isExpanded;"
         id="button-basic" dropdownToggle type="button" class="btn pw-color sbh-14 p-0 mr-1 text-nowrap" aria-controls="dropdown-basic">
-        {{ selectedOption.option.name }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+        {{ selectedOption && selectedOption['option'] && selectedOption['option'].name }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
-    <span class="sbh-14 cg-color text-nowrap"> | {{ selectedOption.subOption }}</span>
+    <span class="sbh-14 cg-color text-nowrap"> | {{ selectedOption && selectedOption['subOption'] }}</span>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
         <ng-container *ngFor="let option of dropdownOptions">
             <li role="menuitem" dropdown placement="right" container="body" #dropdown="bs-dropdown">
