@@ -14,7 +14,6 @@ export class DashboardMultiDropdownComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-      console.log(this.selectedOption);
   }
 
   handleOptionChange(option: any, subOption: string) {
