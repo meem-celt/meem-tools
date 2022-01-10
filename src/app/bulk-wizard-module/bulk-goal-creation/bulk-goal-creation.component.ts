@@ -263,13 +263,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   update() {
-    if (this.adServer == undefined && this.selectedGoalIndex == undefined && this.existing == undefined) {
-      this.updateStorage(true);
-    } else {
-      this.adServer = null;
-      this.selectedGoalIndex = null;
-      this.existing = null;
-    }
+    this.updateStorage(true);
   }
 
   updateGoalSelected(event) {
