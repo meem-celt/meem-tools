@@ -547,7 +547,9 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   }
 
   getValue() {
-    if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
+    if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty('this.fields.custome_display_key') && this.valueDropDown[this.fields.custome_display_key]) {
+      return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
+    } else if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
       return this.valueDropDown[this.fields.metaData['customNameField']].charAt(0).toUpperCase() + this.valueDropDown[this.fields.metaData['customNameField']].slice(1);
     } else if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
