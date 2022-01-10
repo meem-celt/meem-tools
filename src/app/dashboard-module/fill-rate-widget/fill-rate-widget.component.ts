@@ -105,22 +105,19 @@ export class FillRateWidgetComponent implements OnInit {
           this.rate = 0;
         }
       }
+      this.initialLoad = true;
+      this.resultArrived = true;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
     });
 
     this.apiService.getFillRateUpdatedTime().subscribe(result => {
-      this.initialLoad = true;
-      this.resultArrived = false;
-      setTimeout(() => {
-        if (result && result.results.length > 0 && 'modified_date' in result.results[0]) {
-          this.resultEmpty = false;
-          this.updatedTimeStamp = new Date(result.results[0].modified_date);
-        } else {
-          this.resultEmpty = true;
-        }
-        this.resultArrived = true;
-      }, 100);
+      if (result && result.results.length > 0 && 'modified_date' in result.results[0]) {
+        this.resultEmpty = false;
+        this.updatedTimeStamp = new Date(result.results[0].modified_date);
+      } else {
+        this.resultEmpty = true;
+      }
     });
   }
 
