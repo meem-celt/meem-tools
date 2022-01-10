@@ -742,11 +742,11 @@ export class ApiService {
   }
 
   getProposal(url, params) {
-    return this.http.get<any>(this.config.proposal + url + (url && url.includes('/') ? "?" : '/?') + this.toQueryParams(params), { headers: this.headers });   
+    return this.http.get<any>(this.config.proposal + url + (url && !url.endsWith('/') ? "/?" : '?') + this.toQueryParams(params), { headers: this.headers });   
   }
 
   getProposalLineItem(url, params) {
-    return this.http.get<any>(this.config.proposalLineItem + url +  (url && url.includes('/') ? "?" : '/?') + this.toQueryParams(params), { headers: this.headers });   
+    return this.http.get<any>(this.config.proposalLineItem + url +  (url && !url.endsWith('/') ? "/?" : '?') + this.toQueryParams(params), { headers: this.headers });   
   }
 
   postProposalLineItemTargeting(id, data) {
