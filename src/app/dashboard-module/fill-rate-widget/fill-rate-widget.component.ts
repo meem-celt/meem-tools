@@ -50,7 +50,7 @@ export class FillRateWidgetComponent implements OnInit {
       const ecpm = result.findIndex(x => x['name'] === "general__dimension_wise_ecpm_args");
 
       if (result[fillRate] && result[ecpm]) {
-        let fillRateOption = { name: 'Fill rate', value: 'fillRate', dropdown: Object.keys(result[fillRate]) };
+        let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: Object.keys(result[fillRate]) };
         let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: Object.keys(result[ecpm]) };
         this.dropdownOptions.push(fillRateOption);
         this.dropdownOptions.push(ecpmOption);
