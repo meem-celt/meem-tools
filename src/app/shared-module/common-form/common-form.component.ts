@@ -164,7 +164,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
     });
-    this.outputFormGroupEmitter();
+    setTimeout(() => {
+      this.outputFormGroupEmitter();
+    }, 500);
     this.dynamicValueChangeListener(formData);
   }
 
