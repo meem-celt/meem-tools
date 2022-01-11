@@ -97,9 +97,7 @@ export class FillRateWidgetComponent implements OnInit {
     this.resultArrived = false;
     this.rate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
-      if (result && result.results && result.results.length === 0) {
-        this.resultEmpty = true;
-      } else {
+      if (result && result.results && result.results.length > 0) {
         this.resultEmpty = false;
         result = result.results[0];
         if (result[this.selectedOption['option']['value']]) {
@@ -108,6 +106,8 @@ export class FillRateWidgetComponent implements OnInit {
           this.rate = 0;
         }
         this.updatedTimeStamp = new Date(result.modified_date);
+      } else {
+        this.resultEmpty = true;
       }
       this.initialLoad = true;
       this.resultArrived = true;
