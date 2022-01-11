@@ -423,26 +423,13 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
                 }
               }
             }
-            let value = {};
             let server = { server: adserver };
-            if (lineItemData && lineItemData.server && lineItemData.server.id === adserver.id) {
-              value = Object.assign(value, lineItemData, extraData, server);
-            } else {
-              let lineItem = {};
-              if (this.allLineItemMeta) {
-                let autoData = {...[...this.allLineItemMeta.filter(el => el['id'] === element['id'])][0]};
-                if (autoData) {
-                  delete autoData['id'];
-                  if (autoData['lineItem_bulk_upload_config']) {
-                    delete autoData['lineItem_bulk_upload_config'];
-                  }
-                  lineItem = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, autoData);
-                }
-              }
-              value = Object.assign(value, lineItem, extraData, server);
+            let value = Object.assign({}, lineItemData);
+            if (value.hasOwnProperty('id')) {
+              delete value['id'];
             }
-            if (value.hasOwnProperty('revenueType') && value['revenueType'] 
-                  && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
+            value = Object.assign(value, extraData, server);
+            if (value['revenueType'] && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
               let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
               const data = bulkService.getCampaignType(value['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
               if (data) {
