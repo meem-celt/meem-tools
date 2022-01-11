@@ -50,8 +50,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   validation: BulkWizardValidationService;
   validationReady = false;
   isAutoCreate = false;
-  // isAutoCreateChanged = false;
   leadType: any;
+  resetGoal = 0;
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
@@ -263,7 +263,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   update() {
-    this.updateStorage(true);
+    if (this.adServer == undefined && this.selectedGoalIndex == undefined && this.existing == undefined) {
+      this.updateStorage(true);
+    } else {
+      this.adServer = null;
+      this.selectedGoalIndex = null;
+      this.existing = null;
+      this.resetGoal++;
+    }
   }
 
   updateGoalSelected(event) {
