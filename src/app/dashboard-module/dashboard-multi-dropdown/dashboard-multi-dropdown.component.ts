@@ -9,7 +9,8 @@ export class DashboardMultiDropdownComponent {
   @Output() optionChanged = new EventEmitter<{}>();
   @Input() dropdownOptions = [];
   @Input() selectedOption = {};
-  isExpanded: boolean = false;
+  @Input() disabled: boolean;
+  isExpanded = false;
 
   constructor() { }
 

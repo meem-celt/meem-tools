@@ -3,7 +3,7 @@
     <div class="loadingAnim row options-row m-0">
         <div class="col-7 d-flex justify-content-start align-items-center">
             <app-dashboard-multi-dropdown [dropdownOptions]="dropdownOptions" [selectedOption]="selectedOption"
-                (optionChanged)="selectedOption = $event; getData();"></app-dashboard-multi-dropdown>
+                (optionChanged)="selectedOption = $event; getData();" [disabled]="dropdownDisabled"></app-dashboard-multi-dropdown>
         </div>
         <div class="col-5 d-flex justify-content-end align-items-center">
             <span class="pw-color sbh-10">MTD</span>

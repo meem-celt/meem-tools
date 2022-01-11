@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { toDate, startOfMonth } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 
@@ -17,24 +17,13 @@ export class FillRateWidgetComponent implements OnInit {
   resultEmpty: boolean = false;
   initialLoad: boolean = false;
 
-  params = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'dimensions': [
-        'dimension__name',
-        'month'
-      ],
-      'dimension_filters': [],
-      'metrics': [],
-    }
-  };
+  isYearly = false;
+  params = '';
   rate = 0;
   updatedTimeStamp = new Date();
   dropdownOptions = [];
   selectedOption = {};
+  dropdownDisabled = false;
   
   // Mixpanel
   startTime: number;
@@ -56,8 +45,8 @@ export class FillRateWidgetComponent implements OnInit {
       if (result[fillRate] && result[ecpm]) {
         let fillRateValues = result[fillRate]['value'];
         let ecpmValues = result[ecpm]['value'];
-        let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: Object.keys(fillRateValues) };
-        let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: Object.keys(ecpmValues) };
+        let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: [...Object.keys(fillRateValues), 'Overall'] };
+        let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: [...Object.keys(ecpmValues), 'Overall'] };
         this.dropdownOptions.push(fillRateOption);
         this.dropdownOptions.push(ecpmOption);
 
@@ -74,34 +63,38 @@ export class FillRateWidgetComponent implements OnInit {
           }
         });
       }
+
+      if (Object.keys(this.selectedOption).length == 0) {
+        this.selectedOption['option'] = { name: 'Fill Rate', value: 'fillRate', dropdown: ['Overall'] };
+        this.selectedOption['subOption'] = 'Overall';
+        this.dropdownDisabled = true;
+      }
     });
-    this.changeDateRange(false);
+    this.getData();
   }
 
   changeDateRange(isYearly: boolean) {
-    if (isYearly) {
-      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
-    } else {
-      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
-    }
+    this.isYearly = isYearly;
     this.getData();
+  }
+
+  setParams() {
+    this.params = 'fields=modified_date,' + this.selectedOption['option']['value'];
+    if (this.selectedOption['subOption'] == 'Overall') {
+      this.params += '&dimension__isnull=true';
+    } else {
+      this.params += '&dimension__name__icontains=' + this.selectedOption['subOption'];
+    }
+    if (this.isYearly) {
+      this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+    } else {
+      this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+    }
   }
 
   getData() {
     this.startTime = new Date().getTime();
-    this.params.report_parameters.metrics = [this.selectedOption['option']['value']];
-    this.params.report_parameters.dimension_filters = [{
-      filters: [
-        {
-          include: true,
-          field: 'dimension__name',
-          operator_string: '=',
-          value: [this.selectedOption['subOption']]
-        }
-      ]
-    }];
+    this.setParams();
     this.resultArrived = false;
     this.rate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
@@ -110,26 +103,17 @@ export class FillRateWidgetComponent implements OnInit {
       } else {
         this.resultEmpty = false;
         result = result[0];
-        let key = this.selectedOption['option']['value'] + '__sum';
-        if (result[key]) {
-          this.rate = result[key];
+        if (result[this.selectedOption['option']['value']]) {
+          this.rate = result[this.selectedOption['option']['value']];
         } else {
           this.rate = 0;
         }
+        this.updatedTimeStamp = new Date(result.modified_date);
       }
       this.initialLoad = true;
       this.resultArrived = true;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    });
-
-    this.apiService.getFillRateUpdatedTime().subscribe(result => {
-      if (result && result.results.length > 0 && 'modified_date' in result.results[0]) {
-        this.resultEmpty = false;
-        this.updatedTimeStamp = new Date(result.results[0].modified_date);
-      } else {
-        this.resultEmpty = true;
-      }
     });
   }
 
