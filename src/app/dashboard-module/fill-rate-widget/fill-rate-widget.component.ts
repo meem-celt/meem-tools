@@ -83,7 +83,7 @@ export class FillRateWidgetComponent implements OnInit {
     if (this.selectedOption['subOption'] == 'Overall') {
       this.params += '&dimension__isnull=true';
     } else {
-      this.params += '&dimension__name__icontains=' + this.selectedOption['subOption'];
+      this.params += '&dimension__name__iexact=' + this.selectedOption['subOption'];
     }
     if (this.isYearly) {
       this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
@@ -102,7 +102,7 @@ export class FillRateWidgetComponent implements OnInit {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
-        result = result[0];
+        result = result.results[0];
         if (result[this.selectedOption['option']['value']]) {
           this.rate = result[this.selectedOption['option']['value']];
         } else {
