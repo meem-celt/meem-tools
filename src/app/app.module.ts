@@ -30,6 +30,7 @@ import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
 import { AnalyticsComponent } from './analytics/analytics.component'
+import { GlobalModule } from './global-module/global.module';
 
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
@@ -44,7 +45,6 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { SnackbarModule } from './snackbar/snackbar.module';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireMessagingModule } from '@angular/fire/messaging';
@@ -94,7 +94,6 @@ import { LoaderModule } from './loader/loader.module';
     SidePaneCommonComponent,
     AnalyticsComponent,
     ChangeHistoryButtonComponent
-    // FormatNumberPipe
   ],
   imports: [
     BrowserModule,
@@ -105,8 +104,6 @@ import { LoaderModule } from './loader/loader.module';
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
-    SearchModule,
-    SnackbarModule,
     SearchModule,
     BsDatepickerModule.forRoot(),
     TimepickerModule.forRoot(),
@@ -124,7 +121,8 @@ import { LoaderModule } from './loader/loader.module';
     CoreModule,
     WizardSingleEntityModule,
     HistoryModule,
-    LoaderModule
+    LoaderModule,
+    GlobalModule
   ],
   providers: [
     ApiService,
