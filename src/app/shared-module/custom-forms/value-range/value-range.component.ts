@@ -17,7 +17,7 @@ export class ValueRangeComponent implements AfterViewInit {
   }
   
   ngAfterViewInit() {
-    this.fields["queryOperator"] = "__range"
+    this.fields["queryOperator"] = this.fields.metaData && this.fields.metaData['isSingleQueryOperator'] ?  "_range" : '__range';
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val==null){
         this.start.nativeElement.value = null;
