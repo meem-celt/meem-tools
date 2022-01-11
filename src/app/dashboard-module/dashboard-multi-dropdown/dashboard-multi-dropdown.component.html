@@ -1,17 +1,17 @@
 <div class="btn-group dashboard-dropdown" dropdown (clickOutside)="isExpanded = false;">
     <button
         (click)="isExpanded = !isExpanded;"
-        id="button-basic" dropdownToggle type="button" class="btn pw-color sbh-14 p-0 mr-1 text-nowrap" aria-controls="dropdown-basic">
+        id="button-basic" dropdownToggle type="button" class="btn pw-color sbh-14 p-0 mr-1 text-nowrap d-flex align-items-center" aria-controls="dropdown-basic">
         {{ selectedOption && selectedOption['option'] && selectedOption['option'].name }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
     <span class="sbh-14 cg-color text-nowrap"> | {{ selectedOption && selectedOption['subOption'] }}</span>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
-        <ng-container *ngFor="let option of dropdownOptions">
-            <li role="menuitem" dropdown placement="right" container="body" #dropdown="bs-dropdown" (clickOutside)="dropdown.hide();">
-                <a dropdownToggle class="dropdown-item t-12 py-2 d-flex justify-content-between" (click)="$event.stopPropagation();">{{ option.name }}<span class="t-10 icon icon2-chevron-right toggle-icon"></span></a>
-                <ul *dropdownMenu class="dropdown-menu" role="menu">
+        <ng-container *ngFor="let option of dropdownOptions; let index = index">
+            <li role="menuitem" dropdown placement="right" container="body" #dropdown="bs-dropdown">
+                <a dropdownToggle class="dropdown-item t-12 py-2 d-flex justify-content-between align-items-center" (click)="dropdown.show(); hide(index); $event.stopPropagation();">{{ option.name }}<span class="t-10 icon icon2-chevron-right toggle-icon"></span></a>
+                <ul [id]="'nestedDropdown' + index" *dropdownMenu class="dropdown-menu nested-dropdown" role="menu">
                     <ng-container *ngFor="let subOption of option['dropdown']">
-                        <li role="menuitem"><a class="dropdown-item" (click)="dropdown.hide(); handleOptionChange(option, subOption);">{{ subOption }}</a></li>
+                        <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="dropdown.hide(); handleOptionChange(option, subOption);">{{ subOption }}</a></li>
                     </ng-container>
                 </ul>
             </li>

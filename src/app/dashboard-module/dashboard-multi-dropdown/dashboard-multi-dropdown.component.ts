@@ -18,4 +18,16 @@ export class DashboardMultiDropdownComponent {
     this.optionChanged.emit(this.selectedOption);
     this.isExpanded = false;
   }
+
+  hide(i: number) {
+    setTimeout(() => {
+      Array.from(document.getElementsByClassName('nested-dropdown')).forEach(el => {
+        if (el['id'] == ('nestedDropdown' + i)) {
+          el['style']['display'] = 'block';
+        } else {
+          el['style']['display'] = 'none';
+        }
+      });
+    }, 50);
+  }
 }
