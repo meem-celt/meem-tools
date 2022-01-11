@@ -10,7 +10,7 @@
         <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
             <ng-container *ngFor="let option of dropdownOptions; let index = index">
                 <li role="menuitem" dropdown placement="right" container="body" #dropdown="bs-dropdown">
-                    <a dropdownToggle class="dropdown-item t-12 py-2 d-flex justify-content-between align-items-center" (click)="dropdown.show(); hide(index); $event.stopPropagation();">{{ option.name }}<span class="t-10 icon icon2-chevron-right toggle-icon"></span></a>
+                    <a dropdownToggle class="dropdown-item t-12 py-2 d-flex justify-content-between align-items-center" (click)="dropdown.show(); hide(index); $event.stopPropagation();">{{ option.name }}<span class="t-8 icon icon2-chevron-right toggle-icon"></span></a>
                     <ul [id]="'nestedDropdown' + index" *dropdownMenu class="dropdown-menu nested-dropdown" role="menu">
                         <ng-container *ngFor="let subOption of option['dropdown']">
                             <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="dropdown.hide(); handleOptionChange(option, subOption);">{{ subOption }}</a></li>

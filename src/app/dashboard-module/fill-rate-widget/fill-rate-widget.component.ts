@@ -97,7 +97,7 @@ export class FillRateWidgetComponent implements OnInit {
     this.resultArrived = false;
     this.rate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
-      if (Array.isArray(result) && result.length === 0) {
+      if (result && result.results && result.results.length === 0) {
         this.resultEmpty = true;
       } else {
         this.resultEmpty = false;
