@@ -15,16 +15,15 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class SimulationComponent implements OnInit {
   title = 'Simulation';
   datatableFilterParams = {};
-  page = DatatableConfig.REVENUE_DRILLDOWN; 
+  page = DatatableConfig.SIMULATION; 
   constructor(private dataShare: DataShareService,
     private router: Router, 
     private breadcrumbService: BreadcrumbService) { }
 
   ngOnInit(): void {
-    console.log("adchdbnkjk")
     this.dataShare.setStickyHeaderTitle({ 'page': 'simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
+//    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
 }

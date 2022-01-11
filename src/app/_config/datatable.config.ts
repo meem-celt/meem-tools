@@ -31,4 +31,5 @@ export namespace DatatableConfig {
     export const REVENUEPANE = 'RevenueDrillDownPane'
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
+    export const SIMULATION = 'Simulation'
 }
