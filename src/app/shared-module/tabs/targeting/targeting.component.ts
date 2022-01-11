@@ -142,8 +142,6 @@ export class TargetingComponent {
           this.targetingData = values ? values : {};
         } else {
           this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
-          this.formLoaderCounter = 0;
-          this.form = this.fieldCS.toFormGroup([]);
         }
       }
       if (!this.isLoadOnce) {
