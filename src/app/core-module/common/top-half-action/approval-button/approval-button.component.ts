@@ -234,7 +234,8 @@ export class ApprovalButtonComponent implements OnInit {
   checkErrors(res: any, status: number, messageFunction?: Function) {
     if (res && ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0))) {
       this.utilService.setErrors(res)
-    } else if (res && status && ![401, 403].includes(status) && res['message']) {
+    }
+    if (res && status && ![401, 403].includes(status) && res['message']) {
       this.utilService.setToast(res['message'], 'error');
     } else {
       messageFunction();
