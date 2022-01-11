@@ -3,7 +3,7 @@
     <div class="loadingAnim row options-row m-0">
         <div class="col-7 d-flex justify-content-start align-items-center">
             <app-dashboard-multi-dropdown [dropdownOptions]="dropdownOptions" [selectedOption]="selectedOption"
-                (optionChanged)="selectedOption = $event; getData();"></app-dashboard-multi-dropdown>
+                (optionChanged)="selectedOption = $event; getData();" [disabled]="dropdownDisabled"></app-dashboard-multi-dropdown>
         </div>
         <div class="col-5 d-flex justify-content-end align-items-center">
             <span class="pw-color sbh-10">MTD</span>
@@ -14,8 +14,9 @@
         <app-dashboard-loader></app-dashboard-loader>
     </div>
     <div class="d-flex flex-column flex-grow-1" *ngIf="!resultEmpty && resultArrived">
-        <div class="number-row loadingAnim row m-0">
-            <span class="revenue-number">{{ rate * 100 | number : '1.2-2' }} %</span>
+        <div class="number-row loadingAnim row m-0" [ngSwitch]="selectedOption['option']['value']">
+            <span *ngSwitchCase="'fillRate'" class="revenue-number">{{ rate * 100 | number : '1.2-2' }} %</span>
+            <span *ngSwitchCase="'ecpm'" class="revenue-number">{{ rate | number : '1.2-2' }}</span>
         </div>
         <div class="footer-row rounded loadingAnim row m-0 l-color t-12">
             Updated at {{ updatedTimeStamp | date: 'h:mma' | lowercase }}

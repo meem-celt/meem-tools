@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ElementRef, ViewChild, HostListener } from '@angular/core';
-import { listPieWidgetConfig } from './list-pie-widget.config';
+import { listPieWidgetConfig } from 'src/app/_config/list-pie-widget.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
