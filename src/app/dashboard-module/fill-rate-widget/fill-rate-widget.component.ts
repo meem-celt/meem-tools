@@ -48,7 +48,6 @@ export class FillRateWidgetComponent implements OnInit {
     this.preferences.getPreferences().subscribe(result => {
       const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
       const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
-
       if (result[fillRate] && result[ecpm]) {
         let fillRateValues = result[fillRate]['value'];
         let ecpmValues = result[ecpm]['value'];
@@ -69,6 +68,7 @@ export class FillRateWidgetComponent implements OnInit {
             this.selectedOption['subOption'] = key;
           }
         });
+        console.log(this.selectedOption)
 
         this.changeDateRange(false);
       }
