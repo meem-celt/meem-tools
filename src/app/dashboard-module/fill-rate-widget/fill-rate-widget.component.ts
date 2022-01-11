@@ -78,7 +78,7 @@ export class FillRateWidgetComponent implements OnInit {
   }
 
   setParams() {
-    this.params = 'fields=modified_date,' + this.selectedOption['option']['value'];
+    this.params = '?fields=modified_date,' + this.selectedOption['option']['value'];
     if (this.selectedOption['subOption'] == 'Overall') {
       this.params += '&dimension__isnull=true';
     } else {
