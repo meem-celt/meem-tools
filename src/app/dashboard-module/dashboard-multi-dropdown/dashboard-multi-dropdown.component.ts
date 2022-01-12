@@ -14,13 +14,14 @@ export class DashboardMultiDropdownComponent {
 
   constructor() { }
 
-  handleOptionChange(option: any, subOption: string) {
+  handleOptionChange(option: any, subOption: string, i: number) {
+    this.addRemoveClass(i, false);
     this.selectedOption = { 'option': option, 'subOption': subOption };
     this.optionChanged.emit(this.selectedOption);
     this.isExpanded = false;
   }
 
-  hide(i: number) {
+  hide(event: any, i: number) {
     setTimeout(() => {
       Array.from(document.getElementsByClassName('nested-dropdown')).forEach(el => {
         if (el['id'] == ('nestedDropdown' + i)) {
@@ -30,5 +31,14 @@ export class DashboardMultiDropdownComponent {
         }
       });
     }, 50);
+    event.stopPropagation();
+  }
+
+  addRemoveClass(i: number, add: boolean) {
+    if (add) {
+      document.getElementById('normalDropdown' + i).classList.add('open-nested');
+    } else {
+      document.getElementById('normalDropdown' + i).classList.remove('open-nested');
+    }
   }
 }
