@@ -100,14 +100,12 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   onValueChange(event, opt?: string, onDateChange = false) {
     if (event && event.length === 2 && event[0] && event[1] && event[0].getTime() && event[1].getTime()) {
-      if (this.preselect && this.preselect[0] && this.preselect[1]) {
-        if(onDateChange) {
-          this.setDateRangeTime(this.form.controls[this.fields.key].value, this.preselect, event);
-          this.form.controls[this.fields.key].setValue(this.preselect);
-        } else {
-          this.form.controls[this.fields.key].setValue(event);
-          this.preselect = event;
-        }
+      if(onDateChange) {
+        this.setDateRangeTime(this.form.controls[this.fields.key].value, this.preselect, event);
+        this.form.controls[this.fields.key].setValue(this.preselect);
+      } else {
+        this.form.controls[this.fields.key].setValue(event);
+        this.preselect = event;
       }
       this.formattedValue = DateRangeTimePipe.prototype.transform(this.form.controls[this.fields.key].value);
     }
@@ -168,13 +166,17 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     if(!fieldValue) {
       this.preselect[0].setHours('00');
       this.preselect[0].setMinutes('00');
+      this.preselect[0].setSeconds('00');
       this.preselect[1].setHours('23');
       this.preselect[1].setMinutes('59');
+      this.preselect[1].setSeconds('00');
     } else {
       this.preselect[0].setHours(oldValueCopy[0].getHours());
       this.preselect[0].setMinutes(oldValueCopy[0].getMinutes());
+      this.preselect[0].setSeconds('00');
       this.preselect[1].setHours(oldValueCopy[1].getHours());
       this.preselect[1].setMinutes(oldValueCopy[1].getMinutes());
+      this.preselect[1].setSeconds('00');
     }
   }
 }
