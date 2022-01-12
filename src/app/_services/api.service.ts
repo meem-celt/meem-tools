@@ -13,6 +13,7 @@ import { LineItemTargetingObject } from '../_models/lineItemDetail';
 import { DataTableConfirgurations } from '../shared-module/datatable/_models/datatable.model';
 import { Tabs } from '../shared-module/_model/tab.model';
 import { HttpClientService } from './http-client.service';
+import { Utility } from '../_helper/utils';
 
 @Injectable({
   providedIn: 'root'
@@ -260,7 +261,7 @@ export class ApiService {
     for (let key in options) {
       params.set(key, options[key])
     }
-    return params.toString();
+    return Utility.getUrlasciiEnoded(params.toString());
   }
 
   getChannelsAdvertiser(): Observable<any> {
