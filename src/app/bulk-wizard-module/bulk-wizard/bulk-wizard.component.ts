@@ -148,30 +148,29 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   }
 
   changeTab($event) {
+    if (this.activeWizardTab && this.activeWizardTab.meta) {
+      let clearCheck = sessionStorage.getItem('clearCheck');
+      if (this.activeWizardTab.meta.clearTab && clearCheck) {
+        let data = JSON.parse(sessionStorage.getItem('wizard'))
+        if (data && (data.hasOwnProperty('campaigns') && clearCheck != data['campaigns']['id'])
+          || (data.hasOwnProperty('proposals') && clearCheck != data['proposals']['id'])) {
+          if (data['lineItems']) {
+            delete data['lineItems'];
+            sessionStorage.setItem('wizard', JSON.stringify(data));
+          }
+          let dataProcessed = JSON.parse(sessionStorage.getItem('wizard'))
+          if (dataProcessed && dataProcessed['lineItems']) {
+            delete dataProcessed['lineItems'];
+            sessionStorage.setItem('wizardProcessed', JSON.stringify(dataProcessed));
+          }
+        }
+      }
+    }
+
     this.tabChangeFlag = false;
     this.changeTabFlag = 0;
     this.activeTabIndex = this.jump;
     this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-    
-    if (this.activeWizardTab.meta) {
-      if (this.activeWizardTab.meta.clearTab) {
-        let data = JSON.parse(sessionStorage.getItem('wizard'))
-        if (data && data['lineItems']) {
-          delete data['lineItems'];
-          sessionStorage.setItem('wizard', JSON.stringify(data));
-        }
-        let dataProcessed = JSON.parse(sessionStorage.getItem('wizard'))
-        if (dataProcessed && dataProcessed['lineItems']) {
-          delete dataProcessed['lineItems'];
-          sessionStorage.setItem('wizardProcessed', JSON.stringify(dataProcessed));
-        }
-      }
-      if (this.activeWizardTab.meta.title) {
-        this.title = this.activeWizardTab.meta['title'];
-      } else {
-        this.title = null;
-      }
-    }
 
     setTimeout(() => {
       this.tabChangeFlag = true;

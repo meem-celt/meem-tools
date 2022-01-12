@@ -25,6 +25,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() goalDefaultDFP: any;
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
+  @Input() resetGoal: number;
   
   existing = true;
   submit = true;
@@ -58,6 +59,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
+    }
+    if (changes.resetGoal && changes.resetGoal.currentValue) {
+      this.goalSelected = {};
     }
   }
 
