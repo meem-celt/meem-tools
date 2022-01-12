@@ -224,7 +224,7 @@ export class TargetingUtlity {
             if (result === 'trackersAndUrl') {
                 allFormConfigurations[result][0].fields.forEach(field => {
                     if (field.key === 'trackerOption') {
-                        if (form.value[field.key].length > 0) {
+                        if (form.value[field.key] && form.value[field.key].length > 0) {
                             field.metaData.trackerOptions.forEach(element => {
                                 let tracker = form.value[field.key].filter(el => el.name === element.name);
                                 if (tracker[0]) {

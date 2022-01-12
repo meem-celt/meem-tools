@@ -585,10 +585,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       }
     }
 
-    if(queryParams['search']) {
-      queryParams['search'] = encodeURIComponent(queryParams['search'])
-    }
-
     this.fields.url = url;
     this.fetchDropdOwnData = false;
 
