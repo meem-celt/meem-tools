@@ -124,7 +124,6 @@ export class AppComponent {
       }
     });
     this.dataShare.getHistoryPane().subscribe(result => {
-      console.log(result)
       if (result) {
         this.historyButtonToggle = result['isOpened'];
       }
