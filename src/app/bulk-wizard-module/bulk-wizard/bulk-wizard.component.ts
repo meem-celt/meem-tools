@@ -134,6 +134,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
+  changeFormValidity(event) {
+    this.isFormValid = event;
+    this.isProcessing = false;
+  }
 
   handleTabChanged(jump) {
     this.changeTabFlag = jump;
@@ -142,7 +146,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.jump += jump;
     
     setTimeout(() => {
-      this.isProcessing = false;
       this.changeTabFlag = 0;
     }, 1500);
   }
