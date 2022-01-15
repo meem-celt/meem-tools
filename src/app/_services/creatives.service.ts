@@ -116,7 +116,7 @@ export class CreativesService {
                         return false;
                     })
                 } else {
-                    // Step 3.1 : Prep the data for third-party 
+                    // Step 3.1 : Prep the data for placeholder
                     let creativeData = {
                         omsAd: submissionData['omsAd'],
                         type: submissionData['type'],
@@ -198,10 +198,11 @@ export class CreativesService {
                         return false;
                     })
                 } else {
-                    // Step 3.1 : Prep the data for third-party 
+                    // Step 3.1 : Prep the data for placeholder 
                     let creativeData = {
                         omsAd: submissionData['omsAd'],
                         type: submissionData['type'],
+                        clickDestinationUri: submissionData['clickDestinationUri'],
                         insertionPoint: submissionData['insertionPoint']
                     };
                     this.service.createVPCreative(creativeData).toPromise().then(result => {
@@ -224,7 +225,7 @@ export class CreativesService {
     // Reload Page and Tab
     reloadPageAndTab() {
         this.dataShare.setTabReload('Ads');
-        // this.dataShare.setPageReload(true);
+        this.dataShare.setPageReload(true);
     }
 
     addSnackbar(msg) {

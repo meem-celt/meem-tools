@@ -57,6 +57,10 @@ export class CreativesPreviewComponent {
         this.form.controls['type'].setValue('Third-Party Ad');
         this.file.type = 'link';
         break;
+      case 'standard':
+        this.form.controls['type'].setValue('Standard');
+        this.file.type = 'standard';
+        break;
     }
   }
 }

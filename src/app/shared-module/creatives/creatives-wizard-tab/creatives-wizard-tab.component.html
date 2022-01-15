@@ -7,7 +7,7 @@
             <div *ngFor="let paneTab of tabs" (click)="tab = paneTab.type"
                 [ngClass]="tab === paneTab.type ? 'active': 'cove-gray-color'" class="pane-tab">{{ paneTab.name }}</div>
         </div>
-        <div class="row h-100 m-0 creatives-wizard-tab-form-well">
+        <div *ngIf="form && formFields" class="row h-100 m-0 creatives-wizard-tab-form-well">
             <div *ngIf="tab === 'mainTab'" style="overflow-y: auto;" class="col-6 h-100">
                 <ng-container *ngFor="let field of formFields">
                     <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'mainTab' && field.metaData['type'] !== 'thirdparty'" [fields]="field"

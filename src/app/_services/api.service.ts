@@ -793,6 +793,10 @@ export class ApiService {
     return this.http.post<any>(this.config.ad, data, { headers: this.headers });
   }
 
+  deleteAd(id): Observable<any> {
+    return this.http.delete<any>(this.config.ad + id + '/',{ headers: this.headers });
+  }
+
   createVPOMSAdTracker(data): Observable<any> {
     return this.http.post<any>(this.config.adservers + 'vp_oms_ad_tracker/', data, { headers: this.headers })
   }

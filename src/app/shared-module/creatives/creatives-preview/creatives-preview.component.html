@@ -16,12 +16,17 @@
         </div>
         <div *ngIf="!file.file">
             <label class="text-uppercase ts6">Add File</label>
-            <div class="row m-0">
+            <div class="row mx-0 mb-2">
                 <button (click)="file.click()" type="button" class="btn btn-link p-0 mx-2 shadow-none">
                     <span class="add sbh-14">+ Add File</span>
                 </button>
                 <input (change)="handleFileUpload(file.files[0])" [hidden]="true" type="file" accept="*" #file>
             </div>
+            <ng-container *ngFor="let field of formFields">
+                <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'Standard'" [fields]="field"
+                    [form]="form">
+                </app-input-fields>
+            </ng-container>
         </div>
     </div>
     <div *ngSwitchCase="'Third-Party Ad'">
@@ -37,10 +42,9 @@
             <button (click)="handleLinkClick('link')" type="button" class="btn btn-link p-0 mr-2 shadow-none">
                 <span class="add sbh-14">+ Add Link</span>
             </button>
-            <button (click)="file.click()" type="button" class="btn btn-link p-0 mx-2 shadow-none">
+            <button (click)="handleLinkClick('standard')" type="button" class="btn btn-link p-0 mx-2 shadow-none">
                 <span class="add sbh-14">+ Add File</span>
             </button>
-            <input (change)="handleFileUpload(file.files[0])" [hidden]="true" type="file" accept="*" #file>
         </div>
     </div>
 </ng-container>

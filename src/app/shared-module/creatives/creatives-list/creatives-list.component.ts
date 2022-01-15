@@ -1,4 +1,6 @@
 import { Component, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
+import { CreativesService } from 'src/app/_services/creatives.service';
 @Component({
   selector: 'creatives-list',
   templateUrl: './creatives-list.component.html',
@@ -15,6 +17,8 @@ export class CreativesListComponent {
   @Output() public fileIndexChanged = new EventEmitter<number>();
 
   constructor(
+    private creativesService: CreativesService,
+    private service: ApiService
   ) { }
 
   ngOnInit() {
@@ -43,7 +47,7 @@ export class CreativesListComponent {
       img.onload = () => {
         this.files[index]['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
       }
-    } 
+    }
   }
 
   setActiveFileIndex(index) {
@@ -51,19 +55,29 @@ export class CreativesListComponent {
   }
 
   handleFileRemoved(index) {
-    this.overallForm.removeAt(index);
-    this.creativeIds.splice(index, 1);
-    this.files.splice(index, 1);
-
-    if (index > 1) {
-        this.setActiveFileIndex(index - 1);
+    // If the file has an ID, it is a saved file. Delete using API call. 
+    if (this.overallForm.controls[index].value['adID']) {
+      this.service.deleteAd(this.overallForm.controls[index].value['adID']).toPromise()
+      .then(result => {
+          if (result) {
+            this.creativesService.reloadPageAndTab();
+          }
+        })
     } else {
-      this.setActiveFileIndex(0);
+      this.overallForm.removeAt(index);
+      this.creativeIds.splice(index, 1);
+      this.files.splice(index, 1);
+
+      if (index > 1) {
+        this.setActiveFileIndex(index - 1);
+      } else {
+        this.setActiveFileIndex(0);
+      }
     }
   }
 
   checkIfImage(filename) {
-    if(filename) {
+    if (filename) {
       if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
         return false;
       } else {

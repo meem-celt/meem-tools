@@ -57,7 +57,6 @@ export class CreativesModalComponent {
   }
 
   ngOnInit(): void {
-    // this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
     this.route.params.subscribe(params => {
       if ('id' in params) {
@@ -195,16 +194,11 @@ export class CreativesModalComponent {
   /* Load Existing Creatives for Edit Flow */
   async loadExistingCreatives(ads) {
     for (let [index, ad] of ads.entries()) {
-      let obj = {
-        'type': null,
-        'file': null,
-        'isSubmitted': true,
-        'isSaved': true,
-      }
 
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       newForm['isEditForm'] = true;
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
       formFields = this.fieldCS.toFormFieldObjects(formFields);
       this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
@@ -234,6 +228,10 @@ export class CreativesModalComponent {
         } else {
           this.creativeIds[index] = null;
         }
+
+        // Set a value for delete purposes.
+        newForm.controls['adID'].setValue(ad.id);
+
         // Get the trackers details
         this.service.getVPTracker(ad.id).toPromise().then(result => {
           let events = result.results;
