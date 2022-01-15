@@ -833,8 +833,12 @@ export class ApiService {
     return this.http.patch<any>(this.config.adservers + 'vp_creative/' + id + '/', data, { headers: this.headers })
   }
 
-  getVPCreative(id): Observable<any> {
+  getVPCreativesForAd(id): Observable<any> {
     return this.http.get<any>(this.config.adservers + 'vp_creative/?depth=1&omsAd=' + id, { headers: this.headers })
+  }
+
+  getVPCreative(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_creative/' + id + '/', { headers: this.headers })
   }
 
   getVPTracker(id): Observable<any> {

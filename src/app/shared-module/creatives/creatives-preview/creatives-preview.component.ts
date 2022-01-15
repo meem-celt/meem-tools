@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'creatives-preview',
@@ -12,11 +13,22 @@ export class CreativesPreviewComponent {
   @Input() form;
   @Input() file;
 
-  constructor() { }
+  constructor(private service: ApiService) {
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.file && changes.file.currentValue && changes.file.currentValue.type === 'file') {
       this.getImageDimensions(changes.file.currentValue.file);
+    }
+  }
+
+  ngOnInit() {
+    if (this.form) {
+      this.form.get('vp_creative').valueChanges.subscribe(val => {
+        if (val) {
+          this.handleCreativeSelect(val);
+        }
+      });
     }
   }
 
@@ -31,7 +43,11 @@ export class CreativesPreviewComponent {
   }
 
   resetPreview() {
-    console.log('what needs to be done?');
+    this.file = null;
+  }
+
+  showPreview(url) {
+    window.open(url, '_blank');
   }
 
   getImageDimensions(file) {
@@ -44,22 +60,28 @@ export class CreativesPreviewComponent {
     } 
   }
 
+  handleCreativeSelect(creativeId) {
+    this.service.getVPCreative(creativeId).subscribe(result => {
+      this.form.controls['type'].setValue('Standard');
+      this.file = {'creativeFile': result['asset_url'], 'type': 'standard', 'id': result['id']};
+    })
+  }
+
   handleFileUpload(file) {
     // Add the file to the existing files array
     this.form.controls['type'].setValue('Standard');
-    this.file.file = file;
-    this.file.type = 'file';
+    this.file = {'file': file, 'type': 'standard'};
   }
 
   handleLinkClick(type) {
     switch (type) {
       case 'link':
         this.form.controls['type'].setValue('Third-Party Ad');
-        this.file.type = 'link';
+        this.file['type'] = 'link';
         break;
       case 'standard':
         this.form.controls['type'].setValue('Standard');
-        this.file.type = 'standard';
+        this.file['type'] = 'standard';
         break;
     }
   }

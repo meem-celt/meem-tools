@@ -158,18 +158,36 @@ export class CreativesService {
                 if (submissionData['type'] === 'standard') {
                     let form = new FormData();
                     // Step 3.1 : Create the creative asset (if standard)
-                    form.append('creativeFile', file.file, submissionData['name']);
-                    this.service.createVPAsset(form).toPromise().then(result => {
-                        submissionData['asset'] = result['id'];
-                        // Step 3.2 : Create the creatives
+                    if (file.file) {
+                        form.append('creativeFile', file.file, submissionData['name']);
+                        this.service.createVPAsset(form).toPromise().then(result => {
+                            submissionData['asset'] = result['id'];
+                            // Step 3.2 : Create the creatives
+                            let creativeData = {
+                                clickDestinationUri: submissionData['clickDestinationUri'],
+                                omsAd: submissionData['omsAd'],
+                                asset: submissionData['asset'],
+                                type: submissionData['type'],
+                                insertionPoint: submissionData['insertionPoint']
+                            };
+                            this.service.createVPCreative(creativeData).toPromise().then(result => {
+                                this.addSnackbar("Creative created successfully");
+                                this.reloadPageAndTab();
+                            }).catch(error => {
+                                this.addSnackbar("Creative could not be created");
+                                this.reloadPageAndTab();
+                                return false;
+                            })
+                        })
+                    } else {
+                        // If creative already exists, update that creative with ad ID
                         let creativeData = {
-                            clickDestinationUri: submissionData['clickDestinationUri'],
                             omsAd: submissionData['omsAd'],
-                            asset: submissionData['asset'],
                             type: submissionData['type'],
+                            clickDestinationUri: submissionData['clickDestinationUri'],
                             insertionPoint: submissionData['insertionPoint']
                         };
-                        this.service.createVPCreative(creativeData).toPromise().then(result => {
+                        this.service.patchVPCreative(creativeData, file.id).toPromise().then(result => {
                             this.addSnackbar("Creative created successfully");
                             this.reloadPageAndTab();
                         }).catch(error => {
@@ -177,7 +195,7 @@ export class CreativesService {
                             this.reloadPageAndTab();
                             return false;
                         })
-                    })
+                    }
                 } else if (submissionData['type'] === 'thirdparty') {
                     // Step 3.1 : Prep the data for third-party 
                     let creativeData = {

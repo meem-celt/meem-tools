@@ -105,6 +105,7 @@ export class CreativesModalComponent {
       'file': null,
       'isSubmitted': false,
       'isSaved': false,
+      'url': null
     }
 
     obj.type = event;
@@ -194,7 +195,6 @@ export class CreativesModalComponent {
   /* Load Existing Creatives for Edit Flow */
   async loadExistingCreatives(ads) {
     for (let [index, ad] of ads.entries()) {
-
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       newForm['isEditForm'] = true;
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
@@ -204,7 +204,7 @@ export class CreativesModalComponent {
       this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
 
       // Get the creative details
-      await this.service.getVPCreative(ad.id).toPromise().then(result => {
+      await this.service.getVPCreativesForAd(ad.id).toPromise().then(result => {
         let creative = result.results[0];
 
         if (creative) {
@@ -216,6 +216,11 @@ export class CreativesModalComponent {
           switch (creative.type) {
             case 'standard':
               newForm.controls['type'].setValue('Standard');
+              if (creative.asset) {
+                this.service.getVPAsset(creative.asset).subscribe(result => {
+                  ad['creativeFile'] = result['creativeFile'];
+                });
+              }
               break;
             case 'thirdparty':
               newForm.controls['type'].setValue('Third-Party Ad');
