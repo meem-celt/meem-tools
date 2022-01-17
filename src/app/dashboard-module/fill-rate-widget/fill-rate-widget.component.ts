@@ -2,8 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
-import { toDate, startOfMonth, startOfYear } from 'date-fns';
+import { toDate, startOfMonth } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { PrefrencesService } from '../../_services/preferences.service';
 
 @Component({
   selector: 'app-fill-rate-widget',
@@ -16,79 +17,108 @@ export class FillRateWidgetComponent implements OnInit {
   resultEmpty: boolean = false;
   initialLoad: boolean = false;
 
-  params = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'metrics': ['fillRate'],
-    }
-  }
-  fillRate = 0;
+  isYearly = false;
+  params = '';
+  rate = 0;
   updatedTimeStamp = new Date();
+  dropdownOptions = [];
+  selectedOption = {};
+  dropdownDisabled = false;
   
   // Mixpanel
   startTime: number;
   endTime: number;
 
   constructor(private apiService: ApiService,
-    private mixpanelService: MixpanelService) { }
+    private mixpanelService: MixpanelService,
+    private preferences: PrefrencesService) { }
 
   ngOnInit() {
-    this.changeDateRange(false);
+    this.getMetricOptions();
+  }
+
+  async getMetricOptions() {
+    await this.preferences.getPreferences().toPromise().then(result => {
+      const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
+      const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
+      if (result[fillRate] && result[ecpm]) {
+        let fillRateValues = result[fillRate]['value'];
+        let ecpmValues = result[ecpm]['value'];
+        let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: [...Object.keys(fillRateValues), 'Overall'] };
+        let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: [...Object.keys(ecpmValues), 'Overall'] };
+        this.dropdownOptions.push(fillRateOption);
+        this.dropdownOptions.push(ecpmOption);
+
+        Object.keys(fillRateValues).forEach(key => {
+          if (fillRateValues[key]['default']) {
+            this.selectedOption['option'] = fillRateOption;
+            this.selectedOption['subOption'] = key;
+          }
+        });
+        Object.keys(ecpmValues).forEach(key => {
+          if (ecpmValues[key]['default']) {
+            this.selectedOption['option'] = ecpmOption;
+            this.selectedOption['subOption'] = key;
+          }
+        });
+      }
+
+      if (Object.keys(this.selectedOption).length == 0) {
+        this.selectedOption['option'] = { name: 'Fill Rate', value: 'fillRate', dropdown: ['Overall'] };
+        this.selectedOption['subOption'] = 'Overall';
+        this.dropdownDisabled = true;
+      }
+    });
     this.getData();
   }
 
-  changeDateRange(isYearly) {
-    if (isYearly) {
-      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
-    } else {
-      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
-    }
+  changeDateRange(isYearly: boolean) {
+    this.isYearly = isYearly;
     this.getData();
+  }
+
+  setParams() {
+    this.params = '?fields=modified_date,' + this.selectedOption['option']['value'];
+    if (this.selectedOption['subOption'] == 'Overall') {
+      this.params += '&dimension__isnull=true';
+    } else {
+      this.params += '&dimension__name__iexact=' + this.selectedOption['subOption'];
+    }
+    if (this.isYearly) {
+      this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+    } else {
+      this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+    }
   }
 
   getData() {
     this.startTime = new Date().getTime();
+    this.setParams();
     this.resultArrived = false;
-    this.fillRate = 0;
+    this.rate = 0;
     this.apiService.getFillRateMetrics(this.params).subscribe(result => {
-      if (Array.isArray(result) && result.length === 0) {
-        this.resultEmpty = true;
-      } else {
+      if (result && result.results && result.results.length > 0) {
         this.resultEmpty = false;
-        result = result[0];
-        if (result.fillRate__sum) {
-          this.fillRate = result.fillRate__sum;
+        result = result.results[0];
+        if (result[this.selectedOption['option']['value']]) {
+          this.rate = result[this.selectedOption['option']['value']];
         } else {
-          this.fillRate = 0;
+          this.rate = 0;
         }
+        this.updatedTimeStamp = new Date(result.modified_date);
+      } else {
+        this.resultEmpty = true;
       }
+      this.initialLoad = true;
+      this.resultArrived = true;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    })
-
-    // Get Fill Rate Updated Timestamp
-    this.apiService.getFillRateUpdatedTime().subscribe(result => {
-      this.initialLoad = true;
-      this.resultArrived = false;
-      setTimeout(() => {
-        if (result && result.results.length > 0 && 'modified_date' in result.results[0]) {
-          this.resultEmpty = false;
-          this.updatedTimeStamp = new Date(result.results[0].modified_date);
-        } else {
-          this.resultEmpty = true;
-        }
-        this.resultArrived = true;
-      }, 100);
-    })
+    });
   }
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated('Fill Rate', false, this.startTime, this.endTime);
+    let name = this.selectedOption['option']['name'] + ' - ' + this.selectedOption['subOption'];
+    this.mixpanelService.widgetUpdated(name, false, this.startTime, this.endTime);
   }
 }
