@@ -217,7 +217,7 @@ export class CreativesModalComponent {
             case 'standard':
               newForm.controls['type'].setValue('Standard');
               if (creative.asset) {
-                this.service.getVPAsset(creative.asset).subscribe(result => {
+                this.service.getVPAsset(creative.asset['id']).subscribe(result => {
                   ad['creativeFile'] = result['creativeFile'];
                 });
               }
@@ -236,6 +236,7 @@ export class CreativesModalComponent {
 
         // Set a value for delete purposes.
         newForm.controls['adID'].setValue(ad.id);
+        newForm.controls['name'].setValue(ad.name);
 
         // Get the trackers details
         this.service.getVPTracker(ad.id).toPromise().then(result => {

@@ -1,6 +1,6 @@
 <ng-container [ngSwitch]="type">
     <div *ngSwitchCase="'Standard'">
-        <div *ngIf="file">
+        <div *ngIf="file['file'] || file['url']">
             <label class="text-uppercase ts6">Creative Preview</label>
             <!-- Show reset only when creating -->
             <div class="image-preview-wrapper">
@@ -20,7 +20,7 @@
                 <a (click)="showPreview(file['creativeFile'])" class="sbh-14 btn btn-secondary">View File</a>
             </div>
         </div>
-        <div *ngIf="!file">
+        <div *ngIf="!file['file'] && !file['url']">
             <label class="text-uppercase ts6">Add File</label>
             <div class="row mx-0 mb-1">
                 <button (click)="file.click()" type="button" class="btn btn-link p-0 mx-2 shadow-none">
