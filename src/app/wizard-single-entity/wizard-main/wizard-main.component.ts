@@ -535,6 +535,7 @@ export class WizardMainComponent implements OnInit {
   ngOnDestroy() {
     document.querySelector("body").style.overflow = "auto";
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
+    sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");

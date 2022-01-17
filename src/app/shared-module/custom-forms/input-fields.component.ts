@@ -1,6 +1,6 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-input-fields',
@@ -8,16 +8,37 @@ import { FormGroup } from '@angular/forms';
   styleUrls: ['./input-fields.component.scss'],
   host: { class: 'mb-4'} 
 })
-export class InputFieldsComponent {
+export class InputFieldsComponent implements OnInit {
+  @Output() valueChanges = new EventEmitter();
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() formName: string;
-  @Input() rowForm;
+  @Input() rowForm: any;
   @Input() uploadFormGroup: string;
   @Input() isTargeting: boolean;
-  @Output() valueChanges = new EventEmitter();
+  isHidden = false;
 
-  constructor() {
+  constructor(private api: ApiService) { }
+
+  ngOnInit(): void {
+    if (this.fields.metaData) {
+      if (this.fields.metaData.isHidden) {
+        this.isHidden = true;
+        
+        if (this.fields.metaData.showByUrl) {
+          let url = this.fields.metaData.showByUrl.url;
+          url += '?fields=' + this.fields.metaData.showByUrl.checkField + '&';
+          if (this.fields.metaData.showByUrl.sessionParam) {
+            url += this.fields.metaData.showByUrl.sessionParam.urlName + '=' + sessionStorage.getItem(this.fields.metaData.showByUrl.sessionParam.sessionName) + '&';
+          }
+          this.api.getBaseURL(url).subscribe(result => {
+            if (result && result.results && result.results[0] && result.results[0][this.fields.metaData.showByUrl.checkField] === this.fields.metaData.showByUrl.checkValue) {
+              this.isHidden = false;
+            }
+          });
+        }
+      }
+    }
   }
 
   get isValid() {
