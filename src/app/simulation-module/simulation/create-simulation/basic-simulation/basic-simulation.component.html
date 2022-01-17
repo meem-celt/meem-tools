@@ -1,18 +1,39 @@
 <app-skelton-loader *ngIf="!initialLoad" height = "695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
 <form [formGroup]="form" class="rounded revenue px-4 py-2" *ngIf="formFields && formFields.length > 0 && initialLoad && !isReset" >
-    <div class="row mx-0 my-2"> 
-    <div class="col-sm-10 p-0 py-1 t-14 d-color">{{filterTitle}} Revenue Filters</div>
-    <div class="col-sm-2 d-flex p-0 justify-content-end">
-        <button [disabled]="!form.touched" class="btn t-12 py-1 primary-blue-color"
-        [ngClass]="!form.touched ? 'reset-disabled' : ''" (click)=resetFieldsToDefault()>Reset</button>
+    <!-- <div class="row mx-0 my-2"> 
+        <div class="col-sm-10 d-flex flex-column p-0 py-1 t-14 d-color" *ngFor="let tab of wizardTabs">
+            {{tab.title}}
+        </div>
+    </div> -->
+    <div class="pane-tabs row mx-0 my-2">
+        <div class="mt-4 t-14 pb-2 d-flex justify-content-start"  *ngFor="let tab of wizardTabs">
+            <span class="cursor ts6" [ngClass]="activeTab === tab.name ? 'active': 'cove-gray-color'"
+            (click)="switchBetweenTabs(tab)">{{tab.name}}</span>
         </div>
     </div>
-    <div class="divider-line mb-3"></div>
-    <div *ngFor="let field of formFields" >
-        <app-input-fields [fields]="field" [form]="form" ></app-input-fields>
+    <div *ngIf="activeWizardTab">
+        <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
+            <div *ngSwitchCase="'basicDetailsComponent'"> 
+                <!-- <div *ngFor="let field of formFields" >
+                    <app-input-fields [fields]="field" [form]="form" ></app-input-fields>
+                </div> -->
+                <app-common-form [formName]="activeWizardTab.formGroup"></app-common-form>
+            </div>
+            <!-- 
+            <single-entity-targeting 
+                *ngSwitchCase="'targetingComponent'" 
+                (valueUpdated)="changeTab($event)"
+                [submit]="submit"
+                [id]="id"
+                [targetingData]="displayData" 
+                [targetingType]="targetingType"
+                [tabMeta]="activeWizardTab.meta"
+                (targetingLoad)="onTargetingLoad($event)">
+            </single-entity-targeting> -->
+        </div>
     </div>
     <footer class="footer mt-4 mb-2 pt-3">
-        <div class="d-flex justify-content-end" style="position: absolute;bottom:0;right: 0;left: 0;">
+        <div class="d-flex justify-content-end" style="bottom:0;right: 0;left: 0;">
             <button *ngIf="formConfig && formConfig['isSave']" type="button" [disabled]="!form.touched" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Create Simulation</button>
             <button *ngIf="formConfig && formConfig['isUpdate']" type="button" [disabled]="!form.touched" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Update Simulation</button>
         </div>

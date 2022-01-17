@@ -13,6 +13,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class BasicSimulationComponent implements OnInit {
   form_name = 'createInventorySimulation';
+  formName = 'createInventorySimulation';
   pageName = 'createInventorySimulation';
   filterTitle = 'Direct';
   formFields: any[];
@@ -26,6 +27,8 @@ export class BasicSimulationComponent implements OnInit {
   wizardData;
   wizardTitle;
   wizardTabs;
+  activeWizardTab;
+  activeTab; 
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
@@ -45,6 +48,8 @@ export class BasicSimulationComponent implements OnInit {
           this.wizardData = result[0];
           this.wizardTitle = result[0]['title'];
           this.wizardTabs = result[0].tab;
+          this.activeWizardTab = this.wizardTabs[0];
+          this.activeTab = this.wizardTabs[0].name;
         }
       });
       this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
@@ -62,6 +67,12 @@ export class BasicSimulationComponent implements OnInit {
         //  this.onSubmit();
         }
       });
+    }
+  }
+
+  switchBetweenTabs(tab) {
+    if(tab) {
+      this.activeTab = tab.name;
     }
   }
 

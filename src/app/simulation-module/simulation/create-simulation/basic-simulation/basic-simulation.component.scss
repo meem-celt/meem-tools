@@ -19,3 +19,22 @@
     opacity: 0.5;
     cursor: not-allowed;
 }
+
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+        &::after {
+            width: 110%;
+            left: -4%;
+            height: 2px;
+            border-radius: 1px;
+            background-color: $primary-blue;
+            content: "";
+            position: relative;
+            bottom: -7px;
+        }
+    }
+}
