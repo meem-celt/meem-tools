@@ -32,8 +32,14 @@ export class InputFieldsComponent implements OnInit {
             url += this.fields.metaData.showByUrl.sessionParam.urlName + '=' + sessionStorage.getItem(this.fields.metaData.showByUrl.sessionParam.sessionName) + '&';
           }
           this.api.getBaseURL(url).subscribe(result => {
-            if (result && result.results && result.results[0] && result.results[0][this.fields.metaData.showByUrl.checkField] === this.fields.metaData.showByUrl.checkValue) {
-              this.isHidden = false;
+            if (result && result.results && result.results[0]) {
+              let checkValue = result.results[0];
+              this.fields.metaData.showByUrl.checkField.split('__').forEach((key: string) => {
+                checkValue = checkValue[key];
+              });
+              if (checkValue === this.fields.metaData.showByUrl.checkValue) {
+                this.isHidden = false;
+              }
             }
           });
         }
