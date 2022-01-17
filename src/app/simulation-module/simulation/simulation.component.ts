@@ -22,8 +22,12 @@ export class SimulationComponent implements OnInit {
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'simulation', 'title': this.title });
-    this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
+    this.breadcrumbService.addBreadcrumb({ type: 'Simulation', label: this.title, url: this.router.url });
 //    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
+  }
+
+  goToPage() {
+      this.router.navigate(['/simulation/createSimulation/', 123]);
   }
 
 }
