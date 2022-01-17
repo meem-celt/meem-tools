@@ -12,7 +12,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./basic-simulation.component.scss']
 })
 export class BasicSimulationComponent implements OnInit {
-  form_name = 'Revenue Drill-Down';
+  form_name = 'createInventorySimulation';
+  pageName = 'createInventorySimulation';
   filterTitle = 'Direct';
   formFields: any[];
   form: FormGroup;
@@ -21,6 +22,10 @@ export class BasicSimulationComponent implements OnInit {
   isReset = false;
   programmaticPartners = [];
   params: any;
+  formConfig: any;
+  wizardData;
+  wizardTitle;
+  wizardTabs;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
@@ -35,14 +40,22 @@ export class BasicSimulationComponent implements OnInit {
   getFormData() {
     this.form = this.fieldCS.toFormGroup([]);
     if (!this.initialLoad) {
+      this.service.getTabConfiguration(this.pageName).subscribe(result => {
+        if (Array.isArray(result) && result.length > 0) {
+          this.wizardData = result[0];
+          this.wizardTitle = result[0]['title'];
+          this.wizardTabs = result[0].tab;
+        }
+      });
       this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
         result.results.forEach((formConfig) => {
-          let config = formConfig;
-          if(config.meta && config.meta.hasOwnProperty('request_params')){
-            this.params = config.meta.request_params;
+          this.formConfig = formConfig;
+          if(this.formConfig.meta && this.formConfig.meta.hasOwnProperty('request_params')){
+            this.params = this.formConfig.meta.request_params;
           }
-          this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
+          this.formFields = this.fieldCS.toFormFieldObjects(this.formConfig.fields);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
+          this.initialLoad = true;
         });
         // submit data on first load by default
         if (this.formFields) {
@@ -53,6 +66,10 @@ export class BasicSimulationComponent implements OnInit {
   }
 
   resetFieldsToDefault() {
+
+  }
+
+  onSubmit() {
 
   }
 
