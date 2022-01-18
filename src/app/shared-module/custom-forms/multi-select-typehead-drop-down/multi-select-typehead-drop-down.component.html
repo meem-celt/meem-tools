@@ -11,7 +11,7 @@
             [ngClass]="{'error': form.get(fields.key).errors?.customError}">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
                 class="badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
-                <span class="text" *ngIf="fields.key != 'days'">{{ val.name }}</span>
+                <span class="text" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] ? val[fields['custome_display_key']] : val.name }}</span>
                 <a [ngClass]="fields.metaData['dark'] ? 'w-color' : ''"
                     (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);"
                     class="ml-2 table-delete-btn"><span class="icon2-cross text"></span></a>
@@ -59,7 +59,7 @@
                             <label class="align-items-center d-flex  custom-control-label t-12 cursor"
                                 for="item{{option.id}}" [ngClass]="fields.disabled? 'cursor-disabled' : 'cursor'"
                                 [ngClass]="isSelect(option.id)? 'pb-color':'d-color'">
-                                {{option.name}}
+                                {{ fields['custome_display_key'] ? option[fields['custome_display_key']] : option.name }}
                             </label>
                         </div>
                     </div>
@@ -70,7 +70,7 @@
                 <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected Items ({{ valueDropDown.length }})</div>
                 <div style="height: 240px; overflow-y: auto;" #scrollBottom>
                     <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
-                        <span class="text">{{ val.name}}</span>
+                        <span class="text">{{ fields['custome_display_key'] ? val[fields['custome_display_key']] : val.name }}</span>
                         <a (click)="$event.stopPropagation();delete(val.id);"
                             class="ml-2 table-delete-btn"><span class="icon2-cross text"></span></a>
                     </span>

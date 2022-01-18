@@ -271,7 +271,9 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       if (!this.valueDropDown) {
         this.valueDropDown = this.form.controls[this.fields.key].value;
-      }
+      } else if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty(this.fields.custome_display_key) && this.valueDropDown[this.fields.custome_display_key]) {
+        return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
+      } 
       return this.valueDropDown['name'];
     } else {
       return this.fields.placeHolder;
