@@ -513,7 +513,7 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.discountCalculator):
           if (field['metaData']['fixedValue']) {
-            values[field['key']] = ((formValue[field['key']] / formValue[field['metaData']['parentField']]) * 100).toFixed(0);
+            values[field['key']] = Number(((formValue[field['key']] / formValue[field['metaData']['parentField']]) * 100).toFixed(0));
           } else {
             values[field['key']] = formValue[field['key']];
           }
@@ -624,7 +624,7 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.discountCalculator):
           if (field['metaData']['fixedValue']) {
-            values[field['key']] = ((formValue[field['key']] / formValue[field['metaData']['parentField']]) * 100).toFixed(0);
+            values[field['key']] = Number(((formValue[field['key']] / formValue[field['metaData']['parentField']]) * 100).toFixed(0));
           } else {
             values[field['key']] = formValue[field['key']];
           }

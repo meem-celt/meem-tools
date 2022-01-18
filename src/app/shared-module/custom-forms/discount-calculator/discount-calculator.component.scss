@@ -34,6 +34,10 @@ input:focus::placeholder {
     padding: 0.7rem;
     font-size: 12px;
     line-height: 1.5;
+
+    &.fixed-value {
+        border-radius: 0;
+    }
 }
 
 label {
@@ -95,6 +99,10 @@ input::-webkit-inner-spin-button {
         position: absolute;
         right: 18px;
         top: 7px;
+    }
+
+    &.fixed-value {
+        flex-grow: 0.2;
     }
 }
 
