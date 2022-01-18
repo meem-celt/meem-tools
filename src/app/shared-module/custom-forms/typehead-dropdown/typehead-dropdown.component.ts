@@ -37,7 +37,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngAfterViewInit() {
-    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
