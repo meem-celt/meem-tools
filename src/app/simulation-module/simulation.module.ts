@@ -12,12 +12,10 @@ import { TabsModule } from 'ngx-bootstrap/tabs';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { WizardSingleEntityModule } from '../wizard-single-entity/wizard-single-entity.module';
-import { TargetingSimulationComponent } from './simulation/create-simulation/targeting-simulation/targeting-simulation.component';
-
 
 
 @NgModule({
-  declarations: [SimulationComponent, CreateSimulationComponent, BasicSimulationComponent, TargetingSimulationComponent],
+  declarations: [SimulationComponent, CreateSimulationComponent, BasicSimulationComponent],
   imports: [
     CommonModule,
     SimulationRoutingModule,

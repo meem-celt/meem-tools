@@ -1,0 +1,34 @@
+<app-skelton-loader *ngIf="!initialLoad" height="440" backgroundAnimationColor="#E5E7EF">
+</app-skelton-loader>
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="initialLoad">
+    <div class="dashboard-chart-wrapper simulation-wrapper  justify-content-center align-items-center"
+        *ngIf="!resultArrived">
+        <!-- <app-dashboard-loader></app-dashboard-loader> -->
+    </div>
+    <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper simulation-wrapper">
+        <div class="d-flex flex-row" *ngIf="extraKeyMapping">
+            <div class="d-flex flex-column pr-4" *ngFor="let data of extraKeyMapping">
+                <span class="sg-color sbh-10 ts6"
+                    *ngIf="data && data.key && data.type !== 'labels'">{{data.name}}</span>
+                <span class="sg-color sbh-10 ts6" *ngIf="data && data.key && data.type === 'labels'">
+                    <div class="d-flex flex-row">
+                        <span style=" height: 10px;width: 10px;" class="mr-1"
+                            [style.background-color]="data.color"></span>
+                        <span>{{data.name}}</span>
+                    </div>
+                </span>
+                <span *ngIf="data && data.key && data.type === 'status'" class="d-color t-12 fw-400">Inventory
+                    Forecasting</span>
+                <span *ngIf="data && data.key && data.type === 'multipleText'"
+                    class="d-color t-12 fw-400">123/12312</span>
+                <span *ngIf="data && data.key && data.type === 'percentage'" class="d-color t-12 fw-400">123%</span>
+                <span *ngIf="data && data.key && data.type === 'labels'" class="d-color t-12 fw-400">1231231</span>
+            </div>
+            <div class="rounded-circle"></div>
+        </div>
+        <hr>
+        <!-- <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty> -->
+        <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
+            [events]="revenueGraphEvents"></x-chartist>
+    </div>
+</div>

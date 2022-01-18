@@ -877,4 +877,12 @@ export class ApiService {
   getContextualPushHistory(fields) {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
   }
+
+  createSimulation(data) {
+    return this.http.put<any>(this.config.voodoo + 'forecasting/', data, { headers: this.headers });
+  }
+
+  getSimulationMetricData(params) {
+    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/metrics/', params, { headers: this.headers });
+  }
 }

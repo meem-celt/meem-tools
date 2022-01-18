@@ -32,6 +32,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   activeTab;
   targetingType;
   targetingData = {};
+  submit = false;
+  isFormValid = false;
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -52,7 +54,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   getFormData() {
     this.form = this.fieldCS.toFormGroup([]);
     if (!this.initialLoad) {
-      this.initialLoad = true;
       this.service.getTabConfiguration(this.pageName).subscribe(result => {
         if (Array.isArray(result) && result.length > 0) {
           this.initialLoad = true;
@@ -75,7 +76,22 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
       }
       sessionStorage.setItem("wizard", JSON.stringify(data));
       this.getActiveFormTab.emit(this.activeWizardTab);
+      this.initialLoad = true;
     }
+  }
+
+  saveProcessedData(data) {
+       console.log(data)
+  }
+
+  submitForm(ev) {
+    this.service.createSimulation(ev).subscribe(res => {
+         console.log(res);
+    });
+  }
+
+  checkIfFormValid($event) {
+    this.isFormValid = $event;
   }
 
   resetFieldsToDefault() {
@@ -83,7 +99,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-
+     this.submit = true;
   }
 
   onTargetingLoad(ev) {

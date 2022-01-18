@@ -1,0 +1,191 @@
+@import 'voiro-color';
+
+.tabs {
+    border-right: 1px solid $dark-gray;
+  }
+
+.simulation-wrapper {
+  padding: 16px 24px !important;
+}  
+
+hr {
+  margin-left: -24px;
+  margin-right: -24px;
+  color: #E2E2E3;
+}
+
+.white-background{
+    background-color: $white-color;
+    min-height: 600px;
+}
+
+ul {
+    list-style-type:none;
+}
+
+.active {
+    background-color: $option-white;
+    color: $dark-gray;
+}
+
+.form-elements {
+  overflow: auto;
+  overflow-x: hidden;
+  min-height: 300px;
+  max-height: 300px;
+  margin: 0 auto;
+}
+
+.targeting-form-height {
+  height: calc(100% - 110px);
+}
+
+.spinner {
+  top: 50%;
+  left: 500px;
+}
+
+/* The container <div> - needed to position the dropdown content */
+.dropdown {
+  position: relative;
+  min-width: 160px;
+  max-width: 160px;
+}
+
+/* Dropdown Content (Hidden by Default) */
+.dropdown-content {
+  z-index: 100;
+  position: absolute;
+  border-radius: 4px;
+  background-color: $white-color;
+  box-shadow: 0 3px 8px 0 rgba(32, 32, 35, 0.2);
+  z-index: 1;
+  max-height: 250px;
+  overflow-y: auto;
+  top: 2.5em;
+  min-width: 160px;
+  max-width: 160px;
+}
+
+.dropdown-item:hover {
+  color: $white-color;
+  background-color: $primary-blue;
+  i::before {
+    color: $white-color;
+  }
+}
+
+.active-item {
+  display: none !important;
+}
+
+.preset-dropdown {
+  border: 1px solid $primary-blue;
+}
+
+
+.revenue-bar-chart {
+    height: 366px;
+    flex-direction: column;
+    background-color: $dashboard-widget-bg;
+    border-radius: 6px;
+    position: relative;
+    .options-row {
+        height: 50px;
+        margin: 0 16px;
+        border-bottom: 1px solid $dashboard-row-border;
+        .col-6 {
+            padding: 16px;
+        }
+        .dr-col-lg {
+            width: 140px;
+            padding-right: 8px;
+        }
+        .dr-col {
+            width: 130px;
+            padding: 0 8px;
+        }
+        .dr-col-sm {
+            width: 111px;
+            padding-right: 8px;
+        }
+        .chevron {
+            height: 10px;
+            width: 10px;
+        }
+        .expand-btn {
+            cursor: pointer;
+            margin-left: 1rem;
+            font-size: 16px;
+            &:before {
+                color: $light-gray;
+            }
+        }
+        .series-indicators {
+            padding: 0 10px;
+            background-color: #1f2232;
+            border-radius: 25px;
+        }
+        .indicator-wrapper {
+            margin: 0 5px;
+        }
+        .indicator {
+            width: 8px;
+            height: 4px;
+            border-radius: 2px;
+            margin-right: 3px;
+            display: inline-block;
+            top: -1px;
+            position: relative;
+        }
+        .chart-series-a {
+            background-color: $live-green;
+        }
+        .chart-series-b {
+            background-color: $purpley;
+        }
+        .chart-series-c {
+            background-color: $light-gray;
+        }
+    }
+    .chart-wrapper {
+        display: block;
+        padding: 16px;
+        flex-grow: 1;
+    }
+    .graph-prev {
+        cursor: pointer;
+        position: absolute;
+        z-index: 999;
+        opacity: 0.5;
+        top: 50%;
+        left: 0%;
+        margin-left: 5px;
+        transform: translate(0, -50%);
+        &:hover {
+            opacity: 1;  
+        }
+    }
+    
+    .graph-next {
+        cursor: pointer;
+        position: absolute;
+        opacity: 0.5;
+        top: 50%;
+        right: 0%;
+        margin-right: 5px;
+        transform: translate(0, -50%);
+        &:hover {
+          opacity: 1;  
+        }
+    }
+}
+
+.mt-15p {
+    margin-top: 1.25px;
+}
+
+.display-dropdown {
+    display: block;
+    overflow-x: hidden;
+}

@@ -16,7 +16,7 @@ export class CreateSimulationComponent implements OnInit {
   title = 'Create Simulation';
   buttonConfig;
   activeFormTab;
-  page = DatatableConfig.REVENUE_DRILLDOWN;
+  page = DatatableConfig.SIMULATION_DATATABLE;
   datatableFilterParams = {};
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
