@@ -168,7 +168,7 @@ export class CreativesService {
                     if (file.file) {
                         form.append('creativeFile', file.file, submissionData['name']);
                         this.service.createVPAsset(form).toPromise().then(result => {
-                            submissionData['asset'] = result['id'];
+                            creativeData['asset'] = result['id'];
                             // Step 3.2 : Create the creatives
                             this.service.createVPCreative(creativeData).toPromise().then(result => {
                                 this.addSnackbar("Creative created successfully");

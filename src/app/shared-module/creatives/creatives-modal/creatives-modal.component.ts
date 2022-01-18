@@ -217,7 +217,7 @@ export class CreativesModalComponent {
             case 'standard':
               newForm.controls['type'].setValue('Standard');
               if (creative.asset) {
-                this.service.getVPAsset(creative.asset['id']).subscribe(result => {
+                this.service.getVPAsset(creative.asset['id']).toPromise().then(result => {
                   ad['creativeFile'] = result['creativeFile'];
                 });
               }

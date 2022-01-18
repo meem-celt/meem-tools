@@ -11,14 +11,15 @@ export class CreativesPreviewComponent {
   @Input() type = '';
   @Input() formFields = [];
   @Input() form;
-  @Input() file;
+  @Input() activeFileIndex;
+  @Input() files = [];
 
   constructor(private service: ApiService) {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.file && changes.file.currentValue && changes.file.currentValue.type === 'file') {
-      this.getImageDimensions(changes.file.currentValue.file);
+    if (changes.files && changes.files.currentValue) {
+      this.getImageDimensions(changes.files.currentValue[this.activeFileIndex].file);
     }
   }
 
@@ -43,7 +44,13 @@ export class CreativesPreviewComponent {
   }
 
   resetPreview() {
-    this.file = {};
+    this.files[this.activeFileIndex] = {
+      'type': null,
+      'file': null,
+      'isSubmitted': false,
+      'isSaved': false,
+      'url': null
+    };
   }
 
   showPreview(url) {
@@ -55,7 +62,7 @@ export class CreativesPreviewComponent {
       let img = new Image();
       img.src = window.URL.createObjectURL(file);
       img.onload = () => {
-        this.file['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
+        this.files[this.activeFileIndex]['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
       }
     } 
   }
@@ -63,25 +70,26 @@ export class CreativesPreviewComponent {
   handleAssetSelect(assetId) {
     this.service.getVPAsset(assetId).subscribe(result => {
       this.form.controls['type'].setValue('Standard');
-      this.file = {'creativeFile': result['creativeFile'], 'type': 'standard', 'id': result['id']};
+      this.files[this.activeFileIndex] = {'creativeFile': result['creativeFile'], 'type': 'standard', 'id': result['id']};
     })
   }
 
   handleFileUpload(file) {
     // Add the file to the existing files array
     this.form.controls['type'].setValue('Standard');
-    this.file = {'file': file, 'type': 'standard'};
+    this.files[this.activeFileIndex] = {'file': file, 'type': 'file'};
+    
   }
 
   handleLinkClick(type) {
     switch (type) {
       case 'link':
         this.form.controls['type'].setValue('Third-Party Ad');
-        this.file['type'] = 'link';
+        this.files[this.activeFileIndex]['type'] = 'link';
         break;
       case 'standard':
         this.form.controls['type'].setValue('Standard');
-        this.file['type'] = 'standard';
+        this.files[this.activeFileIndex]['type'] = 'standard';
         break;
     }
   }
