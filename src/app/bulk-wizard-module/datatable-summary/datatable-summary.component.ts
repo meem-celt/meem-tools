@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Output, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, EventEmitter, Output, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -7,9 +7,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./datatable-summary.component.scss']
 })
 export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
-  @Output() public valueUpdated = new EventEmitter<boolean>();
-  @Output() public isValid = new EventEmitter<boolean>();
-  @Output() public centPercentage = new EventEmitter<boolean>();
+  @Output() valueUpdated = new EventEmitter<boolean>();
+  @Output() isValid = new EventEmitter<boolean>();
+  @Output() centPercentage = new EventEmitter<boolean>();
   @Input() pageName: any;
   @Input() submit: any;
   @Input() meta: any;
@@ -24,7 +24,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   bulkOperationType: string;
   initialLoad = true;
 
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
     this.setBulkOperationType();
 
     this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe(result => {
@@ -54,6 +54,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
         this.limit = Math.round((window.innerHeight - 400) / 40);
       }
     }, 500);
+    this.cdr.detectChanges();
   }
 
   loadData() {

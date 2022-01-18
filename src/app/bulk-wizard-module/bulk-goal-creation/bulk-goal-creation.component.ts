@@ -452,7 +452,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   goalMax(data: any, name: string) {
     let count = 1;
     if (data.length > 0) {
-      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(name + '_') ? Number(el['name'].slice(-1)) : 0)));
+      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(name + '_') ? (!isNaN(Number(el['name'].slice(-1))) ? Number(el['name'].slice(-1)) : 0) : 0)));
       count += (count == 0 ? 2 : 1);
     }
     return count;
