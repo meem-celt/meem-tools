@@ -51,8 +51,8 @@ export class CreativesService {
         }
 
         //Step 1 : Create the Ad
-        if (file.id) {
-            this.service.patchAd(adData, file.id).toPromise().then(result => {
+        if (formData['adID']) {
+            this.service.patchAd(adData, formData['adID']).toPromise().then(result => {
                 submissionData['omsAd'] = result['id'];
                 submissionData['trackers'] = [];
 
@@ -84,7 +84,7 @@ export class CreativesService {
                     let creativeData = {
                         clickDestinationUri: submissionData['clickDestinationUri'],
                         omsAd: submissionData['omsAd'],
-                        asset: submissionData['asset'],
+                        asset: submissionData['asset']['id'],
                         type: submissionData['type'],
                         insertionPoint: submissionData['insertionPoint']
                     };

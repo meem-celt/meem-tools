@@ -30,7 +30,6 @@ export class CreativesFooterComponent {
     // To prevent multiple API calls
     setTimeout(() => {
       this.disabled = false;
-      this.dataShare.setPageReload(true);
     }, 2000);
   }
 }
