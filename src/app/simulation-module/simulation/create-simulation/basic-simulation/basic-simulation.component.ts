@@ -28,7 +28,8 @@ export class BasicSimulationComponent implements OnInit {
   wizardTitle;
   wizardTabs;
   activeWizardTab;
-  activeTab; 
+  activeTab;
+  targetingType;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
@@ -50,6 +51,7 @@ export class BasicSimulationComponent implements OnInit {
           this.wizardTabs = result[0].tab;
           this.activeWizardTab = this.wizardTabs[0];
           this.activeTab = this.wizardTabs[0].name;
+          this.targetingType = result[0]['meta'] && result[0]['meta']['type'] ? result[0]['meta']['type'] : ''
         }
       });
       this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
@@ -70,9 +72,13 @@ export class BasicSimulationComponent implements OnInit {
     }
   }
 
-  switchBetweenTabs(tab) {
+  switchBetweenTabs(tab,i) {
     if(tab) {
       this.activeTab = tab.name;
+      this.wizardTitle = tab['title'];
+      this.wizardTabs = tab;
+      this.activeWizardTab = tab;
+      this.targetingType = tab['meta'] && tab['meta']['type'] ? tab['meta']['type'] : ''
     }
   }
 
