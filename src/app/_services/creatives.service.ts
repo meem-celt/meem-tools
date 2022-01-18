@@ -157,19 +157,19 @@ export class CreativesService {
                 // Step 3 : Create the creative
                 if (submissionData['type'] === 'standard') {
                     let form = new FormData();
+                    let creativeData = {
+                        clickDestinationUri: submissionData['clickDestinationUri'],
+                        omsAd: submissionData['omsAd'],
+                        asset: submissionData['asset'],
+                        type: submissionData['type'],
+                        insertionPoint: submissionData['insertionPoint']
+                    };
                     // Step 3.1 : Create the creative asset (if standard)
                     if (file.file) {
                         form.append('creativeFile', file.file, submissionData['name']);
                         this.service.createVPAsset(form).toPromise().then(result => {
                             submissionData['asset'] = result['id'];
                             // Step 3.2 : Create the creatives
-                            let creativeData = {
-                                clickDestinationUri: submissionData['clickDestinationUri'],
-                                omsAd: submissionData['omsAd'],
-                                asset: submissionData['asset'],
-                                type: submissionData['type'],
-                                insertionPoint: submissionData['insertionPoint']
-                            };
                             this.service.createVPCreative(creativeData).toPromise().then(result => {
                                 this.addSnackbar("Creative created successfully");
                                 this.reloadPageAndTab();
@@ -181,13 +181,7 @@ export class CreativesService {
                         })
                     } else {
                         // If creative already exists, update that creative with ad ID
-                        let creativeData = {
-                            omsAd: submissionData['omsAd'],
-                            type: submissionData['type'],
-                            clickDestinationUri: submissionData['clickDestinationUri'],
-                            insertionPoint: submissionData['insertionPoint']
-                        };
-                        this.service.patchVPCreative(creativeData, file.id).toPromise().then(result => {
+                        this.service.createVPCreative(creativeData).toPromise().then(result => {
                             this.addSnackbar("Creative created successfully");
                             this.reloadPageAndTab();
                         }).catch(error => {
