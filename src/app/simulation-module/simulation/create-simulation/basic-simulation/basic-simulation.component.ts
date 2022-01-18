@@ -42,7 +42,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
 
    ngOnChanges(changes: SimpleChanges) {
       if(changes && changes.buttonConfig && changes.buttonConfig.currentValue !== undefined) {
-        console.log(changes.buttonConfig.currentValue)
         this.pageName = changes.buttonConfig.currentValue['formName'];
         this.getFormData();
       }
@@ -55,39 +54,20 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
       this.service.getTabConfiguration(this.pageName).subscribe(result => {
         if (Array.isArray(result) && result.length > 0) {
           this.initialLoad = true;
-          this.wizardData = result[0];
+          this.wizardData = result;
           this.wizardTitle = result[0]['title'];
           this.wizardTabs = result[0].tab;
-          this.activeWizardTab = this.wizardTabs[0];
-          this.activeTab = this.wizardTabs[0].name;
-          this.targetingType = result[0]['meta'] && result[0]['meta']['type'] ? result[0]['meta']['type'] : ''
+          this.switchBetweenTabs(this.wizardTabs[0],0);
         }
       });
-      // this.service.getFormGroupConfiguration(this.form_name).subscribe(result => {
-      //   result.results.forEach((formConfig) => {
-      //     this.formConfig = formConfig;
-      //     if(this.formConfig.meta && this.formConfig.meta.hasOwnProperty('request_params')){
-      //       this.params = this.formConfig.meta.request_params;
-      //     }
-      //     this.formFields = this.fieldCS.toFormFieldObjects(this.formConfig.fields);
-      //     this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
-      //     this.initialLoad = true;
-      //   });
-      //   // submit data on first load by default
-      //   if (this.formFields) {
-      //   //  this.onSubmit();
-      //   }
-      // });
     }
   }
 
   switchBetweenTabs(tab,i) {
     if(tab) {
-      this.activeTab = tab.name;
-      this.wizardTitle = tab['title'];
-      this.wizardTabs = tab;
-      this.activeWizardTab = tab;
-      this.targetingType = tab['meta'] && tab['meta']['type'] ? tab['meta']['type'] : ''
+      this.activeWizardTab = this.wizardTabs[i];
+      this.activeTab = this.wizardTabs[i].name;
+      this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : ''
     }
   }
 
