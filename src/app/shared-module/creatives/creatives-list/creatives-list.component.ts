@@ -13,11 +13,12 @@ export class CreativesListComponent {
   @Input() activeFileIndex = 0;
   @Input() files = [];
   @Input() creativeIds = [];
+  @Input() form;
 
   @Output() public fileIndexChanged = new EventEmitter<number>();
 
   constructor(
-    private creativesService: CreativesService,
+    public creativesService: CreativesService,
     private service: ApiService
   ) { }
 
@@ -59,9 +60,7 @@ export class CreativesListComponent {
     if (this.overallForm.controls[index].value['adID']) {
       this.service.deleteAd(this.overallForm.controls[index].value['adID']).toPromise()
       .then(result => {
-          if (result) {
-            this.creativesService.reloadPageAndTab();
-          }
+          this.creativesService.reloadPageAndTab();
         })
     } else {
       this.overallForm.removeAt(index);

@@ -253,4 +253,8 @@ export class CreativesService {
             timeout: 2000
         });
     }
+
+    isFormInvalidBasedOnType(typeValue, file): Boolean {
+        return (typeValue == "Standard" && !file['file'] && !file['creativeFile'])? true : false;
+    }
 }
