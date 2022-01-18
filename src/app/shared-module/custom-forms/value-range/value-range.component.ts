@@ -39,5 +39,11 @@ export class ValueRangeComponent implements AfterViewInit {
     }
     formValue[index] = value;
     this.form.controls[this.fields.key].setValue(formValue);
+    if ((formValue[0] && formValue[1] && Number(formValue[0]) > Number(formValue[1])) || !formValue[0] || !formValue[1]) {
+      // check if start value is greater than end value or one of the value is null , then disable the form.
+      this.form.controls[this.fields.key].disable();
+    } else {
+      this.form.controls[this.fields.key].enable();
+    }
   }
 }
