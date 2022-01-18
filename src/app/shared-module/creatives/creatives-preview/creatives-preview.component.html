@@ -9,8 +9,6 @@
                     {{ form && form.controls['name']['value'] }}
                 </div>
                 <div *ngIf="files[activeFileIndex]['file']" class="d-flex mt-1">
-                    <div *ngIf="checkIfImage(files[activeFileIndex]['file'].name)" class="cg-color t-10 mr-2">{{ files[activeFileIndex]['imgDimensions'] }}
-                        | </div>
                     <div class="cg-color t-10">{{ files[activeFileIndex]['file'].size | fileSize }}</div>
                 </div>
             </div>

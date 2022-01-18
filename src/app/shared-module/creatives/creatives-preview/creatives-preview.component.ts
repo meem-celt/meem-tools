@@ -17,12 +17,6 @@ export class CreativesPreviewComponent {
   constructor(private service: ApiService) {
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.files && changes.files.currentValue) {
-      this.getImageDimensions(changes.files.currentValue[this.activeFileIndex].file);
-    }
-  }
-
   ngOnInit() {
     if (this.form) {
       this.form.get('asset').valueChanges.subscribe(val => {
@@ -30,16 +24,6 @@ export class CreativesPreviewComponent {
           this.handleAssetSelect(val['id']);
         }
       });
-    }
-  }
-
-  checkIfImage(filename) {
-    if(filename) {
-      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
-        return false;
-      } else {
-        return true;
-      }
     }
   }
 
@@ -55,16 +39,6 @@ export class CreativesPreviewComponent {
 
   showPreview(url) {
     window.open(url, '_blank');
-  }
-
-  getImageDimensions(file) {
-    if (this.checkIfImage(file.name)) {
-      let img = new Image();
-      img.src = window.URL.createObjectURL(file);
-      img.onload = () => {
-        this.files[this.activeFileIndex]['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
-      }
-    } 
   }
 
   handleAssetSelect(assetId) {
