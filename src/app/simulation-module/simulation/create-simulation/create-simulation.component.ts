@@ -1,5 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, Output } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -14,6 +15,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class CreateSimulationComponent implements OnInit {
   title = 'Create Simulation';
   buttonConfig;
+  activeFormTab;
+  page = DatatableConfig.REVENUE_DRILLDOWN;
+  datatableFilterParams = {};
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
@@ -23,6 +27,10 @@ export class CreateSimulationComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
+  }
+
+  getActiveFormTab($event) {
+    this.activeFormTab = $event;
   }
 
 }

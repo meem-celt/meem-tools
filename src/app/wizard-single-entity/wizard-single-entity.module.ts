@@ -24,6 +24,6 @@ import { WizardModule } from '../wizard-module/wizard-module.module';
     CoreModule,
     WizardModule
   ],
-  exports: [],
+  exports: [SingleEntityTargetingComponent],
 })
 export class WizardSingleEntityModule { }

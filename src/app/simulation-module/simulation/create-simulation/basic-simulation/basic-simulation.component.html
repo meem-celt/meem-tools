@@ -19,10 +19,10 @@
                 </div> -->
                 <app-common-form [formName]="activeWizardTab.formGroup"></app-common-form>
             </div>
-            <!-- <single-entity-targeting *ngSwitchCase="'targetingComponent'"
-                [id]="id" [targetingData]="displayData" [targetingType]="targetingType" [tabMeta]="activeWizardTab.meta"
+            <single-entity-targeting *ngSwitchCase="'targetingComponent'"
+                [targetingData]="targetingData" [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"
                 (targetingLoad)="onTargetingLoad($event)">
-            </single-entity-targeting> -->
+            </single-entity-targeting>
             <!-- 
             <single-entity-targeting 
                 *ngSwitchCase="'targetingComponent'" 
@@ -38,7 +38,7 @@
     </div>
     <footer class="footer mt-4 mb-2 pt-3">
         <div class="d-flex justify-content-end" style="bottom:0;right: 0;left: 0;">
-            <button *ngIf="formConfig && formConfig['isSave']" type="button" [disabled]="!form.touched" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Create Simulation</button>
+            <button type="button" [disabled]="!form.touched" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Create Simulation</button>
             <button *ngIf="formConfig && formConfig['isUpdate']" type="button" [disabled]="!form.touched" class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()" >Update Simulation</button>
         </div>
     </footer>

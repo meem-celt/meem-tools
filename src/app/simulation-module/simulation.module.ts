@@ -11,11 +11,13 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SnackbarModule } from '../snackbar/snackbar.module';
+import { WizardSingleEntityModule } from '../wizard-single-entity/wizard-single-entity.module';
+import { TargetingSimulationComponent } from './simulation/create-simulation/targeting-simulation/targeting-simulation.component';
 
 
 
 @NgModule({
-  declarations: [SimulationComponent, CreateSimulationComponent, BasicSimulationComponent],
+  declarations: [SimulationComponent, CreateSimulationComponent, BasicSimulationComponent, TargetingSimulationComponent],
   imports: [
     CommonModule,
     SimulationRoutingModule,
@@ -26,6 +28,7 @@ import { SnackbarModule } from '../snackbar/snackbar.module';
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
     SnackbarModule,
+    WizardSingleEntityModule
   ]
 })
 export class SimulationModule { }

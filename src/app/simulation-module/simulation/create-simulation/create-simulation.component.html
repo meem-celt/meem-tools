@@ -3,17 +3,34 @@
         <div class="row mx-0 col-12 p-0">
              <app-basic-simulation
                 [buttonConfig]="buttonConfig" 
-                class="col-3 px-0 rounded" 
+                class="px-0 rounded" 
                 style="background-color: white;"
+                (getActiveFormTab)="getActiveFormTab($event)"
+                [ngClass]="activeFormTab && activeFormTab.controlType && activeFormTab.controlType === 'targetingComponent'? 'col-9' : 'col-3'"
                 setRelativeHeight>
             </app-basic-simulation>
-             <div class="col-9 pr-0" >  
+            <div class="pr-0 col-9" [style.display] = "activeFormTab && activeFormTab.controlType && activeFormTab.controlType === 'targetingComponent' ? 'none' : 'block' "  >  
+                <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
+                    <div id="tabs" class="mx-0 p-0 mt-3" appBottomHalf>
+                       <app-tabs [pageName]="page" [limit]="10" [datatableFilterParams]="datatableFilterParams"></app-tabs>
+                   </div>
+                </div>
+            </div>
+            <!-- <div class="col-9 pr-0"  style="background-color: white;height: 500px;" >  
+                <div class="d-flex col flex-column pr-0">
+                    <div id="tabs" class="mx-0 p-0 mt-3">
+                        sdcfsdch
+                        <app-tabs [pageName]="page" [loopValue]="selectedPartners" [limit]="10" [datatableFilterParams]="datatableFilterParams" (expandTable)="toggleView($event)"></app-tabs>
+                   </div>
+                </div>
+            </div> -->
+             <!-- <div class="col-9 pr-0" >  
                  <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
                      <div id="tabs" class="mx-0 p-0 mt-3" appBottomHalf>
-                        <!-- <app-tabs [pageName]="page" [loopValue]="selectedPartners" [limit]="10" [datatableFilterParams]="datatableFilterParams" (expandTable)="toggleView($event)"></app-tabs> -->
+                         <app-tabs [pageName]="page" [loopValue]="selectedPartners" [limit]="10" [datatableFilterParams]="datatableFilterParams" (expandTable)="toggleView($event)"></app-tabs>
                     </div>
                  </div>
-             </div>
+             </div> -->
 
         </div>  
     </div>

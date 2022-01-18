@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Route } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -31,6 +31,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   activeWizardTab;
   activeTab;
   targetingType;
+  targetingData = {};
+  @Output() public getActiveFormTab = new EventEmitter<{}>();
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
@@ -68,6 +70,11 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
       this.activeWizardTab = this.wizardTabs[i];
       this.activeTab = this.wizardTabs[i].name;
       this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : ''
+      let data = {
+        "server" : {"name":"DFP"}
+      }
+      sessionStorage.setItem("wizard", JSON.stringify(data));
+      this.getActiveFormTab.emit(this.activeWizardTab);
     }
   }
 
@@ -76,6 +83,10 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
+
+  }
+
+  onTargetingLoad(ev) {
 
   }
 
