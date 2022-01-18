@@ -6,7 +6,7 @@ import { CreateSimulationComponent } from './simulation/create-simulation/create
 
 const routes: Routes = [
     {path: '', component: SimulationComponent },
-    {path: 'createSimulation/:id', component: CreateSimulationComponent },
+    {path: 'createSimulation', component: CreateSimulationComponent },
     {path: '**', redirectTo: 'login'}
   ];
 

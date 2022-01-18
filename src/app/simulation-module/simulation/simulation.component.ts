@@ -26,8 +26,4 @@ export class SimulationComponent implements OnInit {
 //    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
-  goToPage() {
-      this.router.navigate(['/simulation/createSimulation/', 123]);
-  }
-
 }

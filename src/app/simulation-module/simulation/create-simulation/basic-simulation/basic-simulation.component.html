@@ -1,5 +1,5 @@
 <app-skelton-loader *ngIf="!initialLoad" height = "695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
-<form [formGroup]="form" class="rounded revenue px-4 py-2" *ngIf="formFields && formFields.length > 0 && initialLoad && !isReset" >
+<form [formGroup]="form" class="rounded revenue px-4 py-2" *ngIf="initialLoad" >
     <!-- <div class="row mx-0 my-2"> 
         <div class="col-sm-10 d-flex flex-column p-0 py-1 t-14 d-color" *ngFor="let tab of wizardTabs">
             {{tab.title}}

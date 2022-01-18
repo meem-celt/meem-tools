@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { NavigationStart, Router } from '@angular/router';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -13,9 +13,12 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class CreateSimulationComponent implements OnInit {
   title = 'Create Simulation';
+  buttonConfig;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
-    private router: Router) { }
+    private router: Router) {
+    this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
+  }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });

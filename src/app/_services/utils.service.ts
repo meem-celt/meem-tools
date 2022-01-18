@@ -363,6 +363,9 @@ export class UtilsService {
       case 'isGenericComponent':
         this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true });
         break;
+      case 'simulationModal':
+        this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } });
+        break;        
       default:
         break;
     }
