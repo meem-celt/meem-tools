@@ -2155,8 +2155,7 @@ i.icon.negotiation {
 .revenue-recon-side-pane-open {
 	width: 576px;
 	right : 0;
-	}	
-
+}
 
 label {
     font-size: 10px;
@@ -2748,9 +2747,30 @@ main::after {
 	}
 }
 
-ul.dropdown-menu > div:last-child {
-	max-height: 45vh;
-	overflow-y: auto;
+ul.dropdown-menu {
+	> div:last-child {
+		max-height: 45vh;
+		overflow-y: auto;
+	}
+
+	.dropdown-item {
+		color: $dark-gray;
+
+		&:hover, &.open-nested {
+			background-color: $pale-white-background-color;
+		}
+	}
+
+	&.nested-dropdown {
+		.dropdown-item:hover {
+			color: $white-color;
+			background-color: $nav_menu_item_hover;
+		}
+
+		+ .dropdown-item {
+			color: red;
+		}
+	}
 }
 
 /* Dropzone for changing image */
@@ -3041,6 +3061,10 @@ td > .btn-default {
 	
 .modal-custom-width {
 	max-width: 720px !important;
+}
+
+.creatives-modal-width {
+	max-width: 1280px;
 }
 
 .dashwrap {

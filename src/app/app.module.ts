@@ -70,6 +70,10 @@ import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/sid
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 import { ParentComponent } from './parent/parent.component';
+import { HistoryModule } from './history-module/history-module.module';
+import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
+import { LoaderModule } from './loader/loader.module';
+
 
 @NgModule({
   declarations: [
@@ -92,7 +96,8 @@ import { ParentComponent } from './parent/parent.component';
     SidePaneCommonComponent,
     AnalyticsComponent,
     LoaderComponent,
-    ParentComponent
+    ParentComponent,
+    ChangeHistoryButtonComponent
   ],
   imports: [
     BrowserModule,
@@ -120,7 +125,9 @@ import { ParentComponent } from './parent/parent.component';
     BulkWizardModule,
     ErrorsHandlerModule,
     CoreModule,
-    WizardSingleEntityModule
+    WizardSingleEntityModule,
+    HistoryModule,
+    LoaderModule
   ],
   providers: [
     ApiService,

@@ -2,9 +2,9 @@
 <div class="d-flex flex-column justify-content-between" [style.height]="lineItems.length > 0 ? 'calc(100% - 45px)': '100%'">
     <div class="overflow-auto" style="height: calc(100% - 165px);">
         <div *ngFor="let lineItem of lineItems;let i=index;"
-            class="p-3 d-flex align-items-center justify-content-between cursor"
-            (click)="selection(i);"
-            [ngClass]="i===itemSelected ? 'active': ''">
+            class="d-flex align-items-center justify-content-between cursor list-wrapper"
+            (click)="i !== itemSelected && selection(i);"
+            [ngClass]="i === itemSelected ? 'active': ''">
             <wizard-lineItem-card [data]="lineItem" [revenueTypes]="revenueTypes" class="w-100"></wizard-lineItem-card>
             <div class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center"></div>
         </div>

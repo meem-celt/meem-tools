@@ -25,6 +25,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() goalDefaultDFP: any;
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
+  @Input() resetGoal: number;
   
   existing = true;
   submit = true;
@@ -53,10 +54,14 @@ export class GoalListingComponent implements OnInit, OnChanges {
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
+      this.existing = this.data[this.bulkNode].filter(el => el.hasOwnProperty('id')).length > 0;
       // this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
+    }
+    if (changes.resetGoal && changes.resetGoal.currentValue) {
+      this.goalSelected = {};
     }
   }
 
@@ -184,7 +189,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   get goalName() {
     let count = 1;
     if (this.getGoals().length > 0) {
-      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)))) + 1;
+      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
     }
     return this.data['name'] + "_" + count;
   }
@@ -283,9 +288,10 @@ export class GoalListingComponent implements OnInit, OnChanges {
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);
+        this.goalSelected = {};
+        this.setGoalSelected(adserver.id, this.getGoals(adserver).length - 1);
       }
     });
-    
   }
 
   addRawPushGoalData(server, default_data) {

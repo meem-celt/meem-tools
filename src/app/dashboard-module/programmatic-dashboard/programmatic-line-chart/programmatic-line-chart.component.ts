@@ -80,6 +80,7 @@ export class ProgrammaticLineChartComponent {
   revenueGraphOptions: ILineChartOptions = {
     height: '265px',
     width: '100%',
+    low: 0,
     lineSmooth: false,
     axisX: {
       showGrid: true,

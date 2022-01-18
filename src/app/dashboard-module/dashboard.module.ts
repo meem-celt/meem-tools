@@ -15,6 +15,7 @@ import { DateTogglerComponent } from './date-toggler/date-toggler.component';
 import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizontal-chart.component';
 import { ListPieWidgetComponent } from './list-pie-widget/list-pie-widget.component';
 import { DashboardDropdownComponent } from './dashboard-dropdown/dashboard-dropdown.component';
+import { DashboardMultiDropdownComponent } from './dashboard-multi-dropdown/dashboard-multi-dropdown.component';
 
 import { ChartistModule } from 'ng-chartist';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -59,7 +60,8 @@ import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/reve
     RevenueDailyComponent,
     RevenueLineDailyComponent,
     RevenueBarDailyComponent,
-    ListPieWidgetComponent
+    ListPieWidgetComponent,
+    DashboardMultiDropdownComponent
   ],
   imports: [
     SharedModuleModule,

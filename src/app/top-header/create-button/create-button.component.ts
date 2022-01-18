@@ -63,47 +63,48 @@ export class CreateButtonComponent implements OnInit {
             buttonConfig.push(el);
           }
         });
-        buttonConfig = this.getButtonsAfterChecks(buttonConfig);
-        if (buttonConfig.length > 0) {
-          this.createConfig = buttonConfig;          
-          this.createConfig.forEach(element => {
-            this.clientNameService.getClientNameConventions().subscribe(result => {
-              if (result && Array.isArray(result)) {
-                const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
-                if (index >= 0) {
-                  element['name'] = result[index]['value'].toString();
+        this.getButtonsAfterChecks(buttonConfig).then(result => {
+          buttonConfig = result;
+          if (buttonConfig.length > 0) {
+            this.createConfig = buttonConfig;          
+            this.createConfig.forEach(element => {
+              this.clientNameService.getClientNameConventions().subscribe(result => {
+                if (result && Array.isArray(result)) {
+                  const index = result.findIndex(el => el.identifiers.toLowerCase() === element.name.toLowerCase());
+                  if (index >= 0) {
+                    element['name'] = result[index]['value'].toString();
+                  }
                 }
-              }
-              return element;
-            })
-          });
-          this.checkIfButtonConfigHidden();
-        } else {
-          this.createConfig = [];
-        }
+                return element;
+              })
+            });
+            this.checkIfButtonConfigHidden();
+          } else {
+            this.createConfig = [];
+          }
+        });
       }
     });
   }
 
-
-  getButtonsAfterChecks(buttons) {
+  async getButtonsAfterChecks(buttons) {
     let updatedButtons = [];
-    buttons.forEach(button => {
+    for (let button of buttons)  {
       if (button['meta'] && button['meta']['buttonAdditionalCheck']) {
-        button['meta']['buttonAdditionalCheck'].forEach(el => {
+        for (let el of button['meta']['buttonAdditionalCheck']) {
           if (this.activeUrl.includes(el['route'])) {
             let url = DatatableUrlReform.urlReform(el.url + this.urlId);
-            this.service.getTabCount(url).subscribe(result => {
+            await this.service.getTabCount(url).toPromise().then(result => {
               if (result > 0) {
                 updatedButtons.push(button);
               }
             })
           }
-        })
+        }
       } else {
         updatedButtons.push(button);
       }
-    })
+    }
     return updatedButtons;
   }
 

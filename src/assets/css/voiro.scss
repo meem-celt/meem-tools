@@ -64,7 +64,7 @@
   padding: 3px 8px;
   background: $ng-custom-tooltip;
   border-radius: 4px;
-  z-index: 1001;
+  z-index: 1100;
   opacity: 0;
   box-shadow: 0 0 0 0.5px #343c5f;
 }
@@ -399,4 +399,13 @@ input[type=number]::-webkit-outer-spin-button {
   border: 1px solid $danger_color !important;
   border-left: none !important;
   box-sizing: border-box !important;
+}
+
+.op-5 {
+  opacity: 0.5;
+}
+
+.spinner {
+  top: 50%;
+  left: 210px;
 }

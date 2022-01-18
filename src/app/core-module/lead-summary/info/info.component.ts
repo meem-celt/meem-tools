@@ -15,8 +15,7 @@ export class InfoComponent implements OnInit {
   @Input() public pageName;
   tabConfig = 'InfoWidget';
   loaded = false;
-  widgets: any;
-
+  widgets = [[],[],[]];
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -24,11 +23,6 @@ export class InfoComponent implements OnInit {
   objectData: [];
   constructor(private service: ApiService, private mixpanelService: MixpanelService,
     private utils: UtilsService,private dataShare: DataShareService) {
-      this.widgets = {
-        "Campaign": [],
-        "Goal": [],
-        "Lead": []
-      }
       this.getData();
      }
      
@@ -40,31 +34,24 @@ export class InfoComponent implements OnInit {
     this.startTime = new Date().getTime();
     this.service.getTabConfiguration(this.tabConfig).subscribe((result) => {
       let widget = result[0].tab;
-      Object.keys(this.widgets).forEach(key => {
-        let filter = widget.filter(ele => ele.dt_name === key);
-        let info: any;
-        filter.forEach(tab => {
-          if (tab.hasOwnProperty('meta') && tab.meta.hasOwnProperty('widget')) {
-            this.service.getWidgetCount(tab.countEndPoint).subscribe(res => {
-              info = {};
-              info['key'] = tab.name;
-              info['pos'] = tab.meta.widget.pos;
-              info['name'] = this.getCapitalize(tab.meta.widget.name);
-              info['count'] = res;
-              this.widgets[key].push(info);
-            },(error=>{
-              info = {};
-              info['key'] = tab.name;
-              info['pos'] = tab.meta.widget.pos;
-              info['name'] = this.getCapitalize(tab.meta.widget.name);
-              info['count'] = 0;
-              this.widgets[key].push(info);
-            }));
-          }
-        })
-      })
-    this.endTime = new Date().getTime();
-    this.mixpanelWidgetEvent();
+      let info: any;
+      widget.forEach(tab => {
+        if (tab.hasOwnProperty('meta') && tab.meta.hasOwnProperty('widget')) {
+          this.service.getWidgetCount(tab.countEndPoint).subscribe(res => {
+            info = { key: tab.name, xpos: tab.meta.widget.xpos, ypos: tab.meta.widget.ypos, name: this.getCapitalize(tab.meta.widget.name), title: tab.meta.widget.title };
+            info['count'] = res;
+            let ind = Number(tab.meta.widget.xpos);
+            this.widgets[ind].push(info);
+          }, (error => {
+            info = { key: tab.name, xpos: tab.meta.widget.xpos, ypos: tab.meta.widget.ypos, name: this.getCapitalize(tab.meta.widget.name), title: tab.meta.widget.title };
+            info['count'] = 0;
+            let ind = Number(tab.meta.widget.xpos);
+            this.widgets[ind].push(info);
+          }));
+        }
+      });
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
     });
     setTimeout(() => {
       this.loaded = true;
@@ -94,11 +81,47 @@ export class InfoComponent implements OnInit {
     })
   }
 
-  sortArrayAsc(obj) {
-    obj.sort(function (a, b) {
-      return a.pos - b.pos;
-    });
-    return obj;
+
+  sortArrayAsc(widgetData) {
+    return widgetData.sort((a, b) => a.ypos - b.ypos);
+  }
+
+  getTitle(widgetData, xpos) {
+    let data = widgetData.filter(ele => ele.xpos == xpos && ele.ypos == '0');
+    if (data.length > 0) {
+      return data[0].title;
+    }
+  }
+
+  get widgetsData() {
+    if (this.loaded) {
+      return this.widgets;
+    }
+  }
+
+  getCustomCss(data, element) {
+    switch (element) {
+      case 'div':
+        if (data.xpos === "0" && data.ypos === "0") { return 'danger vertical-line-end ' }
+        else if (data.xpos === "1" && data.ypos === "1") { return 'warning vertical-line-end ' }
+        else if (data.xpos === "2" && data.ypos === "2") { return 'info' }
+        else if (data.ypos !== "2") { return 'vertical-line-end bgcolor' }
+        else return 'bgcolor';
+      case 'span1': 
+        if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
+        else return 'pw-color';
+      case 'span2': 
+        if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
+        else return 'sgt-color';
+      case 'icon' : 
+        if (data[0]) {
+          if(data[0].xpos == '0') {return 't-16 icon2-campaign'}
+          else if(data[0].xpos == '1') {return 'icon2-leads'}
+          else if(data[0].xpos == '2') {return 'icon2-goals'}
+        } else {
+          return ''
+        }
+    }
   }
 
   getCapitalize(str) {

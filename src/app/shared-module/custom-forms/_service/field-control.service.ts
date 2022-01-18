@@ -31,9 +31,10 @@ import { ImageUploadField } from '../image-upload/image-upload';
 import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
+import { CheckboxField } from '../checkbox/checkbox.field';
 import { format, parse } from 'date-fns';
+import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
-
 
 @Injectable()
 export class FieldControlService {
@@ -52,7 +53,7 @@ export class FieldControlService {
     fields.forEach(field => {
       const value = { value: field.value, disabled: field.disabled };
       group[field.key] = field.required ? new FormControl(value || '', this.getValidatorList(field))
-        : new FormControl(value || '');
+        : new FormControl(value || '', this.getValidatorList(field));
     });
     return new FormGroup(group);
   }
@@ -199,6 +200,12 @@ export class FieldControlService {
       case (InputFieldConfig.contact):
         control = new ContactField(field);
         break;
+      case (InputFieldConfig.booleanCheckbox):
+        control = new BooleanCheckboxField(field);
+        break;
+      case (InputFieldConfig.checkbox):
+        control = new CheckboxField(field);
+        break;
       default:
         control = null;
         break;
@@ -223,6 +230,11 @@ export class FieldControlService {
         fields.push(control);
     });
     return fields.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+  }
+
+  duplicateEntityName(name) {
+    name = name.concat('_copy');
+    return name;
   }
 
   setCustomFieldsData(patchData, values, customFields) {
@@ -392,7 +404,7 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.typeheadDropdown):
-            if (formGroup.controls[field['key']].value === undefined) {
+            if (formGroup.controls[field['key']].value === undefined || field.metaData['overwrite']) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -520,7 +532,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
-            } else if (formValue[field['key']] === null) {
+            } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined) && field['metaData'] && field['metaData'].hasOwnProperty('emptyReqParam')) {
               values[field['key']] = null;
             }
           break;
@@ -589,7 +601,7 @@ export class FieldControlService {
         case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
-            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id')) {
+            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id') && !field['metaData']['useObject']) {
               values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
             } else if(formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) {
               values[field['key']] = formValue[field['key']];
@@ -738,6 +750,8 @@ export class FieldControlService {
     }
     if (value.hasOwnProperty('name')) {
       additionalFormName += field['key'].toString().concat('_', value['name'].toString());
+    } else if (field['controlType'] === InputFieldConfig.radio) {
+      additionalFormName += field['key'].toString().concat('_', value.toString().replaceAll(' ', ''));
     } else {
       additionalFormName += field['key'].toString().concat('_', value.toString());
     }

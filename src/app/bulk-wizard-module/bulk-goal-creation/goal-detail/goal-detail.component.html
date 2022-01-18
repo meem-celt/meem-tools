@@ -16,7 +16,8 @@
                 [dataManagedExternal]="true"
                 (outputFormGroup)="listen($event)"
                 (processedValues)="saveProcessedData($event)"
-                (values)="submitForm($event)">
+                (values)="submitForm($event)"
+                (isFormValid)="statusUpdate($event)">
             </app-common-form>
         </div>
         <div class="col-6 p-0 h-100"></div>

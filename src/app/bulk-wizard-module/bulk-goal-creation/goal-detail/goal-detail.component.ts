@@ -1,5 +1,6 @@
-import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { pairwise, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -10,7 +11,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './goal-detail.component.html',
   styleUrls: ['./goal-detail.component.scss']
 })
-export class GoalDetailComponent implements AfterViewInit, OnChanges {
+export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public formValid = new EventEmitter<boolean>(false);
   @Input() lineItemChanged: number;
@@ -33,10 +34,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
   form: FormGroup;
   submit = 0;
   hide = false;
-  selectGoal = false;
+  selectGoal = true;
   showTargeting = true;
   adServerList = [];
   fixedAdServerID: number;
+  goalTemplateSubscription: Subscription;
 
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
@@ -48,19 +50,14 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
 
   listen(event) {
     this.form = event;
-    if (event && event.controls.hasOwnProperty('goalTemplate')) {
-      event.controls['goalTemplate'].valueChanges
+    if (event.controls.hasOwnProperty('goalTemplate')) {
+      this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
           ([prevValue, selectedValue]) => {
             if ((prevValue === 1 && !selectedValue) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
                           && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue.id)
                           ||  (!prevValue && selectedValue && selectedValue.hasOwnProperty('id'))) {
               let values = Object.assign({}, event.value);
-              // Object.keys(values).forEach( key => {
-              //   if (values[key]) {
-              //     values[key] = null;
-              //   }
-              // })
               this.savePresetDataToCurrentGoal(selectedValue, values);
             }
           }
@@ -92,7 +89,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     if (changes.selectedGoalDelete && changes.selectedGoalDelete.currentValue) {
       this.selectedGoalDelete = changes.selectedGoalDelete.currentValue;
     }
-    this.selectGoal = false;
     if (this.adserverSelection && this.goalIndex >= 0) {
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined)
         && (this.goalSelection.existing === null || this.goalSelection.existing === undefined)
@@ -132,6 +128,14 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       changes.lineItemChanged.currentValue !== changes.lineItemChanged.previousValue) {
       if (!(this.goalSelection.goalIndex >= 0 && this.goalSelection.adserver)) {
         this.valueUpdated.emit(true);
+      }
+    }
+  }
+
+  statusUpdate(event) {
+    if (!this.selectedGoalDelete) {
+      if (this.tab === 1) {
+        Object.assign(this.getDataAdserver(), { 'formValidationStatus': event ? 'completed' : 'pending completion' });
       }
     }
   }
@@ -178,23 +182,31 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
     } else {
       console.error("goal Template fields are not configured.")
     }
-    // const params = { 'fields': 'targetingJSON,environmentType,isRORevenueValueLocked' };
     if (data && data.hasOwnProperty('id')) {
       this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
         Object.assign(result, {'goalTemplate': data});
-        if (this.bulkOperationType === "proposal" && this.tabConfig.meta && "extraLineItemMappingForProposal" in this.tabConfig.meta) {
-          if ("goalTemplateMapping" in this.tabConfig.meta["extraLineItemMappingForProposal"]) {
-            result = Utility.renameKeyWithNewName(this.tabConfig.meta["extraLineItemMappingForProposal"]["goalTemplateMapping"], result);
+        let goalTemplateData = {};
+        if (this.tabConfig && this.tabConfig['meta']) {
+          if (this.bulkOperationType === "proposal") {
+            const extraLineItemMappingForProposal = this.tabConfig['meta']['extraLineItemMappingForProposal'];
+            if (extraLineItemMappingForProposal && "goalTemplateMapping" in extraLineItemMappingForProposal) {
+              goalTemplateData = Utility.renameKeyWithNewName(extraLineItemMappingForProposal['goalTemplateMapping'], result);
+            }
+            if (extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemDetailsExtraParams']) {
+              let fields = extraLineItemMappingForProposal['lineItemDetailsExtraParams'][result.name];
+              if (fields) {
+                Object.assign(goalTemplateData, fields);
+              }
+            }
+          } else {
+            const extraLineItemMappingForGoal = this.tabConfig['meta']['extraLineItemMappingForGoal'];
+            if (extraLineItemMappingForGoal && "goalTemplateMapping" in extraLineItemMappingForGoal) {
+              goalTemplateData = Utility.renameKeyWithNewName(extraLineItemMappingForGoal['goalTemplateMapping'], result);
+            }
           }
         }
-        result = Object.assign({}, values, result);
-        if (result.hasOwnProperty('id')) {
-          delete result['id'];
-        }
-        if (result.hasOwnProperty('name')) {
-          delete result['name'];
-        }
-        Object.assign(this.getDataAdserver(), result);
+
+        Object.assign(this.getDataAdserver(), goalTemplateData);
         this.goalData = this.getDataAdserver();
         this.valueUpdated.emit(false);
       });
@@ -266,5 +278,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges {
       return this.getGoals(this.goalSelection.adserver, processedGoal)[this.goalSelection.goalIndex];
     }
     return {};
+  }
+
+  ngOnDestroy(): void {
+    if (this.goalTemplateSubscription) {
+      this.goalTemplateSubscription.unsubscribe();
+    }
   }
 }

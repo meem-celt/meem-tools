@@ -40,6 +40,12 @@ export class SnackbarComponent {
   }
 
   add(snack) {
+    
+    //Logic to not add more snacks with same message
+    if(this.snacks.filter(snackElem => snackElem.msg === snack.msg).length) {
+      return
+    }
+
     let timeout;
     const id = this.uuid();
 
