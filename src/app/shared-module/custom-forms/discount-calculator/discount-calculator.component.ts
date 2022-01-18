@@ -1,5 +1,7 @@
 import { AfterContentInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { startOfMonth, toDate } from 'date-fns/esm';
+import { debounceTime, pairwise } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../_service/field-control.service';
@@ -14,6 +16,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
   @Input() form: FormGroup;
 
   discount = 0;
+  defaultValue = 0;
 
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,private fieldCS: FieldControlService) { }
@@ -28,10 +31,30 @@ export class DiscountCalculatorComponent implements AfterContentInit {
     }
     if (this.fields.metaData && this.fields.metaData.parentField) {
       let parentField = this.fields.metaData.parentField;
-      if (this.form.getRawValue()[parentField] && this.form.controls[this.fields.key].value) {
+      if (this.fields.metaData.fixedValue) {
+        this.discount = null;
+
+        if (this.form.getRawValue()[parentField] && this.form.controls[this.fields.key].value) {
+          this.discount = Number(this.form.controls[this.fields.key].value);
+          this.form.controls[this.fields.key].setValue(((this.form.getRawValue()[parentField] * this.discount) / 100).toFixed(0));
+        }
+      } else if (this.form.getRawValue()[parentField] && this.form.controls[this.fields.key].value) {
         this.discount = ((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100;
         this.discount = Number(this.discount.toFixed(2));
       }
+    }
+    if (this.fields.metaData && this.fields.metaData.defaultValue) {
+      let url = this.fields.metaData.defaultValue.url;
+      if (this.fields.metaData.defaultValue.monthParam) {
+        url += '?month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+      }
+      this.service.getBaseURL(url).toPromise().then(result => {
+        if (result && result.results && result.results[0]) {
+          this.defaultValue = Number(result.results[0]['percentage']);
+        } else {
+          this.defaultValue = 100;
+        }
+      });
     }
     this.calculateDiscount();
     this.changeLabelBasedOnLeadCurrency()
@@ -40,16 +63,33 @@ export class DiscountCalculatorComponent implements AfterContentInit {
   calculateDiscount() {
     if (this.fields.metaData && this.fields.metaData.parentField) {
       let parentField = this.fields.metaData.parentField;
-      this.form.valueChanges.subscribe((value) => {
-        if (this.form.getRawValue()[parentField]) {
+      this.form.controls[parentField].valueChanges.pipe(debounceTime(500), pairwise()).subscribe(([prev, next]) => {
+        if (prev != next && this.form.getRawValue()[parentField]) {
           if (!this.fields.metaData['discountMode']) {
             this.discount = Number((((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100).toFixed(2));
           } else {
-            let multiplier = (100 - this.discount);
-            multiplier = multiplier / 100;
-        
-            let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
-            this.form.controls[this.fields.key].setValue(value.toFixed(2), {emitEvent: false});
+            if (!this.fields.metaData.fixedValue) {
+              let multiplier = (100 - this.discount);
+              multiplier = multiplier / 100;
+          
+              let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
+              this.form.controls[this.fields.key].setValue(value.toFixed(2), { emitEvent: false });
+            } else {
+              if (this.form.controls[this.fields.key].value !== undefined && !isNaN(this.form.controls[this.fields.key].value)) {
+                if (this.discount !== null) {
+                  let value = (this.form.controls[this.fields.key].value / this.form.controls[parentField].value) * 100;
+                  this.discount = Number(value.toFixed(0));
+                } else {
+                  this.discount = Number(this.form.controls[this.fields.key].value);
+                  this.form.controls[this.fields.key].setValue(((this.form.getRawValue()[parentField] * this.discount) / 100).toFixed(0), { emitEvent: false });
+                }
+              } else {
+                this.discount = this.defaultValue;
+                this.form.controls[this.fields.key].setValue(this.form.controls[this.fields.metaData.parentField].value, { emitEvent: false });
+                let value = (this.form.controls[this.fields.key].value / this.discount) * 100;
+                this.form.controls[this.fields.metaData.parentField].setValue(value.toFixed(0), { emitEvent: false });
+              }
+            }
           }
         }
       })
@@ -57,13 +97,24 @@ export class DiscountCalculatorComponent implements AfterContentInit {
   }
 
   handleDiscountChange(event) {
-    this.discount = Number(event.target.value);
-    let multiplier = (100 - event.target.value);
-    multiplier = multiplier / 100;
-
-    let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
-
-    this.form.controls[this.fields.key].setValue(value.toFixed(2));
+    if (!this.fields.metaData.fixedValue) {
+      this.discount = Number(event.target.value);
+      let multiplier = (100 - event.target.value);
+      multiplier = multiplier / 100;
+  
+      let value = multiplier * this.form.getRawValue()[this.fields.metaData.parentField];
+  
+      this.form.controls[this.fields.key].setValue(value.toFixed(2));
+    } else {
+      this.discount = Number(event.target.value);
+      if (this.discount) {
+        let value = (this.form.controls[this.fields.key].value / this.discount) * 100;
+        this.form.controls[this.fields.metaData.parentField].setValue(value.toFixed(0), { emitEvent: false });
+      } else {
+        let value = this.form.controls[this.fields.key].value;
+        this.form.controls[this.fields.metaData.parentField].setValue(value, { emitEvent: false });
+      }
+    }
   }
 
   onInput(event) {

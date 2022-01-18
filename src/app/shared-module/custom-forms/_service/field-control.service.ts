@@ -511,6 +511,13 @@ export class FieldControlService {
             }
           }
           break;
+        case (InputFieldConfig.discountCalculator):
+          if (field['metaData']['fixedValue']) {
+            values[field['key']] = ((formValue[field['key']] / formValue[field['metaData']['parentField']]) * 100).toFixed(0);
+          } else {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
         default:
           if (field['metaData']['forAPI']) {
             values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
@@ -612,6 +619,13 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.imageUpload):
           if (formValue[field['key']] && typeof formValue[field['key']] != "string") {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
+        case (InputFieldConfig.discountCalculator):
+          if (field['metaData']['fixedValue']) {
+            values[field['key']] = ((formValue[field['key']] / formValue[field['metaData']['parentField']]) * 100).toFixed(0);
+          } else {
             values[field['key']] = formValue[field['key']];
           }
           break;
