@@ -24,9 +24,9 @@ export class CreativesPreviewComponent {
 
   ngOnInit() {
     if (this.form) {
-      this.form.get('vp_creative').valueChanges.subscribe(val => {
+      this.form.get('asset').valueChanges.subscribe(val => {
         if (val) {
-          this.handleCreativeSelect(val);
+          this.handleAssetSelect(val['id']);
         }
       });
     }
@@ -43,7 +43,7 @@ export class CreativesPreviewComponent {
   }
 
   resetPreview() {
-    this.file = null;
+    this.file = {};
   }
 
   showPreview(url) {
@@ -60,10 +60,10 @@ export class CreativesPreviewComponent {
     } 
   }
 
-  handleCreativeSelect(creativeId) {
-    this.service.getVPCreative(creativeId).subscribe(result => {
+  handleAssetSelect(assetId) {
+    this.service.getVPAsset(assetId).subscribe(result => {
       this.form.controls['type'].setValue('Standard');
-      this.file = {'creativeFile': result['asset_url'], 'type': 'standard', 'id': result['id']};
+      this.file = {'creativeFile': result['creativeFile'], 'type': 'standard', 'id': result['id']};
     })
   }
 

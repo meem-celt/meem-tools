@@ -160,7 +160,7 @@ export class CreativesService {
                     let creativeData = {
                         clickDestinationUri: submissionData['clickDestinationUri'],
                         omsAd: submissionData['omsAd'],
-                        asset: submissionData['asset'],
+                        asset: submissionData['asset'] ? submissionData['asset']['id'] : null,
                         type: submissionData['type'],
                         insertionPoint: submissionData['insertionPoint']
                     };
