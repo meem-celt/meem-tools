@@ -17,6 +17,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
 
   discount = 0;
   defaultValue = 0;
+  initialLoad = false;
 
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,private fieldCS: FieldControlService) { }
@@ -64,7 +65,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
     if (this.fields.metaData && this.fields.metaData.parentField) {
       let parentField = this.fields.metaData.parentField;
       this.form.controls[parentField].valueChanges.pipe(debounceTime(500), pairwise()).subscribe(([prev, next]) => {
-        if (prev != next && this.form.getRawValue()[parentField]) {
+        if (this.form.getRawValue()[parentField] && (prev != next || !this.initialLoad)) {
           if (!this.fields.metaData['discountMode']) {
             this.discount = Number((((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100).toFixed(2));
           } else {
@@ -82,12 +83,14 @@ export class DiscountCalculatorComponent implements AfterContentInit {
                 } else {
                   this.discount = Number(this.form.controls[this.fields.key].value);
                   this.form.controls[this.fields.key].setValue(((this.form.getRawValue()[parentField] * this.discount) / 100).toFixed(0), { emitEvent: false });
+                  this.initialLoad = true;
                 }
               } else {
                 this.discount = this.defaultValue;
                 this.form.controls[this.fields.key].setValue(this.form.controls[this.fields.metaData.parentField].value, { emitEvent: false });
                 let value = (this.form.controls[this.fields.key].value / this.discount) * 100;
                 this.form.controls[this.fields.metaData.parentField].setValue(value.toFixed(0), { emitEvent: false });
+                this.initialLoad = true;
               }
             }
           }
