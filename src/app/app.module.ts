@@ -69,6 +69,7 @@ import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
+import { ParentComponent } from './parent/parent.component';
 import { HistoryModule } from './history-module/history-module.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
@@ -94,8 +95,9 @@ import { LoaderModule } from './loader/loader.module';
     FooterComponent,
     SidePaneCommonComponent,
     AnalyticsComponent,
+    LoaderComponent,
+    ParentComponent,
     ChangeHistoryButtonComponent
-    // FormatNumberPipe
   ],
   imports: [
     BrowserModule,
