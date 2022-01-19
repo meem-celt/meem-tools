@@ -6,7 +6,7 @@
             {{tab.title}}
         </div>
     </div> -->
-    <div class="pane-tabs mx-0 my-2 d-flex flex-row">
+    <div class="pane-tabs d-flex flex-row">
         <div class="mt-4 t-14 pb-2 text-nowrap mr-4" *ngFor="let tab of wizardTabs; let i = index">
             <span class="cursor ts6" [ngClass]="activeTab === tab.name ? 'active': 'cove-gray-color'"
                 (click)="switchBetweenTabs(tab,i)">{{tab.displayName}}</span>
@@ -19,10 +19,13 @@
                     (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
                     (isFormValid)="checkIfFormValid($event)"></app-common-form>
             </div>
-            <single-entity-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="targetingData"
+            <app-simulation-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="targetingData"
+                [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"
+                [simulationTargetingData]="simulationTargetingData"></app-simulation-targeting>
+            <!-- <single-entity-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="targetingData"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"
                 (targetingLoad)="onTargetingLoad($event)">
-            </single-entity-targeting>
+            </single-entity-targeting> -->
             <!-- 
             <single-entity-targeting 
                 *ngSwitchCase="'targetingComponent'" 

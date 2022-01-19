@@ -38,7 +38,8 @@
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
-    (disableUpdate)="isTargetingButtonDisabled = $event" [targetingType] = "targetingType"  [adServer] = "adServer">
+    (disableUpdate)="isTargetingButtonDisabled = $event" [targetingType] = "targetingType"  [adServer] = "adServer"
+    (simulationTargetingData)="simulationTargetingData.emit($event)">
     </app-targeting>
     <app-dummy-tab *ngSwitchCase="'dummyTab'"></app-dummy-tab>
     <app-datatable-documents-generic *ngSwitchCase="'datatableDocumentsGeneric'" [meta]="documentsGenericMeta"></app-datatable-documents-generic>

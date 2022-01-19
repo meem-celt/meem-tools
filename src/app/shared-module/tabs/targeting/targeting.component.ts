@@ -24,6 +24,7 @@ export class TargetingComponent {
   @Output() public processedTargetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
   @Output() public disableUpdate = new EventEmitter<boolean>();
+  @Output() public simulationTargetingData = new EventEmitter<{}>();
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -48,6 +49,7 @@ export class TargetingComponent {
   @Input() targetingType;
   @Input() adServer;
   @Input() loaderPosition: number = 50;
+  @Input() isSimulationTargeting: Boolean;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -68,6 +70,7 @@ export class TargetingComponent {
   disabled = false;
   isLoadOnce = false;
   isTargeting:boolean = true;
+  isFormDisplayDataHidden = false;
 
 
   constructor(private service: ApiService,
@@ -431,6 +434,16 @@ export class TargetingComponent {
       this.tabName = name;
       if (form_name === this.activeTabName) {
         this.loadForm(form_name);
+      }
+      if(this.isSimulationTargeting) {
+        let simulationTargetingData = {
+          'targetingId' : this.targetingId,
+          'activePresetType' : this.activePresetType,
+          'allFormConfigurations' : this.allFormConfigurations,
+          'form' : this.form,
+          'formValues' : this.formValues
+        }
+        this.simulationTargetingData.emit(simulationTargetingData);
       }
     }
   }

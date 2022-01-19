@@ -13,6 +13,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class BasicSimulationComponent implements OnInit, OnChanges {
   @Input() buttonConfig;
+  @Input() simulationTargetingData;
   form_name = 'createInventorySimulation';
   formName = 'createInventorySimulation';
   pageName = 'createInventorySimulation';
@@ -35,6 +36,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   submit = false;
   isFormValid = false;
   @Output() public getActiveFormTab = new EventEmitter<{}>();
+  @Output() public targetingInfo = new EventEmitter<{}>();
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
@@ -77,6 +79,13 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
       }
       sessionStorage.setItem("wizard", JSON.stringify(data));
       this.getActiveFormTab.emit(this.activeWizardTab);
+      let targetingInfo = {
+        'targetingType' : i === 1 ? this.targetingType : '',
+        'targetingData' : i === 1 ? this.targetingData : '',
+        'activeWizardTab' : i === 1 ? this.activeWizardTab : '',
+        'isTargetingComponent' : i === 1 ? true : false
+      }
+      this.targetingInfo.emit(targetingInfo);
       this.initialLoad = true;
     }
   }
@@ -86,7 +95,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   }
 
   submitForm(ev) {
-    this.service.createSimulation(ev).subscribe(res => {
+    let x= {"type":"Inventory","adServer":"GAM","name":"name","lineItem":13738,"dateRange":"2022-01-01,2022-02-28","quantity":"13"}
+    this.service.createSimulation(x).subscribe(res => {
          console.log(res);
     });
   }

@@ -879,7 +879,7 @@ export class ApiService {
   }
 
   createSimulation(data) {
-    return this.http.put<any>(this.config.voodoo + 'forecasting/', data, { headers: this.headers });
+    return this.http.post<any>(this.config.voodoo + 'forecasting/', data, { headers: this.headers });
   }
 
   getSimulationMetricData(params) {

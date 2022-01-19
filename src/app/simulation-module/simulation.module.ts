@@ -13,10 +13,11 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SnackbarModule } from '../snackbar/snackbar.module';
 import { WizardSingleEntityModule } from '../wizard-single-entity/wizard-single-entity.module';
 import { SimulationDetailsComponent } from './simulation/simulation-details/simulation-details.component';
+import { SimulationTargetingComponent } from './simulation/create-simulation/simulation-targeting/simulation-targeting.component';
 
 
 @NgModule({
-  declarations: [SimulationComponent, CreateSimulationComponent, BasicSimulationComponent, SimulationDetailsComponent],
+  declarations: [SimulationComponent, CreateSimulationComponent, BasicSimulationComponent, SimulationDetailsComponent, SimulationTargetingComponent],
   imports: [
     CommonModule,
     SimulationRoutingModule,

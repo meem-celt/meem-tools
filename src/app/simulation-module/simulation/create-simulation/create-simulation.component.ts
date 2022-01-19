@@ -21,6 +21,12 @@ export class CreateSimulationComponent implements OnInit {
   @Input() dimension:string;
   @Input() simulationDetailsData;
   @Input() buttonConfig;
+  activeWizardTab;
+  targetingData = {};
+  targetingType;
+  simulationTargetingData;
+  isTargetingComponent = false;
+
   loaded = true;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -51,4 +57,28 @@ export class CreateSimulationComponent implements OnInit {
     this.activeFormTab = $event;
   }
 
+  getTargetingInfo(event) {
+      if(event) {
+        this.targetingType =  event['targetingType'];
+        this.targetingData = event['targetingData'];
+        this.activeWizardTab = event['activeWizardTab'];
+        this.isTargetingComponent = event['isTargetingComponent'];
+      }
+  }
+
+  onTargetingLoad(event) {
+   
+  }
+
+  submitForm(event) {
+    
+  }
+
+  saveProcessedData(event) {
+ 
+  }
+
+  getSimulationTargetingData(event) {
+    this.simulationTargetingData = event;
+  }
 }
