@@ -1,6 +1,8 @@
 import { Component, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'creatives-list',
   templateUrl: './creatives-list.component.html',
@@ -19,6 +21,8 @@ export class CreativesListComponent {
 
   constructor(
     public creativesService: CreativesService,
+    private dataShare: DataShareService,
+    private utilService: UtilsService,
     private service: ApiService
   ) { }
 
@@ -55,13 +59,41 @@ export class CreativesListComponent {
     this.fileIndexChanged.emit(index);
   }
 
-  handleFileRemoved(index) {
+  handleFileRemoved(index, event) {
+    event.stopPropagation();
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Delete Ad",
+      irreversible: true,
+      message: `Are you sure you want to delete ${this.overallForm && this.overallForm.controls[index] && this.overallForm.controls[index].controls['name']['value']}?`,
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: "Delete",
+          closeable: false,
+          class: "btn btn-danger sbh-14 btn-lg",
+          onClick: () => {
+            this.deleteAd(index);
+          }
+        }
+      ]
+    });
+  }
+
+  deleteAd(index) {
     // If the file has an ID, it is a saved file. Delete using API call. 
     if (this.overallForm.controls[index].value['adID']) {
       this.service.deleteAd(this.overallForm.controls[index].value['adID']).toPromise()
-      .then(result => {
+        .then(result => {
+          this.dataShare.closeDialogBox();
           this.creativesService.reloadPageAndTab();
-        })
+        }).catch(error => {
+          this.dataShare.closeDialogBox();
+          this.utilService.setToast('Ad could not be deleted', 'error');
+        });
     } else {
       this.overallForm.removeAt(index);
       this.creativeIds.splice(index, 1);

@@ -32,7 +32,7 @@
                     </div>
                 </div>
             </div>
-            <span (click)="handleFileRemoved(i)" class="remove-oval">---</span>
+            <span (click)="handleFileRemoved(i, $event)" class="remove-oval">---</span>
             <span *ngIf="i === activeFileIndex"
                 class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
         </div>
