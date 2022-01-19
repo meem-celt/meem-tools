@@ -1,22 +1,12 @@
 <div class="d-flex flex-row align-items-center justify-content-end">
     <div class="px-0 d-flex flex-row justify-content-end col-9">
-        <div class="d-flex flex-row justify-content-end align-items-center">
-            <span *appPageComponentAction="'duplicateEntity'" class="mr-24 action">
-                <div *ngIf="topHalfIcons.includes('duplicate')" (click)="duplicateEntity()">
-                    <a href="Javascript:;" class="t-12 cg-color">
-                        <span class="icon2-duplicate ic-16 mr-2 align-middle"></span>
-                        <span>Duplicate</span>
-                    </a>
-                </div>
-            </span>
-            <span *appPageComponentAction="'reconcilePane'" class="action">
-                <div *ngIf="topHalfIcons.includes('reconcile')" (click)="toggleRevenueReconcilation()">
-                    <a href="Javascript:;" class="t-12 cg-color">
-                        <span class="icon2-recon ic-16 mr-2 align-middle"></span>
-                        <span>Reconcile Revenue</span>
-                    </a>
-                </div>
-            </span>
+        <div *ngFor="let icon of icons">
+            <div *appPageComponentAction="icon.key" class="ml-4 action" [ngClass]="icon.disabled ? 'd-none' : 'd-block'">
+                <a (click)="!icon.disabled ? dynamicFunction(icon.key) : ''" href="Javascript:;" class="d-flex align-items-center t-12 cg-color">
+                    <span class="ic-16 mr-2" [ngClass]="icon.icon_class"></span>
+                    <span class="ml-1">{{ icon.formName }}</span>
+                </a>
+            </div>
         </div>
         <app-top-half-button></app-top-half-button>
     </div>

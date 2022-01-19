@@ -8,11 +8,8 @@ import { ChangeProfileModalComponent } from './change-profile-modal/change-profi
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
-import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
-import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
-import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component'
-// import { WizardComponent } from '../wizard-module/wizard/wizard.component';
+import { FormUtilService } from '../_services/form-util.service';
 
 @Component({
   selector: 'app-header',
@@ -36,7 +33,8 @@ export class HeaderComponent implements OnInit {
     private modalService: BsModalService,
     private fcmService: MessagingService,
     private errorsHandling : ErrorHandlingService,
-    private pageConfig: PageComponentActionsService,) {
+    private pageConfig: PageComponentActionsService,
+    private formUtilService: FormUtilService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
         if (result) {
           this.getUserDetails();
@@ -83,39 +81,7 @@ export class HeaderComponent implements OnInit {
 
   openCreateWizard(config) {
     if (config && config.type) {
-      switch (config.type) {
-        case 'singleEntityFormWizard':
-          localStorage.removeItem(config.sessionStorage);
-          this.modalService.show(WizardMainComponent, {
-            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-          });
-          break;
-        case 'formWizard':
-          localStorage.removeItem(config.sessionStorage);
-          this.modalService.show(WizardComponent, {
-            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-          });
-          break;
-        case 'bulkWizard':
-          localStorage.removeItem(config.sessionStorage);
-          this.modalService['data'] = {id: 12,name: config.key}
-          this.modalService.show(BulkWizardComponent, {
-            id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-            ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-          });
-          break;
-        case 'sidePane':
-          this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
-          break;
-        case 'lineItemWizard':
-          localStorage.removeItem(config.sessionStorage);
-          this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
-          break;
-        default:
-          break;  
-      }
+      this.formUtilService.setCreateEntityForm(config, false, {}, {});
     }
   }  
 

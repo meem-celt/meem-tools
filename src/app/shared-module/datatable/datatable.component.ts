@@ -17,6 +17,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { Utility } from 'src/app/_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-datatable',
@@ -125,7 +126,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private route: ActivatedRoute,
     private pageConfig: PageComponentActionsService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService
+    private mixpanelService: MixpanelService,
+    private formUtilService: FormUtilService
   ) {
     this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
@@ -931,29 +933,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
       
       case (DatatableConfig.DUPLICATE):
-        if (event.formName === 'lead') {
-          this.dataShare.showDialogBox({
-            title: "Select items to duplicate",
-            formName: "leadDuplicate",
-            actions: [
-              {
-                text: "Cancel",
-                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                onClick: () => { }
-              }, {
-                text: "Duplicate",
-                closeable: false,
-                class: "btn btn-primary sbh-14 btn-lg",
-                param: true,
-                onClick: (param, config) => {
-                  this.duplicateLead(param, config, id);
-                }
-              }
-            ]
-          });
-        } else {
-          this.utilService.setDuplicateEntityForm(event.formName, id);
-        }
+        this.formUtilService.setDuplicateEntityForm(this.rowAction.key, id);
         break;
       // default:
       //   this.header="Default";
@@ -1138,33 +1118,18 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
-  async createEntity(event: any) {
+  createEntity(event: any) {
     if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable 
       && (event.target as HTMLElement).classList.contains('isButtonClick') && !this.disableCreateEntity) {
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
         if (config && config.type) {
-          this.disableCreateEntity = true;
-          await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
-            if (isDisabled) {
-              this.isConfigDisabled = isDisabled;
-              if (config['snackbarMessage']) {
-                this.utilService.clearToast();
-                this.utilService.setToast(config['snackbarMessage'],'error');
-              }
-              return;
-            }
-          });
-          if (!this.isConfigDisabled) {
-            this.utilService.setCreateEntityForm(config);
-            setTimeout(() => {
-              this.disableCreateEntity = false;
-            }, 2000);
-          } else {
-            this.isConfigDisabled = false;
-            this.disableCreateEntity = false;
-          }
+          this.formUtilService.setCreateEntityForm(config, true, {}, {});
         }
+
+        setTimeout(() => {
+          this.disableCreateEntity = false;
+        }, 2000);
       }
     }
   }
