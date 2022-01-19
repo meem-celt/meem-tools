@@ -31,7 +31,6 @@ import { RevenueReconGoalLevelComponent } from './revenue-reconcilation-pane/rev
     TooltipModule.forRoot(),
     AccordionModule.forRoot()
   ],
-  exports: [CommonSidePaneComponent,
-    RevenueReconcilationPaneComponent]
+  exports: [CommonSidePaneComponent]
 })
 export class CommonSidePaneModule { }

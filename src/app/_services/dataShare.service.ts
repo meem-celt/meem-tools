@@ -29,8 +29,6 @@ export class DataShareService {
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
-    private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
