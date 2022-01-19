@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
@@ -12,7 +13,7 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './typehead-dropdown.component.html',
   styleUrls: ['./typehead-dropdown.component.scss']
 })
-export class TypeheadDropdownComponent implements AfterViewInit {
+export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
@@ -31,12 +32,12 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService,
-    private router: Router) {
+    private utilsService: UtilsService) {
+      super();
   }
 
   ngAfterViewInit() {
-    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
@@ -595,6 +596,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.options = [];
       }
 
+      if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+        if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
+          result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
+        }
+      }
       this.options = this.options.concat(result['results']);
 
       if (this.fields['metaData']['showAll']) {
