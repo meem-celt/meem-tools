@@ -42,19 +42,22 @@
                         [name]="activeTabFormName"
                         [disable]="disable"
                         [controlType]="activeTab['controlType']"
-                        [isDuplicateData]="isDuplicateData">
+                        [isDuplicateData]="isDuplicateData"
+                        [submit]="submit">
                     </app-wizard-form-pane>
                 </div>
                 <div class="col-3 p-0 pl-2 flex-grow-1">
                     <app-wizard-summary-pane
                         [id]="id"
-                        (lineItemCreated)="handleCreateSuccess($event)"
+                        (close)="close($event)"
                         (formSubmitted)="formSubmitted($event)"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
                         [wizardTitle]="wizardTitle"
                         [createAnother]="createAnother"
                         [isConfigDisabled]="isConfigDisabled"
-                        [isDuplicateData]="isDuplicateData">
+                        [isDuplicateData]="isDuplicateData"
+                        [pageName]="pageName"
+                        [tabConfig]="tabConfig">
                     </app-wizard-summary-pane>
                 </div>
             </div>
