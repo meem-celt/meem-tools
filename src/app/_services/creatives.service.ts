@@ -237,6 +237,7 @@ export class CreativesService {
     // Reload Page and Tab
     reloadPageAndTab() {
         this.dataShare.setTabReload('Ads');
+        // this.dataShare.toggleReloadTabCount(true);
         this.dataShare.setPageReload(true);
     }
 
