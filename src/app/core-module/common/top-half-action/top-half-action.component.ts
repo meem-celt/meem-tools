@@ -57,7 +57,7 @@ export class TopHalfActionComponent implements OnInit {
     });
   }
 
-  toggleRevenueReconcilation() {
+  reconcilePane() {
     //open recon side pane in lead and goal detail page
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
   }
