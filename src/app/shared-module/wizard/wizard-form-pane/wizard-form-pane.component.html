@@ -16,9 +16,8 @@
                 [preset]="preset" [isReset]="isReset" [isUpdate]="isUpdate" [insideWizard]="'true'" [index]="index"
                 [loaderPosition]="40">
             </app-targeting> -->
-            <wizard-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" [targetingData]="displayData" 
-                (isFormValid)="setValidation($event)" [submit]="submit" [isDuplicateData]="duplicateData"
-                [loaderPosition]="40"></wizard-targeting>
+            <wizard-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" (isFormValid)="setValidation($event)" 
+                [submit]="submit" [isDuplicateData]="isDuplicateData" [loaderPosition]="40"></wizard-targeting>
             <app-line-item-documents *ngSwitchCase="'lineItemDocumentsComponent'" (formValid)="setValidation($event)"
                 [id]="id" [index]="index"></app-line-item-documents>    
         </div>
