@@ -14,7 +14,9 @@ export class SimulationDetailsComponent implements OnInit {
   private routeSub: Subscription;
   id: number;
   title: string;
+  dimension;
   simulationDetailsData;
+  buttonConfig= {"formName" : "createInventorySimulation"};
   constructor( private router: Router,
     private route : ActivatedRoute,
     private dataShare: DataShareService,
@@ -30,6 +32,7 @@ export class SimulationDetailsComponent implements OnInit {
           if(res && res.results && res.results[0]) {
             this.simulationDetailsData = res.results[0];
             this.title = res.results[0].name;
+            this.dimension = res.results[0].dimension;
             this.dataShare.setStickyHeaderTitle({ 'page': 'simulation-details', 'title': this.title });
             this.breadcrumbService.addBreadcrumb({ type: 'Simulation Detail', label: this.title , url: this.router.url })
           }

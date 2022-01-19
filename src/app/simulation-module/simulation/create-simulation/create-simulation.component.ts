@@ -1,4 +1,4 @@
-import { Component, OnInit, Output } from '@angular/core';
+import { Component, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -14,19 +14,37 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class CreateSimulationComponent implements OnInit {
   title = 'Create Simulation';
-  buttonConfig;
   activeFormTab;
   page = DatatableConfig.SIMULATION_DATATABLE;
   datatableFilterParams = {};
+  @Input() id:number;
+  @Input() dimension:string;
+  @Input() simulationDetailsData;
+  @Input() buttonConfig;
+  loaded = true;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
-    this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
-  }
+      if(this.router && this.router.getCurrentNavigation()) {
+        if(this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
+          this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
+        }
+      }
+     }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes && changes.dimension && changes.dimension.currentValue !== undefined) {
+
+    }
+  }
+
+  ngAfterViewInit() {
+   this.loaded = true;
   }
 
   getActiveFormTab($event) {

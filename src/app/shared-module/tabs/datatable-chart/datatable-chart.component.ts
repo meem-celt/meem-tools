@@ -169,7 +169,6 @@ export class DatatableChartComponent implements OnInit {
       if(this.currentTab.meta && this.currentTab.meta['extraKeyMapping']) {
         this.extraKeyMapping = this.currentTab.meta['extraKeyMapping'];
       }
-      console.log(this.extraKeyMapping)
     }
   }
 
