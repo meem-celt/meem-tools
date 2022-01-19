@@ -15,7 +15,6 @@ export class SingleEntityTargetingComponent implements OnInit {
 
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public targetingLoad = new EventEmitter<boolean>();
-  @Output() public simulationTargetingData = new EventEmitter<{}>();
   server: string;
   data: any;
   isTargeting = false;

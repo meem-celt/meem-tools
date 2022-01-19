@@ -1,4 +1,5 @@
-import { Component, Input, OnInit, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-simulation-targeting',
@@ -17,31 +18,42 @@ export class SimulationTargetingComponent implements OnInit {
   allFormConfigurations;
   form;
   formValues;
-  constructor() { }
+  activeTabName;
+  constructor(private dataShare: DataShareService) {
+    this.dataShare.getSimulationTargetingData().subscribe(res => {
+       if(res) {
+        this.targetingId = res['targetingId'];
+        this.activePresetType = res['activePresetType'];
+        this.allFormConfigurations = res['allFormConfigurations'];
+        this.form = res['form']
+        this.formValues = res['formValues']
+        this.activeTabName = res['activeTabName'];
+       }
+    });
+   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    console.log(changes)
-    if (changes && changes.simulationTargetingData && changes.simulationTargetingData.currentValue !== undefined) {
-      this.targetingId = changes.simulationTargetingData.currentValue['targetingId'];
-      this.activePresetType = changes.simulationTargetingData.currentValue['activePresetType'];
-      this.allFormConfigurations = changes.simulationTargetingData.currentValue['allFormConfigurations'];
-      this.form = changes.simulationTargetingData.currentValue['form']
-      this.formValues = changes.simulationTargetingData.currentValue['formValues']
-      console.log(this.targetingId, this.activePresetType, this.allFormConfigurations, this.form)
-    }
-  }
+  ngOnChanges(changes: SimpleChanges) {}
   ngOnInit(): void {
   }
 
   onTabSelect(code, name) {
-
+     this.dataShare.toggleTargetingTabSelected({'code' : code, 'name' : name});
   }
 
-  isTabActive(code) {
-
+  isTabActive(formName) {
+    return formName.includes(this.activeTabName);
   }
 
-  showFormMarker(code) {
-
+  isShowTabRequired(formName) {
+    return this.allFormConfigurations[formName] && this.allFormConfigurations[formName][0] && this.allFormConfigurations[formName][0].meta && this.allFormConfigurations[formName][0].meta['showIsRequired'];
   }
+
+  getActiveTab() {
+    return this.activePresetType.filter(el => el.code === this.activeTabName)[0];
+  }
+
+  showFormMarker(formName) {
+    
+  }
+
 }

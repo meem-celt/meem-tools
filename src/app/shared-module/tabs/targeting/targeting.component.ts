@@ -24,7 +24,6 @@ export class TargetingComponent {
   @Output() public processedTargetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
   @Output() public disableUpdate = new EventEmitter<boolean>();
-  @Output() public simulationTargetingData = new EventEmitter<{}>();
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -90,6 +89,11 @@ export class TargetingComponent {
       this.rightClickState = state;
       if (state['currentIndex'] === this.localIndex) {
         this.onSubmit(true);
+      }
+    });
+    this.dataShare.getTargetingTabSelected().subscribe(res => {
+      if(res) {
+        this.onTabSelect(res['code'],res['name']);
       }
     })
     this.formValues = new Object();
@@ -441,9 +445,10 @@ export class TargetingComponent {
           'activePresetType' : this.activePresetType,
           'allFormConfigurations' : this.allFormConfigurations,
           'form' : this.form,
-          'formValues' : this.formValues
+          'formValues' : this.formValues,
+          'activeTabName': this.activeTabName
         }
-        this.simulationTargetingData.emit(simulationTargetingData);
+         this.dataShare.toggleSimulationTargetingData(simulationTargetingData);
       }
     }
   }
