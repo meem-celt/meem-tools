@@ -33,18 +33,18 @@
                     <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
                         (valueUpdated)="changeTab($event)" [formName]="getFormGroup"
                         [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
-                        (isFormValid)="isFormValid=$event;"></wizard-basic-detail-form>
+                        (isFormValid)="changeFormValidity($event)"></wizard-basic-detail-form>
                     <wizard-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
+                        (valueUpdated)="changeTab($event)" (isFormValid)="changeFormValidity($event)">
                     </wizard-delivery-details-form>
                     <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" 
                         [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
                         (tabNotmoved)="jump=$event;" (emitOverrideTitle)="title=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
                     </wizard-bulk-goal-creation>
                  <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)"></wizard-datatable-summary>
                     <wizard-targeting 
                         *ngSwitchCase="'targetingComponent'" 
                         (valueUpdated)="changeTab($event)"

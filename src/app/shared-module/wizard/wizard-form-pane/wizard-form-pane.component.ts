@@ -53,6 +53,7 @@ export class WizardFormPaneComponent {
 
   setValidation(status) {
     this.formValid = status;
+    this.isProcessing = false;
   }
 
   handleTabChanged(dir) {
@@ -62,9 +63,6 @@ export class WizardFormPaneComponent {
     } else {
       this.nextClicked = false;
     }
-    setTimeout(() => {
-      this.isProcessing = false;
-    }, 750);
     this.tabChanged.emit(dir);
   }
 
