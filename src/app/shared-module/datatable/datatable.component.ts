@@ -41,6 +41,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() externalData: any[];
   @Input() minHeight;
   @Input() darkBackground = true;
+  @Input() currentTab;
 
   @ViewChild(DatatableComponent) table: DatatableComponent;
 

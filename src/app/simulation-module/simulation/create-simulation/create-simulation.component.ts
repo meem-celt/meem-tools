@@ -15,7 +15,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class CreateSimulationComponent implements OnInit {
   title = 'Create Simulation';
   activeFormTab;
-  page = DatatableConfig.SIMULATION_DATATABLE;
+  page = DatatableConfig.INVENTORY_SIMULATION_DATATABLE;
   datatableFilterParams = {};
   @Input() id:number;
   @Input() dimension:string;

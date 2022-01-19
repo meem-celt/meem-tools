@@ -32,5 +32,5 @@ export namespace DatatableConfig {
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
     export const SIMULATION = 'Simulation'
-    export const SIMULATION_DATATABLE = 'simulationDatatable'
+    export const INVENTORY_SIMULATION_DATATABLE = 'goalSimulationDatatable'
 }

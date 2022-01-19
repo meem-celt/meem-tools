@@ -167,6 +167,7 @@ import { CreativesWizardTabComponent } from '../shared-module/creatives/creative
 import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
 import { ChartistModule } from 'ng-chartist';
+import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 
 @NgModule({
   declarations: [
@@ -311,7 +312,8 @@ import { ChartistModule } from 'ng-chartist';
     GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
-    DatatableChartComponent
+    DatatableChartComponent,
+    ChartDetailsComponent
   ],
   imports: [
     CommonModule,

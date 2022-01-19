@@ -42,6 +42,7 @@
     </div>
     <div class="row" *ngIf='loaded'>
         <div class="col loadingAnim">
+            <app-chart-details  [currentTab]="currentTab"></app-chart-details>
             <ngx-datatable #table 
             class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
             [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"

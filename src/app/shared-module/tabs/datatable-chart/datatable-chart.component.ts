@@ -161,16 +161,9 @@ export class DatatableChartComponent implements OnInit {
   leftOffsetLimitReached = false;
   isRightIconHidden = false;
   isLeftIconHidden = false;
-  extraKeyMapping;
   constructor(private apiService: ApiService ) { }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
-      if(this.currentTab.meta && this.currentTab.meta['extraKeyMapping']) {
-        this.extraKeyMapping = this.currentTab.meta['extraKeyMapping'];
-      }
-    }
-  }
+  ngOnChanges(changes: SimpleChanges) { }
 
   ngOnInit(): void {
     this.initialLoad = true;
