@@ -20,7 +20,7 @@ export class CreateSimulationComponent implements OnInit {
   @Input() id:number;
   @Input() dimension:string;
   @Input() simulationDetailsData;
-  @Input() buttonConfig;
+  @Input() buttonConfig = {"formName" : "createInventorySimulation"};
   activeWizardTab;
   targetingData = {};
   targetingType;
