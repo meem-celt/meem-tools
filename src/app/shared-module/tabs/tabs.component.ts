@@ -35,6 +35,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isUpdate = false;
   isAction = true;
   @Input() public loopValue = [];
+  @Input() public isSimulationTargeting: Boolean = false;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
