@@ -11,7 +11,7 @@
             [ngClass]="{'error': form.get(fields.key).errors?.customError}">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
                 class="badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
-                <span class="text" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] ? val[fields['custome_display_key']] : val.name }}</span>
+                <span class="text" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] && val[fields['custome_display_key']] ? val[fields['custome_display_key']] : val.name }}</span>
                 <a [ngClass]="fields.metaData['dark'] ? 'w-color' : ''"
                     (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);"
                     class="ml-2 table-delete-btn"><span class="icon2-cross text"></span></a>

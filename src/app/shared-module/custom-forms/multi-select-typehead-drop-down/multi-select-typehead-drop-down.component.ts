@@ -203,7 +203,6 @@ export class MultiSelectTypeheadDropDownComponent implements AfterViewInit {
     if (this.fields.metaData['setValueByUrlParams']) {
       let routes = this.route.url.split('/');
       const pageId = routes[routes.length - 1];
-      console.log(this.route.url, this.fields.metaData['routeURL']);
       if (this.route.url.includes(this.fields.metaData['routeURL'])) {
         this.service.getBaseURL(this.fields['url'] + this.fields.metaData['url'] + pageId).subscribe(res => {
           if (res) {
