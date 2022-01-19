@@ -913,18 +913,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.LEADRECON):
-        const leadPaneConfig = this.getPaneData(event);
-        if (leadPaneConfig && leadPaneConfig.id && leadPaneConfig.name) {
-          this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': leadPaneConfig.id, 'name': leadPaneConfig.name, 'page': 'leadDetail' });
-        }
-        break;
-
-      case (DatatableConfig.GOALRECON):
-        const goalPaneConfig = this.getPaneData(event);
-        if (goalPaneConfig && goalPaneConfig.id && goalPaneConfig.name) {
-          this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalPaneConfig.id, 'name': goalPaneConfig.name, 'page': 'goalDetail' });
-        }
-        break;
+        case (DatatableConfig.GOALRECON):
+          const configName = this.getPaneData(event);
+          const configPage = event.type == DatatableConfig.LEADRECON ? 'leadDetail' : 'goalDetail';
+          if (configName && configName.id && configName.name) {
+            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': configName.id, 'paneType': DatatableConfig.REVENUEPANE, 'name': configName.name, 'page': configPage });
+          }
+          break;
 
       case (DatatableConfig.APPROVALPANE):
         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });

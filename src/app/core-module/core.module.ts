@@ -2,11 +2,9 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
-
 import { CoreRoutingModule } from './core-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { LeadSummaryComponent } from './lead-summary/lead-summary.component';
-
 import { InfoComponent } from './lead-summary/info/info.component';
 import { TodayComponent } from './lead-summary/today/today.component';
 import { RevenueComponent } from './lead-summary/revenue/revenue.component';
@@ -27,11 +25,6 @@ import { GoalSummaryComponent } from './goal-detail/goal-summary/goal-summary.co
 import { OverallComponent } from './lead-summary/revenue/overall/overall.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
 import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
-import { RevenueReconcilationPaneComponent } from './lead-detail/revenue-reconcilation-pane/revenue-reconcilation-pane.component';
-import { RevenueReconcilationEditPaneComponent } from './lead-detail/revenue-reconcilation-edit-pane/revenue-reconcilation-edit-pane.component';
-import { RevenueReconComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon.component';
-import { RevenueReconInfoComponent } from './lead-detail/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
-import { ReconHistoryComponent } from './lead-detail/revenue-reconcilation-pane/recon-history/recon-history.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { SnackbarModule } from '../snackbar/snackbar.module';
@@ -67,11 +60,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     OverallComponent,
     CampaignDetailComponent,
     LeadGoalPaneComponent,
-    RevenueReconcilationPaneComponent,
-    RevenueReconcilationEditPaneComponent,
-    RevenueReconComponent,
-    RevenueReconInfoComponent,
-    ReconHistoryComponent,
     RevenueChartToggleComponent,
     RevenueGraphComponent,
     LeadSummaryPaneComponent,
@@ -101,8 +89,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
   exports: [
     LeadGoalPaneComponent,
     LeadLIPaneComponent,
-    RevenueReconcilationEditPaneComponent,
-    RevenueReconcilationPaneComponent,
     GoalSummaryComponent,
     LeadSummaryPaneComponent,
     LeadPaneComponent,

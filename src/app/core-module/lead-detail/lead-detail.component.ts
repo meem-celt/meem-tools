@@ -121,19 +121,6 @@ export class LeadDetailComponent implements OnInit {
       }
     });
 
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationToggle = result['isOpened'];
-        this.reconTab = result['tab'];
-        this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
     this.dataShare.getTicketsPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.ticketPaneToggle = result['isOpened'];
@@ -155,23 +142,6 @@ export class LeadDetailComponent implements OnInit {
         } else {
           document.querySelector("body").style.overflow = "auto";
         }
-      }
-    });
-
-    this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationEditToggle = result['isOpened'];
-        this.goalClickName = result['name'];
-        this.reconEditTab = result['tab'];
-        this.leadDetailInfo = { 'name': result['name'], 'id': result['id'], 'leadName': result['leadName'], 'leadId': result['leadId'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-      if (result['id']) {
-        this.goalClickId = result['id'].toString();
       }
     });
 
@@ -273,10 +243,6 @@ export class LeadDetailComponent implements OnInit {
 
   reloadPage(event) {
     this.getLeadData();
-  }
-
-  toggleRevenueReconcilation() {
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
   ngOnDestroy() {

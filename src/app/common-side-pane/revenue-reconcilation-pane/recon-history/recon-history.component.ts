@@ -6,6 +6,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-recon-history',
@@ -98,10 +99,10 @@ export class ReconHistoryComponent implements OnInit {
   }
 
   goalReconHistory(id, name) {
-    this.dataShare.toggleRevenueReconcilationEditPane({
-      'isOpened': true, 'activeURL': this.router.url, 'id': id,
-      'name': name, 'tab': '2', 'leadId': this.pageId, 'leadName': this.leadName
-    });
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+
+    setTimeout(() => {
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': id, 'goalName': name, 'leadId': this.pageId, 'leadName': this.leadName, 'page': 'goalDetail', 'editLevel' : 'leadPage' });
+    }, 500);
   }
 }  

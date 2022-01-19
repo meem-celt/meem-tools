@@ -5,6 +5,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { Utility } from 'src/app/_helper/utils';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-top-half-action',
@@ -19,7 +20,9 @@ export class TopHalfActionComponent implements OnInit {
   topHalfIcons = [];
   pageRoute: string;
   pageId: any;
-
+  activeUrl: string;
+  urlId: string;
+  
   constructor(
     private router: Router,
     private dataShare: DataShareService,
@@ -29,6 +32,7 @@ export class TopHalfActionComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if (result && result.hasOwnProperty('data') && result['data'].hasOwnProperty('lead')) {
         this.leadId = result['data']['lead']['id'];
@@ -43,7 +47,7 @@ export class TopHalfActionComponent implements OnInit {
 
   toggleRevenueReconcilation() {
     //open recon side pane in lead and goal detail page
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
   }
 
   duplicateEntity() {

@@ -5,6 +5,7 @@ import { DialogModel } from "../dialog-box/model/dialog.modal";
 
 @Injectable()
 export class DataShareService {
+    private toggleCommonSidePane = new BehaviorSubject<{}>(null);
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
@@ -394,21 +395,12 @@ export class DataShareService {
         return temp.reverse();
     }
 
-    toggleRevenueReconcilationPane(state) {
-        this.revenueReconcilationPane.next(state);
+    toggleCommonSidePaneState(state) {
+        this.toggleCommonSidePane.next(state);
     }
 
-    getRevenueReconcilationPane() {
-        return this.revenueReconcilationPane.asObservable();
-    }
-
-    toggleRevenueReconcilationEditPane(state) {
-        this.revenueReconcilationEditPane.next(state);
-    }
-
-
-    getRevenueReconcilationEditPane() {
-        return this.revenueReconcilationEditPane.asObservable();
+    getToggleCommonSidePaneState() {
+        return this.toggleCommonSidePane.asObservable();
     }
 
     togglDataTableExpanded(state) {
