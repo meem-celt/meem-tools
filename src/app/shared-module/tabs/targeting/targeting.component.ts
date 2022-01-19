@@ -93,6 +93,7 @@ export class TargetingComponent {
     });
     this.dataShare.getTargetingTabSelected().subscribe(res => {
       if(res) {
+        this.isFormDisplayDataHidden = false;
         this.onTabSelect(res['code'],res['name']);
       }
     })
