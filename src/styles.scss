@@ -2749,7 +2749,7 @@ main::after {
 
 ul.dropdown-menu {
 	> div:last-child {
-		max-height: calc(50vh - 4rem);
+		max-height: calc(50vh - 5.75rem);
 		overflow-y: auto;
 	}
 
