@@ -885,4 +885,8 @@ export class ApiService {
   getSimulationMetricData(params) {
     return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/metrics/', params, { headers: this.headers });
   }
+
+  getAdServer(fields) {
+    return this.http.get<any>(this.config.core + '/adServer/?' + fields , { headers: this.headers });
+  }
 }
