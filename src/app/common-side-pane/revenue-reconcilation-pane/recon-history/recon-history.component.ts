@@ -23,7 +23,7 @@ export class ReconHistoryComponent implements OnInit {
   time;
   currencyFormat: string;
   initialLoad = false;
-
+  editLevel: string;
   constructor(private dataShare: DataShareService, private router: Router, private service: ApiService, private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -83,9 +83,15 @@ export class ReconHistoryComponent implements OnInit {
             this.initialLoad = true;
           }, 200);
         });
-      } else if (changes.contextName.currentValue === 'Lead') {
-        const params = { 'lineItem__lead': changes.pageId.currentValue };
-        this.service.getreconReportHistoryByLead(this.service.toQueryParams(params)).subscribe(res => {
+      } else if (changes.contextName.currentValue === 'Lead' || changes.contextName.currentValue === 'Campaign') {
+        this.editLevel = changes.contextName.currentValue;
+        let params;
+        if(changes.contextName.currentValue === 'Lead') {
+          params = { 'lineItem__lead': changes.pageId.currentValue };
+        } else if(changes.contextName.currentValue === 'Campaign'){
+          params = { 'campaign': changes.pageId.currentValue };
+        }
+        this.service.getreconReportHistory(this.service.toQueryParams(params)).subscribe(res => {
           this.reconReportHistoryByLead = res['results'];
           this.reconReportHistoryByLead.map(report => {
             report = ReconReportsTimeConversion.getTimeDifference(report, report['modified_date']);
@@ -102,7 +108,7 @@ export class ReconHistoryComponent implements OnInit {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
 
     setTimeout(() => {
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': id, 'goalName': name, 'leadId': this.pageId, 'leadName': this.leadName, 'page': 'goalDetail', 'editLevel' : 'leadPage' });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': id, 'goalName': name, 'editLevelId': this.pageId, 'editLevelName': this.leadName, 'page': 'goalDetail', 'editLevel' : this.editLevel });
     }, 500);
   }
 }  

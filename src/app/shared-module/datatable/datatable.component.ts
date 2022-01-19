@@ -843,6 +843,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let id = this.getRowId(event.id);
     let url = this.getEndActionUrl();
     switch (event.type) {
+      
       case (DatatableConfig.COMMENT):
         this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
         break;
@@ -913,9 +914,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.LEADRECON):
-        case (DatatableConfig.GOALRECON):
+      case (DatatableConfig.GOALRECON):
+      case (DatatableConfig.CAMPAIGNRECON):
           const configName = this.getPaneData(event);
-          const configPage = event.type == DatatableConfig.LEADRECON ? 'leadDetail' : 'goalDetail';
+          const configPage = this.getReconType(event.type);
           if (configName && configName.id && configName.name) {
             this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': configName.id, 'paneType': DatatableConfig.REVENUEPANE, 'name': configName.name, 'page': configPage });
           }
@@ -979,6 +981,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     });
   }
 
+  getReconType(type: string) {
+    switch(type){
+      case(DatatableConfig.LEADRECON): return 'leadDetail';
+      case(DatatableConfig.CAMPAIGNRECON): return 'campaignDetail';
+      case(DatatableConfig.GOALRECON): return 'goalDetail';
+    }
+  }
+  
   getIdFromMetadData(event, action) {
     if (this.hoverIcons && this.hoverIcons[0] && this.hoverIcons[0].metaData && this.hoverIcons[0].metaData.id) {
       return event.row[this.hoverIcons[0].metaData.id];

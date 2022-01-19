@@ -29,7 +29,7 @@
 </div>
 
 <div *ngIf="tab === 1" [ngClass]="{'lead-pane' : contextName === 'Lead', 'goal-pane1' : contextName === 'Goal' && !goalName, 'goal-pane2' : contextName === 'Goal' && goalName}" style="overflow-y: scroll;" >
-    <app-revenue-recon [pageId]="id" [leadName]="leadNameClick" [contextName]="contextName" (cancelTrigger)="close()"></app-revenue-recon>
+    <app-revenue-recon [pageId]="id" [leadName]="leadNameClick ? leadNameClick : data.name" [contextName]="contextName" (cancelTrigger)="close()"></app-revenue-recon>
 </div>
 
 <div *ngIf="tab === 2" style="height: calc(100vh - 200px);overflow-y: scroll;">

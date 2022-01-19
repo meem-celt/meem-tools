@@ -26,16 +26,23 @@ export class CommonSidePaneComponent implements OnInit {
 
   }
   ngAfterViewInit() {
-    console.log(this.paneType)
   }
+
+  getEntryLevel(entryLevel: string) {
+    if (entryLevel == 'Lead') {
+      return 'leadDetail';
+    } else if (entryLevel == 'Campaign') {
+      return 'campaignDetail';
+    }
+  }
+
   close() {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
-
     if (this.paneType == DatatableConfig.REPORT) {
       this.notificationShare.setReports(false);
-    } else if (this.paneType == DatatableConfig.REVENUEPANE && this.data['editLevel'] && this.data['editLevel'] === 'leadPage') {
+    } else if (this.paneType == DatatableConfig.REVENUEPANE && this.data['editLevel']) {
       setTimeout(() => {
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.data['leadId'], 'page': 'leadDetail', 'name': this.data['leadName'] });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.data['editLevelId'], 'page': this.getEntryLevel(this.data['editLevel']), 'name': this.data['editLevelName'] });
       }, 500);
     }
   }

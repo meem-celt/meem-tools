@@ -33,9 +33,8 @@ export class RevenueReconcilationPaneComponent implements OnInit {
     this.editLevel = this.parameters['editLevel'];
     this.goalName = this.parameters['goalName'];
     this.nameFromDrllDownTab = this.parameters['name'] ? this.parameters['name'] : this.parameters['goalName'];
-    this.leadPageName = this.parameters['leadName'];
-    this.leadId = this.parameters['leadId'];
-    
+    this.leadPageName = this.parameters['editLevelName'];
+    this.leadId = this.parameters['editLevelId'];
     this.getData();
   }
 
@@ -64,6 +63,8 @@ export class RevenueReconcilationPaneComponent implements OnInit {
       this.contextName = 'Lead';
     } else if (this.page == 'goalDetail') {
       this.contextName = 'Goal';
+    } else if (this.page == 'campaignDetail') {
+      this.contextName = 'Campaign';
     }
     this.titleData();
   }

@@ -17,6 +17,7 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   @Input() pageId: number;
   @Input() leadName: number;
   @Input() deliveryData;
+  @Input() pageName;
   originalOrder = (): number => { return 0; }
   bookedRevenue = 0;
   deliveredRevenue = 0;
@@ -60,7 +61,7 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
 
     setTimeout(() => {
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': goalId, 'goalName': goalName, 'leadId': this.pageId, 'leadName': this.leadName, 'page': 'goalDetail', 'editLevel' : 'leadPage' });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': goalId, 'goalName': goalName, 'editLevelId': this.pageId, 'editLevelName': this.leadName, 'page': 'goalDetail', 'editLevel' : this.pageName });
     }, 500);
   }
 
