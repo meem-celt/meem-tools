@@ -47,7 +47,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   ngOnInit(): void { }
 
    ngOnChanges(changes: SimpleChanges) {
-     console.log(changes)
       if(changes && changes.buttonConfig && changes.buttonConfig.currentValue !== undefined) {
         this.pageName = changes.buttonConfig.currentValue['formName'];
         this.getFormData();
@@ -91,7 +90,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   }
 
   saveProcessedData(data) {
-       console.log(data)
+     
   }
 
   submitForm(ev) {
