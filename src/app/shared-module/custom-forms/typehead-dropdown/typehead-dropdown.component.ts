@@ -385,7 +385,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.fields.url = url;
       this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
         if (result.results && result.results.length > 0) {
-          this.setValue(result.results[0], true);
+          this.form.controls[this.fields.key].setValue(result.results[0]);
         }
       });
     }
