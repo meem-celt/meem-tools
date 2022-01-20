@@ -2523,6 +2523,59 @@ main::after {
 	}
 }
 
+.stack-bar-chart-wrapper {
+	padding: 10px 15px;
+	display: block;
+	flex-grow: 1;
+    .ct-grid {
+		stroke-width: 1px;
+		stroke-linecap: round;
+		stroke: #444968;
+		stroke-dasharray: 1, 8;
+	}
+	.ct-grid.ct-horizontal {
+		opacity: 0.3;
+	}
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+		color: #6c7499;
+	}
+	.ct-label.ct-vertical.ct-start {
+		width: 35px !important;
+	}
+	.ct-chart .ct-label.ct-horizontal {
+		text-anchor: middle;
+	}
+	.ct-chart-bar {
+		.ct-series-a .ct-bar {
+			stroke: var(--firstColor);
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: var(--firstColor);
+		}
+		.ct-series-b .ct-bar {
+			stroke: var(--secondColor);
+			stroke-width: 22px;
+		}
+		.ct-series-b .ct-bar-top {
+			fill: var(--secondColor);
+		}
+		.ct-series-c .ct-bar {
+			stroke: $light-gray;
+			stroke-width: 22px;
+		}
+		.ct-series-c .ct-bar-top {
+			fill: $light-gray;
+		}
+	}
+}
+
 .dashboard-pie-wrapper {
 	padding: 16px;
 	display: block;

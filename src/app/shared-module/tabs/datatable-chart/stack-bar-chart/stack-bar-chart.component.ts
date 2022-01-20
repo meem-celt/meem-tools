@@ -146,6 +146,13 @@ export class StackBarChartComponent implements OnInit {
       if (this.passedParams && this.passedParams['report_parameters']) {
         this.startDateRange = this.externalData['startDate'];
         this.endDateRange = this.externalData['endDate'];
+        if(this.currentTab.meta['chartColorParams']) {
+          if(typeof(this.currentTab.meta['chartColorParams'] === 'Object')) {
+            Object.keys(this.currentTab.meta['chartColorParams']).forEach(key => {
+              document.documentElement.style.setProperty(`--${key}`, this.currentTab.meta['chartColorParams'][key]);
+            });
+          }
+        }
         let report_parameters = this.utilsService.setMetricParamsForSimulation(this.passedParams, this.externalData);
         let metricsLength = report_parameters['report_parameters'] && report_parameters['report_parameters']['metrics'] ? report_parameters['report_parameters']['metrics'].length : 0;
         this.metricsArr = report_parameters['report_parameters'] && report_parameters['report_parameters']['metrics'] ? report_parameters['report_parameters']['metrics'] : [];
@@ -201,6 +208,7 @@ export class StackBarChartComponent implements OnInit {
                   });
                 }
               });
+
               // /* Chart Ticks */
               this.max_currency = Math.max.apply(null, temp);
               this.max_currency = NumberFormat.nFormatter(this.max_currency, 0, this.currencyFormat);
@@ -209,7 +217,7 @@ export class StackBarChartComponent implements OnInit {
                 if (series && Array.isArray(series)) {
                   series.forEach(el => {
                     if (el && el.value && el.value !== 'null') {
-                      return Number(NumberFormat.nFormatter(el.value, 2, this.currencyFormat, this.max_currency.si));
+                      el.value = Number(NumberFormat.nFormatter(el.value, 2, this.currencyFormat, this.max_currency.si));
                     }
                   });
                 }

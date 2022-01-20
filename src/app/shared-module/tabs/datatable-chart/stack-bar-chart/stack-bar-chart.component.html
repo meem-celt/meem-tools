@@ -1,7 +1,7 @@
 <app-skelton-loader *ngIf="!initialLoad" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="initialLoad">
-    <div class="loadingAnim dashboard-chart-wrapper">
+    <div class="loadingAnim stack-bar-chart-wrapper">
         <app-chart-details [currentTab]="currentTab" [chartTab]="true" [externalData]="externalData"
             class="simulation-wrapper"></app-chart-details>
         <hr>
