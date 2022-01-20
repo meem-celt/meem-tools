@@ -155,7 +155,7 @@ export class StackBarChartComponent implements OnInit {
             if (res.results.length === 0) {
               this.resultEmpty = true;
             } else {
-              this.resultEmpty = true;
+              this.resultEmpty = false;
               let dateRangeCount = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
               let newGraphLabels = [];
               /* If this is the first graph, add labels */
