@@ -1,21 +1,38 @@
-<div *ngIf="extraKeyMapping">
+<app-skelton-loader *ngIf="!initialLoad" height="55" bottom="0" backgroundAnimationColor="#E5E7EF">
+</app-skelton-loader>
+<div *ngIf="extraKeyMapping && initialLoad">
     <div class="d-flex flex-row bw-color rounded-top"
         [ngClass]="chartTab ? 'simulation-wrapper-chart' : 'simulation-wrapper-datatable'">
         <div class="d-flex flex-column pr-4" *ngFor="let data of extraKeyMapping">
             <span class="sg-color sbh-10 ts6 text-uppercase"
-                *ngIf="data && data.key && data.type !== 'labels'">{{data.name}}</span>
-            <span class="sg-color sbh-10 ts6" *ngIf="data && data.key && data.type === 'labels'">
+                *ngIf="data && data.key && data.type !== 'labels'&& data.name">{{ data.name }}</span>
+            <span class="sg-color sbh-10 ts6" *ngIf="data && data.key && data.type === 'labels' && data.name">
                 <div class="d-flex flex-row">
                     <span style=" height: 10px;width: 10px;" class="mr-1" [style.background-color]="data.color"></span>
-                    <span>{{data.name}}</span>
+                    <span> {{ data.name }} </span>
                 </div>
             </span>
-            <span *ngIf="data && data.key && data.type === 'status'" class="d-color t-12 fw-400">Inventory
-                Forecasting</span>
-            <span *ngIf="data && data.key && data.type === 'multipleText'" class="d-color t-12 fw-400">123/12312</span>
-            <span *ngIf="data && data.key && data.type === 'percentage'" class="d-color t-12 fw-400">123%</span>
-            <span *ngIf="data && data.key && data.type === 'labels'" class="d-color t-12 fw-400">1231231</span>
+            <span *ngIf="data && data.key && data.type === 'status' && externalData && externalData[data.key]"
+                class="d-color t-12 fw-400"> {{ externalData[data.key] }} </span>
+            <span *ngIf="data && data.key && data.type === 'status' && externalData && !externalData[data.key]"
+                class="d-color t-12 fw-400">-</span>
+            <span
+                *ngIf="data && data.key && data.type === 'multipleText'&& data.secondaryKey && metricData[data.key] && metricData[data.secondaryKey]"
+                class="d-color t-12 fw-400">{{
+                metricData[data.key] }} / {{ metricData[data.secondaryKey] }}</span>
+            <span
+                *ngIf="data && data.key && data.type === 'percentage' && data.numKey && data.denKey && metricData[data.numKey] && metricData[data.denKey]"
+                class="d-color t-12 fw-400" [style.color]="getColor(metricData, data)">{{ (metricData[data.numKey] /
+                metricData[data.denKey]).toFixed(2) }} %</span>
+            <span *ngIf="data && data.key && data.type === 'labels' && metricData[data.key]"
+                class="d-color t-12 fw-400">{{ metricData[data.key]
+                }}</span>
+            <span *ngIf="data && data.key && data.type === 'labels' && !metricData[data.key]"
+                class="d-color t-12 fw-400">-</span>
         </div>
         <div class="rounded-circle"></div>
+        <div class="expander-icon d-inline-flex float-right justify-content-end">
+            <a *ngIf="isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5" [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
+        </div>
     </div>
 </div>

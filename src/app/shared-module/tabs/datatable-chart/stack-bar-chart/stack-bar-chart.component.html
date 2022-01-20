@@ -3,7 +3,7 @@
 <div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="initialLoad">
     <div class="loadingAnim stack-bar-chart-wrapper">
         <app-chart-details [currentTab]="currentTab" [chartTab]="true" [externalData]="externalData"
-            class="simulation-wrapper"></app-chart-details>
+            class="simulation-wrapper" (expandable)="isExpandableEvent($event)"></app-chart-details>
         <hr>
         <div *ngIf="resultEmpty"
             class="container h-100 text-center d-flex align-items-center justify-content-center flex-column">

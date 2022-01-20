@@ -24,6 +24,8 @@ export class StackBarChartComponent implements OnInit {
   @Input() currentTab;
   @Input() pageId;
   @Input() externalData;
+  @Output() public expandable = new EventEmitter<Boolean>();
+  isExpandable = false;
   passedParams = {};
   maxCurrency: any;
   metricsArr = [];
@@ -168,7 +170,7 @@ export class StackBarChartComponent implements OnInit {
               /* If this is the first graph, add labels */
               if (this.revenueGraphData.labels.length === 0) {
                 // Get the current year and add all days.
-
+                dateRangeCount = this.isExpandable ? dateRangeCount : 15;
                 for (let i = 0; i <= dateRangeCount - 1; i++) {
                   let date = new Date(this.endDateRange);
                   let label = sub(new Date(date), { days: i });
@@ -291,6 +293,15 @@ export class StackBarChartComponent implements OnInit {
     } else {
       return value + ' ' + this.max_currency.symbol + `<br><span class="prog-db-tooltip-text-class text-nowrap">${this.tooltipMetric}</span>`;
     }
+  }
+
+  isExpandableEvent(event) {
+    this.expandable.emit(event);
+    this.initialLoad = false;
+    this.revenueGraphData = { series: [], labels: [] };
+    this.revenueGraphLabels = [];
+    this.resultEmpty = true;
+    this.getMetricData();
   }
 
 }

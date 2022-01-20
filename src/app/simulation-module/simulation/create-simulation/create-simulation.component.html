@@ -5,7 +5,8 @@
                 (getActiveFormTab)="getActiveFormTab($event)"
                 [simulationTargetingData]="simulationTargetingData"
                 (targetingInfo)="getTargetingInfo($event)"
-                class="col-3">
+                class="col-3"
+                [style.display] = "expandTable ? 'none' : 'block'">
             </app-basic-simulation>
             <single-entity-targeting *ngIf="isTargetingComponent" [targetingData]="targetingData"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab && activeWizardTab['meta']"
@@ -16,12 +17,14 @@
                 (formLoad)="onTargetingLoad($event)"
                 class="col-8"
                 style="position: absolute;left:370px; z-index: 1000;"
+                [style.display] = "expandTable ? 'none' : 'block'"
                 setRelativeHeight>
             </single-entity-targeting>
-            <div class="pr-0 col-9" appBottomHalf>
+            <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'">
                 <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
                     <div id="tabs" class="mx-0 p-0 mt-3" appBottomHalf>
-                        <app-tabs [pageName]="page" [limit]="10" [externalData]="simulationDetailsData">
+                        <app-tabs [pageName]="page" [limit]="20" [externalData]="simulationDetailsData"
+                        (expandTable)="toggleView($event)">
                         </app-tabs>
                     </div>
                 </div>

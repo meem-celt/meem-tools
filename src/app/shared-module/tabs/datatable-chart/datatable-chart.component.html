@@ -1,3 +1,5 @@
 <span [ngSwitch]="chartType">
-    <app-stack-bar-chart  *ngSwitchCase="'stackBarChart'"  [currentTab]="currentTab" [pageId]="pageId" [externalData]="externalData"></app-stack-bar-chart>
+    <app-stack-bar-chart  *ngSwitchCase="'stackBarChart'" 
+    [currentTab]="currentTab" [pageId]="pageId"
+    [externalData]="externalData" (expandable)="expandTable.emit($event);getData($event)"></app-stack-bar-chart>
 </span>

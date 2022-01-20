@@ -17,26 +17,27 @@ export class CreateSimulationComponent implements OnInit {
   activeFormTab;
   page = DatatableConfig.INVENTORY_SIMULATION_DATATABLE;
   datatableFilterParams = {};
-  @Input() id:number;
-  @Input() dimension:string;
+  @Input() id: number;
+  @Input() dimension: string;
   @Input() simulationDetailsData;
-  @Input() buttonConfig = {"formName" : "createInventorySimulation"};
+  @Input() buttonConfig = { "formName": "createInventorySimulation" };
   activeWizardTab;
   targetingData = {};
   targetingType;
   simulationTargetingData;
   isTargetingComponent = false;
+  expandTable = false;
 
   loaded = true;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
-      if(this.router && this.router.getCurrentNavigation()) {
-        if(this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
-          this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
-        }
+    if (this.router && this.router.getCurrentNavigation()) {
+      if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
+        this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
       }
-     }
+    }
+  }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
@@ -44,13 +45,15 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.dimension && changes.dimension.currentValue !== undefined) {
-
+    if (changes && changes.dimension && changes.dimension.currentValue !== undefined) {
+      if (changes.dimension.currentValue === 2) {
+        this.page = DatatableConfig.GOAL_SIMULATION_DATATABLE;
+      }
     }
   }
 
   ngAfterViewInit() {
-   this.loaded = true;
+    this.loaded = true;
   }
 
   getActiveFormTab($event) {
@@ -58,27 +61,31 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   getTargetingInfo(event) {
-      if(event) {
-        this.targetingType =  event['targetingType'];
-        this.targetingData = event['targetingData'];
-        this.activeWizardTab = event['activeWizardTab'];
-        this.isTargetingComponent = event['isTargetingComponent'];
-      }
+    if (event) {
+      this.targetingType = event['targetingType'];
+      this.targetingData = event['targetingData'];
+      this.activeWizardTab = event['activeWizardTab'];
+      this.isTargetingComponent = event['isTargetingComponent'];
+    }
   }
 
   onTargetingLoad(event) {
-   
+
   }
 
   submitForm(event) {
-    
+
   }
 
   saveProcessedData(event) {
- 
+
   }
 
   getSimulationTargetingData(event) {
     this.simulationTargetingData = event;
+  }
+
+  toggleView($event) {
+    this.expandTable = $event;
   }
 }

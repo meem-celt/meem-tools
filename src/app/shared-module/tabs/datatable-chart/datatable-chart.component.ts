@@ -11,6 +11,7 @@ import { Subscription } from 'rxjs';
 export class DatatableChartComponent implements OnInit {
   @Input() currentTab;
   @Input() externalData;
+  @Output() public expandTable = new EventEmitter<Boolean>();
   pageId;
   chartType;
   private routeSub: Subscription;
