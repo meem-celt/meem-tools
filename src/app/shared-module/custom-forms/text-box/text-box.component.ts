@@ -88,11 +88,11 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.type) {
       switch (this.fields.metaData.type) {
         case 'number':
-          if (event.target.value.include('.')) {
-            const val = event.target.value;
-            Number(val).toFixed(val.match(this.numberPattern).length - 1 > this.decimalPlaces ? this.decimalPlaces : val.match(this.numberPattern).length - 1)
+          const val = event.target.value;
+          if (val.include('.')) {
+            Number(val).toFixed(val.match(this.numberPattern).length - 1 > this.decimalPlaces ? this.decimalPlaces : val.match(this.numberPattern).length - 1);
           } else {
-            this.form.controls[this.fields.key].setValue(Number(event.target.value));
+            this.form.controls[this.fields.key].setValue(Number(val));
           }
           break;
       }
