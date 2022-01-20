@@ -28,13 +28,12 @@ export class LineItemsComponent implements OnChanges, OnDestroy {
     if (changes.lineItems && changes.lineItems.currentValue) {
       this.lineItems = changes.lineItems.currentValue;
       if (this.lineItems.length > 0) {
-        sessionStorage.setItem('lineItem', this.lineItems[0]['id']);
+        sessionStorage.setItem('lineItem', this.lineItems[this.itemSelected]['id']);
       }
     }
   }
 
   selection(index) {
-    sessionStorage.setItem('lineItem', this.lineItems[index]['id']);
     this.lineItemSelection.emit(index);
   }
 
