@@ -100,6 +100,11 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
 
   saveProcessedData(data) {
     if (data && this.isCreateEditSimulation) {
+      if(data['dimension'] === 'Inventory') {
+          data['goal'] = null;
+      } else if (data['dimension'] === 'Goal') {
+        data['lineItem'] = null
+      }
       const forecastingDimension = [{ 'id': 1, 'name': 'Inventory' }, { 'id': 2, 'name': 'Goal' }, { 'id': 3, 'name': 'Custom' }];
       data['dimension'] = forecastingDimension.filter(el => el.name === data['dimension'])[0]['id'];
       if (this.adServer.filter(el => { el.name === data['dimension'] })[0]) {
@@ -110,7 +115,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         }
       }
 
-      data['goal'] = null;
       if (data['startDate']) {
         data['date'] = data['startDate'].split(',')[0];
       }
@@ -123,6 +127,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   }
 
   submitForm(ev) {
+    // console.log(ev)
   }
 
   checkIfFormValid($event) {

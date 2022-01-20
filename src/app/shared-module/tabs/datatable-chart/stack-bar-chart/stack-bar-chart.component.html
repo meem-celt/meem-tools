@@ -1,0 +1,17 @@
+<app-skelton-loader *ngIf="!initialLoad" height="440" backgroundAnimationColor="#E5E7EF">
+</app-skelton-loader>
+<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="initialLoad">
+    <div class="loadingAnim dashboard-chart-wrapper">
+        <app-chart-details [currentTab]="currentTab" [chartTab]="true" [externalData]="externalData"
+            class="simulation-wrapper"></app-chart-details>
+        <hr>
+        <div *ngIf="resultEmpty"
+            class="container h-100 text-center d-flex align-items-center justify-content-center flex-column">
+            <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3" />
+            <br />
+            <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this section.</span>
+        </div>
+        <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
+            [events]="revenueGraphEvents"></x-chartist>
+    </div>
+</div>

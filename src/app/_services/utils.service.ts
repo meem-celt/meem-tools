@@ -582,4 +582,39 @@ export class UtilsService {
 
     return list;
   }
+
+  setMetricParamsForSimulation(passedParams, externalData) {
+    let report_parameters = {};
+    report_parameters = passedParams['report_parameters'];
+    if (passedParams && report_parameters) {
+      if (report_parameters['date_range']) {
+        report_parameters['date_range']['start_date'] = externalData['startDate'];
+        report_parameters['date_range']['end_date'] = externalData['endDate'];
+      }
+      if (report_parameters['dimension_filters'] && Array.isArray(report_parameters['dimension_filters'])) {
+        report_parameters['dimension_filters'] = [];
+        let filterDict = {'filters' : []};
+        let filter = {
+          'field': 'dimension__name',
+          'value': '',
+          'operator_string': '=',
+          'include': true
+        }
+        if (externalData['dimension'] && externalData['dimension'] === 1) {
+          filter['value'] = 'LineItem';
+        }
+        if (externalData['dimension'] && externalData['dimension'] === 2) {
+          filter['value'] = 'Goal';
+        }
+        if (externalData['dimension'] && externalData['dimension'] === 3) {
+          filter['value'] = 'Custom';
+        }
+        filterDict['filters'].push(filter);
+        report_parameters['dimension_filters'].push(filterDict);
+      }
+    }
+
+    return {'report_parameters' : report_parameters};
+  }
+
 }

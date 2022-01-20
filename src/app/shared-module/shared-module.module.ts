@@ -168,7 +168,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
 import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
-
+import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -313,7 +313,8 @@ import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/char
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     DatatableChartComponent,
-    ChartDetailsComponent
+    ChartDetailsComponent,
+    StackBarChartComponent
   ],
   imports: [
     CommonModule,

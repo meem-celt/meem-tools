@@ -28,7 +28,7 @@ export class SimulationDetailsComponent implements OnInit {
       this.id = params['id'];
 
       if (this.id) {
-        this.apiService.getBaseURL('inventory_forecasting/forecasting/?id=' + this.id).subscribe(res => {
+        this.apiService.getSimulationData(this.id).subscribe(res => {
           if(res && res.results && res.results[0]) {
             this.simulationDetailsData = res.results[0];
             this.title = res.results[0].name;

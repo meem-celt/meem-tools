@@ -1,15 +1,3 @@
-<app-skelton-loader *ngIf="!initialLoad" height="440" backgroundAnimationColor="#E5E7EF">
-</app-skelton-loader>
-<div id="line-item-targeting-wrapper" class="white-background row rounded m-0" *ngIf="initialLoad">
-    <div class="dashboard-chart-wrapper simulation-wrapper  justify-content-center align-items-center"
-        *ngIf="!resultArrived">
-        <!-- <app-dashboard-loader></app-dashboard-loader> -->
-    </div>
-    <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
-        <app-chart-details  [currentTab]="currentTab" [chartTab]="true" class="simulation-wrapper"></app-chart-details>
-        <hr>
-        <!-- <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty> -->
-        <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
-            [events]="revenueGraphEvents"></x-chartist>
-    </div>
-</div>
+<span [ngSwitch]="chartType">
+    <app-stack-bar-chart  *ngSwitchCase="'stackBarChart'"  [currentTab]="currentTab" [pageId]="pageId" [externalData]="externalData"></app-stack-bar-chart>
+</span>

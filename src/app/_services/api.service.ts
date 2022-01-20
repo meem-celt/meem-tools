@@ -878,6 +878,10 @@ export class ApiService {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
   }
 
+  getSimulationData(data) {
+    return this.http.get<any>(this.config.voodoo + 'forecasting/?id=' + data , { headers: this.headers });
+  }
+
   createSimulation(data) {
     return this.http.post<any>(this.config.voodoo + 'forecasting/', data, { headers: this.headers });
   }
