@@ -25,6 +25,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() goalDefaultDFP: any;
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
+  @Input() resetGoal: number;
   
   existing = true;
   submit = true;
@@ -58,6 +59,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
+    }
+    if (changes.resetGoal && changes.resetGoal.currentValue) {
+      this.goalSelected = {};
     }
   }
 
@@ -185,11 +189,9 @@ export class GoalListingComponent implements OnInit, OnChanges {
   get goalName() {
     let count = 1;
     if (this.getGoals().length > 0) {
-      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)) ? Number(el['name'].slice(-1)) : this.getGoals().length)) + 1;
-      return this.data['name'] + "_" + count;
-    } else if (this.getGoals().length == 0) {
-      return this.data['name'];
+      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
     }
+    return this.data['name'] + "_" + count;
   }
 
   getProcessedData(data) {
@@ -335,8 +337,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   setGoalSelected(adserver, index) { 
-    if(adserver && this.goalSelected && this.goalSelected[adserver] && this.goalSelected[adserver]['index'] === index) {
-      // selected active goal
+    if (index === this.getSelectedGoal(adserver)) {
       return;
     }
     this.goalSelected = {};

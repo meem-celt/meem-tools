@@ -33,18 +33,18 @@
                     <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
                         (valueUpdated)="changeTab($event)" [formName]="getFormGroup"
                         [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
-                        (isFormValid)="isFormValid=$event;"></wizard-basic-detail-form>
+                        (isFormValid)="changeFormValidity($event)"></wizard-basic-detail-form>
                     <wizard-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;">
+                        (valueUpdated)="changeTab($event)" (isFormValid)="changeFormValidity($event)">
                     </wizard-delivery-details-form>
                     <wizard-bulk-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" 
                         [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
                         (tabNotmoved)="jump=$event;" (emitOverrideTitle)="title=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
                     </wizard-bulk-goal-creation>
                  <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;"></wizard-datatable-summary>
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)"></wizard-datatable-summary>
                     <wizard-targeting 
                         *ngSwitchCase="'targetingComponent'" 
                         (valueUpdated)="changeTab($event)"
@@ -68,7 +68,7 @@
                 Next
                 <span class="ml-1 icon2-chevron-right ic-10 btn-icon" [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
             </button>
-            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted"
+            <button (click)="handleTabChanged(1)" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isProcessing"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">
                 <span *ngIf="!id">Create {{ wizardTitle }}</span>
                 <span *ngIf="id">Edit {{ wizardTitle }}</span>

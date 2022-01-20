@@ -114,9 +114,13 @@ export class InfoComponent implements OnInit {
         if (data.ypos == '0' && data.xpos == '0' || data.ypos == '1' && data.xpos == '1' || data.ypos == '2' && data.xpos == '2') { return '' }
         else return 'sgt-color';
       case 'icon' : 
-        if(data[0].xpos == '0') {return 't-16 icon2-campaign'}
-        else if(data[0].xpos == '1') {return 'icon2-leads'}
-        else if(data[0].xpos == '2') {return 'icon2-goals'}
+        if (data[0]) {
+          if(data[0].xpos == '0') {return 't-16 icon2-campaign'}
+          else if(data[0].xpos == '1') {return 'icon2-leads'}
+          else if(data[0].xpos == '2') {return 'icon2-goals'}
+        } else {
+          return ''
+        }
     }
   }
 
