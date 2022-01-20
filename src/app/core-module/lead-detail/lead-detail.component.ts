@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
@@ -19,8 +19,9 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   }
 })
 
-export class LeadDetailComponent implements OnInit, OnDestroy {
+export class LeadDetailComponent implements OnInit {
   @ViewChild('title') title: ElementRef;
+  private routeSub: Subscription;
   id: number;
   data: any;
   data_dict: {};
@@ -61,9 +62,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   leadClickId:string;
   summaryPaneTab;
 
-  dataSubscription: Subscription;
-  routeSubscription: Subscription;
-  pageReloadSubscription: Subscription;
+  dataSubscription: any;
   Utility = Utility;
 
   // Mixpanel
@@ -194,15 +193,10 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.routeSubscription = this.route.params.subscribe(params => {
+    this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
 
       if (this.id) {
-        this.getLeadData();
-      }
-    });
-    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result && this.id) {
         this.getLeadData();
       }
     });
@@ -288,8 +282,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   ngOnDestroy() {
     localStorage.removeItem('leadId');
     this.dataSubscription.unsubscribe();
-    this.routeSubscription.unsubscribe();
-    this.pageReloadSubscription.unsubscribe();
   }
 
   reloadComponent(event) {
