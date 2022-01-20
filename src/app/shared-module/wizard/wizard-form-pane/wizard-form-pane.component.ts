@@ -1,5 +1,8 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 
 @Component({
   selector: 'app-wizard-form-pane',
@@ -7,7 +10,12 @@ import { FormGroup } from '@angular/forms';
   styleUrls: ['./wizard-form-pane.component.scss']
 })
 export class WizardFormPaneComponent {
-  @Output() public tabChanged = new EventEmitter<String>();
+
+  form: FormGroup;
+  formValid: boolean = false;
+  nextClicked: boolean = false;
+  isUpdate: boolean = false;
+
   @Input() public name;
   @Input() public id;
   @Input() public index;
@@ -17,18 +25,17 @@ export class WizardFormPaneComponent {
   @Input() public displayData;
   @Input() public disable: boolean;
   @Input() public isDuplicateData: boolean;
-  @Input() submit: number;
-  form: FormGroup;
-  formValid: boolean = false;
-  nextClicked: boolean = false;
-  isUpdate: boolean = false;
+  @Output() public tabChanged = new EventEmitter<String>();
+  preset = 'LineItemTargetingPreset';
   page: string;
   isReset = false;
   isAction = true;
   isProcessing = false;
   leadType = 'direct';
 
-  constructor() { }
+  constructor(private dataShare: DataShareService, private fieldCS: FieldControlService) {
+    this.page = DatatableConfig.LINE_ITEM_DETAIL;
+  }
 
   ngOnChanges(changes) {
     if (changes && changes.index && changes.index.currentValue !== changes.index.previousValue) {
