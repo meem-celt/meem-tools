@@ -144,5 +144,6 @@ export class LineItemsComponent implements OnChanges, OnDestroy {
 
   ngOnDestroy(): void {
     sessionStorage.removeItem('lineItem');
+    sessionStorage.removeItem('fixedValue');
   }
 }

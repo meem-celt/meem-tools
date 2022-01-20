@@ -32,6 +32,7 @@ import { ToggleField } from '../toggle-field/toggle-field';
 import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
 import { CheckboxField } from '../checkbox/checkbox.field';
+import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
 import { format, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
@@ -205,6 +206,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.checkbox):
         control = new CheckboxField(field);
+        break;
+      case (InputFieldConfig.percentageCalculator):
+        control = new PercentageCalculatorField(field);
         break;
       default:
         control = null;
@@ -511,13 +515,6 @@ export class FieldControlService {
             }
           }
           break;
-        case (InputFieldConfig.discountCalculator):
-          if (field['metaData']['fixedValue']) {
-            values[field['key']] = Number(((formValue[field['key']] / formValue[field['metaData']['parentField']]) * 100).toFixed(0));
-          } else {
-            values[field['key']] = formValue[field['key']];
-          }
-          break;
         default:
           if (field['metaData']['forAPI']) {
             values[field['metaData']['forAPI']] = formValue[field['key']]['id'];
@@ -619,13 +616,6 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.imageUpload):
           if (formValue[field['key']] && typeof formValue[field['key']] != "string") {
-            values[field['key']] = formValue[field['key']];
-          }
-          break;
-        case (InputFieldConfig.discountCalculator):
-          if (field['metaData']['fixedValue']) {
-            values[field['key']] = Number(((formValue[field['key']] / formValue[field['metaData']['parentField']]) * 100).toFixed(0));
-          } else {
             values[field['key']] = formValue[field['key']];
           }
           break;

@@ -1,11 +1,10 @@
 <div [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" class="text-uppercase ts6 d-flex justify-content-between">
+    <label [attr.for]="fields.key" class="text-uppercase ts6">
         <div class="d-flex align-items-center">{{ fields.label }}<app-label-tooltip [fields]="fields" [form]="form">
             </app-label-tooltip><span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></div>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.metaData.secondLabel">{{ fields.metaData.secondLabel }}</span>
     </label>
-    <div class="input-group" *ngIf="!fields.metaData.fixedValue">
+    <div class="input-group">
         <input class="form-control input-field" [type]="'text'" [id]="fields.key"
             [ngClass]="{'error':form.get(fields.key).errors?.customError }" [placeholder]="fields.placeHolder"
             [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
@@ -17,18 +16,5 @@
         <div [ngClass]="!fields.metaData['discountMode'] ? 'pl-0' : ''" class="input-group-append h-40">
             %
         </div>
-    </div>
-    <div class="input-group" *ngIf="fields.metaData.fixedValue">
-        <input
-            [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':form.get(fields.key).errors?.customError }"
-            [type]="'number'" class="form-control input-field discount-field text-left fixed-value"
-            [disabled]="!fields.metaData['discountMode']" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}"
-            (input)="handleDiscountChange($event)" />
-        <div [ngClass]="!fields.metaData['discountMode'] ? 'pl-0' : ''" class="input-group-append h-40 fixed-value">
-            %
-        </div>
-        <input class="form-control input-field text-right" [type]="'text'" [id]="fields.key"
-            [ngClass]="{'error':form.get(fields.key).errors?.customError }" [placeholder]="fields.placeHolder"
-            [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
     </div>
 </div>

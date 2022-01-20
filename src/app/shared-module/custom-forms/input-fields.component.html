@@ -1,5 +1,5 @@
 <div [formGroup]="form" *ngIf="fields">
-    <div *ngIf="!isRemoved" [hidden]="isHidden" [ngSwitch]="fields.controlType">
+    <div [hidden]="isHidden" [ngSwitch]="fields.controlType">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form" [rowForm]="rowForm"></app-text-box>
         <app-multi-select-checkbox-dropdown *ngSwitchCase="'multiSelectCheckboxDropdown'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown>
         <app-multi-select-checkbox-dropdown-togglable *ngSwitchCase="'multiSelectCheckboxDropdownTogglable'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown-togglable>
@@ -31,5 +31,6 @@
         <app-contact-field *ngSwitchCase="'contact'" [fields]="fields" [form]="form"></app-contact-field>
         <app-boolean-checkbox *ngSwitchCase="'booleanCheckbox'" [fields]="fields" [form]="form"></app-boolean-checkbox>
         <app-checkbox *ngSwitchCase="'checkbox'" [fields]="fields" [form]="form"></app-checkbox>
+        <app-percentage-calculator *ngSwitchCase="'percentageCalculator'" [fields]="fields" [form]="form"></app-percentage-calculator>
     </div>
 </div>

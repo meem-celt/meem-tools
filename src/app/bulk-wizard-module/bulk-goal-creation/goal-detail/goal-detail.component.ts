@@ -93,6 +93,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined)
         && (this.goalSelection.existing === null || this.goalSelection.existing === undefined)
         && (this.goalSelection.goalIndex === null || this.goalSelection.goalIndex === undefined)) {
+        sessionStorage.removeItem('fixedValue');
         this.goalSelection.adserver = this.adserverSelection;
         this.goalSelection.goalIndex = this.goalIndex;
         this.goalSelection.existing = this.existing;
@@ -284,5 +285,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     if (this.goalTemplateSubscription) {
       this.goalTemplateSubscription.unsubscribe();
     }
+    sessionStorage.removeItem('fixedValue');
   }
 }
