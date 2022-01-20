@@ -1,8 +1,11 @@
 <div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown 
 [ngClass]="fields.metaData && fields.metaData['isHidden'] ? 'd-none': 'd-block'">
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">
+        <div class="d-flex align-items-center">{{ fields.label }}
+            <app-label-tooltip [fields]="fields" [form]="form"></app-label-tooltip>
+            <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span>
+            <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+        </div>
     </label>
     <div (clickOutside)="show = false;">
         <input type="hidden" [formControlName]="fields.key">
