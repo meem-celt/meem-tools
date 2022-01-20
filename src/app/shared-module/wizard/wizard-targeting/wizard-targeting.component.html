@@ -1,0 +1,4 @@
+<app-targeting [targetingData]="targetingJSON" [presetShowDropDown]="false" [isReset]="false" 
+    [submitTrigger]="submit" [insideWizard]="'true'" (targetingDataChange)="submitForm($event)"
+    (formLoad)="targetingLoad.emit($event)" [loaderPosition]="loaderPosition" 
+    [isDuplicateData]="isDuplicateData"></app-targeting>

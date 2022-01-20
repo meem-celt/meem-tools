@@ -9,6 +9,7 @@ import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.serv
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-line-item-detail',
@@ -42,7 +43,9 @@ export class LineItemDetailComponent implements OnInit {
   loaded = false;
   metaDataLoaded = false;
   preset = 'LineItemTargetingPreset';
-  dataSubscription: any;
+  dataSubscription: Subscription;
+  routeSubscription: Subscription;
+  pageReloadSubscription: Subscription;
   summaryData;
   isTargeting;
   goalPaneToggle: boolean;
@@ -114,13 +117,21 @@ export class LineItemDetailComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.route.params.subscribe(params => {
+    this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
 
       if (this.id) {
         this.getData();
         this.getMetaData();
         this.getLineItemDetails();
+      }
+    });
+    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result && this.id) {
+        this.getData();
+        this.getMetaData();
+        this.getLineItemDetails();
+        this.counter++;
       }
     });
   }
@@ -226,5 +237,7 @@ export class LineItemDetailComponent implements OnInit {
 
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
+    this.routeSubscription.unsubscribe();
+    this.pageReloadSubscription.unsubscribe();
   }
 }
