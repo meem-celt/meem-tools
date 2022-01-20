@@ -359,6 +359,15 @@ export class FieldControlService {
                 endTime = field.metaData['range_keys']['end_dateTime'];
                 startDate = new Date(value[startKey]);
                 endDate = new Date(value[endKey]);
+                let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
+                if (!regex.test(value[startKey])) {
+                  startDate.setHours('00');
+                  startDate.setMinutes('00');
+                }
+                if (!regex.test(value[endKey])) {
+                  endDate.setHours('11');
+                  endDate.setMinutes('59');
+                }
               } else {
                 startKey = field.metaData['range_keys']['start_date'];
                 startTime = field.metaData['range_keys']['start_time'];
@@ -369,11 +378,12 @@ export class FieldControlService {
                   if (value[startTime]) {
                     let startHours = value[startTime].split(':')[0];
                     let startMins = value[startTime].split(':')[1];
-                    let startSecs = value[startTime].split(':')[2];
   
                     startDate.setHours(startHours);
                     startDate.setMinutes(startMins);
-                    startDate.setSeconds(startSecs);
+                  } else {
+                    startDate.setHours('00');
+                    startDate.setMinutes('00');
                   }
                 }
                 if (value.hasOwnProperty(endKey)) {
@@ -381,11 +391,12 @@ export class FieldControlService {
                   if (value[endTime]) {
                     let endHours = value[endTime].split(':')[0];
                     let endMins = value[endTime].split(':')[1];
-                    let endSecs = value[endTime].split(':')[2];
 
                     endDate.setHours(endHours);
                     endDate.setMinutes(endMins);
-                    endDate.setSeconds(endSecs);
+                  } else {
+                    endDate.setHours('11');
+                    endDate.setMinutes('59');
                   }
                 }
               }
