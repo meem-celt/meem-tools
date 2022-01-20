@@ -231,7 +231,7 @@ export class StackBarChartComponent implements OnInit {
                   if (str_value.length > 4) {
                     str_value = str_value.substring(0, str_value.length - 1);
                   }
-                  return `<span class ="programmatic-label ct-label ct-vertical ct-start">${str_value} ${this.max_currency.symbol}</span>`;
+                  return `<span class ="programmatic-label ct-label ct-vertical ct-start text-nowrap">${str_value} ${this.max_currency.symbol}</span>`;
                 }
               }
               this.XAxisLabelMonth = '';
