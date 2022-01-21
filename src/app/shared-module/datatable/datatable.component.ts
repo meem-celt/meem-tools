@@ -1220,6 +1220,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       id = id.join(',');
       this.service.bulkArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
         this.dataShare.closeDialogBox();
+        this.utilService.setToast(this.footerTitle + 's archived successfully', 'success');
         this.fetch(this.offset, true);
       }, error => {
         this.dataShare.closeDialogBox();
@@ -1233,6 +1234,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     } else {
       this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
         this.dataShare.closeDialogBox();
+        this.utilService.setToast(this.footerTitle + ' archived successfully', 'success');
         this.fetch(this.offset, true);
       }, error => {
         this.dataShare.closeDialogBox();
@@ -1248,6 +1250,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   delete(id: string, url: string) {
     this.service.deleteDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
+      this.utilService.setToast(this.footerTitle + ' deleted successfully', 'success');
       this.fetch(this.offset, true);
     }, error => {
       this.dataShare.closeDialogBox();
@@ -1262,6 +1265,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   unarchive(id: string, url: string) {
     this.service.unArchiveDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
+      this.utilService.setToast(this.footerTitle + ' unarchived successfully', 'success');
       this.fetch(this.offset, true);
     }, error => {
       this.dataShare.closeDialogBox();
