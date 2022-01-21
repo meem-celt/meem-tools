@@ -25,6 +25,11 @@ export class SnackbarComponent {
   }
 
   add(snack) {
+    let existing = this.snacks.filter(snackElem => (snackElem.msg === snack.msg || (!snack.msg && snackElem.html === snack.html)));
+    if (existing.length > 0) {
+      this.remove(existing[0].id);
+    }
+
     let timeout;
     const id = this.uuid();
 
@@ -63,9 +68,9 @@ export class SnackbarComponent {
       if (snack.timeoutObj) {
         clearTimeout(snack.timeoutObj);
       }
-    }
 
-    this.snacks = this.snacks.filter(obj => obj.id !== id);
+      this.snacks = this.snacks.filter(obj => obj.id !== id);
+    }
   }
 
   clear() {
