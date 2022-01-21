@@ -275,6 +275,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
         }
       }
     }
+    // 2nd tab add new goal
     this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
     .subscribe((result) => {
       if (result) {
