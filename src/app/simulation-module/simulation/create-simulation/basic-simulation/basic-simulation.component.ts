@@ -40,6 +40,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   isCreateEditSimulation = false;
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
+  @Output() public submitTargeting = new EventEmitter<{}>();
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
@@ -79,56 +80,68 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   }
 
   switchBetweenTabs(tab, i) {
-    if (tab) {
-      this.activeWizardTab = this.wizardTabs[i];
-      this.activeTab = this.wizardTabs[i].name;
-      this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : ''
-      let data = {
-        "server": { "name": "DFP" }
+    setTimeout(res => {
+      if (tab) {
+        this.activeWizardTab = this.wizardTabs[i];
+        this.activeTab = this.wizardTabs[i].name;
+        this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : ''
+        let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+        let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+        wizard['server'] = { "name": "DFP" };
+        wizardProcessed['server'] = "DFP";
+        sessionStorage.setItem("wizard", JSON.stringify(wizard));
+        this.simulationDetailsData = wizard;
+
+        this.getActiveFormTab.emit(this.activeWizardTab);
+        let targetingInfo = {
+          'targetingType': i === 1 ? this.targetingType : '',
+          'targetingData': i === 1 ? this.targetingData : '',
+          'activeWizardTab': i === 1 ? this.activeWizardTab : '',
+          'isTargetingComponent': i === 1 ? true : false
+        }
+        this.targetingInfo.emit(targetingInfo);
+        this.initialLoad = true;
+        this.submit = false;
       }
-      sessionStorage.setItem("wizard", JSON.stringify(data));
-      this.getActiveFormTab.emit(this.activeWizardTab);
-      let targetingInfo = {
-        'targetingType': i === 1 ? this.targetingType : '',
-        'targetingData': i === 1 ? this.targetingData : '',
-        'activeWizardTab': i === 1 ? this.activeWizardTab : '',
-        'isTargetingComponent': i === 1 ? true : false
-      }
-      this.targetingInfo.emit(targetingInfo);
-      this.initialLoad = true;
-    }
+    }, 500)
   }
 
   saveProcessedData(data) {
-    if (data && this.isCreateEditSimulation) {
-      if(data['dimension'] === 'Inventory') {
+    if (data) {
+      if (this.isCreateEditSimulation) {
+        if (data['dimension'] === 'Inventory') {
           data['goal'] = null;
-      } else if (data['dimension'] === 'Goal') {
-        data['lineItem'] = null
-      }
-      const forecastingDimension = [{ 'id': 1, 'name': 'Inventory' }, { 'id': 2, 'name': 'Goal' }, { 'id': 3, 'name': 'Custom' }];
-      data['dimension'] = forecastingDimension.filter(el => el.name === data['dimension'])[0]['id'];
-      if (this.adServer.filter(el => { el.name === data['dimension'] })[0]) {
-        data['ad_server'] = this.adServer.filter(el => { el.name === data['dimension'] })[0]['id'];
-      } else {
-        if (data['ad_server'] === 'GAM') {
-          data['ad_server'] = 1;
+        } else if (data['dimension'] === 'Goal') {
+          data['lineItem'] = null
         }
-      }
+        const forecastingDimension = [{ 'id': 1, 'name': 'Inventory' }, { 'id': 2, 'name': 'Goal' }, { 'id': 3, 'name': 'Custom' }];
+        data['dimension'] = forecastingDimension.filter(el => el.name === data['dimension'])[0]['id'];
+        if (this.adServer.filter(el => { el.name === data['dimension'] })[0]) {
+          data['ad_server'] = this.adServer.filter(el => { el.name === data['dimension'] })[0]['id'];
+        } else {
+          if (data['ad_server'] === 'GAM') {
+            data['ad_server'] = 1;
+          }
+        }
 
-      if (data['startDate']) {
-        data['date'] = data['startDate'].split(',')[0];
+        if (data['startDate']) {
+          data['date'] = data['startDate'].split(',')[0];
+        }
+        this.service.createSimulation(data).subscribe(res => {
+          this.isCreateEditSimulation = false;
+        }, err => {
+          this.isCreateEditSimulation = false;
+        });
+      } else {
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
       }
-      this.service.createSimulation(data).subscribe(res => {
-        this.isCreateEditSimulation = false;
-      }, err => {
-        this.isCreateEditSimulation = false;
-      });
     }
   }
 
   submitForm(ev) {
-    // console.log(ev)
+    if (ev) {
+      sessionStorage.setItem("wizard", JSON.stringify(ev));
+    }
   }
 
   checkIfFormValid($event) {
@@ -142,9 +155,14 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   onSubmit() {
     this.submit = true;
     this.isCreateEditSimulation = true;
+    this.submitTargeting.emit(true)
   }
 
   onTargetingLoad(ev) {
+
+  }
+
+  ngOnDestroy() {
 
   }
 

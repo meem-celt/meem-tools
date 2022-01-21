@@ -27,8 +27,8 @@ export class CreateSimulationComponent implements OnInit {
   simulationTargetingData;
   isTargetingComponent = false;
   expandTable = false;
-
   loaded = true;
+  isTargetingSubmit = false;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
@@ -42,6 +42,8 @@ export class CreateSimulationComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
+    sessionStorage.setItem("wizard", JSON.stringify({}));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -74,7 +76,7 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   submitForm(event) {
-
+    this.simulationTargetingData = event;
   }
 
   saveProcessedData(event) {
