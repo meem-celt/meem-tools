@@ -104,6 +104,7 @@ export class CreativesListComponent {
       } else {
         this.setActiveFileIndex(0);
       }
+      this.dataShare.closeDialogBox();
     }
   }
 
