@@ -61,6 +61,53 @@ export class IconHtmlPipe implements PipeTransform {
             <span class="icon2-agency  ${customClasses ? customClasses : ''}"></span>
             `
         break;
+      
+      case "Queued":
+      case "queued":
+      case "QUEUED":    
+        html = `
+            <span class="icon3-pending-in-queue ${customClasses ? customClasses : ''}"></span>
+            `
+        break;
+        
+      case "Failed":
+      case "failed":
+      case "FAILED":          
+        html = `
+            <span class="icon3-rejected  ${customClasses ? customClasses : ''}"></span>
+            `
+        break;
+
+      case "Ready":
+      case "ready":
+      case "READY":  
+        html = `
+        <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
+            `
+        break;  
+
+      case "Success":
+      case "success":
+      case "SUCCESS":  
+        html = `
+        <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
+            `
+        break;  
+        
+      case "Inventory Available":
+      case "Goal Available": 
+        html = `
+            <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
+            `
+        break; 
+        
+          
+      case "Inventory Not Available":
+      case "Goal Not Available":
+        html = `
+        <span class="icon2-failed" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+            `
+        break;       
         
       default:
         html = `
