@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { Utility } from 'src/app/_helper/utils';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -56,12 +57,13 @@ export class TopHalfActionComponent implements OnInit {
     });
   }
 
+  reconcilePane() {
+    //open recon side pane in lead and goal detail page
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
+  }
+  
   dynamicFunction(name: string) {
     this[name]();
-  }
-
-  reconcilePane() {
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
   duplicateEntity() {

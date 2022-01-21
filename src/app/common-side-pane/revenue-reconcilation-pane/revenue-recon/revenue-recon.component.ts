@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, EventEmitter, Output } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs/internal/Subject';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
@@ -13,6 +13,7 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
   animations: [topHalfLoadingAnimation]
 })
 export class RevenueReconComponent implements OnInit {
+  @Output() public cancelTrigger = new EventEmitter<any>();
   @Input() pageId: number;
   @Input() contextName: string;
   @Input() goalId: string;
@@ -46,7 +47,17 @@ export class RevenueReconComponent implements OnInit {
             this.revenueDataFetch = true;
           }, 200);
         });
-        this.getData(this.pageId);
+        this.getData(this.pageId,'getGoalListByLead');
+      } else if(this.pageName === 'Campaign'){
+        this.service.getCampaignReconReport(this.pageId).subscribe(res => {
+          this.totalRevenueData = res.total;
+          this.monthlyRevenueData = res.monthlyRevenueData;
+          this.revenueNumberFormatting();
+          setTimeout(() => {
+            this.revenueDataFetch = true;
+          }, 200);
+        });
+        this.getData(this.pageId,'getGoalListByCamapign');
       } else {
         this.getGoalReconData(this.pageId);
       }
@@ -74,10 +85,10 @@ export class RevenueReconComponent implements OnInit {
     }
   }
 
-  getData(id) {
+  getData(id,api) {
     const queryString = '&'.concat(this.param, '=', id.toString());
     this.service.getGoalDeliveryData(queryString)
-      this.service.getGoalListByLead(id).subscribe(result => {
+      this.service[api](id).subscribe(result => {
         this.deliveryData = result.results.filter(function (el) {
           if (el && el.revenue && 'left' in el.revenue) {
             let max = Math.max.apply(null, [el.revenue.left, el.revenue.right]);
@@ -115,5 +126,9 @@ export class RevenueReconComponent implements OnInit {
       this.goalDetailDataFetch = false;
       this.getGoalReconData(this.pageId);
     }
+  }
+
+  cancel() {
+    this.cancelTrigger.emit(false);
   }
 }

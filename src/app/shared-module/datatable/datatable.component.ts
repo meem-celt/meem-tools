@@ -845,6 +845,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let id = this.getRowId(event.id);
     let url = this.getEndActionUrl();
     switch (event.type) {
+      
       case (DatatableConfig.COMMENT):
         this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
         break;
@@ -915,18 +916,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.LEADRECON):
-        const leadPaneConfig = this.getPaneData(event);
-        if (leadPaneConfig && leadPaneConfig.id && leadPaneConfig.name) {
-          this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': leadPaneConfig.id, 'name': leadPaneConfig.name, 'page': 'leadDetail' });
-        }
-        break;
-
       case (DatatableConfig.GOALRECON):
-        const goalPaneConfig = this.getPaneData(event);
-        if (goalPaneConfig && goalPaneConfig.id && goalPaneConfig.name) {
-          this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': goalPaneConfig.id, 'name': goalPaneConfig.name, 'page': 'goalDetail' });
-        }
-        break;
+      case (DatatableConfig.CAMPAIGNRECON):
+          const configName = this.getPaneData(event);
+          const configPage = this.getReconType(event.type);
+          if (configName && configName.id && configName.name) {
+            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': configName.id, 'paneType': DatatableConfig.REVENUEPANE, 'name': configName.name, 'page': configPage });
+          }
+          break;
 
       case (DatatableConfig.APPROVALPANE):
         this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
@@ -964,6 +961,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     });
   }
 
+  getReconType(type: string) {
+    switch(type){
+      case(DatatableConfig.LEADRECON): return 'leadDetail';
+      case(DatatableConfig.CAMPAIGNRECON): return 'campaignDetail';
+      case(DatatableConfig.GOALRECON): return 'goalDetail';
+    }
+  }
+  
   getIdFromMetadData(event, action) {
     if (this.hoverIcons && this.hoverIcons[0] && this.hoverIcons[0].metaData && this.hoverIcons[0].metaData.id) {
       return event.row[this.hoverIcons[0].metaData.id];

@@ -518,6 +518,10 @@ export class ApiService {
     return this.http.get<any>(this.config.reports + 'reconReport/' + goalId + '/', { headers: this.headers })
   }
 
+  getCampaignReconReport(id: any): Observable<any> {
+    return this.http.get<any>(this.config.reports + 'reconReportByCampaign/' + id + '/', { headers: this.headers })
+  }
+
   getTicketTimeline(id): Observable<any> {
     return this.http.get<any>(this.config.ticket + id + '/ticket_timeline/', { headers: this.headers });
   }
@@ -530,7 +534,7 @@ export class ApiService {
     return this.http.get<any>(this.config.reports + 'reconReportHistory/?' + params, { headers: this.headers })
   }
 
-  getreconReportHistoryByLead(params): Observable<any> {
+  getreconReportHistory(params): Observable<any> {
     return this.http.get<any>(this.config.goal + '?' + params + '&fields=id,name,modified_date&ordering=-modified_date', { headers: this.headers })
   }
 
@@ -560,6 +564,10 @@ export class ApiService {
 
   getGoalListByLead(id): Observable<any> {
     return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&lineItem__lead=' + id, { headers: this.headers })
+  }
+
+  getGoalListByCamapign(id): Observable<any> {
+    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&campaign=' + id, { headers: this.headers })
   }
 
   postGenericAttachments(data): Observable<any> {

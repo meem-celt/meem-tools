@@ -71,7 +71,7 @@ export class UtilsService {
     return timeout;
   }
 
-  setToast(msg,msgType) {
+  setToast(msg,msgType,extraOptions?: any) {
     this.snackbarService.add({
       msg: msg,
       action: [
@@ -81,7 +81,8 @@ export class UtilsService {
             this.snackbarService.remove(snack);
           }
         }],
-      timeout: this.getToasterTimeout(msgType)
+      timeout: this.getToasterTimeout(msgType),
+      ...extraOptions
     });
   }
 
