@@ -14,6 +14,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class BasicSimulationComponent implements OnInit, OnChanges {
   @Input() buttonConfig;
   @Input() simulationTargetingData;
+  @Input() simulationDetailsData;
   form_name = 'createInventorySimulation';
   formName = 'createInventorySimulation';
   pageName = 'createInventorySimulation';

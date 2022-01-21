@@ -4,6 +4,7 @@
             <app-basic-simulation [buttonConfig]="buttonConfig" class="px-0 rounded" style="background-color: white;"
                 (getActiveFormTab)="getActiveFormTab($event)"
                 [simulationTargetingData]="simulationTargetingData"
+                [simulationDetailsData]="simulationDetailsData"
                 (targetingInfo)="getTargetingInfo($event)"
                 class="col-3"
                 [style.display] = "expandTable ? 'none' : 'block'">

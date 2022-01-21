@@ -170,15 +170,15 @@ export class StackBarChartComponent implements OnInit {
               /* If this is the first graph, add labels */
               if (this.revenueGraphData.labels.length === 0) {
                 // Get the current year and add all days.
-                dateRangeCount = this.isExpandable ? dateRangeCount : 15;
                 for (let i = 0; i <= dateRangeCount - 1; i++) {
                   let date = new Date(this.endDateRange);
                   let label = sub(new Date(date), { days: i });
                   this.revenueGraphLabels.push(format(label, 'yyyy-MM-dd'));
                   newGraphLabels.push(format(label, 'yyyy-MM-dd'));
                 }
-                this.revenueGraphData.labels = newGraphLabels.reverse();
-                this.revenueGraphLabels = this.revenueGraphLabels.reverse();
+                this.revenueGraphData.labels = (newGraphLabels.reverse()).slice(0, this.isExpandable ? dateRangeCount : 15);
+                this.revenueGraphLabels = (this.revenueGraphLabels.reverse()).slice(0, this.isExpandable ? dateRangeCount : 15);;
+               
               }
               let revenueGraphList = [];
               for (let i = 0; i <= metricsLength - 1; i++) {
@@ -297,6 +297,7 @@ export class StackBarChartComponent implements OnInit {
 
   isExpandableEvent(event) {
     this.expandable.emit(event);
+    this.isExpandable = event;
     this.initialLoad = false;
     this.revenueGraphData = { series: [], labels: [] };
     this.revenueGraphLabels = [];

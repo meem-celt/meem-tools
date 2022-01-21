@@ -14,14 +14,14 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   @Input() dataTableId;
   @Input() chartTab;
   @Input() externalData;
+  @Input() expand:Boolean = false;
   @Output() public expandable = new EventEmitter<Boolean>();
-  isExpandable : Boolean = false;
+  isExpandable:Boolean = false;
   extraKeyMapping;
   passedParams = {};
   metricData = {};
   initialLoad = false;
   resultEmpty = false;
-  expand = false;
   private routeSub: Subscription;
   constructor(private apiService: ApiService,
     private route: ActivatedRoute,

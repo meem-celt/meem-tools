@@ -16,27 +16,12 @@
         <div class="h-100" [ngSwitch]="activeWizardTab.controlType">
             <div *ngSwitchCase="'basicDetailsComponent'">
                 <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
-                    (processedValues)="saveProcessedData($event)" (values)="submitForm($event)"
-                    (isFormValid)="checkIfFormValid($event)"></app-common-form>
+                    [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
+                    (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"></app-common-form>
             </div>
             <app-simulation-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="targetingData"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"
                 [simulationTargetingData]="simulationTargetingData"></app-simulation-targeting>
-            <!-- <single-entity-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="targetingData"
-                [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"
-                (targetingLoad)="onTargetingLoad($event)">
-            </single-entity-targeting> -->
-            <!-- 
-            <single-entity-targeting 
-                *ngSwitchCase="'targetingComponent'" 
-                (valueUpdated)="changeTab($event)"
-                [submit]="submit"
-                [id]="id"
-                [targetingData]="displayData" 
-                [targetingType]="targetingType"
-                [tabMeta]="activeWizardTab.meta"
-                (targetingLoad)="onTargetingLoad($event)">
-            </single-entity-targeting> -->
         </div>
     </div>
     <footer class="footer mt-4 mb-2 pt-3">
