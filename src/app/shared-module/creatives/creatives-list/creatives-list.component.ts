@@ -92,7 +92,7 @@ export class CreativesListComponent {
           this.creativesService.reloadPageAndTab();
         }).catch(error => {
           this.dataShare.closeDialogBox();
-          this.utilService.setToast('Ad could not be deleted', 'error');
+          this.utilService.setToast('Ad could not be deleted as it has been pushed.', 'error');
         });
     } else {
       this.overallForm.removeAt(index);
