@@ -22,9 +22,9 @@ export class CreateSimulationComponent implements OnInit {
   @Input() simulationDetailsData;
   @Input() buttonConfig = { "formName": "createInventorySimulation" };
   activeWizardTab;
-  targetingData = {};
+  simulationTargetingData = {};
+  simulationTargetingWizardProcessed = {};
   targetingType;
-  simulationTargetingData;
   isTargetingComponent = false;
   expandTable = false;
   loaded = true;
@@ -65,22 +65,22 @@ export class CreateSimulationComponent implements OnInit {
   getTargetingInfo(event) {
     if (event) {
       this.targetingType = event['targetingType'];
-      this.targetingData = event['targetingData'];
       this.activeWizardTab = event['activeWizardTab'];
       this.isTargetingComponent = event['isTargetingComponent'];
     }
   }
 
   onTargetingLoad(event) {
-
+   //     console.log(event)
   }
 
   submitForm(event) {
     this.simulationTargetingData = event;
+    //console.log(event)
   }
 
   saveProcessedData(event) {
-
+    //    console.log(event)
   }
 
   getSimulationTargetingData(event) {
@@ -89,5 +89,21 @@ export class CreateSimulationComponent implements OnInit {
 
   toggleView($event) {
     this.expandTable = $event;
+  }
+
+  isTargetingDataSubmit(event) {
+    this.isTargetingSubmit = event; 
+    setTimeout(res => {
+      this.isTargetingSubmit = false; 
+    },500);
+  }
+
+  getUpdatedTargetingData($event) {
+    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    if(wizardProcessed && wizardProcessed['targetingJSON']) {
+      this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON'];
+      this.simulationTargetingData = wizard['targetingJSON'];
+    }
   }
 }

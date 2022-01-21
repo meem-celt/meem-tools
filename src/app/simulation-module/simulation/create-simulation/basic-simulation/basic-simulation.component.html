@@ -1,15 +1,10 @@
 <app-skelton-loader *ngIf="!initialLoad" height="695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
 </app-skelton-loader>
 <form [formGroup]="form" class="rounded revenue px-4 py-2" *ngIf="initialLoad">
-    <!-- <div class="row mx-0 my-2"> 
-        <div class="col-sm-10 d-flex flex-column p-0 py-1 t-14 d-color" *ngFor="let tab of wizardTabs">
-            {{tab.title}}
-        </div>
-    </div> -->
     <div class="pane-tabs d-flex flex-row">
         <div class="mt-4 t-14 pb-2 text-nowrap mr-4" *ngFor="let tab of wizardTabs; let i = index">
             <span class="cursor ts6" [ngClass]="activeTab === tab.name ? 'active': 'cove-gray-color'"
-                (click)="switchBetweenTabs(tab,i);submit=true">{{tab.displayName}}</span>
+                (click)="updateDataOnTabsSwitch(activeWizardTab);switchBetweenTabs(tab,i)">{{tab.displayName}}</span>
         </div>
     </div>
     <div *ngIf="activeWizardTab">
@@ -17,10 +12,9 @@
             <div *ngSwitchCase="'basicDetailsComponent'">
                 <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
                     [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
-                    (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"
-                   ></app-common-form>
+                    (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"></app-common-form>
             </div>
-            <app-simulation-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="targetingData"
+            <app-simulation-targeting *ngSwitchCase="'targetingComponent'"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"
                 [simulationTargetingData]="simulationTargetingData"></app-simulation-targeting>
         </div>

@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { Route } from '@angular/router';
+import { Route, Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -14,6 +14,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class BasicSimulationComponent implements OnInit, OnChanges {
   @Input() buttonConfig;
   @Input() simulationTargetingData;
+  @Input() simulationTargetingWizardProcessed;
   @Input() simulationDetailsData;
   form_name = 'createInventorySimulation';
   formName = 'createInventorySimulation';
@@ -33,7 +34,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   activeWizardTab;
   activeTab;
   targetingType;
-  targetingData = {};
   adServer = [];
   submit = false;
   isFormValid = false;
@@ -44,7 +44,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
-    private fieldCS: FieldControlService) {
+    private fieldCS: FieldControlService,
+    private router: Router) {
     this.form = this.fieldCS.toFormGroup([]);
   }
 
@@ -84,26 +85,32 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
       if (tab) {
         this.activeWizardTab = this.wizardTabs[i];
         this.activeTab = this.wizardTabs[i].name;
-        this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : ''
         let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
         let wizard = JSON.parse(sessionStorage.getItem("wizard"));
         wizard['server'] = { "name": "DFP" };
         wizardProcessed['server'] = "DFP";
+        if(wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
+          wizard['targetingJSON'] = this.simulationTargetingData;
+          wizardProcessed['targetingJSON']  = this.simulationTargetingWizardProcessed;
+        }
         sessionStorage.setItem("wizard", JSON.stringify(wizard));
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
         this.simulationDetailsData = wizard;
 
-        this.getActiveFormTab.emit(this.activeWizardTab);
+        if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') { 
+          this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : '';
+        }
         let targetingInfo = {
           'targetingType': i === 1 ? this.targetingType : '',
-          'targetingData': i === 1 ? this.targetingData : '',
           'activeWizardTab': i === 1 ? this.activeWizardTab : '',
           'isTargetingComponent': i === 1 ? true : false
         }
         this.targetingInfo.emit(targetingInfo);
         this.initialLoad = true;
         this.submit = false;
+        this.getActiveFormTab.emit(this.activeWizardTab);
       }
-    }, 500)
+    }, 1000);
   }
 
   saveProcessedData(data) {
@@ -127,8 +134,12 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         if (data['startDate']) {
           data['date'] = data['startDate'].split(',')[0];
         }
+        // this.service.setSimulationForcastTargeting({'targeting_dict' : {"custom_parameter_targeting":[],"frequencyCapping":[{"impressions":"2","time":"2","timeUnit":2}],"inventoryTargeting":{"allowedAdUnits":[3923]},"geoTargeting":{},"keyValueTargeting":[],"deviceCategoryTargeting":{},"devicecapability":{},"mobileDeviceTargeting":{},"dayPartTargeting":{"timeZone":"","dayParts":[]},"videoPositionTargeting":{"targetedPositions":[]}}}).subscribe(res => {
+        //   console.log(res);
+        // })
         this.service.createSimulation(data).subscribe(res => {
           this.isCreateEditSimulation = false;
+          this.router.navigate(['/simulation']);
         }, err => {
           this.isCreateEditSimulation = false;
         });
@@ -155,9 +166,22 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   onSubmit() {
     this.submit = true;
     this.isCreateEditSimulation = true;
-    this.submitTargeting.emit(true)
+    this.submitTargeting.emit(true);
   }
-
+  
+  updateDataOnTabsSwitch(activeWizardTab) {
+    if (activeWizardTab && activeWizardTab.controlType) {
+      switch (activeWizardTab.controlType) {
+        case ('targetingComponent'):
+          this.submitTargeting.emit(true);
+          return;
+        default:
+          this.submit = true;
+          return;
+      }
+    }
+  }
+  
   onTargetingLoad(ev) {
 
   }
