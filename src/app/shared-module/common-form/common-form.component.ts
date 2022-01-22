@@ -264,6 +264,8 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       }else{
         this.form['isEditForm'] = true;
       }
+    } else {
+      this.eventsEmit();
     }
   }
 
