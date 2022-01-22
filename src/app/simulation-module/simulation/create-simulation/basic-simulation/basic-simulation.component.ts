@@ -250,7 +250,6 @@ outputFormListener(event) {
 
                     sessionStorage.setItem("wizard", JSON.stringify(wizard));
                     sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-                    console.log(wizard)
                     this.simulationDetailsData = wizard;
                   }
                 });

@@ -15,12 +15,12 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class CreateSimulationComponent implements OnInit {
   title = 'Create Simulation';
   activeFormTab;
-  page;;
+  page;
   datatableFilterParams = {};
   @Input() id: number;
   @Input() dimension: string;
   @Input() simulationDetailsData;
-  @Input() buttonConfig = { "formName": "createInventorySimulation" };
+  @Input() buttonConfig;
   activeWizardTab;
   simulationTargetingData = {};
   simulationTargetingWizardProcessed = {};
@@ -40,6 +40,9 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if(this.id && this.simulationDetailsData && this.simulationDetailsData['name']) {
+       this.title = this.simulationDetailsData['name'];
+    }
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     sessionStorage.setItem("wizard", JSON.stringify({}));
@@ -107,8 +110,12 @@ export class CreateSimulationComponent implements OnInit {
       if (this.buttonConfig['formName'].includes('create')) {
         switch (this.buttonConfig['formName']) {
           case ('createInventorySimulation'):
-            console.log(DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE)
-            this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;
+            if (this.id && this.dimension && this.dimension['name']) {
+              this.buttonConfig['formName'] = 'editSimulation_' + this.dimension['name'];
+              this.page = this.dimension['name'] + 'SimulationDatatable';
+            } else {
+              this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;
+            }
             break;
 
           case ('createGoalSimulation'):
@@ -117,19 +124,6 @@ export class CreateSimulationComponent implements OnInit {
 
           default:
             this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;
-            break;
-        }
-      } else if (this.id && this.dimension) {
-        switch (this.dimension) {
-          case ('1'):
-            this.page = DatatableConfig.UPDATE_INVENTORY_SIMULATION_DATATABLE;
-            break;
-
-          case ('2'):
-            this.page = DatatableConfig.UPDATE_GOAL_SIMULATION_DATATABLE;
-            break;
-
-          default:
             break;
         }
       }
