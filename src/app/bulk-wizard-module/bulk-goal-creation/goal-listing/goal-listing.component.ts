@@ -337,8 +337,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   setGoalSelected(adserver, index) { 
-    if(adserver && this.goalSelected && this.goalSelected[adserver] && this.goalSelected[adserver]['index'] === index) {
-      // selected active goal
+    if (index === this.getSelectedGoal(adserver)) {
       return;
     }
     this.goalSelected = {};
