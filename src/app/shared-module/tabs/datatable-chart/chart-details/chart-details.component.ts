@@ -22,9 +22,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   metricData = {};
   initialLoad = false;
   resultEmpty = false;
-  private routeSub: Subscription;
   constructor(private apiService: ApiService,
-    private route: ActivatedRoute,
     private utilsService: UtilsService ) { }
 
   ngOnChanges(changes: SimpleChanges) {

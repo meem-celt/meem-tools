@@ -36,6 +36,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isAction = true;
   @Input() public loopValue = [];
   @Input() public isSimulationTargeting: Boolean = false;
+  @Input() public simulationData;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
@@ -249,6 +250,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             ...this.customConfig,
             url: activeTab.countEndPoint + this.userId,
             name: activeTab.name
+          }
+        } else if(activeTab && activeTab['meta'] && activeTab['meta']['chartParams']) {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = null;
+          if (this.simulationData && activeTab['meta']['chartParams']['report_parameters']) {
+            let params = activeTab['meta']['chartParams'];
+            let report_parameters = this.utilService.setMetricParamsForSimulation(params, this.simulationData);
+            this.service.getSimulationMetricData(report_parameters).subscribe(res => {
+              if (res && res.results && Array.isArray(res.results)) {
+                  this.externalData = res.results;
+              } 
+            }, err => {
+              this.externalData = [];
+            });  
           }
         } else {
           this.activeConfig = activeTab.dataConfig;

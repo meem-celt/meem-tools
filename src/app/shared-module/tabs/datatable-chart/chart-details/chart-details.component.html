@@ -2,8 +2,8 @@
 </app-skelton-loader>
 <div *ngIf="extraKeyMapping && initialLoad">
     <div class="d-flex flex-row">
-    <div class="d-flex flex-row bw-color rounded-top col-10"
-        [ngClass]="chartTab ? 'simulation-wrapper-chart' : 'simulation-wrapper-datatable'">
+    <div class="d-flex flex-row bw-color rounded-top"
+        [ngClass]="chartTab ? 'simulation-wrapper-chart col-10' : 'simulation-wrapper-datatable col-12'">
         <div class="d-flex flex-column pr-4" *ngFor="let data of extraKeyMapping">
             <span class="sg-color sbh-10 ts6 text-uppercase"
                 *ngIf="data && data.key && data.type !== 'labels'&& data.name">{{ data.name }}</span>
@@ -36,9 +36,8 @@
             <span *ngIf="data && data.key && data.type === 'labels' && !metricData[data.key]"
                 class="d-color t-12 fw-400">-</span>
         </div>
-        <div class="rounded-circle"></div>
     </div>
-    <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart">
+    <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart" *ngIf="chartTab">
         <div class="icon3-info fs-16 mr-3 cursor"></div>
         <a *ngIf="isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5 mt-1" [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
     </div>

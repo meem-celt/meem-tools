@@ -34,7 +34,7 @@
         [darkBackground]="darkBackground" [externalData]="externalData" (outputData)="outputData.emit($event);" 
         (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)" 
         (searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)"
-        [currentTab]="currentTab"> 
+        [currentTab]="currentTab" [simulationData]="simulationData"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
@@ -44,7 +44,7 @@
     <app-dummy-tab *ngSwitchCase="'dummyTab'"></app-dummy-tab>
     <app-datatable-documents-generic *ngSwitchCase="'datatableDocumentsGeneric'" [meta]="documentsGenericMeta"></app-datatable-documents-generic>
     <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
-    <app-datatable-chart *ngSwitchCase="'chartComponent'" [currentTab]="currentTab" [externalData]="externalData" (expandTable)="toggleView($event)"></app-datatable-chart>
+    <app-datatable-chart *ngSwitchCase="'chartComponent'" [currentTab]="currentTab" [externalData]="simulationData" (expandTable)="toggleView($event)"></app-datatable-chart>
     <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event" [activeConfig]="formGroup"></app-datatable-generic-form>
     <creatives-modal *ngSwitchCase="'creativesModal'"></creatives-modal>

@@ -106,4 +106,5 @@ export class CreateSimulationComponent implements OnInit {
       this.simulationTargetingData = wizard['targetingJSON'];
     }
   }
+  
 }
