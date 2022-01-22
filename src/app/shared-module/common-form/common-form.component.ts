@@ -152,7 +152,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-      this.getEditData(this.fields.map(el => el.key), formName, fields['fields']);
+      this.getEditData(fields['fields'].map(el => el.key), formName, fields['fields']);
     });
     this.dynamicValueChangeListener(formData);
   }
