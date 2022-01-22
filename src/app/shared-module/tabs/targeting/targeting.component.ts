@@ -95,8 +95,9 @@ export class TargetingComponent {
       if(res) {
         this.isFormDisplayDataHidden = false;
         this.onTabSelect(res['code'],res['name']);
+        this.getSubmissionData();
       }
-    })
+    });
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
@@ -171,35 +172,39 @@ export class TargetingComponent {
 
     if (changes.submitTrigger &&
       changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
-      switch (this.targetingType || this.preset) {
-        case 'goal':
-        case 'proposalLineItemTargetingPreset':
-          this.targetingDataChange.emit(
-            TargetingUtlity.getSubmissionDataForGoalTargeting(
-              this.targetingId, this.activePresetType, this.allFormConfigurations,
-              this.form, this.formValues, this.keyValuesTargeting,
-              this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service));
-          this.processedTargetingDataChange.emit(
-            TargetingUtlity.getSubmissionDataForGoalTargeting(
-              this.targetingId, this.activePresetType, this.allFormConfigurations,
-              this.form, this.formValues, this.keyValuesTargeting,
-              this.dayPartTargetingValues, this.timeZoneValue)
-          );
-          break;
-        case 'ad':
-          this.targetingDataChange.emit(
-            TargetingUtlity.getSubmissionDataForAdTargeting(
-              this.targetingId, this.activePresetType, this.allFormConfigurations,
-              this.form, this.formValues, this.insideWizard, this.service));
-          this.processedTargetingDataChange.emit(
-            TargetingUtlity.getSubmissionDataForAdTargeting(
-              this.targetingId, this.activePresetType, this.allFormConfigurations,
-              this.form, this.formValues)
-          );
-          break;
-        default:
-          break;
-      }
+        this.getSubmissionData();
+    }
+  }
+
+  getSubmissionData() {
+    switch (this.targetingType || this.preset) {
+      case 'goal':
+      case 'proposalLineItemTargetingPreset':
+        this.targetingDataChange.emit(
+          TargetingUtlity.getSubmissionDataForGoalTargeting(
+            this.targetingId, this.activePresetType, this.allFormConfigurations,
+            this.form, this.formValues, this.keyValuesTargeting,
+            this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service));
+        this.processedTargetingDataChange.emit(
+          TargetingUtlity.getSubmissionDataForGoalTargeting(
+            this.targetingId, this.activePresetType, this.allFormConfigurations,
+            this.form, this.formValues, this.keyValuesTargeting,
+            this.dayPartTargetingValues, this.timeZoneValue)
+        );
+        break;
+      case 'ad':
+        this.targetingDataChange.emit(
+          TargetingUtlity.getSubmissionDataForAdTargeting(
+            this.targetingId, this.activePresetType, this.allFormConfigurations,
+            this.form, this.formValues, this.insideWizard, this.service));
+        this.processedTargetingDataChange.emit(
+          TargetingUtlity.getSubmissionDataForAdTargeting(
+            this.targetingId, this.activePresetType, this.allFormConfigurations,
+            this.form, this.formValues)
+        );
+        break;
+      default:
+        break;
     }
   }
 
