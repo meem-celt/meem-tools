@@ -87,7 +87,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       if (!changes.externalData.firstChange && this.formName) {
         this.externalData = changes.externalData.currentValue;
         // if (!Utility.deepEqual(changes.externalData.previousValue, changes.externalData.currentValue)) {
-          this.setDataToExistingForm(this.externalData, true);
+          this.setDataToExistingForm(this.externalData, null, null, true);
         // }
       } else {
         this.externalData = changes.externalData.currentValue;
@@ -152,25 +152,12 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-      this.formLoad(formName, fields['fields'], true);
+      this.getEditData(this.fields.map(el => el.key), formName, fields['fields']);
     });
-    setTimeout(() => {
-      this.outputFormGroupEmitter();
-    }, 500);
     this.dynamicValueChangeListener(formData);
   }
 
-  outputFormGroupEmitter() {
-    if (this.form && Object.keys(this.form.controls).length > 0) {
-      this.outputFormGroup.emit(this.form);
-    } else {
-      setTimeout(() => {
-        this.outputFormGroupEmitter();
-      }, 500);
-    }
-  }
-
-  setDataToExistingForm(data, callExternalData = false, keys = null) {
+  setDataToExistingForm(data: any, formName: string, fields: any, callExternalData = false, keys = null) {
     if (callExternalData) {
       this.loader = true;
       if (this.showLoader) {
@@ -209,12 +196,12 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           this.fieldCS.setValueToFormControl(this.form, this.fields, combineData);
         }
         setTimeout(() => {
-          this.eventsEmit();
+          this.formLoad(formName, fields, true);
         }, 500);
       }, callExternalData ? 500 : 200);
     } else {
       this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
-      this.eventsEmit();
+      this.formLoad(formName, fields, true);
     }
   }
 
@@ -222,10 +209,10 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     return this.fields.filter(field => { if (field.metaData && field.metaData['isCustomField']) { return field; } });
   }
 
-  getEditData(keys: any) {
+  getEditData(keys: any, formName: string, fields: any) {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
-      this.setDataToExistingForm(this.externalData);
+      this.setDataToExistingForm(this.externalData, formName, fields);
     } else if (this.formSubmitUrl && this.id && !this.isFormReset && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {
@@ -253,11 +240,11 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           delete result['customFields'];
         }
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
-        this.setDataToExistingForm(result);
+        this.setDataToExistingForm(result, formName, fields);
       });
     } else if (this.id) {
       if (this.acceptExternalData) {
-        this.setDataToExistingForm(this.externalData, false, keys);
+        this.setDataToExistingForm(this.externalData, formName, fields, false, keys);
       }
       if (this.duplicateData) {
         this.form['isEditForm'] = false;
@@ -265,7 +252,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         this.form['isEditForm'] = true;
       }
     } else {
-      this.eventsEmit();
+      this.formLoad(formName, fields, true);
     }
   }
 
@@ -390,35 +377,33 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   formLoad(formName: string, fields: any, loaded = false) {
-    this.formsLoaded[formName] = loaded;
-
-    if (loaded) {
-      let allLoaded = true;
-
-      fields.forEach((field: any) => {
-        if (field['isDynamic']) {
-          this.formsLoaded[field['key']] = false;
-        }
-      });
-
-      Object.keys(this.formsLoaded).forEach(form => {
-        if (!form) {
-          allLoaded = false;
-        }
-      });
-
-      if (allLoaded) {
-        this.getEditData(this.fields.map(el => el.key));
-      }
-    }
-  }
-
-  eventsEmit() {
     if (this.firstLoad) {
-      this.firstLoad = false;
-      this.formValidSubscription = this.form.statusChanges.pipe(debounceTime(500)).subscribe(() => {
-        this.isFormValid.emit(this.form.valid);
-      });
+      this.formsLoaded[formName] = loaded;
+  
+      if (loaded) {
+        let allLoaded = true;
+  
+        fields.forEach((field: any) => {
+          if (field['isDynamic']) {
+            this.formsLoaded[field['key']] = false;
+          }
+        });
+  
+        Object.keys(this.formsLoaded).forEach(form => {
+          if (!form) {
+            allLoaded = false;
+          }
+        });
+  
+        if (allLoaded) {
+          this.firstLoad = false;
+          console.log({}, Object.keys(this.form.controls));
+          this.outputFormGroup.emit(this.form);
+          this.formValidSubscription = this.form.statusChanges.pipe(debounceTime(500)).subscribe(() => {
+            this.isFormValid.emit(this.form.valid);
+          });
+        }
+      }
     }
 
     this.loader = false;
