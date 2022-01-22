@@ -600,15 +600,11 @@ export class UtilsService {
           'operator_string': '=',
           'include': true
         }
-        if (externalData['dimension'] && externalData['dimension'] === 1) {
-          filter['value'] = 'LineItem';
+
+        if(externalData['dimension'] && externalData['dimension']['name']) {
+          filter['value'] = externalData['dimension']['name'];
         }
-        if (externalData['dimension'] && externalData['dimension'] === 2) {
-          filter['value'] = 'Goal';
-        }
-        if (externalData['dimension'] && externalData['dimension'] === 3) {
-          filter['value'] = 'Custom';
-        }
+        
         filterDict['filters'].push(filter);
         report_parameters['dimension_filters'].push(filterDict);
       }
