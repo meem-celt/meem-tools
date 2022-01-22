@@ -1,5 +1,5 @@
 import { Component, Input, OnInit, Output, SimpleChanges } from '@angular/core';
-import { NavigationStart, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -15,7 +15,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class CreateSimulationComponent implements OnInit {
   title = 'Create Simulation';
   activeFormTab;
-  page = DatatableConfig.INVENTORY_SIMULATION_DATATABLE;
+  page;;
   datatableFilterParams = {};
   @Input() id: number;
   @Input() dimension: string;
@@ -44,15 +44,10 @@ export class CreateSimulationComponent implements OnInit {
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     sessionStorage.setItem("wizard", JSON.stringify({}));
     sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
+    this.setDatatablePageConfig();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes && changes.dimension && changes.dimension.currentValue !== undefined) {
-      if (changes.dimension.currentValue === 2) {
-        this.page = DatatableConfig.GOAL_SIMULATION_DATATABLE;
-      }
-    }
-  }
+  ngOnChanges(changes: SimpleChanges) { }
 
   ngAfterViewInit() {
     this.loaded = true;
@@ -71,7 +66,7 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   onTargetingLoad(event) {
-   //     console.log(event)
+    //     console.log(event)
   }
 
   submitForm(event) {
@@ -92,19 +87,53 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   isTargetingDataSubmit(event) {
-    this.isTargetingSubmit = event; 
+    this.isTargetingSubmit = event;
     setTimeout(res => {
-      this.isTargetingSubmit = false; 
-    },500);
+      this.isTargetingSubmit = false;
+    }, 500);
   }
 
   getUpdatedTargetingData($event) {
     let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    if(wizardProcessed && wizardProcessed['targetingJSON']) {
+    if (wizardProcessed && wizardProcessed['targetingJSON']) {
       this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON'];
       this.simulationTargetingData = wizard['targetingJSON'];
     }
   }
-  
+
+  setDatatablePageConfig() {
+    if (this.buttonConfig && this.buttonConfig['formName']) {
+      if (this.buttonConfig['formName'].includes('create')) {
+        switch (this.buttonConfig['formName']) {
+          case ('createInventorySimulation'):
+            console.log(DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE)
+            this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;
+            break;
+
+          case ('createGoalSimulation'):
+            this.page = DatatableConfig.CREATE_GOAL_SIMULATION_DATATABLE;
+            break;
+
+          default:
+            this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;
+            break;
+        }
+      } else if (this.id && this.dimension) {
+        switch (this.dimension) {
+          case ('1'):
+            this.page = DatatableConfig.UPDATE_INVENTORY_SIMULATION_DATATABLE;
+            break;
+
+          case ('2'):
+            this.page = DatatableConfig.UPDATE_GOAL_SIMULATION_DATATABLE;
+            break;
+
+          default:
+            break;
+        }
+      }
+    }
+  }
+
 }
