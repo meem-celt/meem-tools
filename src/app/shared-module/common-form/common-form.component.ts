@@ -171,9 +171,11 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setDataToExistingForm(data, callExternalData = false, keys = null) {
-    this.loader = true;
-    if (this.showLoader) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+    if (callExternalData) {
+      this.loader = true;
+      if (this.showLoader) {
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      }
     }
     setTimeout(() => {
       this.externalData = null;
@@ -201,18 +203,18 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
       setTimeout(() => {
-        setTimeout(() => {
-          this.eventsEmit();
-        }, 500);
         if (keys && Array.isArray(keys)) {
           this.fieldCS.setValueToFormControl(this.form, this.fields.filter(el => keys.includes(el.key)), combineData);
         } else {
           this.fieldCS.setValueToFormControl(this.form, this.fields, combineData);
         }
+        setTimeout(() => {
+          this.eventsEmit();
+        }, 500);
       }, callExternalData ? 500 : 200);
     } else {
-      this.eventsEmit();
       this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
+      this.eventsEmit();
     }
   }
 
@@ -223,9 +225,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   getEditData(keys: any) {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
-      setTimeout(() => {
-        this.setDataToExistingForm(this.externalData);
-      }, 300);
+      this.setDataToExistingForm(this.externalData);
     } else if (this.formSubmitUrl && this.id && !this.isFormReset && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {
