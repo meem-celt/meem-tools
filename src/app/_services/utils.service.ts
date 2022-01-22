@@ -617,4 +617,47 @@ export class UtilsService {
     return {'report_parameters' : report_parameters};
   }
 
+  replaceDictKeys(data, mappingKeys) {
+    let obj = {};
+    Object.keys(data).forEach(key => {
+      if (data.hasOwnProperty(key)
+        && data[key] !== null
+        && data[key] !== undefined
+       ) {
+        if (mappingKeys && mappingKeys.length > 0) {
+          if (mappingKeys.indexOf(key) > -1) {
+            obj[key] = data[key];
+          }
+        } else {
+          obj[key] = data[key];
+        }
+      }
+    });
+    return obj;
+  }
+
+  setToasterHTML(status, text , closeButtonText) {
+    let spinner = '';
+    switch(status) {
+      case('success'):
+           spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
+       break;
+
+       case('generating'):
+         spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+       break;
+
+       default:
+         break;
+    }
+    this.dataShare.setSnackbarShow({
+      msg: '',
+      html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>`,
+      action: [{
+        text: closeButtonText
+      }],
+      timeout: 2500
+    });
+  }
+
 }
