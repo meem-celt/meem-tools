@@ -876,6 +876,6 @@ export class ApiService {
   }
 
   lineItemMergeAPI(lineItemId, params = {}) {
-    return this.http.get<any>(this.config.lineItem + lineItemId.toString() + 'mergeTargeting/?' + this.toQueryParams(params) , { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + lineItemId.toString() + '/mergeTargeting/?' + this.toQueryParams(params) , { headers: this.headers });
   }
 }

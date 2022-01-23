@@ -59,27 +59,29 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
                           ||  (!prevValue && selectedValue && selectedValue.hasOwnProperty('id'))) {
               let values = Object.assign({}, event.value);
               // this.savePresetDataToCurrentGoal(selectedValue, values);
-              this.dataShare.showDialogBox({
-                icon: "icon2-warning",
-                title: "Alert",
-                irreversible: true,
-                message: "Are you sure you want to the targeting?",
-                actions: [
-                  {
-                    text: "No",
-                    class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                    onClick: () => {
-                      this.savePresetDataToCurrentGoal(selectedValue, values);
+              if (selectedValue) {
+                this.dataShare.showDialogBox({
+                  icon: "icon2-warning",
+                  title: "Alert",
+                  irreversible: true,
+                  message: "Are you sure you want to the merge targeting?",
+                  actions: [
+                    {
+                      text: "No",
+                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                      onClick: () => {
+                        this.savePresetDataToCurrentGoal(selectedValue, values);
+                      }
+                    }, {
+                      text: "Yes",
+                      class: "btn btn-primary sbh-14 btn-lg",
+                      onClick: () => {
+                        this.savePresetDataToCurrentGoal(selectedValue, values, true);
+                      }
                     }
-                  }, {
-                    text: "Yes",
-                    class: "btn btn-danger sbh-14 btn-lg",
-                    onClick: () => {
-                      this.savePresetDataToCurrentGoal(selectedValue, values, true);
-                    }
-                  }
-                ]
-              });
+                  ]
+                });
+              }
             }
           }
         );
@@ -195,7 +197,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     this.hide = true;
   }
 
-  savePresetDataToCurrentGoal(data, values, replaceTargeting = false) {
+  savePresetDataToCurrentGoal(data, values, mergeTargeting = false) {
     let params = { 'depth': 1 };
     const adServer = this.adServerList.find(el => el['id'] === this.goalSelection.adserver);
     if (this.tabConfig['meta'].hasOwnProperty('goalTemplateFields') && adServer) {
@@ -233,7 +235,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           goal_template_id: data['id'],
           get_raw_processed: true
         };
-        if (replaceTargeting) {
+        if (mergeTargeting) {
           this.api.lineItemMergeAPI(this.data.id, mergeParams).subscribe(targetingMerge => {
             Object.assign(this.getDataAdserver(), goalTemplateData);
             Object.assign(this.getDataAdserver(), {'targetingJSON': targetingMerge['raw']});
