@@ -9,7 +9,7 @@
                 (targetingInfo)="getTargetingInfo($event)"
                 (submitTargeting)="isTargetingDataSubmit($event)"
                 [id]="id"
-                class="col-3"
+                class="col-3 simulation-form"
                 [style.display] = "expandTable ? 'none' : 'block'">
             </app-basic-simulation>
             <single-entity-targeting *ngIf="isTargetingComponent"
@@ -20,11 +20,10 @@
                 (processedTargetingDataChange)="saveProcessedData($event)"
                 (formLoad)="onTargetingLoad($event)"
                 (valueUpdated)="getUpdatedTargetingData($event)"
-                class="col-8"
-                style="position: absolute;left:370px; z-index: 1000;"
+                class="col-8 targeting"
                 [style.display] = "expandTable ? 'none' : 'block'"
                 [submit]="isTargetingSubmit"
-                setRelativeHeight>
+                >
             </single-entity-targeting>
             <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page">
                 <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
