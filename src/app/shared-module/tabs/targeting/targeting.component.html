@@ -8,7 +8,8 @@
         </div>
     </div>
     <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" [ngClass]="insideWizard ? 'h-100' : ''" style="width: 200px;"
-        [style.visibility]="formReloaded ? 'visible' : 'hidden'">
+        [style.visibility]="formReloaded ? 'visible' : 'hidden'"
+        [style.display]="isSimulationTargeting ? 'none' : 'block'">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr class="mt-0">
         <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
@@ -26,9 +27,10 @@
             </div>
         </div>
     </div>
-    <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown ? '100%' : 'calc(100% - 200px)'"
+    <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown || isSimulationTargeting ? '100%' : 'calc(100% - 200px)'"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
-        <form [formGroup]="form" autocomplete="off" class="h-100">
+        <form [formGroup]="form" autocomplete="off" class="h-100"
+        [ngClass]="{'overflow-hidden' : isSimulationTargeting }">
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
                 <div class="d-flex flex-row justify-content-between">
                     <div class="t-14 d-color" *ngIf="!presetShowDropDown">
