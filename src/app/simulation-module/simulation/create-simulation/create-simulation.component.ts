@@ -123,10 +123,13 @@ export class CreateSimulationComponent implements OnInit {
         }
       }
     } else {
+      this.buttonConfig = {};
       if (this.id && this.dimension && this.dimension['name']) {
-        this.buttonConfig = {}
         this.buttonConfig['formName'] = 'editSimulation_' + this.dimension['name'];
         this.page = this.dimension['name'] + 'SimulationDatatable';
+      } else {
+        this.buttonConfig['formName'] = 'createInventorySimulation';
+        this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;
       }
     }
   }
