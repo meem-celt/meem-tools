@@ -53,7 +53,7 @@ export class CreateSimulationComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) { }
 
   ngAfterViewInit() {
-    this.loaded = true;
+
   }
 
   getActiveFormTab($event) {
@@ -110,12 +110,7 @@ export class CreateSimulationComponent implements OnInit {
       if (this.buttonConfig['formName'].includes('create')) {
         switch (this.buttonConfig['formName']) {
           case ('createInventorySimulation'):
-            if (this.id && this.dimension && this.dimension['name']) {
-              this.buttonConfig['formName'] = 'editSimulation_' + this.dimension['name'];
-              this.page = this.dimension['name'] + 'SimulationDatatable';
-            } else {
               this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;
-            }
             break;
 
           case ('createGoalSimulation'):
@@ -126,6 +121,12 @@ export class CreateSimulationComponent implements OnInit {
             this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;
             break;
         }
+      }
+    } else {
+      if (this.id && this.dimension && this.dimension['name']) {
+        this.buttonConfig = {}
+        this.buttonConfig['formName'] = 'editSimulation_' + this.dimension['name'];
+        this.page = this.dimension['name'] + 'SimulationDatatable';
       }
     }
   }

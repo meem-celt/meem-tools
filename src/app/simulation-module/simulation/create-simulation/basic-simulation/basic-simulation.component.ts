@@ -19,9 +19,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   @Input() simulationTargetingData;
   @Input() simulationTargetingWizardProcessed;
   @Input() simulationDetailsData;
-  form_name = 'createInventorySimulation';
-  formName = 'createInventorySimulation';
-  pageName = 'createInventorySimulation';
+  @Input() id;
+  pageName;
   filterTitle = 'Direct';
   formFields: any[];
   form: FormGroup;
@@ -65,6 +64,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.buttonConfig && changes.buttonConfig.currentValue !== undefined) {
       this.pageName = changes.buttonConfig.currentValue['formName'];
+      console.log(this.id)
       this.getFormData();
     }
   }
@@ -74,6 +74,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
     if (!this.initialLoad) {
       this.service.getTabConfiguration(this.pageName).subscribe(result => {
         if (Array.isArray(result) && result.length > 0) {
+          console.log(result)
           this.initialLoad = true;
           this.wizardData = result;
           this.wizardTitle = result[0]['title'];
@@ -99,7 +100,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         }
         sessionStorage.setItem("wizard", JSON.stringify(wizard));
         sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-        this.simulationDetailsData = wizard;
+       // this.simulationDetailsData = wizard;
 
         if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
           this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : '';

@@ -8,6 +8,7 @@
                 [simulationDetailsData]="simulationDetailsData"
                 (targetingInfo)="getTargetingInfo($event)"
                 (submitTargeting)="isTargetingDataSubmit($event)"
+                [id]="id"
                 class="col-3"
                 [style.display] = "expandTable ? 'none' : 'block'">
             </app-basic-simulation>

@@ -22,10 +22,10 @@
     </div>
     <footer class="footer mt-4 mb-2 pt-3">
         <div class="d-flex justify-content-end" style="bottom:0;right: 0;left: 0;">
-            <button type="button" [disabled]="!isFormValid || isCreateEditSimulation"
+            <button type="button" [disabled]="!isFormValid || isCreateEditSimulation" *ngIf="currentFormConfig && !id"
                 class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()">Create
                 Simulation</button>
-            <button *ngIf="formConfig && formConfig['isUpdate']" type="button" [disabled]="!form.touched"
+            <button *ngIf="currentFormConfig && id" type="button" [disabled]="currentFormConfig && currentFormConfig.touched"
                 class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()">Update
                 Simulation</button>
         </div>

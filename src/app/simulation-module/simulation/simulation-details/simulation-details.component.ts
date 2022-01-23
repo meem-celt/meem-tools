@@ -16,7 +16,6 @@ export class SimulationDetailsComponent implements OnInit {
   title: string;
   dimension;
   simulationDetailsData;
-  buttonConfig= {"formName" : "createInventorySimulation"};
   loaded = false;
   constructor( private router: Router,
     private route : ActivatedRoute,
