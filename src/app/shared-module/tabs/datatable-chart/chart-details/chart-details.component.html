@@ -9,8 +9,8 @@
                     *ngIf="data && data.key && data.type !== 'labels'&& data.name">{{ data.name }}</span>
                 <span class="sg-color sbh-10 ts6" *ngIf="data && data.key && data.type === 'labels' && data.name">
                     <div class="d-flex flex-row">
-                        <span style=" height: 10px;width: 10px;" class="mr-1"
-                            [style.background-color]="data.color"></span>
+                        <span style="height: 10px;width: 10px;" class="mr-1"
+                            [style.background-color]="data.color" *ngIf="data.color"></span>
                         <span> {{ data.name }} </span>
                     </div>
                 </span>
@@ -27,9 +27,9 @@
                     class="d-color t-12 fw-400">{{
                     metricData[data.key] }} / {{ metricData[data.secondaryKey] }}</span>
                 <span *ngIf="data && data.key && data.type === 'percentage' && data.numKey && data.denKey"
-                    class="d-color t-12 fw-400" [style.color]="getColor(metricData, data)">{{ getPercentageData(data)}}%</span>
+                    class="d-color t-12 fw-400" [style.color]="getColor(metricData, data)">{{ getPercentageData(data) }} %</span>
                 <span *ngIf="data && data.key && data.type === 'labels'"
-                    class="d-color t-12 fw-400">{{ metricData[data.key]
+                    class="d-color t-12 fw-400 pl-3">{{ metricData[data.key]
                     }}</span>
             </div>
         </div>

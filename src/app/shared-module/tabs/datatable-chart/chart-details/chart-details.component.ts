@@ -94,12 +94,8 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
 
   getPercentageData(data) {
     if (data && data.numKey && data.denKey) {
-      if (this.metricData && this.metricData[data.numKey] >= 0 && this.metricData[data.denKey] >= 0) {
-          if(this.metricData[data.numKey] > this.metricData[data.denKey]) {
-            return (this.metricData[data.numKey] / this.metricData[data.denKey]).toFixed(2);
-          } else {
-            return 0;
-          }
+      if (this.metricData && this.metricData[data.numKey] >= 0 && this.metricData[data.denKey] > 0) {
+          return (this.metricData[data.numKey] / this.metricData[data.denKey]).toFixed(2);
       } else {
         return '-';
       }
