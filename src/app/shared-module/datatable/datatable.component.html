@@ -8,7 +8,7 @@
         </span>
         <span *ngIf="downloadAble">
             <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
-            [urlId] = "urlId">
+            [urlId] = "urlId" [simulationData]="simulationData" [currentTab]="currentTab"  >
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">

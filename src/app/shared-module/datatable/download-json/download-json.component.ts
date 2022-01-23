@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { format } from 'date-fns';
 import { Snack } from 'src/app/snackbar/model/snack.model';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-download-json',
@@ -20,6 +21,8 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() title: String;
   @Input() filters;
   @Input() urlId;
+  @Input() simulationData;
+  @Input() currentTab;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -39,7 +42,8 @@ export class DownloadJSONComponent implements OnChanges {
     private renderer: Renderer2,
     private dataShare: DataShareService,
     private service: ApiService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService,
+    private utilService: UtilsService) {
     this.downloadForm = new FormGroup({
       file_name: new FormControl('', [Validators.required]),
       format: new FormControl('csv', [Validators.required]),
@@ -134,6 +138,17 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   download() {
+    if(this.simulationData && this.downloadForm.valid) {
+      let params = this.currentTab['meta']['chartParams'];
+      let report_parameters = this.utilService.setMetricParamsForSimulation(params, this.simulationData);
+      report_parameters['file_name']  = this.downloadForm.value;
+      this.service.getSimulationMetricData(report_parameters).subscribe(res => {
+        if (res) {
+            this.downloadFile(res);
+        } 
+      });
+      return;
+    }
     if (this.downloadForm.valid) {
       if (!this.isMetrics) {
         if (this.urlId) {
