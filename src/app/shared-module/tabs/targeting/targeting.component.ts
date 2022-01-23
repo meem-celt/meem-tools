@@ -347,7 +347,7 @@ export class TargetingComponent {
   processFormData(fields, preset_code: string) {
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
-        const key = field.key;
+        const key = field['metaData'] && field['metaData']['replaceKeyWith'] ? field['metaData']['replaceKeyWith'] : field.key;
         field.value = this.formValues[preset_code][key];
       }
     });
