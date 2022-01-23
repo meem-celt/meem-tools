@@ -1,3 +1,4 @@
+@import 'voiro-color';
 
 .max {
     max-height: 20px;
@@ -9,4 +10,11 @@
 
 .main {
     margin-top: 26px;  
+}
+
+.discard-button {
+    right: 0;
+    background-color: $dashboard-row-border;
+    border-color : $primary-blue;
+    top : -40px;
 }

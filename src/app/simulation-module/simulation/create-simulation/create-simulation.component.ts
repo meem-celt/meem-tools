@@ -130,4 +130,10 @@ export class CreateSimulationComponent implements OnInit {
     }
   }
 
+  discardSimulationCreate() {
+    sessionStorage.setItem("wizard", JSON.stringify({}));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
+    this.router.navigate(['/simulation']);
+  }
+
 }
