@@ -9,7 +9,7 @@
     </div>
     <app-skelton-loader *ngIf="!currentFormConfig" height="550" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
     </app-skelton-loader>
-    <div *ngIf="activeWizardTab">
+    <div *ngIf="activeWizardTab" class="mt-3">
         <div class="h-100" [ngSwitch]="activeWizardTab.controlType">
             <div *ngSwitchCase="'basicDetailsComponent'">
                 <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"

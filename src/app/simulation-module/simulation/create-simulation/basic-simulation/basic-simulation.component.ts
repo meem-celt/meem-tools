@@ -108,7 +108,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
 
         sessionStorage.setItem("wizard", JSON.stringify(wizard));
         sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-       // this.simulationDetailsData = wizard;
+        this.simulationDetailsData = wizard;
 
         if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
           this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : '';
