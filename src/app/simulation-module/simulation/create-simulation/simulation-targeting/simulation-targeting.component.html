@@ -1,15 +1,19 @@
-<div *ngFor="let presetType of activePresetType"
-    (click)="onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name)"
-    class="cursor p-3" [ngClass]="isTabActive(presetType.code) ? 'active' :''">
-    <div class="d-flex justify-content-between align-items-center">
-        <span class="t-12 text-nowrap d-color">
-            {{ presetType.displayName ? presetType.displayName : presetType.name }}
-            <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
-            <span class="t-12 text-nowrap d-color ml-1" *ngIf="dataCountStates[presetType.code]">({{
-                dataCountStates[presetType.code] ? dataCountStates[presetType.code] : ''}})</span>
-        </span>
-        <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"
-            class="icon2-chevron-right ic-10 d-color"></span>
+<app-skelton-loader *ngIf="!simulationTargetingData" height="695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
+</app-skelton-loader>
+<div *ngIf="simulationTargetingData && activePresetType" class="targeting">
+    <div *ngFor="let presetType of activePresetType"
+        (click)="onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name)"
+        class="cursor p-3" [ngClass]="isTabActive(presetType.code) ? 'active' :''">
+        <div class="d-flex justify-content-between align-items-center">
+            <span class="t-12 text-nowrap d-color">
+                {{ presetType.displayName ? presetType.displayName : presetType.name }}
+                <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
+                <span class="t-12 text-nowrap d-color ml-1" *ngIf="dataCountStates[presetType.code]">({{
+                    dataCountStates[presetType.code] ? dataCountStates[presetType.code] : ''}})</span>
+            </span>
+            <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"
+                class="icon2-chevron-right ic-10 d-color"></span>
+        </div>
+        <span [innerHTML]="getSummaryPaneData(simulationTargetingData, presetType.code)"></span>
     </div>
-    <span [innerHTML]="getSummaryPaneData(simulationTargetingData, presetType.code)"></span>
 </div>

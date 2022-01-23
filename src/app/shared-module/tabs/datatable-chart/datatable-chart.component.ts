@@ -18,20 +18,21 @@ export class DatatableChartComponent implements OnInit {
   constructor(private apiService: ApiService,
     private route: ActivatedRoute ) { }
 
-  ngOnChanges(changes: SimpleChanges) { }
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
+        this.getChartType(changes.currentTab.currentValue);
+    }
+   }
 
   ngOnInit(): void {
     this.routeSub = this.route.params.subscribe(params => {
       this.pageId = params['id'];
-      if (this.pageId) {
-        this.getChartType(this.pageId);
-      }
     });
   }
 
-  getChartType(pageId) {
-    if(this.currentTab && this.currentTab.uiElement) {
-      this.chartType = this.currentTab.uiElement;
+  getChartType(currentTab) {
+    if(currentTab && currentTab.uiElement) {
+      this.chartType = currentTab.uiElement;
     }
   }
 
