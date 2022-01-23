@@ -1,0 +1,156 @@
+import { Injectable } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
+import { WizardComponent } from '../wizard-module/wizard/wizard.component';
+import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
+import { DataShareService } from './dataShare.service';
+import { UtilsService } from './utils.service';
+import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
+import { Router } from '@angular/router';
+import { Utility } from 'src/app/_helper/utils';
+import { PageComponentActionsService } from './pageConfig.service';
+
+@Injectable({
+    providedIn: 'root'
+})
+export class FormUtilService {
+    constructor(
+        private modalService: BsModalService,
+        private utilService: UtilsService,
+        private dataShare: DataShareService,
+        private router: Router,
+        private pageConfig: PageComponentActionsService
+    ) { }
+
+    async setCreateEntityForm(config: any, checkDisabled: boolean, editData: any, extraOptions: any) {
+        // this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        let activeUrl = '';
+        let id;
+        let open = true;
+        let configDisabled = {
+            'isConfigDisabled': false,
+            'errorMessage': ''
+        };
+
+        if (!editData || Object.keys(editData).length === 0) {
+            [activeUrl, id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+        } else {
+            activeUrl = 'isEdit';
+            id = editData['id'];
+        }
+        
+        if (checkDisabled) {
+            await this.utilService.disableCreateorEditButton(config, activeUrl, id).then(res => {
+                if (res && res['isDisabled']) {
+                    configDisabled['isConfigDisabled'] = res['isDisabled'];
+                    open = res['open'];
+                    if (res['snackbarMessage']) {
+                        configDisabled['errorMessage'] = res['snackbarMessage'];
+                        this.utilService.setToast(res['snackbarMessage'], 'error');
+                    }
+                }
+            });
+            
+            if (!open) {
+                return;
+            }
+        }
+
+        switch (config.type) {
+            case 'bulkWizard':
+                this.modalService.show(BulkWizardComponent, {
+                    id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                    ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
+                });
+                break;
+            case 'singleEntityFormWizard':
+                this.modalService.show(WizardMainComponent, {
+                    id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                    ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
+                });
+                break;
+            case 'formWizard':
+                this.modalService.show(WizardComponent, {
+                    id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
+                    ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
+                });
+                break;
+            case 'lineItemWizard':
+                this.dataShare.toggleWizardState({ 'open': true, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, ...editData, ...configDisabled, ...extraOptions });
+                break;
+            case 'creativesModal':
+                this.modalService.show(CreativesModalComponent, {
+                  id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
+                  ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, id }
+                });
+                break;
+            case 'sidePane':
+                if (!editData || Object.keys(editData).length === 0) {
+                    this.dataShare.toggleAddState({ 'isOpened': true, 'key': config.key, 'navigationUrl': config.redirectionURL, ...configDisabled, ...extraOptions });
+                } else {
+                    this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
+                }
+                // this.dataShare.toggleSidePaneState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
+                break;
+            case 'popupForm':
+                this.dataShare.showDialogBox({
+                    formName: config.key,
+                    ...extraOptions,
+                    actions: [
+                        {
+                            text: "Cancel",
+                            class: "btn btn-light btn-lg sbh-14 d-color mr-2"
+                        }, {
+                            text: "Duplicate",
+                            closeable: false,
+                            class: "btn btn-primary sbh-14 btn-lg",
+                            submit: true
+                        }
+                    ]
+                });
+                break;
+            case 'documentUpload':
+                this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
+                break;
+            case 'isGenericComponent':
+                this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true });
+                break;
+            case 'link':
+                window.open(config.redirectionURL, '_blank');
+                break;
+            case 'routeLink':
+                this.router.navigateByUrl(config.redirectionURL);
+                break;
+            default:
+                break;
+        }
+    }
+
+    setCreateEditForm(id: any, url: string) {
+        this.pageConfig.getButtonConfig('isEdit').subscribe(async result => {
+            if (result) {
+                let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == url)));
+                if (config && config['type']) {
+                    let editData = {
+                        id: id
+                    };
+                    this.setCreateEntityForm(config, true, editData, {});
+                }
+            }
+        });
+    }
+
+    setDuplicateEntityForm(url: any, id: string) {
+        this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {
+            let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == url)));
+            if (config && config.type) {
+                let duplicateData = {
+                    id: id,
+                    duplicateData: true
+                }
+                this.setCreateEntityForm(config, true, {}, duplicateData);
+            }
+        });
+    }
+}

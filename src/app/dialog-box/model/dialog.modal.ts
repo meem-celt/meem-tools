@@ -1,9 +1,9 @@
 class Action {
     text: string;
-    onClick: Function;
+    onClick?: Function;
     class: string;
     closeable?: boolean;
-    param?: boolean;
+    submit?: boolean;
 }
 
 export class DialogModel {
@@ -14,4 +14,6 @@ export class DialogModel {
     actions: Array<Action>;
     isBackdropDisabled?: boolean;
     formName?: string;
+    id?: string;
+    duplicateData?: boolean;
 }

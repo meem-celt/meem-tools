@@ -1,0 +1,3 @@
+<div class="h-100" style="overflow: hidden;" backdrop (clickBackDrop)="close()">
+    <app-revenue-reconcilation-pane *ngIf="paneType == DatatableConfig.REVENUEPANE" [parameters]="data" (closePane)="close()"></app-revenue-reconcilation-pane>
+</div>

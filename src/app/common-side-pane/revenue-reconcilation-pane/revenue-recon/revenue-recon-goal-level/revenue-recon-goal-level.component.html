@@ -1,0 +1,122 @@
+<div class="position-absolute w-100 h-100 spinner" *ngIf="!reconOptionsFormLoad">
+  <div class="d-flex text-center align-items-center">
+    <span class="spinner-border text-primary align-middle"></span>
+    <span class="p-3 t-12 ts6 d-color ">Fetching Recon Details</span>
+  </div>
+</div>
+<div class="mt-4 ml-4 mr-3" @top-half *ngIf="reconOptionsFormLoad"  [ngClass]="subCampaignLength === 0 ? 'goal-recon' : ''" >
+  <accordion class="loadingAnim">
+    <accordion-group [isOpen]="isGoalStateOpen" (isOpenChange)="toggleChevron($event)">
+      <div class="d-flex flex-row align-items-center" accordion-heading>
+        <div class="col-2 text-nowrap px-0 t-14 d-color">Goal Details</div>
+        <hr class="col-8 ml-n2 pr-5">
+        <span class="float-right pull-right mx-2">
+          <span [ngClass]="isGoalStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+        </span>
+
+      </div>
+      <span *ngTemplateOutlet="goalDetails"></span>
+    </accordion-group>
+  </accordion>
+
+  <accordion class="loadingAnim" *ngIf="subCampaignLength > 0">
+    <accordion-group [isOpen]="isReconOptionsStateOpen" (isOpenChange)="toggleChevronForRecon($event)">
+      <div class="d-flex flex-row align-items-center" accordion-heading>
+        <div class="col-2 text-nowrap px-0 t-14 d-color">Recon Options</div>
+        <hr class="col-8 ml-3 pr-4">
+        <span class="float-right pull-right mx-2">
+          <span [ngClass]="isReconOptionsStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+        </span>
+
+      </div>
+      <span *ngTemplateOutlet="reconOptions"></span>
+    </accordion-group>
+  </accordion>
+
+  <ng-template #goalDetails>
+    <form [formGroup]="formJoin" class="rounded revenue" *ngIf="formFields && formFields.length > 0">
+      <div class="divider-line"></div>
+      <div class="row d-flex mx-0 mt-2 justify-content-between">
+        <div *ngFor="let field of formFields" class="col-6 px-0">
+          <div class="d-flex flex-row" *ngIf="field.key === 'roValue'">
+            <app-input-fields [fields]="field" [form]="form"></app-input-fields>
+            <div class="d-flex flex-column align-items-center mx-3 pt-1 px-2 locker cursor" (click)="locked = !locked;form.markAllAsTouched();"
+              [ngClass]="{'revenueLock' : locked, 'revenueUnlock' : !locked}" style="max-width: 40px;">
+              <div class="ic-20" [ngClass]="{'icon2-lock' : locked, 'icon2-unlock' : !locked}"
+                [style.color]="getLockColor()"></div>
+              <div class="t-8" style="font-size: 8px;" [style.color]="getLockColor()"> {{ lockValue }} </div>
+            </div>
+          </div>
+          <app-input-fields [fields]="field" [form]="form" *ngIf="field.key === 'metric'"></app-input-fields>
+        </div>
+      </div>
+      <app-meta-data-grid [data_dict]="metaData" [templateColumns]="3"></app-meta-data-grid>
+    </form>
+  </ng-template>
+
+  <ng-template #reconOptions>
+    <div *ngFor="let formData of formArr; let j = index">
+      <form [formGroup]="formJoin" class="rounded revenue mt-3"
+        *ngIf="reconFormFields && reconFormFields.length > 0">
+        <div class="main-form" *ngFor="let a of formData.data; let i = index">
+          <div>
+            <div class="d-flex flex-row flex-wrap justify-content-between rounded recon-form pb-3">
+              <div class="sbh-12 ml-3 mt-4 d-color"> {{ overrideRevenueIdsArr[j].month }}
+                {{ overrideRevenueIdsArr[j].monthName | date: "MMMM 'yyyy" }} </div>
+              <div *ngFor="let field of reconFormFields;let fieldIndex = index;" class="mt-3"
+                [ngClass]="{'flex-grow-1' : field.key === 'reconDateRange', 'd-none' : field.controlType === 'multiSelectCheckboxDropdown',
+                 'col-12' : field.key === 'reconDateRange', 'col-4-5' : fieldIndex % 2 !== 0 && field.key !== 'reconDateRange',
+                 'col-7-5' : fieldIndex % 2 === 0 && field.key !== 'reconDateRange'}">
+                <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'reconDateRange'">
+                </app-input-fields>
+                <div *ngIf="field.key === 'reconciledBookedRevenue'">
+                  <div class="custom-control custom-checkbox d-flex px-0 mx-0"
+                    style="position:absolute; left:260px;z-index: 1;top:1px">
+                    <input class="custom-control-input" id="{{overrideRevenueIdsArr[j].bookedRevenueOverrideId}}"
+                      type="checkbox" [checked]="overrideRevenueIdsArr[j].overrideBookedRevenue"
+                      (click)="overrideRevenue($event,j,'overrideBookedRevenue');form.markAllAsTouched()"
+                      [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
+                    <label class="align-items-center d-flex custom-control-label text-nowrap justify-content-center"
+                      for="{{overrideRevenueIdsArr[j].bookedRevenueOverrideId}}" [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
+                      Override
+                    </label>
+                  </div>
+                  <app-input-fields [fields]="field" [form]="a">
+                  </app-input-fields>
+                </div>
+
+                <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'actualBookedRevenue'">
+                </app-input-fields>
+
+                <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'actualDeliveredRevenue'">
+                </app-input-fields>
+                <div *ngIf="field.key === 'reconciledDeliveredRevenue'">
+                  <div class="custom-control custom-checkbox d-flex px-0 mx-0"
+                    style="position:absolute; left:260px;z-index: 1;top:1px">
+                    <input class="custom-control-input" id="{{overrideRevenueIdsArr[j].deliveredRevenueOverrideId}}"
+                      type="checkbox" [checked]="overrideRevenueIdsArr[j].overrideDeliveredRevenue"
+                      (click)="overrideRevenue($event,j,'overrideDeliveredRevenue');form.markAllAsTouched()"
+                      [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
+                    <label class="align-items-center d-flex custom-control-label text-nowrap justify-content-center"
+                      for="{{overrideRevenueIdsArr[j].deliveredRevenueOverrideId}}" [ngClass]="field.disabled? 'cursor-disabled' : 'cursor'">
+                      Override
+                    </label>
+                  </div>
+                  <app-input-fields [fields]="field" [form]="a"></app-input-fields>
+                </div>
+                <app-input-fields [fields]="field" [form]="a" *ngIf="field.key === 'exchangeRate'">
+                </app-input-fields>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </ng-template>
+</div>
+<div class="d-flex justify-content-end mt-0 pt-3 pb-4 px-4 mb-0 loadingAnim recon-button" *ngIf="reconOptionsFormLoad">
+  <button type="reset" class="btn btn-md pr-3" style="min-height: 40px;" (click)="onCancel()">Cancel</button>
+  <button type="submit" [disabled]="!formJoin.touched" style="min-height: 40px;"
+    class="btn btn-primary btn-md sbh-14" (click)="onSubmit()">Save
+    Changes</button>
+</div>
