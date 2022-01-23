@@ -35,6 +35,10 @@ export class Utility {
     }
   }
 
+  static getUrlasciiEnoded(url: string) {
+    return url.replace(/\(/g, "%5C%28").replace(/\)/g, "%5C%29").replace(/\%5B/g, "%5C%5B").replace(/\%5D/g, "%5C%5D").replace(/\%7B/g, "%5C%7B").replace(/\%7D/g, "%5C%7D").replace(/\./g, "%5C%2E");
+  }
+
   static calculateMetadataTableWidth(count) {
     let width = 'pl-0 ';
     if (count >= 12 && count <= 14) {
@@ -235,8 +239,7 @@ export class Utility {
     return (x && y && typeof x === 'object' && typeof y === 'object') ?
       (Object.keys(x).length === Object.keys(y).length) &&
         Object.keys(x).reduce(function(isEqual, key) {
-          return isEqual && this.deepEqual(x[key], y[key]);
+          return isEqual && Utility.deepEqual(x[key], y[key]);
         }, true) : (x === y);
   }
-
 }

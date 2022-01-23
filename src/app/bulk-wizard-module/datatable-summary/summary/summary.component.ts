@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, AfterViewInit, OnChanges, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, AfterViewInit, OnChanges, SimpleChanges, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { format } from 'date-fns';
 import { NumberFormatPipe } from 'src/app/_pipes/numberformat/number-format.pipe';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
@@ -16,7 +16,8 @@ export class SummaryComponent implements AfterViewInit, OnChanges {
   targetingCount = 0;
   metaData = [];
 
-  constructor(private numberFormatPipe: NumberFormatPipe, private formatCurrencyPipe: FormatCurrencyPipe) { }
+  constructor(private numberFormatPipe: NumberFormatPipe, private formatCurrencyPipe: FormatCurrencyPipe,
+    private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     this.getMetaData();
@@ -37,14 +38,20 @@ export class SummaryComponent implements AfterViewInit, OnChanges {
 
   getMetaData() {
     if (this.data && this.keys) {
+      this.metaData = [];
       this.keys.forEach(key => {
         let value = '';
         key['keys'].forEach((el, i) => {
           value += this.format(this.data[el.key], el.type) + (key['keys'].length - 1 != i ? key.separator : '');
         });
+        if (value === '' || value === undefined || value === null) {
+          value = '-';
+        }
         this.metaData.push({ name: key.name, value: value, formatting: '' });
       });
     }
+
+    this.cdr.detectChanges();
   }
 
   format(val: any, type: string) {
@@ -55,7 +62,11 @@ export class SummaryComponent implements AfterViewInit, OnChanges {
     } else if (type == 'datetime') {
       value = format(new Date(val), "dd MMM '\''") + format(new Date(val), "yy hh:mm");
     } else if (type == 'number') {
-      value = this.numberFormatPipe.transform(val);
+      if (val) {
+        value = this.numberFormatPipe.transform(val);
+      } else {
+        value = '0';
+      }
     } else if (type == 'currency') {
       value = this.formatCurrencyPipe.transform(this.numberFormatPipe.transform(val));
     } else {

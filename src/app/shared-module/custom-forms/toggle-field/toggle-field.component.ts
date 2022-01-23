@@ -10,8 +10,9 @@ export class ToggleFieldComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() isTargeting: boolean;
-  width = 90;
-  active;
+  width: number;
+  active: boolean;
+  isDisabled: boolean = false;
 
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
@@ -33,6 +34,7 @@ export class ToggleFieldComponent implements AfterViewInit {
       setTimeout(() => {
         this.setCustomValue();
       }, 500);
+      this.cdr.detectChanges();
   }
 
   setCustom() {
@@ -49,9 +51,23 @@ export class ToggleFieldComponent implements AfterViewInit {
         this.toggleRef.nativeElement.style.width = this.fields.metaData['width'] + 'px';
       }
     }
-    setTimeout(() => {
-      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (this.toggleRef.nativeElement.getBoundingClientRect().width - 24).toString().concat('px'));
-    }, 500);
+    
+    this.setFieldTransform();
+  }
+
+  setFieldTransform() {
+    let offsetWidth = parseInt(this.toggleRef.nativeElement.getBoundingClientRect().width);
+
+    if (offsetWidth != 0) {
+      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - 24).toString().concat('px'));
+      this.width = offsetWidth;
+    }
+      
+    if (offsetWidth == 0 || !this.width || this.width != offsetWidth) {
+      setTimeout(() => {
+        this.setFieldTransform();
+      }, 150);
+    }
   }
 
   setCustomValue() {
@@ -79,9 +95,13 @@ export class ToggleFieldComponent implements AfterViewInit {
   }
 
   change(event) {
+    this.isDisabled = true;
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(this.active);
+    setTimeout(()=>{
+      this.isDisabled = false;
+    },500);
   }
 
   get sliderProperty() {

@@ -61,7 +61,7 @@
                 Next
                 <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
             </button>
-            <button (click)="handleTabChanged(1);isFormSubmitted = true" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled"
+            <button (click)="handleTabChanged(1);isFormSubmitted = true" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled || isProcessing"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">
                 <span *ngIf="!id || (id && duplicateData)">Create {{ wizardTitle }}</span>
                 <span *ngIf="id && !duplicateData">Edit {{ wizardTitle }}</span>

@@ -5,6 +5,7 @@ import { DialogModel } from "../_models/dialog.modal";
 
 @Injectable()
 export class DataShareService {
+    private toggleCommonSidePane = new BehaviorSubject<{}>(null);
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
@@ -28,8 +29,6 @@ export class DataShareService {
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
-    private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
@@ -394,21 +393,12 @@ export class DataShareService {
         return temp.reverse();
     }
 
-    toggleRevenueReconcilationPane(state) {
-        this.revenueReconcilationPane.next(state);
+    toggleCommonSidePaneState(state) {
+        this.toggleCommonSidePane.next(state);
     }
 
-    getRevenueReconcilationPane() {
-        return this.revenueReconcilationPane.asObservable();
-    }
-
-    toggleRevenueReconcilationEditPane(state) {
-        this.revenueReconcilationEditPane.next(state);
-    }
-
-
-    getRevenueReconcilationEditPane() {
-        return this.revenueReconcilationEditPane.asObservable();
+    getToggleCommonSidePaneState() {
+        return this.toggleCommonSidePane.asObservable();
     }
 
     togglDataTableExpanded(state) {

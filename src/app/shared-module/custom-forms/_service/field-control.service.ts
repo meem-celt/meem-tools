@@ -404,7 +404,7 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.typeheadDropdown):
-            if (formGroup.controls[field['key']].value === undefined) {
+            if (formGroup.controls[field['key']].value === undefined || field.metaData['overwrite']) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -532,7 +532,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
-            } else if (formValue[field['key']] === null) {
+            } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined) && field['metaData'] && field['metaData'].hasOwnProperty('emptyReqParam')) {
               values[field['key']] = null;
             }
           break;
@@ -601,7 +601,7 @@ export class FieldControlService {
         case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
-            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id')) {
+            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id') && !field['metaData']['useObject']) {
               values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
             } else if(formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) {
               values[field['key']] = formValue[field['key']];

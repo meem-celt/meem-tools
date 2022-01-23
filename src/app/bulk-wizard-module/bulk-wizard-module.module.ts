@@ -28,6 +28,7 @@ import { NgxFileDropModule } from 'ngx-file-drop';
 import { DatatableSummaryComponent } from './datatable-summary/datatable-summary.component';
 import { SummaryComponent } from './datatable-summary/summary/summary.component';
 import { OverallLoaderComponent } from './datatable-summary/overall-loader/overall-loader.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { WizardModule } from '../wizard-module/wizard-module.module';
 
 @NgModule({
@@ -63,6 +64,7 @@ import { WizardModule } from '../wizard-module/wizard-module.module';
     FormsModule,
     ReactiveFormsModule,
     NgxFileDropModule,
+    TooltipModule.forRoot(),
     WizardModule
   ],
   providers: [BulkWizardService],

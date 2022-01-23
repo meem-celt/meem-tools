@@ -1,12 +1,10 @@
 import { Component, OnInit, Input, SimpleChanges, ChangeDetectorRef, EventEmitter, Output, OnDestroy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms';
-import { FieldControlService } from '../_service/field-control.service';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import * as uuid from 'uuid';
-import { Router } from '@angular/router';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { topHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimations';
+import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
   selector: 'app-revenue-recon-goal-level',
@@ -16,6 +14,7 @@ import { topHalfLoadingAnimation } from '../../_shared-utility/dataLoadingAnimat
 })
 export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   @Output() public displayDataChange = new EventEmitter<any>();
+  @Output() public cancelTrigger = new EventEmitter<any>();
   isGoalStateOpen = true;
   isReconOptionsStateOpen = true;
   metaData = [];
@@ -39,23 +38,10 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   subCampaignLength;
   subCampaignData;
   billableMetric;
-  editMode: boolean;
-  leadId;
-  leadPageName;
   reconOptionsFormLoad = false;
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
-    private router: Router, private dataShare: DataShareService, private cdr: ChangeDetectorRef, 
-    private utilService: UtilsService) {
-    this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        if (result['isOpened']) {
-          this.editMode = true;
-          this.leadId = result['leadId'];
-          this.leadPageName = result['leadPageName'];
-        }
-      }
-    });
+    private cdr: ChangeDetectorRef, private utilService: UtilsService) {
     this.form = this.fieldCS.toFormGroup([]);
     this.reconForm = this.fieldCS.toFormGroup([]);
   }
@@ -247,14 +233,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   }
 
   onCancel() {
-    if (this.editMode) {
-      this.dataShare.toggleRevenueReconcilationEditPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-      this.dataShare.toggleRevenueReconcilationPane({
-        'isOpened': true, 'activeURL': this.router.url, 'tab': '1', 'id': this.leadId, 'page': 'leadDetail', 'name': this.leadPageName
-      });
-    } else {
-      this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
-    }
+    this.cancelTrigger.emit(false);
   }
 
   ngOnDestroy() {

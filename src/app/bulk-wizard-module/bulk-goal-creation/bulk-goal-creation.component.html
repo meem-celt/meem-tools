@@ -12,7 +12,7 @@
         <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" [validation]="validation"
                 [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" [tabConfig]="tabConfig" [leadType]="leadType"
                 [bulkOperationType]="bulkOperationType" (valueUpdate)="updateStorage($event)" [goalDefaultDFP]="goalDefaultDFP"
-                (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;">
+                (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;" [resetGoal]="resetGoal">
         </wizard-goal-listing>
     </div>
     <div class="col-6 p-0 h-100">

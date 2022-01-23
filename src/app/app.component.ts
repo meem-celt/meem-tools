@@ -6,6 +6,7 @@ import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
+import { DatatableConfig } from './_config/datatable.config';
 
 @Component({
   selector: 'app-root',
@@ -30,7 +31,12 @@ export class AppComponent {
   isConfigDisabled = false;
   errorMessage;
   historyButtonToggle = false;
-
+  commonSidePaneToggle = false;
+  paneType: string;
+  paneID: string;
+  paneData;
+  paneClass: boolean;
+  
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
@@ -43,6 +49,9 @@ export class AppComponent {
         document.querySelector("body").style.overflow = "auto";
         if(this.router.navigated) {
           this.errorsHandling.clear();
+        }
+        if (this.commonSidePaneToggle) {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
         }
         if(this.historyButtonToggle) {
           this.dataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url });
@@ -121,8 +130,20 @@ export class AppComponent {
         this.setOverflowStyle(result);
       }
     });
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
+        this.paneClass = result['paneType'] == DatatableConfig.REVENUEPANE;
+        
+        if (result['isOpened']) {
+          this.paneType = result['paneType'];
+          this.paneID = result['id'];
+          this.paneData = result;
+        }
+        this.commonSidePaneToggle = result['isOpened'];
+      }
+    });
     this.dataShare.getHistoryPane().subscribe(result => {
-      console.log(result)
       if (result) {
         this.historyButtonToggle = result['isOpened'];
       }

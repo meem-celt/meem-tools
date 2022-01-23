@@ -5,6 +5,7 @@ import { debounceTime } from 'rxjs/operators';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import {  bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-revenue-recon-info',
@@ -16,6 +17,7 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   @Input() pageId: number;
   @Input() leadName: number;
   @Input() deliveryData;
+  @Input() pageName;
   originalOrder = (): number => { return 0; }
   bookedRevenue = 0;
   deliveredRevenue = 0;
@@ -56,11 +58,11 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   }
 
   onClick(goalId, goalName) {
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url });
-    this.dataShare.toggleRevenueReconcilationEditPane({
-      'isOpened': true, 'activeURL': this.router.url,
-      'id': goalId, 'name': goalName, 'leadId': this.pageId, 'leadName': this.leadName
-    });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+
+    setTimeout(() => {
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': goalId, 'goalName': goalName, 'editLevelId': this.pageId, 'editLevelName': this.leadName, 'page': 'goalDetail', 'editLevel' : this.pageName });
+    }, 500);
   }
 
   getFilterCount(filterData) {

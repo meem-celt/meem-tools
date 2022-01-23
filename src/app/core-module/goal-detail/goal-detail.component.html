@@ -48,8 +48,4 @@
           style="margin-top: 52px;" *ngIf="isTargeting && !expandTableView"></app-goal-summary>
     <div class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px" *ngIf="isTargeting === false">This goal type does not contain targeting</div>      
   </div>
-  <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;"
-    [parameters]="goalDetailInfo" *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
-  </div>
 </div>
