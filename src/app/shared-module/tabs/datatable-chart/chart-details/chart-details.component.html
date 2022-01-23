@@ -27,13 +27,10 @@
                     class="d-color t-12 fw-400">{{
                     metricData[data.key] }} / {{ metricData[data.secondaryKey] }}</span>
                 <span *ngIf="data && data.key && data.type === 'percentage' && data.numKey && data.denKey"
-                    class="d-color t-12 fw-400" [style.color]="getColor(metricData, data)">{{ (metricData[data.numKey] /
-                    metricData[data.denKey]).toFixed(2) }} %</span>
-                <span *ngIf="data && data.key && data.type === 'labels' && metricData[data.key]"
+                    class="d-color t-12 fw-400" [style.color]="getColor(metricData, data)">{{ getPercentageData(data)}}%</span>
+                <span *ngIf="data && data.key && data.type === 'labels'"
                     class="d-color t-12 fw-400">{{ metricData[data.key]
                     }}</span>
-                <span *ngIf="data && data.key && data.type === 'labels' && !metricData[data.key]"
-                    class="d-color t-12 fw-400">-</span>
             </div>
         </div>
         <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart"
