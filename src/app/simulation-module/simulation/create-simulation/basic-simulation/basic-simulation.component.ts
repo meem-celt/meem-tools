@@ -74,7 +74,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
     if (!this.initialLoad) {
       this.service.getTabConfiguration(this.pageName).subscribe(result => {
         if (Array.isArray(result) && result.length > 0) {
-          console.log(result)
           this.initialLoad = true;
           this.wizardData = result;
           this.wizardTitle = result[0]['title'];
@@ -92,12 +91,21 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         this.activeTab = this.wizardTabs[i].name;
         let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
         let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-        wizard['server'] = { "name": "DFP" };
-        wizardProcessed['server'] = "DFP";
         if (wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
           wizard['targetingJSON'] = this.simulationTargetingData;
           wizardProcessed['targetingJSON'] = this.simulationTargetingWizardProcessed;
         }
+
+        if (wizardProcessed && wizardProcessed['ad_server']) {
+            if(wizardProcessed['ad_server'] === 'GAM') {
+              wizard['server'] = { "name": "DFP" };
+              wizardProcessed['server'] = "DFP";
+            } else {
+              wizard['server'] = { "name": wizardProcessed['ad_server'] };
+              wizardProcessed['server'] = wizardProcessed['ad_server'];
+            }
+        }
+
         sessionStorage.setItem("wizard", JSON.stringify(wizard));
         sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
        // this.simulationDetailsData = wizard;
