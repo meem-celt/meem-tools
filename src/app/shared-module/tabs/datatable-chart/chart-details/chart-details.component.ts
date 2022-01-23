@@ -14,26 +14,36 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   @Input() dataTableId;
   @Input() chartTab;
   @Input() externalData;
-  @Input() expand:Boolean = false;
+  @Input() expand: Boolean = false;
   @Output() public expandable = new EventEmitter<Boolean>();
-  isExpandable:Boolean = false;
+  isExpandable: Boolean = false;
   extraKeyMapping;
   passedParams = {};
   metricData = {};
   initialLoad = false;
   resultEmpty = false;
+  isTerminologyStateOpen = {};
+  terminologyHeading;
+  terminologyArr = [];
+  isShowTerminologyComponent = false;
+  isTerminologyComponent = false;
   constructor(private apiService: ApiService,
-    private utilsService: UtilsService ) { }
+    private utilsService: UtilsService) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
-      if(this.currentTab.meta && this.currentTab.meta['extraKeyMapping']) {
+    if (changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
+      if (this.currentTab.meta && this.currentTab.meta['extraKeyMapping']) {
         this.extraKeyMapping = this.currentTab.meta['extraKeyMapping'];
         this.isExpandable = this.currentTab.meta['isExpandable'];
       }
       if (this.currentTab.meta && this.currentTab.meta['legendsParams']) {
         this.passedParams = this.currentTab.meta['legendsParams'];
         this.getMetricData();
+      }
+
+      if (this.currentTab.meta && this.currentTab.meta['isShowTerminology']) {
+        this.isTerminologyComponent = true;
+        this.setTerminologyData(this.currentTab.meta['isShowTerminology']);
       }
     }
   }
@@ -61,14 +71,25 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   }
 
   getColor(metricData, data) {
-    if(data && data.numKey && data.denKey && metricData) {
+    if (data && data.numKey && data.denKey && metricData) {
       return Number((metricData[data.numKey] / metricData[data.denKey]).toFixed(2)) > 50 ? '#0A6E41' : '#FF5252';
     }
   }
 
   toggleTableView() {
-     this.expand = !this.expand;
-     this.expandable.emit(this.expand);
+    this.expand = !this.expand;
+    this.expandable.emit(this.expand);
+  }
+
+  toggleChevron(isOpen: boolean, i: number) {
+    this.isTerminologyStateOpen[i] = isOpen;
+  }
+
+  setTerminologyData(terminologyMeta) {
+    if (terminologyMeta && terminologyMeta['title']) {
+      this.terminologyHeading = terminologyMeta['title'] ? terminologyMeta['title'] : '-';
+      this.terminologyArr = terminologyMeta['terminologyArr'] ? terminologyMeta['terminologyArr'] : [];
+    }
   }
 
 }

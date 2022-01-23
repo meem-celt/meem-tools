@@ -13,3 +13,29 @@
     // right: 14px;
     // top: 12px;
 }
+
+.terminology {
+    right: 20px;
+    width: 350px;
+    z-index: 1000;
+    top: 100px;
+    
+    hr {
+       margin: 0px;
+    }
+
+    .terminology-accordion {
+        max-height: 360px;
+        overflow-y: scroll;
+    }
+
+    .heading {
+        color: $pale-white-background-color;
+    }
+}
+
+::ng-deep accordion-group {
+    .card {
+      margin-bottom: 0px;
+    }
+}
