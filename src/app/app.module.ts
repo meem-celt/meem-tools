@@ -24,7 +24,6 @@ import { MixpanelService } from './_services/mixpanel.service';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './header/header.component';
-import { LoaderComponent } from './loader/loader.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
@@ -69,10 +68,12 @@ import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
+import { ParentComponent } from './parent/parent.component';
 import { HistoryModule } from './history-module/history-module.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
+import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 
 
 @NgModule({
@@ -95,8 +96,8 @@ import { SimulationModule } from './simulation-module/simulation.module';
     FooterComponent,
     SidePaneCommonComponent,
     AnalyticsComponent,
+    ParentComponent,
     ChangeHistoryButtonComponent
-    // FormatNumberPipe
   ],
   imports: [
     BrowserModule,
@@ -127,7 +128,8 @@ import { SimulationModule } from './simulation-module/simulation.module';
     WizardSingleEntityModule,
     HistoryModule,
     LoaderModule,
-    SimulationModule
+    SimulationModule,
+    CommonSidePaneModule
   ],
   providers: [
     ApiService,

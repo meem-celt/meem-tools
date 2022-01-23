@@ -3,7 +3,7 @@ import { FormGroup, FormBuilder } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
-import { Utility } from 'src/app/_helper/utils';
+// import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { InputFieldConfig } from '../_config/input-field.config';
@@ -59,6 +59,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
 
   formAPI: any;
   formValueChangeSubscriprion: Subscription;
+  dynamicSubscriptions = [];
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
       private api: ApiService, private fb: FormBuilder) { }
@@ -90,9 +91,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     if (changes.externalData && changes.externalData.currentValue) {
       if (!changes.externalData.firstChange && this.formName) {
         this.externalData = changes.externalData.currentValue;
-        if (!Utility.deepEqual(changes.externalData.previousValue, changes.externalData.currentValue)) {
+        // if (!Utility.deepEqual(changes.externalData.previousValue, changes.externalData.currentValue)) {
           this.setDataToExistingForm(this.externalData, true);
-        }
+        // }
       } else {
         this.externalData = changes.externalData.currentValue;
       }
@@ -162,11 +163,21 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key));
-      setTimeout(() => {
-        this.outputFormGroup.emit(this.form);
-      }, 500);
     });
+    setTimeout(() => {
+      this.outputFormGroupEmitter();
+    }, 500);
     this.dynamicValueChangeListener(formData);
+  }
+
+  outputFormGroupEmitter() {
+    if (this.form && Object.keys(this.form.controls).length > 0) {
+      this.outputFormGroup.emit(this.form);
+    } else {
+      setTimeout(() => {
+        this.outputFormGroupEmitter();
+      }, 500);
+    }
   }
 
   setDataToExistingForm(data, callExternalData = false, keys = null) {
@@ -324,7 +335,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
   }
 
   deleteFormOrderingStateUsingFormOrder(parentKey: string) {
-    this.formFieldOrderingState.forEach((el, index) => {
+    this.formFieldOrderingState.forEach(el => {
       if (el.parentKey === parentKey) {
         if (el.isDynamic) {
           this.deleteFormOrderingStateUsingFormOrder(el.key);
@@ -339,7 +350,7 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
         if (field['isDynamic']) {
-          this.form.controls[field['key']].valueChanges.subscribe(value => {
+          let subscription = this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
             if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
                 return;
@@ -357,13 +368,36 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
                 this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, this.deleteKeys);
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, this.deleteKeys);
                 this.removeKeysFromStorage.emit(this.deleteKeys);
+                this.removeDynamicSubscriptions(this.deleteKeys);
+                this.removePreviousValues(this.deleteKeys);
               }
               this.addMore = "";
               this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value), field['key']);
             }
           });
+          this.dynamicSubscriptions.push({ key: field['key'], subscription: subscription })
         }
       });
+    });
+  }
+
+  removeDynamicSubscriptions(keys: string[]) {
+    keys.forEach(key => {
+      if (this.dynamicSubscriptions) {
+        let index = this.dynamicSubscriptions.findIndex(el => el.key == key);
+        if (index > -1) {
+          this.dynamicSubscriptions[index]['subscription'].unsubscribe();
+          this.dynamicSubscriptions.splice(index, 1);
+        }
+      }
+    });
+  }
+
+  removePreviousValues(keys: string[]) {
+    keys.forEach(key => {
+      if (this.previousValues && this.previousValues[key]) {
+        delete this.previousValues[key];
+      }
     });
   }
 

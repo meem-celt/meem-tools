@@ -26,7 +26,7 @@
             <input type="text" class="form-control" [value]="getValue()" [id]="fields.key"
                 [placeholder]="fields.placeHolder" disabled>
         </div>
-        <div class="col-12 dropdown-content" *ngIf="show">
+        <div class="col-12 dropdown-content" *ngIf="show && !fields.disabled">
             <div class="input-group inside h32">
                 <div class="input-group-prepend h-100">
                     <span class="input-group-text" id="basic-addon1" style="border-right: none;">

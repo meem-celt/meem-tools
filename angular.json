@@ -41,9 +41,7 @@
               "node_modules/chartist/dist/chartist.css",
               "src/styles.scss"
             ],
-            "scripts":[
-              "src/assets/js/chartist-plugin-tooltip.js"
-            ]
+            "scripts":[]
           },
           "configurations": {
             "production": {

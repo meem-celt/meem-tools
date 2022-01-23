@@ -55,7 +55,7 @@
     </tbody>
   </table>
 </div>
-<app-revenue-recon-info [pageId]="pageId" [deliveryData]="deliveryData" [leadName]="leadName"
- *ngIf="pageName === 'Lead' && revenueDataFetch && goalDetailDataFetch"></app-revenue-recon-info>
-<app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" (displayDataChange)="valueChangeDetect($event)" *ngIf="pageName === 'Goal'">
-</app-revenue-recon-goal-level>
+<app-revenue-recon-info [pageId]="pageId" [deliveryData]="deliveryData" [leadName]="leadName" [pageName]="pageName"
+  *ngIf="pageName === 'Lead' || pageName === 'Campaign' && revenueDataFetch && goalDetailDataFetch"></app-revenue-recon-info>
+<app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" (displayDataChange)="valueChangeDetect($event)" 
+  *ngIf="pageName === 'Goal'" (cancelTrigger)="cancel()"></app-revenue-recon-goal-level>

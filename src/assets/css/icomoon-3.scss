@@ -105,6 +105,21 @@
     content: "\e710";
     color: #838baa;
   }
+  .icon3-proposal-nocolor .path1:before {
+    content: "\e709";
+  }
+  .icon3-proposal-nocolor .path2:before {
+    content: "\e70a";
+    margin-left: -1em;
+  }
+  .icon3-proposal-nocolor .path3:before {
+    content: "\e70b";
+    margin-left: -1em;
+  }
+  .icon3-proposal-nocolor .path4:before {
+    content: "\e70c";
+    margin-left: -1em;
+  }
   .icon3-proposal .path1:before {
     content: "\e709";
     color: rgb(137, 144, 173);

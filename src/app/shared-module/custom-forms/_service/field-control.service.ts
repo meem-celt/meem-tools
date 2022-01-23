@@ -359,6 +359,15 @@ export class FieldControlService {
                 endTime = field.metaData['range_keys']['end_dateTime'];
                 startDate = new Date(value[startKey]);
                 endDate = new Date(value[endKey]);
+                let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
+                if (!regex.test(value[startKey])) {
+                  startDate.setHours('00');
+                  startDate.setMinutes('00');
+                }
+                if (!regex.test(value[endKey])) {
+                  endDate.setHours('11');
+                  endDate.setMinutes('59');
+                }
               } else {
                 startKey = field.metaData['range_keys']['start_date'];
                 startTime = field.metaData['range_keys']['start_time'];
@@ -369,11 +378,12 @@ export class FieldControlService {
                   if (value[startTime]) {
                     let startHours = value[startTime].split(':')[0];
                     let startMins = value[startTime].split(':')[1];
-                    let startSecs = value[startTime].split(':')[2];
   
                     startDate.setHours(startHours);
                     startDate.setMinutes(startMins);
-                    startDate.setSeconds(startSecs);
+                  } else {
+                    startDate.setHours('00');
+                    startDate.setMinutes('00');
                   }
                 }
                 if (value.hasOwnProperty(endKey)) {
@@ -381,11 +391,12 @@ export class FieldControlService {
                   if (value[endTime]) {
                     let endHours = value[endTime].split(':')[0];
                     let endMins = value[endTime].split(':')[1];
-                    let endSecs = value[endTime].split(':')[2];
 
                     endDate.setHours(endHours);
                     endDate.setMinutes(endMins);
-                    endDate.setSeconds(endSecs);
+                  } else {
+                    endDate.setHours('11');
+                    endDate.setMinutes('59');
                   }
                 }
               }
@@ -404,7 +415,7 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.typeheadDropdown):
-            if (formGroup.controls[field['key']].value === undefined) {
+            if (formGroup.controls[field['key']].value === undefined || field.metaData['overwrite']) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -532,7 +543,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
-            } else if (formValue[field['key']] === null) {
+            } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined) && field['metaData'] && field['metaData'].hasOwnProperty('emptyReqParam')) {
               values[field['key']] = null;
             }
           break;
@@ -601,7 +612,7 @@ export class FieldControlService {
         case (InputFieldConfig.multiSelectCheckboxDropdownTogglable):
         case (InputFieldConfig.multiSelectDropDown):
           if (formValue[field['key']]) {
-            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id')) {
+            if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id') && !field['metaData']['useObject']) {
               values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
             } else if(formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) {
               values[field['key']] = formValue[field['key']];

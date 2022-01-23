@@ -148,6 +148,11 @@ export class WizardComponent implements OnInit {
     }, 1000);
   }
 
+  changeFormValidity(event) {
+    this.isFormValid = event;
+    this.isProcessing = false;
+  }
+
   handleTabChanged(jump) {
     this.isProcessing = true;
     this.changeTabFlag = jump;
@@ -155,7 +160,6 @@ export class WizardComponent implements OnInit {
     this.jump += jump;
     setTimeout(() => {
       this.changeTabFlag = 0;
-      this.isProcessing = false;
     }, 1500);
   }
 

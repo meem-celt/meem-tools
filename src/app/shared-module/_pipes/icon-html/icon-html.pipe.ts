@@ -16,10 +16,16 @@ export class IconHtmlPipe implements PipeTransform {
         <span class="icon2-campaign ${customClasses ? customClasses : ''}"></span>
         `
         break;
-
+        
       case "proposal":
         html = `
         <span class="icon3-proposal ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>
+        `
+        break;
+
+      case "icon3-proposal":
+        html = `
+        <span class="icon3-proposal-nocolor ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4" style="color: #fff"></span></span>
         `
         break;
 
@@ -39,6 +45,7 @@ export class IconHtmlPipe implements PipeTransform {
         break;
 
       case "LineItem":
+      case "icon2-line-item":
         html = `
         <span class="icon2-line-item ${customClasses ? customClasses : ''}"></span>
         `
@@ -108,6 +115,18 @@ export class IconHtmlPipe implements PipeTransform {
         <span class="icon2-failed" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
             `
         break;       
+        
+      case "icon2-leads":
+        html = `
+            <span class="icon2-leads  ${customClasses ? customClasses : ''}"></span>
+            `
+        break;
+
+      case "icon2-campaign":
+        html = `
+            <span class="icon2-campaign  ${customClasses ? customClasses : ''}"></span>
+            `
+        break;
         
       default:
         html = `

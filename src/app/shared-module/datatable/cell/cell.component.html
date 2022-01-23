@@ -14,6 +14,10 @@
         <div>{{ cellValue | timeFormat | date: "dd MMM '''yy"}}</div>
         <div class="t-10 l-color">{{ cellValue | timeFormat | date: "hh:mm:aa" }}</div>
     </span>
+    <span *ngIf="cellColumn.columnType==='datetimeNoTimezone'" [ngClass]="endAction ? 'end-date' : ''">
+        <div>{{ cellValue | date: "dd MMM '''yy"}}</div>
+        <div class="t-10 l-color">{{ cellValue | date: "hh:mm:aa" }}</div>
+    </span>
     <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''"
         [innerHTML]="cellValue | typeIcon"  tooltip="{{cellValue  ? (cellValue| titlecase) : 'Direct'}}" placement="top"
         container="body"></span>

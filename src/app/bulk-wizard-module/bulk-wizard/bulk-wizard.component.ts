@@ -134,6 +134,10 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     }, 1000);
   }
 
+  changeFormValidity(event) {
+    this.isFormValid = event;
+    this.isProcessing = false;
+  }
 
   handleTabChanged(jump) {
     this.changeTabFlag = jump;
@@ -142,12 +146,30 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     this.jump += jump;
     
     setTimeout(() => {
-      this.isProcessing = false;
       this.changeTabFlag = 0;
     }, 1500);
   }
 
   changeTab($event) {
+    if (this.activeWizardTab && this.activeWizardTab.meta) {
+      let clearCheck = sessionStorage.getItem('clearCheck');
+      if (this.activeWizardTab.meta.clearTab && clearCheck) {
+        let data = JSON.parse(sessionStorage.getItem('wizard'))
+        if (data && (data.hasOwnProperty('campaigns') && clearCheck != data['campaigns']['id'])
+          || (data.hasOwnProperty('proposals') && clearCheck != data['proposals']['id'])) {
+          if (data['lineItems']) {
+            delete data['lineItems'];
+            sessionStorage.setItem('wizard', JSON.stringify(data));
+          }
+          let dataProcessed = JSON.parse(sessionStorage.getItem('wizard'))
+          if (dataProcessed && dataProcessed['lineItems']) {
+            delete dataProcessed['lineItems'];
+            sessionStorage.setItem('wizardProcessed', JSON.stringify(dataProcessed));
+          }
+        }
+      }
+    }
+
     this.tabChangeFlag = false;
     this.changeTabFlag = 0;
     this.activeTabIndex = this.jump;
@@ -203,7 +225,6 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       bulkService.mixpanelTitle = this.mixpanelTitle;
       bulkService.activityStartTime = this.activityStartTime;
       bulkService.processData(this.activeWizardTab.meta, data, rawData);
-      this.dataShare.toggleReloadDatatable(true);
     }
   }
 

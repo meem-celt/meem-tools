@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NavigationStart, Router } from '@angular/router';
 import { MixpanelService } from '../../_services/mixpanel.service';
@@ -33,7 +33,7 @@ export class TitleComponent {
   status: any;
 
   constructor(private dataShare: DataShareService,private router: Router,
-    private utilService: UtilsService, private mixpanelService: MixpanelService) { 
+    private utilService: UtilsService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { 
     this.setLoaderState();
     router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
@@ -71,6 +71,7 @@ export class TitleComponent {
         this.getTitleState(this.pageDetails.data.object_state);
       }
     }
+    this.cdr.detectChanges();
   }
 
   changeDrilldown(event) {

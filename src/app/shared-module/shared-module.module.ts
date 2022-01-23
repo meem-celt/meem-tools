@@ -90,7 +90,6 @@ import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.c
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
-import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
@@ -245,7 +244,6 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
-    RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
     UploadModalComponent,
@@ -363,7 +361,6 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     SkeltonLoaderComponent,
     BottomHalfDirective,
     SkeltonLoaderComponent,
-    RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
     SearchFocusDirective,
