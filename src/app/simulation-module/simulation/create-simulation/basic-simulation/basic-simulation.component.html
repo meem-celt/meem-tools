@@ -25,9 +25,10 @@
             <button type="button" [disabled]="!isFormValid || isCreateEditSimulation" *ngIf="currentFormConfig && !id"
                 class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()">Create
                 Simulation</button>
-            <button *ngIf="currentFormConfig && id" type="button" [disabled]="currentFormConfig && currentFormConfig.touched"
+                <!-- Simulation Hidden for Now -->
+            <!-- <button *ngIf="currentFormConfig && id" type="button" [disabled]="currentFormConfig && currentFormConfig.touched"
                 class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()">Update
-                Simulation</button>
+                Simulation</button> -->
         </div>
     </footer>
 </form>
