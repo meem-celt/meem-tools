@@ -45,8 +45,9 @@ export class CreateSimulationComponent implements OnInit {
     }
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    sessionStorage.setItem("wizard", JSON.stringify({}));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
+    const wizardData = this.id && this.simulationDetailsData ? this.simulationDetailsData : {};
+    sessionStorage.setItem("wizard", JSON.stringify(wizardData));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardData));
     this.setDatatablePageConfig();
   }
 
