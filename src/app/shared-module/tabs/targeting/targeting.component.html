@@ -30,8 +30,17 @@
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
         <form [formGroup]="form" autocomplete="off" class="h-100">
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
-                <div class="t-14 d-color" *ngIf="!presetShowDropDown">
-                    {{tabName}}
+                <div class="d-flex flex-row justify-content-between">
+                    <div class="t-14 d-color" *ngIf="!presetShowDropDown">
+                        {{tabName}}
+                    </div>
+                    <div *ngIf="isSimulationTargeting">
+                        <span class="t-12 fw-400 pb-color mr-4 cursor" (click)="resetForm()">Clear All</span>
+                        <button type="button" class="close ml-auto mr-2 ic-12 cursor" aria-label="Close"
+                         (click)="isFormDisplayDataHidden=true">
+                            <img src="./assets/icons/ModalCross.svg" />
+                        </button>
+                    </div>
                 </div>
                 <div class="btn-group" dropdown *ngIf="presetShowDropDown">
                     <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
@@ -70,6 +79,7 @@
                 </div>
             </div>
             <br *ngIf="presetShowDropDown">
+            <hr *ngIf="isSimulationTargeting">
             <div class="form-elements" [ngClass]="{'h-100': insideWizard, 'targeting-form-height': !insideWizard, 'overflow-hidden' : isContentTreeTargeting(formFields)}" >
                 <div class="p-3 h-100">
                     <div class="h-100 overflow-y" *ngIf="isFormArray">
