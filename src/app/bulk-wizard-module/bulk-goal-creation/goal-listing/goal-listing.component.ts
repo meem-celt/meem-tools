@@ -276,7 +276,15 @@ export class GoalListingComponent implements OnInit, OnChanges {
       }
     }
     // 2nd tab add new goal
-    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
+    let goalTemplateMergeParams = {};
+    if (goalTemplateData && Object.keys(goalTemplateData).length > 0) {
+      let goalTemplateMergeParams = {};
+      goalTemplateMergeParams['server_id'] = adserver.id,
+      goalTemplateMergeParams['merge_targeting'] = true;
+      goalTemplateMergeParams['goal_template_id'] = goalTemplateData['goalTemplate']['id'];
+      goalTemplateMergeParams['get_raw_processed'] = true;
+    }
+    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(Object.assign({}, params, goalTemplateMergeParams)))
     .subscribe((result) => {
       if (result) {
         let goalMapData;
@@ -338,7 +346,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   setGoalSelected(adserver, index) { 
-    if(adserver && this.goalSelected && this.goalSelected[adserver] && this.goalSelected[adserver]['index'] === index) {
+    if(adserver && this.goalSelected && this.goalSelected[adserver] && this.goalSelected[adserver]['index'] === index && this.goalSelected[adserver]['existing'] === this.existing) {
       // selected active goal
       return;
     }
