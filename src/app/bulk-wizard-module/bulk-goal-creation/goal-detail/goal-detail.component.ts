@@ -39,6 +39,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   adServerList = [];
   fixedAdServerID: number;
   goalTemplateSubscription: Subscription;
+  currentGoalTemplateSelected = {};
 
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
@@ -57,13 +58,15 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
             if ((prevValue === 1 && !selectedValue) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
                           && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue.id)
                           ||  (!prevValue && selectedValue && selectedValue.hasOwnProperty('id'))) {
-              let values = Object.assign({}, event.value);
-              // this.savePresetDataToCurrentGoal(selectedValue, values);
-              if (selectedValue) {
+                            let values = Object.assign({}, event.value);
+                            // this.savePresetDataToCurrentGoal(selectedValue, values);
+              if (selectedValue && selectedValue !== this.currentGoalTemplateSelected) {
+                this.currentGoalTemplateSelected = selectedValue;
                 this.dataShare.showDialogBox({
                   icon: "icon2-warning",
                   title: "Alert",
                   irreversible: true,
+                  isBackdropDisabled: true,
                   message: "Are you sure you want to the merge targeting?",
                   actions: [
                     {
@@ -235,6 +238,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           goal_template_id: data['id'],
           get_raw_processed: true
         };
+        if (this.getDataAdserver() && this.getDataAdserver().hasOwnProperty('id')) {
+          Object.assign(mergeParams, {"goal_id": this.getDataAdserver()['id']});
+        }
         if (mergeTargeting) {
           this.api.lineItemMergeAPI(this.data.id, mergeParams).subscribe(targetingMerge => {
             Object.assign(this.getDataAdserver(), goalTemplateData);
