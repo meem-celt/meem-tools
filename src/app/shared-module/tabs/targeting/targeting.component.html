@@ -1,15 +1,16 @@
 <app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div id="line-item-targeting-wrapper simulation-border" class="white-background row rounded m-0 h-100"
-    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : 'isSimulationTargeting'}" *ngIf="loaded">
+    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : isSimulationTargeting,
+    'd-none': isFormDisplayDataHidden}" *ngIf="loaded">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" [ngClass]="insideWizard ? 'h-100' : ''" style="width: 200px;"
+    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" style="width: 200px;"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'"
-        [style.display]="isSimulationTargeting ? 'none' : 'block'">
+        [ngClass]="{'h-100': insideWizard, 'd-none': isSimulationTargeting}">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr class="mt-0">
         <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
