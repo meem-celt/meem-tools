@@ -17,6 +17,7 @@ export class WizardFormPaneComponent {
   @Input() public displayData;
   @Input() public disable: boolean;
   @Input() public isDuplicateData: boolean;
+  @Input() submit: number;
   form: FormGroup;
   formValid: boolean = false;
   nextClicked: boolean = false;
