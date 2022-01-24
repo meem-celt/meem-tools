@@ -8,7 +8,12 @@ export class VoiroUtility {
         }
         let revenueType = data.revenueType.name;
         let calculated_rate = data.rate;
-        let quantity = data.quantity;
+        let quantity: number;
+        if (!data.vtr) {
+            quantity = data.quantity;
+        } else {
+            quantity = Number(((data.quantity * data.vtr) / 100).toFixed(0));
+        }
         if (typeof data.revenueType == "object" && "revenueType" in data && data.revenueType.hasOwnProperty('unitCostDivider')) {
             local_divider = data.revenueType['unitCostDivider'];
         } else if (typeof data.revenueType == "number" && "revenueType" in data && typeof revenueTypes == "object") {

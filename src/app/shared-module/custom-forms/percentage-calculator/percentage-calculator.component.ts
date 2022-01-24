@@ -18,6 +18,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
   defaultValue = 0;
   parentField: string;
   fixedField: string;
+  firstLoad = true;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
@@ -50,23 +51,27 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     this.form.controls[this.parentField].valueChanges.pipe(startWith(1)).subscribe(result => {
       if (this.form.controls[this.parentField].value) {
         if (this.form.controls[this.fields.key].value !== null && this.form.controls[this.fields.key].value !== undefined && !isNaN(this.form.controls[this.fields.key].value)) {
-          if (this.fixedValue !== undefined) {
-            let value = (this.fixedValue / this.form.controls[this.parentField].value) * 100;
-            this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
-          } else {
-            if (sessionStorage.getItem('fixedValue')) {
-              this.fixedValue = Number(sessionStorage.getItem('fixedValue'));
+          if (!this.firstLoad) {
+            if (this.fixedValue !== undefined) {
+              let value = (this.fixedValue / this.form.controls[this.parentField].value) * 100;
+              this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
             } else {
-              let value = (this.form.controls[this.parentField].value * this.form.controls[this.fields.key].value) / 100;
-              this.fixedValue = Number(value.toFixed(0));
-              sessionStorage.setItem('fixedValue', this.form.controls[this.parentField].value.toString());
+              if (sessionStorage.getItem('fixedValue')) {
+                this.fixedValue = Number(sessionStorage.getItem('fixedValue'));
+              } else {
+                let value = (this.form.controls[this.parentField].value * this.form.controls[this.fields.key].value) / 100;
+                this.fixedValue = Number(value.toFixed(0));
+                sessionStorage.setItem('fixedValue', this.form.controls[this.parentField].value.toString());
+              }
             }
-          }
-
-          if (this.form.controls[this.fields.key].value <= 0 || this.form.controls[this.fields.key].value > 100) {
-            this.form.controls[this.fields.key].setErrors({ 'customError': 'VTR must be greater than 0 and less than or equal to 100' });
+  
+            if (this.form.controls[this.fields.key].value <= 0 || this.form.controls[this.fields.key].value > 100) {
+              this.form.controls[this.fields.key].setErrors({ 'customError': 'VTR must be greater than 0 and less than or equal to 100' });
+            } else {
+              this.form.controls[this.fields.key].setErrors(null);
+            }
           } else {
-            this.form.controls[this.fields.key].setErrors(null);
+            this.firstLoad = false;
           }
         } else {
           this.form.controls[this.fields.key].setValue(this.defaultValue);
