@@ -150,9 +150,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           if (res && res.id) {
             let forecastParams = {};
             forecastParams['targeting_dict'] = data && data['targetingJSON'] ? data['targetingJSOn'] : {};
-            // this.service.setSimulationForecastTargeting(res.id,forecastParams).subscribe(result => {
-            //   console.log(result);
-            // });
+            this.service.setSimulationForecastTargeting(res.id,forecastParams).subscribe(result => { });
           }
           if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
             this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
