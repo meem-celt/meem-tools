@@ -8,6 +8,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 export class DebugLogMessageComponent implements OnInit {
   @Input() debugLogData: any;
   @Input() historyID: any;
+  @Input() detailsData: any;
   @Input() historyName: string;
   @Input() historyType: string;
   @Output() public contextualHistoryEvent = new EventEmitter<{}>();
@@ -16,8 +17,10 @@ export class DebugLogMessageComponent implements OnInit {
   ngOnInit(): void { }
 
   goToContextualTab() {
-    this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': this.historyID, 'name': this.historyName, 'type': this.historyType });
+    this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': this.historyID, 'name': this.historyName, 'type': this.historyType, 'disbalePane': false });
   }
-
+  ngAfterViewInit(){
+    console.log(this.detailsData)
+  }
 }
 

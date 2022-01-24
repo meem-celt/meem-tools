@@ -9,9 +9,7 @@ import { NotificationShare } from 'src/app/_services/notitificationShare.service
   styleUrls: ['./common-side-pane.component.scss']
 })
 export class CommonSidePaneComponent implements OnInit {
-  @Input() paneType: string;
-  @Input() id: string;
-  @Input() data;
+  @Input() paneData: any;
   isEdit = false;
   editConfig;
   isDisabled = false;
@@ -19,13 +17,17 @@ export class CommonSidePaneComponent implements OnInit {
   showLeadSummary: boolean;
   tab: string;
   isPackage = false;
-  
+  paneType: string;
+
   constructor(private dataShare: DataShareService,private notificationShare: NotificationShare) { }
 
   ngOnInit(): void {
 
   }
   ngAfterViewInit() {
+    if(this.paneData){
+      this.paneType = this.paneData['paneType'];
+    }
   }
 
   getEntryLevel(entryLevel: string) {
@@ -40,9 +42,9 @@ export class CommonSidePaneComponent implements OnInit {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
     if (this.paneType == DatatableConfig.REPORT) {
       this.notificationShare.setReports(false);
-    } else if (this.paneType == DatatableConfig.REVENUEPANE && this.data['editLevel']) {
+    } else if (this.paneType == DatatableConfig.REVENUEPANE && this.paneData['editLevel']) {
       setTimeout(() => {
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.data['editLevelId'], 'page': this.getEntryLevel(this.data['editLevel']), 'name': this.data['editLevelName'] });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.REVENUEPANE, 'id': this.paneData['editLevelId'], 'page': this.getEntryLevel(this.paneData['editLevel']), 'name': this.paneData['editLevelName'] });
       }, 500);
     }
   }

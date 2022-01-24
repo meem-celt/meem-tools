@@ -1,0 +1,48 @@
+<!-- Configure Global Side Pane Tabs -->
+<div *ngIf="isGlobal">
+    <div class="pane-tabs mt-3 mx-4" *ngIf="!isShowDetailData && tabs">
+        <div class="mt-4 t-14 pb-2 d-flex justify-content-start">
+            <span *ngFor="let tabData of tabs;let i = index" class="cursor ts6" [ngClass]="i > 0 ? 'pl-md-5' : 'pl-1'">
+                <span [ngClass]="tab === tabData.name ? 'active': 'cove-gray-color'" (click)="assignTab(tabData)">
+                    {{tabData.displayName}}
+                </span>
+            </span>
+            
+        </div>
+    </div>
+    <div *ngIf="tab === 'pushHistory'">
+        <app-push-history [isShowDetailData]="isShowDetailData" [currentHistoryTab]="currentHistoryTab"
+            [detailsData]="detailsData" (switchTocontextualHistoryEvent)="switchBetweenHistoryTabs('contextualHistoryTab', $event)"
+            (switchToErrorLogEvent)="switchBetweenHistoryTabs('debugLogTab', $event)"></app-push-history>
+    </div>
+    <div *ngIf="tab === 'changeHistory'">
+        <app-global-view [buttonConfig]="buttonConfig" *ngIf="isGlobal" (detailData)="showDetailData($event)"></app-global-view>
+    </div>
+</div>
+
+<!-- Configure Detail Side Pane Tabs -->
+
+<div *ngIf="!isGlobal">
+    <div class="pane-tabs mt-3 mx-4" *ngIf="isShowDetailData && tabs && !disablePane">
+        <div class="mt-4 t-14 pb-2 d-flex justify-content-start">
+            <span *ngFor="let tabData of tabs;let i = index" class="cursor ts6" [ngClass]="i > 0 ? 'pl-md-5' : 'pl-1'">
+                <span [ngClass]="tab === tabData.name ? 'active': 'cove-gray-color'" (click)="assignTab(tabData)">
+                    {{tabData.displayName}}
+                </span>
+            </span>
+            
+        </div>
+    </div>
+    <div *ngIf="tabs && tab === 'pushHistoryDetail'">
+        <app-push-history [fromHistoryGlobal]="fromHistoryGlobal" [isShowDetailData]="isShowDetailData" [currentHistoryTab]="currentHistoryTab" is
+            [detailsData]="detailsData" (switchTocontextualHistoryEvent)="switchBetweenHistoryTabs('contextualHistoryTab', $event)"
+            (switchToErrorLogEvent)="switchBetweenHistoryTabs('debugLogTab', $event)"></app-push-history>
+    </div>
+    <div *ngIf="tabs && tab === 'changeHistoryDetail'">
+        <app-detail-view (detailData)="showDetailData($event)"></app-detail-view>
+    </div>
+    <div *ngIf="tabs && tab === 'changeHistoryAssociation'">
+        <app-global-view [buttonConfig]="buttonConfig" (detailData)="showDetailData($event)"></app-global-view>
+    </div>
+    
+</div>

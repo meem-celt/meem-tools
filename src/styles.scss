@@ -2719,6 +2719,7 @@ main::after {
     background-color: black;
     opacity: 0.5;
     z-index: 2000;
+	transition: 0.5s ease-in-out;
 }
 
 .pane-container {
