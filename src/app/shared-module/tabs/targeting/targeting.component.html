@@ -1,7 +1,7 @@
 <app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'wizard-pane' : 'targeting'"
-    [ngClass]="isSimulationTargeting ? 'simulation-border' : ''" class="white-background row rounded m-0 h-100" *ngIf="loaded">
+<div id="line-item-targeting-wrapper simulation-border" class="white-background row rounded m-0 h-100"
+    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : 'isSimulationTargeting'}" *ngIf="loaded">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
@@ -29,8 +29,7 @@
     </div>
     <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown || isSimulationTargeting ? '100%' : 'calc(100% - 200px)'"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
-        <form [formGroup]="form" autocomplete="off" class="h-100"
-        [ngClass]="{'overflow-hidden' : isSimulationTargeting }">
+        <form [formGroup]="form" autocomplete="off" class="h-100">
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
                 <div class="d-flex flex-row justify-content-between">
                     <div class="t-14 d-color" *ngIf="!presetShowDropDown">
