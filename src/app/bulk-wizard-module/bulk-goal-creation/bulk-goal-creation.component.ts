@@ -156,7 +156,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.overrideType(data['leadType']['name']);
     this.overrideURL(data['leadType']['name']);
     // for existing goal merge params
-    this.api.getBaseURL(eval(this.existingBulkOperationURL)).subscribe(result => {
+    let extraParams = {};
+    if (data && data.hasOwnProperty('existingEntityBulkOperation')) {
+      if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'merge') {
+        extraParams['merge_targeting'] = true; 
+      } else if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'replace') {
+        extraParams['replace_targeting'] = true;
+      }
+    }
+    this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe(result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
             && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
             this.firstLoad(result, data['leadType']['name'], data, processedData);
