@@ -148,8 +148,8 @@ export class StackBarChartComponent implements OnInit {
       if (this.passedParams && this.passedParams['report_parameters']) {
         this.startDateRange = this.externalData['startDate'];
         this.endDateRange = this.externalData['endDate'];
-        if(this.currentTab.meta['chartColorParams']) {
-          if(typeof(this.currentTab.meta['chartColorParams'] === 'Object')) {
+        if (this.currentTab.meta['chartColorParams']) {
+          if (typeof (this.currentTab.meta['chartColorParams'] === 'Object')) {
             Object.keys(this.currentTab.meta['chartColorParams']).forEach(key => {
               document.documentElement.style.setProperty(`--${key}`, this.currentTab.meta['chartColorParams'][key]);
             });
@@ -178,7 +178,7 @@ export class StackBarChartComponent implements OnInit {
                 }
                 this.revenueGraphData.labels = (newGraphLabels.reverse()).slice(0, this.isExpandable ? dateRangeCount : 15);
                 this.revenueGraphLabels = (this.revenueGraphLabels.reverse()).slice(0, this.isExpandable ? dateRangeCount : 15);;
-               
+
               }
               let revenueGraphList = [];
               for (let i = 0; i <= metricsLength - 1; i++) {

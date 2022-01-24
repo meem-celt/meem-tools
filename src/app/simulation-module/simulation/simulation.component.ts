@@ -15,9 +15,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class SimulationComponent implements OnInit {
   title = 'Simulation';
   datatableFilterParams = {};
-  page = DatatableConfig.SIMULATION; 
+  page = DatatableConfig.SIMULATION;
   constructor(private dataShare: DataShareService,
-    private router: Router, 
+    private router: Router,
     private breadcrumbService: BreadcrumbService) { }
 
   ngOnInit(): void {

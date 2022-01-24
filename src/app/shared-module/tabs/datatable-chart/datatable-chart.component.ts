@@ -16,13 +16,13 @@ export class DatatableChartComponent implements OnInit {
   chartType;
   private routeSub: Subscription;
   constructor(private apiService: ApiService,
-    private route: ActivatedRoute ) { }
+    private route: ActivatedRoute) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
-        this.getChartType(changes.currentTab.currentValue);
+    if (changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
+      this.getChartType(changes.currentTab.currentValue);
     }
-   }
+  }
 
   ngOnInit(): void {
     this.routeSub = this.route.params.subscribe(params => {
@@ -31,7 +31,7 @@ export class DatatableChartComponent implements OnInit {
   }
 
   getChartType(currentTab) {
-    if(currentTab && currentTab.uiElement) {
+    if (currentTab && currentTab.uiElement) {
       this.chartType = currentTab.uiElement;
     }
   }

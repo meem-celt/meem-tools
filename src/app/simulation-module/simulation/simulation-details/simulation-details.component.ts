@@ -17,8 +17,8 @@ export class SimulationDetailsComponent implements OnInit {
   dimension;
   simulationDetailsData;
   loaded = false;
-  constructor( private router: Router,
-    private route : ActivatedRoute,
+  constructor(private router: Router,
+    private route: ActivatedRoute,
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private apiService: ApiService) { }
@@ -29,12 +29,12 @@ export class SimulationDetailsComponent implements OnInit {
       if (this.id) {
         this.apiService.getSimulationData(this.id).subscribe(res => {
           this.loaded = true;
-          if(res && res.results && res.results[0]) {
+          if (res && res.results && res.results[0]) {
             this.simulationDetailsData = res.results[0];
             this.title = res.results[0].name;
             this.dimension = res.results[0].dimension;
             this.dataShare.setStickyHeaderTitle({ 'page': 'simulation-details', 'title': this.title });
-            this.breadcrumbService.addBreadcrumb({ type: 'Simulation Detail', label: this.title , url: this.router.url })
+            this.breadcrumbService.addBreadcrumb({ type: 'Simulation Detail', label: this.title, url: this.router.url })
           }
         });
       }

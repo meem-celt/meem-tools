@@ -24,10 +24,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   filterTitle = 'Direct';
   formFields: any[];
   form: FormGroup;
-  drilldownSub;
   initialLoad = false;
   isReset = false;
-  programmaticPartners = [];
   params: any;
   formConfig: any;
   wizardData;
@@ -97,13 +95,13 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         }
 
         if (wizardProcessed && wizardProcessed['ad_server']) {
-            if(wizardProcessed['ad_server'] === 'GAM') {
-              wizard['server'] = { "name": "DFP" };
-              wizardProcessed['server'] = "DFP";
-            } else {
-              wizard['server'] = { "name": wizardProcessed['ad_server'] };
-              wizardProcessed['server'] = wizardProcessed['ad_server'];
-            }
+          if (wizardProcessed['ad_server'] === 'GAM') {
+            wizard['server'] = { "name": "DFP" };
+            wizardProcessed['server'] = "DFP";
+          } else {
+            wizard['server'] = { "name": wizardProcessed['ad_server'] };
+            wizardProcessed['server'] = wizardProcessed['ad_server'];
+          }
         }
 
         sessionStorage.setItem("wizard", JSON.stringify(wizard));
@@ -159,124 +157,120 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
             this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
           }
-  
+
           if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
             this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
           }
           this.router.navigate(['/simulation']);
-      }, err => {
-        this.isCreateEditSimulation = false;
-      });
-    } else {
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
-    }
-  }
-}
-
-submitForm(ev) {
-  if (ev) {
-    sessionStorage.setItem("wizard", JSON.stringify(ev));
-  }
-}
-
-checkIfFormValid($event) {
-  this.isFormValid = $event;
-}
-
-resetFieldsToDefault() {
-
-}
-
-onSubmit() {
-  this.submit = true;
-  this.isCreateEditSimulation = true;
-  this.submitTargeting.emit(true);
-}
-
-updateDataOnTabsSwitch(activeWizardTab) {
-  if (activeWizardTab && activeWizardTab.controlType) {
-    switch (activeWizardTab.controlType) {
-      case ('targetingComponent'):
-        this.submitTargeting.emit(true);
-        return;
-      default:
-        this.submit = true;
-        return;
-    }
-  }
-}
-
-outputFormListener(event) {
-  if (this.currentFormConfig && this.currentFormConfig.meta && this.currentFormConfig.meta['setValueBasedOnKeysValue']) {
-    const lookUpKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['lookUpKeys'];
-    let isListnerFormValid = true;
-    if (lookUpKeys && lookUpKeys.length > 0) {
-      let lookUpkeysChangeListner = [];
-      lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
-      lookUpKeys.some(el => {
-        if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
-          isListnerFormValid = false;
-          return isListnerFormValid;
-        }
-      });
-      if (event && isListnerFormValid) {
-        combineLatest(lookUpkeysChangeListner)
-          .pipe(debounceTime(500))
-          .subscribe(async (change) => {
-            if (change) {
-              let isChangeDataValid = true;
-              change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-              if (change && change[0] && change[0].hasOwnProperty("id")) {
-                const params = this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] } : {};
-                if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam']) {
-                  let checkForServerParamsMeta = this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam'];
-                  if (checkForServerParamsMeta['lookUpKey'] && event.controls[checkForServerParamsMeta['lookUpKey']]) {
-                    let value = event.controls[checkForServerParamsMeta['lookUpKey']].value;
-                    if (value && checkForServerParamsMeta['key']) {
-                      params[checkForServerParamsMeta['key']] = value === 'GAM' ? 'DFP' : value;
-                    }
-                  }
-                };
-                const url = this.currentFormConfig.meta['setValueBasedOnKeysValue']['url'];
-                this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1').subscribe(res => {
-                  if (res) {
-                    let formattedResult = {};
-                    if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']) {
-                      let mappingObj = this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']
-                      if (mappingObj && typeof (mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
-                        let newMappingObj = Utility.renameKeyWithNewName(mappingObj, res);
-                        res = { ...res, ...newMappingObj };
-                      }
-                    }
-
-                    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-                    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-
-                    formattedResult = { ...formattedResult, ...res };
-                    delete formattedResult['id'];
-                    wizard = { ...wizard, ...formattedResult };
-                    wizardProcessed = { ...wizardProcessed, ...formattedResult };
-
-                    sessionStorage.setItem("wizard", JSON.stringify(wizard));
-                    sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-                    this.simulationDetailsData = wizard;
-                  }
-                });
-              }
-            }
-          });
+        }, err => {
+          this.isCreateEditSimulation = false;
+        });
+      } else {
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
       }
     }
   }
 
+  submitForm(ev) {
+    if (ev) {
+      sessionStorage.setItem("wizard", JSON.stringify(ev));
+    }
+  }
+
+  checkIfFormValid($event) {
+    this.isFormValid = $event;
+  }
+
+  resetFieldsToDefault() {
+
+  }
+
+  onSubmit() {
+    this.submit = true;
+    this.isCreateEditSimulation = true;
+    this.submitTargeting.emit(true);
+  }
+
+  updateDataOnTabsSwitch(activeWizardTab) {
+    if (activeWizardTab && activeWizardTab.controlType) {
+      switch (activeWizardTab.controlType) {
+        case ('targetingComponent'):
+          this.submitTargeting.emit(true);
+          return;
+        default:
+          this.submit = true;
+          return;
+      }
+    }
+  }
+
+  outputFormListener(event) {
+    if (this.currentFormConfig && this.currentFormConfig.meta && this.currentFormConfig.meta['setValueBasedOnKeysValue']) {
+      const lookUpKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['lookUpKeys'];
+      let isListnerFormValid = true;
+      if (lookUpKeys && lookUpKeys.length > 0) {
+        let lookUpkeysChangeListner = [];
+        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+        lookUpKeys.some(el => {
+          if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
+            isListnerFormValid = false;
+            return isListnerFormValid;
+          }
+        });
+        if (event && isListnerFormValid) {
+          combineLatest(lookUpkeysChangeListner)
+            .pipe(debounceTime(500))
+            .subscribe(async (change) => {
+              if (change) {
+                let isChangeDataValid = true;
+                change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
+                if (change && change[0] && change[0].hasOwnProperty("id")) {
+                  const params = this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] } : {};
+                  if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam']) {
+                    let checkForServerParamsMeta = this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam'];
+                    if (checkForServerParamsMeta['lookUpKey'] && event.controls[checkForServerParamsMeta['lookUpKey']]) {
+                      let value = event.controls[checkForServerParamsMeta['lookUpKey']].value;
+                      if (value && checkForServerParamsMeta['key']) {
+                        params[checkForServerParamsMeta['key']] = value === 'GAM' ? 'DFP' : value;
+                      }
+                    }
+                  };
+                  const url = this.currentFormConfig.meta['setValueBasedOnKeysValue']['url'];
+                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1').subscribe(res => {
+                    if (res) {
+                      let formattedResult = {};
+                      if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']) {
+                        let mappingObj = this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']
+                        if (mappingObj && typeof (mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
+                          let newMappingObj = Utility.renameKeyWithNewName(mappingObj, res);
+                          res = { ...res, ...newMappingObj };
+                        }
+                      }
+
+                      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+                      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+
+                      formattedResult = { ...formattedResult, ...res };
+                      delete formattedResult['id'];
+                      wizard = { ...wizard, ...formattedResult };
+                      wizardProcessed = { ...wizardProcessed, ...formattedResult };
+
+                      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+                      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+                      this.simulationDetailsData = wizard;
+                    }
+                  });
+                }
+              }
+            });
+        }
+      }
+    }
+
+  }
+
+  onTargetingLoad(ev) {
+
+  }
 }
 
-onTargetingLoad(ev) {
-
-}
-
-ngOnDestroy() {
-
-}
-
-}

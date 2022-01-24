@@ -2,39 +2,30 @@
     <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
             <app-basic-simulation [buttonConfig]="buttonConfig" class="px-0 rounded" style="background-color: white;"
-                (getActiveFormTab)="getActiveFormTab($event)"
-                [simulationTargetingData]="simulationTargetingData"
+                (getActiveFormTab)="getActiveFormTab($event)" [simulationTargetingData]="simulationTargetingData"
                 [simulationTargetingWizardProcessed]="simulationTargetingWizardProcessed"
-                [simulationDetailsData]="simulationDetailsData"
-                (targetingInfo)="getTargetingInfo($event)"
-                (submitTargeting)="isTargetingDataSubmit($event)"
-                [id]="id"
-                class="col-3 simulation-form"
-                [style.display] = "expandTable ? 'none' : 'block'">
+                [simulationDetailsData]="simulationDetailsData" (targetingInfo)="getTargetingInfo($event)"
+                (submitTargeting)="isTargetingDataSubmit($event)" [id]="id" class="col-3 simulation-form"
+                [style.display]="expandTable ? 'none' : 'block'">
             </app-basic-simulation>
-            <single-entity-targeting *ngIf="isTargetingComponent"
-                [targetingType]="targetingType" [tabMeta]="activeWizardTab && activeWizardTab['meta']"
-                (targetingLoad)="onTargetingLoad($event)"
-                [isSimulationTargeting]="true"
-                (targetingDataChange)="submitForm($event)"
-                (processedTargetingDataChange)="saveProcessedData($event)"
-                (formLoad)="onTargetingLoad($event)"
-                (valueUpdated)="getUpdatedTargetingData($event)"
-                class="col-8 targeting"
-                [style.display] = "expandTable ? 'none' : 'block'"
-                [submit]="isTargetingSubmit"
-                >
+            <single-entity-targeting *ngIf="isTargetingComponent" [targetingType]="targetingType"
+                [tabMeta]="activeWizardTab && activeWizardTab['meta']" (targetingLoad)="onTargetingLoad($event)"
+                [isSimulationTargeting]="true" (targetingDataChange)="submitForm($event)"
+                (processedTargetingDataChange)="saveProcessedData($event)" (formLoad)="onTargetingLoad($event)"
+                (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 targeting"
+                [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit">
             </single-entity-targeting>
             <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page">
                 <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
                     <div id="tabs" class="mx-0 p-0 mt-3" appBottomHalf>
                         <app-tabs [pageName]="page" [limit]="20" [simulationData]="simulationDetailsData"
-                        (expandTable)="toggleView($event)">
+                            (expandTable)="toggleView($event)">
                         </app-tabs>
                     </div>
                 </div>
             </div>
-            <button (click)="discardSimulationCreate()" class="position-absolute right-0 btn btn-lg sbh-14 pb-color discard-button" *ngIf="!id">Cancel</button>
+            <button (click)="discardSimulationCreate()"
+                class="position-absolute right-0 btn btn-lg sbh-14 pb-color discard-button" *ngIf="!id">Cancel</button>
         </div>
     </div>
 </div>

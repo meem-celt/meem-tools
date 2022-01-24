@@ -51,12 +51,6 @@ export class CreateSimulationComponent implements OnInit {
     this.setDatatablePageConfig();
   }
 
-  ngOnChanges(changes: SimpleChanges) { }
-
-  ngAfterViewInit() {
-
-  }
-
   getActiveFormTab($event) {
     this.activeFormTab = $event;
   }
