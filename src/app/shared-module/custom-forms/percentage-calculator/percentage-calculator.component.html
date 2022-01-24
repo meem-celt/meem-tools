@@ -14,7 +14,7 @@
             %
         </div>
         <input class="form-control input-field text-right" [type]="'number'" [placeholder]="fields.placeHolder" 
-            [(ngModel)]="numberValue" [ngModelOptions]="{'standalone': true}" (input)="handleNumberChange($event)" />
+            [(ngModel)]="fixedValue" [ngModelOptions]="{'standalone': true}" disabled="true" />
     </div>
     <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

@@ -44,29 +44,6 @@ export class InputFieldsComponent implements OnInit {
           });
         }
       }
-        
-      if (this.fields.metaData.changeLabelByUrl) {
-        let url = this.fields.metaData.changeLabelByUrl.url;
-        url += '?fields=' + this.fields.metaData.changeLabelByUrl.checkField + '&';
-        if (this.fields.metaData.changeLabelByUrl.sessionParam) {
-          url += this.fields.metaData.changeLabelByUrl.sessionParam.urlName + '=' + sessionStorage.getItem(this.fields.metaData.changeLabelByUrl.sessionParam.sessionName) + '&';
-        }
-        this.api.getBaseURL(url).subscribe(result => {
-          if (result && result.results && result.results[0]) {
-            let checkValue = result.results[0];
-            this.fields.metaData.changeLabelByUrl.checkField.split('__').forEach((key: string) => {
-              checkValue = checkValue[key];
-            });
-            if (checkValue === this.fields.metaData.changeLabelByUrl.checkValue) {
-              this.fields.label = this.fields.metaData.changeLabelByUrl.label;
-
-              if (this.fields.metaData.changeLabelByUrl.disable) {
-                this.form.controls[this.fields.key].disable();
-              }
-            }
-          }
-        });
-      }
     }
   }
 
