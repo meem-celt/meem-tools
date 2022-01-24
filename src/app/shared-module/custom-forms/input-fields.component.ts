@@ -17,6 +17,7 @@ export class InputFieldsComponent implements OnInit {
   @Input() uploadFormGroup: string;
   @Input() isTargeting: boolean;
   isHidden = false;
+  isRemoved = false;
 
   constructor(private api: ApiService) { }
 
@@ -24,6 +25,9 @@ export class InputFieldsComponent implements OnInit {
     if (this.fields.metaData) {
       if (this.fields.metaData.isHidden || this.fields.metaData.hidden) {
         this.isHidden = true;
+      }
+      if (this.fields.metaData.isRemoved) {
+        this.isRemoved = true;
         
         if (this.fields.metaData.showByUrl) {
           let url = this.fields.metaData.showByUrl.url;
@@ -38,7 +42,7 @@ export class InputFieldsComponent implements OnInit {
                 checkValue = checkValue[key];
               });
               if (checkValue === this.fields.metaData.showByUrl.checkValue) {
-                this.isHidden = false;
+                this.isRemoved = false;
               }
             }
           });
