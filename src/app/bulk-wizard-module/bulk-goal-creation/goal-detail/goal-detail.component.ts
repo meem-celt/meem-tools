@@ -55,7 +55,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 		this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges
 			.pipe(startWith(1), pairwise()).subscribe(
 				([prevValue, selectedValue]) => {
-					if (selectedValue && selectedValue !== this.currentGoalTemplateSelected) {
+					if (!Number.isInteger(prevValue) && selectedValue !== this.currentGoalTemplateSelected && prevValue !== selectedValue) {
 						let values = Object.assign({}, event.value);
 						this.currentGoalTemplateSelected = selectedValue;
 						this.dataShare.showDialogBox({
