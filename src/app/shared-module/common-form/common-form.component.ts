@@ -152,14 +152,20 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+      this.outputFormGroupEmitter();
       this.getEditData(fields['fields'].map(el => el.key), formName, fields['fields']);
     });
-    if (!this.firstLoad) {
+    this.dynamicValueChangeListener(formData);
+  }
+  
+  outputFormGroupEmitter() {
+    if (this.form && Object.keys(this.form.controls).length > 0) {
+      this.outputFormGroup.emit(this.form);
+    } else {
       setTimeout(() => {
-        this.outputFormGroup.emit(this.form);
+        this.outputFormGroupEmitter();
       }, 500);
     }
-    this.dynamicValueChangeListener(formData);
   }
 
   setDataToExistingForm(data: any, formName: string, fields: any, callExternalData = false, keys = null) {
@@ -402,7 +408,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   
         if (allLoaded) {
           this.firstLoad = false;
-          this.outputFormGroup.emit(this.form);
           this.formValidSubscription = this.form.statusChanges.pipe(debounceTime(500)).subscribe(() => {
             this.isFormValid.emit(this.form.valid);
           });
@@ -417,6 +422,8 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.formValidSubscription.unsubscribe();
+    if (this.formValidSubscription) {
+      this.formValidSubscription.unsubscribe();
+    }
   }
 }
