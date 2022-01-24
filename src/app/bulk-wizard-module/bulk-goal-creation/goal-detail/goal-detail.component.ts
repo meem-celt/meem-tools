@@ -50,46 +50,41 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   }
 
   listen(event) {
-    this.form = event;
-    if (event.controls.hasOwnProperty('goalTemplate')) {
-      this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges
-        .pipe(startWith(1), pairwise()).subscribe(
-          ([prevValue, selectedValue]) => {
-            if ((prevValue === 1 && !selectedValue) || (prevValue && selectedValue && prevValue.hasOwnProperty('id') 
-                          && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue.id)
-                          ||  (!prevValue && selectedValue && selectedValue.hasOwnProperty('id'))) {
-                            let values = Object.assign({}, event.value);
-                            // this.savePresetDataToCurrentGoal(selectedValue, values);
-              if (selectedValue && selectedValue !== this.currentGoalTemplateSelected) {
-                this.currentGoalTemplateSelected = selectedValue;
-                this.dataShare.showDialogBox({
-                  icon: "icon2-warning",
-                  title: "Alert",
-                  irreversible: true,
-                  isBackdropDisabled: true,
-                  message: "Are you sure you want to the merge targeting?",
-                  actions: [
-                    {
-                      text: "No",
-                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                      onClick: () => {
-                        this.savePresetDataToCurrentGoal(selectedValue, values);
-                      }
-                    }, {
-                      text: "Yes",
-                      class: "btn btn-primary sbh-14 btn-lg",
-                      onClick: () => {
-                        this.savePresetDataToCurrentGoal(selectedValue, values, true);
-                      }
-                    }
-                  ]
-                });
-              }
-            }
-          }
-        );
-    }
-  }
+	this.form = event;
+	if (event.controls.hasOwnProperty('goalTemplate')) {
+		this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges
+			.pipe(startWith(1), pairwise()).subscribe(
+				([prevValue, selectedValue]) => {
+					if (selectedValue && selectedValue !== this.currentGoalTemplateSelected) {
+						let values = Object.assign({}, event.value);
+						this.currentGoalTemplateSelected = selectedValue;
+						this.dataShare.showDialogBox({
+							icon: "icon2-warning",
+							title: "Alert",
+							irreversible: true,
+							isBackdropDisabled: true,
+							message: "Are you sure you want to the merge targeting?",
+							actions: [
+								{
+									text: "No",
+									class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+									onClick: () => {
+										this.savePresetDataToCurrentGoal(selectedValue, values);
+									}
+								}, {
+									text: "Yes",
+									class: "btn btn-primary sbh-14 btn-lg",
+									onClick: () => {
+										this.savePresetDataToCurrentGoal(selectedValue, values, true);
+									}
+								}
+							]
+						});
+					}
+				}
+			);
+	}
+}
 
   getAdServerList() {
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
