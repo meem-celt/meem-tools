@@ -154,6 +154,11 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData(fields['fields'].map(el => el.key), formName, fields['fields']);
     });
+    if (!this.firstLoad) {
+      setTimeout(() => {
+        this.outputFormGroup.emit(this.form);
+      }, 500);
+    }
     this.dynamicValueChangeListener(formData);
   }
 
@@ -397,7 +402,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   
         if (allLoaded) {
           this.firstLoad = false;
-          console.log({}, Object.keys(this.form.controls));
           this.outputFormGroup.emit(this.form);
           this.formValidSubscription = this.form.statusChanges.pipe(debounceTime(500)).subscribe(() => {
             this.isFormValid.emit(this.form.valid);
