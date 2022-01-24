@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { startOfMonth, toDate } from 'date-fns/esm';
+import { Subscription } from 'rxjs';
 import { startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -14,10 +15,11 @@ export class PercentageCalculatorComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
-  fixedValue: number;
+  numberValue: number;
   defaultValue = 0;
   parentField: string;
   fixedField: string;
+  parentValueSubscription: Subscription;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
@@ -38,6 +40,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
           } else {
             this.defaultValue = 100;
           }
+
           this.calculatePercentage();
         });
       }
@@ -47,49 +50,48 @@ export class PercentageCalculatorComponent implements AfterViewInit {
   }
 
   calculatePercentage() {
-    this.form.controls[this.parentField].valueChanges.pipe(startWith(1)).subscribe(result => {
+    this.parentValueSubscription = this.form.controls[this.parentField].valueChanges.pipe(startWith(1)).subscribe(result => {
       if (this.form.controls[this.parentField].value) {
-        if (this.form.controls[this.fields.key].value !== null && this.form.controls[this.fields.key].value !== undefined && !isNaN(this.form.controls[this.fields.key].value)) {
-          if (this.fixedValue !== undefined) {
-            let value = (this.fixedValue / this.form.controls[this.parentField].value) * 100;
-            this.form.controls[this.fields.key].setValue(Number(value.toFixed(2)));
-          } else {
-            if (sessionStorage.getItem('fixedValue')) {
-              this.fixedValue = Number(sessionStorage.getItem('fixedValue'));
-            } else {
-              let value = (this.form.controls[this.parentField].value * this.form.controls[this.fields.key].value) / 100;
-              this.fixedValue = Number(value.toFixed(0));
-              sessionStorage.setItem('fixedValue', this.form.controls[this.parentField].value.toString());
-            }
-          }
-
-          if (this.form.controls[this.fields.key].value <= 0 || this.form.controls[this.fields.key].value > 100) {
-            this.form.controls[this.fields.key].setErrors({ 'customError': 'VTR must be greater than 0 and less than or equal to 100' });
-          } else {
-            this.form.controls[this.fields.key].setErrors(null);
-          }
-        } else {
+        if (this.form.controls[this.fields.key].value === null || this.form.controls[this.fields.key].value === undefined || isNaN(this.form.controls[this.fields.key].value)) {
           this.form.controls[this.fields.key].setValue(this.defaultValue);
-          this.fixedValue = this.form.controls[this.parentField].value;
-          sessionStorage.setItem('fixedValue', this.form.controls[this.parentField].value.toString());
-          let value = (this.fixedValue / this.form.controls[this.fields.key].value) * 100;
-          this.form.controls[this.parentField].setValue(Number(value.toFixed(0)), { emitEvent: false });
         }
+
+        this.handlePercentageChange({ target: { value: this.form.controls[this.fields.key].value } });
+        this.parentValueSubscription.unsubscribe();
       }
     });
   }
 
-  handlePercentageChange(event) {
+  handlePercentageChange(event: any) {
     let percentValue = Number(event.target.value);
+
     if (percentValue) {
-      let value = (this.fixedValue / percentValue) * 100;
-      this.form.controls[this.fields.metaData.parentField].setValue(Number(value.toFixed(0)), { emitEvent: false });
+      let value = (this.form.controls[this.parentField].value / percentValue) * 100;
+      this.numberValue = Number(value.toFixed(0));
     } else {
-      this.form.controls[this.fields.metaData.parentField].setValue(this.fixedValue, { emitEvent: false });
+      this.numberValue = 0;
     }
 
+    this.setError(percentValue);
+  }
+
+  handleNumberChange(event: any) {
+    let numberValue = Number(event.target.value);
+    let percentValue: number;
+
+    if (numberValue) {
+      percentValue = (this.form.controls[this.parentField].value / this.numberValue) * 100;
+    } else {
+      percentValue = 0;
+    }
+
+    this.form.controls[this.fields.key].setValue(Number(percentValue.toFixed(2)));
+    this.setError(percentValue);
+  }
+
+  setError(percentValue: number) {
     if (percentValue <= 0 || percentValue > 100) {
-      this.form.controls[this.fields.key].setErrors({ 'customError': 'VTR must be greater than 0 and less than or equal to 100' });
+      this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.label.toUpperCase() + ' must be greater than 0 and less than or equal to 100' });
     } else {
       this.form.controls[this.fields.key].setErrors(null);
     }
