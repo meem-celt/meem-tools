@@ -179,10 +179,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
     this.isFormValid = $event;
   }
 
-  resetFieldsToDefault() {
-
-  }
-
   onSubmit() {
     this.submit = true;
     this.isCreateEditSimulation = true;
@@ -264,11 +260,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         }
       }
     }
-
   }
 
-  onTargetingLoad(ev) {
-
-  }
 }
 

@@ -1,6 +1,7 @@
 import { Component, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -31,7 +32,8 @@ export class CreateSimulationComponent implements OnInit {
   isTargetingSubmit = false;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
-    private router: Router) {
+    private router: Router,
+    private apiService: ApiService) {
     if (this.router && this.router.getCurrentNavigation()) {
       if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
         this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
@@ -63,17 +65,8 @@ export class CreateSimulationComponent implements OnInit {
     }
   }
 
-  onTargetingLoad(event) {
-    //     console.log(event)
-  }
-
   submitForm(event) {
     this.simulationTargetingData = event;
-    //console.log(event)
-  }
-
-  saveProcessedData(event) {
-    //    console.log(event)
   }
 
   getSimulationTargetingData(event) {

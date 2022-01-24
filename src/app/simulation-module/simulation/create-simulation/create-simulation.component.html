@@ -9,9 +9,8 @@
                 [style.display]="expandTable ? 'none' : 'block'">
             </app-basic-simulation>
             <single-entity-targeting *ngIf="isTargetingComponent" [targetingType]="targetingType"
-                [tabMeta]="activeWizardTab && activeWizardTab['meta']" (targetingLoad)="onTargetingLoad($event)"
+                [tabMeta]="activeWizardTab && activeWizardTab['meta']"
                 [isSimulationTargeting]="true" (targetingDataChange)="submitForm($event)"
-                (processedTargetingDataChange)="saveProcessedData($event)" (formLoad)="onTargetingLoad($event)"
                 (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 targeting"
                 [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit">
             </single-entity-targeting>
