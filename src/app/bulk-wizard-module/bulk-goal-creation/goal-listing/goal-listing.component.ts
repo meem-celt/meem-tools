@@ -278,7 +278,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
     // 2nd tab add new goal
     let goalTemplateMergeParams = {};
     if (goalTemplateData && Object.keys(goalTemplateData).length > 0) {
-      let goalTemplateMergeParams = {};
       goalTemplateMergeParams['server_id'] = adserver.id,
       goalTemplateMergeParams['merge_targeting'] = true;
       goalTemplateMergeParams['goal_template_id'] = goalTemplateData['goalTemplate']['id'];
