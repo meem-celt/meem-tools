@@ -212,12 +212,9 @@ export class CommonFormComponent implements OnInit, OnChanges, AfterViewInit,OnD
             delete this.externalData[el];
           }
         });
-        console.log(this.metaValues);
         if (this.metaValues && this.metaValues['removeKeys']) {
-          console.log('hi');
           this.metaValues['removeKeys'].forEach(el => {
             if (data.hasOwnProperty(el)) {
-              console.log(el);
               delete data[el];
               delete this.externalData[el];
             }
