@@ -40,6 +40,18 @@ export class CreateSimulationComponent implements OnInit {
         this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
       }
     }
+    
+    this.dataShare.getSimulationTargetingData().subscribe(res => {
+      if (res && res['reloadTargeting']) {
+        let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+        let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+        wizardProcessed['targetingJSON'] = wizard['targetingJSON'] = {};
+        this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON'];
+        this.simulationTargetingData = wizard['targetingJSON'];
+        sessionStorage.setItem("wizard", JSON.stringify(wizard));
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+      }
+    }); 
   }
 
   ngOnInit(): void {
@@ -96,6 +108,8 @@ export class CreateSimulationComponent implements OnInit {
       this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON'];
       this.simulationTargetingData = wizard['targetingJSON'];
     }
+    console.log(JSON.stringify(this.simulationTargetingData))
+    console.log(JSON.stringify(this.simulationTargetingWizardProcessed))
   }
 
   setDatatablePageConfig() {

@@ -786,17 +786,26 @@ export class TargetingComponent {
     });
   }
 
+  resetFormData(data) {
+    this.targetingData = data;
+    this.form = this.fieldCS.toFormGroup([]);
+    this.keyValuesTargeting = '';
+    this.dayPartTargetingValues = '';
+    this.formValues = {};
+    this.getActivePreset();
+  }
+
   resetForm() {
     this.formReloaded = false;
     if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset") {
-      this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
-        this.targetingData = result;
-        this.form = this.fieldCS.toFormGroup([]);
-        this.keyValuesTargeting = '';
-        this.dayPartTargetingValues = '';
-        this.formValues = {};
-        this.getActivePreset();
-      });
+      if (this.targetingId) {
+        this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
+          this.resetFormData(result);
+        });
+      } else if (this.isSimulationTargeting) {
+        this.resetFormData({});
+        this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
+      }
     } else if (this.targetingType === 'campaign') {
       let params = {};
       params['show_all_fields'] = 'true';
