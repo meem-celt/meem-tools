@@ -267,66 +267,57 @@ export class SimulationTargetingComponent implements OnInit {
     let tableContructBody = ""
     let count = 0;
     if (included && excluded) {
-      let includedPreset;
-      let excludedPreset;
-      let allowedPreset;
-      let deniedPreset;
-      let allowedAdUnits;
-      let deniedAdUnits;
-      let allowedPlacements;
-      let videoPositions;
       let keyValue;
       let dayPart;
       let tagPart = {};
       let geoTargeting = {};
+      let targetingDataDict = {};
+      let mappingTargetingKeys = {
+        'included' : 'includedPreset',
+        'excluded' : 'excludedPreset',
+        'allowedAdUnits' : 'allowedAdUnits',
+        'allowedPlacements' : 'allowedPlacements',
+        'deniedAdUnits' : 'deniedAdUnits',
+        'allowed' : 'allowedPreset',
+        'denied' : 'deniedPreset',
+        'targetedPositions' : 'videoPositions',
+        'allOf' : 'allOf',
+        'atleastOneOf' : 'atleastOneOf',
+        'noneOf' : 'noneOf'
+      }
       for (let key in presetDetails) {
-        if (key.includes('allowedCountries')) {
-          geoTargeting['allowedCountries'] = presetDetails.allowedCountries;
-        } else if (key.includes('allowedRegions')) {
-          geoTargeting['allowedRegions'] = presetDetails.allowedRegions;
-        } else if (key.includes('allowedCities')) {
-          geoTargeting['allowedCities'] = presetDetails.allowedCities;
-        } else if (key.includes('deniedCountries')) {
-          geoTargeting['deniedCountries'] = presetDetails.deniedCountries;
-        } else if (key.includes('deniedRegions')) {
-          geoTargeting['deniedRegions'] = presetDetails.deniedRegions;
-        } else if (key.includes('deniedCities')) {
-          geoTargeting['deniedCities'] = presetDetails.deniedCities;
-        } else if (key.includes('included')) {
-          includedPreset = presetDetails[key];
-        } else if (key.includes('excluded')) {
-          excludedPreset = presetDetails[key];
-        } else if (key === 'allowedAdUnits') {
-          allowedAdUnits = presetDetails[key];
-        } else if (key === 'allowedPlacements') {
-          allowedPlacements = presetDetails[key];
-        } else if (key === 'deniedAdUnits') {
-          deniedAdUnits = presetDetails[key];
-        } else if (key.includes('allowed')) {
-          allowedPreset = presetDetails[key];
-        } else if (key.includes('denied')) {
-          deniedPreset = presetDetails[key];
-        } else if (key.includes('targetedPositions')) {
-          videoPositions = presetDetails[key];
-        } else if (Array.isArray(presetDetails)) {
+        const geoKeys = ['allowedCountries', 'allowedRegions', 'allowedCities', 'deniedCountries', 'deniedRegions', 'deniedCities'];
+        geoKeys.forEach(geoKey => {
+          if (key.includes(geoKey)) {
+            this.setGeoTargetingDataDict(key, geoTargeting, presetDetails);
+          }
+        });
+
+        Object.keys(mappingTargetingKeys).forEach(dictKey => {
+          if(key.includes(dictKey) && 
+            (key === 'allOf' || key === 'atleastOneOf' || key === 'noneOf')) {
+            tagPart[dictKey] = presetDetails.dictKey;
+          } else if(key.includes(dictKey)) {
+            targetingDataDict[mappingTargetingKeys[dictKey]] = presetDetails[key];
+          } else if(key === dictKey) {
+            targetingDataDict[mappingTargetingKeys[dictKey]] = presetDetails[key];
+          }
+        });
+
+        if (Array.isArray(presetDetails)) {
           if (presetName == "keyValueTargeting") {
             keyValue = presetDetails;
           }
-        } else if (key.includes('timeZone')) {
+        }
+
+        if (key.includes('timeZone')) {
           dayPart = presetDetails.dayParts;
-        } else if (key.includes('timeZone')) {
-          dayPart = presetDetails.dayParts;
-        } else if (key.includes('allOf')) {
-          tagPart['allOf'] = presetDetails.allOf;
-        } else if (key.includes('atleastOneOf')) {
-          tagPart['atleastOneOf'] = presetDetails.atleastOneOf;
-        } else if (key.includes('noneOf')) {
-          tagPart['noneOf'] = presetDetails.noneOf;
         }
       }
-      if (includedPreset) {
+
+      if (targetingDataDict['includedPreset']) {
         let presetList = []
-        includedPreset.forEach(element => {
+        targetingDataDict['includedPreset'].forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
@@ -338,9 +329,9 @@ export class SimulationTargetingComponent implements OnInit {
             </div>`;
         }
       }
-      if (excludedPreset) {
+      if (targetingDataDict['excludedPreset']) {
         let presetList = []
-        excludedPreset.forEach(element => {
+        targetingDataDict['excludedPreset'].forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
@@ -352,9 +343,9 @@ export class SimulationTargetingComponent implements OnInit {
             </div>`;
         }
       }
-      if (allowedAdUnits) {
+      if (targetingDataDict['allowedAdUnits']) {
         let presetList = []
-        allowedAdUnits.forEach(element => {
+        targetingDataDict['allowedAdUnits'].forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
@@ -366,9 +357,9 @@ export class SimulationTargetingComponent implements OnInit {
             </div>`;
         }
       }
-      if (deniedAdUnits) {
+      if (targetingDataDict['deniedAdUnits']) {
         let presetList = []
-        deniedAdUnits.forEach(element => {
+        targetingDataDict['deniedAdUnits'].forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
@@ -380,9 +371,9 @@ export class SimulationTargetingComponent implements OnInit {
             </div>`;
         }
       }
-      if (allowedPlacements) {
+      if (targetingDataDict['allowedPlacements']) {
         let presetList = []
-        allowedPlacements.forEach(element => {
+        targetingDataDict['allowedPlacements'].forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
@@ -394,9 +385,9 @@ export class SimulationTargetingComponent implements OnInit {
             </div>`;
         }
       }
-      if (allowedPreset) {
+      if (targetingDataDict['allowedPreset']) {
         let presetList = []
-        allowedPreset.forEach(element => {
+        targetingDataDict['allowedPreset'].forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
@@ -408,9 +399,9 @@ export class SimulationTargetingComponent implements OnInit {
             </div>`;
         }
       }
-      if (deniedPreset) {
+      if (targetingDataDict['deniedPreset']) {
         let presetList = []
-        deniedPreset.forEach(element => {
+        targetingDataDict['deniedPreset'].forEach(element => {
           presetList.push(element.name)
         });
         if (presetList && presetList.length > 0) {
@@ -422,9 +413,9 @@ export class SimulationTargetingComponent implements OnInit {
             </div>`;
         }
       }
-      if (videoPositions) {
+      if (targetingDataDict['videoPositions']) {
         let presetList = []
-        videoPositions.forEach(element => {
+      targetingDataDict['videoPositions'].forEach(element => {
           if (element && element.podPositions && element.positionType) {
             let podPositions = element.podPositions;
             let positionType = element.positionType.name;
@@ -626,6 +617,10 @@ export class SimulationTargetingComponent implements OnInit {
       }
     };
 
+  }
+
+  setGeoTargetingDataDict(key,targeting,presetDetails) {
+      targeting[key] = presetDetails[key];
   }
 
 }
