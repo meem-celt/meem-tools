@@ -1,6 +1,6 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { startOfMonth, toDate } from 'date-fns/esm';
+import { toDate } from 'date-fns/esm';
 import { startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
@@ -30,7 +30,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
       if (this.fields.metaData.defaultValue) {
         let url = this.fields.metaData.defaultValue.url;
         if (this.fields.metaData.defaultValue.monthParam) {
-          let month = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+          let month = Utility.toISOLocal(toDate(new Date())).split('T')[0];
           url = url.replace('{0}', month);
         }
         this.service.getBaseURL(url).toPromise().then(result => {
@@ -66,7 +66,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
             }
   
             if (this.form.controls[this.fields.key].value <= 0 || this.form.controls[this.fields.key].value > 100) {
-              this.form.controls[this.fields.key].setErrors({ 'customError': 'VTR must be greater than 0 and less than or equal to 100' });
+              this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.label.toUpperCase() + ' must be greater than 0 and less than or equal to 100' });
             } else {
               this.form.controls[this.fields.key].setErrors(null);
             }
@@ -94,7 +94,7 @@ export class PercentageCalculatorComponent implements AfterViewInit {
     }
 
     if (percentValue <= 0 || percentValue > 100) {
-      this.form.controls[this.fields.key].setErrors({ 'customError': 'VTR must be greater than 0 and less than or equal to 100' });
+      this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.label.toUpperCase() + ' must be greater than 0 and less than or equal to 100' });
     } else {
       this.form.controls[this.fields.key].setErrors(null);
     }
