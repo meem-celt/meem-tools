@@ -307,7 +307,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       // this.isValid.emit(Boolean(status[0]));
     } else {
       this.tabNotmoved.emit(1);
-      this.utilService.clearToast();
       this.utilService.setToast('', 'error', { html: '<span class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span><span class="ml-2 d-color op5">Form is incomplete</span>' });
     }
   }

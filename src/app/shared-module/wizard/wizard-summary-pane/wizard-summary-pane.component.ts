@@ -192,7 +192,6 @@ export class WizardSummaryPaneComponent {
         this.disabled = false;
         this.formSubmitted.emit(false);
         this.dataShare.setLoaderState({ loading: false });
-        this.utilService.clearToast();
         this.utilService.setToast(`${title} could not be created`,'error');
         this.mixpanelWidgetEvent(false, '', '');
       });
@@ -208,7 +207,6 @@ export class WizardSummaryPaneComponent {
         this.dataShare.setLoaderState({ loading: false });
         this.disabled = false;
         this.formSubmitted.emit(false);
-        this.utilService.clearToast();
         this.utilService.setToast( `${title} could not be updated`,'success');
         this.mixpanelWidgetEvent(false, '', this.id.toString());
       });

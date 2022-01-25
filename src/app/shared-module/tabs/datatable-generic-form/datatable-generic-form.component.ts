@@ -446,7 +446,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   ngOnDestroy() {
-    this.utilService.clearToast();
     if (this.routeSub) {
       this.routeSub.unsubscribe();
     }

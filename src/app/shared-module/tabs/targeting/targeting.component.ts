@@ -798,6 +798,5 @@ export class TargetingComponent {
   ngOnDestroy() {
     this.rightClickSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
-    this.utilService.clearToast();
   }
 }
