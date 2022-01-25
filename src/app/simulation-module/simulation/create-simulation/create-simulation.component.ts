@@ -112,8 +112,6 @@ export class CreateSimulationComponent implements OnInit {
       this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON'];
       this.simulationTargetingData = wizard['targetingJSON'];
     }
-    // console.log(JSON.stringify(this.simulationTargetingData))
-    // console.log(JSON.stringify(this.simulationTargetingWizardProcessed))
   }
 
   setDatatablePageConfig() {
