@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy } from '@angular/core';
 import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -7,10 +7,8 @@ import * as uuid from 'uuid';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TargetingUtlity } from './targeting.utility';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { WizardService } from '../../wizard/_service/wizard.service';
 import { Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-targeting',
@@ -18,7 +16,7 @@ import { Utility } from 'src/app/_helper/utils';
   styleUrls: ['./targeting.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class TargetingComponent {
+export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Output() public targetingDataChange = new EventEmitter<{}>();
   @Output() public processedTargetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
@@ -33,7 +31,6 @@ export class TargetingComponent {
   activeTabName: string;
   formLoaded = false;
   formValues: {} = {};
-  visitStateArr = [];
   tempCount = 0;
   @Input() targetingData: any;
   @Input() preset: any;
@@ -42,7 +39,6 @@ export class TargetingComponent {
   @Input() isUpdate: boolean = false;
   @Input() insideWizard: boolean;
   @Input() presetShowDropDown = false;
-  @Input() index;
   @Input() submitTrigger;
   @Input() targetingType;
   @Input() adServer;
@@ -59,39 +55,25 @@ export class TargetingComponent {
   public keyValueForm: FormGroup;
   isInvalid = false;
   targetingId;
-  localIndex = 2;
-  rightClickSubscription: Subscription;
   reloadSubscription: Subscription;
-  rightClickState = {};
   showPresetDropDown = false;
   disabled = false;
   isLoadOnce = false;
   isTargeting:boolean = true;
 
-
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
     private dataShare: DataShareService,
-    private wizardService: WizardService,
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private utilService: UtilsService) {
-    this.wizardService.getEditModesTabsVisited().subscribe(result => {
-      this.visitStateArr = result;
-    })
-
-    this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
-      this.rightClickState = state;
-      if (state['currentIndex'] === this.localIndex) {
-        this.onSubmit(true);
-      }
-    })
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
     this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
-      if (result && this.router && this.router.url && this.router.url.split('/').includes('goalDetail')) {
+      if (result && this.router && this.router.url && (this.router.url.split('/').includes('goalDetail')
+        || this.router.url.split('/').includes('lineItemDetail'))) {
         this.loaded = false;
         this.isLoadOnce = false;
         this.formReloaded = false;
@@ -126,22 +108,12 @@ export class TargetingComponent {
     if (changes.targetingData) {
       if (this.adServer && !this.preset) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
-        this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
-        this.formLoaderCounter = 0;
-        this.form = this.fieldCS.toFormGroup([]);
-      } else if (this.preset === "proposalLineItemTargetingPreset") {
-        this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
-        this.formLoaderCounter = 0;
-        this.form = this.fieldCS.toFormGroup([]);
-      } else {
-        // If navigated from another tab, make sure local changes are taken.
-        if (this.rightClickState['nextIndex'] === this.localIndex && this.visitStateArr[this.localIndex]) {
-          let values = JSON.parse(localStorage.getItem('lineItem'));
-          this.targetingData = values ? values : {};
-        } else {
-          this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
-        }
       }
+
+      this.targetingData = changes.targetingData.currentValue ? changes.targetingData.currentValue : {};
+      this.formLoaderCounter = 0;
+      this.form = this.fieldCS.toFormGroup([]);
+
       if (!this.isLoadOnce) {
         this.getActivePreset();
         this.isLoadOnce = true;
@@ -173,8 +145,7 @@ export class TargetingComponent {
             TargetingUtlity.getSubmissionDataForGoalTargeting(
               this.targetingId, this.activePresetType, this.allFormConfigurations,
               this.form, this.formValues, this.keyValuesTargeting,
-              this.dayPartTargetingValues, this.timeZoneValue)
-          );
+              this.dayPartTargetingValues, this.timeZoneValue));
           break;
         case 'ad':
           this.targetingDataChange.emit(
@@ -184,8 +155,11 @@ export class TargetingComponent {
           this.processedTargetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForAdTargeting(
               this.targetingId, this.activePresetType, this.allFormConfigurations,
-              this.form, this.formValues)
-          );
+              this.form, this.formValues));
+        break;
+        case 'LineItemTargetingPreset':
+          this.targetingDataChange.emit(
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
         default:
           break;
@@ -345,7 +319,7 @@ export class TargetingComponent {
   processFormData(fields, preset_code: string) {
     fields.forEach(field => {
       if (this.formValues && this.formValues[preset_code]) {
-        const key = field.key;
+        const key = field['metaData'] && field['metaData']['replaceKeyWith'] ? field['metaData']['replaceKeyWith'] : field.key;
         field.value = this.formValues[preset_code][key];
       }
     });
@@ -557,14 +531,6 @@ export class TargetingComponent {
   }
 
   onSubmit(formWizard) {
-    let activeUrl, urlId, snackBarText;
-    [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-    if (this.isDuplicateData) {
-      snackBarText = 'duplicated';
-    } else {
-      snackBarText = 'created';
-    }
-
     if (this.targetingType === 'goal') {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
@@ -583,7 +549,6 @@ export class TargetingComponent {
       this.disableUpdate.emit(true);
       let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
         this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
-      // submit for proposalLineItem
       this.service.postProposalLineItemTargeting(this.targetingId, submissionData['targetingJSON']).subscribe(result => {
         if (result) {
           this.disableUpdate.emit(false);
@@ -626,60 +591,19 @@ export class TargetingComponent {
         }
       })
     } else {
-      if (formWizard) {
-        // Set visited state 
-        this.visitStateArr[this.localIndex] = true;
-        this.wizardService.setEditModesTabVisited(this.visitStateArr);
-      }
       let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, formWizard);
-      if (submissionData && this.targetingData.id) {
+      if (submissionData && submissionData['targetingJSON'] && this.targetingData.id) {
         this.disableUpdate.emit(true);
-        this.service.patchLineItem(this.targetingData.id, submissionData).subscribe(result => {
+        this.service.patchLineItem(this.targetingData.id, submissionData['targetingJSON']).subscribe(result => {
           if (result) {
             this.disableUpdate.emit(false);
             this.targetingData = result;
             this.targetingDataChange.emit(result);
-            //Refresh the page.
-            if (this.insideWizard) {
-              this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': false, 'customDisplayData': false });
-              this.wizardService.setClearDisplayData(true);
-              if (this.isDuplicateData && activeUrl && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')) {
-                this.dataShare.toggleReloadDatatable(true);
-                this.dataShare.setLeadMetaDataState(true);
-                this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
-              }else{
-                this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-                  if (this.wizardService && this.wizardService.edit) {
-                    this.utilService.setToast('Line item updated successfully','success');
-                  } else {
-                    this.utilService.setToast(`Line item ${snackBarText} successfully`,'success');
-                  }
-                });
-              }
-            } else {
-              this.setToast('Line item targeting has been updated', 'success');
-            }
+            this.setToast('Line item targeting has been updated', 'success');
           }
         }, err => {
-          if (this.insideWizard) {
-            if (this.isDuplicateData && activeUrl && (activeUrl.includes('leadDetail') || activeUrl.includes('revenueDrilldown') || activeUrl === '/core')) {
-              this.dataShare.toggleReloadDatatable(true);
-              this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
-            } else {
-              this.router.navigate(['core/lineItemDetail', this.targetingData['lineItem']['id']]).then(() => {
-                if (this.wizardService && this.wizardService.edit) {
-                  this.utilService.setToast('Line item updated successfully', 'success');
-                } else {
-                  this.utilService.setToast(`Line item ${snackBarText} successfully`, 'success');
-                }
-                this.setToast('Line item targeting could not be updated', 'error');
-                this.disableUpdate.emit(false);
-              });
-            }
-          } else {
-            this.setToast('Line item targeting could not be updated', 'error');
-            this.disableUpdate.emit(false);
-          }
+          this.disableUpdate.emit(false);
+          this.setToast('Line item targeting could not be updated', 'error');
         });
       }
     }
@@ -794,9 +718,7 @@ export class TargetingComponent {
     }
   }
 
-
   ngOnDestroy() {
-    this.rightClickSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
   }
 }

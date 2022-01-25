@@ -213,12 +213,11 @@ export class TargetingUtlity {
         return processedFields;
     }
 
-    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations, formWizard) {
+    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations, formWizard = false) {
         let includedTargetingPresets = [];
         let excludedTargetingPresets = [];
         let data = {};
         let submissionData = {};
-        let localStorageData = {};
         Object.assign(data, form.value);
         Object.keys(allFormConfigurations).forEach(result => {
             if (result === 'trackersAndUrl') {
@@ -228,21 +227,16 @@ export class TargetingUtlity {
                             field.metaData.trackerOptions.forEach(element => {
                                 let tracker = form.value[field.key].filter(el => el.name === element.name);
                                 if (tracker[0]) {
-                                    if (formWizard) { localStorageData[element.key] = true; }
-                                    else { submissionData[element.key] = true; }
+                                    submissionData[element.key] = true;
                                 } else {
-                                    if (formWizard) { localStorageData[element.key] = false; }
-                                    else { submissionData[element.key] = false; }
+                                    submissionData[element.key] = false;
                                 }
                             });
                         }
                     } else {
-                        if (formWizard) { localStorageData[field.key] = form.value[field.key]; }
-                        else {
-                            submissionData[field.key] = form.value[field.key];
-                            if (!form.value[field.key]) {
-                                submissionData[field.key] = field.metaData.defaultValue;
-                            }
+                        submissionData[field.key] = form.value[field.key];
+                        if (!form.value[field.key]) {
+                            submissionData[field.key] = field.metaData.defaultValue;
                         }
                     }
                 });
@@ -286,14 +280,7 @@ export class TargetingUtlity {
                     } else {
                         allFormConfigurations[result][0].fields.forEach(field => {
                             if (data.hasOwnProperty(field.key)) {
-                                if (formWizard) {
-                                    if (!localStorageData[result]) {
-                                        localStorageData[result] = {};
-                                    }
-                                    localStorageData[result][field.key] = data[field.key];
-                                } else {
-                                    submissionData[field.key] = data[field.key];
-                                }
+                                submissionData[field.key] = data[field.key];
                             }
                         });
                     }
@@ -320,26 +307,12 @@ export class TargetingUtlity {
                 }
             });
         }
-        if (formWizard) {
-            localStorageData['includedTargetingPresets'] = includedTargetingPresets;
-            localStorageData['excludedTargetingPresets'] = excludedTargetingPresets;
-            localStorageData['lineItemFrequencyCaps'] = t;
-        } else {
-            submissionData['includedTargetingPresets'] = includedTargetingPresets;
-            submissionData['excludedTargetingPresets'] = excludedTargetingPresets;
-            submissionData['lineItemFrequencyCaps'] = t;
-        }
+        
+        submissionData['includedTargetingPresets'] = includedTargetingPresets;
+        submissionData['excludedTargetingPresets'] = excludedTargetingPresets;
+        submissionData['lineItemFrequencyCaps'] = t;
 
-        if (formWizard) {
-            // Get the initial object, append new values, and set it back to local storage.
-            let currentVal = JSON.parse(localStorage.getItem('lineItem'));
-            let newVal = { ...currentVal, ...localStorageData }
-            localStorage.setItem('lineItem', JSON.stringify(newVal));
-
-        }
-        if (!formWizard) {
-            return submissionData;
-        }
+        return { 'targetingJSON': submissionData };
     }
 
     public static setDayPartForSubmission(value, dayPartValue, wizard = false) {
@@ -501,7 +474,12 @@ export class TargetingUtlity {
                                             }
                                         }
                                     });
-                                    submissionData['targetingJSON'][preset.code][key] = values;
+                                    let field = allFormConfigurations[preset.code][0]['fields'].find(item => item.key === key);
+                                    if (field['metaData'] && field['metaData']['replaceKeyWith']) {
+                                        submissionData['targetingJSON'][preset.code][field['metaData']['replaceKeyWith']] = values;
+                                    } else {
+                                        submissionData['targetingJSON'][preset.code][key] = values;
+                                    }
                                 }
                             } else if (preset.form__name === 'contentTargeting' && Array.isArray(currentForm.value[key])) {
                                 currentForm.value[key].filter(val => {
