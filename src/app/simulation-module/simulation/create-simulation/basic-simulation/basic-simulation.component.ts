@@ -200,6 +200,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   outputFormListener(event) {
     if (this.currentFormConfig && this.currentFormConfig.meta && this.currentFormConfig.meta['setValueBasedOnKeysValue']) {
       const lookUpKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['lookUpKeys'];
+      const lookUpKey = this.currentFormConfig.meta['setValueBasedOnKeysValue']['key'];
       let isListnerFormValid = true;
       if (lookUpKeys && lookUpKeys.length > 0) {
         let lookUpkeysChangeListner = [];
@@ -215,9 +216,11 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
             .pipe(debounceTime(500))
             .subscribe(async (change) => {
               if (change) {
+                let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+                let wizard = JSON.parse(sessionStorage.getItem("wizard"));
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-                if (change && change[0] && change[0].hasOwnProperty("id")) {
+                if (change && change[0] && change[0].hasOwnProperty("id") && (JSON.stringify(wizard[lookUpKey]) !== JSON.stringify(change[0]))) {
                   const params = this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] } : {};
                   if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam']) {
                     let checkForServerParamsMeta = this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam'];
@@ -246,9 +249,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                           res = { ...res, ...newMappingObj };
                         }
                       }
-
-                      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-                      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
 
                       formattedResult = { ...formattedResult, ...res };
                       delete formattedResult['id'];
