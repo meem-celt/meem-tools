@@ -25,6 +25,7 @@ export class CreateSimulationComponent implements OnInit {
   activeWizardTab;
   simulationTargetingData = {};
   simulationTargetingWizardProcessed = {};
+  targetingData = {};
   targetingType;
   isTargetingComponent = false;
   expandTable = false;
@@ -62,6 +63,10 @@ export class CreateSimulationComponent implements OnInit {
       this.targetingType = event['targetingType'];
       this.activeWizardTab = event['activeWizardTab'];
       this.isTargetingComponent = event['isTargetingComponent'];
+      if(event['targetingData']) {
+        this.simulationTargetingData = event['targetingData'];
+        this.simulationTargetingWizardProcessed = event['targetingProcessedData'];
+      }
     }
   }
 

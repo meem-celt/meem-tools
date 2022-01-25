@@ -34,7 +34,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   activeWizardTab;
   activeTab;
   targetingType;
-  adServer = [];
+  adServerData = [];
   submit = false;
   isFormValid = false;
   isCreateEditSimulation = false;
@@ -54,7 +54,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
     const params = {}
     this.service.getAdServer(this.service.toQueryParams({ 'fields': 'id,name' })).subscribe(res => {
       if (res && res.results) {
-        this.adServer = res.results;
+        this.adServerData = res.results;
       }
     });
   }
@@ -133,8 +133,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         }
         const forecastingDimension = [{ 'id': 1, 'name': 'Inventory' }, { 'id': 2, 'name': 'Goal' }, { 'id': 3, 'name': 'Custom' }];
         data['dimension'] = forecastingDimension.filter(el => el.name === data['dimension'])[0]['id'];
-        if (this.adServer.filter(el => { el.name === data['dimension'] })[0]) {
-          data['ad_server'] = this.adServer.filter(el => { el.name === data['dimension'] })[0]['id'];
+        if (this.adServerData.filter(el => { el.name === data['dimension'] })[0]) {
+          data['ad_server'] = this.adServerData.filter(el => { el.name === data['dimension'] })[0]['id'];
         } else {
           if (data['ad_server'] === 'GAM') {
             data['ad_server'] = 1;
@@ -149,7 +149,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           if (res && res.id) {
             let forecastParams = {};
             forecastParams['targeting_dict'] = data && data['targetingJSON'] ? data['targetingJSOn'] : {};
-            this.service.setSimulationForecastTargeting(res.id,forecastParams).subscribe(result => { });
+            this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
           }
           if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
             this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
@@ -224,7 +224,14 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                     if (checkForServerParamsMeta['lookUpKey'] && event.controls[checkForServerParamsMeta['lookUpKey']]) {
                       let value = event.controls[checkForServerParamsMeta['lookUpKey']].value;
                       if (value && checkForServerParamsMeta['key']) {
-                        params[checkForServerParamsMeta['key']] = value === 'GAM' ? 'DFP' : value;
+                        const serverValue = this.adServerData.filter(el => {
+                          if (value === 'GAM') {
+                            return el.name === 'DFP';
+                          } else {
+                            return el.name === value;
+                          }
+                        })[0];
+                        params[checkForServerParamsMeta['key']] = serverValue && serverValue['id'] ? serverValue['id'] : '';
                       }
                     }
                   };
@@ -247,10 +254,14 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                       delete formattedResult['id'];
                       wizard = { ...wizard, ...formattedResult };
                       wizardProcessed = { ...wizardProcessed, ...formattedResult };
-
+                      if (wizard && wizard['targetingJSON']) {
+                        let targetingInfo = { 'targetingData': wizard['targetingJSON'], 'targetingProcessedData': wizardProcessed['targetingJSON'] };
+                        this.targetingInfo.emit(targetingInfo);
+                      }
                       sessionStorage.setItem("wizard", JSON.stringify(wizard));
                       sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
                       this.simulationDetailsData = wizard;
+
                     }
                   });
                 }
