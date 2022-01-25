@@ -35,6 +35,7 @@ export class CreativesPreviewComponent {
       'isSaved': false,
       'url': null
     };
+    this.form.controls['asset'].setValue('');
   }
 
   showPreview(url) {
