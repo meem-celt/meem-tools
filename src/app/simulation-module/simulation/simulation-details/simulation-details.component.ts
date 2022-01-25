@@ -7,8 +7,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-simulation-details',
-  templateUrl: './simulation-details.component.html',
-  styleUrls: ['./simulation-details.component.scss']
+  templateUrl: './simulation-details.component.html'
 })
 export class SimulationDetailsComponent implements OnInit {
   private routeSub: Subscription;

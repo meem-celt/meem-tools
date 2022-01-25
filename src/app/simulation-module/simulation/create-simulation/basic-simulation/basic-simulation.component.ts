@@ -62,7 +62,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.buttonConfig && changes.buttonConfig.currentValue !== undefined) {
       this.pageName = changes.buttonConfig.currentValue['formName'];
-      console.log(this.id)
       this.getFormData();
     }
   }
