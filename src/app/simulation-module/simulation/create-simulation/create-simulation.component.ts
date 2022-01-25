@@ -75,6 +75,10 @@ export class CreateSimulationComponent implements OnInit {
       this.targetingType = event['targetingType'];
       this.activeWizardTab = event['activeWizardTab'];
       this.isTargetingComponent = event['isTargetingComponent'];
+      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+      this.simulationTargetingData = wizard['targetingJSON'];
+      this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON']; 
       if(event['targetingData']) {
         this.simulationTargetingData = event['targetingData'];
         this.simulationTargetingWizardProcessed = event['targetingProcessedData'];
@@ -108,8 +112,8 @@ export class CreateSimulationComponent implements OnInit {
       this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON'];
       this.simulationTargetingData = wizard['targetingJSON'];
     }
-    console.log(JSON.stringify(this.simulationTargetingData))
-    console.log(JSON.stringify(this.simulationTargetingWizardProcessed))
+    // console.log(JSON.stringify(this.simulationTargetingData))
+    // console.log(JSON.stringify(this.simulationTargetingWizardProcessed))
   }
 
   setDatatablePageConfig() {

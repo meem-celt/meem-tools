@@ -82,45 +82,43 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   }
 
   switchBetweenTabs(tab, i) {
-    setTimeout(res => {
-      if (tab) {
-        this.activeWizardTab = this.wizardTabs[i];
-        this.activeTab = this.wizardTabs[i].name;
-        let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-        let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-        if (wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
-          wizard['targetingJSON'] = this.simulationTargetingData;
-          wizardProcessed['targetingJSON'] = this.simulationTargetingWizardProcessed;
-        }
-
-        if (wizardProcessed && wizardProcessed['ad_server']) {
-          if (wizardProcessed['ad_server'] === 'GAM') {
-            wizard['server'] = { "name": "DFP" };
-            wizardProcessed['server'] = "DFP";
-          } else {
-            wizard['server'] = { "name": wizardProcessed['ad_server'] };
-            wizardProcessed['server'] = wizardProcessed['ad_server'];
-          }
-        }
-
-        sessionStorage.setItem("wizard", JSON.stringify(wizard));
-        sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-        this.simulationDetailsData = wizard;
-
-        if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
-          this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : '';
-        }
-        let targetingInfo = {
-          'targetingType': i === 1 ? this.targetingType : '',
-          'activeWizardTab': i === 1 ? this.activeWizardTab : '',
-          'isTargetingComponent': i === 1 ? true : false
-        }
-        this.targetingInfo.emit(targetingInfo);
-        this.initialLoad = true;
-        this.submit = false;
-        this.getActiveFormTab.emit(this.activeWizardTab);
+    if (tab) {
+      this.activeWizardTab = this.wizardTabs[i];
+      this.activeTab = this.wizardTabs[i].name;
+      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+      if (wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
+        wizard['targetingJSON'] = this.simulationTargetingData;
+        wizardProcessed['targetingJSON'] = this.simulationTargetingWizardProcessed;
       }
-    }, 1000);
+
+      if (wizardProcessed && wizardProcessed['ad_server']) {
+        if (wizardProcessed['ad_server'] === 'GAM') {
+          wizard['server'] = { "name": "DFP" };
+          wizardProcessed['server'] = "DFP";
+        } else {
+          wizard['server'] = { "name": wizardProcessed['ad_server'] };
+          wizardProcessed['server'] = wizardProcessed['ad_server'];
+        }
+      }
+
+      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+      this.simulationDetailsData = wizard;
+
+      if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
+        this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : '';
+      }
+      let targetingInfo = {
+        'targetingType': i === 1 ? this.targetingType : '',
+        'activeWizardTab': i === 1 ? this.activeWizardTab : '',
+        'isTargetingComponent': i === 1 ? true : false
+      }
+      this.targetingInfo.emit(targetingInfo);
+      this.initialLoad = true;
+      this.submit = false;
+      this.getActiveFormTab.emit(this.activeWizardTab);
+    }
   }
 
   saveProcessedData(data) {
