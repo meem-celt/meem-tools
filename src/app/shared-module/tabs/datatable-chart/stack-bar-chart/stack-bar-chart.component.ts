@@ -156,7 +156,6 @@ export class StackBarChartComponent implements OnInit {
           }
         }
         let report_parameters = this.utilsService.setMetricParamsForSimulation(this.passedParams, this.externalData);
-        let metricsLength = report_parameters['report_parameters'] && report_parameters['report_parameters']['metrics'] ? report_parameters['report_parameters']['metrics'].length : 0;
         this.metricsArr = report_parameters['report_parameters'] && report_parameters['report_parameters']['metrics'] ? report_parameters['report_parameters']['metrics'] : [];
         this.apiService.getSimulationMetricData(report_parameters).subscribe(res => {
           this.initialLoad = true;
@@ -181,7 +180,7 @@ export class StackBarChartComponent implements OnInit {
 
               }
               let revenueGraphList = [];
-              for (let i = 0; i <= metricsLength - 1; i++) {
+              for (let i = 0; i <= this.metricsArr.length - 1; i++) {
                 revenueGraphList[i] = (new Array(this.revenueGraphData.labels.length).fill(0));
               }
               this.revenueGraphData.labels.forEach((label) => {
