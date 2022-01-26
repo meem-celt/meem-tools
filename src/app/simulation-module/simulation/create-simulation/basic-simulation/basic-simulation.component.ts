@@ -83,41 +83,44 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
 
   switchBetweenTabs(tab, i) {
     if (tab) {
-      this.activeWizardTab = this.wizardTabs[i];
-      this.activeTab = this.wizardTabs[i].name;
-      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      if (wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
-        wizard['targetingJSON'] = this.simulationTargetingData;
-        wizardProcessed['targetingJSON'] = this.simulationTargetingWizardProcessed;
-      }
-
-      if (wizardProcessed && wizardProcessed['ad_server']) {
-        if (wizardProcessed['ad_server'] === 'GAM') {
-          wizard['server'] = { "name": "DFP" };
-          wizardProcessed['server'] = "DFP";
-        } else {
-          wizard['server'] = { "name": wizardProcessed['ad_server'] };
-          wizardProcessed['server'] = wizardProcessed['ad_server'];
+      setTimeout(res => {
+        this.activeWizardTab = this.wizardTabs[i];
+        this.activeTab = this.wizardTabs[i].name;
+        let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+        let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
+        if (wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
+          wizard['targetingJSON'] = this.simulationTargetingData;
+          wizardProcessed['targetingJSON'] = this.simulationTargetingWizardProcessed;
         }
-      }
+  
+        if (wizardProcessed && wizardProcessed['ad_server']) {
+          if (wizardProcessed['ad_server'] === 'GAM') {
+            wizard['server'] = { "name": "DFP" };
+            wizardProcessed['server'] = "DFP";
+          } else {
+            wizard['server'] = { "name": wizardProcessed['ad_server'] };
+            wizardProcessed['server'] = wizardProcessed['ad_server'];
+          }
+        }
+  
+        sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
+        sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
+        this.simulationDetailsData = wizard;
+  
+        if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
+          this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : '';
+        }
+        let targetingInfo = {
+          'targetingType': i === 1 ? this.targetingType : '',
+          'activeWizardTab': i === 1 ? this.activeWizardTab : '',
+          'isTargetingComponent': i === 1 ? true : false
+        }
+        this.targetingInfo.emit(targetingInfo);
+        this.initialLoad = true;
+        this.submit = false;
+        this.getActiveFormTab.emit(this.activeWizardTab);
+      }, 1000)
 
-      sessionStorage.setItem("wizard", JSON.stringify(wizard));
-      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-      this.simulationDetailsData = wizard;
-
-      if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
-        this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : '';
-      }
-      let targetingInfo = {
-        'targetingType': i === 1 ? this.targetingType : '',
-        'activeWizardTab': i === 1 ? this.activeWizardTab : '',
-        'isTargetingComponent': i === 1 ? true : false
-      }
-      this.targetingInfo.emit(targetingInfo);
-      this.initialLoad = true;
-      this.submit = false;
-      this.getActiveFormTab.emit(this.activeWizardTab);
     }
   }
 
@@ -161,14 +164,14 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           this.isCreateEditSimulation = false;
         });
       } else {
-        sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+        sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(data));
       }
     }
   }
 
   submitForm(ev) {
     if (ev) {
-      sessionStorage.setItem("wizard", JSON.stringify(ev));
+      sessionStorage.setItem("simulationWizard", JSON.stringify(ev));
     }
   }
 
@@ -214,8 +217,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
             .pipe(debounceTime(500))
             .subscribe(async (change) => {
               if (change) {
-                let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-                let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+                let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+                let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (change && change[0] && change[0].hasOwnProperty("id") && (JSON.stringify(wizard[lookUpKey]) !== JSON.stringify(change[0]))) {
@@ -256,8 +259,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                         let targetingInfo = { 'targetingData': wizard['targetingJSON'], 'targetingProcessedData': wizardProcessed['targetingJSON'] };
                         this.targetingInfo.emit(targetingInfo);
                       }
-                      sessionStorage.setItem("wizard", JSON.stringify(wizard));
-                      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+                      sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
+                      sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
                       this.simulationDetailsData = wizard;
 
                     }

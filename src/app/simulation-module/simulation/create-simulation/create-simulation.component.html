@@ -8,12 +8,12 @@
                 (submitTargeting)="isTargetingDataSubmit($event)" [id]="id" class="col-3 simulation-form"
                 [style.display]="expandTable ? 'none' : 'block'">
             </app-basic-simulation>
-            <single-entity-targeting *ngIf="isTargetingComponent" [targetingType]="targetingType"
+            <app-simulation-targeting-form *ngIf="isTargetingComponent" [targetingType]="targetingType"
                 [tabMeta]="activeWizardTab && activeWizardTab['meta']"
                 [isSimulationTargeting]="true" (targetingDataChange)="submitForm($event)"
                 (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 targeting"
                 [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit">
-            </single-entity-targeting>
+            </app-simulation-targeting-form>
             <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page">
                 <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
                     <div id="tabs" class="mx-0 p-0 mt-3" appBottomHalf>

@@ -899,6 +899,10 @@ export class ApiService {
     return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/' + id + '/get_forecast/', params, { headers: this.headers });
   }
 
+  getSimulationForecastTargeting(id) {
+    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/' + id + '/get_forecasts/', { headers: this.headers });
+  }
+
   getAdServer(fields) {
     return this.http.get<any>(this.config.core + '/adServer/?' + fields , { headers: this.headers });
   }

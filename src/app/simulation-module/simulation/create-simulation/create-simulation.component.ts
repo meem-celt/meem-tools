@@ -43,13 +43,13 @@ export class CreateSimulationComponent implements OnInit {
     
     this.dataShare.getSimulationTargetingData().subscribe(res => {
       if (res && res['reloadTargeting']) {
-        let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-        let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+        let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+        let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
         wizardProcessed['targetingJSON'] = wizard['targetingJSON'] = {};
         this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON'];
         this.simulationTargetingData = wizard['targetingJSON'];
-        sessionStorage.setItem("wizard", JSON.stringify(wizard));
-        sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+        sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
+        sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
       }
     }); 
   }
@@ -61,8 +61,8 @@ export class CreateSimulationComponent implements OnInit {
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     const wizardData = this.id && this.simulationDetailsData ? this.simulationDetailsData : {};
-    sessionStorage.setItem("wizard", JSON.stringify(wizardData));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardData));
+    sessionStorage.setItem("simulationWizard", JSON.stringify(wizardData));
+    sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardData));
     this.setDatatablePageConfig();
   }
 
@@ -75,8 +75,8 @@ export class CreateSimulationComponent implements OnInit {
       this.targetingType = event['targetingType'];
       this.activeWizardTab = event['activeWizardTab'];
       this.isTargetingComponent = event['isTargetingComponent'];
-      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+      let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+      let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
       this.simulationTargetingData = wizard['targetingJSON'];
       this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON']; 
       if(event['targetingData']) {
@@ -106,8 +106,8 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   getUpdatedTargetingData($event) {
-    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+    let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
     if (wizardProcessed && wizardProcessed['targetingJSON']) {
       this.simulationTargetingWizardProcessed = wizardProcessed['targetingJSON'];
       this.simulationTargetingData = wizard['targetingJSON'];
@@ -144,8 +144,8 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   discardSimulationCreate() {
-    sessionStorage.setItem("wizard", JSON.stringify({}));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
+    sessionStorage.setItem("simulationWizard", JSON.stringify({}));
+    sessionStorage.setItem("simulationWizardProcessed", JSON.stringify({}));
     this.router.navigate(['/simulation']);
   }
 

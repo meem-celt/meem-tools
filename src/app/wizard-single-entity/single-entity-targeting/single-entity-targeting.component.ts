@@ -11,7 +11,6 @@ export class SingleEntityTargetingComponent implements OnInit {
   @Input() targetingType: string = 'goal';
   @Input() submit;
   @Input() tabMeta;
-  @Input() isSimulationTargeting = false;
 
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public targetingLoad = new EventEmitter<boolean>();
