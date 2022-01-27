@@ -10,6 +10,7 @@
             </app-basic-simulation>
             <app-simulation-targeting-form *ngIf="isTargetingComponent" [targetingType]="targetingType"
                 [tabMeta]="activeWizardTab && activeWizardTab['meta']"
+                [targetingData] = "simulationTargetingData"
                 [isSimulationTargeting]="true" (targetingDataChange)="submitForm($event)"
                 (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 targeting"
                 [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit">
