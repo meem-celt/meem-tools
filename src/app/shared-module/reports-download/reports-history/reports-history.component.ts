@@ -142,8 +142,7 @@ export class ReportsHistoryComponent {
   openInformation(history) {
     if (this.shareWithOpenID === null || this.shareWithOpenID === undefined) {
       this.checked = [];
-      // this.showHistory = true; //Commenting this as we are not showing 
-                                    //history detail on click, as part of VPS-749
+      // this.showHistory = true; // Disabling Report History as part of VPS-749
       this.showHistoryId = history.id;
       // this.openInformationID.emit(history.id);
     }
