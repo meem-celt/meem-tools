@@ -54,6 +54,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
+    this.disableFieldOnUpdate();
     if (this.form && !this.form['isEditForm']) {
       setTimeout(() => {
         const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
@@ -704,6 +705,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       return true;
     } else {
       return false;
+    }
+  }
+
+  disableFieldOnUpdate() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['isDisableFieldOnUpdate']) {
+      if(this.form && this.form.controls && this.form.controls[this.fields.key] 
+        && this.form.controls[this.fields.key].value) {
+        this.form.controls[this.fields.key].disable();
+      }  
     }
   }
 }
