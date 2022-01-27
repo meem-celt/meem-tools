@@ -4,7 +4,7 @@
     <div class="pane-tabs d-flex flex-row">
         <div class="mt-4 t-14 pb-2 text-nowrap mr-4" *ngFor="let tab of wizardTabs; let i = index">
             <span class="cursor ts6" [ngClass]="activeTab === tab.name ? 'active': 'cove-gray-color'"
-                (click)="updateDataOnTabsSwitch(activeWizardTab);switchBetweenTabs(tab,i)">{{tab.displayName}}</span>
+                (click)="updateDataOnTabsSwitch(activeWizardTab,tab,i);">{{tab.displayName}}</span>
         </div>
     </div>
     <app-skelton-loader *ngIf="!currentFormConfig" height="550" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
