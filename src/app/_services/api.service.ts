@@ -892,17 +892,21 @@ export class ApiService {
   }
 
   getSimulationMetricData(params) {
-    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/metrics/', params, { headers: this.headers });
+    return this.http.post<any>(this.config.voodoo + 'forecasting/metrics/', params, { headers: this.headers });
   }
 
   setSimulationForecastTargeting(id, params) {
-    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/' + id + '/get_forecast/', params, { headers: this.headers });
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecast/', params, { headers: this.headers });
   }
 
   getSimulationForecastTargeting(id) {
-    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/' + id + '/get_forecasts/', { headers: this.headers });
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecasts/', { headers: this.headers });
   }
 
+  getForecastingDimension(fields) {
+    return this.http.get<any>(this.config.voodoo + 'forecastingDimensions/?' + fields , { headers: this.headers });
+  }
+  
   getAdServer(fields) {
     return this.http.get<any>(this.config.core + '/adServer/?' + fields , { headers: this.headers });
   }

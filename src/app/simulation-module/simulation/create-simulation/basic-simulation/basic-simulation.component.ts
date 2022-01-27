@@ -42,6 +42,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   activeWizardTabs;
   currentActiveIndex = 0;
   isSaveWizardData = false;
+  forecastDimensions = [];
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
   @Output() public submitTargeting = new EventEmitter<{}>();
@@ -78,7 +79,13 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           this.wizardData = result;
           this.wizardTitle = result[0]['title'];
           this.wizardTabs = result[0].tab;
-          this.switchBetweenTabs(this.wizardTabs[0], 0);
+          const dimensions = async() => await this.getForecastDimensions();
+          dimensions().then(value => {
+            if (value) {
+              this.forecastDimensions = value;
+              this.switchBetweenTabs(this.wizardTabs[0], 0);
+            }
+          });
         }
       });
     }
@@ -128,42 +135,44 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
     if (data) {
       if (this.isCreateEditSimulation) {
         if (data['dimension'] === 'Inventory') {
+          data['dimension'] = 'LineItem';
           data['goal'] = null;
         } else if (data['dimension'] === 'Goal') {
-          data['lineItem'] = null
+          data['lineItem'] = null;
         }
-        const forecastingDimension = [{ 'id': 1, 'name': 'Inventory' }, { 'id': 2, 'name': 'Goal' }, { 'id': 3, 'name': 'Custom' }];
-        data['dimension'] = forecastingDimension.filter(el => el.name === data['dimension'])[0]['id'];
-        if (this.adServerData.filter(el => { el.name === data['dimension'] })[0]) {
-          data['ad_server'] = this.adServerData.filter(el => { el.name === data['dimension'] })[0]['id'];
-        } else {
-          if (data['ad_server'] === 'GAM') {
-            data['ad_server'] = 1;
-          }
-        }
-
-        if (data['startDate']) {
-          data['date'] = data['startDate'].split(',')[0];
-        }
-        this.service.createSimulation(data).subscribe(res => {
-          this.isCreateEditSimulation = false;
-          if (res && res.id) {
-            let forecastParams = {};
-            let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
-            forecastParams['targeting_dict'] = wizardProcessed && wizardProcessed['targetingJSON'] ? wizardProcessed['targetingJSON'] : {};
-            this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
-          }
-          if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
-            this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
+        data['dimension'] = this.forecastDimensions.filter(el => el.name === data['dimension'])[0] ? this.forecastDimensions.filter(el => el.name === data['dimension'])[0]['id'] : null;
+        if (data['dimension']) {
+          if (this.adServerData.filter(el => { el.name === data['dimension'] })[0]) {
+            data['ad_server'] = this.adServerData.filter(el => { el.name === data['dimension'] })[0]['id'];
+          } else {
+            if (data['ad_server'] === 'GAM') {
+              data['ad_server'] = 1;
+            }
           }
 
-          if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
-            this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
+          if (data['startDate']) {
+            data['date'] = data['startDate'].split(',')[0];
           }
-          this.router.navigate(['/simulation']);
-        }, err => {
-          this.isCreateEditSimulation = false;
-        });
+          this.service.createSimulation(data).subscribe(res => {
+            this.isCreateEditSimulation = false;
+            if (res && res.id) {
+              let forecastParams = {};
+              let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+              forecastParams['targeting_dict'] = wizardProcessed && wizardProcessed['targetingJSON'] ? wizardProcessed['targetingJSON'] : {};
+              this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
+            }
+            if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
+              this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
+            }
+
+            if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
+              this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
+            }
+            this.router.navigate(['/simulation']);
+          }, err => {
+            this.isCreateEditSimulation = false;
+          });
+        }
       } else {
         if(this.isSaveWizardData) {
           sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(data));
@@ -289,6 +298,18 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         }
       }
     }
+  }
+
+  async getForecastDimensions() {
+    let forecastingDimensions = [];
+    let params = {'fields' : 'id,name'};
+    await this.service.getForecastingDimension(this.service.toQueryParams(params)).toPromise().then(res => {
+      if(res && res.results){
+         forecastingDimensions = res.results;
+         return forecastingDimensions;
+      };
+    });
+    return forecastingDimensions;
   }
 
 }
