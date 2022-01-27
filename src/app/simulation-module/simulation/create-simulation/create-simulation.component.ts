@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
@@ -13,7 +13,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
     class: 'd-flex container-fluid'
   }
 })
-export class CreateSimulationComponent implements OnInit {
+export class CreateSimulationComponent implements OnInit, OnDestroy {
   title = 'Create Simulation';
   activeFormTab;
   page;
@@ -144,9 +144,12 @@ export class CreateSimulationComponent implements OnInit {
   }
 
   discardSimulationCreate() {
+    this.router.navigate(['/simulation']);
+  }
+
+  ngOnDestroy() {
     sessionStorage.removeItem("simulationWizard");
     sessionStorage.removeItem("simulationWizardProcessed");
-    this.router.navigate(['/simulation']);
   }
 
 }
