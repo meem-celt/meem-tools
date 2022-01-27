@@ -273,6 +273,12 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                       sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
                       sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
                       this.simulationDetailsData = wizard;
+                      if(this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys']) {
+                        const disableOnUpdateKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys'];
+                        disableOnUpdateKeys.filter(key => {
+                          if (key && event.controls && event.controls[key]) { event.controls[key].disable(); }
+                        });
+                      }
                     }
                   });
                 }
