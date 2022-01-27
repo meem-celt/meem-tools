@@ -107,13 +107,15 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
         sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
         this.simulationDetailsData = wizard;
+
         if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
           this.targetingType = this.wizardData[0]['meta'] && this.wizardData[0]['meta']['type'] ? this.wizardData[0]['meta']['type'] : '';
         }
+
         let targetingInfo = {
-          'targetingType': i === 1 ? this.targetingType : '',
-          'activeWizardTab': i === 1 ? this.activeWizardTab : '',
-          'isTargetingComponent': i === 1 ? true : false
+          'targetingType': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? this.targetingType : '',
+          'activeWizardTab': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? this.activeWizardTab : '',
+          'isTargetingComponent': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? true : false
         }
         this.targetingInfo.emit(targetingInfo);
         this.initialLoad = true;
@@ -148,7 +150,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           if (res && res.id) {
             let forecastParams = {};
             let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
-            forecastParams['targeting_dict'] = wizardProcessed && wizardProcessed['targetingJSON'] ? wizardProcessed['targetingJSOn'] : {};
+            forecastParams['targeting_dict'] = wizardProcessed && wizardProcessed['targetingJSON'] ? wizardProcessed['targetingJSON'] : {};
             this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
           }
           if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
