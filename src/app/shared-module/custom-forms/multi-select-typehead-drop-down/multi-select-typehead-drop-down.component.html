@@ -20,7 +20,6 @@
                 + {{ valueDropDown.length - textareaTags.length }} more
             </span>
         </div>
-
        
         <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options" [style]="width">
             <div class="col-12" style="min-height: 280px;" *ngIf="!fetchDropdOwnData">
@@ -41,15 +40,20 @@
                 </div>
                 <div class="mb-2 pl-1" style="height:200px; overflow-y: auto;" id="multi-select-typehead-scroll"
                     (scroll)="scroll()">
-                    <!-- <div class="dropdown-options t-12 d-color"  *ngFor="let opt of options" (click)="setValue(opt)"
-                        [ngClass]="isSelect(opt.id) ? 'hb-color' : ''" [style.color]="isSelect(opt.id) ? '#228cff' : ''">
-                        {{opt.name}}</div> -->
                     <div class="col-12" style="min-height: 280px;" *ngIf="!fetchSearchData ">
                         <div class="spinner text-center" style="padding-top: 70px;">
                             <span class="spinner-border text-primary align-middle"></span>
                         </div>
                     </div>
                     <div *ngIf="fetchSearchData">
+                        <div class="custom-control custom-checkbox my-2 d-flex" *ngIf="selectAllOption">
+                            <input class="custom-control-input cursor" type="checkbox" id="itemSelectAll"
+                                (change)="selectAll($event);" [checked]="selectAllValue">
+                            <label class="align-items-center d-flex custom-control-label t-12 cursor"
+                                for="itemSelectAll" [ngClass]="selectAllValue ? 'pb-color':'d-color'">
+                                All
+                            </label>
+                        </div>
                         <div class="custom-control custom-checkbox my-2 d-flex"
                             *ngFor="let option of options; let i = index;">
                             <input class="custom-control-input " type="checkbox" id="item{{option.id}}"
