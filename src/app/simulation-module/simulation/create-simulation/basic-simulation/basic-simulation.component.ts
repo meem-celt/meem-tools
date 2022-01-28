@@ -140,7 +140,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         } else if (data['dimension'] === 'Goal') {
           data['lineItem'] = null;
         }
-        data['dimension'] = this.forecastDimensions.filter(el => el.name === data['dimension'])[0] ? this.forecastDimensions.filter(el => el.name === data['dimension'])[0]['id'] : null;
+        data['dimension'] = this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0] ? this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0]['id'] : null;
         if (data['dimension']) {
           if (this.adServerData.filter(el => { el.name === data['dimension'] })[0]) {
             data['ad_server'] = this.adServerData.filter(el => { el.name === data['dimension'] })[0]['id'];
