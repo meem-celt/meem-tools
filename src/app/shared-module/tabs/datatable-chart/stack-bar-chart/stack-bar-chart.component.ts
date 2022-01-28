@@ -187,7 +187,7 @@ export class StackBarChartComponent implements OnInit {
                 let labelIndex = res.results.findIndex(el => el.day === label);
                 if (labelIndex > -1) {
                   this.metricsArr.forEach((metric, metricIndex) => {
-                    if (res.results[labelIndex] && res.results[labelIndex][metric + '__sum']) {
+                    if (res.results[labelIndex] && res.results[labelIndex][metric + '__sum'].toString()) {
                       const data = { meta: res.results[labelIndex], value: Number(res.results[labelIndex][metric + '__sum']), 'extraData': res.results[labelIndex] };
                       revenueGraphList[metricIndex][labelIndex] = data;
                     } else {
