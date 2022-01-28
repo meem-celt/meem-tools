@@ -61,6 +61,12 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     const wizardData = this.id && this.simulationDetailsData ? this.simulationDetailsData : {};
+    if(wizardData['dimension'] && wizardData['dimension'].hasOwnProperty('name')) {
+      wizardData['dimension'] = wizardData['dimension']['name'] === 'LineItem' ? 'Inventory' : wizardData['dimension']['name']; 
+    }
+    if(wizardData['ad_server'] && wizardData['ad_server'].hasOwnProperty('name')) {
+      wizardData['ad_server'] = wizardData['ad_server']['name'] === 'DFP' ? 'GAM' : wizardData['ad_server']['name'];
+    }
     sessionStorage.setItem("simulationWizard", JSON.stringify(wizardData));
     sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardData));
     this.setDatatablePageConfig();

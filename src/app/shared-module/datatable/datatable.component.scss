@@ -2,8 +2,8 @@
 
 ::ng-deep ngx-datatable, ::ng-deep ngx-datatable-column {
     // border-radius: 6px;
-    border-top-left-radius: 6px;
-    border-top-right-radius: 6px;
+    border-top-left-radius: calc(var(--border_radius));
+    border-top-right-radius: calc(var(--border_radius));
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body {
@@ -178,3 +178,9 @@
     clip-path: polygon(47% 18%, 76% 50%, 48% 83%, 35% 83%, 64% 50%, 34% 17%);
     z-index: 1;
 }
+
+// ::ng-deep ngx-datatable, ::ng-deep ngx-datatable-column {
+//     // border-radius: 6px;
+//     border-top-left-radius: 6px;
+//     border-top-right-radius: 6px;
+// }

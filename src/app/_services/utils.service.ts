@@ -450,6 +450,8 @@ export class UtilsService {
 
         if(externalData['dimension'] && externalData['dimension']['name']) {
           filter['value'] = externalData['dimension']['name'];
+        } else {
+          filter['value'] = externalData['dimension'];
         }
 
         filterDict['filters'].push(filter);
