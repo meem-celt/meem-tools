@@ -33,6 +33,7 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
   isTargetingSubmit = false;
   @ViewChild('basicFormRef') basicFormRef: ElementRef;
   basicFormWidth = 0;
+  basicFormHeight = 0;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
@@ -158,6 +159,7 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
     if(this.basicFormRef && this.basicFormRef.nativeElement) {
       let targetStyle = window.getComputedStyle(this.basicFormRef.nativeElement, null);
       this.basicFormWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]) - 2;
+      this.basicFormHeight = parseInt(targetStyle.getPropertyValue("height").split('p')[0]);
     }
   }
 
