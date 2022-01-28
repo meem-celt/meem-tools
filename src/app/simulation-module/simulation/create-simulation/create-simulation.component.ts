@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, ElementRef, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
@@ -31,10 +31,11 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
   expandTable = false;
   loaded = true;
   isTargetingSubmit = false;
+  @ViewChild('basicFormRef') basicFormRef: ElementRef;
+  basicFormWidth = 0;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
-    private router: Router,
-    private apiService: ApiService) {
+    private router: Router) {
     if (this.router && this.router.getCurrentNavigation()) {
       if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
         this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
@@ -151,6 +152,13 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
 
   discardSimulationCreate() {
     this.router.navigate(['/simulation']);
+  }
+
+  setWidthTargetingForm() {
+    if(this.basicFormRef && this.basicFormRef.nativeElement) {
+      let targetStyle = window.getComputedStyle(this.basicFormRef.nativeElement, null);
+      this.basicFormWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]) - 2;
+    }
   }
 
   ngOnDestroy() {
