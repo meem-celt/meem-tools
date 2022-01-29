@@ -46,7 +46,8 @@
                         </div>
                     </div>
                     <div *ngIf="fetchSearchData">
-                        <div class="custom-control custom-checkbox my-2 d-flex" *ngIf="selectAllOption">
+                        <div class="custom-control custom-checkbox my-2" *ngIf="selectAllOption" 
+                            [ngClass]="(!searchText || 'all'.includes(searchText.toLowerCase())) ? 'd-flex' : 'd-none'">
                             <input class="custom-control-input cursor" type="checkbox" id="itemSelectAll"
                                 (change)="selectAll($event);" [checked]="selectAllValue">
                             <label class="align-items-center d-flex custom-control-label t-12 cursor"
@@ -67,7 +68,8 @@
                             </label>
                         </div>
                     </div>
-                    <div *ngIf="options.length == 0" class="t-12 d-color text-center p-2"> No Results Found</div>
+                    <div *ngIf="options.length == 0 && (!selectAllOption || (searchText && !('all'.includes(searchText.toLowerCase()))))" 
+                        class="t-12 d-color text-center p-2"> No Results Found</div>
                 </div>
             </div>
             <div class="col-7 my-3" *ngIf="fetchDropdOwnData">
