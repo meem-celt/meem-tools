@@ -4,18 +4,12 @@
     </div>
     <div class="flex-grow-1 content">
         <div style="overflow-x: hidden;" class="h-100" [ngSwitch]="activeTab.controlType">
-            <wizard-basic-detail *ngSwitchCase="'basicDetailsComponent'" [id]="id"
+            <wizard-basic-detail *ngSwitchCase="'basicDetailsComponent'" [id]="id" [loaderPosition]="40"
                 [formName]="activeTab.formGroup" [duplicateData]="duplicateData" [submit]="submit"
-                (isFormValid)="isFormValid=$event;" [sessionStorageUpdate]="true"></wizard-basic-detail>
-            <!-- <app-basic-details *ngSwitchCase="'basicDetailsComponentDSTVDigital'" (formValid)="setValidation($event)" [id]="id"
-                [index]="index" [control]="'basicDetailsComponentDSTVDigital'"></app-basic-details> -->
-            <app-rate-details *ngSwitchCase="'rateDetailsComponentDSTVDigital'" (formValid)="setValidation($event)" [id]="id"
-                [index]="index" [control] = "'rateDetailsComponentDSTVDigital'"></app-rate-details> 
-            <!-- <app-basic-details *ngSwitchCase="'basicDetailsComponent'" [isDuplicateData]="isDuplicateData" (formValid)="setValidation($event)" [id]="id"
-                [index]="index"></app-basic-details> -->
-            <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (formValid)="setValidation($event)" [id]="id"
-                [index]="index"></app-rate-details>
-            <wizard-targeting *ngSwitchCase="'lineItemTargetingComponent'" [id]="id" (isFormValid)="setValidation($event)" 
+                (isFormValid)="setValidation($event)" [sessionStorageUpdate]="true"></wizard-basic-detail>
+            <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)" [id]="id"
+                [duplicateData]="duplicateData" [submit]="submit" [formName]="activeTab.formGroup"></app-rate-details>
+            <wizard-targeting *ngSwitchCase="'targetingComponent'" [id]="id" (isFormValid)="setValidation($event)" 
                 [submit]="submit" [isDuplicateData]="isDuplicateData" [loaderPosition]="40"></wizard-targeting>   
         </div>
     </div>

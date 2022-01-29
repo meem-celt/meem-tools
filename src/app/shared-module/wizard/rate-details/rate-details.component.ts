@@ -18,6 +18,7 @@ export class RateDetailsComponent implements OnInit {
   @Input() id: number;
   @Input() submit: number;
   @Input() formName: string;
+  @Input() duplicateData: boolean;
   fields: any[] = [];
   params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric,customDuration';
   form: FormGroup;
