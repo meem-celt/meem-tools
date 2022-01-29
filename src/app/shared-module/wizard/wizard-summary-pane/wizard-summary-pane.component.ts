@@ -149,7 +149,7 @@ export class WizardSummaryPaneComponent {
   updateSummaryPane() {
     setTimeout(() => {
       let { rate, quantity, value } = this.lineItemdata;
-      this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
+      this.lineItemdata = JSON.parse(sessionStorage.getItem('wizard'));
       if (this.lineItemdata['originalRate']) {
         this.setRateCardName();
         this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
@@ -175,7 +175,7 @@ export class WizardSummaryPaneComponent {
     let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata,id);
 
     setTimeout(() => {
-      this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
+      this.lineItemdata = JSON.parse(sessionStorage.getItem('wizard'));
       let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata, id);
       this.wizardService.setSubmitted(true);
       this.submit(formatted_data, createAnother);
@@ -224,7 +224,7 @@ export class WizardSummaryPaneComponent {
     }
 
     if (targeting_id) {
-      let data = JSON.parse(localStorage.getItem('lineItem'));
+      let data = JSON.parse(sessionStorage.getItem('wizard'));
 
       if (data['targetingJSON']) {
         await this.service.patchLineItem(targeting_id, data['targetingJSON']).toPromise();

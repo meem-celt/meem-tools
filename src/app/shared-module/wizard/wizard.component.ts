@@ -173,7 +173,8 @@ export class WizardComponent {
   close() {
     this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
     this.modalService.hide(12);
-    localStorage.removeItem('lineItem');
+    sessionStorage.removeItem('wizard');
+    sessionStorage.removeItem('wizardProcessed');
     document.querySelector("body").style.overflow = "auto";
   }
 

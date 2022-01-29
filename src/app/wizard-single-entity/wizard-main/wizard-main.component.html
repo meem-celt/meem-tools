@@ -30,10 +30,10 @@
         <div class="row p-0" [style.height]="title ? 'calc(100% - 110px)' : 'calc(100% - 70px)'" style="overflow-y: scroll">
             <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
                 <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
-                    <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
+                    <wizard-basic-detail *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
                         [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="isFormValid=$event;"
-                        (outputFormListener)="listenForChange($event);listenForDeliveryDetailsChange($event)"></wizard-basic-detail-form>
+                        (outputFormListener)="listenForChange($event);listenForDeliveryDetailsChange($event)"></wizard-basic-detail>
                     <single-entity-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
                         (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;" (outputDeliveryDetailsFormListener)="listenForDeliveryDetailsChange($event)">
                     </single-entity-delivery-details-form>

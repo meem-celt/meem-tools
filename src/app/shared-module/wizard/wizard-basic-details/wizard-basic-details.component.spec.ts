@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BasicDetailsComponent } from './basic-details.component';
+import { WizardBasicDetailsComponent } from './wizard-basic-details.component';
 
-describe('BasicDetailsComponent', () => {
-  let component: BasicDetailsComponent;
-  let fixture: ComponentFixture<BasicDetailsComponent>;
+describe('WizardBasicDetailsComponent', () => {
+  let component: WizardBasicDetailsComponent;
+  let fixture: ComponentFixture<WizardBasicDetailsComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ BasicDetailsComponent ]
+      declarations: [ WizardBasicDetailsComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(BasicDetailsComponent);
+    fixture = TestBed.createComponent(WizardBasicDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
