@@ -1,9 +1,9 @@
 <ng-template #wizardModal>
-    <div class="wizard-modal bw-color" *ngIf="loaded">
-        <div class="header">
+    <div class="wizard-modal bw-color">
+        <div class="header" *ngIf="loaded">
             <div class="row m-0">
                 <div *ngIf="!id" class="col-11 p-0 h-24">{{ wizardTitle }}</div>
-                <div *ngIf="id" class="col-11 p-0 h-24">
+                <div *ngIf="id" class="col-11 p-0 h-24 d-flex">
                     <span>{{ wizardTitle }}</span>
                     <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
                         {{ errorMessage }}
@@ -29,7 +29,7 @@
                 </div>
             </div>
         </div>
-        <div class="modal-body">
+        <div class="modal-body" *ngIf="loaded">
             <div class="row h-100 m-0 pr-2">
                 <div class="col-9 p-0 pr-2 flex-grow-1">
                     <app-wizard-form-pane
