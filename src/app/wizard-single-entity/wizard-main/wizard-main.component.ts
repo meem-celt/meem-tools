@@ -42,12 +42,10 @@ export class WizardMainComponent implements OnInit {
   loaded = false;
   title = "";
   isFormValid = false;
-  isProcessing = false;
   populated = false;
   wizardData: any;
   dataTableHeight: string;
   targetingType: string;
-  isFormSubmitted = false;
   tabChangeFlag = true;
   changeTabFlag = 0;
   sessionStorageUpdate = false;
@@ -55,7 +53,6 @@ export class WizardMainComponent implements OnInit {
   responseFromApi;
   navigationId;
   apiCount = 0;
-  isDisabled = false;
   changeListnerSubscriber: Subscription;
   
   // Mixpanel
@@ -160,14 +157,11 @@ export class WizardMainComponent implements OnInit {
   }
 
   handleTabChanged(jump) {
-    this.isDisabled = true;
-    this.isProcessing = true;
     this.changeTabFlag = jump;
     this.submit += 1;
     this.jump += jump;
     setTimeout(() => {
       this.changeTabFlag = 0;
-      this.isProcessing = false;
     }, 1500);
   }
 
@@ -237,10 +231,6 @@ export class WizardMainComponent implements OnInit {
         setTimeout(() => {
           this.tabChangeFlag = true;
           this.loaded = true;
-          this.isDisabled = false;
-          if (this.activeTabIndex !== (this.wizardTabs.length - 1)) {
-            this.isFormSubmitted = false;
-          }
         });
       }
       this.updateDisplayData();
@@ -437,8 +427,6 @@ export class WizardMainComponent implements OnInit {
             }
           }, (error) => {
             isError = true;
-            this.isFormSubmitted = false;
-            this.isDisabled = false;
             this.mixpanelWidgetEvent(false, '', this.id.toString());
             return response;
           });
@@ -452,8 +440,6 @@ export class WizardMainComponent implements OnInit {
             }
           }, (error) => {
             isError = true;
-            this.isFormSubmitted = false;
-            this.isDisabled = false;
             if (!isTargetingComponent) {
               this.mixpanelWidgetEvent(false, '', '');
             }
@@ -468,7 +454,6 @@ export class WizardMainComponent implements OnInit {
 
   async submitWizard() {
     if (this.wizardData && this.wizardData['url']) {
-      this.isFormSubmitted = false;
       this.dataShare.setLoaderState({ loading: true });
       let submitFormData;
       const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
@@ -528,7 +513,7 @@ export class WizardMainComponent implements OnInit {
   }
 
   onTargetingLoad($event) {
-    this.isFormSubmitted = $event ? false : true;
+    this.isFormValid = $event;
   }
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
