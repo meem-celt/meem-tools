@@ -1,5 +1,5 @@
 <ng-template #wizardModal>
-    <div class="wizard-modal bw-color">
+    <div class="wizard-modal bw-color" *ngIf="loaded">
         <div class="header">
             <div class="row m-0">
                 <div *ngIf="!id" class="col-11 p-0 h-24">{{ wizardTitle }}</div>
@@ -21,11 +21,11 @@
             </div>
             <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
                 <div class="col" *ngFor="let wizardTab of wizardTabs">
-                    <app-wizard-tab 
+                    <wizard-tab 
                         [activeTabIndex]="activeTabIndex"
                         [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name" 
                         [order]="wizardTab.orderingNumber">
-                    </app-wizard-tab>
+                    </wizard-tab>
                 </div>
             </div>
         </div>
@@ -34,14 +34,13 @@
                 <div class="col-9 p-0 pr-2 flex-grow-1">
                     <app-wizard-form-pane
                         [id]="id"
-                        [index]="activeTabIndex"
                         [displayData]="dataObj"
                         (tabChanged)="handleTabChanged($event)"
                         [first]="activeTabIndex === 0 ? true : false"
                         [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
                         [name]="activeTabFormName"
                         [disable]="disable"
-                        [controlType]="activeTab['controlType']"
+                        [activeTab]="activeTab"
                         [isDuplicateData]="isDuplicateData"
                         [submit]="submit">
                     </app-wizard-form-pane>
@@ -57,7 +56,8 @@
                         [isConfigDisabled]="isConfigDisabled"
                         [isDuplicateData]="isDuplicateData"
                         [pageName]="pageName"
-                        [tabConfig]="tabConfig">
+                        [tabConfig]="tabConfig"
+                        [update]="submit">
                     </app-wizard-summary-pane>
                 </div>
             </div>

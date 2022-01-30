@@ -1,10 +1,10 @@
-import { Component, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
+import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
 
 @Component({
   selector: 'wizard-basic-details',
   templateUrl: './wizard-basic-details.component.html'
 })
-export class WizardBasicDetailsComponent implements OnChanges {
+export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Output() outputFormListener = new EventEmitter<boolean>();
@@ -13,11 +13,16 @@ export class WizardBasicDetailsComponent implements OnChanges {
   @Input() formName: string;
   @Input() submit: number;
   @Input() sessionStorageUpdate: boolean;
+  @Input() loaderPosition: number;
   externalData: any;
 
   constructor() { }
 
-  ngOnChanges(changes: SimpleChanges) {
+  ngOnInit(): void {
+    this.loadForm();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue > 0) {
       this.submit = changes.submit.currentValue;
     }

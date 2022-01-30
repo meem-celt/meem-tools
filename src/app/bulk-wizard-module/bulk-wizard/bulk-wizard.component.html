@@ -26,9 +26,9 @@
         <div class="row p-0" style="height: calc(100% - 70px);">
             <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
                 <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
-                    <wizard-basic-detail *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
+                    <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
                         [formName]="activeWizardTab.formGroup" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
-                        (isFormValid)="changeFormValidity($event)"></wizard-basic-detail>
+                        (isFormValid)="changeFormValidity($event)"></wizard-basic-details>
                     <bulk-wizard-item-detail *ngSwitchCase="'lineItemBulkWizard'" [submit]="submit" [id]="id"
                         (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" [tabConfig]="activeWizardTab"
                         (submitUpdated)="submitUpdated()" (lineItemUrl)="lineItemUrl = $event"></bulk-wizard-item-detail>

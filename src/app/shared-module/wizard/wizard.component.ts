@@ -39,6 +39,7 @@ export class WizardComponent {
   disable = false;
   submit = 0;
   tabConfig: any;
+  loaded = false;
   
   // Mixpanel
   activityStartTime = 0;
@@ -111,18 +112,41 @@ export class WizardComponent {
         this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
         this.activeTab = this.wizardTabs[this.activeTabIndex];
         this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
+        this.setWizardData();
       }
     });
+  }
+
+  setWizardData() {
+    if (this.id) {
+      let url = `${this.tabConfig['url']}${this.id}/?show_all_fields=true&depth=1`;
+      if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
+        url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`;
+      }
+      this.service.getBaseURL(url).subscribe(result => {
+        if (this.isDuplicateData && result && result['name']) {
+          result['name'] = result['name'].concat('_copy');
+        }
+        sessionStorage.setItem("wizard", JSON.stringify(result));
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
+        this.loaded = true;
+      });
+      if (this.isDuplicateData) {
+        this.id = null;
+      }
+    } else {
+      sessionStorage.setItem("wizard", JSON.stringify({}));
+      sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
+      this.loaded = true;
+    }
   }
 
   handleTabChanged(val: string) {
     this.submit++;
     setTimeout(() => {
       if (val === 'l' && this.activeTabIndex > 0) {
-        this.dataShare.setWizardRightClick({ 'currentIndex': this.activeTabIndex, 'nextIndex': this.activeTabIndex - 1 });
         this.activeTabIndex = this.activeTabIndex - 1;
       } else if (val === 'r' && this.activeTabIndex < this.wizardTabs.length) {
-        this.dataShare.setWizardRightClick({ 'currentIndex': this.activeTabIndex, 'nextIndex': this.activeTabIndex + 1 });
         this.activeTabIndex = this.activeTabIndex + 1;
       }
       this.activeTab = this.wizardTabs[this.activeTabIndex];
@@ -131,6 +155,7 @@ export class WizardComponent {
   }
 
   resetData() {
+    this.loaded = false;
     this.wizardTabs = [];
     this.wizardTitle = '';
     this.createAnother = false;
@@ -175,6 +200,7 @@ export class WizardComponent {
     this.modalService.hide(12);
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
+    sessionStorage.removeItem("fieldsProcessed");
     document.querySelector("body").style.overflow = "auto";
   }
 

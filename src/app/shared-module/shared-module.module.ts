@@ -401,7 +401,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     FormatTimePipe,
     NumberFormatPipe,
     FormatCurrencyPipe,
-    FormatTimeDifferencePipe
+    FormatTimeDifferencePipe,
+    DateRangeTimePipe
   ],
 })
 export class SharedModuleModule { }

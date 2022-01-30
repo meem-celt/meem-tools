@@ -78,15 +78,6 @@ export class RateDetailsComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges): void {
     if (!changes.submit.firstChange) {
       this.onSubmit();
-    } else {
-      let values = JSON.parse(sessionStorage.getItem('wizard'));
-      let valueKeys = Object.keys(values);
-
-      Object.keys(this.form.controls).forEach(key => {
-        if (valueKeys.includes(key)) {
-          this.form.get(key).setValue(values[key]);
-        }
-      });
     }
   }
 
