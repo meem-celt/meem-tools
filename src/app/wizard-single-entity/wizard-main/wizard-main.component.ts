@@ -42,6 +42,7 @@ export class WizardMainComponent implements OnInit {
   loaded = false;
   title = "";
   isFormValid = false;
+  isProcessing = false;
   populated = false;
   wizardData: any;
   dataTableHeight: string;
@@ -160,11 +161,13 @@ export class WizardMainComponent implements OnInit {
 
   handleTabChanged(jump) {
     this.isDisabled = true;
+    this.isProcessing = true;
     this.changeTabFlag = jump;
     this.submit += 1;
     this.jump += jump;
     setTimeout(() => {
       this.changeTabFlag = 0;
+      this.isProcessing = false;
     }, 1500);
   }
 

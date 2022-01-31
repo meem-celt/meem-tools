@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { CreateButton } from './createButton';
@@ -7,6 +7,7 @@ import { DatatableUrlReform } from '../../_utility/DatatableUrlReform';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-create-button',
@@ -17,8 +18,8 @@ export class CreateButtonComponent implements OnInit {
   createConfig = [];
   adserverList = [];
   isConfigDisabled = false;
-  urlId;
-  activeUrl;
+  urlId: string;
+  activeUrl: string;
   isDisabled = false;
 
   constructor(
@@ -26,15 +27,16 @@ export class CreateButtonComponent implements OnInit {
     public router: Router,
     private clientNameService: ClientNameConventionService,
     private pageConfig: PageComponentActionsService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private formUtilService: FormUtilService) { }
 
   ngOnInit() {
     this.getAdServerList();
-    this.config(this.router.url);
+    this.config();
     this.router.events.subscribe((val) => {
       if (val instanceof NavigationEnd) {
         this.createConfig = [];
-        this.config(val.url);
+        this.config();
       }
     });
   }
@@ -52,13 +54,13 @@ export class CreateButtonComponent implements OnInit {
     });
   }
 
-  config(url) {
+  config() {
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
     this.pageConfig.getButtonConfig(this.activeUrl).subscribe(result => {
       if (result) {
         let buttonConfig = [];
         result.reverse().forEach(el => {
-          let isConfigEdit = el['identifier'].findIndex(config => config.name === 'isEdit');
+          let isConfigEdit = el['identifier'].findIndex(config => ['isEdit', 'topHalfIcon', 'isDuplicate'].includes(config.name));
           if (isConfigEdit === -1) {
             buttonConfig.push(el);
           }
@@ -111,21 +113,7 @@ export class CreateButtonComponent implements OnInit {
   async toggle(config) {
     if (!this.isDisabled) {
       if (config && config.type) {
-        await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
-          if (isDisabled) {
-            this.isConfigDisabled = isDisabled;
-            if (config['snackbarMessage']) {
-              this.utilService.setToast(config['snackbarMessage'],'error');
-            }
-            return;
-          }
-        });
-  
-        if (!this.isConfigDisabled) {
-          this.utilService.setCreateEntityForm(config);
-        } else {
-          this.isConfigDisabled = false;
-        }
+        this.formUtilService.setCreateEntityForm(config, true, {}, {});
       }
 
       setTimeout(() => {

@@ -9,17 +9,12 @@ import { Router } from '@angular/router';
   styleUrls: ['./revenue-reconcilation-pane.component.scss']
 })
 export class RevenueReconcilationPaneComponent implements OnInit {
-  @Output() public name = new EventEmitter<string>();
-  @Output() public close = new EventEmitter<boolean>();
+  @Output() public closePane = new EventEmitter<boolean>();
   @Input() parameters;
-  @Input() reconEditTab;
-  @Input() reconTab;
   id: number;
   page: string;
   data: any;
   contextName: string;
-  contextualPageName: string;
-  showAllReport = false;
   tab = 1;
   editLevel;
   goalName;
@@ -28,31 +23,19 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   nameFromDrllDownTab;
   leadNameClick;
 
-  constructor(private api: ApiService,
-    private dataShare: DataShareService, private router: Router, ) {
-      this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-        if (this.router.url === result['activeURL']) {
-          if (result['isOpened']) {
-            document.querySelector("body").style.overflow = "hidden";
-            document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 200px)');
-          } else {
-            document.querySelector("body").style.overflow = "auto";
-          }
-        }
-      });
-      this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
-        if (this.router.url === result['activeURL']) {
-          if (result['isOpened']) {
-            document.querySelector("body").style.overflow = "hidden";
-            document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 250px)');
-          } else {
-            document.querySelector("body").style.overflow = "auto";
-          }
-        }
-      });
+  constructor(private dataShare: DataShareService, private router: Router) {
+    document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 250px)');
      }
 
   ngOnInit(): void {
+    this.id = this.parameters['id'];
+    this.page = this.parameters['page'];
+    this.editLevel = this.parameters['editLevel'];
+    this.goalName = this.parameters['goalName'];
+    this.nameFromDrllDownTab = this.parameters['name'] ? this.parameters['name'] : this.parameters['goalName'];
+    this.leadPageName = this.parameters['editLevelName'];
+    this.leadId = this.parameters['editLevelId'];
+    this.getData();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -78,11 +61,12 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   getData() {
     if (this.page == 'leadDetail') {
       this.contextName = 'Lead';
-      this.titleData();
     } else if (this.page == 'goalDetail') {
       this.contextName = 'Goal';
-      this.titleData();
+    } else if (this.page == 'campaignDetail') {
+      this.contextName = 'Campaign';
     }
+    this.titleData();
   }
 
   titleData() {
@@ -98,24 +82,14 @@ export class RevenueReconcilationPaneComponent implements OnInit {
         const name = this.goalName ? this.goalName : tooltipText; // result['tooltipText']
         this.leadPageName = tooltipText;
         this.data = { 'id': this.id, 'name': name };
-        this.name.emit(name);
       } else {
         this.data = { 'id': this.id, 'name': this.nameFromDrllDownTab };
-        this.name.emit(name);
         this.leadNameClick = this.leadPageName ? this.leadPageName : this.data.name;
       }
     });
   }
 
-  closeNav() {
-    if (this.editLevel && this.editLevel === 'leadPage') {
-      this.dataShare.toggleRevenueReconcilationEditPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-      this.dataShare.toggleRevenueReconcilationPane({
-        'isOpened': true, 'activeURL': this.router.url, 'tab': this.tab,
-        'id': this.leadId, 'page': 'leadDetail', 'name': this.leadPageName
-      });
-    } else {
-      this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
-    }
+  close() {
+    this.closePane.emit(false);
   }
 }

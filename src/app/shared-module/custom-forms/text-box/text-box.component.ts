@@ -21,6 +21,7 @@ export class TextBoxComponent implements AfterViewInit {
   params = {};
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
+  numberPattern = "/\d+/g";
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
     private route: Router, private utilsService: UtilsService) { }
@@ -87,7 +88,12 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.type) {
       switch (this.fields.metaData.type) {
         case 'number':
-          this.form.controls[this.fields.key].setValue(Number(event.target.value));
+          const val = event.target.value;
+          if (val && val.includes('.')) {
+            Number(val).toFixed(val.match(this.numberPattern).length - 1 > this.decimalPlaces ? this.decimalPlaces : val.match(this.numberPattern).length - 1);
+          } else {
+            this.form.controls[this.fields.key].setValue(Number(val));
+          }
           break;
       }
     } else {

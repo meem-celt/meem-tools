@@ -281,6 +281,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     return {};
   }
 
+  get targetingPreset() {
+    return this.bulkOperationType === 'proposal' ? 'proposalLineItemTargetingPreset' : null;
+  }
+
   ngOnDestroy(): void {
     if (this.goalTemplateSubscription) {
       this.goalTemplateSubscription.unsubscribe();

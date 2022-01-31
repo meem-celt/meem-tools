@@ -1,5 +1,5 @@
-<div class="position-absolute w-100 h-100 spinner" *ngIf="!initialLoad">
-  <div class="d-flex text-center align-items-center">
+<div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!initialLoad">
+  <div class="d-flex text-center align-items-center flex-column">
     <span class="spinner-border text-primary align-middle"></span>
     <span class="p-3 t-12 ts6 d-color ">Fetching History</span>
   </div>
@@ -43,7 +43,7 @@
   <div *ngIf = "reconReportHistoryByGoal.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No History To Be Displayed</div>
 </div>
 
-<div class="ml-4" *ngIf="contextName === 'Lead' && initialLoad"  @bottom-half>
+<div class="ml-4" *ngIf="contextName === 'Lead' || contextName === 'Campaign' && initialLoad"  @bottom-half>
   <table class="col mt-0 mb-2 mr-4 loadingAnim" *ngIf="reconReportHistoryByLead.length > 0">
     <thead>
       <tr class="row main-row ml-0 mr-4 mt-4 mb-0 border rounded">

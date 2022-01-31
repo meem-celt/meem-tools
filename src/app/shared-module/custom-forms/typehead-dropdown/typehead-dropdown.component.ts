@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
@@ -12,14 +13,14 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './typehead-dropdown.component.html',
   styleUrls: ['./typehead-dropdown.component.scss']
 })
-export class TypeheadDropdownComponent implements AfterViewInit {
+export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
-  valueDropDown: {};
+  valueDropDown: any;
   searchText: string = '';
   next = 0;
   initial_state = true;
@@ -27,16 +28,17 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   params = {};
   urlId: any;
   activeUrl: any;
+  
   initialLookUp = false;
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService,
-    private router: Router) {
+    private utilsService: UtilsService) {
+      super();
   }
 
   ngAfterViewInit() {
-    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
@@ -124,7 +126,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
       && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
-      this.valueDropDown = this.form.controls[this.fields.key].value;
+      let dropDown = {};
+      dropDown['id'] = this.form.controls[this.fields.key].value["id"];
+      dropDown['name'] = this.form.controls[this.fields.key].value["name"];
+      this.valueDropDown = dropDown;
       this.initial_state = false;
     } else {
       if (this.form.controls && this.form.controls[this.fields.key]) {
@@ -160,10 +165,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
-      const value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
-      if (value) {
-        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
-      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         if (!value) {
           this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
@@ -184,7 +185,6 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         } else if (value) {
           this.setValuesForLookUp(value, this.fields.metaData['subLookUp']);
         }
-        
       });
     }
   }
@@ -596,6 +596,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.options = [];
       }
 
+      if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+        if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
+          result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
+        }
+      }
       this.options = this.options.concat(result['results']);
 
       if (this.fields['metaData']['showAll']) {
@@ -625,20 +630,20 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValue(value, dynamic = false) {
     this.initial_state = false;
-    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
+    if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
+      this.valueDropDown = '';
+      this.form.controls[this.fields.key].setValue(null);
+    } else if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
-    } else if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
-      this.valueDropDown = '';
-      this.form.controls[this.fields.key].setValue(null);
     }
     if (!dynamic) {
       this.show = false;
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
-    if(this.fields.metaData && this.fields.metaData.dynamicFormLoading){
+    if (this.fields.metaData && this.fields.metaData.dynamicFormLoading) {
       this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
     }
   }

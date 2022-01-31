@@ -90,7 +90,6 @@ import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.c
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
-import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
@@ -104,6 +103,7 @@ import { BasicDetailsComponent } from './wizard/basic-details/basic-details.comp
 import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
+import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
@@ -243,7 +243,6 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
-    RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
     UploadModalComponent,
@@ -258,6 +257,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     RateDetailsComponent,
     RateCardTreeComponent,
     RateMatrixModalComponent,
+    WizardTargetingComponent,
     DiscountCalculatorComponent,
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
@@ -358,7 +358,6 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     SkeltonLoaderComponent,
     BottomHalfDirective,
     SkeltonLoaderComponent,
-    RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
     SearchFocusDirective,

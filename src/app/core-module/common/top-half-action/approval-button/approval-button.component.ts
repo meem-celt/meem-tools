@@ -535,10 +535,6 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  toggleRevenueReconcilation() {
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
-  }
-
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title: string, type: string, success: boolean, error: string[]) {
     if (title == 'approval') {

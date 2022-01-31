@@ -61,7 +61,7 @@
         </div>
         <div class="pane-tabs">
             <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
-                <span class="cursor active " (click)="loadTargetingComponent();">Targeting ({{lineItemCount}})</span>
+                <span class="cursor active">Targeting ({{lineItemCount}})</span>
                 <!-- <span class="cursor ml-40">Documents</span>
                 <span class="cursor ml-40">Creatives</span> -->
             </div>
@@ -74,12 +74,10 @@
     </div>
     <div class="footer d-flex text-nowrap">
         <button [disabled]="!last || disabled || isConfigDisabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="!createAnother"
-        [ngClass]="!last || disabled || isConfigDisabled ? 'op5 cursor-disabled' : 'op1'">Edit & Create Another</button>
+            [ngClass]="!last || disabled || isConfigDisabled ? 'op5 cursor-disabled' : 'op1'">Edit & Create Another</button>
         <button [disabled]="!last || disabled" (click)="saveWizardItem(true)" class="btn link-btn" *ngIf="createAnother"
-        [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
-        <button [disabled]="!last || disabled || isConfigDisabled" (click)="saveWizardItem(false)"
-            class="btn btn-primary"
+            [ngClass]="!last || disabled ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
+        <button [disabled]="!last || disabled || isConfigDisabled" (click)="saveWizardItem(false)" class="btn btn-primary"
             [ngClass]="!last || disabled || isConfigDisabled ? 'op5 cursor-disabled' : 'op1'">{{ wizardTitle }}</button>
     </div>
-
 </div>

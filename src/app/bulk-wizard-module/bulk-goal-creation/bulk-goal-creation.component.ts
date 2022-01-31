@@ -304,9 +304,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if ((status.length === 1 && status[0].toString().toLowerCase() === 'completed') || allGoals.length === 0 || this.changeTabFlag === -1) {
       this.tabNotmoved.emit(1 + this.changeTabFlag);
       this.valueUpdated.emit(true);
-      // this.isValid.emit(Boolean(status[0]));
     } else {
       this.tabNotmoved.emit(1);
+      this.isValid.emit(true);
       this.snackbarService.clear();
       this.snackbarService.add({
         html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
@@ -452,7 +452,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   goalMax(data: any, name: string) {
     let count = 1;
     if (data.length > 0) {
-      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(name + '_') ? Number(el['name'].slice(-1)) : 0)));
+      count = Math.max(...data.filter(el => el && el['name']).map(el => (el['name'].includes(name + '_') ? (!isNaN(Number(el['name'].slice(-1))) ? Number(el['name'].slice(-1)) : 0) : 0)));
       count += (count == 0 ? 2 : 1);
     }
     return count;

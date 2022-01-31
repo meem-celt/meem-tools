@@ -19,10 +19,15 @@
     }
 }
 
-.goal-pane {
-   height: var(--goalPaneHeight);
-}
-
-.lead-pane {
-   height: calc(100vh - 110px);
-}
+.goal-pane1 {
+    height: calc(100vh - 190px);
+ }
+ 
+ .goal-pane2 {
+     height: calc(100vh - 250px);
+ }
+ 
+ .recon-pane {
+    height: calc(100vh - 110px);
+ }
+ 

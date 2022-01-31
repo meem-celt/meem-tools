@@ -14,6 +14,10 @@
         <div>{{ cellValue | timeFormat | date: "dd MMM '''yy"}}</div>
         <div class="t-10 l-color">{{ cellValue | timeFormat | date: "hh:mm:aa" }}</div>
     </span>
+    <span *ngIf="cellColumn.columnType==='datetimeNoTimezone'" [ngClass]="endAction ? 'end-date' : ''">
+        <div>{{ cellValue | date: "dd MMM '''yy"}}</div>
+        <div class="t-10 l-color">{{ cellValue | date: "hh:mm:aa" }}</div>
+    </span>
     <span *ngIf="cellColumn.columnType==='icon'" [ngClass]="endAction ? 'end-date' : ''"
         [innerHTML]="cellValue | typeIcon"  tooltip="{{cellValue  ? (cellValue| titlecase) : 'Direct'}}" placement="top"
         container="body"></span>
@@ -59,6 +63,13 @@
                     <span class="sbh-10 fw-400 manatee-color">{{ contentTypeValue[columnValue.secondKey] ? contentTypeValue[columnValue.secondKey] : "-" }}</span>
                 </div>
             </div>
+        </div>
+    </span>
+    <span *ngIf="cellColumn && cellColumn.columnType ==='revenueInPercentage' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
+        <div class="d-flex flex-row align-items-center">
+            <span [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: ''  }}</span>
+            <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
+            cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{ contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] }}%)</span>
         </div>
     </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'" 
