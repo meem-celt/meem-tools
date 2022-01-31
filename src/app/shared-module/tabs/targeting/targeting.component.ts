@@ -162,6 +162,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         case 'LineItemTargetingPreset':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
+          this.processedTargetingDataChange.emit(
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, false));
           break;
         default:
           break;
@@ -593,7 +595,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         }
       })
     } else {
-      let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, formWizard);
+      let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
       if (submissionData && submissionData['targetingJSON'] && this.targetingData.id) {
         this.disableUpdate.emit(true);
         this.service.patchLineItem(this.targetingData.id, submissionData['targetingJSON']).subscribe(result => {

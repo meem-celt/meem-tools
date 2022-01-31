@@ -213,7 +213,7 @@ export class TargetingUtlity {
         return processedFields;
     }
 
-    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations, formWizard = false) {
+    public static getSubmissionDataForLineItemTargeting(form, allFormConfigurations, formWizard = true) {
         let includedTargetingPresets = [];
         let excludedTargetingPresets = [];
         let data = {};
