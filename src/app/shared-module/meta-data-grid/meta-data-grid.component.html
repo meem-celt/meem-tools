@@ -2,7 +2,7 @@
     <div *ngFor="let data of data_dict | slice: 0: metaCountDisplay; let i = index" class="grid-item" [ngClass]="data.name ? '' : 'p-0'">
         <span *ngIf="data.name" class="h-100 d-flex flex-column justify-content-between">
             <div *ngIf="data.value && !(['array', 'discount', 'dateRange'].includes(data.formatting))" class="t-12 text-nowrap" style="max-width: 150px;" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'" appEllipses placement="left">{{ data.value }}</div>
-            <div *ngIf="data.value && data.formatting === 'discount'" class="t-12 w-color text-nowrap" [ngClass]="data.value > 0 ? 'danger-color' : 'success-color'">{{ data.value | number: '.1-2' }} % <span [ngClass]="data.value > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span></div>
+            <div *ngIf="data.value && data.formatting === 'discount'" class="t-12 w-color text-nowrap d-flex align-items-center" [ngClass]="data.value > 0 ? 'danger-color' : 'success-color'">{{ data.value | number: '.1-2' }} % <span [ngClass]="data.value > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span></div>
             <div *ngIf="data.value && data.formatting === 'array'" class="t-12 text-nowrap" style="max-width: 150px;" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'" arrayExpand>{{ data.value }}</div>
             <div *ngIf="data.value && data.formatting === 'dateRange'" class="t-12" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'">{{ data.value }}</div>
             <div *ngIf="!data.value" class="t-12 text-nowrap" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'">-</div>

@@ -162,7 +162,10 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
   }
 
   setTargetingData() {
-    this.targetingData = JSON.parse(sessionStorage.getItem('wizard'));
+    let data = JSON.parse(sessionStorage.getItem('wizard'));
+    if (data && data['targetingJSON']) {
+      this.targetingData = data['targetingJSON'];
+    }
   }
 
   setSummaryName() {

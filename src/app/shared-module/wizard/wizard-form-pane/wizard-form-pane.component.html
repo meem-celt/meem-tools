@@ -5,7 +5,7 @@
     <div class="flex-grow-1 content">
         <div style="overflow-x: hidden;" class="h-100" [ngSwitch]="activeTab.controlType">
             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [loaderPosition]="40"
-                [formName]="activeTab.formGroup" [duplicateData]="isDuplicateData" [submit]="submit"
+                [formName]="activeTab.formGroup" [duplicateData]="isDuplicateData" [submit]="submit" [summary]="true"
                 (isFormValid)="setValidation($event)" [sessionStorageUpdate]="sessionStorageUpdate"></wizard-basic-details>
             <app-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)" [id]="id"
                 [duplicateData]="isDuplicateData" [submit]="submit" [formName]="activeTab.formGroup"></app-rate-details>

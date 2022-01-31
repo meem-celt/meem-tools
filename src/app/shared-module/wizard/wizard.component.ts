@@ -38,6 +38,7 @@ export class WizardComponent {
   errorMessage;
   disable = false;
   submit = 0;
+  update = 0;
   tabConfig: any;
   loaded = false;
   
@@ -151,6 +152,7 @@ export class WizardComponent {
       }
       this.activeTab = this.wizardTabs[this.activeTabIndex];
       this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
+      this.update++;
     }, 500);
   }
 
