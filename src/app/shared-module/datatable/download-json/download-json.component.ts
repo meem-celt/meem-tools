@@ -141,10 +141,12 @@ export class DownloadJSONComponent implements OnChanges {
     if(this.simulationData && this.downloadForm.valid) {
       let params = this.currentTab['meta']['chartParams'];
       let report_parameters = this.utilService.setMetricParamsForSimulation(params, this.simulationData);
-      report_parameters['file_name']  = this.downloadForm.value;
-      this.service.getSimulationMetricData(report_parameters).subscribe(res => {
+      report_parameters['report_parameters']['download'] = true;
+      // report_parameters['file_name']  = this.downloadForm.value;
+      this.service.getSimulationMetricDataForDownload(report_parameters).subscribe(res => {
         if (res) {
             this.downloadFile(res);
+            this.modalRef.hide();
         } 
       });
       return;
