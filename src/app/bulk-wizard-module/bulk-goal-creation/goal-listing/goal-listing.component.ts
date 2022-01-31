@@ -320,6 +320,7 @@ export class GoalListingComponent implements OnChanges {
     if (index === this.getSelectedGoal(adserver)) {
       return;
     }
+    sessionStorage.removeItem('fixedValue');
     this.goalSelected = {};
     sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
     Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});

@@ -72,6 +72,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       .pipe(debounceTime(500), distinctUntilChanged())
       .subscribe(result => {
         if (result) {
+          this.setSessionValue();
           this.setValueOnChange();
         }
       });
@@ -696,6 +697,20 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
         this.getData();
       }
+    }
+  }
+
+  setSessionValue() {
+    if (this.fields.metaData && this.fields.metaData.setSessionValue) {
+      let value;
+      
+      if (Number.isInteger(Number(this.form.controls[this.fields.key].value))) {
+        value = this.form.controls[this.fields.key].value;
+      } else {
+        value = this.form.controls[this.fields.key].value['id'];
+      }
+
+      sessionStorage.setItem(this.fields.metaData.setSessionValue, value);
     }
   }
 
