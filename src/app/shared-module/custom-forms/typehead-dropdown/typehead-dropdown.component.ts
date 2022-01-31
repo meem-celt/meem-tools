@@ -706,4 +706,5 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       return false;
     }
   }
+
 }

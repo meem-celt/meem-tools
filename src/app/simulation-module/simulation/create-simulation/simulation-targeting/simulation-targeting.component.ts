@@ -35,6 +35,9 @@ export class SimulationTargetingComponent implements OnInit {
         this.form = res['form']
         this.formValues = res['formValues']
         this.activeTabName = res['activeTabName'];
+        if(res['reloadTargeting']) {
+          this.dataCountStates = {};
+        }
       }
     });
   }

@@ -66,10 +66,10 @@
         </div>
     </span>
     <span *ngIf="cellColumn.columnType === 'statusWithIcon'" [ngClass]="endAction ? 'end-date' : ''">
-        <div class="d-flex flex-row">
-            <span [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | iconHtml : 'ic-20 d-color mr-2'"
+        <div class="d-flex flex-row align-items-center">
+            <span [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | iconHtml : 'ic-14 d-color mx-1'"
                 *ngIf="cellValue"></span>
-            <span *ngIf="cellValue" class="ml-2">{{ cellValue }}</span>
+            <span *ngIf="cellValue" class="ml-1">{{ cellValue }}</span>
             <span class="text-uppercase" *ngIf="!cellValue">-</span>
         </div>
     </span>

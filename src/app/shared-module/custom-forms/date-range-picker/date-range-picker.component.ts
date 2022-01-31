@@ -110,6 +110,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       }
      });
     this.setByDefaultValue();
+    this.disableFieldOnUpdate();
     this.cdr.detectChanges();
   }
 
@@ -227,6 +228,15 @@ export class DateRangePickerComponent implements AfterViewInit {
         });
       }
     }
+  }
+
+  disableFieldOnUpdate() {
+    this.form.controls[this.fields.key].statusChanges.subscribe(res => {
+      if (res === 'DISABLED') {
+        this.fields.disabled = true;
+        this.setDisabledValue();
+      }
+    });
   }
 
   get isSameComponent() {
