@@ -36,6 +36,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	//Mixpanel
 	startTime: number;
 	endTime: number;
+	pushInitial = true;
+	trackedData = [];
 
 	constructor(private service: ApiService, private dataShare: DataShareService,
 		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
@@ -70,6 +72,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 	ngAfterViewInit() {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
+			this.trackedData = [];
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
 					this.routeMatch = true;
@@ -206,6 +209,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.errorsHandling.add(data);
 			}
 			this.goalPushProgress = Math.round((proposalData.successCount / (proposalData['proposal_li_count'])) * 100) + '%';
+			if (!this.pushInitial) {
+				this.mixpanelPushEvent('Proposal Line Item', proposalLI);
+			} else {
+				this.pushInitial = false;
+			}
 		});
 		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
@@ -239,6 +247,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.errorsHandling.add(data);
 			}
 			this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
+			if (!this.pushInitial) {
+				this.mixpanelPushEvent('Goal', goal);
+			} else {
+				this.pushInitial = false;
+			}
 		});
 		if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
@@ -254,4 +267,14 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
 	}
 
+	mixpanelPushEvent(type: string, data: any) {
+		if (['SUCCESS', 'FAILED'].includes(data.status) && !this.trackedData.includes(data.id)) {
+			if (data.status == 'FAILED') {
+				this.mixpanelService.pushEvent(type, false, data.error, data.id);
+			} else {
+				this.mixpanelService.pushEvent(type, true, ['NA'], data.id);
+			}
+			this.trackedData.push(data.id);
+		}
+	}
 }
