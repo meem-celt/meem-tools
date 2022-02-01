@@ -145,6 +145,7 @@ import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
+import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -292,6 +293,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     CheckboxComponent,
+    PercentageCalculatorComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,

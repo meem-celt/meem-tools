@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -7,15 +7,14 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './line-items.component.html',
   styleUrls: ['./line-items.component.scss']
 })
-export class LineItemsComponent implements OnChanges {
-  @Output() public lineItemSelection = new EventEmitter<boolean>();
-  @Output() public fileUploaded = new EventEmitter<boolean>();
-  @Output() public valueUpdate = new EventEmitter<boolean>();
-
+export class LineItemsComponent implements OnChanges, OnDestroy {
+  @Output() lineItemSelection = new EventEmitter<boolean>();
+  @Output() fileUploaded = new EventEmitter<boolean>();
+  @Output() valueUpdate = new EventEmitter<boolean>();
   @Input() lineItems: any = [];
   @Input() itemSelected = 0;
-  @Input() lead;
-  @Input() bulkOperationType;
+  @Input() lead: any;
+  @Input() bulkOperationType: any;
   fileDropped = false;
   bulkNode = 'goals';
   bulkUploadFile: NgxFileDropEntry[] = [];
@@ -28,6 +27,9 @@ export class LineItemsComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.lineItems && changes.lineItems.currentValue) {
       this.lineItems = changes.lineItems.currentValue;
+      if (this.lineItems.length > 0) {
+        sessionStorage.setItem('lineItem', this.lineItems[this.itemSelected]['id']);
+      }
     }
   }
 
@@ -138,5 +140,10 @@ export class LineItemsComponent implements OnChanges {
       window.URL.revokeObjectURL(data);
       link.remove();
     }, 100)
+  }
+
+  ngOnDestroy(): void {
+    sessionStorage.removeItem('lineItem');
+    sessionStorage.removeItem('fixedValue');
   }
 }
