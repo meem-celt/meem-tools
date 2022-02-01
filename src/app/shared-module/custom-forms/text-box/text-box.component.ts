@@ -89,7 +89,7 @@ export class TextBoxComponent implements AfterViewInit {
       switch (this.fields.metaData.type) {
         case 'number':
           const val = event.target.value;
-          if (val.include('.')) {
+          if (val && val.includes('.')) {
             Number(val).toFixed(val.match(this.numberPattern).length - 1 > this.decimalPlaces ? this.decimalPlaces : val.match(this.numberPattern).length - 1);
           } else {
             this.form.controls[this.fields.key].setValue(Number(val));
