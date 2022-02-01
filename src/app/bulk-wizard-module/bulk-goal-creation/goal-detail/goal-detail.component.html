@@ -23,6 +23,7 @@
         <div class="col-6 p-0 h-100"></div>
     </div>
     <app-targeting *ngSwitchCase="'2'"
+            [preset]="targetingPreset"
             [targetingType]="'goal'"
             [adServer]="adServerName"
             [insideWizard]="true"

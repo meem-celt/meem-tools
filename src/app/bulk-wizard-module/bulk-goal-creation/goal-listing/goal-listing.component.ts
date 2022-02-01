@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, EventEmitter, Output, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, EventEmitter, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -12,7 +12,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './goal-listing.component.html',
   styleUrls: ['./goal-listing.component.scss']
 })
-export class GoalListingComponent implements OnInit, OnChanges {
+export class GoalListingComponent implements OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
   @Output() public selectedGoalDelete = new EventEmitter<boolean>();
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
@@ -42,20 +42,13 @@ export class GoalListingComponent implements OnInit, OnChanges {
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService) { }
 
-  ngOnInit(): void {
-    // this.createNewForm();
-    // this.validation = new BulkWizardValidationService(this.fieldCS, this.api);
-  }
-
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.data && changes.data.currentValue 
-          && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
+    if (changes.data && changes.data.currentValue && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
       this.data = changes.data.currentValue;
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
       this.existing = this.data[this.bulkNode].filter(el => el.hasOwnProperty('id')).length > 0;
-      // this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
@@ -80,7 +73,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
         });
       }
     });
-    // this.adServerList = this.getGoals().map(el => el.adServer).filter((item, i, ar) => ar.map(el => el.id).indexOf(item.id) === i);
   }
 
   setFormGroupTemplate(form: FormGroup, adserver) {
@@ -164,32 +156,20 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
   }
 
-  // createNewForm() {
-  //   this.api.getFormGroupConfiguration('goalTemplate').subscribe(result => {
-  //     if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
-  //       this.fields = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
-  //       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-  //       this.form.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
-  //         if (result) {
-  //           console.log(result);
-  //         }
-  //       });
-  //     }
-  //   });
-  // }
-
-  submitForm(event) {
-
-  }
-
   getCount(adserver) {
     return this.getGoals(adserver).length;
   }
 
-  get goalName() {
+  goalName(processed: boolean) {
     let count = 1;
-    if (this.getGoals().length > 0) {
-      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
+    if (processed) {
+      if (this.getProcessGoal().length > 0) {
+        count = Math.max(...this.getProcessGoal().filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
+      }
+    } else {
+      if (this.getGoals().length > 0) {
+        count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
+      }
     }
     return this.data['name'] + "_" + count;
   }
@@ -296,7 +276,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   addRawPushGoalData(server, default_data) {
     let data = {
-      'name': this.goalName,
+      'name': this.goalName(false),
       'server': server
     };
     if (default_data.hasOwnProperty('id')) {
@@ -310,7 +290,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   addProcessGoal(adserver, default_data) {
     let data = {
-      'name': this.goalName,
+      'name': this.goalName(true),
       'server': adserver.id
     };
     if (default_data.hasOwnProperty('id')) {
@@ -337,8 +317,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   setGoalSelected(adserver, index) { 
-    if(adserver && this.goalSelected && this.goalSelected[adserver] && this.goalSelected[adserver]['index'] === index) {
-      // selected active goal
+    if (index === this.getSelectedGoal(adserver)) {
       return;
     }
     this.goalSelected = {};
