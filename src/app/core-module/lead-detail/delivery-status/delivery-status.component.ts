@@ -58,7 +58,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.isCampaign = true;
 				this.context = 'campaign';
 			}
-			if (this.routeMatch) {
+			if (this.routeMatch && this.context) {
 				this.id = changes.id.currentValue;
 				this.refreshPushStatus();
 			} else {
