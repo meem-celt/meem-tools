@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AnalyticsComponent } from './analytics/analytics.component';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @NgModule({
   declarations: [AnalyticsComponent],
@@ -9,6 +10,9 @@ import { AnalyticsComponent } from './analytics/analytics.component';
   ],
   exports: [
     AnalyticsComponent
+  ],
+  providers: [
+    MixpanelService
   ]
 })
 export class GlobalModule { }
