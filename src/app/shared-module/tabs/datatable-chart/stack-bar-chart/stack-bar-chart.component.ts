@@ -80,8 +80,11 @@ export class StackBarChartComponent implements OnInit {
   revenueGraphEvents: ChartEvent = {
     draw: (data) => {
       /* Set lower line to solid dash */
-      let lower_line = Array.from(document.querySelectorAll('.programmatic-chart .ct-grid.ct-vertical') as NodeListOf<any>)[0];
-      let lower_line_next = Array.from(document.querySelectorAll('.programmatic-chart .ct-grid.ct-vertical') as NodeListOf<any>)[1];
+      let lower_line = Array.from(document.querySelectorAll('.stack-bar-chart-wrapper .ct-grid.ct-vertical') as NodeListOf<any>)[0];
+      let lower_line_next = Array.from(document.querySelectorAll('.stack-bar-chart-wrapper .ct-grid.ct-vertical') as NodeListOf<any>)[1];
+
+      let left_line = Array.from(document.querySelectorAll('.stack-bar-chart-wrapper .ct-grid.ct-horizontal') as NodeListOf<any>)[0];
+
       if (lower_line && lower_line_next) {
         this.yAxisDiff = Number(lower_line.getAttribute("y2")) - Number(lower_line_next.getAttribute("y1"));
         if (this.yAxisDiff) {
@@ -97,7 +100,11 @@ export class StackBarChartComponent implements OnInit {
       }
       if (lower_line) {
         lower_line.style.strokeDasharray = '0';
-        lower_line.style.opacity = '1'
+        lower_line.style.opacity = '0.25'
+      }
+      if (left_line) {
+        left_line.style.strokeDasharray = '0';
+        left_line.style.opacity = '0.25'
       }
       if (data.type === 'bar' && data.value.y > 0) {
         data.group.append(new Chartist.Svg('rect', {

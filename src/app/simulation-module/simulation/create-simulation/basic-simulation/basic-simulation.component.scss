@@ -41,10 +41,13 @@
 
 .wizard {
     overflow-y: auto; 
-    padding: 16px;
 }
 
 .footer {
-    border-top: 1px solid #e2e4ec;
+    height: 64px;
     padding: 16px;
+}
+
+.footer-top-border {
+    border-top: 1px solid #e2e4ec;
 }
