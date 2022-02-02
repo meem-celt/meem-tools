@@ -40,9 +40,9 @@
     <div class="loadingAnim" *ngIf="!loaded">
         <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
     </div>
-    <div class="row" *ngIf='loaded'>
+    <div class="row h-100" *ngIf='loaded'>
         <div class="col loadingAnim">
-            <app-chart-details  [currentTab]="currentTab" [externalData]="simulationData" *ngIf="currentTab && currentTab.meta && currentTab.meta['isLegendComponent']"></app-chart-details>
+            <app-chart-details [currentTab]="currentTab" [externalData]="simulationData" *ngIf="currentTab && currentTab.meta && currentTab.meta['isLegendComponent']"></app-chart-details>
             <ngx-datatable #table 
             class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
             [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"

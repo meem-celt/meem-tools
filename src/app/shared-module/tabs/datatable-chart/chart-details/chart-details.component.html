@@ -1,6 +1,6 @@
 <app-skelton-loader *ngIf="!initialLoad" height="55" bottom="0" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div *ngIf="extraKeyMapping && initialLoad">
+<div id="chart-details" *ngIf="extraKeyMapping && initialLoad">
     <div class="d-flex flex-row">
         <div class="d-flex flex-row bw-color rounded-top"
             [ngClass]="chartTab ? 'simulation-wrapper-chart col-10' : 'simulation-wrapper-datatable col-12'">
