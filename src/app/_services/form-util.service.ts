@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
-import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
 import { DataShareService } from './dataShare.service';
@@ -66,12 +65,6 @@ export class FormUtilService {
                 break;
             case 'singleEntityFormWizard':
                 this.modalService.show(WizardMainComponent, {
-                    id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                    ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
-                });
-                break;
-            case 'formWizard':
-                this.modalService.show(WizardComponent, {
                     id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
                     ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });

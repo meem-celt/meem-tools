@@ -347,7 +347,7 @@ export class RevenueLineChartComponent {
       /* Check if the year is prior to current year */
       if (selectedYears[i].name === "Last 1 Year") {
         this.lastYearGraph = true;
-        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year()
+        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year(this.lastYear);
         params.report_parameters.date_range.start_date = timeRange.start_date;
         params.report_parameters.date_range.end_date = timeRange.end_date;
       }

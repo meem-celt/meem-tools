@@ -10,14 +10,14 @@ export class WizardFormPaneComponent {
   @Output() public tabChanged = new EventEmitter<String>();
   @Input() public name;
   @Input() public id;
-  @Input() public index;
   @Input() public first: boolean;
   @Input() public last: boolean;
-  @Input() public controlType: string;
+  @Input() public activeTab: any;
   @Input() public displayData;
   @Input() public disable: boolean;
   @Input() public isDuplicateData: boolean;
   @Input() submit: number;
+  @Input() sessionStorageUpdate: boolean;
   form: FormGroup;
   formValid: boolean = false;
   nextClicked: boolean = false;
@@ -31,9 +31,6 @@ export class WizardFormPaneComponent {
   constructor() { }
 
   ngOnChanges(changes) {
-    if (changes && changes.index && changes.index.currentValue !== changes.index.previousValue) {
-      this.index = changes.index.currentValue;
-    }
     if (changes && changes.displayData && changes.displayData.currentValue['customDisplayData'] === true) {
       this.isUpdate = true;
     } else {

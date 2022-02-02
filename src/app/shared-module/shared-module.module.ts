@@ -99,7 +99,7 @@ import { TopHalfActionComponent } from '../core-module/common/top-half-action/to
 import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
 import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
 import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
-import { BasicDetailsComponent } from './wizard/basic-details/basic-details.component';
+import { WizardBasicDetailsComponent } from './wizard/wizard-basic-details/wizard-basic-details.component';
 import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
@@ -252,7 +252,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     WizardTabComponent,
     WizardSummaryPaneComponent,
     WizardFormPaneComponent,
-    BasicDetailsComponent,
+    WizardBasicDetailsComponent,
     RateDetailsComponent,
     RateCardTreeComponent,
     RateMatrixModalComponent,
@@ -386,7 +386,9 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     MetaDataGridComponent,
     GridContainerComponent,
     FormatTimeDifferencePipe,
-    IconHtmlPipe
+    IconHtmlPipe,
+    WizardBasicDetailsComponent,
+    WizardTabComponent
   ],
   providers: [
     FormatNumberPipe,
@@ -399,7 +401,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     FormatTimePipe,
     NumberFormatPipe,
     FormatCurrencyPipe,
-    FormatTimeDifferencePipe
+    FormatTimeDifferencePipe,
+    DateRangeTimePipe
   ],
 })
 export class SharedModuleModule { }

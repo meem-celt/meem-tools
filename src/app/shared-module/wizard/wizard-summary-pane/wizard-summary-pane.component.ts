@@ -1,16 +1,14 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { parse } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
-import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { WizardService } from '../_service/wizard.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
-import { BsModalService } from 'ngx-bootstrap/modal';
+import { DateRangeTimePipe } from '../../_pipes/dateRangeTimePipe/dateRangeTime.pipe';
 
 @Component({
   selector: 'app-wizard-summary-pane',
@@ -18,7 +16,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
   styleUrls: ['./wizard-summary-pane.component.scss']
 })
 
-export class WizardSummaryPaneComponent {
+export class WizardSummaryPaneComponent implements OnInit, OnChanges {
   @Output() formSubmitted = new EventEmitter<boolean>();
   @Output() close = new EventEmitter<{}>();
   @Input() last: boolean;
@@ -29,154 +27,61 @@ export class WizardSummaryPaneComponent {
   @Input() isDuplicateData: boolean;
   @Input() pageName: string;
   @Input() tabConfig: any;
-  form: FormGroup;
-  addButtonToggle: any;
+  @Input() update: number;
   loadTargeting = true;
   disabled: boolean = true;
-  lineItemdata: any;
-  lineItemDate: string = '-';
-  rateCardName: string = '-';
-  discount: number = 0;
-  lineItemCount: number;
   currencyFormat: string;
-  typeName: string;
-  formArrayNames: any;
+  lineItemOptions: any;
+  summaryName: string;
+  metaData = [];
+  lineItemCount = 0;
+  targetingData: any;
   
   // Mixpanel
   activityStartTime = 0;
 
   constructor(
+    private dateRangeTimePipe: DateRangeTimePipe,
     private dataShare: DataShareService,
     private router: Router,
-    private cdr: ChangeDetectorRef,
-    private modalService: BsModalService,
     private wizardService: WizardService,
-    private fieldCS: FieldControlService,
     private service: ApiService,
     private preference: PrefrencesService,
     private mixpanelService: MixpanelService,
     private utilService: UtilsService
   ) {
-    this.form = this.fieldCS.toFormGroup([]);
-    this.dataShare.getToggleAddState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.addButtonToggle = result['isOpened'];
-      }
-    });
-    this.dataShare.getWizardRightClick().subscribe(result => {
-      if (result['currentIndex'] !== result['nextIndex']) {
-        this.updateSummaryPane();
-      }
-    })
-    this.preference.getPreferences().subscribe(result => {
-      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
-    });
     this.wizardService.setSubmitted(false);
   }
 
-  ngOnChanges(changes) {
-    if (changes && changes.id && changes.id.currentValue && this.isDuplicateData) {
-      this.service.getLineItem(changes.id.currentValue, '').subscribe(result => {
-        if (result) {
-          this.lineItemdata = result;
-          if (this.lineItemdata && this.lineItemdata.originalRate && this.lineItemdata.rate) {
-            this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
-            this.setRateCardName();
-          }
-        }
-      })
-      this.cdr.detectChanges();
-    } else if(changes && changes.id && changes.id.currentValue && !this.isDuplicateData){
-      this.service.getLineItem(changes.id.currentValue, '').subscribe(result => {
-        if (result) {
-          this.lineItemdata = result;
-          if (this.lineItemdata && this.lineItemdata.originalRate && this.lineItemdata.rate) {
-            this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
-            this.setRateCardName();
-            this.setTypeName();
-            this.setTimeString();
-          }
-        }
-      })
-      this.cdr.detectChanges();
-    } else if (changes && changes.id && changes.id.currentValue === null) {
-      this.lineItemdata = {};
-      this.discount = 0;
-    }
+  ngOnInit(): void {
+    this.service.getLineItemOptions().subscribe(result => {
+      if (result && result.results) {
+        this.lineItemOptions = result.results;
+        this.setSummaryData();
+      }
+    });
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency')[0]['value'];
+      this.setSummaryData();
+    });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes && changes.last && changes.last.currentValue === true) {
       this.disabled = false;
     }
-  }
-
-  setTimeString() {
-    if (this.lineItemdata['startDate'] && this.lineItemdata['endDate']) {
-      let startDate = parse(this.lineItemdata['startDate'], 'yyyy-MM-dd', new Date());
-      let startTime = parse(this.lineItemdata['startTime'] ? this.lineItemdata['startTime'] : '00:00:00', 'HH:mm:ss', new Date())
-      startDate.setHours(startTime.getHours());
-      startDate.setMinutes(startTime.getMinutes());  
-  
-      let endDate = parse(this.lineItemdata['endDate'], 'yyyy-MM-dd', new Date());
-      let endTime = parse(this.lineItemdata['endTime'] ? this.lineItemdata['endTime'] : '00:00:00', 'HH:mm:ss', new Date())
-      endDate.setHours(endTime.getHours());
-      endDate.setMinutes(endTime.getMinutes());    
-
-      this.lineItemDate = new Date(startDate.getTime()).toISOString() + "," + new Date(endDate.getTime()).toISOString()
-    } else {
-      this.lineItemDate = this.lineItemdata['lineItemDateRange'];
+    if (changes && changes.update) {
+      this.setSummaryData();
     }
-  }
-
-  setTypeName() {
-    this.service.getLineItemOptions().subscribe(result => {
-      if (this.lineItemdata && this.lineItemdata['lineItemOption'] && result && result.results) {
-        let item = result.results.find(item => item.id === this.lineItemdata['lineItemOption']);
-        if(item) {
-          this.typeName = item.name;
-        }
-      }
-    })
-  }
-
-  setRateCardName() {
-    if (this.lineItemdata && this.lineItemdata.rateDetails) {
-      this.rateCardName = this.lineItemdata.rateDetails.split('/')[1];
-    }
-    if (this.lineItemdata && this.lineItemdata['rateCardJourney']) {
-      this.rateCardName = this.lineItemdata['rateCardJourney'][0]['name'];
-    }
-  }
-
-  updateSummaryPane() {
-    setTimeout(() => {
-      let { rate, quantity, value } = this.lineItemdata;
-      this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
-      if (this.lineItemdata['originalRate']) {
-        this.setRateCardName();
-        this.discount = ((this.lineItemdata.originalRate - Number(this.lineItemdata.rate)) / (this.lineItemdata.originalRate)) * 100;
-      } else {
-        this.lineItemdata['rate'] = rate;
-        this.lineItemdata['quantity'] = quantity;
-        this.lineItemdata['value'] = value;
-        this.setTypeName();
-      }
-      this.setTimeString();
-    }, 500);
   }
 
   saveWizardItem(createAnother) {
     this.formSubmitted.emit(true);
-    let id = this.id;
     this.dataShare.setLoaderState({ loading: true });
     this.disabled = true;
-    this.formSubmitted.emit(true);
-    if (this.isDuplicateData) {
-      id = null;
-    }
-    let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata,id);
 
     setTimeout(() => {
-      this.lineItemdata = JSON.parse(localStorage.getItem('lineItem'));
-      let formatted_data = this.wizardService.toFormSubmitValue(this.lineItemdata, id);
+      let formatted_data = this.wizardService.toFormSubmitValue(this.id && !this.isDuplicateData);
       this.wizardService.setSubmitted(true);
       this.submit(formatted_data, createAnother);
     }, 500);
@@ -204,14 +109,14 @@ export class WizardSummaryPaneComponent {
   }
 
   async updateTargeting(id: string, targeting_id: string, createAnother: boolean, error: string) {
-    let title;
+    let title: string;
     if (this.wizardTitle.includes('Create')) {
       title = this.wizardTitle.replace('Create ', '').toLowerCase();
     } else if (this.wizardTitle.includes('Edit')) {
       title = this.wizardTitle.replace('Edit ', '').toLowerCase();
     }
     title = title.charAt(0).toUpperCase() + title.slice(1);
-    this.mixpanelWidgetEvent(targeting_id ? true : false, error, id);
+    this.mixpanelWidgetEvent(title, targeting_id ? true : false, error, id);
     let successMessage = `${title} created successfully`;
     let errorMessage = `${title} could not be created`;
 
@@ -256,10 +161,89 @@ export class WizardSummaryPaneComponent {
     }
   }
 
+  setTargetingData() {
+    let data = JSON.parse(sessionStorage.getItem('wizard'));
+    if (data && data['targetingJSON']) {
+      this.targetingData = data['targetingJSON'];
+    }
+  }
+
+  setSummaryName() {
+    let data = JSON.parse(sessionStorage.getItem('wizard'));
+    let returnData = '';
+    if (data && data['name']) {
+      returnData = data['name'];
+    }
+    this.summaryName = returnData;
+  }
+
+  setMetaData() {
+    let data = JSON.parse(sessionStorage.getItem('wizard'));
+    let returnData = [
+      { name: 'Start - End', formatting: 'dateRange' },
+      { name: 'Type', formatting: '' },
+      { name: 'Rate Card', formatting: '' },
+      { name: 'Rate (' + this.currencyFormat + ') / Qty', formatting: '' },
+      { name: 'Discount', formatting: 'discount' },
+      { name: 'Value (' + this.currencyFormat + ')', formatting: '' },
+    ];
+    if (data) {
+      let date: any;
+      if (data['startDate'] && data['endDate']) {
+        let startDate = parse(data['startDate'], 'yyyy-MM-dd', new Date());
+        let startTime = parse(data['startTime'] ? data['startTime'] : '00:00:00', 'HH:mm:ss', new Date());
+        startDate.setHours(startTime.getHours());
+        startDate.setMinutes(startTime.getMinutes());
+
+        let endDate = parse(data['endDate'], 'yyyy-MM-dd', new Date());
+        let endTime = parse(data['endTime'] ? data['endTime'] : '00:00:00', 'HH:mm:ss', new Date());
+        endDate.setHours(endTime.getHours());
+        endDate.setMinutes(endTime.getMinutes());    
+
+        date = new Date(startDate.getTime()).toISOString() + ',' + new Date(endDate.getTime()).toISOString();
+      } else if (data['lineItemDateRange']) {
+        date = data['lineItemDateRange'];
+      }
+      if (date) {
+        let dateValue = this.dateRangeTimePipe.transform(date);
+        returnData[0]['value'] = dateValue === null ? '-' : dateValue;
+      }
+      if (data['type'] && this.lineItemOptions) {
+        let item = this.lineItemOptions.find(item => item.id === data['lineItemOption']);
+        if (item) {
+          returnData[1]['value'] = item.name;
+        }
+      }
+      if (data['rateDetails']) {
+        returnData[2]['value'] = data['rateDetails'].split('/')[1];
+      }
+      if (data['rateCardJourney'] && data['rateCardJourney'][0]) {
+        returnData[2]['value'] = data['rateCardJourney'][0]['name'];
+      }
+      if (data['rate'] || data['quantity']) {
+        returnData[3]['value'] = (data['rate'] ? data['rate'] : '-') + ' / ' + (data['quantity'] ? data['quantity'] : '-');
+      }
+      if (data['rate'] && data['originalRate']) {
+        returnData[4]['value'] = (((data['originalRate'] - Number(data['rate'])) / (data['originalRate'])) * 100).toString();
+      }
+      if (data['value']) {
+        returnData[5]['value'] = data['value'];
+      }
+    }
+
+    this.metaData = returnData;
+  }
+
+  setSummaryData() {
+    this.setSummaryName();
+    this.setMetaData();
+    this.setTargetingData();
+  }
+
   // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+  mixpanelWidgetEvent(title: string, success: boolean, error: string, id: string) {
     let type = this.id ? 'Update' : 'Create';
     let timeTaken = new Date().getTime() - this.activityStartTime;
-    this.mixpanelService.wizardEvent('Line Item', type, success, error, id, timeTaken);
+    this.mixpanelService.wizardEvent(title, type, success, error, id, timeTaken);
   }
 }
