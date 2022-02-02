@@ -7,16 +7,18 @@
                     {{tabData.displayName}}
                 </span>
             </span>
-            
+
         </div>
     </div>
     <div *ngIf="tab === 'pushHistory'">
-        <app-push-history [isShowDetailData]="isShowDetailData" [currentHistoryTab]="currentHistoryTab"
-            [detailsData]="detailsData" (switchTocontextualHistoryEvent)="switchBetweenHistoryTabs('contextualHistoryTab', $event)"
+        <app-push-history [disablePane]="disablePane" [isShowDetailData]="isShowDetailData"
+            [currentHistoryTab]="currentHistoryTab"
+            (switchTocontextualHistoryEvent)="switchToContextualHistoryTabs($event)"
             (switchToErrorLogEvent)="switchBetweenHistoryTabs('debugLogTab', $event)"></app-push-history>
     </div>
     <div *ngIf="tab === 'changeHistory'">
-        <app-global-view [buttonConfig]="buttonConfig" *ngIf="isGlobal" (detailData)="showDetailData($event)"></app-global-view>
+        <app-global-view [objectType]="'lead'" [globalUrl]="globalUrl" [buttonConfig]="buttonConfig" *ngIf="isGlobal"
+            (detailData)="showDetailData($event)"></app-global-view>
     </div>
 </div>
 
@@ -30,19 +32,19 @@
                     {{tabData.displayName}}
                 </span>
             </span>
-            
+
         </div>
     </div>
     <div *ngIf="tabs && tab === 'pushHistoryDetail'">
-        <app-push-history [fromHistoryGlobal]="fromHistoryGlobal" [isShowDetailData]="isShowDetailData" [currentHistoryTab]="currentHistoryTab" is
-            [detailsData]="detailsData" (switchTocontextualHistoryEvent)="switchBetweenHistoryTabs('contextualHistoryTab', $event)"
+        <app-push-history [disablePane]="disablePane" [isShowDetailData]="isShowDetailData"
+            [currentHistoryTab]="currentHistoryTab" *ngIf="detailsData" [detailsData]="detailsData"
+            (switchTocontextualHistoryEvent)="switchToContextualHistoryTabs($event)"
             (switchToErrorLogEvent)="switchBetweenHistoryTabs('debugLogTab', $event)"></app-push-history>
     </div>
     <div *ngIf="tabs && tab === 'changeHistoryDetail'">
-        <app-detail-view (detailData)="showDetailData($event)"></app-detail-view>
+        <app-detail-view [buttonConfig]="buttonConfig" *ngIf="detailsData" [activeUrl]="activeUrl"
+            [detailsData]="detailsData" [id]="detailsData.id" (detailData)="switchToContextualHistoryTabs($event)">
+        </app-detail-view>
     </div>
-    <div *ngIf="tabs && tab === 'changeHistoryAssociation'">
-        <app-global-view [buttonConfig]="buttonConfig" (detailData)="showDetailData($event)"></app-global-view>
-    </div>
-    
+
 </div>

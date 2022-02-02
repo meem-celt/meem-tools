@@ -8,27 +8,31 @@
     <div *ngIf="!isGlobal && detailsData">
         <div class="d-flex justify-content-between align-items-start my-4 px-0 mx-4">
             <div class="sbh-12 d-color d-flex flex-row" style="max-width: 500px; min-width: 500px;">
-                <div class="cursor pb-color" style="max-width: 250px;"
-                    (click)="isGlobal=true;" appEllipses>{{ detailsData.globalName }}
+                <div class="cursor pb-color" style="max-width: 100px;" (click)="isGlobal=true;" appEllipses>{{
+                    detailsData.globalName }}
                 </div>
                 <span>&nbsp;/&nbsp;</span>
-                <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses>{{ detailsData.name }}</div>
-                <!-- <div class="cursor pb-color" style="max-width: 250px;" appEllipses
-                >{{ detailsData.name }}</div> -->
+                <div *ngFor="let breadCrumb of detailsData.breadCrumb;let i = index" class="d-flex flex-row">
+                    <span *ngIf="i > 0">&nbsp;/&nbsp;</span>
+                    <div *ngIf="breadCrumb.name" class="d-inline-block text-truncate"
+                        (click)="detailsData.breadCrumb.length>1 && i>=0? setCurrentData(i) : false "
+                        [ngClass]="{'pb-color cursor':(detailsData.breadCrumb.length>1 && i>=0 && i<detailsData.breadCrumb.length-1),'manatee-color':i == detailsData.breadCrumb.length-1}"
+                        style="max-width: 150px;" appEllipses>{{ breadCrumb.name }}</div>
+                </div>
             </div>
             <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
         </div>
         <hr>
     </div>
     <!-- Detail Header -->
-    <div *ngIf="!isGlobal" class="ml-4">
+    <div *ngIf="!isGlobal && detailsData" class="ml-4">
         <div class="d-flex justify-content-between align-items-start">
-            <div class="d-flex flex-row">
+            <div class="d-flex flex-row align-items-center">
                 <span *ngIf="detailsData && detailsData.type"
                     [innerHTML]=" detailsData.type | iconHtml : 'ic-24 w-color px-2'"></span>
                 <div class="row d-flex flex-column mx-2">
-                    <div class="sbh-20 d-color text-nowrap" style="max-width: 250px;" appEllipses>{{ detailsData.name
-                        }}
+                    <div class="sbh-20 d-color text-nowrap" style="max-width: 250px;">
+                        {{ detailsData.name }}
                     </div>
                     <div class="sbh-10 d-color mt-2 op-5">
                         <span class="text-uppercase">{{ detailsData.type }}: {{ detailsData.id }}</span>
@@ -36,22 +40,26 @@
                 </div>
             </div>
             <div>
-                <span (clickOutside)="searchValue.length === 0 ? searchInput = false : searchInput = true" class="d-inline-flex mt-1 mr-4 ml-2">
+                <span (clickOutside)="searchValue.length === 0 ? searchInput = false : searchInput = true"
+                    class="d-inline-flex mt-1 mr-4 ml-2">
                     <span *ngIf="searchShowable">
-                        <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon2-search ic-16 pl-0"
+                        <a href="Javascript:;" (click)="searchInput = !searchInput"> <span
+                                class="icon2-search ic-16 pl-0"
                                 [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
                     </span>
                     <span *ngIf="searchInput" class="pl-0">
-                        <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
-                            ></span>
-                            <!-- (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')" -->
-                        <input class="material-text-field" type="text" placeholder="Search" [ngClass]="darkBackground ? 'pw-color' : 'd-color'"
-                            (ngModelChange)="onValueChanges($event)" appPrefixFocus>
+                        <span *ngIf="searchValue.length > 0"
+                            class="icon2-cross ic-8 l-color search-cross cursor"></span>
+                        <!-- (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')" -->
+                        <input class="material-text-field" type="text" placeholder="Search"
+                            [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (ngModelChange)="onValueChanges($event)"
+                            appPrefixFocus>
                     </span>
                 </span>
             </div>
         </div>
     </div>
 
-    <app-history-tabs (enableSearch)="enableSearch($event)" [buttonConfig]="buttonConfigs" [isGlobal]="isGlobal" (detailData)="setDetailsData($event)"></app-history-tabs>
+    <app-history-tabs [activeUrl]="activeUrl" [urlId]="urlId" [currentBreadCrumb]="currentBreadCrumb" (enableSearch)="enableSearch($event)"
+        [buttonConfig]="buttonConfigs" [isGlobal]="isGlobal" (detailData)="setDetailsData($event)"></app-history-tabs>
 </div>

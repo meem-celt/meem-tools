@@ -2,16 +2,17 @@
     id="global-history-scroll" class="global-history-scroll" (scroll)="scroll()">
     <div>
       <div #{{data.object_id}} class="d-flex flex-row px-4 align-items-center justify-content-between cursor history"
-        (click)="onClick(data.object_id, data.entityName, data.entityType)"
+        (click)="onClick(data, objectType)"
         *ngFor="let data of gloabalData;let i=index" style="min-height: 82px;">
-        <span *ngIf="data && data.entityType" [innerHTML]="'lead' | iconHtml : 'ic-24 cg-color px-2'"></span>
-        <div class="row d-flex flex-column w-75">
-          <div class="d-flex flex-row" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false">
-            <div class="sbh-14 d-color history-name" style="max-width: 250px;" appEllipses>{{ data.entityName }}</div>
-          </div>
-          <div class="sbh-10 d-color mt-2 op-5">
-            <span class="text-uppercase">{{ data.entityType === 'Order' ? 'campaign' : data.entityType }}</span> |
-            <span> {{ data.object_id }} </span>
+        <div class="d-flex flex-row align-items-center justify-content-between">
+          <span [innerHTML]="objectType | iconHtml : 'ic-24 cg-color px-2'" class="pr-4"></span>
+          <div class="row d-flex flex-column">
+            <div class="sbh-14 d-color  history-name" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false"
+              appEllipses>{{ data.name }}</div>
+            <div class="sbh-10 d-color mt-2 op-5">
+              <span class="text-uppercase">{{objectType}}</span> |
+              <span> {{ data.id }} </span>
+            </div>
           </div>
         </div>
         <div class="row d-flex flex-column align-items-end mx-0">

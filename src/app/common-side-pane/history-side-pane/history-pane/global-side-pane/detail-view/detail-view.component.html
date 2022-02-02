@@ -1,3 +1,20 @@
-<div class="ml-4 mr-4" >
-    <app-tabs [pageName]="'changeHistoryDataTable'" [darkBackground]="false" [minHeight]="'100px'" [limit]="5"></app-tabs>
+<div class="ml-2 mr-2">
+    <div class="d-flex flex-row mt-3 ml-3 mb-2 align-items-center" *ngIf="dropdownOptions && selectedOption">
+        <span class="sbh-12 mt-1 action"> Show History :</span>
+        <app-dashboard-dropdown [lightBackground]="'true'" [customClass]="customClass" [dropdownOptions]="dropdownOptions" 
+            [dashboardLarge]="dashboardLarge" [defaultOption]="selectedOption" (optionChanged)="dropDownSelect($event)">
+        </app-dashboard-dropdown>    
+    </div>
+    <div *ngIf="views && selectedOption && selectedOption['name'] === 'changeHistoryForThis'">
+        <div class="ml-4 mr-4" *ngIf="historyLog && loaded" id="tabs">
+            <app-tabs (searchText)="filterSearchTextData($event)" [pageName]="'changeHistoryDataTable'"
+                [externalData]="historyLog" [darkBackground]="false" [minHeight]="'100px'" [limit]="8"></app-tabs>
+        </div>
+    </div>
+    <div *ngFor="let assoc of associationTabs;">
+        <div *ngIf="views && selectedOption && selectedOption['name'] === assoc.name">
+            <app-global-view [buttonConfig]="buttonConfig" [objectType]="assoc.meta['type']" [globalUrl]="assoc.countEndPoint"
+                (detailData)="showDetailData($event)"></app-global-view>
+        </div>
+    </div>
 </div>

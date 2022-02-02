@@ -28,7 +28,6 @@ export class ContextualPushHistoryComponent implements OnInit {
         type: this.historyData['type'],
       }
       this.disablePane = this.historyData['disablePane'];
-      console.log(this.historyData)
     }, 2000);
   }
 

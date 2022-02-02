@@ -219,8 +219,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   @HostListener('window:resize', ['$event'])
   onResize(event) {
-    this.table.recalculate();
-    this.table.recalculateColumns();
+    if(this.table){
+      this.table.recalculate();
+      this.table.recalculateColumns();
+    }
+    
   }
 
   resetTable() {

@@ -12,11 +12,11 @@ export class ChangeHistoryButtonComponent implements OnInit {
 
   activeUrl: any;
   id: any;
-  global: boolean = false;
   checkForGlobal: boolean = false;
   enableButton: boolean = false;
   buttonConfig = 'changeHistory';
   toolTip: string;
+  config: any;
   constructor(private router: Router,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService) {
@@ -34,27 +34,15 @@ export class ChangeHistoryButtonComponent implements OnInit {
   }
 
   openHistoryPane() {
-    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, button: this.buttonConfig, globalUrl: this.global, paneType: 'HitoryPane' });
+    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, paneType: 'HitoryPane' });
   }
 
   toggleHistoryButton() {
     this.pageConfig.getButtonConfig(this.buttonConfig).subscribe(async result => {
       let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
       if (config && config.type) {
+        this.config = config;
         this.toolTip = config.name;
-        if (result.length > 0 && result[0]['meta'].hasOwnProperty('globalUrl')) {
-          result[0]['meta']['globalUrl'].forEach((element: any) => {
-            if (element === this.activeUrl) {
-              this.checkForGlobal = true;
-            }
-          });
-          if (this.checkForGlobal) {
-            this.global = true;
-            this.checkForGlobal = false;
-          } else {
-            this.global = false;
-          }
-        }
         this.enableButton = true;
       } else {
         this.enableButton = false;

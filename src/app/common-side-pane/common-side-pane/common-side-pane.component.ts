@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
@@ -19,7 +19,9 @@ export class CommonSidePaneComponent implements OnInit {
   isPackage = false;
   paneType: string;
 
-  constructor(private dataShare: DataShareService,private notificationShare: NotificationShare) { }
+  constructor(private dataShare: DataShareService,
+    private notificationShare: NotificationShare,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
 
@@ -28,6 +30,7 @@ export class CommonSidePaneComponent implements OnInit {
     if(this.paneData){
       this.paneType = this.paneData['paneType'];
     }
+    this.cdr.detectChanges();
   }
 
   getEntryLevel(entryLevel: string) {

@@ -1,3 +1,5 @@
+@import 'voiro-color';
+
 .dashboard-dropdown {
     #button-basic {
         border: none;
@@ -16,4 +18,22 @@
 
 button:disabled, button[disabled]{
     cursor:not-allowed !important;
+}
+
+.dashboard-dropdown-light {
+    #button-basic {
+        border: none;
+    }
+    .toggle-icon {
+        margin-left: 2px;
+        height: 12px;
+        width: 12px;
+    }
+    li {
+        & :hover {
+            cursor: pointer;
+            background-color: $primary-blue;
+            color: white;
+        }
+    }
 }

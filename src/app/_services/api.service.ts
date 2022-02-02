@@ -882,4 +882,9 @@ export class ApiService {
   getContextualPushHistory(fields) {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
   }
+
+  getResponseByUrl(url: string){
+    return this.http.get<any>( this.config.baseUrl + url, { headers: this.headers });
+  }
+
 }

@@ -3,6 +3,8 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 ​
 @Component({
   selector: 'app-cell',
@@ -37,13 +39,18 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     private preferences: PrefrencesService,
     private renderer: Renderer2,
     private pageConfig :PageComponentActionsService,
-    private dataShare: DataShareService) { }
+    private dataShare: DataShareService,
+    private datePipe: FormatDatePipe,
+    private timePipe: FormatTimePipe) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.changedData) {
       this.isUpdated = false;
     }
 
+    if(this.rowIndex>=0){
+      this.getLookUpValues();
+    }
     if(changes.rowIndex) {
       if(changes.rowIndex.currentValue >=0 && this.cellColumn  && this.cellColumn.columnType &&
         this.cellColumn.columnType === 'contentType' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
@@ -58,6 +65,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     });
   }
 
+  
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value
       && typeof (this.cellColumn.value) === 'string') {
@@ -75,6 +83,16 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @HostListener('window:resize', ['$event'])
   onResize(event) {
     this.isUpdated = false;
+  }
+
+  getLookUpValues() {
+    if(this.cellColumn.columnType && this.cellColumn.columnType === 'rawTextMultivalues' && typeof this.cellColumn.value == 'string'){
+      this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    }
+    if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
+      this.cellColumn.columnType === 'rawTextMultivalues' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
+          this.contentTypeValue = this.changedData[this.rowIndex];
+    }
   }
 
   getArrayCellValue(value) {
@@ -263,6 +281,19 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       return Boolean(value.length)
     } else {
       return Boolean(value);
+    }
+  }
+
+  getContentValue(content) {
+    if (content) {
+      const validDate = new Date(content);
+      if (validDate instanceof Date && !isNaN(validDate.getTime())) {
+        return true;
+      } else {
+        return false;
+      }
+    } else {
+      return false;
     }
   }
 

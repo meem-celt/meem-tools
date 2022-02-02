@@ -33,6 +33,7 @@ import { LoaderModule } from '../loader/loader.module';
 import { HistoryTabsComponent } from '../common-side-pane/history-side-pane/history-pane/history-tabs/history-tabs.component';
 import { GlobalViewComponent } from '../common-side-pane/history-side-pane/history-pane/global-side-pane/global-view/global-view.component';
 import { DetailViewComponent } from '../common-side-pane/history-side-pane/history-pane/global-side-pane/detail-view/detail-view.component';
+import { DashboardModule } from '../dashboard-module/dashboard.module';
 
 @NgModule({
   declarations: [CommonSidePaneComponent,
@@ -62,6 +63,7 @@ import { DetailViewComponent } from '../common-side-pane/history-side-pane/histo
     SnackbarModule,
     ModalModule.forRoot(),
     CoreModule,
+    DashboardModule
   ],
   exports: [CommonSidePaneComponent,HistoryPaneComponent],
   providers: [ApiService, FilterPipe, IconHtmlPipe]

@@ -1,9 +1,7 @@
 import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
-import { Router } from '@angular/router';
-import { HistoryUtilsService } from 'src/app/common-side-pane/history-side-pane/history-service/history-utils/history-utils.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+
 
 @Component({
   selector: 'app-global-view',
@@ -12,22 +10,21 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 })
 export class GlobalViewComponent implements OnInit {
   @Input() buttonConfig: any;
+  @Input() globalUrl: string;
+  @Input() objectType: string;
   gloabalData = [];
   loaded = false;
   scrollLoader = false;
   @Output() public detailData = new EventEmitter<{}>();
   startHistory = 0;
-  showHistoryId: number;
   isNavigationLink = false;
-  globalHisTabRouteArr = [];
+
   params = {
-    'start': 0
+    '&start' : 0,
   }
+  
   constructor(private api: ApiService,
-    private router: Router,
-    private pageConfig: PageComponentActionsService,
-    private dataShare: DataShareService,
-    private historyUtils: HistoryUtilsService) { }
+    private dataShare: DataShareService) {}
 
   ngOnInit(): void {
   }
@@ -37,8 +34,23 @@ export class GlobalViewComponent implements OnInit {
     this.getGlobalData();
   }
 
-  onClick(id, name, type) {
-    this.detailData.emit({'globalName':'Change History', 'isOpened': 'true', 'id': id, 'name': name, 'type': type === 'Order' ? 'campaign' : type, 'tab':this.buttonConfig.meta['detailTab'] });
+  onClick(data, type) {
+    if (type == "goal") {
+      this.api.getGoalDeliveryDataById(data['id']).subscribe(element => {
+        data['campaign'] = element['campaign'];
+        this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'campaign': data['campaign'] ? data['campaign'] : '' });
+      })
+    } else if (type == "proposal line item") {
+      let params = { fields: 'proposal' }
+      let url = data['id'] + '/?';
+      this.api.getProposalLineItem(url, params).subscribe(element => {
+        data['proposal'] = element['proposal'];
+        this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'proposal': data['proposal'] ? data['proposal'] : '' });
+      })
+    } else {
+      this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'] });
+    }
+
   }
 
   @HostListener('scroll')
@@ -46,58 +58,34 @@ export class GlobalViewComponent implements OnInit {
     let obj = document.getElementById('global-history-scroll');
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
       this.params['start'] = this.startHistory;
-      this.getGlobalData();
+      this.getGlobalData(); 
     }
   }
 
   getGlobalData() {
-    if (this.startHistory !== null) {
+    if (this.startHistory !== null && this.globalUrl) {
       this.scrollLoader = true;
-      this.api.getGlobalPushHistory(this.api.toQueryParams(this.params)).subscribe(result => {
+      let changeHistory = this.globalUrl + this.api.toQueryParams(this.params);
+      this.api.getResponseByUrl(changeHistory).subscribe(result => {
         if (result && result.results && result.results.length > 0) {
           this.gloabalData = this.gloabalData.concat(result.results);
           this.startHistory += result.results.length;
         } else {
           this.startHistory = null;
         }
-        this.loaded = true;
-        this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
-        this.scrollLoader = false;
+        this.stopLoading();
       }, err => {
-        this.scrollLoader = false;
-        this.loaded = true;
-        this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
+        this.stopLoading();
       });
-    }
-  }
-
-  getHistoryTabInfoBasedOnRoute(route) {
-    let titleData = this.historyUtils.getTitledataFromStickyHeader();
-    if (titleData && Object.keys(titleData).length > 0) {
-      if (titleData) {
-        switch (route) {
-          case ('leadDetail'):
-            if (titleData && titleData['id']) {
-              this.params['lead_id'] = titleData['id'];
-              this.getGlobalData();
-            }
-            break;
-
-          case ('lineItemDetail'):
-            if (titleData && titleData['id']) {
-              this.params['lineitem_id'] = titleData['id'];
-              this.getGlobalData();
-            }
-            break;
-          default:
-            this.getGlobalData();
-            break;
-        }
-      }
     } else {
-      setTimeout(() => {
-        this.getHistoryTabInfoBasedOnRoute(route);
-      }, 300);
+      this.stopLoading();
     }
   }
+
+  stopLoading() {
+    this.scrollLoader = false;
+    this.loaded = true;
+    this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
+  }
+  
 }
