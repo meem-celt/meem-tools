@@ -7,7 +7,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-simulation',
   templateUrl: './simulation.component.html',
-  styleUrls: ['./simulation.component.scss'],
   host: {
     class: 'd-flex container-fluid'
   }

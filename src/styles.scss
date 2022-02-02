@@ -2812,9 +2812,11 @@ ul.dropdown-menu {
 
 	.dropdown-item {
 		color: $dark-gray;
-
 		&:hover, &.open-nested {
 			background-color: $pale-white-background-color;
+		}
+		&.active {
+			color: $white-color;
 		}
 	}
 
