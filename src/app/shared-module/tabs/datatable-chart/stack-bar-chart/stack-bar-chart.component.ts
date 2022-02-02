@@ -38,7 +38,7 @@ export class StackBarChartComponent implements OnInit {
 
   revenueGraphData = { series: [], labels: [] };
   revenueGraphOptions: IBarChartOptions = {
-    height: '500px',
+    height: '600px',
     width: '100%',
     seriesBarDistance: 25,
     stackBars: true,
