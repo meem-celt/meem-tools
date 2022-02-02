@@ -5,6 +5,7 @@ import { FormGroup } from '@angular/forms';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'dialog-box',
@@ -20,7 +21,11 @@ export class DialogComponent {
   form: FormGroup;
   formConfig: any;
 
+  // Mixpanel
+  activityStartTime = 0;
+
   constructor(
+    private mixpanelService: MixpanelService,
     private dataShareService: DataShareService, 
     private modalService: BsModalService, 
     private utilService: UtilsService,
@@ -34,6 +39,7 @@ export class DialogComponent {
             this.modalRef.hide();
           }
         } else {
+          this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
           setTimeout(() => {
@@ -75,13 +81,15 @@ export class DialogComponent {
     }
     
     this.api.postBaseURL(url, param).subscribe(result => {
+      this.mixpanelWidgetEvent(true, 'NA', result.id);
       this.modalRef.hide();
       this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
 
       if (this.formConfig.meta['redirectionUrl']) {
         this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
       }
-    }, () => {
+    }, error => {
+      this.mixpanelWidgetEvent(false, error.toString(), '');
       this.modalRef.hide();
       this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
     });
@@ -106,5 +114,12 @@ export class DialogComponent {
     }
 
     return { copy_depth: copy_depth };
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let title = this.dialog.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '');
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.sidePaneEvent(title, 'Create', success, error, id, timeTaken);
   }
 }
