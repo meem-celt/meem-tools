@@ -129,7 +129,7 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
     }
 
     if (targeting_id) {
-      let data = JSON.parse(sessionStorage.getItem('wizard'));
+      let data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
 
       if (data['targetingJSON']) {
         await this.service.patchLineItem(targeting_id, data['targetingJSON']).toPromise();
