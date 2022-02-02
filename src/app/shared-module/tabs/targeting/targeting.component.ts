@@ -161,9 +161,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         break;
         case 'LineItemTargetingPreset':
           this.targetingDataChange.emit(
-            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
           this.processedTargetingDataChange.emit(
-            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, false));
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
         default:
           break;

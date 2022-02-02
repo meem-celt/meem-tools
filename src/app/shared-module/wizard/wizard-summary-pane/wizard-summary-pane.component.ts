@@ -224,7 +224,7 @@ export class WizardSummaryPaneComponent {
     }
 
     if (targeting_id) {
-      let data = JSON.parse(localStorage.getItem('lineItem'));
+      let data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
 
       if (data['targetingJSON']) {
         await this.service.patchLineItem(targeting_id, data['targetingJSON']).toPromise();
