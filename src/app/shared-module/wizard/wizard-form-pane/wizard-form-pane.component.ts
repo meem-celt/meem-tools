@@ -14,7 +14,6 @@ export class WizardFormPaneComponent {
   @Input() public last: boolean;
   @Input() public activeTab: any;
   @Input() public displayData;
-  @Input() public disable: boolean;
   @Input() public isDuplicateData: boolean;
   @Input() submit: number;
   @Input() sessionStorageUpdate: boolean;
@@ -35,9 +34,6 @@ export class WizardFormPaneComponent {
       this.isUpdate = true;
     } else {
       this.isUpdate = false;
-    }
-    if (changes && changes.disable && changes.disable.currentValue !== changes.disable.previousValue) {
-      this.disable = changes.disable.currentValue;
     }
   }
 

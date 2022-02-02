@@ -37,4 +37,10 @@ export class WizardTargetingComponent implements OnInit {
       this.valueUpdated.emit(true);
     }, 500);
   }
+
+  saveProcessedData(event) {
+    let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    Object.assign(data, event);
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
+  }
 }
