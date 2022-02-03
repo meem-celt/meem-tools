@@ -94,12 +94,20 @@ export class DashboardComponent implements OnInit {
     let id = this.utilService.getIdFroRoute();
     this.service.getDashboard('id=' + id).toPromise().then((result: any) => {
       if (result && result.length === 1) {
+        this.title = result[0]['display_name'];
         this.serializedData = result[0]['cards'];
         this.newSerializedData = result[0]['cards'];
         let options = {
           cellHeight: '108',
           animate: false
         };
+        document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
+        document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
+        document.getElementById('footer-text').classList.remove('d-color');
+        document.getElementById('footer-text').classList.add('l-color');
+        this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
+        this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
+        this.dataShare.toggleErrorHandlingVisible(true);
       
         setTimeout(() => {
           GridStack.init(options);
@@ -107,13 +115,6 @@ export class DashboardComponent implements OnInit {
         }, 250);
       }
     });
-    document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
-    document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
-    document.getElementById('footer-text').classList.remove('d-color');
-    document.getElementById('footer-text').classList.add('l-color');
-    this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
-    this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
-    this.dataShare.toggleErrorHandlingVisible(true);
   }
 
   drag() {
