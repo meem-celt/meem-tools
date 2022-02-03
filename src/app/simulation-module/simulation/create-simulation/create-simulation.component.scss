@@ -17,5 +17,5 @@
 }
 
 .simulation-form {
-    min-height: 695px;
+    min-height: calc(var(--simulation-height));
 }

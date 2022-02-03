@@ -160,6 +160,7 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
       let targetStyle = window.getComputedStyle(this.basicFormRef.nativeElement, null);
       this.basicFormWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]) - 2;
       this.basicFormHeight = parseInt(targetStyle.getPropertyValue("height").split('p')[0]);
+      document.documentElement.style.setProperty(`--simulation-height`, this.basicFormHeight.toString());
     }
   }
 
