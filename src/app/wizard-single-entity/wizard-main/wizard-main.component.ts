@@ -413,6 +413,9 @@ export class WizardMainComponent implements OnInit {
           newSubmitFormData = newSubmitFormData['targetingJSON'];
         }
       }
+      if (!excludingKeysFromJSON && !includingKeysFromJSON) {
+        newSubmitFormData = Object.assign({}, submitFormData);
+      }
       if (getKeyFromResponse && this.responseFromApi) {
         metaDataURL['url'] = eval(metaDataURL['url']);
       }
@@ -499,6 +502,9 @@ export class WizardMainComponent implements OnInit {
             }
           }
         }, Promise.resolve(0)));
+      } else {
+        await this.createEditWizardData({ 'url': this.wizardData['url'], 'setNavigation': { 'setNavigationKey': 'id' } }, submitFormData, 1);
+        this.mixpanelWidgetEvent(true, 'NA', this.createId);
       }
     }
   }
