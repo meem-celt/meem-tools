@@ -57,7 +57,6 @@ export class WizardMainComponent implements OnInit {
   
   // Mixpanel
   activityStartTime = 0;
-  createId;
 
   constructor(private modalService: BsModalService,
     private router: Router,
@@ -353,8 +352,8 @@ export class WizardMainComponent implements OnInit {
         }
       } else {
         if (metaDataURL) {
-          successMessage = metaDataURL['successMessage'];
-          errorMessage = metaDataURL['errorMessage'];
+          successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'].replace('created', 'duplicated') : `${this.wizardTitle} created successfully`;
+          errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'].replace('created', 'duplicated') : `${this.wizardTitle} could not be created`;
         } else {
           successMessage = `${this.wizardTitle} created successfully`;
           errorMessage = `${this.wizardTitle} could not be created`;
@@ -424,27 +423,33 @@ export class WizardMainComponent implements OnInit {
           await this.service.putFormDataBaseURL(metaDataURL['url'], this.id, newSubmitFormData).toPromise().then(result => {
             if (result) {
               response = result;
-              this.createId = result.id;
               this.setKeysBasedOnAPIResponse(response, metaDataURL);
+              if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(true, 'NA', result.id);
+              }
               return response;
             }
           }, (error) => {
             isError = true;
-            this.mixpanelWidgetEvent(false, '', this.id.toString());
+            if (this.apiCount == 1) {
+              this.mixpanelWidgetEvent(false, error.toString(), this.id.toString());
+            }
             return response;
           });
         } else {
           await this.service.postBaseURL(metaDataURL['url'], newSubmitFormData).toPromise().then(result => {
             if (result) {
               response = result;
-              this.createId = result.id;
               this.setKeysBasedOnAPIResponse(response, metaDataURL);
+              if (this.apiCount == 1) {
+                this.mixpanelWidgetEvent(true, 'NA', result.id);
+              }
               return response;
             }
           }, (error) => {
             isError = true;
-            if (!isTargetingComponent) {
-              this.mixpanelWidgetEvent(false, '', '');
+            if (this.apiCount == 1) {
+              this.mixpanelWidgetEvent(false, error.toString(), '');
             }
             return response;
           });
@@ -490,21 +495,17 @@ export class WizardMainComponent implements OnInit {
             apiOrderingSeqArr.forEach(element => {
               this.apiCount += 1;
               this.createEditWizardData(element, submitFormData, api_urls.length);
-              if (this.apiCount == 1) {
-                this.mixpanelWidgetEvent(true, 'NA', this.createId);
-              }
             });
           } else {
             if (urlCount === 1) {
               this.apiCount += 1;
               await this.createEditWizardData(api_urls[0], submitFormData, api_urls.length);
-              this.mixpanelWidgetEvent(true, 'NA', this.createId);
             }
           }
         }, Promise.resolve(0)));
       } else {
-        await this.createEditWizardData({ 'url': this.wizardData['url'], 'setNavigation': { 'setNavigationKey': 'id' } }, submitFormData, 1);
-        this.mixpanelWidgetEvent(true, 'NA', this.createId);
+        this.apiCount = 1;
+        await this.createEditWizardData({ 'url': this.wizardData['url'], 'setNavigation': true, 'setNavigationKey': 'id' }, submitFormData, 1);
       }
     }
   }
