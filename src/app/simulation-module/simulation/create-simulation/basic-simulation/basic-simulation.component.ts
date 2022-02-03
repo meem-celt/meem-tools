@@ -99,7 +99,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
         if (wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
           wizard['targetingJSON'] = this.simulationTargetingData;
-          wizardProcessed['targetingJSON'] = this.simulationTargetingWizardProcessed;
         }
         if (wizardProcessed && wizardProcessed['ad_server']) {
           if (wizardProcessed['ad_server'] === 'GAM') {
@@ -153,6 +152,12 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           if (data['startDate']) {
             data['date'] = data['startDate'].split(',')[0];
           }
+          let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+          data['targeting_dict'] = wizardProcessed && wizardProcessed['targetingJSON'] ? wizardProcessed['targetingJSON'] : {};
+          if(data['targetingJSON']) {
+            data['targeting_dict'] = data['targetingJSON'];
+          }
+
           this.service.createSimulation(data).subscribe(res => {
             this.isCreateEditSimulation = false;
             if (res && res.id) {

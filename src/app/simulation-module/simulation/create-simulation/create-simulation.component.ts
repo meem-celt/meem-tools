@@ -69,6 +69,9 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
     if(wizardData['ad_server'] && wizardData['ad_server'].hasOwnProperty('name')) {
       wizardData['ad_server'] = wizardData['ad_server']['name'] === 'DFP' ? 'GAM' : wizardData['ad_server']['name'];
     }
+    if(wizardData['targeting_dict']) {
+      this.simulationTargetingData = wizardData['targeting_dict'];
+    }
     sessionStorage.setItem("simulationWizard", JSON.stringify(wizardData));
     sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardData));
     this.setDatatablePageConfig();
