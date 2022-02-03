@@ -40,7 +40,9 @@
 }
 
 .wizard {
-    overflow-y: auto; 
+    overflow-y: scroll; 
+    max-height: 575px;
+    min-height: 575px;
 }
 
 .footer {
