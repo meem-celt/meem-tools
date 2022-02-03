@@ -1,3 +1,10 @@
+@import 'voiro-color';
+
 .targeting {
     min-height: 525px;
+}
+
+.active {
+    background-color: $option-white;
+    color: $dark-gray;
 }
