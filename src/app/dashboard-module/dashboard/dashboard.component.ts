@@ -1,4 +1,4 @@
-import { Component, OnInit, AfterViewInit, ViewChild } from '@angular/core';
+import { Component, OnInit, ViewChild } from '@angular/core';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { GridStack } from 'gridstack';
 import 'gridstack/dist/h5/gridstack-dd-native';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -15,7 +16,7 @@ import 'gridstack/dist/h5/gridstack-dd-native';
     class: 'd-flex container-fluid dashwrap'
   }
 })
-export class DashboardComponent implements OnInit, AfterViewInit {
+export class DashboardComponent implements OnInit {
   @ViewChild('Component_1') Component_1;
   @ViewChild('Component_2') Component_2;
   @ViewChild('Component_3') Component_3;
@@ -44,6 +45,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     private router: Router,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
+    private utilService: UtilsService
   ) {
   }
   
@@ -89,10 +91,11 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         this.isProgrammatic = true;
       }
     });
-    this.service.getDashboard('dashboard').toPromise().then((result) => {
-      if (result && result.hasOwnProperty('results') && Array.isArray(result['results']) && result['results'].length === 1) {
-        this.serializedData = result['results'][0]['cards'];
-        this.newSerializedData = result['results'][0]['cards'];
+    let id = this.utilService.getIdFroRoute();
+    this.service.getDashboard('id=' + id).toPromise().then((result: any) => {
+      if (result && result.length === 1) {
+        this.serializedData = result[0]['cards'];
+        this.newSerializedData = result[0]['cards'];
         let options = {
           cellHeight: '108',
           animate: false
@@ -111,9 +114,6 @@ export class DashboardComponent implements OnInit, AfterViewInit {
     this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
     this.dataShare.toggleErrorHandlingVisible(true);
-  }
-
-  ngAfterViewInit() {
   }
 
   drag() {

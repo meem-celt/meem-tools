@@ -3,7 +3,6 @@ import { AuthenticationService } from '../_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from '../search-module/basic/basic.component';
-import { MessagingService } from '../_services/messaging.service';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
@@ -17,21 +16,21 @@ import { FormUtilService } from '../_services/form-util.service';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent implements OnInit {
-
+  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
+  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   displayPicture: string = '';
   logo: string = '';
   name: string = '';
   ovalBgColor: string = '';
-  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
-  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
+  dashboardConfig = [];
+
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     private router: Router,
     private dataShare: DataShareService,
     private modalService: BsModalService,
-    private fcmService: MessagingService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService) {
@@ -49,7 +48,8 @@ export class HeaderComponent implements OnInit {
         this.getUserDetails();
         this.dataShare.toggleNewOrgLogo(false);
       }
-    })
+    });
+    this.getDashboardConfig();
     this.getUserDetails();
     this.getCreateButtonConfig();
   }
@@ -77,6 +77,20 @@ export class HeaderComponent implements OnInit {
         }
       }
     });
+  }
+
+  getDashboardConfig() {
+    this.apiService.getDashboard('fields=id,display_name').subscribe((result: any) => {
+      if (result && result.length > 0) {
+        this.dashboardConfig = result.reverse();
+      } else {
+        this.dashboardConfig = [];
+      }
+    });
+  }
+
+  openDashboard(dashboardID: string) {
+    this.router.navigateByUrl('/dashboard/' + dashboardID);
   }
 
   openCreateWizard(config) {
