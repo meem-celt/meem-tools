@@ -15,7 +15,8 @@
                 <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
                     [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
                     (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"
-                    (outputFormGroup)="outputFormListener($event)" (formConfig)="currentFormConfig = $event"></app-common-form>
+                    (outputFormGroup)="outputFormListener($event)" (formConfig)="currentFormConfig = $event"
+                    [dataResetExternal]="dataResetExternal"></app-common-form>
             </div>
             <app-simulation-targeting *ngSwitchCase="'targetingComponent'"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"

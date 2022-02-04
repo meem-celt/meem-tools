@@ -43,6 +43,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   currentActiveIndex = 0;
   isSaveWizardData = false;
   forecastDimensions = [];
+  dataResetExternal = false;
+
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
   @Output() public submitTargeting = new EventEmitter<{}>();
@@ -283,13 +285,15 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                       delete formattedResult['id'];
                       wizard = { ...wizard, ...formattedResult };
                       wizardProcessed = { ...wizardProcessed, ...formattedResult };
+                      this.simulationDetailsData = wizard;
+                      this.dataResetExternal = true;
+
                       if (wizard && wizard['targetingJSON']) {
                        let targetingInfo = { 'targetingData': wizard['targetingJSON'], 'targetingProcessedData': wizardProcessed['targetingJSON'] };
                        this.targetingInfo.emit(targetingInfo);
                       }
                       sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
                       sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
-                      this.simulationDetailsData = wizard;
                       if(this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys']) {
                         const disableOnUpdateKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys'];
                         disableOnUpdateKeys.filter(key => {
