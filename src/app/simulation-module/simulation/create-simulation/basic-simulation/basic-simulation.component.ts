@@ -43,7 +43,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   currentActiveIndex = 0;
   isSaveWizardData = false;
   forecastDimensions = [];
-  dataResetExternal = false;
+  dataManagedExternal = false;
 
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
@@ -286,7 +286,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                       wizard = { ...wizard, ...formattedResult };
                       wizardProcessed = { ...wizardProcessed, ...formattedResult };
                       this.simulationDetailsData = wizard;
-                      this.dataResetExternal = true;
+                      this.dataManagedExternal = true;
 
                       if (wizard && wizard['targetingJSON']) {
                        let targetingInfo = { 'targetingData': wizard['targetingJSON'], 'targetingProcessedData': wizardProcessed['targetingJSON'] };
