@@ -144,17 +144,20 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         }
         data['dimension'] = this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0] ? this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0]['id'] : null;
         if (data['dimension']) {
-          if (this.adServerData.filter(el => { el.name === data['dimension'] })[0]) {
-            data['ad_server'] = this.adServerData.filter(el => { el.name === data['dimension'] })[0]['id'];
+          const adServer = this.adServerData.filter(el => (el.name).toLowerCase() === (data['ad_server']).toLowerCase());
+
+          if (adServer && adServer[0]) {
+            data['ad_server'] = adServer[0]['id'] ? adServer[0]['id'] : '';
           } else {
             if (data['ad_server'] === 'GAM') {
-              data['ad_server'] = 1;
+              data['ad_server'] = this.adServerData.filter(el => el.name === 'DFP')[0] ? this.adServerData.filter(el => el.name === 'DFP')[0]['id'] : 1;
             }
           }
 
           if (data['startDate']) {
             data['date'] = data['startDate'].split(',')[0];
           }
+
           let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
           data['targeting_dict'] = wizardProcessed && wizardProcessed['targetingJSON'] ? wizardProcessed['targetingJSON'] : {};
           if(data['targetingJSON']) {
