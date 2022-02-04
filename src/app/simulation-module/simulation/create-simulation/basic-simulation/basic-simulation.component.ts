@@ -99,6 +99,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
         if (wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
           wizard['targetingJSON'] = this.simulationTargetingData;
+          wizardProcessed['targetingJSON'] = this.simulationTargetingWizardProcessed;
         }
         if (wizardProcessed && wizardProcessed['ad_server']) {
           if (wizardProcessed['ad_server'] === 'GAM') {
@@ -213,7 +214,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           this.currentActiveIndex = i;
           setTimeout(() => {
             this.switchBetweenTabs(currentActiveWizard, i);
-          }, 1000);
+          }, 2000);
           return;
         default:
           this.submit = true;
@@ -248,7 +249,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                 let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-                if (change && change[0] && change[0].hasOwnProperty("id") && (wizardProcessed[lookUpKey] !== change[0]['id'])) {
+                if (change && change[0] && change[0].hasOwnProperty("id") && (wizardProcessed[lookUpKey] !== change[0]['id']) && Object.keys(change[0]).length === 2) {
                   const params = this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] } : {};
                   if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam']) {
                     let checkForServerParamsMeta = this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam'];
