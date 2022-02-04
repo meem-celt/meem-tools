@@ -33,7 +33,7 @@ import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
 import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
-import { format, parse } from 'date-fns';
+import { format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -625,6 +625,18 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.imageUpload):
           if (formValue[field['key']] && typeof formValue[field['key']] != "string") {
+            values[field['key']] = formValue[field['key']];
+          }
+          break;
+        case (InputFieldConfig.monthPicker):
+          if ('metaData' in field && 'range_keys' in field.metaData) {
+            if (field.metaData['range_keys'].hasOwnProperty('start_date')) {
+              values[field['metaData']['range_keys']['start_date'] as string] = formValue[field['key']];
+            }
+            if (field.metaData['range_keys'].hasOwnProperty('end_date')) {
+              values[field['metaData']['range_keys']['end_date'] as string] = format(lastDayOfMonth(new Date(formValue[field['key']])), 'yyyy-MM-dd');
+            }
+          } else {
             values[field['key']] = formValue[field['key']];
           }
           break;
