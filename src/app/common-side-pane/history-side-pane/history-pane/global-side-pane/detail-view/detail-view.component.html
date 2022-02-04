@@ -1,9 +1,30 @@
 <div class="ml-2 mr-2">
-    <div class="d-flex flex-row mt-3 ml-3 mb-2 align-items-center" *ngIf="dropdownOptions && selectedOption">
-        <span class="sbh-12 mt-1 action"> Show History :</span>
-        <app-dashboard-dropdown [lightBackground]="'true'" [customClass]="customClass" [dropdownOptions]="dropdownOptions" 
-            [dashboardLarge]="dashboardLarge" [defaultOption]="selectedOption" (optionChanged)="dropDownSelect($event)">
-        </app-dashboard-dropdown>    
+    <div class="d-flex flex-row justify-content-between align-items-center">
+        <div class="d-flex flex-row mt-3 ml-3 mb-2 align-items-center" *ngIf="dropdownOptions && selectedOption">
+            <span class="sbh-12 mt-1 action"> Show History :</span>
+            <app-dashboard-dropdown [lightBackground]="'true'" [customClass]="customClass"
+                [dropdownOptions]="dropdownOptions" [dashboardLarge]="dashboardLarge" [defaultOption]="selectedOption"
+                (optionChanged)="dropDownSelect($event)">
+            </app-dashboard-dropdown>
+        </div>
+    
+        <div *ngIf="searchShowable">
+            <span (clickOutside)="searchValue.length === 0 ? searchInput = false : searchInput = true"
+                class="d-inline-flex mt-1 mr-4 ml-2">
+                <span>
+                    <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon2-search ic-16 pl-0"
+                            [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
+                </span>
+                <span *ngIf="searchInput" class="pl-0 d-flex flex-row">
+                    <!-- (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')" -->
+                    <input class="material-text-field" type="text" placeholder="Search"
+                        [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (input) = "onValueChanges($event)"
+                        appPrefixFocus>
+                    <span *ngIf="searchValue.length > 0" (click)="searchValue = '';searchUrl = selectedView.countEndPoint;" class="icon2-cross mt-2 ic-10 l-color search-cross cursor"></span>
+                </span>
+            </span>
+        </div>
+
     </div>
     <div *ngIf="views && selectedOption && selectedOption['name'] === 'changeHistoryForThis'">
         <div class="ml-4 mr-4" *ngIf="historyLog && loaded" id="tabs">
@@ -13,7 +34,7 @@
     </div>
     <div *ngFor="let assoc of associationTabs;">
         <div *ngIf="views && selectedOption && selectedOption['name'] === assoc.name">
-            <app-global-view [buttonConfig]="buttonConfig" [objectType]="assoc.meta['type']" [globalUrl]="assoc.countEndPoint"
+            <app-global-view [buttonConfig]="buttonConfig" [objectType]="assoc.meta['type']" [globalUrl]="searchUrl ? searchUrl : assoc.countEndPoint"
                 (detailData)="showDetailData($event)"></app-global-view>
         </div>
     </div>

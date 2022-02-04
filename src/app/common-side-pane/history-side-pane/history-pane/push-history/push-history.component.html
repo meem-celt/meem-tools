@@ -7,5 +7,5 @@
 </app-contextual-push-history>
 <app-debug-log-message *ngIf="currentHistoryTab === 'debugLogTab'" [debugLogData]="debugLogData" [detailsData]="detailsData"
     [historyID]="historyData['id']" [data] = "historyData['data']" [historyName]="historyData['name']" [historyType]="historyData['type']"
-    (contextualHistoryEvent)="goToContextualHistoryTab($event)">
+    (contextualHistoryEvent)="stepBack.emit($event)">
 </app-debug-log-message>

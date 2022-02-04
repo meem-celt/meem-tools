@@ -9,6 +9,7 @@ export class PushHistoryComponent implements OnInit {
   @Input() detailsData: any;
   @Input() disablePane: boolean;
   @Output() public switchTocontextualHistoryEvent = new EventEmitter<{}>();
+  @Output() public stepBack = new EventEmitter<{}>();
   @Output() public switchToErrorLogEvent = new EventEmitter<{}>();
   historyData = {};
   debugLogData = {};
@@ -30,7 +31,7 @@ export class PushHistoryComponent implements OnInit {
     }
   }
 
-  goToContextualHistoryTab(event) {
+  goToContextualHistoryTab(event: any) {
     if (event && event['isOpened']) {
       this.currentHistoryTab = 'contextualHistoryTab';
       this.historyData['id'] = event['id'];

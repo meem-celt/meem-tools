@@ -18,11 +18,11 @@ export class HistoryTabsComponent implements OnInit {
   @Input() public activeUrl: string;
   @Input() public urlId: string;
   @Output() detailData = new EventEmitter<{}>();
+  @Output() pop = new EventEmitter<{}>();
   @Output() public enableSearch = new EventEmitter<{}>();
   @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
   metaData: any;
   tab : string;
-  globalUrl: string;
   isShowDetailData = false;
   detailsData: any;
   contextualHisTabRouteArr = [];
@@ -31,7 +31,7 @@ export class HistoryTabsComponent implements OnInit {
   loaded = false;
   title: string;
   changeHistory = false;
-  
+  errorLog = false;
   id: any;
   name: any;
   type: any;
@@ -58,10 +58,11 @@ export class HistoryTabsComponent implements OnInit {
         this.getHistoryTabInfoBasedOnRoute(this.router.url);
       }
     }
-    if (changes && changes.currentBreadCrumb && changes.currentBreadCrumb.currentValue){
+    if (changes && changes.currentBreadCrumb && changes.currentBreadCrumb.currentValue) {
       this.fromHistoryGlobal = false;
-      this.switchToContextualHistoryTabs(changes.currentBreadCrumb.currentValue,true);
-      if(this.globalName == "Change History"){
+      this.errorLog = false;
+      this.switchToContextualHistoryTabs(changes.currentBreadCrumb.currentValue, true);
+      if (this.globalName == "Change History") {
         this.tab = 'changeHistoryDetail';
       }
     }
@@ -95,10 +96,6 @@ export class HistoryTabsComponent implements OnInit {
           this.mainTab = this.tab;
         }
       }
-      //url
-      if (result[0].url) {
-        this.globalUrl = result[0].url
-      }
       //meta
       if (result[0].meta) {
         this.metaData = result[0].meta;
@@ -118,6 +115,14 @@ export class HistoryTabsComponent implements OnInit {
     this.currentHistoryTab = (event['type'] == 'lead' || event['type'] == 'LineItem') ? 'globalHistoryTab' : 'contextualHistoryTab' ;
     this.switchBetweenHistoryTabs('contextualHistoryTab', event);
     this.getTabData(this.buttonConfig.meta['detailTab']);
+  }
+
+  switchToConsoleLog(tab: any,event: any) {
+    this.errorLog = true;
+    this.breadCrumb.push({ id: this.detailsData['id'], name: 'Error Log', type: this.detailsData['type'], data: this.detailsData['data'] });
+    event['breadCrumb'] = this.breadCrumb;
+    this.switchBetweenHistoryTabs(tab,event);
+    this.currentHistoryTab = 'debugLogTab';
   }
 
   switchBetweenHistoryTabs(tab, event?) {

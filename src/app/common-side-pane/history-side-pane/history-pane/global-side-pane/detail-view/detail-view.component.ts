@@ -1,4 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -15,6 +17,7 @@ export class DetailViewComponent implements OnInit {
   @Input() activeUrl: string;
   @Input() buttonConfig: any;
   @Output() detailData = new EventEmitter<{}>();
+  private subject: Subject<any> = new Subject();
   data: any;
   historyLog: Array<any>;
   originalList: Array<any>;
@@ -27,10 +30,29 @@ export class DetailViewComponent implements OnInit {
   selectedOption: any;
   dashboardLarge = false;
   customClass = 'd-color sbh-12';
+  selectedView: any;
+  tempUrl: string;
+  //search
+  searchUrl: string;
+  darkBackground = false;
+  searchShowable: boolean = false;
+  searchValue: string = '';
+  searchFields: string = '';
+  searchInput = false;
+
   constructor(private dataShare: DataShareService,
     private service: ApiService,
     private textFilter: FilterPipe,
-    ) { }
+    ) { 
+      this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+        if(searchTextValue==""){
+          this.searchUrl = this.selectedView.countEndPoint;
+        }else {
+          this.searchValue = searchTextValue;
+          this.searchUrl = this.selectedView.meta['searchUrl'].replace("$str", this.searchValue).replace('$id',this.id);
+        }
+      });
+    }
 
   ngOnInit(): void {
   }
@@ -46,6 +68,15 @@ export class DetailViewComponent implements OnInit {
   ngAfterViewInit() {
   }
 
+  
+  onValueChanges(e: any) {
+    this.subject.next(e.target.value);
+  }
+
+  enableSearch(event: any) {
+    this.searchShowable = event;
+  }
+  
   showDetailData (event: any) {
     this.detailData.emit(event);
   }
@@ -133,5 +164,10 @@ export class DetailViewComponent implements OnInit {
 
   dropDownSelect(event: any) {
     this.selectedOption = event;
+    this.selectedView = this.views.find(ele=>ele.name===event.name);
+    this.searchUrl = undefined;
+    if(this.selectedView){
+      this.searchShowable = this.selectedView.meta ? (this.selectedView.meta['enableSearch'] ? this.selectedView.meta['enableSearch'] : false) : false;
+    }
   }
 }

@@ -1,7 +1,5 @@
 import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subject } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -19,14 +17,6 @@ export class HistoryPaneComponent implements OnInit {
   isGlobal: boolean;
   title: string;
   buttonConfigs: any;
-  private subject: Subject<any> = new Subject();
-  //search
-  darkBackground = false;
-  searchShowable: boolean = false;
-  searchValue: string = '';
-  searchFields: string = '';
-  searchInput = false;
-  flag= false;
   activeUrl: string;
   urlId: string;
   constructor(private router: Router,
@@ -37,14 +27,8 @@ export class HistoryPaneComponent implements OnInit {
       this.getPageConfig(); 
   }
 
-  onValueChanges(e: any) {
-    this.subject.next(e);
-  }
-
   ngOnInit(): void {
-    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchValue = searchTextValue;
-    });
+  
    }
 
   ngAfterContentChecked() { 
@@ -57,26 +41,31 @@ export class HistoryPaneComponent implements OnInit {
 
   setDetailsData(event: any) {
     if(event){
+      event['type'] = event['type'] === 'Order' ? 'campaign' : event['type'];
       this.detailsData = event;
       this.isGlobal = false;
     }
     this.currentBreadCrumb = null;
   }
 
-  enableSearch(event: any) {
-    this.searchShowable = event;
-  }
-
-  setCurrentData(i: number){
+  setCurrentData(i: number) {
     let len = this.detailsData.breadCrumb.length;
-    this.detailsData.breadCrumb.splice(i+1,len-i+1);
-    let currentData = this.detailsData.breadCrumb[this.detailsData.breadCrumb.length-1];
+    this.detailsData.breadCrumb.splice(i + 1, len - i + 1);
+    let currentData = this.detailsData.breadCrumb[this.detailsData.breadCrumb.length - 1];
     this.detailsData['id'] = currentData['id'];
     this.detailsData['name'] = currentData['name'];
-    this.detailsData['type'] = currentData['type'];
+    this.detailsData['type'] = currentData['type'] ;
     this.detailsData['data'] = currentData['data'];
-    this.detailsData['index'] = i;
+    if (this.detailsData['isShowErrorLogData']) {
+      delete this.detailsData['isShowErrorLogData'];
+      this.detailsData['isShowDetailsData'] = true;
+    }
     this.currentBreadCrumb = this.detailsData;
+  }
+
+  goBack() {
+    let len = this.detailsData.breadCrumb.length;
+    this.setCurrentData(len-2);
   }
 
   getPageConfig() {
