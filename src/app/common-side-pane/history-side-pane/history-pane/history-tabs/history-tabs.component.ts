@@ -119,7 +119,9 @@ export class HistoryTabsComponent implements OnInit {
 
   switchToConsoleLog(tab: any,event: any) {
     this.errorLog = true;
-    this.breadCrumb.push({ id: this.detailsData['id'], name: 'Error Log', type: this.detailsData['type'], data: this.detailsData['data'] });
+    this.breadCrumb.push({ id: this.detailsData['id'], name: 'Error Log', type: this.detailsData['type'], data: this.detailsData['data'],proposal: this.detailsData['proposal']? this.detailsData['proposal']:''});
+    event['campaign'] = this.detailsData['campaign']? this.detailsData['campaign']:'';
+    event['proposal'] = this.detailsData['proposal']? this.detailsData['proposal']:'';
     event['breadCrumb'] = this.breadCrumb;
     this.switchBetweenHistoryTabs(tab,event);
     this.currentHistoryTab = 'debugLogTab';
