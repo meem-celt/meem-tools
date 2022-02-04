@@ -32,6 +32,9 @@
                 <span *ngIf="data && data.key && data.type === 'labels'" class="d-color mt-1 t-12 fw-400 pl-3">{{
                     metricData[data.key]
                     }}</span>
+                <span *ngIf="data && data.key && data.url && data.type === 'url' && extraDataFromUrls" class="d-color mt-1 t-12 fw-400 pl-3">{{
+                    extraDataFromUrls[data.key]
+                    }}</span>
             </div>
         </div>
         <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart"

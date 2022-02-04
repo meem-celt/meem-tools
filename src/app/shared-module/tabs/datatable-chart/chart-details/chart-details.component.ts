@@ -25,6 +25,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   terminologyArr = [];
   isShowTerminologyComponent = false;
   isTerminologyComponent = false;
+  extraDataFromUrls = {};
   constructor(private apiService: ApiService,
     private utilsService: UtilsService) { }
 
@@ -33,6 +34,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
       if (this.currentTab.meta && this.currentTab.meta['extraKeyMapping']) {
         this.extraKeyMapping = this.currentTab.meta['extraKeyMapping'];
         this.isExpandable = this.currentTab.meta['isExpandable'];
+        this.checkToGetDataUsingUrl(this.extraKeyMapping);
       }
       if (this.currentTab.meta && this.currentTab.meta['legendsParams']) {
         this.passedParams = this.currentTab.meta['legendsParams'];
@@ -98,6 +100,22 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
         return '-';
       }
     }
+  }
+
+  checkToGetDataUsingUrl(extraKeyMapping) {
+    extraKeyMapping.forEach(map => {
+      if(map.type === 'url' && map.hasOwnProperty('url')) {
+        this.extraDataFromUrls[map.key] = '-';
+        if(map.lookUpKey && this.externalData && this.externalData[map.lookUpKey] && this.externalData[map.lookUpKey]['id']) {
+           const urlID = this.externalData[map.lookUpKey]['id'];
+           this.apiService.getBaseURL(map.url + urlID).subscribe(res => {
+            if(res && res.results && res.results[0]) {
+              this.extraDataFromUrls[map.key] = res.results[0][map.key];
+            }
+         });
+        }
+      }
+    });
   }
 
 }
