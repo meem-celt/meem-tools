@@ -170,6 +170,7 @@ export class StackBarChartComponent implements OnInit {
             if (res.results.length === 0) {
               this.resultEmpty = true;
             } else {
+              res.results = res.results.reverse();
               this.resultEmpty = false;
               let dateRangeCount = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
               let newGraphLabels = [];
@@ -190,15 +191,15 @@ export class StackBarChartComponent implements OnInit {
               for (let i = 0; i <= this.metricsArr.length - 1; i++) {
                 revenueGraphList[i] = (new Array(this.revenueGraphData.labels.length).fill(0));
               }
-              this.revenueGraphData.labels.forEach((label) => {
+              this.revenueGraphData.labels.forEach((label, graphIndex) => {
                 let labelIndex = res.results.findIndex(el => el.day === label);
                 if (labelIndex > -1) {
                   this.metricsArr.forEach((metric, metricIndex) => {
                     if (res.results[labelIndex] && res.results[labelIndex][metric + '__sum'].toString()) {
                       const data = { meta: res.results[labelIndex], value: Number(res.results[labelIndex][metric + '__sum']), 'extraData': res.results[labelIndex] };
-                      revenueGraphList[metricIndex][labelIndex] = data;
+                      revenueGraphList[metricIndex][graphIndex] = data;
                     } else {
-                      revenueGraphList[metricIndex][labelIndex] = null;
+                      revenueGraphList[metricIndex][graphIndex] = null;
                     }
                   });
                 }
