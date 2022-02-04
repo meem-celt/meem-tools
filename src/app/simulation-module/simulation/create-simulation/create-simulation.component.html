@@ -18,7 +18,7 @@
                 [style.left.px]="basicFormWidth" [style.height.px]="basicFormHeight">
             </app-simulation-targeting-form>
             <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page">
-                <div class="d-flex col flex-column pr-0 h-100">
+                <div class="d-flex col flex-column pr-0">
                     <div id="tabs" class="mx-0 p-0 mt-3 h-100" appBottomHalf>
                         <app-tabs [pageName]="page" [limit]="20" [simulationData]="simulationDetailsData"
                         [minHeight]="'550px'" (expandTable)="toggleView($event)">
