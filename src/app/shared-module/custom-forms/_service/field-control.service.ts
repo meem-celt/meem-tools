@@ -630,10 +630,10 @@ export class FieldControlService {
           break;
         case (InputFieldConfig.monthPicker):
           if ('metaData' in field && 'range_keys' in field.metaData) {
-            if (field.metaData['range_keys'].hasOwnProperty('start_date')) {
+            if ('start_date' in field.metaData['range_keys']) {
               values[field['metaData']['range_keys']['start_date'] as string] = formValue[field['key']];
             }
-            if (field.metaData['range_keys'].hasOwnProperty('end_date')) {
+            if ('end_date' in field.metaData['range_keys']) {
               values[field['metaData']['range_keys']['end_date'] as string] = format(lastDayOfMonth(new Date(formValue[field['key']])), 'yyyy-MM-dd');
             }
           } else {
