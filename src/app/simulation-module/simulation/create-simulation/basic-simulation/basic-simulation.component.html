@@ -23,7 +23,7 @@
                 [simulationTargetingData]="simulationTargetingData"></app-simulation-targeting>
         </div>
     </div>
-    <footer class="footer" [ngClass]="currentFormConfig && !id ? 'footer-top-border' : ''" *ngIf="activeWizardTab && activeWizardTab.controlType && activeWizardTab.controlType === 'basicDetailsComponent'">
+    <footer class="footer" [ngClass]="currentFormConfig && !id ? 'footer-top-border' : ''" *ngIf="activeWizardTab && activeWizardTab.controlType">
         <div class="d-flex justify-content-end" style="bottom:0;right: 0;left: 0;">
             <button type="button" [disabled]="!isFormValid || isCreateEditSimulation" *ngIf="currentFormConfig && !id"
                 class="btn btn-primary btn-block btn-md sbh-14" (click)="onSubmit()">Create

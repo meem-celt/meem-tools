@@ -145,7 +145,6 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         data['dimension'] = this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0] ? this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0]['id'] : null;
         if (data['dimension']) {
           const adServer = this.adServerData.filter(el => (el.name).toLowerCase() === (data['ad_server']).toLowerCase());
-
           if (adServer && adServer[0]) {
             data['ad_server'] = adServer[0]['id'] ? adServer[0]['id'] : '';
           } else {
@@ -158,9 +157,13 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
             data['date'] = data['startDate'].split(',')[0];
           }
 
+          if (data['targetingJSON']) {
+            delete data['targetingJSON'];
+          }
+
           let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
           data['targeting_dict'] = wizardProcessed && wizardProcessed['targetingJSON'] ? wizardProcessed['targetingJSON'] : {};
-          if(data['targetingJSON']) {
+          if (data['targetingJSON']) {
             data['targeting_dict'] = data['targetingJSON'];
           }
 
@@ -185,7 +188,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           });
         }
       } else {
-        if(this.isSaveWizardData) {
+        if (this.isSaveWizardData) {
           sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(data));
           this.switchBetweenTabs(this.activeWizardTabs, this.currentActiveIndex);
           this.isSaveWizardData = false;
@@ -205,9 +208,14 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
   }
 
   onSubmit() {
-    this.submit = true;
     this.isCreateEditSimulation = true;
     this.submitTargeting.emit(true);
+    if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
+      let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+      this.saveProcessedData(wizardProcessed);
+    } else {
+      this.submit = true;
+    }  
   }
 
   updateDataOnTabsSwitch(prevWizardTab, currentActiveWizard , i) {
