@@ -1,8 +1,7 @@
 <app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div id="line-item-targeting-wrapper simulation-border" class="white-background row rounded m-0 h-100"
-    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : isSimulationTargeting,
-    'd-none': isFormDisplayDataHidden}" *ngIf="loaded">
+    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : isSimulationTargeting}" *ngIf="loaded">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
@@ -38,7 +37,7 @@
                     </div>
                     <div *ngIf="isSimulationTargeting">
                         <span class="t-12 fw-400 pb-color mr-4 cursor" (click)="resetForm()">Clear All</span>
-                        <span class="icon2-cross ml-auto mr-2 ic-12 cursor cg-color" (click)="isFormDisplayDataHidden=true"></span>
+                        <span class="icon2-cross ml-auto mr-2 ic-12 cursor cg-color" (click)="isFormDisplayDataHidden.emit(true)"></span>
                     </div>
                 </div>
                 <div class="btn-group" dropdown *ngIf="presetShowDropDown">

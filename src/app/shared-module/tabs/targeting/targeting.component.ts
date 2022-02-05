@@ -22,6 +22,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Output() public processedTargetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
   @Output() public disableUpdate = new EventEmitter<boolean>();
+  @Output() public isFormDisplayDataHidden = new EventEmitter<boolean>();
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -62,7 +63,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   disabled = false;
   isLoadOnce = false;
   isTargeting:boolean = true;
-  isFormDisplayDataHidden = false;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -77,7 +77,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
     this.dataShare.getTargetingTabSelected().subscribe(res => {
       if(res) {
-        this.isFormDisplayDataHidden = false;
+        this.isFormDisplayDataHidden.emit(false);
         this.onTabSelect(res['code'],res['name']);
         this.getSubmissionData();
       }

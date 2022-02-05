@@ -15,7 +15,8 @@
                 [isSimulationTargeting]="true" (targetingDataChange)="submitForm($event)"
                 (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 targeting mx-0 px-0"
                 [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit"
-                [style.left.px]="basicFormWidth" [style.height.px]="basicFormHeight">
+                [style.left.px]="basicFormWidth" [style.height.px]="basicFormHeight"
+                (isTargetingDisplayDataHidden)="checkIfTargetingHidden($event)" [ngClass]="{'hide-targeting d-none': isTargetingHidden}">
             </app-simulation-targeting-form>
             <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page">
                 <div class="d-flex col flex-column pr-0">

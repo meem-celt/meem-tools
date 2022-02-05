@@ -15,6 +15,7 @@ export class SimulationTargetingFormComponent implements OnInit {
 
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public targetingLoad = new EventEmitter<boolean>();
+  @Output() public isTargetingDisplayDataHidden = new EventEmitter<boolean>();
   server: string;
   data: any;
   isTargeting = false;
@@ -77,5 +78,3 @@ export class SimulationTargetingFormComponent implements OnInit {
   }
 
 }
-
-

@@ -34,6 +34,7 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
   @ViewChild('basicFormRef') basicFormRef: ElementRef;
   basicFormWidth = 0;
   basicFormHeight = 0;
+  isTargetingHidden = false;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router) {
@@ -53,7 +54,7 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
         sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
         sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
       }
-    }); 
+    });
   }
 
   ngOnInit(): void {
@@ -94,6 +95,7 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
         this.simulationTargetingData = event['targetingData'];
         this.simulationTargetingWizardProcessed = event['targetingProcessedData'];
       }
+      this.isTargetingHidden = this.isTargetingComponent ? false : true;
     }
   }
 
@@ -172,4 +174,7 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
     sessionStorage.removeItem("simulationWizardProcessed");
   }
 
+  checkIfTargetingHidden(event) {
+    this.isTargetingHidden = event;
+  }
 }
