@@ -281,7 +281,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                     }
                   };
                   const url = this.currentFormConfig.meta['setValueBasedOnKeysValue']['url'];
-                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1').subscribe(res => {
+                  this.service.getBaseURL(url + change[0]['id'] + '/?' + this.service.toQueryParams(params) + '&depth=1&show_all_fields=true&get_raw_processed=true').subscribe(res => {
                     if (res) {
                       let formattedResult = {};
                       if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']) {
@@ -299,9 +299,11 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                       this.simulationDetailsData = wizard;
                       this.dataManagedExternal = true;
 
-                      if (wizard && wizard['targetingJSON']) {
-                       let targetingInfo = { 'targetingData': wizard['targetingJSON'], 'targetingProcessedData': wizardProcessed['targetingJSON'] };
+                      if (wizard && wizard['targetingJSON'] && wizard['targetingJSON']['raw']) {
+                       let targetingInfo = { 'targetingData': wizard['targetingJSON']['raw'], 'targetingProcessedData': wizard['targetingJSON']['processed'] };
                        this.targetingInfo.emit(targetingInfo);
+                       wizard['targetingJSON'] = wizard['targetingJSON']['raw'];
+                       wizardProcessed['targetingJSON'] = wizardProcessed['targetingJSON']['processed'];
                       }
                       sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
                       sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
