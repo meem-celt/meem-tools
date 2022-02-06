@@ -15,9 +15,17 @@ export class SimulationComponent implements OnInit {
   title = 'Simulation';
   datatableFilterParams = {};
   page = DatatableConfig.SIMULATION;
+  currentTabOnLoad;
   constructor(private dataShare: DataShareService,
     private router: Router,
-    private breadcrumbService: BreadcrumbService) { }
+    private breadcrumbService: BreadcrumbService) {
+    if (this.router && this.router.getCurrentNavigation()) {
+      if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
+        this.currentTabOnLoad = this.router.getCurrentNavigation().extras.state.currentTabOnLoad;
+        console.log(this.currentTabOnLoad)
+      }
+    }
+  }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'simulation', 'title': this.title });

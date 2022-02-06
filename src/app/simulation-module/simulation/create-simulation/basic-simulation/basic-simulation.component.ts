@@ -196,7 +196,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
             if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
               this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
             }
-            this.router.navigate(['/simulation']);
+            this.router.navigate(['/simulation'], { state: { currentTabOnLoad: wizard['dimension'] }});
           }, err => {
             this.isCreateEditSimulation = false;
           });

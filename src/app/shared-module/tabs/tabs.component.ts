@@ -37,6 +37,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public loopValue = [];
   @Input() public isSimulationTargeting: Boolean = false;
   @Input() public simulationData;
+  @Input() public currentTabOnLoad;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
@@ -670,7 +671,17 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           if (this.currentTab && this.data.includes(this.currentTab)) {
             this.loadTab(this.currentTab);
           } else {
-            this.loadTab(this.data[0]);
+            // load specific tab initially
+            if(this.currentTabOnLoad) {
+               const index = this.data.findIndex(el => el.displayName === this.currentTabOnLoad);
+               if(index > -1) {
+                this.loadTab(this.data[index]);
+               } else {
+                this.loadTab(this.data[0]);
+               }
+            } else {
+              this.loadTab(this.data[0]);
+            }
           }
         }
       }
