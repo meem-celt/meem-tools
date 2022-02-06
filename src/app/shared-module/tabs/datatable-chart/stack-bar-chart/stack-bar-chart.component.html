@@ -3,15 +3,38 @@
 <div class="white-background row rounded m-0" *ngIf="initialLoad">
     <div class="loadingAnim stack-bar-chart-wrapper">
         <app-chart-details [currentTab]="currentTab" [chartTab]="true" [externalData]="externalData"
-            class="simulation-wrapper" (expandable)="isExpandableEvent($event)" [expand]="isExpandable"></app-chart-details>
+            class="simulation-wrapper" (expandable)="isExpandableEvent($event)" [expand]="isExpandable">
+        </app-chart-details>
         <hr>
-        <div *ngIf="resultEmpty"
-            class="container h-100 text-center d-flex align-items-center justify-content-center flex-column">
-            <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3" />
-            <br />
-            <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this section.</span>
+        <div class="" *ngIf="!resultArrived" style="min-height: 600px;">
+            <div class="position-absolute spinner">
+                <div class="d-flex text-center align-items-center">
+                    <span class="spinner-border text-primary align-middle"></span>
+                </div>
+            </div>
         </div>
-        <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
-            [events]="revenueGraphEvents"></x-chartist>
+        <div *ngIf="resultArrived" class="h-100">
+            <div *ngIf="resultEmpty"
+                class="container h-75 text-center d-flex align-items-center justify-content-center flex-column">
+                <img src="assets/images/DashboardEmptyState.svg" alt="Dashboard Empty" class="mb-3" />
+                <br />
+                <span class="t-10 cg-color">Unfortunately, there is no data available to be shown in this
+                    section.</span>
+            </div>
+            <a class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')"
+                [ngClass]="disablePreviousRangeButton ? 'cursor-disabled op5' : 'cursor op1'">
+                <a class="graph-previous-date-range">
+                    <span
+                        class="icon2-chevron-left w-color chart-control-round bd-color p-2 d-flex align-items-center justify-content-center"></span>
+                </a>
+            </a>
+            <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
+                [events]="revenueGraphEvents"></x-chartist>
+            <a class="graph-next-date-range" (click)="actionPerformed('nextDateRange')"
+                [ngClass]="disableNextRangeButton ? 'cursor-disabled op5' : 'cursor op1'">
+                <span
+                    class="icon2-chevron-right w-color chart-control-round p-2 d-flex align-items-center justify-content-center"></span>
+            </a>
+        </div>
     </div>
 </div>

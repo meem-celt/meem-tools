@@ -316,6 +316,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                        wizard['targetingJSON'] = wizard['targetingJSON']['raw'];
                        wizardProcessed['targetingJSON'] = wizardProcessed['targetingJSON']['processed'];
                       }
+                      this.dataManagedExternal = true;
                       sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
                       sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
                       if(this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys']) {

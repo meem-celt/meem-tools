@@ -37,9 +37,8 @@
                     }}</span>
             </div>
         </div>
-        <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart"
-            *ngIf="chartTab" (click)="isShowTerminologyComponent = !isShowTerminologyComponent">
-            <div class="icon3-info fs-16 mr-3 cursor"></div>
+        <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart" *ngIf="chartTab">
+            <div class="icon3-info fs-16 mr-3 cursor" (click)="isShowTerminologyComponent = !isShowTerminologyComponent"></div>
             <a *ngIf="isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5 mt-1"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>

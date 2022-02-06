@@ -73,6 +73,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       .subscribe(result => {
         if (result) {
           this.setValueOnChange();
+        } else {
+          this.valueDropDown = {};
+          this.initial_state = true;;
         }
       });
 

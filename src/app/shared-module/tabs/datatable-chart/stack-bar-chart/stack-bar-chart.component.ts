@@ -8,7 +8,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import * as ChartistTooltip from '../../../../../assets/js/chartist-plugin-tooltip';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns';
+import { addDays, differenceInCalendarDays, format, sub, subDays, toDate } from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 
 import * as ChartistVerticalHint from '../../../../../assets/js/chartist-plugin-verticalhint';
@@ -123,11 +123,16 @@ export class StackBarChartComponent implements OnInit {
 
 
   tooltipOffset: Number = -112;
-  currentMax: number = 0;
+  currentMax: number = 15;
   startDateRange;
   endDateRange;
+  currentStartDateRange;
+  currentEndDateRange;
   revenueGraphLabels = [];
   XAxisLabelMonth;
+  disableNextRangeButton = false;
+  disablePreviousRangeButton = true;
+  resultArrived = false;
 
   constructor(private apiService: ApiService,
     private utilsService: UtilsService,
@@ -145,47 +150,68 @@ export class StackBarChartComponent implements OnInit {
       if (this.currentTab.meta && this.currentTab.meta['chartParams']) {
         this.initialLoad = true;
         this.passedParams = this.currentTab.meta['chartParams'];
-        this.getMetricData();
+        if (this.pageId && this.externalData) {
+          if (this.passedParams && this.passedParams['report_parameters']) {
+            this.startDateRange = this.externalData['startDate'];
+            this.endDateRange = this.externalData['endDate'];
+            if (this.currentTab.meta['chartColorParams']) {
+              if (typeof (this.currentTab.meta['chartColorParams'] === 'Object')) {
+                Object.keys(this.currentTab.meta['chartColorParams']).forEach(key => {
+                  document.documentElement.style.setProperty(`--${key}`, this.currentTab.meta['chartColorParams'][key]);
+                });
+              }
+            }
+           
+           let nextDateRangeValue = addDays(toDate(new Date(this.startDateRange)), Number(this.currentMax) - 1);
+           let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(nextDateRangeValue)));
+           if(diff <= 0) {
+            this.disableNextRangeButton = true;
+           }
+           this.getMetricData(this.startDateRange, this.endDateRange);
+          }
+        }    
+        
       }
     }
   }
 
-  getMetricData() {
+  getMetricData(startDateRange, endDateRange) {
     if (this.pageId && this.externalData) {
       if (this.passedParams && this.passedParams['report_parameters']) {
-        this.startDateRange = this.externalData['startDate'];
-        this.endDateRange = this.externalData['endDate'];
-        if (this.currentTab.meta['chartColorParams']) {
-          if (typeof (this.currentTab.meta['chartColorParams'] === 'Object')) {
-            Object.keys(this.currentTab.meta['chartColorParams']).forEach(key => {
-              document.documentElement.style.setProperty(`--${key}`, this.currentTab.meta['chartColorParams'][key]);
-            });
-          }
-        }
+        this.resultArrived = false;
+        this.initialLoad = true;
         let report_parameters = this.utilsService.setMetricParamsForSimulation(this.passedParams, this.externalData);
         this.metricsArr = report_parameters['report_parameters'] && report_parameters['report_parameters']['metrics'] ? report_parameters['report_parameters']['metrics'] : [];
+        if (report_parameters && report_parameters['report_parameters']['date_range']) {
+          report_parameters['report_parameters']['date_range']['start_date'] = startDateRange;
+          report_parameters['report_parameters']['date_range']['end_date'] = endDateRange;
+        }
+        this.revenueGraphData.series = [];
+        this.revenueGraphData.labels = [];
+        this.revenueGraphLabels = [];
         this.apiService.getSimulationMetricData(report_parameters).subscribe(res => {
-          this.initialLoad = true;
+          this.resultArrived = true;
           if (res && res.results && Array.isArray(res.results)) {
             if (res.results.length === 0) {
               this.resultEmpty = true;
             } else {
               res.results = res.results.reverse();
               this.resultEmpty = false;
-              let dateRangeCount = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
+              let dateRangeCount = (differenceInCalendarDays(new Date(endDateRange), new Date(startDateRange)) + 1);
               let newGraphLabels = [];
               /* If this is the first graph, add labels */
               if (this.revenueGraphData.labels.length === 0) {
                 // Get the current year and add all days.
                 for (let i = 0; i <= dateRangeCount - 1; i++) {
-                  let date = new Date(this.endDateRange);
+                  let date = new Date(endDateRange);
                   let label = sub(new Date(date), { days: i });
                   this.revenueGraphLabels.push(format(label, 'yyyy-MM-dd'));
                   newGraphLabels.push(format(label, 'yyyy-MM-dd'));
                 }
-                this.revenueGraphData.labels = (newGraphLabels.reverse()).slice(0, this.isExpandable ? dateRangeCount : 15);
-                this.revenueGraphLabels = (this.revenueGraphLabels.reverse()).slice(0, this.isExpandable ? dateRangeCount : 15);;
-
+                this.revenueGraphData.labels = (newGraphLabels.reverse()).slice(0, this.isExpandable ? this.currentMax : this.currentMax);
+                this.revenueGraphLabels = (this.revenueGraphLabels.reverse()).slice(0, this.isExpandable ? this.currentMax : this.currentMax);;
+                this.currentStartDateRange = this.revenueGraphLabels[0];
+                this.currentEndDateRange = this.revenueGraphLabels[this.revenueGraphLabels.length - 1];
               }
               let revenueGraphList = [];
               for (let i = 0; i <= this.metricsArr.length - 1; i++) {
@@ -205,7 +231,6 @@ export class StackBarChartComponent implements OnInit {
                 }
               });
               this.revenueGraphData.series = revenueGraphList;
-
               // Temp array of all values to get max currency
               let temp = [];
               this.revenueGraphData.series.forEach(series => {
@@ -302,6 +327,41 @@ export class StackBarChartComponent implements OnInit {
     }
   }
 
+  getFormValue(date_range) {
+    return new Date(date_range[0].getTime() - date_range[0].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0] + "," + new Date(date_range[1].getTime() - date_range[1].getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+  }
+
+  actionPerformed(dir) {
+    if (dir === 'prevDateRange') {
+      if(!this.disablePreviousRangeButton) {
+        this.disableNextRangeButton = false;
+        let date_range_value;
+        date_range_value = [subDays(toDate(new Date(this.currentStartDateRange)), Number(this.currentMax) - 1), toDate(new Date(this.currentStartDateRange))];
+        date_range_value = date_range_value.slice();
+        let startDateRange = this.getFormValue(date_range_value).split(',')[0];
+        let endDateRange = this.getFormValue(date_range_value).split(',')[1];
+        if(startDateRange === this.startDateRange) {
+          this.disablePreviousRangeButton = true;
+        }
+        this.getMetricData(startDateRange, endDateRange);
+      }
+    } else if (dir === 'nextDateRange') {
+        if(!this.disableNextRangeButton) {
+          this.disablePreviousRangeButton = false;
+          let date_range_value;
+          date_range_value = [toDate(new Date(this.currentEndDateRange)), addDays(toDate(new Date(this.currentEndDateRange)), Number(this.currentMax) - 1)];
+          date_range_value = date_range_value.slice();
+          let startDateRange = this.getFormValue(date_range_value).split(',')[0];
+          let endDateRange = this.getFormValue(date_range_value).split(',')[1];
+          let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(endDateRange)));
+          if(diff < 0) {
+            this.disableNextRangeButton = true;      
+          }
+          this.getMetricData(startDateRange, endDateRange);
+        }
+    }
+  }
+
   isExpandableEvent(event) {
     this.expandable.emit(event);
     this.isExpandable = event;
@@ -309,7 +369,7 @@ export class StackBarChartComponent implements OnInit {
     this.revenueGraphData = { series: [], labels: [] };
     this.revenueGraphLabels = [];
     this.resultEmpty = true;
-    this.getMetricData();
+    this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
   }
 
 }
