@@ -159,7 +159,25 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
   }
 
   discardSimulationCreate() {
-    this.router.navigate(['/simulation']);
+    this.dataShare.showDialogBox({
+      icon: 'icon2-warning',
+      title: 'Discard',
+      message: 'Are you sure you want to discard changes?',
+      actions: [
+        {
+          text: 'Cancel',
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: 'Discard',
+          class: "btn btn-primary sbh-14 btn-lg",
+          closeable: true,
+          onClick: () => {
+            this.router.navigate(['/simulation']);
+          }
+        }
+      ]
+    });
   }
 
   setWidthTargetingForm() {
