@@ -1,3 +1,12 @@
+@import 'voiro-color';
+
 .chart-datatable {
-   min-height: 648px;
+   min-height: 660px;
+}
+
+.discard-button {
+   right: 0;
+   background-color: $white-color;
+   border-color : $primary-blue;
+   top : -40px;
 }

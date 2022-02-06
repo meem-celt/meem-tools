@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -16,7 +16,8 @@ export class DatatableChartComponent implements OnInit {
   chartType;
   private routeSub: Subscription;
   constructor(private apiService: ApiService,
-    private route: ActivatedRoute) { }
+    private route: ActivatedRoute,
+    private router: Router) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
@@ -35,5 +36,10 @@ export class DatatableChartComponent implements OnInit {
       this.chartType = currentTab.uiElement;
     }
   }
+
+  goToSimulationPage() {
+    this.router.navigate(['/simulation']);
+  }
+
 
 }
