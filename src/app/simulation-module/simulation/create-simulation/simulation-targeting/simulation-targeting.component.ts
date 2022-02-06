@@ -511,9 +511,11 @@ export class SimulationTargetingComponent implements OnInit {
       if (tagPart) {
         Object.keys(tagPart).forEach(key => {
           let presetList = [];
-          tagPart[key].forEach(element => {
-            presetList.push(element.name)
-          });
+          if(tagPart[key]) {
+            tagPart[key].forEach(element => {
+              presetList.push(element.name)
+            });
+          }
           if (presetList && presetList.length > 0) {
             count += presetList.length;
             tableContructBody += `
@@ -527,9 +529,11 @@ export class SimulationTargetingComponent implements OnInit {
       if (geoTargeting) {
         Object.keys(geoTargeting).forEach(key => {
           let presetList = [];
-          geoTargeting[key].forEach(element => {
-            presetList.push(element.name)
-          });
+          if(geoTargeting[key]) {
+            geoTargeting[key].forEach(element => {
+              presetList.push(element.name)
+            });
+          }
           const filteredArr = presetList.reduce((acc, current) => {
             const x = acc.find(item => item === current);
             if (!x) {
