@@ -176,8 +176,8 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
             delete data['targetingJSON'];
           }
 
-          let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
-          data['targeting_dict'] = wizardProcessed && wizardProcessed['targetingJSON'] ? wizardProcessed['targetingJSON'] : {};
+          let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
+          data['targeting_dict'] = wizard && wizard['targetingJSON'] ? wizard['targetingJSON'] : {};
           if (data['targetingJSON']) {
             data['targeting_dict'] = data['targetingJSON'];
           }
