@@ -176,10 +176,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
           }
 
           let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
-          data['targeting_dict'] = wizard && wizard['targetingJSON'] ? wizard['targetingJSON'] : {};
-          if (data['targetingJSON']) {
-            data['targeting_dict'] = data['targetingJSON'];
-          }
+          data['targeting_dict'] = this.simulationTargetingData;
 
           this.service.createSimulation(data).subscribe(res => {
             this.isCreateEditSimulation = false;
