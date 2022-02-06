@@ -60,7 +60,9 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     if(this.id && this.simulationDetailsData && this.simulationDetailsData['name']) {
        this.title = this.simulationDetailsData['name'];
+       delete this.simulationDetailsData['id'];
     }
+  
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
     const wizardData = this.id && this.simulationDetailsData ? this.simulationDetailsData : {};

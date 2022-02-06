@@ -99,6 +99,12 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         this.activeTab = this.wizardTabs[i].name;
         let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
         let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
+        if(Object.keys(wizard).length === 0 && Object.keys(this.simulationTargetingData).length === 0) {
+          console.log(this.activeWizardTab.meta)
+          if(this.activeWizardTab && this.activeWizardTab.meta && this.activeWizardTab.meta['setInitialData']) {
+              this.setInitialData(this.activeWizardTab.meta['setInitialData'], wizard, wizardProcessed);
+          }
+        }
         if (wizard && !wizard['targetingJSON'] && this.simulationTargetingData) {
           wizard['targetingJSON'] = this.simulationTargetingData;
           wizardProcessed['targetingJSON'] = this.simulationTargetingWizardProcessed;
@@ -131,6 +137,15 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         this.submit = false;
         this.getActiveFormTab.emit(this.activeWizardTab);
     }
+  }
+
+  setInitialData(metaData, wizard, wizardProcessed) {
+     if(metaData && Object.keys(metaData).length > 0) {
+      Object.keys(metaData).forEach(metaKey => {
+        Object.keys(metaData)
+        wizard[metaKey] = wizardProcessed[metaKey] = metaData[metaKey];
+      });
+     }
   }
 
   saveProcessedData(data) {
