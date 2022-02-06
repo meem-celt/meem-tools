@@ -164,21 +164,20 @@ export class FormUtilService {
     async setFormType(buttonConfig: any) {
         const route = this.router.url.split('/');
         const id = route[route.length - 1];
-        const param = buttonConfig['meta']['checkFormType']['param'].join(',');
+        const param = buttonConfig['meta']['checkFormType']['param'];
         const url = buttonConfig['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
         let typeConfig = buttonConfig;
 
         await this.api.getBaseURL(url).toPromise().then(result => {
             if (result && result.results) {
-                const type = result.results[0].lineitem_type;
+                const type = result.results[0][param];
                 let config = buttonConfig['meta']['checkFormType']['formTypeMapping'].find((el: any) => el.value === type);
 
                 if (config) {
-                    buttonConfig.type = config.type;
-                    buttonConfig.key = config.key;
-                    buttonConfig.name = config.name;
-                    buttonConfig.formName = config.formName;
-                    typeConfig = buttonConfig;
+                    typeConfig.type = config.type;
+                    typeConfig.key = config.key;
+                    typeConfig.name = config.name;
+                    typeConfig.formName = config.formName;
                 }
             }
         });
