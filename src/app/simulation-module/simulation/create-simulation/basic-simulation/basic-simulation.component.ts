@@ -303,15 +303,16 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
                         if (mappingObj && typeof (mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
                           let newMappingObj = Utility.renameKeyWithNewName(mappingObj, res);
                           res = { ...res, ...newMappingObj };
+                          Object.keys(mappingObj).forEach(key => {
+                            delete res[key];
+                          });
                         }
                       }
-
                       formattedResult = { ...formattedResult, ...res };
                       delete formattedResult['id'];
                       wizard = { ...wizard, ...formattedResult };
                       wizardProcessed = { ...wizardProcessed, ...formattedResult };
                       this.simulationDetailsData = wizard;
-                      this.dataManagedExternal = true;
                       if (wizard && wizard['targetingJSON'] && wizard['targetingJSON']['raw']) {
                        let targetingInfo = { 'targetingData': wizard['targetingJSON']['raw'], 'targetingProcessedData': wizard['targetingJSON']['processed'] };
                        this.targetingInfo.emit(targetingInfo);
