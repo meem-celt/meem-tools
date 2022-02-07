@@ -49,6 +49,10 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
       if (this.tabMeta.hasOwnProperty('targetingType') && this.tabMeta['targetingType']) {
         this.targetingType = undefined;
         this.preset = this.tabMeta['targetingType'];
+      } else {
+        if (this.tabMeta.hasOwnProperty('type') && this.tabMeta['type']) {
+          this.targetingType = this.tabMeta['type'];;
+        }
       }
     }
   }
