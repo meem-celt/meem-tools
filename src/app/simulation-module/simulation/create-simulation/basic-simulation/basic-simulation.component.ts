@@ -1,7 +1,7 @@
-import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Route, Router } from '@angular/router';
-import { combineLatest } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -14,7 +14,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './basic-simulation.component.html',
   styleUrls: ['./basic-simulation.component.scss']
 })
-export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChanges {
+export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
   @Input() buttonConfig;
   @Input() simulationTargetingData;
   @Input() simulationTargetingWizardProcessed;
@@ -44,6 +44,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   isSaveWizardData = false;
   forecastDimensions = [];
   dataManagedExternal = false;
+  changeTypeListnerSubscriber: Subscription;
+  changeDimensionListnerSubscriber: Subscription;
 
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
@@ -264,7 +266,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           }
         });
         if (event && isListnerFormValid) {
-          combineLatest(lookUpkeysChangeListner)
+          this.changeTypeListnerSubscriber = combineLatest(lookUpkeysChangeListner)
             .pipe(debounceTime(500))
             .subscribe(async (change) => {
               if (change) {
@@ -358,7 +360,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           }
         });
         if (event && isListnerFormValid) {
-          combineLatest(lookUpkeysChangeListner)
+          this.changeDimensionListnerSubscriber = combineLatest(lookUpkeysChangeListner)
             .pipe(debounceTime(500))
             .subscribe(async (change) => {
               if (change) {
@@ -398,6 +400,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     });
     return forecastingDimensions;
   }
+
   async getLineItemTargeting(id, dimension) {
     let lineItemtargeting = {};
     if (dimension === 'Inventory') {
@@ -408,5 +411,10 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       });
     }
     return lineItemtargeting;
+  }
+
+  ngOnDestroy() {
+    if(this.changeTypeListnerSubscriber) { this.changeTypeListnerSubscriber.unsubscribe(); }
+    if(this.changeDimensionListnerSubscriber) { this.changeDimensionListnerSubscriber.unsubscribe(); }
   }
 } 
