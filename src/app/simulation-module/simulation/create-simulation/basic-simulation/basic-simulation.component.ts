@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Route, Router } from '@angular/router';
 import { combineLatest } from 'rxjs';
@@ -14,7 +14,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './basic-simulation.component.html',
   styleUrls: ['./basic-simulation.component.scss']
 })
-export class BasicSimulationComponent implements OnInit, OnChanges {
+export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChanges {
   @Input() buttonConfig;
   @Input() simulationTargetingData;
   @Input() simulationTargetingWizardProcessed;
@@ -52,6 +52,7 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
     private utilService: UtilsService,
     private service: ApiService,
     private fieldCS: FieldControlService,
+    private cdr : ChangeDetectorRef,
     private router: Router) {
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -70,6 +71,10 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
       this.pageName = changes.buttonConfig.currentValue['formName'];
       this.getFormData();
     }
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
   }
 
   getFormData() {

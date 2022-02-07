@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
@@ -6,7 +6,7 @@ import { Utility } from 'src/app/_helper/utils';
   templateUrl: './simulation-targeting-form.component.html',
   styleUrls: ['./simulation-targeting-form.component.scss']
 })
-export class SimulationTargetingFormComponent implements OnInit {
+export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   @Input() targetingData = {};
   @Input() targetingType: string = 'simulation';
   @Input() submit;
@@ -22,7 +22,7 @@ export class SimulationTargetingFormComponent implements OnInit {
   dataPickUpKey: string;
   preset: string;
 
-  constructor() { }
+  constructor(private cdr : ChangeDetectorRef) { }
   
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('simulationWizard'));
@@ -51,6 +51,10 @@ export class SimulationTargetingFormComponent implements OnInit {
         this.preset = this.tabMeta['targetingType'];
       }
     }
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
   }
 
   submitForm(event) {

@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
@@ -13,7 +13,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
     class: 'd-flex container-fluid'
   }
 })
-export class CreateSimulationComponent implements OnInit, OnDestroy {
+export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestroy {
   title = 'Create Simulation';
   activeFormTab;
   page;
@@ -37,7 +37,8 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
   isTargetingHidden = false;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
-    private router: Router) {
+    private router: Router,
+    private cdr : ChangeDetectorRef) {
     if (this.router && this.router.getCurrentNavigation()) {
       if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
         this.buttonConfig = this.router.getCurrentNavigation().extras.state.formGroupConfig;
@@ -78,6 +79,10 @@ export class CreateSimulationComponent implements OnInit, OnDestroy {
     sessionStorage.setItem("simulationWizard", JSON.stringify(wizardData));
     sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardData));
     this.setDatatablePageConfig();
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
   }
 
   getActiveFormTab($event) {
