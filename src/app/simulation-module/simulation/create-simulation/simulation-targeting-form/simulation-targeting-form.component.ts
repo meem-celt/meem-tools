@@ -8,7 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   @Input() targetingData = {};
-  @Input() targetingType: string = 'simulation';
+  @Input() targetingType;
   @Input() submit;
   @Input() tabMeta;
   @Input() isSimulationTargeting = false;
@@ -46,12 +46,15 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
     }
     if (changes && changes.tabMeta && changes.tabMeta.currentValue) {
       this.tabMeta = changes.tabMeta.currentValue;
-      if (this.tabMeta.hasOwnProperty('targetingType') && this.tabMeta['targetingType']) {
-        this.targetingType = undefined;
-        this.preset = this.tabMeta['targetingType'];
-      } else {
-        if (this.tabMeta.hasOwnProperty('type') && this.tabMeta['type']) {
-          this.targetingType = this.tabMeta['type'];;
+      if (this.tabMeta.hasOwnProperty('type') && this.tabMeta['type'] && this.tabMeta['dimension']) {
+        switch (this.tabMeta['dimension']) {
+          case ('Inventory'):
+            this.targetingType = undefined;
+            this.preset = this.tabMeta['type'];
+            return;
+          case ('Goal'):
+            this.targetingType = this.tabMeta['type'];
+            return;
         }
       }
     }

@@ -8,7 +8,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class SimulationTargetingComponent implements OnInit {
   @Input() targetingData = {};
-  @Input() targetingType: string = 'simulation';
+  @Input() targetingType;
   @Input() submit;
   @Input() tabMeta;
   @Input() isSimulationTargeting = false;
@@ -25,6 +25,7 @@ export class SimulationTargetingComponent implements OnInit {
   dataCountStates = {};
   summaryData = [];
   loaded = false;
+  dimension;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
@@ -36,7 +37,7 @@ export class SimulationTargetingComponent implements OnInit {
         this.form = res['form']
         this.formValues = res['formValues']
         this.activeTabName = res['activeTabName'];
-        if(res['reloadTargeting']) {
+        if (res['reloadTargeting']) {
           this.dataCountStates = {};
         }
       }
@@ -45,7 +46,17 @@ export class SimulationTargetingComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.simulationTargetingData && changes.simulationTargetingData.currentValue !== undefined) {
-      this.getSummaryPaneData(changes.simulationTargetingData.currentValue);
+      if (this.tabMeta.hasOwnProperty('type') && this.tabMeta['type'] && this.tabMeta['dimension']) {
+        this.dimension = this.tabMeta['dimension'];
+        switch (this.tabMeta['dimension']) {
+          case ('Inventory'):
+            this.setLineItemSummaryTargetingData(changes.simulationTargetingData.currentValue);
+            return;
+          case ('Goal'):
+            this.getSummaryPaneData(changes.simulationTargetingData.currentValue);
+            return;
+        }
+      }
     }
   }
 
@@ -58,7 +69,7 @@ export class SimulationTargetingComponent implements OnInit {
   }
 
   onTabSelect(code, name) {
-    this.dataShare.toggleTargetingTabSelected({ 'code': code, 'name': name , 'disableTargeting' : this.id ? true : false  });
+    this.dataShare.toggleTargetingTabSelected({ 'code': code, 'name': name, 'disableTargeting': this.id ? true : false });
   }
 
   isTabActive(formName) {
@@ -263,12 +274,27 @@ export class SimulationTargetingComponent implements OnInit {
     return tableConstruct;
   }
 
+  setGoalTargetingHTML(targetingData, tableConstructBody, header) {
+    let presetList = [];
+    targetingData.forEach(element => {
+      presetList.push(element.name)
+    });
+    if (presetList && presetList.length > 0) {
+      tableConstructBody += `
+        <div class="d-flex my-3 flex-row">
+          <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">${header}</div>
+          <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+        </div>`;
+    }
+    return tableConstructBody;
+  }
+
   getGenericPresetTableData(presetName, presetDetails, included = true, excluded = true, sendTableBody = false) {
     if (presetDetails.hasOwnProperty('displayName')) {
       presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
     }
-    let tableContruct = ""
-    let tableContructBody = ""
+    let tableContruct = "";
+    let tableConstructBody = "";
     let count = 0;
     if (included && excluded) {
       let keyValue;
@@ -277,17 +303,17 @@ export class SimulationTargetingComponent implements OnInit {
       let geoTargeting = {};
       let targetingDataDict = {};
       let mappingTargetingKeys = {
-        'included' : 'includedPreset',
-        'excluded' : 'excludedPreset',
-        'allowedAdUnits' : 'allowedAdUnits',
-        'allowedPlacements' : 'allowedPlacements',
-        'deniedAdUnits' : 'deniedAdUnits',
-        'allowed' : 'allowedPreset',
-        'denied' : 'deniedPreset',
-        'targetedPositions' : 'videoPositions',
-        'allOf' : 'allOf',
-        'atleastOneOf' : 'atleastOneOf',
-        'noneOf' : 'noneOf'
+        'included': 'includedPreset',
+        'excluded': 'excludedPreset',
+        'allowedAdUnits': 'allowedAdUnits',
+        'allowedPlacements': 'allowedPlacements',
+        'deniedAdUnits': 'deniedAdUnits',
+        'allowed': 'allowedPreset',
+        'denied': 'deniedPreset',
+        'targetedPositions': 'videoPositions',
+        'allOf': 'allOf',
+        'atleastOneOf': 'atleastOneOf',
+        'noneOf': 'noneOf'
       }
       for (let key in presetDetails) {
         const geoKeys = ['allowedCountries', 'allowedRegions', 'allowedCities', 'deniedCountries', 'deniedRegions', 'deniedCities'];
@@ -298,12 +324,13 @@ export class SimulationTargetingComponent implements OnInit {
         });
 
         Object.keys(mappingTargetingKeys).forEach(dictKey => {
-          if(key.includes(dictKey) && 
+          if (key.includes(dictKey) &&
             (key === 'allOf' || key === 'atleastOneOf' || key === 'noneOf')) {
             tagPart[dictKey] = presetDetails.dictKey;
-          } else if(key.includes(dictKey)) {
-            targetingDataDict[mappingTargetingKeys[dictKey]] = presetDetails[key];
-          } else if(key === dictKey) {
+          } else if (key === 'allowedAdUnits' || key === 'allowedPlacements' || key === 'deniedAdUnits') {
+            targetingDataDict[mappingTargetingKeys[key]] = presetDetails[key];
+          } else if ((key.includes(dictKey) || key === dictKey) &&
+            (key !== 'allowedAdUnits' && key !== 'allowedPlacements' && key !== 'deniedAdUnits')) {
             targetingDataDict[mappingTargetingKeys[dictKey]] = presetDetails[key];
           }
         });
@@ -320,106 +347,36 @@ export class SimulationTargetingComponent implements OnInit {
       }
 
       if (targetingDataDict['includedPreset']) {
-        let presetList = []
-        targetingDataDict['includedPreset'].forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          count += presetList.length;
-          tableContructBody += `
-            <div class="d-flex my-3 flex-row">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">INCLUDED</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
+        count += targetingDataDict['includedPreset'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['includedPreset'], tableConstructBody, 'INCLUDED');
       }
       if (targetingDataDict['excludedPreset']) {
-        let presetList = []
-        targetingDataDict['excludedPreset'].forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          count += presetList.length;
-          tableContructBody += `
-            <div class="d-flex my-3 flex-row">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">EXCLUDED</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
+        count += targetingDataDict['excludedPreset'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['excludedPreset'], tableConstructBody, 'EXCLUDED');
       }
       if (targetingDataDict['allowedAdUnits']) {
-        let presetList = []
-        targetingDataDict['allowedAdUnits'].forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          count += presetList.length;
-          tableContructBody += `
-            <div class="d-flex my-3 flex-row">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">ALLOWED AD UNITS</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
+        count += targetingDataDict['allowedAdUnits'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['allowedAdUnits'], tableConstructBody, 'ALLOWED AD UNITS');
       }
       if (targetingDataDict['deniedAdUnits']) {
-        let presetList = []
-        targetingDataDict['deniedAdUnits'].forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          count += presetList.length;
-          tableContructBody += `
-            <div class="d-flex my-3 flex-row">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">DENIED AD UNITS</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
+        count += targetingDataDict['deniedAdUnits'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['deniedAdUnits'], tableConstructBody, 'DENIED AD UNITS');
       }
       if (targetingDataDict['allowedPlacements']) {
-        let presetList = []
-        targetingDataDict['allowedPlacements'].forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          count += presetList.length;
-          tableContructBody += `
-            <div class="d-flex my-3 flex-row">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">ALLOWED PLACEMENTS</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
+        count += targetingDataDict['allowedPlacements'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['allowedPlacements'], tableConstructBody, 'ALLOWED PLACEMENTS');
       }
       if (targetingDataDict['allowedPreset']) {
-        let presetList = []
-        targetingDataDict['allowedPreset'].forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          count += presetList.length;
-          tableContructBody += `
-            <div class="d-flex my-3 flex-row">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">ALLOWED</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
+        count += targetingDataDict['allowedPreset'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['allowedPreset'], tableConstructBody, 'ALLOWED');
       }
       if (targetingDataDict['deniedPreset']) {
-        let presetList = []
-        targetingDataDict['deniedPreset'].forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          count += presetList.length;
-          tableContructBody += `
-            <div class="d-flex my-3 flex-row">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">DENIED</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
+        count += targetingDataDict['deniedPreset'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['deniedPreset'], tableConstructBody, 'DENIED');
       }
       if (targetingDataDict['videoPositions']) {
         let presetList = []
-      targetingDataDict['videoPositions'].forEach(element => {
+        targetingDataDict['videoPositions'].forEach(element => {
           if (element && element.podPositions && element.positionType) {
             let podPositions = element.podPositions;
             let positionType = element.positionType.name;
@@ -431,7 +388,7 @@ export class SimulationTargetingComponent implements OnInit {
         if (presetList && presetList.length > 0) {
           count += presetList.length;
           let videoPosText = (presetList.join(', ')).split(", ").join(",<br/>");
-          tableContructBody += `
+          tableConstructBody += `
             <div class="d-flex my-3 flex-row">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">TARGETING</div>
               <div class="t-12 d-color op8 overflow-auto text-capitalize">${videoPosText} </div>
@@ -468,9 +425,9 @@ export class SimulationTargetingComponent implements OnInit {
           count += presetList.length;
           presetList.map((preset, index) => {
             let section = 'SECTION ' + (index + 1);
-            tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0"> ${section} </div>`;
+            tableConstructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0"> ${section} </div>`;
             preset.forEach(element => {
-              tableContructBody += `
+              tableConstructBody += `
               <div class="d-flex my-3 flex-row">
                 <div class="sbh-10 ts6 l-color targeting-sub-title text-capitalize  text-nowrap col-6 px-0"> ${element.keyRel} </div>
                 <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize">${element.value} </div>
@@ -498,7 +455,7 @@ export class SimulationTargetingComponent implements OnInit {
             let targeting = 'Targeting ' + (index + 1);
             let timeText = preset[0];
             let dayPartText = preset[1];
-            tableContructBody += `
+            tableConstructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0"> ${targeting} </div>
               <div class = "d-flex flex-column">
@@ -512,14 +469,14 @@ export class SimulationTargetingComponent implements OnInit {
       if (tagPart) {
         Object.keys(tagPart).forEach(key => {
           let presetList = [];
-          if(tagPart[key]) {
+          if (tagPart[key]) {
             tagPart[key].forEach(element => {
               presetList.push(element.name)
             });
           }
           if (presetList && presetList.length > 0) {
             count += presetList.length;
-            tableContructBody += `
+            tableConstructBody += `
             <div class="d-flex my-3 flex-row">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
@@ -530,7 +487,7 @@ export class SimulationTargetingComponent implements OnInit {
       if (geoTargeting) {
         Object.keys(geoTargeting).forEach(key => {
           let presetList = [];
-          if(geoTargeting[key]) {
+          if (geoTargeting[key]) {
             geoTargeting[key].forEach(element => {
               presetList.push(element.name)
             });
@@ -545,7 +502,7 @@ export class SimulationTargetingComponent implements OnInit {
           }, []);
           if (filteredArr && filteredArr.length > 0) {
             count += filteredArr.length;
-            tableContructBody += `
+            tableConstructBody += `
             <div class="d-flex my-3 flex-row">
               <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
               <div class="t-12 d-color op8 overflow-auto">${filteredArr.join(', ')} </div>
@@ -557,28 +514,18 @@ export class SimulationTargetingComponent implements OnInit {
     else if (included && (excluded == false)) {
       let includedPreset = presetDetails.included;
       if (includedPreset) {
-        let presetList = []
-        includedPreset.forEach(element => {
-          presetList.push(element.name)
-        });
-        if (presetList && presetList.length > 0) {
-          count += presetList.length;
-          tableContructBody += `
-            <div class="d-flex my-3 flex-row">
-              <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">${presetDetails.displayName}</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
-            </div>`;
-        }
+        count += includedPreset.length;
+        tableConstructBody = this.setGoalTargetingHTML(includedPreset, tableConstructBody, presetDetails.displayName);
       }
     }
     this.dataCountStates[presetName] = count;
     if (sendTableBody) {
-      return tableContructBody;
+      return tableConstructBody;
     }
-    if (tableContructBody != "") {
+    if (tableConstructBody != "") {
       tableContruct += `<table class="table table-borderless">`;
       tableContruct += `<tbody>`;
-      tableContruct += tableContructBody
+      tableContruct += tableConstructBody
       tableContruct += `</tbody>`;
       tableContruct += `</table>`;
     }
@@ -627,8 +574,190 @@ export class SimulationTargetingComponent implements OnInit {
 
   }
 
-  setGeoTargetingDataDict(key,targeting,presetDetails) {
-      targeting[key] = presetDetails[key];
+  setGeoTargetingDataDict(key, targeting, presetDetails) {
+    targeting[key] = presetDetails[key];
   }
+
+  // line item targeting  summary
+  setLineItemSummaryData(summarydata, activePresets, lineItemDetails, dataType) {
+    summarydata.forEach(element => {
+      if (lineItemDetails[element.type.code]) {
+        if (lineItemDetails[element.type.code][dataType]) {
+          lineItemDetails[element.type.code][dataType].push(element.name);
+        } else {
+          lineItemDetails[element.type.code][dataType] = [];
+          lineItemDetails[element.type.code][dataType].push(element.name);
+        }
+      } else {
+        let summary = {
+          "displayName": element.type.name,
+          "key": element.type.code,
+        }
+        summary[dataType] = [element.name];
+        lineItemDetails[element.type.code] = summary;
+      }
+    });
+    return lineItemDetails;
+  }
+
+  setLineItemSummaryTargetingData(lineItemData) {
+    if (lineItemData && lineItemData.includedTargetingPresets) {
+      let activePresets = [];
+      let lineItemDetails = {};
+      this.setLineItemSummaryData(lineItemData.includedTargetingPresets, activePresets, lineItemDetails, 'included');
+      this.setLineItemSummaryData(lineItemData.excludedTargetingPresets, activePresets, lineItemDetails, 'excluded');
+      this.simulationTargetingData = lineItemDetails;
+    }
+  }
+
+  setGeoTableHTML(header, value) {
+    let geoTableHTML = `
+          <div class="d-flex my-3 flex-row">
+            <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">${header}</div>
+            <div class="t-12 d-color op8 overflow-auto">${value} </div>
+          </div>`;
+    return geoTableHTML;
+  }
+
+  getGeoTableData(geoTableDetails) {
+    var geoTableHTML = "";
+    var includedPreset = geoTableDetails.included;
+    var excludedPreset = geoTableDetails.excluded;
+    var cityStr = "";
+    var state = "";
+    var others = "";
+    var tempList = []
+
+    if (includedPreset) {
+      tempList = []
+      if (includedPreset && includedPreset.length > 0) {
+        others += `<span class="text-12 text-success">${includedPreset.join(", ")}</span>`
+      }
+      if (includedPreset.city && includedPreset.city.length > 0) {
+        includedPreset.city.forEach(element => {
+          tempList.push(element.name)
+        });
+        cityStr += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
+      }
+      if (includedPreset.state && includedPreset.state.length > 0) {
+        tempList = []
+        includedPreset.state.forEach(element => {
+          tempList.push(element.name)
+        });
+        state += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
+      }
+      if (includedPreset.others && includedPreset.others.length > 0) {
+        tempList = []
+        includedPreset.others.forEach(element => {
+          tempList.push(element.name)
+        });
+        others += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
+      }
+    }
+    if (excludedPreset) {
+      if (excludedPreset && excludedPreset.length > 0) {
+        others += ` | <span class="text-12 text-danger">${excludedPreset.join(", ")}</span>`
+      }
+      if (excludedPreset.city && excludedPreset.city.length > 0) {
+        tempList = []
+        excludedPreset.city.forEach(element => {
+          tempList.push(element.name)
+        });
+        cityStr += cityStr.length > 0 ? ' | ' : '';
+        cityStr += `<span class="text-12 text-danger">${tempList.join(", ")}</span>`
+      }
+      if (excludedPreset.state && excludedPreset.state.length > 0) {
+        tempList = []
+        excludedPreset.state.forEach(element => {
+          tempList.push(element.name)
+        });
+        state += state.length > 0 ? ' | ' : '';
+        state += `<span class="text-12 text-danger"> ${tempList.join(", ")}</span>`
+      }
+      if (excludedPreset.others && excludedPreset.others.length > 0) {
+        tempList = []
+        excludedPreset.others.forEach(element => {
+          tempList.push(element.name)
+        });
+        others += others.length > 0 ? ' | ' : '';
+        others += `<span class="text-12 text-danger"> ${tempList.join(", ")}</span>`
+      }
+    }
+    if (cityStr || state || others) {
+      if (cityStr) {
+        geoTableHTML += this.setGeoTableHTML('CITY', cityStr);
+      }
+      if (state) {
+        geoTableHTML += this.setGeoTableHTML('STATE', state);
+      }
+      if (others) {
+        geoTableHTML += this.setGeoTableHTML('OTHERS', others);
+      }
+    }
+    return geoTableHTML;
+  }
+
+  setLineItemTargetingHTML(presetList, displayName, tableConstructBody) {
+    if (presetList && presetList.length > 0) {
+      tableConstructBody = `
+      <div class="d-flex my-3 flex-row">
+      <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">${displayName}</div>
+      <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+      </div>`;
+    }
+    return tableConstructBody;
+  }
+
+  getLineItemGenericPresetTableData(presetDetails, included = true, excluded = true) {
+    presetDetails.displayName = presetDetails.displayName;
+    var tableContructBody = "";
+    if (included && excluded) {
+      var includedPreset = presetDetails.included;
+      var excludedPreset = presetDetails.excluded;
+      var otherPreset = presetDetails[presetDetails.displayName];
+      if (includedPreset) {
+        tableContructBody += this.setLineItemTargetingHTML(includedPreset, 'INCLUDED', tableContructBody);
+      }
+      if (excludedPreset) {
+        tableContructBody += this.setLineItemTargetingHTML(excludedPreset, 'EXCLUDED', tableContructBody);
+      }
+      if (otherPreset) {
+        tableContructBody += this.setLineItemTargetingHTML(otherPreset, presetDetails.displayName, tableContructBody);
+      }
+    }
+    else if (included && (excluded == false)) {
+      var includedPreset = presetDetails.included;
+      if (includedPreset) {
+        tableContructBody += this.setLineItemTargetingHTML(includedPreset, presetDetails.displayName, tableContructBody);
+      }
+    }
+    return tableContructBody;
+  }
+
+  getLineItemSummaryPaneData(lineItemDetails, activePresetType) {
+    let presetRelatedData = lineItemDetails[activePresetType];
+    let activePresetHTML = '';
+    switch (activePresetType) {
+      case ('geo'):
+        if (presetRelatedData) {
+          activePresetHTML = this.getGeoTableData(presetRelatedData);
+        }
+        return activePresetHTML;
+      case ('age_gender'):
+        let data = [lineItemDetails['age'], lineItemDetails['gender']]
+        data.forEach(element => {
+          if (element) {
+            activePresetHTML += this.getLineItemGenericPresetTableData(element, true, false)
+          }
+        });
+        return activePresetHTML;
+      default:
+        if (presetRelatedData) {
+          let activePresetHTML = this.getLineItemGenericPresetTableData(presetRelatedData);
+          return activePresetHTML;
+        }
+    }
+  }
+
 
 }
