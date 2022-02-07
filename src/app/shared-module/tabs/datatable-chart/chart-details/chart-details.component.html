@@ -25,12 +25,12 @@
                     class="d-color mt-1 t-12 fw-400">-</span>
                 <span *ngIf="data && data.key && data.type === 'multipleText'&& data.secondaryKey"
                     class="d-color mt-1 t-12 fw-400">{{
-                    metricData[data.key] }} / {{ metricData[data.secondaryKey] }}</span>
+                    metricData[data.key] | number:'1.0':'en-US' }} / {{ metricData[data.secondaryKey] | number:'1.0':'en-US' }}</span>
                 <span *ngIf="data && data.key && data.type === 'percentage' && data.numKey && data.denKey"
                     class="d-color mt-1 t-12 fw-400" [style.color]="getColor(metricData, data)">{{ getPercentageData(data) }}
                     %</span>
                 <span *ngIf="data && data.key && data.type === 'labels'" class="d-color mt-1 t-12 fw-400 pl-3">{{
-                    metricData[data.key]
+                    metricData[data.key] | number:'1.0':'en-US'
                     }}</span>
                 <span *ngIf="data && data.key && data.url && data.type === 'url' && extraDataFromUrls" class="d-color mt-1 t-12 fw-400 pl-3">{{
                     extraDataFromUrls[data.key]

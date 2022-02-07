@@ -312,9 +312,10 @@ export class StackBarChartComponent implements OnInit {
       }
       let metricHTML = '';
       this.metricsArr.forEach(metric => {
+        const formatedValue = (Number(NumberFormat.nFormatter(meta[metric + '__sum'], 2, this.currencyFormat, this.max_currency.si)))
         metricHTML += `<div class="d-flex flex-row justify-content-between">
                         <div class="text-nowrap sbh-10 mb-1 text-uppercase" style="color:#8C93B8">${metric}</div>
-                        <div class="text-nowrap sbh-12 fw-400 pww-color mb-1 text-right">${meta[metric + '__sum'] + ' ' + this.max_currency.symbol}</div>
+                        <div class="text-nowrap sbh-12 fw-400 pww-color mb-1 text-right">${formatedValue + ' ' + this.max_currency.symbol}</div>
                     </div>`;
       });
       let finalHTML = `<div class="d-flex flex-column">
