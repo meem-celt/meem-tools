@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LabelTooltipComponent } from './label-tooltip.component';
+import { InputLabelComponent } from './input-label.component';
 
-describe('LabelTooltipComponent', () => {
-  let component: LabelTooltipComponent;
-  let fixture: ComponentFixture<LabelTooltipComponent>;
+describe('InputLabelComponent', () => {
+  let component: InputLabelComponent;
+  let fixture: ComponentFixture<InputLabelComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LabelTooltipComponent ]
+      declarations: [ InputLabelComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LabelTooltipComponent);
+    fixture = TestBed.createComponent(InputLabelComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

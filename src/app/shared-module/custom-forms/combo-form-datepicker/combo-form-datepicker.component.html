@@ -1,8 +1,4 @@
 <div class="datepicker">
-    <div *ngIf="fields.showLabel" class="sbh-10 cg-color text-uppercase ts6 mb-2 ts6">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </div>
     <div class="d-flex mb-3" *ngIf="!fields.disabled" >
         <span class="tag t-10 px-2 py-1 mr-2 cursor ts6" [ngClass]="datepickerOption.value === option.value ? 'active': 'cg-color'" *ngFor="let option of datepickerOptions" (click)="onChange(option)">
             <span *ngIf="datepickerOption.value === option.value" class="tick pb-color"></span>

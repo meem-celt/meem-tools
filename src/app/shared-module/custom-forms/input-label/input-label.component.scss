@@ -1,0 +1,9 @@
+@import "voiro-color";
+
+::ng-deep .bs-tooltip-top {
+  max-width: 50%;
+}
+
+label {
+  color: $slate-gray-title;
+}

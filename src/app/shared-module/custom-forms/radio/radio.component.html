@@ -1,10 +1,4 @@
-<div [formGroup]="form" class="form-group" [ngClass]="vertical ? 'm-0' : ''">
-  <!-- <label [attr.for]="fields.key" *ngIf="fields.showLabel && fields.key !== 'lineItemOption'" class="ts6">{{fields.label}}</label> -->
-  <label [attr.for]="fields.key" class="text-uppercase ts6">
-    <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-    <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-  </label> 
-  <br>
+<div [formGroup]="form" [ngClass]="vertical ? 'm-0' : ''">
   <div class="d-flex justify-content-start">
     <fieldset [disabled]="disabled">
       <div class="radio m-0 mr-3" *ngFor="let option of options;let i=index;">

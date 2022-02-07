@@ -1,0 +1,10 @@
+<label *ngIf="showLabel" [id]="fields.key + 'label'" class="text-uppercase ts6 d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center">{{ fields.label }}
+        <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span>
+        <a *ngIf="tooltipText" [tooltip]="tooltipText" container="body" triggers="hover">
+            <div class="icon3-info fs-12 ml-1"></div>
+        </a>
+    </div>
+    <span *ngIf="fields.showIsOptional">OPTIONAL</span>
+    <span *ngIf="fields.metaData && fields.metaData.secondLabel">{{ fields.metaData.secondLabel }}</span>
+</label>

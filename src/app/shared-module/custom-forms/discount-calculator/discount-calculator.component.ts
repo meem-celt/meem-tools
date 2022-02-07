@@ -1,6 +1,5 @@
 import { AfterContentInit, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -32,7 +31,6 @@ export class DiscountCalculatorComponent implements AfterContentInit {
       }
     }
     this.calculateDiscount();
-    this.changeLabelBasedOnLeadCurrency()
   }
 
   calculateDiscount() {
@@ -68,16 +66,5 @@ export class DiscountCalculatorComponent implements AfterContentInit {
     this.form.controls[this.fields.key].setValue(event.target.value);
     this.form.controls[this.fields.key].markAsTouched();
     this.calculateDiscount();
-  }
-
-  changeLabelBasedOnLeadCurrency() {
-    const lead = Utility.getLeadFromMetaFieldForCurrencyExchange(this.fields, this.form);
-    if (lead) {
-      this.service.getLead(lead.toString(), {'fields': 'display_currency_exchange'}).subscribe(result => {
-        if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
-          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
-        }
-      });
-    }
   }
 }

@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-error-state',
@@ -6,9 +7,9 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./error-state.component.scss']
 })
 export class ErrorStateComponent {
-  @Input() fields;
-  @Input() form;
-  @Input() rowForm;
+  @Input() fields: any;
+  @Input() form: FormGroup;
+  @Input() rowForm: any;
 
   constructor() { }
 

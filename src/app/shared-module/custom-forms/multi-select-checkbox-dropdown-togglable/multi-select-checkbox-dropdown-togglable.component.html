@@ -1,9 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
-    <label [id]="fields.key+'label'" class="text-uppercase ts6">
-        <div class="d-flex align-items-center">{{ fields.label }}<app-label-tooltip class="pl-1" [fields]="fields" [form]="form">
-            </app-label-tooltip><span class="pl-1 danger-color" *ngIf="fields.showIsRequired">*</span></div>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
+<div [formGroup]="form" class="dropdown has-feedback" #dropDown>
     <div (clickOutside)="show = false;">
         <div class="input-group add-on input-field" (click)="show = !show; search('');" *ngIf="!disable">
             <input             
