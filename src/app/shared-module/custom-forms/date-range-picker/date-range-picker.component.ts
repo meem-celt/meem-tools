@@ -27,6 +27,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
   appendTime = null;
   maxDate = null;
+  minDate = null;
 
   bsConfig: Partial<BsDatepickerConfig>;
 
@@ -74,6 +75,13 @@ export class DateRangePickerComponent implements AfterViewInit {
       switch (this.fields["metaData"]["maxDate"]) {
         case "today":
           this.maxDate = new Date();
+          break;
+      }
+    }
+    if (this.fields["metaData"]["minDate"]) {
+      switch (this.fields["metaData"]["minDate"]) {
+        case "today":
+          this.minDate = new Date();
           break;
       }
     }
