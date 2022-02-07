@@ -336,7 +336,7 @@ export class StackBarChartComponent implements OnInit {
       if(!this.disablePreviousRangeButton) {
         this.disableNextRangeButton = false;
         let date_range_value;
-        date_range_value = [subDays(toDate(new Date(this.currentStartDateRange)), Number(this.currentMax) - 1), toDate(new Date(this.currentStartDateRange))];
+        date_range_value = [subDays(toDate(new Date(this.currentStartDateRange)), Number(this.currentMax)), subDays(toDate(new Date(this.currentStartDateRange)), 1)];
         date_range_value = date_range_value.slice();
         let startDateRange = this.getFormValue(date_range_value).split(',')[0];
         let endDateRange = this.getFormValue(date_range_value).split(',')[1];
@@ -349,13 +349,14 @@ export class StackBarChartComponent implements OnInit {
         if(!this.disableNextRangeButton) {
           this.disablePreviousRangeButton = false;
           let date_range_value;
-          date_range_value = [toDate(new Date(this.currentEndDateRange)), addDays(toDate(new Date(this.currentEndDateRange)), Number(this.currentMax) - 1)];
+          date_range_value = [addDays(toDate(new Date(this.currentEndDateRange)), 1), addDays(toDate(new Date(this.currentEndDateRange)), Number(this.currentMax))];
           date_range_value = date_range_value.slice();
           let startDateRange = this.getFormValue(date_range_value).split(',')[0];
           let endDateRange = this.getFormValue(date_range_value).split(',')[1];
           let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(endDateRange)));
           if(diff < 0) {
-            this.disableNextRangeButton = true;      
+            this.disableNextRangeButton = true;   
+            endDateRange = this.endDateRange;
           }
           this.getMetricData(startDateRange, endDateRange);
         }

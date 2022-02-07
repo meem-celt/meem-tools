@@ -1,4 +1,5 @@
-<div *ngIf="pageId && chartType && externalData && externalData['status'] && externalData['status'] !== 'IN PROGRESS'">
+<div *ngIf="pageId && chartType && externalData && 
+((externalData['status'] && externalData['status'] !== 'IN PROGRESS') || !externalData['status'])">
     <span [ngSwitch]="chartType">
         <app-stack-bar-chart *ngSwitchCase="'stackBarChart'" [currentTab]="currentTab" [pageId]="pageId"
             [externalData]="externalData" (expandable)="expandTable.emit($event)">
