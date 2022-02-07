@@ -333,6 +333,50 @@ export class BasicSimulationComponent implements OnInit, OnChanges {
         }
       }
     }
+
+    // look for change in dimension field
+    if (this.currentFormConfig && this.currentFormConfig.meta && this.currentFormConfig.meta['checkForChangeInValue']) {
+      const lookUpKeys = this.currentFormConfig.meta['checkForChangeInValue']['lookUpKeys'];
+      const lookUpKey = this.currentFormConfig.meta['checkForChangeInValue']['key'];
+      let isListnerFormValid = true;
+      if (lookUpKeys && lookUpKeys.length > 0) {
+        let lookUpkeysChangeListner = [];
+        lookUpkeysChangeListner = lookUpKeys.map(el => { if (el && event && event.controls && event.controls[el]) { return event.controls[el].valueChanges.pipe() } });
+        lookUpKeys.some(el => {
+          if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
+            isListnerFormValid = false;
+            return isListnerFormValid;
+          }
+        });
+        if (event && isListnerFormValid) {
+          combineLatest(lookUpkeysChangeListner)
+            .pipe(debounceTime(500))
+            .subscribe(async (change) => {
+              if (change) {
+                let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
+                let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
+                let isChangeDataValid = true;
+                change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
+                if (change && change[0] && (wizardProcessed[lookUpKey] !== change[0])) {
+                  console.log(change)
+                  wizard = wizardProcessed = {};
+                  const serverKey = this.currentFormConfig.meta['checkForChangeInValue']['serverKey'];
+                  wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
+                  wizard[serverKey] = wizardProcessed[serverKey] = this.currentFormConfig.meta['checkForChangeInValue']['defaultAdServer'];
+                  wizard['server'] = { "name": this.currentFormConfig.meta['checkForChangeInValue']['defaultTargetingServer'] };
+                  wizardProcessed['server'] = this.currentFormConfig.meta['checkForChangeInValue']['defaultTargetingServer'];
+                  this.simulationDetailsData = wizard;
+                  this.dataManagedExternal = true;  
+                  let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
+                  this.targetingInfo.emit(targetingInfo);
+                  sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
+                  sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
+                }
+              }
+            });
+        }
+      }
+    } 
   }
 
   async getForecastDimensions() {

@@ -8,7 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class SimulationTargetingFormComponent implements OnInit {
   @Input() targetingData = {};
-  @Input() targetingType: string = 'goal';
+  @Input() targetingType: string = 'simulation';
   @Input() submit;
   @Input() tabMeta;
   @Input() isSimulationTargeting = false;
