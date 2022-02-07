@@ -72,7 +72,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
 
   getColor(metricData, data) {
     if (data && data.numKey && data.denKey && metricData) {
-      return Number((metricData[data.numKey] / metricData[data.denKey]).toFixed(2)) > 50 ? '#0A6E41' : '#FF5252';
+      return Number(((metricData[data.numKey] / metricData[data.denKey]) * 100).toFixed(2)) > 50 ? '#0A6E41' : '#FF5252';
     }
   }
 
@@ -95,7 +95,11 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   getPercentageData(data) {
     if (data && data.numKey && data.denKey) {
       if (this.metricData && this.metricData[data.numKey] >= 0 && this.metricData[data.denKey] > 0) {
-        return (this.metricData[data.numKey] / this.metricData[data.denKey]).toFixed(2);
+        if(this.metricData[data.numKey] >= this.metricData[data.denKey]) {
+          return 100;
+        } else {
+          return ((this.metricData[data.numKey] / this.metricData[data.denKey]) * 100).toFixed(2);
+        }
       } else {
         return '-';
       }
