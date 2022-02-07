@@ -34,6 +34,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() dataResetExternal: boolean = false;
   @Input() loaderPosition: number = 50;
   @Input() showLoader: boolean = true;
+  @Input() orientation = 'vertical';
+  @Input() theme = 'light';
+  @Input() reset: number;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -82,6 +85,20 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
         this.processedValues.emit(processedValue);
       }
+    }
+    if (changes.reset && changes.reset.currentValue !== changes.reset.previousValue) {
+      this.form = this.fieldCS.toFormGroup([]);
+      this.fields = [];
+      this.formFieldOrderingState = [];
+      this.deleteKeys = [];
+      this.formFieldOrderingState = [];
+      this.dynamicSubscriptions = [];
+      this.formsLoaded = {};
+      this.firstLoad = true;
+      this.formValidSubscription.unsubscribe();
+      this.formAPI = undefined;
+      this.formsLoaded[this.formName] = false;
+      this.getFormConfigurations(this.formName);
     }
     if (changes.externalData && changes.externalData.currentValue) {
       if (!changes.externalData.firstChange && this.formName) {

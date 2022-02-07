@@ -1,6 +1,6 @@
-<div [ngClass]="loader ? 'd-none': 'd-block'">
-    <app-input-fields *ngFor="let field of fields;let i = index; trackBy: trackByFn" [fields]="field" [form]="form"></app-input-fields>
-    <div *ngIf="fields.length===0 && formConfigurationsLoaded"  class="d-flex h-100 w-100 align-items-center justify-content-center sbh-12 l-color">
+<div [ngClass]="{ 'd-none': loader, 'd-block': !loader, 'flex-column': (orientation == 'vertical') }" class="d-flex align-items-center">
+    <app-input-fields *ngFor="let field of fields; let i = index; trackBy: trackByFn" [fields]="field" [form]="form" [orientation]="orientation" [theme]="theme"></app-input-fields>
+    <div *ngIf="fields.length === 0 && formConfigurationsLoaded && orientation == 'vertical'" class="d-flex h-100 w-100 align-items-center justify-content-center sbh-12 l-color">
         No Form Data Found
     </div>
 </div>

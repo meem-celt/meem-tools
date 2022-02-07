@@ -5,5 +5,11 @@
 }
 
 label {
-  color: $slate-gray-title;
+  &.light {
+    color: $slate-gray-title;
+  }
+
+  &.dark {
+    color: $pale-white-background-color;
+  }
 }

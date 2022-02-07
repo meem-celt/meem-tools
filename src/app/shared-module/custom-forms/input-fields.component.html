@@ -1,5 +1,5 @@
-<div [formGroup]="form" *ngIf="fields && !isRemoved" [hidden]="isHidden" class="form-group mt-1 d-flex" [ngClass]="orientation == 'vertical' ? 'flex-column' : ''">
-    <app-input-label [fields]="fields" [form]="form" [theme]="theme"></app-input-label>
+<div [formGroup]="form" *ngIf="fields && !isRemoved" [hidden]="isHidden" class="form-group d-flex align-items-center" [ngClass]="orientation == 'vertical' ? 'flex-column mt-1 mb-4' : 'ml-1 mr-3'">
+    <app-input-label [fields]="fields" [form]="form" [theme]="theme" [orientation]="orientation"></app-input-label>
     <div [ngSwitch]="fields.controlType">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
         <app-contact-field *ngSwitchCase="'contact'" [fields]="fields" [form]="form"></app-contact-field>
@@ -7,9 +7,9 @@
         <app-percentage-calculator *ngSwitchCase="'percentageCalculator'" [fields]="fields" [form]="form"></app-percentage-calculator>
         <app-text-area *ngSwitchCase="'textArea'" [fields]="fields" [form]="form"></app-text-area>
         <app-radio *ngSwitchCase="'radio'" [fields]="fields" [form]="form"></app-radio>
-        <app-toggle-field *ngSwitchCase="'toggle'" [isTargeting]="isTargeting" [fields]="fields" [form]="form"></app-toggle-field>
         <app-checkbox *ngSwitchCase="'checkbox'" [fields]="fields" [form]="form"></app-checkbox>
         <app-boolean-checkbox *ngSwitchCase="'booleanCheckbox'" [fields]="fields" [form]="form"></app-boolean-checkbox>
+        <app-toggle-field *ngSwitchCase="'toggle'" [isTargeting]="isTargeting" [fields]="fields" [form]="form"></app-toggle-field>
         <app-basic-dropdown *ngSwitchCase="'basicDropdown'" [fields]="fields" [form]="form"></app-basic-dropdown>
         <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
         <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-typehead-dropdown>

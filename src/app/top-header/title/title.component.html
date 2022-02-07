@@ -107,5 +107,8 @@
         <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'" [hidden]="sticky">
             All revenue in {{ " " | formatCurrency }}
         </div>
+        <div *ngIf="['dashboard', 'allChannel'].includes(pageDetails.page)">
+            <app-global-filter [pageName]="pageDetails.page"></app-global-filter>
+        </div>
     </div>
 </ng-template>
