@@ -3154,3 +3154,8 @@ td > .btn-default {
 		color: white;
 	}
 }
+
+.component-disable {
+	pointer-events: none !important;
+	cursor:not-allowed !important;
+}

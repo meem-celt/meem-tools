@@ -63,6 +63,9 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
        this.title = this.simulationDetailsData['name'];
        delete this.simulationDetailsData['id'];
     }
+    if(this.id && this.simulationDetailsData) {
+      this.dataShare.toggleTargetingTabSelected({'disableTargeting' : true});
+    }
   
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
@@ -197,6 +200,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   ngOnDestroy() {
     sessionStorage.removeItem("simulationWizard");
     sessionStorage.removeItem("simulationWizardProcessed");
+    this.dataShare.toggleTargetingTabSelected({});
   }
 
   checkIfTargetingHidden(event) {

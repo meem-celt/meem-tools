@@ -13,6 +13,7 @@ export class SimulationTargetingComponent implements OnInit {
   @Input() tabMeta;
   @Input() isSimulationTargeting = false;
   @Input() simulationTargetingData;
+  @Input() id;
   targetingId;
   activePresetType;
   allFormConfigurations;
@@ -57,7 +58,7 @@ export class SimulationTargetingComponent implements OnInit {
   }
 
   onTabSelect(code, name) {
-    this.dataShare.toggleTargetingTabSelected({ 'code': code, 'name': name });
+    this.dataShare.toggleTargetingTabSelected({ 'code': code, 'name': name , 'disableTargeting' : this.id ? true : false  });
   }
 
   isTabActive(formName) {

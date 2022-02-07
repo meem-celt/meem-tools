@@ -63,6 +63,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   disabled = false;
   isLoadOnce = false;
   isTargeting:boolean = true;
+  isDisableTargeting = false;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -77,6 +78,10 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
     this.dataShare.getTargetingTabSelected().subscribe(res => {
       if(res) {
+        this.isDisableTargeting = false;
+        if(res['disableTargeting']){
+          this.isDisableTargeting = true;
+        }
         this.isFormDisplayDataHidden.emit(false);
         this.onTabSelect(res['code'],res['name']);
         this.getSubmissionData();
@@ -176,6 +181,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
               this.form, this.formValues));
         break;
         case 'LineItemTargetingPreset':
+        case 'LineItemTargeting_simulation':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
@@ -723,7 +729,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
   resetForm() {
     this.formReloaded = false;
-    if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset") {
+    if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset" || this.targetingType === 'simulation') {
       if (this.targetingId) {
         this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
           this.resetFormData(result);

@@ -11,7 +11,7 @@
     </app-skelton-loader>
     <div *ngIf="activeWizardTab" class="wizard">
         <div class="h-100 p-3" [ngSwitch]="activeWizardTab.controlType">
-            <div *ngSwitchCase="'basicDetailsComponent'">
+            <div *ngSwitchCase="'basicDetailsComponent'" [ngClass]="{'component-disable': id}">
                 <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
                     [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
                     (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"
@@ -20,7 +20,7 @@
             </div>
             <app-simulation-targeting *ngSwitchCase="'targetingComponent'"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"
-                [simulationTargetingData]="simulationTargetingData"></app-simulation-targeting>
+                [simulationTargetingData]="simulationTargetingData" [id]="id"></app-simulation-targeting>
         </div>
     </div>
     <footer class="footer" [ngClass]="currentFormConfig && !id ? 'footer-top-border' : ''" *ngIf="activeWizardTab && activeWizardTab.controlType">
