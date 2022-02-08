@@ -223,7 +223,7 @@ export class StackBarChartComponent implements OnInit {
                 if (labelIndex > -1) {
                   this.metricsArr.forEach((metric, metricIndex) => {
                     if (res.results[labelIndex] && res.results[labelIndex][metric + '__sum'].toString()) {
-                      const data = { meta: res.results[labelIndex], value: Number(10), 'extraData': res.results[labelIndex] };
+                      const data = { meta: res.results[labelIndex], value: Number(res.results[labelIndex][metric + '__sum']), 'extraData': res.results[labelIndex] };
                       revenueGraphList[metricIndex][graphIndex] = data;
                     } else {
                       revenueGraphList[metricIndex][graphIndex] = null;
