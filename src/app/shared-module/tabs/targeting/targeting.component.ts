@@ -158,7 +158,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       switch (this.targetingType || this.preset) {
         case 'goal':
         case 'proposalLineItemTargetingPreset':
-        case 'simulation':
+        case 'goal_simulation':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForGoalTargeting(
               this.targetingId, this.activePresetType, this.allFormConfigurations,
@@ -181,9 +181,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
               this.form, this.formValues));
         break;
         case 'LineItemTargetingPreset':
-        case 'LineItemTargeting_simulation':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
+          break;
+        case 'lineItem_simulation':
+          this.targetingDataChange.emit(
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
           break;
         default:
           break;
@@ -729,7 +732,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
   resetForm() {
     this.formReloaded = false;
-    if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset" || this.targetingType === 'simulation') {
+    if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset" || this.targetingType === 'goal_simulation') {
       if (this.targetingId) {
         this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
           this.resetFormData(result);
@@ -749,6 +752,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.formValues = {};
         this.setActiveTabOnload();
       });
+    } else if(this.preset === 'lineItem_simulation') {
+      this.targetingData = {};
+      this.form = this.fieldCS.toFormGroup([]);
+      this.formValues = {};
+      this.getActivePreset();
+      this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
     } else {
       this.service.getTargetingTabLineItemDetails(this.targetingData.lineItem.id).subscribe(results => {
         if (results && results.lineItemDetails) {

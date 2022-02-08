@@ -581,20 +581,22 @@ export class SimulationTargetingComponent implements OnInit {
   // line item targeting  summary
   setLineItemSummaryData(summarydata, activePresets, lineItemDetails, dataType) {
     summarydata.forEach(element => {
-      if (lineItemDetails[element.type.code]) {
-        if (lineItemDetails[element.type.code][dataType]) {
-          lineItemDetails[element.type.code][dataType].push(element.name);
+      if(element && element.type && element.type.code) {
+        if (lineItemDetails[element.type.code]) {
+          if (lineItemDetails[element.type.code][dataType]) {
+            lineItemDetails[element.type.code][dataType].push(element.name);
+          } else {
+            lineItemDetails[element.type.code][dataType] = [];
+            lineItemDetails[element.type.code][dataType].push(element.name);
+          }
         } else {
-          lineItemDetails[element.type.code][dataType] = [];
-          lineItemDetails[element.type.code][dataType].push(element.name);
+          let summary = {
+            "displayName": element.type.name,
+            "key": element.type.code,
+          }
+          summary[dataType] = [element.name];
+          lineItemDetails[element.type.code] = summary;
         }
-      } else {
-        let summary = {
-          "displayName": element.type.name,
-          "key": element.type.code,
-        }
-        summary[dataType] = [element.name];
-        lineItemDetails[element.type.code] = summary;
       }
     });
     return lineItemDetails;
@@ -627,16 +629,18 @@ export class SimulationTargetingComponent implements OnInit {
     var state = "";
     var others = "";
     var tempList = []
-
+    let count = 0;
     if (includedPreset) {
       tempList = []
       if (includedPreset && includedPreset.length > 0) {
+        count += includedPreset.length;
         others += `<span class="text-12 text-success">${includedPreset.join(", ")}</span>`
       }
       if (includedPreset.city && includedPreset.city.length > 0) {
         includedPreset.city.forEach(element => {
           tempList.push(element.name)
         });
+        count += tempList.length;
         cityStr += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
       }
       if (includedPreset.state && includedPreset.state.length > 0) {
@@ -644,6 +648,7 @@ export class SimulationTargetingComponent implements OnInit {
         includedPreset.state.forEach(element => {
           tempList.push(element.name)
         });
+        count += tempList.length;
         state += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
       }
       if (includedPreset.others && includedPreset.others.length > 0) {
@@ -651,11 +656,13 @@ export class SimulationTargetingComponent implements OnInit {
         includedPreset.others.forEach(element => {
           tempList.push(element.name)
         });
+        count += tempList.length;
         others += `<span class="text-12 text-success">${tempList.join(", ")}</span>`
       }
     }
     if (excludedPreset) {
       if (excludedPreset && excludedPreset.length > 0) {
+        count += excludedPreset.length;
         others += ` | <span class="text-12 text-danger">${excludedPreset.join(", ")}</span>`
       }
       if (excludedPreset.city && excludedPreset.city.length > 0) {
@@ -663,6 +670,7 @@ export class SimulationTargetingComponent implements OnInit {
         excludedPreset.city.forEach(element => {
           tempList.push(element.name)
         });
+        count += tempList.length;
         cityStr += cityStr.length > 0 ? ' | ' : '';
         cityStr += `<span class="text-12 text-danger">${tempList.join(", ")}</span>`
       }
@@ -671,6 +679,7 @@ export class SimulationTargetingComponent implements OnInit {
         excludedPreset.state.forEach(element => {
           tempList.push(element.name)
         });
+        count += tempList.length;
         state += state.length > 0 ? ' | ' : '';
         state += `<span class="text-12 text-danger"> ${tempList.join(", ")}</span>`
       }
@@ -679,6 +688,7 @@ export class SimulationTargetingComponent implements OnInit {
         excludedPreset.others.forEach(element => {
           tempList.push(element.name)
         });
+        count += tempList.length;
         others += others.length > 0 ? ' | ' : '';
         others += `<span class="text-12 text-danger"> ${tempList.join(", ")}</span>`
       }
@@ -694,6 +704,7 @@ export class SimulationTargetingComponent implements OnInit {
         geoTableHTML += this.setGeoTableHTML('OTHERS', others);
       }
     }
+    this.dataCountStates['geo'] = count;
     return geoTableHTML;
   }
 
@@ -708,29 +719,35 @@ export class SimulationTargetingComponent implements OnInit {
     return tableConstructBody;
   }
 
-  getLineItemGenericPresetTableData(presetDetails, included = true, excluded = true) {
+  getLineItemGenericPresetTableData(presetDetails, included = true, excluded = true, activePresetType) {
     presetDetails.displayName = presetDetails.displayName;
     var tableContructBody = "";
+    let count = 0;
     if (included && excluded) {
       var includedPreset = presetDetails.included;
       var excludedPreset = presetDetails.excluded;
       var otherPreset = presetDetails[presetDetails.displayName];
       if (includedPreset) {
+        count += includedPreset.length;
         tableContructBody += this.setLineItemTargetingHTML(includedPreset, 'INCLUDED', tableContructBody);
       }
       if (excludedPreset) {
+        count += excludedPreset.length;
         tableContructBody += this.setLineItemTargetingHTML(excludedPreset, 'EXCLUDED', tableContructBody);
       }
       if (otherPreset) {
+        count += otherPreset.length;
         tableContructBody += this.setLineItemTargetingHTML(otherPreset, presetDetails.displayName, tableContructBody);
       }
     }
     else if (included && (excluded == false)) {
       var includedPreset = presetDetails.included;
       if (includedPreset) {
+        count += includedPreset.length;
         tableContructBody += this.setLineItemTargetingHTML(includedPreset, presetDetails.displayName, tableContructBody);
       }
     }
+    this.dataCountStates[activePresetType] = count;
     return tableContructBody;
   }
 
@@ -747,13 +764,13 @@ export class SimulationTargetingComponent implements OnInit {
         let data = [lineItemDetails['age'], lineItemDetails['gender']]
         data.forEach(element => {
           if (element) {
-            activePresetHTML += this.getLineItemGenericPresetTableData(element, true, false)
+            activePresetHTML += this.getLineItemGenericPresetTableData(element, true, false, 'age_gender')
           }
         });
         return activePresetHTML;
       default:
         if (presetRelatedData) {
-          let activePresetHTML = this.getLineItemGenericPresetTableData(presetRelatedData);
+          let activePresetHTML = this.getLineItemGenericPresetTableData(presetRelatedData, true, true, activePresetType);
           return activePresetHTML;
         }
     }
