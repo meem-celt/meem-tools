@@ -29,7 +29,7 @@
                 </div>
             </div>
             <button (click)="discardSimulationCreate()"
-                class="position-absolute right-0 btn btn-lg sbh-14 pb-color discard-button" *ngIf="!id">Cancel</button>
+                class="position-absolute right-0 btn btn-lg sbh-14 pb-color discard-button"> {{ id ? 'Back to Simulation tab' : 'Cancel' }} </button>
         </div>
     </div>
 </div>
