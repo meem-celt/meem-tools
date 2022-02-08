@@ -171,10 +171,10 @@ export class CreativesService {
                             creativeData['asset'] = result['id'];
                             // Step 3.2 : Create the creatives
                             this.service.createVPCreative(creativeData).toPromise().then(result => {
-                                this.addSnackbar("Creative created successfully");
+                                this.utilService.setToast('Creative created successfully', 'success');
                                 this.reloadPageAndTab();
                             }).catch(error => {
-                                this.addSnackbar("Creative could not be created");
+                                this.utilService.setToast('Creative could not be created', 'error');
                                 this.reloadPageAndTab();
                                 return false;
                             })
