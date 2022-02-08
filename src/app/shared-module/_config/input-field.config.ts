@@ -32,6 +32,7 @@ export namespace InputFieldConfig {
     export const timeArray = [singleDatePicker, singleDatePickerWithTimePicker, comboDatepicker, monthRangePicker, monthPicker, datepickerRangeWithTimepicker]
     export const booleanCheckbox:string = 'booleanCheckbox';
     export const checkbox:string = 'checkbox';
+    export const percentageCalculator = 'percentageCalculator';
     export const weekArray = [
         {
           id: 0,

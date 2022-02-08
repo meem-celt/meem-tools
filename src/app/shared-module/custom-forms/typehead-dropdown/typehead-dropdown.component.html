@@ -1,5 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown 
-[ngClass]="fields.metaData && fields.metaData['isHidden'] ? 'd-none': 'd-block'">
+<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
     <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>

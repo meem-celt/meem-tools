@@ -533,6 +533,8 @@ export class WizardMainComponent implements OnInit {
     sessionStorage.removeItem("wizard");
     sessionStorage.removeItem("wizardProcessed");
     sessionStorage.removeItem("fieldsProcessed");
+    sessionStorage.removeItem("lineItem");
+    sessionStorage.removeItem("fixedValue");
     this.dataShare.setTabChanged(true);
     this.dataShare.setReloadtargeting(false);
     this.populated = false;
