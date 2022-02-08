@@ -408,7 +408,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   
         if (allLoaded) {
           this.firstLoad = false;
-          this.formValidSubscription = this.form.statusChanges.pipe(debounceTime(500)).subscribe(() => {
+          this.formValidSubscription = this.form.statusChanges.subscribe(() => {
             this.isFormValid.emit(this.form.valid);
           });
         }
