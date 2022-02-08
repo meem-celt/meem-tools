@@ -211,6 +211,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
     sessionStorage.removeItem("simulationWizardProcessed");
     this.simulationTargetingData = this.simulationTargetingWizardProcessed = {};
     this.dataShare.toggleTargetingTabSelected({});
+    this.dataShare.toggleSimulationTargetingData({});
   }
 
   checkIfTargetingHidden(event) {

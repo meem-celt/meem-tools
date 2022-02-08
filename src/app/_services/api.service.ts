@@ -899,7 +899,7 @@ export class ApiService {
       'Content-Type': 'application/json; charset=utf-8',
       'Accept': '*/*'
     });
-    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/metrics/', params, { headers });
+    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/metrics/', params, { headers, responseType: 'blob' as 'json' });
   }
 
   setSimulationForecastTargeting(id, params) {

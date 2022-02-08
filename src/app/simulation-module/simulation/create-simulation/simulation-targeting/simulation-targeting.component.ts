@@ -30,17 +30,15 @@ export class SimulationTargetingComponent implements OnInit {
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
     this.dataShare.getSimulationTargetingData().subscribe(res => {
-      if (res) {
-        this.targetingId = res['targetingId'];
-        this.activePresetType = res['activePresetType'];
-        this.allFormConfigurations = res['allFormConfigurations'];
-        this.form = res['form']
-        this.formValues = res['formValues']
-        this.activeTabName = res['activeTabName'];
+        this.targetingId = res && res['targetingId'] ? res['targetingId'] : '';
+        this.activePresetType = res && res['activePresetType'] ? res['activePresetType'] : '';
+        this.allFormConfigurations = res && res['allFormConfigurations'] ? res['allFormConfigurations'] : '';
+        this.form = res && res['form'] ? res['form'] : '';
+        this.formValues = res && res['formValues'] ? res['formValues'] : '';
+        this.activeTabName = res && res['activeTabName'] ? res['activeTabName'] : '';
         if (res['reloadTargeting']) {
           this.dataCountStates = {};
         }
-      }
     });
   }
 
@@ -790,6 +788,6 @@ export class SimulationTargetingComponent implements OnInit {
         }
     }
   }
-
-
+  
 }
+
