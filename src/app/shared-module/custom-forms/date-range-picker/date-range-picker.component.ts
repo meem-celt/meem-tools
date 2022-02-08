@@ -30,8 +30,7 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   bsConfig: Partial<BsDatepickerConfig>;
 
-
-  disabledValue: string;
+  disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
 
