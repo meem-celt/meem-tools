@@ -52,6 +52,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   isAutoCreate = false;
   leadType: any;
   resetGoal = 0;
+  existingEntityBulkOperationType = "";
 
   constructor(private api: ApiService,
     private snackbarService: SnackbarService,
@@ -160,8 +161,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (data && data.hasOwnProperty('existingEntityBulkOperation')) {
       if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'merge') {
         extraParams['merge_targeting'] = true; 
+        this.existingEntityBulkOperationType = "merge";
       } else if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'replace') {
         extraParams['replace_targeting'] = true;
+        this.existingEntityBulkOperationType = "replace";
       }
     }
     this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe(result => {

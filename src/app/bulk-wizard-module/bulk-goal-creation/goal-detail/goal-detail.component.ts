@@ -24,6 +24,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() tabConfig;
   @Input() overrideTitle: string;
   @Input() bulkOperationType: string;
+  @Input() existingEntityBulkOperationType: string;
 
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
@@ -233,7 +234,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           goal_template_id: data['id'],
           get_raw_processed: true
         };
-        if (this.getDataAdserver() && this.getDataAdserver().hasOwnProperty('id')) {
+        if (this.getDataAdserver() && this.getDataAdserver().hasOwnProperty('id') && this.existingEntityBulkOperationType.toString().toLowerCase() !== 'replace') {
           Object.assign(mergeParams, {"goal_id": this.getDataAdserver()['id']});
         }
         if (mergeTargeting) {
