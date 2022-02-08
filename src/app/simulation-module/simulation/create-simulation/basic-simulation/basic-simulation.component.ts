@@ -95,7 +95,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.initialLoad = true;
           this.wizardData = result;
           this.wizardTitle = result[0]['title'];
-          this.wizardTabs = result[0].ta        //}, 2000);b;
+          this.wizardTabs = result[0].tab;
           const dimensions = async () => await this.getForecastDimensions();
           dimensions().then(value => {
             if (value) {
