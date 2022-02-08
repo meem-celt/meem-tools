@@ -1,9 +1,9 @@
 import { Component } from '@angular/core';
-import { MixpanelService } from '../_services/mixpanel.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ApiService } from '../_services/api.service';
-import { PrefrencesService } from '../_services/preferences.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
 import { getTime, getDay } from 'date-fns';
 declare var userpilotSettings: any;

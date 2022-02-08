@@ -18,7 +18,6 @@ import { WizardService } from './shared-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';
-import { MixpanelService } from './_services/mixpanel.service';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
@@ -28,7 +27,7 @@ import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
-import { AnalyticsComponent } from './analytics/analytics.component'
+import { GlobalModule } from './global-module/global.module';
 
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
@@ -94,7 +93,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
-    AnalyticsComponent,
     ParentComponent,
     ChangeHistoryButtonComponent
   ],
@@ -127,7 +125,8 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     WizardSingleEntityModule,
     HistoryModule,
     LoaderModule,
-    CommonSidePaneModule
+    CommonSidePaneModule,
+    GlobalModule
   ],
   providers: [
     ApiService,
@@ -145,8 +144,7 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     MessagingService,
     NotificationShare,
     SnackbarService,
-    PageComponentActionsService,
-    MixpanelService
+    PageComponentActionsService
   ],
   bootstrap: [
     AppComponent
