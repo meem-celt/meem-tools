@@ -329,25 +329,22 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                           wizard['targetingJSON'] = targetingData['lineItemDetails'];
                           wizardProcessed['targetingJSON'] = targetingData['lineItemDetails'];
                         } else {
-                          if (wizard && wizard['targetingJSON'] && wizard['targetingJSON']['raw']) {
-                            let targetingInfo = { 'targetingData': wizard['targetingJSON']['raw'], 'targetingProcessedData': wizard['targetingJSON']['processed'], 'isDisableClickOnTargeting' : isDisableTargetingOnUpdate };
+                          if (wizard && wizard['targetingJSON'] && wizard['targetingJSON']) {
+                            let targetingInfo = { 'targetingData': wizard['targetingJSON'], 'targetingProcessedData': wizard['targetingJSON'], 'isDisableClickOnTargeting' : isDisableTargetingOnUpdate };
                             this.targetingInfo.emit(targetingInfo);
-                            wizard['targetingJSON'] = wizard['targetingJSON']['raw'];
-                            wizardProcessed['targetingJSON'] = wizardProcessed['targetingJSON']['processed'];
                           }
                         }
                         this.dataManagedExternal = true;
                         sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
                         sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
-                        if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys']) {
-                          const disableOnUpdateKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys'];
-                          disableOnUpdateKeys.filter(key => {
-                            if (key && event.controls && event.controls[key]) { event.controls[key].disable(); }
-                          });
-                        }
+                        this.disableKeysOnUpdate(event);
                       });
                     }
                   });
+                } else {
+                  if(change && change[0] && change[0]['id'] && Object.keys(change[0]).length === 2) {
+                    this.disableKeysOnUpdate(event);
+                  }
                 }
               }
             });
@@ -430,6 +427,15 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         delete targeting_dict[key];
       }
     });
+  }
+
+  disableKeysOnUpdate(event) {
+    if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys']) {
+      const disableOnUpdateKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['disableOnUpdateKeys'];
+      disableOnUpdateKeys.filter(key => {
+        if (key && event && event.controls && event.controls[key]) { event.controls[key].disable(); }
+      });
+    }
   }
 
   ngOnDestroy() {
