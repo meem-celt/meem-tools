@@ -2638,6 +2638,7 @@ main::after {
 	height: 0;
 	font-size: 12px;
 	color: $white-color;
+	z-index: 1000 !important
 }
 
 .db-tooltip-text-class, .prog-db-tooltip-text-class {

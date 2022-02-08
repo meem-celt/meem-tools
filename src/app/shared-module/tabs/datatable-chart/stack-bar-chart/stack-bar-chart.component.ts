@@ -133,6 +133,7 @@ export class StackBarChartComponent implements OnInit {
   disableNextRangeButton = false;
   disablePreviousRangeButton = true;
   resultArrived = false;
+  toolTipMetricsDict = {};
 
   constructor(private apiService: ApiService,
     private utilsService: UtilsService,
@@ -161,7 +162,7 @@ export class StackBarChartComponent implements OnInit {
                 });
               }
             }
-           
+           this.toolTipMetricsDict = this.currentTab.meta['toolTipMetrics'] ? this.currentTab.meta['toolTipMetrics'] : {};
            let nextDateRangeValue = addDays(toDate(new Date(this.startDateRange)), Number(this.currentMax) - 1);
            let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(nextDateRangeValue)));
            if(diff <= 0) {
@@ -222,7 +223,7 @@ export class StackBarChartComponent implements OnInit {
                 if (labelIndex > -1) {
                   this.metricsArr.forEach((metric, metricIndex) => {
                     if (res.results[labelIndex] && res.results[labelIndex][metric + '__sum'].toString()) {
-                      const data = { meta: res.results[labelIndex], value: Number(res.results[labelIndex][metric + '__sum']), 'extraData': res.results[labelIndex] };
+                      const data = { meta: res.results[labelIndex], value: Number(10), 'extraData': res.results[labelIndex] };
                       revenueGraphList[metricIndex][graphIndex] = data;
                     } else {
                       revenueGraphList[metricIndex][graphIndex] = null;
@@ -314,11 +315,11 @@ export class StackBarChartComponent implements OnInit {
       this.metricsArr.forEach(metric => {
         const formatedValue = (Number(NumberFormat.nFormatter(meta[metric + '__sum'], 2, this.currencyFormat, this.max_currency.si)))
         metricHTML += `<div class="d-flex flex-row justify-content-between">
-                        <div class="text-nowrap sbh-10 mb-1 text-uppercase" style="color:#8C93B8">${metric}</div>
+                        <div class="text-nowrap sbh-10 mb-1 text-uppercase" style="color:#8C93B8">${this.toolTipMetricsDict[metric] ? this.toolTipMetricsDict[metric] : metric}</div>
                         <div class="text-nowrap sbh-12 fw-400 pww-color mb-1 text-right">${formatedValue + ' ' + this.max_currency.symbol}</div>
                     </div>`;
       });
-      let finalHTML = `<div class="d-flex flex-column">
+      let finalHTML = `<div class="d-flex flex-column" style="z-index:100000 !important">
                         <span class="prog-db-tooltip-text-class pww-color t-10 fw-400 text-nowrap mb-2">${new Date(meta['day']).getDate()} ${format(new Date(meta['day']), "MMM ' ''").concat(format(new Date(meta['day']), 'yy'))}</span>
                         ${metricHTML}
                     </div>`;

@@ -215,3 +215,7 @@ ul {
 .chart-control-round {
   background-color: $dark-gray !important;
 }
+
+.chart-tooltip-stack-bar {
+  z-index: 1000 !important;
+}
