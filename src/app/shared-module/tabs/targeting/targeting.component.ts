@@ -46,6 +46,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() adServer;
   @Input() loaderPosition: number = 50;
   @Input() isSimulationTargeting: Boolean;
+  @Input() isDisableClickOnTargeting = false;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -63,7 +64,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   disabled = false;
   isLoadOnce = false;
   isTargeting:boolean = true;
-  isDisableTargeting = false;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -78,10 +78,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
     this.dataShare.getTargetingTabSelected().subscribe(res => {
       if(res) {
-        this.isDisableTargeting = false;
-        if(res['disableTargeting']){
-          this.isDisableTargeting = true;
-        }
         this.isFormDisplayDataHidden.emit(false);
         this.onTabSelect(res['code'],res['name']);
         this.getSubmissionData();

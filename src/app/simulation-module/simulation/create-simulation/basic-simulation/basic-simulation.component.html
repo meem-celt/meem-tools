@@ -11,7 +11,7 @@
     </app-skelton-loader>
     <div *ngIf="activeWizardTab" class="wizard">
         <div class="h-100 p-3" [ngSwitch]="activeWizardTab.controlType">
-            <div *ngSwitchCase="'basicDetailsComponent'" [ngClass]="{'component-disable': id}">
+            <div *ngSwitchCase="'basicDetailsComponent'" [ngClass]="{'component-disable': id && isDisableClickOnTargeting}">
                 <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
                     [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
                     (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"

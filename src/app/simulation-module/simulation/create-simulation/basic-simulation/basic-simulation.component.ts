@@ -20,6 +20,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   @Input() simulationTargetingWizardProcessed;
   @Input() simulationDetailsData;
   @Input() id;
+  @Input() isDisableClickOnTargeting;
   pageName;
   filterTitle = 'Direct';
   formFields: any[];
@@ -299,7 +300,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                       const targeting = async () => await this.getLineItemTargeting(change[0]['id'], wizardProcessed['dimension']);
                       targeting().then(targetingData => {
                         if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']) {
-                          let mappingObj = this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']
+                          let mappingObj = this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys'];
                           if (mappingObj && typeof (mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
                             let newMappingObj = Utility.renameKeyWithNewName(mappingObj, res);
                             res = { ...res, ...newMappingObj };
@@ -308,19 +309,20 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                             });
                           }
                         }
+                        const isDisableTargetingOnUpdate = this.currentFormConfig.meta['setValueBasedOnKeysValue']['isDisableTargetingOnUpdate'] ? true : false;
                         formattedResult = { ...formattedResult, ...res };
                         delete formattedResult['id'];
                         wizard = { ...wizard, ...formattedResult };
                         wizardProcessed = { ...wizardProcessed, ...formattedResult };
                         this.simulationDetailsData = wizard;
                         if (targetingData['lineItemDetails']) {
-                          let targetingInfo = { 'targetingData': targetingData['lineItemDetails'], 'targetingProcessedData': targetingData['lineItemDetails'] };
+                          let targetingInfo = { 'targetingData': targetingData['lineItemDetails'], 'targetingProcessedData': targetingData['lineItemDetails'], 'isDisableClickOnTargeting' : isDisableTargetingOnUpdate };
                           this.targetingInfo.emit(targetingInfo);
                           wizard['targetingJSON'] = targetingData['lineItemDetails'];
                           wizardProcessed['targetingJSON'] = targetingData['lineItemDetails'];
                         } else {
                           if (wizard && wizard['targetingJSON'] && wizard['targetingJSON']['raw']) {
-                            let targetingInfo = { 'targetingData': wizard['targetingJSON']['raw'], 'targetingProcessedData': wizard['targetingJSON']['processed'] };
+                            let targetingInfo = { 'targetingData': wizard['targetingJSON']['raw'], 'targetingProcessedData': wizard['targetingJSON']['processed'], 'isDisableClickOnTargeting' : isDisableTargetingOnUpdate };
                             this.targetingInfo.emit(targetingInfo);
                             wizard['targetingJSON'] = wizard['targetingJSON']['raw'];
                             wizardProcessed['targetingJSON'] = wizardProcessed['targetingJSON']['processed'];

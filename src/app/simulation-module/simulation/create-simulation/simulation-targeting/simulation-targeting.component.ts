@@ -69,7 +69,7 @@ export class SimulationTargetingComponent implements OnInit {
   }
 
   onTabSelect(code, name) {
-    this.dataShare.toggleTargetingTabSelected({ 'code': code, 'name': name, 'disableTargeting': this.id ? true : false });
+    this.dataShare.toggleTargetingTabSelected({ 'code': code, 'name': name });
   }
 
   isTabActive(formName) {

@@ -12,6 +12,7 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   @Input() submit;
   @Input() tabMeta;
   @Input() isSimulationTargeting = false;
+  @Input() isDisableClickOnTargeting = false;
 
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public targetingLoad = new EventEmitter<boolean>();

@@ -7,7 +7,7 @@
                     [simulationTargetingWizardProcessed]="simulationTargetingWizardProcessed"
                     [simulationDetailsData]="simulationDetailsData" (targetingInfo)="getTargetingInfo($event)"
                     (submitTargeting)="isTargetingDataSubmit($event)" [id]="id" class="px-0 rounded h-100"
-                    [style.left.px]="setWidthTargetingForm()">
+                    [style.left.px]="setWidthTargetingForm()" [isDisableClickOnTargeting]="isDisableClickOnTargeting">
                 </app-basic-simulation>
             </div>
             <app-simulation-targeting-form *ngIf="isTargetingComponent"
@@ -16,6 +16,7 @@
                 (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 targeting mx-0 px-0"
                 [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit"
                 [style.left.px]="basicFormWidth" [style.height.px]="basicFormHeight"
+                [isDisableClickOnTargeting]="isDisableClickOnTargeting"
                 (isTargetingDisplayDataHidden)="checkIfTargetingHidden($event)" [ngClass]="{'hide-targeting d-none': isTargetingHidden}">
             </app-simulation-targeting-form>
             <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page">

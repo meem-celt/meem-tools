@@ -35,6 +35,8 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   basicFormWidth = 0;
   basicFormHeight = 0;
   isTargetingHidden = false;
+  isDisableClickOnTargeting = false;
+
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router,
@@ -59,12 +61,14 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   }
 
   ngOnInit(): void {
+    sessionStorage.removeItem("simulationWizard");
+    sessionStorage.removeItem("simulationWizardProcessed");
     if(this.id && this.simulationDetailsData && this.simulationDetailsData['name']) {
        this.title = this.simulationDetailsData['name'];
        delete this.simulationDetailsData['id'];
     }
     if(this.id && this.simulationDetailsData) {
-      this.dataShare.toggleTargetingTabSelected({'disableTargeting' : true});
+      this.isDisableClickOnTargeting = true;
     }
   
     this.dataShare.setStickyHeaderTitle({ 'page': 'create-simulation', 'title': this.title });
@@ -104,6 +108,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
       if(event['targetingData']) {
         this.simulationTargetingData = event['targetingData'];
         this.simulationTargetingWizardProcessed = event['targetingProcessedData'];
+        this.isDisableClickOnTargeting = event['isDisableClickOnTargeting'];
       }
       this.isTargetingHidden = this.isTargetingComponent ? false : true;
     }
@@ -200,6 +205,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   ngOnDestroy() {
     sessionStorage.removeItem("simulationWizard");
     sessionStorage.removeItem("simulationWizardProcessed");
+    this.simulationTargetingData = this.simulationTargetingWizardProcessed = {};
     this.dataShare.toggleTargetingTabSelected({});
   }
 
