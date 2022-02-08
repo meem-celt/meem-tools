@@ -45,6 +45,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   isSaveWizardData = false;
   forecastDimensions = [];
   dataManagedExternal = false;
+  isTargetingUpdating = false;
   changeTypeListnerSubscriber: Subscription;
   changeDimensionListnerSubscriber: Subscription;
 
@@ -73,6 +74,14 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     if (changes && changes.buttonConfig && changes.buttonConfig.currentValue !== undefined) {
       this.pageName = changes.buttonConfig.currentValue['formName'];
       this.getFormData();
+    }
+    if (changes && changes.simulationTargetingWizardProcessed && changes.simulationTargetingWizardProcessed.currentValue) {
+      if (changes.simulationTargetingWizardProcessed.currentValue && this.isTargetingUpdating) {
+        this.isTargetingUpdating = false;
+        setTimeout(res => {
+          this.switchBetweenTabs(this.activeWizardTab, this.currentActiveIndex);
+        }, 2000);
+      }
     }
   }
 
@@ -180,6 +189,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
 
           let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
           data['targeting_dict'] = this.simulationTargetingData;
+          this.removeKeysFromTargetingDict(data['targeting_dict']);
           this.service.createSimulation(data).subscribe(res => {
             this.isCreateEditSimulation = false;
             if (res && res.id) {
@@ -238,9 +248,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.submitTargeting.emit(true);
           this.activeWizardTab = currentActiveWizard;
           this.currentActiveIndex = i;
-          setTimeout(() => {
-            this.switchBetweenTabs(currentActiveWizard, i);
-          }, 2000);
+          this.isTargetingUpdating = true;
+          //this.activeWizardTabs = currentActiveWizard;
           return;
         default:
           this.submit = true;
@@ -413,6 +422,15 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       });
     }
     return lineItemtargeting;
+  }
+
+  removeKeysFromTargetingDict(targeting_dict) {
+    const removeKeys = ['id','lineItem','lineItemFrequencyCaps'];
+    removeKeys.map(key => {
+      if(targeting_dict[key]) {
+        delete targeting_dict[key];
+      }
+    });
   }
 
   ngOnDestroy() {
