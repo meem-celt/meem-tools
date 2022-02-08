@@ -6,6 +6,7 @@ import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { addDays, toDate } from 'date-fns';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -76,6 +77,9 @@ export class DateRangePickerComponent implements AfterViewInit {
         case "today":
           this.maxDate = new Date();
           break;
+        case Number(this.fields["metaData"]["maxDate"]):
+            this.maxDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["maxDate"]));
+            break;  
       }
     }
     if (this.fields["metaData"]["minDate"]) {
