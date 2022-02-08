@@ -1,12 +1,11 @@
-import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges, AfterViewChecked, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges, AfterViewChecked } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
-import { Router, ActivatedRoute } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, FormGroup, FormArray } from '@angular/forms';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { TargetingUtlity } from '../targeting/targeting.utility';
 import { Subscription } from 'rxjs';
-import { OrderingState } from 'src/app/common-pane/_models/common-pane.models';
+import { OrderingState } from 'src/app/_models/orderingState';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -56,11 +55,9 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   formAPI: any;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
-    private router: Router,
     private fb: FormBuilder,
-    private snackbarService: SnackbarService,
     private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef, private utilService: UtilsService) {
+    private utilService: UtilsService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -449,7 +446,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   ngOnDestroy() {
-    this.snackbarService.clear();
     if (this.routeSub) {
       this.routeSub.unsubscribe();
     }

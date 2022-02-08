@@ -4,7 +4,7 @@ import { BaseInputField } from '../../custom-forms/base-input-field';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { TypeheadDropdownField } from '../../custom-forms/typehead-dropdown/typehead-dropdown-field';
-import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
@@ -33,7 +33,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
 
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
-    private dataShare: DataShareService,
+    private utilService: UtilsService,
     private mixpanelService: MixpanelService) { }
 
   ngOnInit() {
@@ -179,15 +179,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.baseForm();
         this.formChangeListener();
         this.submitted.emit(true);
-        const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
-        this.dataShare.setSnackbarShow({
-          msg: '',
-          html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>',
-          action: [{
-            text: 'close'
-          }],
-          timeout: 2500
-        });
+        this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp;</span><span class="t-14 l-color">' + params['name'] + '</span>' });
       }, error => {
         this.sumbitted = false;
       });

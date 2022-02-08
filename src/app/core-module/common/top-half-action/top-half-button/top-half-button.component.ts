@@ -2,7 +2,6 @@ import { Component, OnInit, ViewChild, OnDestroy, AfterViewInit } from '@angular
 import { Router, ActivatedRoute } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
@@ -35,7 +34,6 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
     private api: ApiService,
     private preferences: PrefrencesService,
     private route: ActivatedRoute,
-    private snackbarService: SnackbarService,
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
     private clientNameConventionService: ClientNameConventionService,
