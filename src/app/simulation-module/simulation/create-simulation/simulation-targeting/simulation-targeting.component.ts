@@ -282,7 +282,7 @@ export class SimulationTargetingComponent implements OnInit {
     if (presetList && presetList.length > 0) {
       tableConstructBody += `
         <div class="d-flex my-3 flex-row">
-          <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">${header}</div>
+          <div class="sbh-10 ts6 l-color targeting-sub-title text-wrap col-6 px-0">${header}</div>
           <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
         </div>`;
     }
@@ -313,7 +313,11 @@ export class SimulationTargetingComponent implements OnInit {
         'targetedPositions': 'videoPositions',
         'allOf': 'allOf',
         'atleastOneOf': 'atleastOneOf',
-        'noneOf': 'noneOf'
+        'noneOf': 'noneOf',
+        'include_contents' : 'include_contents',
+        'exclude_contents' : 'exclude_contents',
+        'include_content_bundles' : 'include_content_bundles',
+        'exclude_content_bundles' : 'exclude_content_bundles'
       }
       for (let key in presetDetails) {
         const geoKeys = ['allowedCountries', 'allowedRegions', 'allowedCities', 'deniedCountries', 'deniedRegions', 'deniedCities'];
@@ -374,6 +378,23 @@ export class SimulationTargetingComponent implements OnInit {
         count += targetingDataDict['deniedPreset'].length;
         tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['deniedPreset'], tableConstructBody, 'DENIED');
       }
+      if (targetingDataDict['include_contents']) {
+        count += targetingDataDict['include_contents'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['include_contents'], tableConstructBody, 'INCLUDE');
+      }
+      if (targetingDataDict['exclude_contents']) {
+        count += targetingDataDict['exclude_contents'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['exclude_contents'], tableConstructBody, 'EXCLUDE');
+      }
+      if (targetingDataDict['include_content_bundles']) {
+        count += targetingDataDict['include_content_bundles'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['include_content_bundles'], tableConstructBody, 'INCLUDED CONTENT BUNDLES');
+      }
+      if (targetingDataDict['exclude_content_bundles']) {
+        count += targetingDataDict['exclude_content_bundles'].length;
+        tableConstructBody = this.setGoalTargetingHTML(targetingDataDict['exclude_content_bundles'], tableConstructBody, 'EXCLUDED CONTENT BUNDLES');
+      }
+
       if (targetingDataDict['videoPositions']) {
         let presetList = []
         targetingDataDict['videoPositions'].forEach(element => {
@@ -559,13 +580,7 @@ export class SimulationTargetingComponent implements OnInit {
           }
           return;
         case ('contentTargeting'):
-          let contentTable = this.getContentTargetingTable(goalDetails[key]);
-          let data = '';
-          if (!contentTable) {
-            data = this.getGenericPresetTableData(key, goalDetails[key]);
-          }
-          return contentTable ? contentTable : data;
-
+          return this.getContentTargetingTable(goalDetails[key]);;
         default:
           return this.getGenericPresetTableData(key, goalDetails[key]) ? this.getGenericPresetTableData(key, goalDetails[key]) : '';
 
