@@ -20,7 +20,7 @@
                     [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
                     (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"
                     (outputFormGroup)="outputFormListener($event)" (formConfig)="currentFormConfig = $event"
-                    [dataManagedExternal]="dataManagedExternal"></app-common-form>
+                    [dataManagedExternal]="dataManagedExternal" [showLoader]="false"></app-common-form>
             </div>
             <app-simulation-targeting *ngSwitchCase="'targetingComponent'"
                 [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"

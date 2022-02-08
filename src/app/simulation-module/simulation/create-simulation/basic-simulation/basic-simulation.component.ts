@@ -40,7 +40,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   isFormValid = false;
   isCreateEditSimulation = false;
   currentFormConfig;
-  activeWizardTabs;
+  tabToBeSwitch;
   currentActiveIndex = 0;
   isSaveWizardData = false;
   forecastDimensions = [];
@@ -78,9 +78,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     if (changes && changes.simulationTargetingWizardProcessed && changes.simulationTargetingWizardProcessed.currentValue) {
       if (changes.simulationTargetingWizardProcessed.currentValue && this.isTargetingUpdating) {
         this.isTargetingUpdating = false;
-        setTimeout(res => {
-          this.switchBetweenTabs(this.activeWizardTab, this.currentActiveIndex);
-        }, 2000);
+        this.switchBetweenTabs(this.activeWizardTab, this.currentActiveIndex);
       }
     }
   }
@@ -97,7 +95,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.initialLoad = true;
           this.wizardData = result;
           this.wizardTitle = result[0]['title'];
-          this.wizardTabs = result[0].tab;
+          this.wizardTabs = result[0].ta        //}, 2000);b;
           const dimensions = async () => await this.getForecastDimensions();
           dimensions().then(value => {
             if (value) {
@@ -146,6 +144,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       this.targetingInfo.emit(targetingInfo);
       this.initialLoad = true;
       this.submit = false;
+      this.dataShare.setLoaderState({ loading: false });
       this.getActiveFormTab.emit(this.activeWizardTab);
     }
   }
@@ -213,7 +212,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       } else {
         if (this.isSaveWizardData) {
           sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(data));
-          this.switchBetweenTabs(this.activeWizardTabs, this.currentActiveIndex);
+          this.switchBetweenTabs(this.tabToBeSwitch, this.currentActiveIndex);
           this.isSaveWizardData = false;
         }
       }
@@ -246,15 +245,15 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       switch (prevWizardTab.controlType) {
         case ('targetingComponent'):
           this.submitTargeting.emit(true);
-          this.activeWizardTab = currentActiveWizard;
+          this.tabToBeSwitch = currentActiveWizard;
           this.currentActiveIndex = i;
           this.isTargetingUpdating = true;
-          //this.activeWizardTabs = currentActiveWizard;
+          this.dataShare.setLoaderState({ loading: true, loaderPosition: 25 });
           return;
         default:
           this.submit = true;
           this.isSaveWizardData = true;
-          this.activeWizardTabs = currentActiveWizard;
+          this.tabToBeSwitch = currentActiveWizard;
           this.currentActiveIndex = i;
           return;
       }
