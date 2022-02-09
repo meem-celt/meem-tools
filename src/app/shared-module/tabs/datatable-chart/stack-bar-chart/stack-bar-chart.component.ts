@@ -162,6 +162,7 @@ export class StackBarChartComponent implements OnInit {
                 });
               }
             }
+           this.currencyFormat = this.currentTab.meta['currencyFormat'] ? this.currentTab.meta['currencyFormat'] : 'en-US';
            this.toolTipMetricsDict = this.currentTab.meta['toolTipMetrics'] ? this.currentTab.meta['toolTipMetrics'] : {};
            let nextDateRangeValue = addDays(toDate(new Date(this.startDateRange)), Number(this.currentMax) - 1);
            let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(nextDateRangeValue)));
