@@ -6,6 +6,7 @@ import { startWith, pairwise, debounceTime } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -162,9 +163,11 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   checkIfUrlChangedByOtherFields() {
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']
       && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']])
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.pipe(startWith(1), pairwise()).subscribe(([prevValue, value]) => {
         if (value && value.hasOwnProperty('id') && value.id) {
-          this.form.controls[this.fields.key].setValue('');
+          if (prevValue != 1 && !Utility.deepEqual(prevValue, value)) {
+            this.form.controls[this.fields.key].setValue('');
+          }
           this.clearFilterFromParams();
           if (this.fields.metaData['lookUp']['includeValueFromOtherField'] && value.name) {
             if (this.form.controls[(value.name).toLowerCase()] && this.form.controls[(value.name).toLowerCase()].value) {

@@ -210,7 +210,9 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
         let dateValue = this.dateRangeTimePipe.transform(date);
         returnData[0]['value'] = dateValue === null ? '-' : dateValue;
       }
-      if (data['type'] && this.lineItemOptions) {
+      if (data['lineitem_type']) {
+        returnData[1]['value'] = data['lineitem_type'];
+      } else if (data['type'] && this.lineItemOptions) {
         let item = this.lineItemOptions.find(item => item.id === data['lineItemOption']);
         if (item) {
           returnData[1]['value'] = item.name;
