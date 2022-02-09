@@ -44,9 +44,11 @@ export class SimulationTargetingComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.simulationTargetingData && changes.simulationTargetingData.currentValue !== undefined) {
-      if (this.tabMeta.hasOwnProperty('type') && this.tabMeta['type'] && this.tabMeta['dimension']) {
-        this.dimension = this.tabMeta['dimension'];
-        switch (this.tabMeta['dimension']) {
+      let data = JSON.parse(sessionStorage.getItem('simulationWizard'));
+      if (this.tabMeta.hasOwnProperty('lookUpKey') && this.tabMeta['lookUpKey'] ) {
+        const lookupKey = this.tabMeta['lookUpKey'];
+        this.dimension = data[lookupKey];
+        switch (data[lookupKey]) {
           case ('Inventory'):
             this.setLineItemSummaryTargetingData(changes.simulationTargetingData.currentValue);
             return;
