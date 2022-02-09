@@ -104,7 +104,7 @@ export class SimulationTargetingComponent implements OnInit {
       });
       if (presetList && presetList.length > 0) {
         contentTableHTML += `
-          <div class="row my-3 d-flex flex-row">
+          <div class="d-flex my-3 d-flex flex-row">
             <div class="col-5 sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">INCLUDED</div>
             <div class="col-7">
               ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
@@ -120,7 +120,7 @@ export class SimulationTargetingComponent implements OnInit {
       });
       if (presetList && presetList.length > 0) {
         contentTableHTML += `
-          <div class="row my-3 d-flex flex-row">
+          <div class="d-flex my-3 d-flex flex-row">
             <div class="col-5 sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">EXCLUDED</div>
             <div class="col-7">
               ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
@@ -194,12 +194,14 @@ export class SimulationTargetingComponent implements OnInit {
     let userAgentsAllowed = [];
     let userAgentsDenied = [];
     userAgentRulesDetails.forEach(element => {
-      if (element.access === 'Allow') {
+      if (element.access === 'Allow' && element.browser && element.os) {
         let str = `${element.browser.name}(${element.os.name})`
         userAgentsAllowed.push(str);
       } else {
-        let str = `${element.browser.name}(${element.os.name})`
-        userAgentsDenied.push(str);
+        if (element.browser && element.os) {
+          let str = `${element.browser.name}(${element.os.name})`
+          userAgentsDenied.push(str);
+        }
       }
     });
     this.dataCountStates[key] = Number(userAgentsAllowed) + Number(userAgentsDenied);
@@ -572,7 +574,7 @@ export class SimulationTargetingComponent implements OnInit {
             let temp = this.getCustomParameterTableData(goalDetails['custom_parameter_targeting'][param], key);
             if (temp) {
               let displayName = goalDetails['custom_parameter_targeting'][param]['parameterName'].split('acp.')[1];
-              displayName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
+              displayName = displayName ? displayName.charAt(0).toUpperCase() + displayName.slice(1)  : "-";
               table.push(temp);
             }
           }
@@ -584,7 +586,7 @@ export class SimulationTargetingComponent implements OnInit {
 
       }
     };
-
+    
   }
 
   setGeoTargetingDataDict(key, targeting, presetDetails) {
