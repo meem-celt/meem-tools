@@ -351,7 +351,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                   if (change && change[0] && change[0]['id'] && Object.keys(change[0]).length === 2) {
                     this.disableKeysOnUpdate(event);
                   } else {
-                    if(change && change[0] === null) {
+                    if(change && change[0] === null && !this.id) {
                      this.enableClickOnTargeting.emit(false);
                     }
                   }
@@ -397,6 +397,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                   let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
                   this.targetingInfo.emit(targetingInfo);
                   this.setSessionStorage(wizard, wizardProcessed);
+                  this.dataShare.toggleSimulationTargetingData({});
                 }
               }
             });
@@ -429,8 +430,26 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                 let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-                if (change && change[0] && (wizardProcessed[lookUpKey] !== change[0])) {
-                  wizard['targetingJSON'] = wizardProcessed['targetingJSON'] = {};
+                if (change && change[0] && (wizardProcessed && wizardProcessed[lookUpKey] !== change[0])) {
+                  let resetFields = this.currentFormConfig.meta['checkForChangeInServer']['resetFields'];
+                  let retainDataKey = this.currentFormConfig.meta['checkForChangeInServer']['retainDataKeys'];
+                  if(resetFields) {
+                    resetFields.map(field => {
+                      if (event && event.controls && event.controls[field]) { 
+                        event.controls[field].enable(); 
+                        event.controls[field].reset(); 
+                      }
+                    });
+                  }
+                  if(retainDataKey) {
+                    wizard[retainDataKey] = wizardProcessed[retainDataKey] = event && event.controls && event.controls[retainDataKey] ? event.controls[retainDataKey].value : null;
+                  }
+                  const serverMapping = this.currentFormConfig.meta['checkForChangeInServer']['serverMapping'];
+                  wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
+                  wizard['server'] = { "name": serverMapping[wizard[lookUpKey]] };
+                  wizardProcessed['server'] = serverMapping[wizard[lookUpKey]];
+                  this.simulationDetailsData = wizard;
+                  this.dataManagedExternal = true;
                   let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
                   this.targetingInfo.emit(targetingInfo);
                   this.setSessionStorage(wizard, wizardProcessed);
