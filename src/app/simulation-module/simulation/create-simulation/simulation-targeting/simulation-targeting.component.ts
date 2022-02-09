@@ -208,6 +208,7 @@ export class SimulationTargetingComponent implements OnInit {
     });
     this.dataCountStates[key] = Number(userAgentsAllowed) + Number(userAgentsDenied);
     if (userAgentsAllowed.length > 0) {
+      console.log(userAgentsAllowed)
       userAgentRulesTableHTML += `
       <div class="d-flex my-3 flex-row">
         <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">ALLOW</div>
@@ -330,9 +331,8 @@ export class SimulationTargetingComponent implements OnInit {
         });
 
         Object.keys(mappingTargetingKeys).forEach(dictKey => {
-          if (key.includes(dictKey) &&
-            (key === 'allOf' || key === 'atleastOneOf' || key === 'noneOf')) {
-            tagPart[dictKey] = presetDetails.dictKey;
+          if ((key === 'allOf' || key === 'atleastOneOf' || key === 'noneOf')) {
+            tagPart[mappingTargetingKeys[key]] = presetDetails[key];
           } else if (key === 'allowedAdUnits' || key === 'allowedPlacements' || key === 'deniedAdUnits') {
             targetingDataDict[mappingTargetingKeys[key]] = presetDetails[key];
           } else if ((key.includes(dictKey) || key === dictKey) &&
@@ -587,8 +587,25 @@ export class SimulationTargetingComponent implements OnInit {
           return this.getGenericPresetTableData(key, goalDetails[key]) ? this.getGenericPresetTableData(key, goalDetails[key]) : '';
 
       }
-    };
-    
+    } else {
+      const custom_parameter_targeting = goalDetails['custom_parameter_targeting'];
+      if(custom_parameter_targeting) {
+        let custom_parameter_map = {
+          "titleTargeting" : "acp.title",
+          "seasonTargeting" : "acpSeason",
+          "packageTargeting" : "acp.package",
+          "productTargeting" : "acp.product",
+          "platformTargeting": "acp.platform"
+        }
+        if(custom_parameter_map[key]) {
+          let value = goalDetails['custom_parameter_targeting'].filter(el => el.parameterName === custom_parameter_map[key]);
+          if(value && value[0]) {
+            let temp = this.getCustomParameterTableData(value[0], key);
+            return temp;
+          }
+        }
+      }
+    }
   }
 
   setGeoTargetingDataDict(key, targeting, presetDetails) {
