@@ -1,5 +1,6 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Utility } from 'src/app/_helper/utils';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-simulation-targeting-form',
@@ -23,7 +24,8 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   dataPickUpKey: string;
   preset: string;
 
-  constructor(private cdr : ChangeDetectorRef) { }
+  constructor(private cdr : ChangeDetectorRef,
+    private dataShare : DataShareService) { }
   
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('simulationWizard'));
@@ -46,15 +48,20 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
       }
     }
     if (changes && changes.tabMeta && changes.tabMeta.currentValue) {
+      let data = JSON.parse(sessionStorage.getItem('simulationWizard'));
       this.tabMeta = changes.tabMeta.currentValue;
-      if (this.tabMeta.hasOwnProperty('type') && this.tabMeta['type'] && this.tabMeta['dimension']) {
-        switch (this.tabMeta['dimension']) {
+      if (this.tabMeta.hasOwnProperty('lookUpKey') && this.tabMeta['lookUpKey'] ) {
+        const mappingKeys = this.tabMeta['mappingKeys'];
+        const lookupKey = this.tabMeta['lookUpKey'];
+        switch (data[lookupKey]) {
           case ('Inventory'):
             this.targetingType = undefined;
-            this.preset = this.tabMeta['type'];
+            this.preset = mappingKeys[data[lookupKey]];
+            this.dataShare.toggleSimulationTargetingData({});
             return;
           case ('Goal'):
-            this.targetingType = this.tabMeta['type'];
+            this.targetingType = mappingKeys[data[lookupKey]];
+            this.dataShare.toggleSimulationTargetingData({});
             return;
         }
       }
