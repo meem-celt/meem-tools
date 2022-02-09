@@ -45,9 +45,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
 
     if(changes.rowIndex) {
-      if(changes.rowIndex.currentValue >=0 && this.cellColumn  && this.cellColumn.columnType &&
-        this.cellColumn.columnType === 'contentType' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-            this.contentTypeValue = this.changedData[this.rowIndex];
+      if (changes.rowIndex.currentValue >= 0 && this.cellColumn && this.cellColumn.columnType &&
+        (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage')) {
+        this.contentTypeValue = this.changedData[this.rowIndex];
       }
     }
   }

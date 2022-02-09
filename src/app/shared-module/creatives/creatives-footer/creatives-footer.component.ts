@@ -1,4 +1,5 @@
 import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -9,13 +10,18 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 export class CreativesFooterComponent {
 
   @Input() form;
+  @Input() files;
+  @Input() activeFileIndex;
 
   @Output() public submit = new EventEmitter<boolean>()
   @Output() public close = new EventEmitter<boolean>();
 
   disabled: boolean = false;
 
-  constructor(private dataShare: DataShareService) { }
+  constructor(
+    private dataShare: DataShareService,
+    public creativeService: CreativesService
+    ) { }
 
   ngOnChanges(changes:SimpleChanges) {
     if (changes.form && changes.form.currentValue !== undefined) {
@@ -30,7 +36,6 @@ export class CreativesFooterComponent {
     // To prevent multiple API calls
     setTimeout(() => {
       this.disabled = false;
-      this.dataShare.setPageReload(true);
     }, 2000);
   }
 }
