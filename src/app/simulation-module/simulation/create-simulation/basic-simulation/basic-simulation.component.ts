@@ -409,8 +409,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     if (this.currentFormConfig && this.currentFormConfig.meta && this.currentFormConfig.meta['checkForChangeInServer']) {
       const lookUpKeys = this.currentFormConfig.meta['checkForChangeInServer']['lookUpKeys'];
       const lookUpKey = this.currentFormConfig.meta['checkForChangeInServer']['key'];
-      const updateDataKey = this.currentFormConfig.meta['checkForChangeInServer']['updateDataKey'];
-      const url = this.currentFormConfig.meta['checkForChangeInServer']['getTargetingURL'];
       let isListnerFormValid = true;
       if (lookUpKeys && lookUpKeys.length > 0) {
         let lookUpkeysChangeListner = [];
@@ -442,7 +440,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                     });
                   }
                   if(retainDataKey) {
-                    wizard[retainDataKey] = wizardProcessed[retainDataKey] = event && event.controls && event.controls[retainDataKey] ? event.controls[retainDataKey].value : null;
+                    wizard[retainDataKey] = wizardProcessed[retainDataKey] = event && event.controls && event.controls[retainDataKey] ? event.controls[retainDataKey].value : event.controls[retainDataKey].value;
                   }
                   const serverMapping = this.currentFormConfig.meta['checkForChangeInServer']['serverMapping'];
                   wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
