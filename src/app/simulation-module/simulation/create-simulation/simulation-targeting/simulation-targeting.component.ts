@@ -795,7 +795,13 @@ export class SimulationTargetingComponent implements OnInit {
         }
         return activePresetHTML;
       case ('age_gender'):
-        let data = [lineItemDetails['age'], lineItemDetails['gender']]
+        if(lineItemDetails && lineItemDetails['age'] && !lineItemDetails['age']['displayName']) {
+          lineItemDetails['age']['displayName'] = 'Age';
+        }
+        if(lineItemDetails && lineItemDetails['gender'] && !lineItemDetails['gender']['displayName']) {
+          lineItemDetails['gender']['displayName'] = 'Gender';
+        }
+        let data = [lineItemDetails['age'], lineItemDetails['gender']];
         data.forEach(element => {
           if (element) {
             activePresetHTML += this.getLineItemGenericPresetTableData(element, true, false, 'age_gender')
