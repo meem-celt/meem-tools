@@ -52,6 +52,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
   @Output() public submitTargeting = new EventEmitter<{}>();
+  @Output() public enableClickOnTargeting = new EventEmitter<{}>();
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
     private service: ApiService,
@@ -78,6 +79,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     if (changes && changes.simulationTargetingWizardProcessed && changes.simulationTargetingWizardProcessed.currentValue) {
       if (changes.simulationTargetingWizardProcessed.currentValue && this.isTargetingUpdating) {
         this.isTargetingUpdating = false;
+        this.dataShare.toggleTargetingTabSelected({});
         this.switchBetweenTabs(this.activeWizardTab, this.currentActiveIndex);
       }
     }
@@ -348,6 +350,10 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                 } else {
                   if (change && change[0] && change[0]['id'] && Object.keys(change[0]).length === 2) {
                     this.disableKeysOnUpdate(event);
+                  } else {
+                    if(change && change[0] === null) {
+                     this.enableClickOnTargeting.emit(false);
+                    }
                   }
                 }
               }
