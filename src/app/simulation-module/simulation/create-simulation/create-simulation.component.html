@@ -1,7 +1,7 @@
 <div class="container-fluid row col mx-0 p-0">
     <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
-            <div #basicFormRef class="col-3 px-0 simulation-form" [style.display]="expandTable ? 'none' : 'block'">
+            <div #basicFormRef setRelativeHeight class="col-3 px-0 simulation-form" [style.display]="expandTable ? 'none' : 'block'">
                 <app-basic-simulation [buttonConfig]="buttonConfig" style="display:block;background-color: white;"
                     (getActiveFormTab)="getActiveFormTab($event)" [simulationTargetingData]="simulationTargetingData"
                     [simulationTargetingWizardProcessed]="simulationTargetingWizardProcessed"
@@ -20,7 +20,7 @@
                 [isDisableClickOnTargeting]="isDisableClickOnTargeting"
                 (isTargetingDisplayDataHidden)="checkIfTargetingHidden($event)" [ngClass]="{'hide-targeting d-none': isTargetingHidden}">
             </app-simulation-targeting-form>
-            <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page">
+            <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page" id="revenue-drilldown">
                 <div class="d-flex col flex-column pr-0">
                     <div id="tabs" class="mx-0 p-0 mt-3 h-100" appBottomHalf>
                         <app-tabs [pageName]="page" [limit]="20" [simulationData]="simulationDetailsData"
