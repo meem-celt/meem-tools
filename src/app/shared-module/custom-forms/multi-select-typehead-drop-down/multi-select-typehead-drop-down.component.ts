@@ -260,7 +260,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   }
 
   setValuesForLookUp(value, lookUp) {
-    if (value && value.hasOwnProperty('id') && value.id) {
+    if (value && value.hasOwnProperty('id') && value.id && lookUp['url']) {
       this.next = 0;
       let param = {};
       param[lookUp['param']] = value.id;

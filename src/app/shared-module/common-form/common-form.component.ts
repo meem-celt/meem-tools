@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { startWith } from 'rxjs/operators';
 import { OrderingState } from 'src/app/_models/orderingState';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
@@ -408,7 +408,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   
         if (allLoaded) {
           this.firstLoad = false;
-          this.formValidSubscription = this.form.statusChanges.pipe(debounceTime(500)).subscribe(() => {
+          this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
             this.isFormValid.emit(this.form.valid);
           });
         }
