@@ -20,9 +20,9 @@
                 [isDisableClickOnTargeting]="isDisableClickOnTargeting"
                 (isTargetingDisplayDataHidden)="checkIfTargetingHidden($event)" [ngClass]="{'hide-targeting d-none': isTargetingHidden}">
             </app-simulation-targeting-form>
-            <div class="pr-0 col-9" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page" id="revenue-drilldown">
-                <div class="d-flex col flex-column pr-0">
-                    <div id="tabs" class="mx-0 p-0 mt-3 h-100" appBottomHalf>
+            <div class="pr-0 col-9 simulation-tab" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page" id="revenue-drilldown">
+                <div class="d-flex col flex-column pr-0" >
+                    <div id="tabs" class="mx-0 p-0 mt-4 h-100" appBottomHalf>
                         <app-tabs [pageName]="page" [limit]="20" [simulationData]="simulationDetailsData"
                         [minHeight]="'550px'" (expandTable)="toggleView($event)">
                         </app-tabs>
