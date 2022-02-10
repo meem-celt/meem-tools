@@ -1,6 +1,6 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, OnInit } from '@angular/core';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -52,9 +52,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   isAutoCreate = false;
   leadType: any;
   resetGoal = 0;
+  lineItemMeta = {};
 
   constructor(private api: ApiService,
-    private snackbarService: SnackbarService,
+    private utilService: UtilsService,
     private fieldCS: FieldControlService,
     private mixpanelService: MixpanelService,
     private dataShare: DataShareService) { 
@@ -304,22 +305,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if ((status.length === 1 && status[0].toString().toLowerCase() === 'completed') || allGoals.length === 0 || this.changeTabFlag === -1) {
       this.tabNotmoved.emit(1 + this.changeTabFlag);
       this.valueUpdated.emit(true);
-      // this.isValid.emit(Boolean(status[0]));
     } else {
       this.tabNotmoved.emit(1);
-      this.snackbarService.clear();
-      this.snackbarService.add({
-        html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
-        msg: 'forms is incomplete',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 4000
-      });
+      this.isValid.emit(true);
+      this.utilService.setToast('', 'error', { html: '<span class="icon2-failed" style="font-size: 14px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span><span class="ml-2 d-color op5">Form is incomplete</span>' });
     }
   }
 
@@ -356,10 +345,58 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     let checkTypeMeta;
     let checkTypeMetaKey;
     let checkTypeMetaValues;
+    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+    for (let j = 0; j < data.length; j++) {
+      this.lineItemMeta[data[j]['id']] = {};
+      for (let i = 0; i < wizardData['server'].length; i ++) {
+        let params = {
+          'server_id': wizardData['server'][i].id,
+          'fields': 'ad_server_defaults,ad_server_defaults_processed',
+          'depth': 1,
+          'get_raw_processed': true
+        }
+        let extraFields;
+        if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(wizardData['server'][i].name)) {
+          extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][wizardData['server'][i].name]
+          params['fields'] = params.fields + "," + Object.keys(extraFields);
+        }
+        let extraParams = {'lineItem': data[j]['id'], 'server': wizardData['server'][i] };
+        if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig['meta'].hasOwnProperty('checkForLeadType')) {
+          let checkTypeMeta = this.tabConfig['meta']['checkForLeadType'];
+          if (checkTypeMeta && checkTypeMeta['key']) {
+            if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
+              switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
+                case (true):
+                  if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
+                    Object.assign(extraParams, { "proposal": wizardData["proposals"]["id"] });
+                    const extraLineItemMappingForProposal = this.tabConfig['meta']['extraLineItemMappingForProposal'];
+                    if (extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemDetailsExtraParams']) {
+                      let fields = extraLineItemMappingForProposal['lineItemDetailsExtraParams'][wizardData['server'][i].name];
+                      if (fields) {
+                        Object.assign(extraFields, fields);
+                      }
+                    }
+                  }
+                  break;
+                default:
+                  if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
+                    Object.assign(extraParams, { "campaign": wizardData["campaigns"]["id"] });
+                  }
+                  break;
+              }
+            }
+          }
+        }
+        await this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params)).toPromise().then((result) => {
+          if (result) {
+            this.lineItemMeta[data[j]['id']][wizardData['server'][i].id] = result;
+          }
+        });
+      }
+    }
     data.forEach(async element => {
       let lineItemData;
       let temp = [];
-      let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
       let entityData;
       if(this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('checkForLeadType')) {
         checkTypeMeta = this.tabConfig['meta']['checkForLeadType'];
@@ -397,22 +434,34 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         temp.push(this.validation.formValidataion(el, processed));
       });
       if (this.isAutoCreate) {
-        let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
         let goalNumber = this.goalMax(entityData, element['name']);
         let serverNumber = 0;
         wizardData['server'].forEach((adserver: any) => {
           if (Array.isArray(entityData) && entityData.filter(el => el['server'] === adserver['id'] || el['server']['id'] === adserver['id']).length === 0) {
-            const extraData = {
+            let currentLineItemMeta = this.lineItemMeta[element.id][adserver['id']];
+            let extraData = {
               'lineItem': element['id'],
-              'name': element['name'] + ((goalNumber + serverNumber) === 1 ? '' : ('_' + (goalNumber + serverNumber)))
+              'name': element['name'] + ((goalNumber + serverNumber) === 1 ? '' : ('_' + (goalNumber + serverNumber))),
+              'server': (processed ? adserver.id : adserver)
             }
             serverNumber++;
+            let extraFields = {};
+            if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(adserver.name)) {
+              extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][adserver.name]
+            }
             if (checkTypeMeta && checkTypeMeta['key']) {
               if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
                 switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
                   case (true):
                     if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
                       extraData['proposal'] = this.proposal();
+                      const extraLineItemMappingForProposal = this.tabConfig['meta']['extraLineItemMappingForProposal'];
+                      if (extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemDetailsExtraParams']) {
+                        let fields = extraLineItemMappingForProposal['lineItemDetailsExtraParams'][adserver.name];
+                        if (fields) {
+                          Object.assign(extraFields, fields);
+                        }
+                      }
                     }
                     break;
                   default:
@@ -423,19 +472,26 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
                 }
               }
             }
-            let server = { server: adserver };
-            let value = Object.assign({}, lineItemData);
+            let value = {};
+            let goalMapData = {};
+            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenue_type') && currentLineItemMeta['revenue_type'].hasOwnProperty('id')) {
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
+              goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenue_type']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
+            }
+            let rawData = Object.assign({}, currentLineItemMeta['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, currentLineItemMeta), goalMapData);
+            let processedData = Object.assign({}, currentLineItemMeta['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, currentLineItemMeta)), goalMapData);
+            if (processed) {
+              value = Object.assign({}, processedData);
+            } else {
+              value = Object.assign({}, rawData);
+            }
             if (value.hasOwnProperty('id')) {
               delete value['id'];
             }
-            value = Object.assign(value, extraData, server);
-            if (value['revenueType'] && value['revenueType'].hasOwnProperty('id') && !value['campaignType']) {
-              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
-              const data = bulkService.getCampaignType(value['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
-              if (data) {
-                Object.assign(value, data);
-              }
+            if (value.hasOwnProperty('name')) {
+              delete value['name'];
             }
+            value = Object.assign(extraData, value);
             const goal = this.validation.formValidataion(value, processed);
             if (goal) {
               temp.push(goal);
@@ -456,5 +512,16 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       count += (count == 0 ? 2 : 1);
     }
     return count;
+  }
+
+  getProcessedData(data) {
+    Object.keys(data).forEach(key => {
+      if (data[key] && data[key].hasOwnProperty("id") && data[key].hasOwnProperty("name")) {
+        data[key] = data[key]['id'];
+      } else if (data[key] && Array.isArray(data[key]) && data[key].length > 0 && data[key][0].hasOwnProperty("id")) {
+        data[key] = data[key].map(el => el.id);
+      }
+    })
+    return data;
   }
 }

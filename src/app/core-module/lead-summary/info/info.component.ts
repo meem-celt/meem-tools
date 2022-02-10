@@ -4,6 +4,7 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
 import { MixpanelService } from '../../../_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-info',
@@ -16,6 +17,8 @@ export class InfoComponent implements OnInit {
   tabConfig = 'InfoWidget';
   loaded = false;
   widgets = [[],[],[]];
+  today: string;
+
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -23,6 +26,7 @@ export class InfoComponent implements OnInit {
   objectData: [];
   constructor(private service: ApiService, private mixpanelService: MixpanelService,
     private utils: UtilsService,private dataShare: DataShareService) {
+      this.today = format(new Date(), 'yyyy-MM-dd');
       this.getData();
      }
      
@@ -37,6 +41,9 @@ export class InfoComponent implements OnInit {
       let info: any;
       widget.forEach(tab => {
         if (tab.hasOwnProperty('meta') && tab.meta.hasOwnProperty('widget')) {
+          if (tab.countEndPoint.includes('dateRange')) {
+            tab.countEndPoint = tab.countEndPoint.replaceAll('{dateRange}', this.today);
+          }
           this.service.getWidgetCount(tab.countEndPoint).subscribe(res => {
             info = { key: tab.name, xpos: tab.meta.widget.xpos, ypos: tab.meta.widget.ypos, name: this.getCapitalize(tab.meta.widget.name), title: tab.meta.widget.title };
             info['count'] = res;

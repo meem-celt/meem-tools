@@ -10,10 +10,17 @@ export class DashboardUtilService {
 
   constructor() { }
 
-  public getTimeRangeForLast1Year(): any{
-    const startDate = addMonths(this.today, -11);
-    const endDate = endOfMonth(this.today);
-    const timeRange ={
+  public getTimeRangeForLast1Year(year?: Date): any {
+    let startDate;
+    let endDate;
+    if (year) {
+      endDate = endOfMonth(addMonths(year, 12));
+      startDate = addMonths(endDate, -11);
+    } else {
+      startDate = addMonths(this.today, -11);
+      endDate = endOfMonth(this.today);
+    }
+    const timeRange = {
       'start_date': format(startDate, 'yyyy-MM-01'),
       'end_date': format(endDate, 'yyyy-MM-dd')
     }

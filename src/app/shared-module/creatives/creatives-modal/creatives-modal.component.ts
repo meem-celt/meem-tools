@@ -57,7 +57,6 @@ export class CreativesModalComponent {
   }
 
   ngOnInit(): void {
-    // this.getTabs(this.name);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
     this.route.params.subscribe(params => {
       if ('id' in params) {
@@ -106,16 +105,11 @@ export class CreativesModalComponent {
       'file': null,
       'isSubmitted': false,
       'isSaved': false,
+      'url': null
     }
 
-    if (event instanceof File) {
-      obj.type = 'file';
-      obj.file = event;
-    } else {
-      obj.type = event;
-      obj.file = null;
-    }
-
+    obj.type = event;
+    obj.file = null;
     this.files.push(obj);
 
     setTimeout(() => {
@@ -131,19 +125,17 @@ export class CreativesModalComponent {
       // Set default ad status 
       newForm.controls['enabled'].setValue(true);
 
-      if (event instanceof File) {
-        newForm.controls['name'].setValue(event['name'].split('.')[0]);
-        newForm.controls['type'].setValue('Standard');
-      } else {
-        newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
-        switch (event) {
-          case 'link':
-            newForm.controls['type'].setValue('Third-Party Ad');
-            break;
-          case 'placeholder':
-            newForm.controls['type'].setValue('Placeholder');
-            break;
-        }
+      newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
+      switch (event) {
+        case 'link':
+          newForm.controls['type'].setValue('Third-Party Ad');
+          break;
+        case 'placeholder':
+          newForm.controls['type'].setValue('Placeholder');
+          break;
+        case 'standard':
+          newForm.controls['type'].setValue('Standard');
+          break;
       }
 
       this.overallForm.push(newForm);
@@ -203,22 +195,16 @@ export class CreativesModalComponent {
   /* Load Existing Creatives for Edit Flow */
   async loadExistingCreatives(ads) {
     for (let [index, ad] of ads.entries()) {
-      let obj = {
-        'type': null,
-        'file': null,
-        'isSubmitted': true,
-        'isSaved': true,
-      }
-
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       newForm['isEditForm'] = true;
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
       formFields = this.fieldCS.toFormFieldObjects(formFields);
       this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
 
       // Get the creative details
-      await this.service.getVPCreative(ad.id).toPromise().then(result => {
+      await this.service.getVPCreativesForAd(ad.id).toPromise().then(result => {
         let creative = result.results[0];
 
         if (creative) {
@@ -230,6 +216,11 @@ export class CreativesModalComponent {
           switch (creative.type) {
             case 'standard':
               newForm.controls['type'].setValue('Standard');
+              if (creative.asset) {
+                this.service.getVPAsset(creative.asset['id']).toPromise().then(result => {
+                  ad['creativeFile'] = result['creativeFile'];
+                });
+              }
               break;
             case 'thirdparty':
               newForm.controls['type'].setValue('Third-Party Ad');
@@ -242,6 +233,11 @@ export class CreativesModalComponent {
         } else {
           this.creativeIds[index] = null;
         }
+
+        // Set a value for delete purposes.
+        newForm.controls['adID'].setValue(ad.id);
+        newForm.controls['name'].setValue(ad.name);
+
         // Get the trackers details
         this.service.getVPTracker(ad.id).toPromise().then(result => {
           let events = result.results;
