@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
@@ -62,7 +61,6 @@ export class UploadModalComponent {
   constructor(
     private service: ApiService,
     private fieldCS: FieldControlService,
-    private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,

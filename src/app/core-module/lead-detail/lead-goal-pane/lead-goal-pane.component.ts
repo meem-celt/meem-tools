@@ -21,6 +21,7 @@ export class LeadGoalPaneComponent {
   goalSummaryLoaded = false;
   editConfig: {};
   isButtonDisabled: Boolean = true;
+  adServer: string;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -46,6 +47,7 @@ export class LeadGoalPaneComponent {
       const params = { 'fields': 'id,name,server,revenue,object_state', 'depth': 1 };
       this.service.getGoal(this.id.toString(), params).subscribe(result => {
         this.goal = result;
+        this.adServer = this.goal?.server?.name;
         this.goalLoaded = true;
       });
   }

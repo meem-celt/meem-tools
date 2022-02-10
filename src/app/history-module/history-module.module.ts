@@ -4,7 +4,6 @@ import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { CoreModule } from '../core-module/core.module';
-import { SnackbarModule } from '../snackbar/snackbar.module';
 import { HistoryPaneComponent } from './history-pane/history-pane.component';
 import { PushHistoryComponent } from './history-pane/push-history/push-history.component';
 import { ContextualPushHistoryComponent } from './history-pane/push-history/contextual-push-history/contextual-push-history.component';
@@ -26,7 +25,6 @@ import { LoaderModule } from '../loader/loader.module';
   imports: [
     CommonModule,
     SharedModuleModule,
-    SnackbarModule,
     ModalModule.forRoot(),
     AccordionModule.forRoot(),
     NgxFileDropModule,

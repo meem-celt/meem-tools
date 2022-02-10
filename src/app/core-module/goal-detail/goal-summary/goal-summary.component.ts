@@ -1,5 +1,6 @@
 import { Component, Input, SimpleChanges, ChangeDetectorRef, Output, EventEmitter, AfterViewInit } from '@angular/core';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-goal-summary',
@@ -13,19 +14,39 @@ export class GoalSummaryComponent implements AfterViewInit {
   isOpenStates = {};
   @Input() header: string;
   @Input() change: number;
-  @Output() public goalTabCount = new EventEmitter<number>();
+  @Input() adServer: string;
+  @Input() targetingType: string;
   @Input() goalSummary;
+  @Output() public goalTabCount = new EventEmitter<number>();
+  
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
   loaded = false;
-  constructor(private cdr: ChangeDetectorRef) { }
+  preset: string;
+  displayNameMap = {};
 
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private service: ApiService,
+    ) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.goalSummary && changes.goalSummary.currentValue !== undefined) {
-      this.getSummaryPaneData(changes.goalSummary.currentValue);
+    if(Object.keys(this.displayNameMap).length) {
+      this.getSummaryPaneData(changes.goalSummary.currentValue !== undefined? changes.goalSummary.currentValue: {});
     } else {
-      this.getSummaryPaneData({});
+      if(this.targetingType && this.adServer) {
+        this.preset = `targeting_${this.targetingType}_${this.adServer}`;
+        this.service.getTabMenuList(this.preset).subscribe(result => {
+          if (result && result.length > 0) {
+            result.forEach(tab => {
+              if(tab?.meta?.displayNameKey) {
+                this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
+              }
+            });
+            this.getSummaryPaneData(this.goalSummary !== undefined? this.goalSummary: {});
+          }
+        })
+      }
     }
   }
 
@@ -543,7 +564,7 @@ export class GoalSummaryComponent implements AfterViewInit {
           this.table.push({
             "table": frequencyTable,
             "code": key,
-            "displayName": 'Frequency'
+            "displayName": this.displayNameMap[key]
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
@@ -553,7 +574,7 @@ export class GoalSummaryComponent implements AfterViewInit {
           this.table.push({
             "table": ipRules,
             "code": key,
-            "displayName": 'IP Targeting'
+            "displayName": this.displayNameMap[key]
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
@@ -563,7 +584,7 @@ export class GoalSummaryComponent implements AfterViewInit {
         //   this.table.push({
         //     "table": userAgentRules,
         //     "code": key,
-        //     "displayName": 'Browser/OS Targeting'
+        //     "displayName": this.displayNameMap[key]
         //   });
         // }
         // this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
@@ -571,12 +592,10 @@ export class GoalSummaryComponent implements AfterViewInit {
         for (let param in goalDetails['custom_parameter_targeting']) {
           let temp = this.getCustomParameterTableData(goalDetails['custom_parameter_targeting'][param]);
           if (temp) {
-            let displayName = goalDetails['custom_parameter_targeting'][param]['parameterName'].split('acp.')[1];
-            displayName = displayName.charAt(0).toUpperCase() + displayName.slice(1);
             this.table.push({
               "table": temp,
               "code": key,
-              "displayName": displayName
+              "displayName": this.displayNameMap[goalDetails['custom_parameter_targeting'][param]['parameterName']]
             });
           }
           this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
@@ -588,7 +607,7 @@ export class GoalSummaryComponent implements AfterViewInit {
           this.table.push({
             "table": contentTable,
             "code": key,
-            "displayName": 'Content'
+            "displayName": this.displayNameMap[key]
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
@@ -598,7 +617,7 @@ export class GoalSummaryComponent implements AfterViewInit {
           this.table.push({
             "table": temp,
             "code": key,
-            "displayName": key.replace(/([a-z])([A-Z])/g, '$1 $2').charAt(0).toUpperCase() + key.replace(/([a-z])([A-Z])/g, '$1 $2').slice(1)
+            "displayName": this.displayNameMap[key]
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;

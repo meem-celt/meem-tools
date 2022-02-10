@@ -42,7 +42,6 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { SnackbarModule } from './snackbar/snackbar.module';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireMessagingModule } from '@angular/fire/messaging';
@@ -52,7 +51,6 @@ import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
-import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
@@ -106,8 +104,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     ChartistModule,
     SharedModuleModule,
     SearchModule,
-    SnackbarModule,
-    SearchModule,
     BsDatepickerModule.forRoot(),
     TimepickerModule.forRoot(),
     BrowserAnimationsModule,
@@ -143,7 +139,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     TruncatePipe,
     MessagingService,
     NotificationShare,
-    SnackbarService,
     PageComponentActionsService
   ],
   bootstrap: [
