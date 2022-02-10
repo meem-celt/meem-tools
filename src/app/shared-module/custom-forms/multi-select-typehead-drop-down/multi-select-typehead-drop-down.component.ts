@@ -30,7 +30,8 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   isMetaDataId = false;
   metaData = [];
   next = 0;
-  width = "max-width: 80%; left: 10%;";
+
+  width = "max-width: 80%;";
   subject: Subject<any> = new Subject();
   dropDownOpen = false;
   fetchDropdOwnData = false;
