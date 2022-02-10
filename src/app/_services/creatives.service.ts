@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
+import { UtilsService } from './utils.service';
 
 @Injectable({
     providedIn: 'root'
@@ -9,7 +9,7 @@ import { DataShareService } from './dataShare.service';
 export class CreativesService {
     constructor(
         private dataShare: DataShareService,
-        private snackbarService: SnackbarService,
+        private utilService: UtilsService,
         private service: ApiService
     ) { }
 
@@ -89,10 +89,10 @@ export class CreativesService {
                         insertionPoint: submissionData['insertionPoint']
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.addSnackbar("Creative updated successfully");
+                        this.utilService.setToast("Creative updated successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be updated");
+                        this.utilService.setToast("Creative could not be updated", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
@@ -108,10 +108,10 @@ export class CreativesService {
                         vpaidCountdown: submissionData['vpaidCountdown'] ? submissionData['vpaidCountdown'] : false
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.addSnackbar("Creative updated successfully");
+                        this.utilService.setToast("Creative updated successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be updated");
+                        this.utilService.setToast("Creative could not be updated", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
@@ -124,10 +124,10 @@ export class CreativesService {
                         insertionPoint: submissionData['insertionPoint']
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.addSnackbar("Creative updated successfully");
+                        this.utilService.setToast("Creative updated successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be updated");
+                        this.utilService.setToast("Creative could not be updated", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
@@ -171,10 +171,10 @@ export class CreativesService {
                             creativeData['asset'] = result['id'];
                             // Step 3.2 : Create the creatives
                             this.service.createVPCreative(creativeData).toPromise().then(result => {
-                                this.addSnackbar("Creative created successfully");
+                                this.utilService.setToast('Creative created successfully', 'success');
                                 this.reloadPageAndTab();
                             }).catch(error => {
-                                this.addSnackbar("Creative could not be created");
+                                this.utilService.setToast('Creative could not be created', 'error');
                                 this.reloadPageAndTab();
                                 return false;
                             })
@@ -182,10 +182,10 @@ export class CreativesService {
                     } else {
                         // If creative already exists, update that creative with ad ID
                         this.service.createVPCreative(creativeData).toPromise().then(result => {
-                            this.addSnackbar("Creative created successfully");
+                            this.utilService.setToast("Creative created successfully", 'success');
                             this.reloadPageAndTab();
                         }).catch(error => {
-                            this.addSnackbar("Creative could not be created");
+                            this.utilService.setToast("Creative could not be created", 'error');
                             this.reloadPageAndTab();
                             return false;
                         })
@@ -202,10 +202,10 @@ export class CreativesService {
                         vpaidCountdown: submissionData['vpaidCountdown'] ? submissionData['vpaidCountdown'] : false
                     };
                     this.service.createVPCreative(creativeData).toPromise().then(result => {
-                        this.addSnackbar("Creative created successfully");
+                        this.utilService.setToast("Creative created successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be created");
+                        this.utilService.setToast("Creative could not be created", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
@@ -218,10 +218,10 @@ export class CreativesService {
                         insertionPoint: submissionData['insertionPoint']
                     };
                     this.service.createVPCreative(creativeData).toPromise().then(result => {
-                        this.addSnackbar("Creative created successfully");
+                        this.utilService.setToast("Creative created successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be created");
+                        this.utilService.setToast("Creative could not be created", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
@@ -239,20 +239,6 @@ export class CreativesService {
         this.dataShare.setTabReload('Ads');
         // this.dataShare.toggleReloadTabCount(true);
         this.dataShare.setPageReload(true);
-    }
-
-    addSnackbar(msg) {
-        this.snackbarService.add({
-            msg,
-            action: [
-                {
-                    text: "Close",
-                    onClick: () => {
-                        this.snackbarService.clear();
-                    }
-                }],
-            timeout: 2000
-        });
     }
 
     isFormInvalidBasedOnType(typeValue, file): Boolean {
