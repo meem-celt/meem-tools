@@ -193,13 +193,14 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)));
       }
       this.fieldCS.populateValuesToFormFields(this.fields, combineData);
-      this.fields.forEach(el => {
-        if (data.hasOwnProperty(el) 
-            && !el.controlType.include(InputFieldConfig.timeArray)) {
-          delete data[el];
-          delete this.externalData[el];
-        }
-      });
+      if (this.metaValues && this.metaValues['removeKeys']) {
+        this.metaValues['removeKeys'].forEach(el => {
+          if (data.hasOwnProperty(el)) {
+            delete data[el];
+            delete this.externalData[el];
+          }
+        });
+      }
       setTimeout(() => {
         if (keys && Array.isArray(keys)) {
           this.fieldCS.setValueToFormControl(this.form, this.fields.filter(el => keys.includes(el.key)), combineData);
