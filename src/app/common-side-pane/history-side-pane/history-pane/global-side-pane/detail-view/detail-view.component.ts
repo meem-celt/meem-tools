@@ -17,6 +17,7 @@ export class DetailViewComponent implements OnInit {
   @Input() activeUrl: string;
   @Input() buttonConfig: any;
   @Output() detailData = new EventEmitter<{}>();
+  @Input() associationTab: string;
   private subject: Subject<any> = new Subject();
   data: any;
   historyLog: Array<any>;
@@ -25,7 +26,7 @@ export class DetailViewComponent implements OnInit {
   views = [];
   metaData: any;
   associationTabs = [];
-  associationTab = "changeHistoryAssociation";
+  
   dropdownOptions = [];
   selectedOption: any;
   dashboardLarge = false;
@@ -111,10 +112,9 @@ export class DetailViewComponent implements OnInit {
   }
 
   getTabData(tabName) {
-    
-    this.service.getTabConfiguration(tabName).subscribe((result) => {
+    this.service.getTabConfiguration(tabName).subscribe((result: any) => {
       this.dropdownOptions = [];
-      if (result[0].tab.length > 0) {
+      if (result && result.length>0 && result[0].tab.length > 0) {
         //append text to display name
         let tabs = result[0].tab.map(element => {
           if (element.meta && element.meta.hasOwnProperty('appendUrlEntity') && element.meta['appendUrlEntity']) {
@@ -134,13 +134,17 @@ export class DetailViewComponent implements OnInit {
             tab.meta['parentAssociations'].forEach(parent => {
               let entity = parent['entity'];
               if (entity["parent"] == this.detailsData['type']) {
-                let dropDown = { label: tab.displayName, name: tab.name };
+                let dropDown = { label: tab.displayName, name: tab.name , tab: tab};
                 this.dropdownOptions.push(dropDown);
                 tab.countEndPoint = entity["globalUrl"].replace("$id", this.detailsData['id']);
                 if (tab.controlType === "datatable") {
                   this.getData(tab.countEndPoint);
                 }
                 (!tab.meta['Fixed']) ? this.associationTabs.push(tab) : "";
+                if(tab.meta['Fixed'] && tab.controlType !== "datatable"){
+                  this.loaded = true;
+                  this.dataShare.setLoaderState({ loading: false });
+                }
                 check = true;
               }
             });

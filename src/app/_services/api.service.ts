@@ -887,4 +887,11 @@ export class ApiService {
     return this.http.get<any>( this.config.baseUrl + url, { headers: this.headers });
   }
 
+  addGenericComment(data: any) {
+    return this.http.post<any>(this.config.genericComments, data, { headers: this.headers });
+  }
+
+  getComments(url: any) {
+    return this.http.get<any>(this.config.baseUrl + url, {headers: this.headers});
+  }
 }

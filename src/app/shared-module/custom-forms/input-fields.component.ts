@@ -20,6 +20,8 @@ export class InputFieldsComponent {
   constructor() {
   }
 
+  ngAfterViewInit() {
+  }
   get isValid() {
     return this.form.controls[this.fields.key].valid;
   }

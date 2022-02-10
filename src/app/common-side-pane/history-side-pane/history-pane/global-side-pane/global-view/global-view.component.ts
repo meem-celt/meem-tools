@@ -44,22 +44,7 @@ export class GlobalViewComponent implements OnInit {
   }
 
   onClick(data, type) {
-    if (type == "goal") {
-      this.api.getGoalDeliveryDataById(data['id']).subscribe(element => {
-        data['campaign'] = element['campaign'];
-        this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'campaign': data['campaign'] ? data['campaign'] : '' });
-      })
-    } else if (type == "proposal line item") {
-      let params = { fields: 'proposal' }
-      let url = data['id'] + '/?';
-      this.api.getProposalLineItem(url, params).subscribe(element => {
-        data['proposal'] = element['proposal'];
-        this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'proposal': data['proposal'] ? data['proposal'] : '' });
-      })
-    } else {
-      this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'] });
-    }
-
+    this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'proposal': data['proposal'] ? data['proposal'] : '', 'campaign': data['campaign'] ? data['campaign'] : '', 'content_type_id': data['content_type_id'] ? data['content_type_id'] : '' });
   }
 
   @HostListener('scroll')

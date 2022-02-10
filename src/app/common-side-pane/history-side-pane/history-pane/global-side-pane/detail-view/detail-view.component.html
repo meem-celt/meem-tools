@@ -32,6 +32,9 @@
                 [externalData]="historyLog" [darkBackground]="false" [minHeight]="'100px'" [limit]="8"></app-tabs>
         </div>
     </div>
+    <div *ngIf="views && selectedOption && selectedOption['name'] === 'commentsForThis'">
+        <app-comments [tab]="selectedOption['tab']" [detailsData]="detailsData"></app-comments>
+    </div>
     <div *ngFor="let assoc of associationTabs;">
         <div *ngIf="views && selectedOption && selectedOption['name'] === assoc.name">
             <app-global-view [buttonConfig]="buttonConfig" [objectType]="assoc.meta['type']" [globalUrl]="searchUrl ? searchUrl : assoc.countEndPoint"

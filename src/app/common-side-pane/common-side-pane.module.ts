@@ -34,6 +34,7 @@ import { HistoryTabsComponent } from '../common-side-pane/history-side-pane/hist
 import { GlobalViewComponent } from '../common-side-pane/history-side-pane/history-pane/global-side-pane/global-view/global-view.component';
 import { DetailViewComponent } from '../common-side-pane/history-side-pane/history-pane/global-side-pane/detail-view/detail-view.component';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
+import { CommentsComponent } from './history-side-pane/history-pane/global-side-pane/comments/comments.component';
 
 @NgModule({
   declarations: [CommonSidePaneComponent,
@@ -50,7 +51,7 @@ import { DashboardModule } from '../dashboard-module/dashboard.module';
     ContextualLevelPushHistoryComponent, 
     HistoryTabsComponent, 
     GlobalViewComponent, 
-    DetailViewComponent],
+    DetailViewComponent, CommentsComponent],
   imports: [
     CommonModule,
     RouterModule,

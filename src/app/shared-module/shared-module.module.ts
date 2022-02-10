@@ -165,6 +165,7 @@ import { CreativesListComponent } from '../shared-module/creatives/creatives-lis
 import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
 import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 
 @NgModule({
   declarations: [
@@ -308,7 +309,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     MetaDataGridComponent,
     GridContainerComponent,
     FormatTimeDifferencePipe,
-    IconHtmlPipe
+    IconHtmlPipe,
+    TextBoxEditorComponent
   ],
   imports: [
     CommonModule,

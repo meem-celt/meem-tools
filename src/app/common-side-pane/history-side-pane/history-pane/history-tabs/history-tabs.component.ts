@@ -98,6 +98,7 @@ export class HistoryTabsComponent implements OnInit {
       }
       //meta
       if (result[0].meta) {
+        this.disablePane = result[0].meta['disablePane'] ? result[0].meta['disablePane'] : false;
         this.metaData = result[0].meta;
       }
     });

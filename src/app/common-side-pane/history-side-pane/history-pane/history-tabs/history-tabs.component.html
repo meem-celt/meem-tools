@@ -41,16 +41,21 @@
 
         </div>
     </div>
-    <div *ngIf="tabs && tab === 'pushHistoryDetail'">
-        <app-push-history [disablePane]="disablePane" [isShowDetailData]="isShowDetailData"
-            [currentHistoryTab]="currentHistoryTab" *ngIf="detailsData" [detailsData]="detailsData"
-            (stepBack)="pop.emit($event);errorLog=false;" (switchTocontextualHistoryEvent)="switchToContextualHistoryTabs($event)"
-            (switchToErrorLogEvent)="switchToConsoleLog('debugLogTab', $event)"></app-push-history>
+    <div *ngFor="let data of tabs;">
+        <div *ngIf="data.name==='pushHistoryDetail'">
+            <div *ngIf="tabs && tab === data.name">
+                <app-push-history [disablePane]="disablePane" [isShowDetailData]="isShowDetailData"
+                    [currentHistoryTab]="currentHistoryTab" *ngIf="detailsData" [detailsData]="detailsData"
+                    (stepBack)="pop.emit($event);errorLog=false;" (switchTocontextualHistoryEvent)="switchToContextualHistoryTabs($event)"
+                    (switchToErrorLogEvent)="switchToConsoleLog('debugLogTab', $event)"></app-push-history>
+            </div>
+        </div>
+        <div *ngIf="data.name!=='pushHistory'">
+            <div *ngIf="tabs && tab === data.name">
+                <app-detail-view [buttonConfig]="buttonConfig" *ngIf="detailsData" [activeUrl]="activeUrl" [associationTab]="data.meta?(data.meta['associationTab']?data.meta['associationTab']:''):''"
+                    [detailsData]="detailsData" [id]="detailsData.id" (detailData)="switchToContextualHistoryTabs($event)">
+                </app-detail-view>
+            </div>
+        </div>
     </div>
-    <div *ngIf="tabs && tab === 'changeHistoryDetail'">
-        <app-detail-view [buttonConfig]="buttonConfig" *ngIf="detailsData" [activeUrl]="activeUrl"
-            [detailsData]="detailsData" [id]="detailsData.id" (detailData)="switchToContextualHistoryTabs($event)">
-        </app-detail-view>
-    </div>
-
 </div>

@@ -1,0 +1,8 @@
+<div *ngIf="enableButton">
+    <a [tooltip]="toolTip" placement="bottom" class="cursor pt-2" container="body" (click)="openCommentsPane()"
+        *appPageComponentAction="'commentsPane'">
+        <span class="round-btn-with-icon --chat-btn ic-20 cg-color">
+            <span [ngClass]="comments ? 'badge-round': ''"></span>
+        </span>
+    </a>
+</div>
