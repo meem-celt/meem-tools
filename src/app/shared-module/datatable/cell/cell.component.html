@@ -63,7 +63,7 @@
                 <span class="sbh-12 fw-400 " [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
                     *ngIf="columnValue && columnValue.type ==='rawText'" appEllipses style="max-width: 125px;">
                     {{ getContentValue(contentTypeValue[columnValue.key]) ? (contentTypeValue[columnValue.key] | date:'medium') :
-                    (contentTypeValue[columnValue.key]) }}
+                    (contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : '-') }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
                     {{ contentTypeValue[columnValue.key] | formatTimeDifference }}</span>

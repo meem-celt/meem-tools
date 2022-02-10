@@ -10,12 +10,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './detail-view.component.html',
   styleUrls: ['./detail-view.component.scss']
 })
-export class DetailViewComponent implements OnInit {
+export class DetailViewComponent {
   @Input() id: number;
   @Input() historyURL: any;
   @Input() detailsData: any;
   @Input() activeUrl: string;
   @Input() buttonConfig: any;
+  @Input() tab: any;
+  @Input() associationTab: string;
   @Output() detailData = new EventEmitter<{}>();
   private subject: Subject<any> = new Subject();
   data: any;
@@ -25,7 +27,7 @@ export class DetailViewComponent implements OnInit {
   views = [];
   metaData: any;
   associationTabs = [];
-  associationTab = "changeHistoryAssociation";
+  
   dropdownOptions = [];
   selectedOption: any;
   dashboardLarge = false;
@@ -39,36 +41,29 @@ export class DetailViewComponent implements OnInit {
   searchValue: string = '';
   searchFields: string = '';
   searchInput = false;
-
   constructor(private dataShare: DataShareService,
     private service: ApiService,
     private textFilter: FilterPipe,
-    ) { 
-      this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-        if(searchTextValue==""){
-          this.searchUrl = this.selectedView.countEndPoint;
-        }else {
-          this.searchValue = searchTextValue;
-          this.searchUrl = this.selectedView.meta['searchUrl'].replace("$str", this.searchValue).replace('$id',this.id);
-        }
-      });
-    }
-
-  ngOnInit(): void {
+  ) {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      if (searchTextValue == "") {
+        this.searchUrl = this.selectedView.countEndPoint;
+      } else {
+        this.searchValue = searchTextValue;
+        this.searchUrl = this.selectedView.meta['searchUrl'].replace("$str", this.searchValue).replace('$id', this.id);
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.id.currentValue) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
       this.loaded = false;
-      this.getTabData(this.associationTab);
-    }
+      if(!this.associationTab){
+        this.associationTab = this.tab ? (this.tab['meta'] ? this.tab['meta']['associationTab'] : '') : '';
+      }
+      this.associationTab ? this.getTabData(this.associationTab) : '';
   }
 
-  ngAfterViewInit() {
-  }
-
-  
   onValueChanges(e: any) {
     this.subject.next(e.target.value);
   }
@@ -76,21 +71,29 @@ export class DetailViewComponent implements OnInit {
   enableSearch(event: any) {
     this.searchShowable = event;
   }
-  
-  showDetailData (event: any) {
+
+  showDetailData(event: any) {
+    this.searchShowable = false;
     this.detailData.emit(event);
   }
-  
+
   getData(url: string) {
     this.service.getResponseByUrl(url).subscribe(result => {
       this.data = result.changelog;
       this.historyLog = [];
       this.data.map((item: any) => Object.values(item['fields']).forEach((value) => {
         let data = {
-          fields__field: value['field'], fields__content_name: value['content_name'], fields__content_id: value['content_id'],
-          fields__old__name: value['old']['name'], fields__old__id: value['old']['id'], fields__new__name: value['new']['name'], fields__new__id: value['new']['id'],
-          history_user: item['history_user'], history_date: item['history_date'], history_id: item['history_id']
+          fields__field: value['field'], fields__content_name: value['content_name'] ? value['content_name'] : '-', fields__content_id: value['content_id'] ? value['content_id'] : '',
+          fields__old__name: value['old'] ? (value['old']['name'] ? value['old']['name'] : (value['old'].length > 0 ? value['old'][value['old'].length - 1]['name'] : '-')):'',
+          fields__old__id: value['old'] ? (value['old']['id'] ? value['old']['id'] : (value['old'].length > 0 ? value['old'][value['old'].length - 1]['id'] : '-')):'',
+          fields__new__name: value['new'] ? (value['new']['name'] ? value['new']['name'] : (value['new'].length > 0 ? value['new'][0]['name'] : '-')):'',
+          fields__new__id:  value['new'] ? (value['new']['id'] ? value['new']['id'] : (value['new'].length > 0 ? value['new'][0]['id'] : '-')):'',
+          ...item
         };
+        // success-row  rejected-row  pending-row
+        if (item && item['history_reason']) {
+          data['customClass'] = item['history_reason'] == "Approved" ? 'success-row' : (item['history_reason'] == "Submit for approvals" ? 'pending-row' : (item['history_reason'] == "Rejected" ? 'rejected-row' : ''))
+        }
         this.historyLog.push(data);
       }));
       this.originalList = this.historyLog;
@@ -102,25 +105,24 @@ export class DetailViewComponent implements OnInit {
   }
 
   filterSearchTextData($event) {
-    if($event==" "|| !$event){
-       this.historyLog = this.originalList;
-    }else{
+    if ($event == " " || !$event) {
+      this.historyLog = this.originalList;
+    } else {
       let filterSearchData = this.textFilter.transform(this.historyLog, $event);
       this.historyLog = filterSearchData[0] !== -1 ? filterSearchData : [];
     }
   }
 
   getTabData(tabName) {
-    
-    this.service.getTabConfiguration(tabName).subscribe((result) => {
+    this.service.getTabConfiguration(tabName).subscribe((result: any) => {
       this.dropdownOptions = [];
-      if (result[0].tab.length > 0) {
+      if (result && result.length > 0 && result[0].tab.length > 0) {
         //append text to display name
         let tabs = result[0].tab.map(element => {
           if (element.meta && element.meta.hasOwnProperty('appendUrlEntity') && element.meta['appendUrlEntity']) {
             let urlParam;
             if (this.detailsData && this.detailsData['type']) {
-              urlParam = this.detailsData['type'] ? this.detailsData['type'] :'';
+              urlParam = this.detailsData['type'] ? this.detailsData['type'] : '';
             }
             element.displayName = element.displayName + ' ' + urlParam;
           }
@@ -164,9 +166,9 @@ export class DetailViewComponent implements OnInit {
 
   dropDownSelect(event: any) {
     this.selectedOption = event;
-    this.selectedView = this.views.find(ele=>ele.name===event.name);
+    this.selectedView = this.views.find(ele => ele.name === event.name);
     this.searchUrl = undefined;
-    if(this.selectedView){
+    if (this.selectedView) {
       this.searchShowable = this.selectedView.meta ? (this.selectedView.meta['enableSearch'] ? this.selectedView.meta['enableSearch'] : false) : false;
     }
   }

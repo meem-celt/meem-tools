@@ -47,9 +47,9 @@
             (stepBack)="pop.emit($event);errorLog=false;" (switchTocontextualHistoryEvent)="switchToContextualHistoryTabs($event)"
             (switchToErrorLogEvent)="switchToConsoleLog('debugLogTab', $event)"></app-push-history>
     </div>
-    <div *ngIf="tabs && tab === 'changeHistoryDetail'">
-        <app-detail-view [buttonConfig]="buttonConfig" *ngIf="detailsData" [activeUrl]="activeUrl"
-            [detailsData]="detailsData" [id]="detailsData.id" (detailData)="switchToContextualHistoryTabs($event)">
+    <div *ngIf="tabs && tab !== 'pushHistoryDetail'">
+        <app-detail-view [buttonConfig]="buttonConfig" *ngIf="detailsData" [activeUrl]="activeUrl" [tab]="selectedTab" 
+        [associationTab]="associationTab" [detailsData]="detailsData" [id]="detailsData.id" (detailData)="switchToContextualHistoryTabs($event)">
         </app-detail-view>
     </div>
 

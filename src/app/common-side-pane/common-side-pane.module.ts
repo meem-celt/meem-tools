@@ -29,11 +29,10 @@ import { ApiService } from '../_services/api.service';
 import { ContextualLevelPushHistoryComponent } from '../common-side-pane/history-side-pane/history-pane/push-history/contextual-push-history/contextual-level-push-history/contextual-level-push-history.component';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
-import { LoaderModule } from '../loader/loader.module';
 import { HistoryTabsComponent } from '../common-side-pane/history-side-pane/history-pane/history-tabs/history-tabs.component';
-import { GlobalViewComponent } from '../common-side-pane/history-side-pane/history-pane/global-side-pane/global-view/global-view.component';
-import { DetailViewComponent } from '../common-side-pane/history-side-pane/history-pane/global-side-pane/detail-view/detail-view.component';
+import { DetailViewComponent } from './history-side-pane/history-pane/detail-view/detail-view.component';
 import { DashboardModule } from '../dashboard-module/dashboard.module';
+import { GlobalViewComponent } from './history-side-pane/history-pane/global-view/global-view.component';
 
 @NgModule({
   declarations: [CommonSidePaneComponent,

@@ -10,7 +10,7 @@ import { HistoryUtilsService } from '../../history-service/history-utils/history
   templateUrl: './history-tabs.component.html',
   styleUrls: ['./history-tabs.component.scss']
 })
-export class HistoryTabsComponent implements OnInit {
+export class HistoryTabsComponent {
   @Input() isGlobal: boolean;
   @Input() public currentBreadCrumb: any;
   @Input() buttonConfig: any;
@@ -21,8 +21,10 @@ export class HistoryTabsComponent implements OnInit {
   @Output() pop = new EventEmitter<{}>();
   @Output() public enableSearch = new EventEmitter<{}>();
   @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
+  associationTab: string;
+  selectedTab: any;
   metaData: any;
-  tab : string;
+  tab: string;
   isShowDetailData = false;
   detailsData: any;
   contextualHisTabRouteArr = [];
@@ -44,16 +46,10 @@ export class HistoryTabsComponent implements OnInit {
     private historyUtils: HistoryUtilsService, private cdr: ChangeDetectorRef,
     private service: ApiService) { }
 
-  ngOnInit(): void {
-  }
-
-  ngAfterViewInit(): void { 
-  } 
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.isGlobal) {
-      if(changes.isGlobal.currentValue){
-        this.initialiseData(); 
+      if (changes.isGlobal.currentValue) {
+        this.initialiseData();
       } else {
         this.getHistoryTabInfoBasedOnRoute(this.router.url);
       }
@@ -63,6 +59,7 @@ export class HistoryTabsComponent implements OnInit {
       this.errorLog = false;
       this.switchToContextualHistoryTabs(changes.currentBreadCrumb.currentValue, true);
       if (this.globalName == "Change History") {
+        this.selectedTab = this.tabs[0];
         this.tab = 'changeHistoryDetail';
       }
     }
@@ -71,7 +68,7 @@ export class HistoryTabsComponent implements OnInit {
 
   initialiseData() {
     this.globalName = undefined;
-    if(this.mainTab){
+    if (this.mainTab) {
       this.tab = this.mainTab;
     }
     this.tabs = [];
@@ -83,16 +80,18 @@ export class HistoryTabsComponent implements OnInit {
   }
 
   getTabData(tabName) {
-    this.service.getTabConfiguration(tabName).subscribe((result) => {
-      if (result[0].tab.length > 0) {
+    this.service.getTabConfiguration(tabName).subscribe((result: any) => {
+      if (result && result.length > 0 && result[0].tab.length > 0) {
         this.tabs = result[0].tab.sort((a, b) => a.orderingNumber - b.orderingNumber);
         if (!this.tab || this.tab === "") {
           this.tab = this.tabs[0].name;
+          this.selectedTab = this.tabs[0];
           this.mainTab = this.tab;
         }
         let index = this.tabs.findIndex(ele => ele.name == this.tab);
         if (index < 0) {
           this.tab = this.tabs[0].name;
+          this.selectedTab = this.tabs[0];
           this.mainTab = this.tab;
         }
       }
@@ -100,6 +99,7 @@ export class HistoryTabsComponent implements OnInit {
       if (result[0].meta) {
         this.metaData = result[0].meta;
       }
+      this.associationTab = this.selectedTab.meta ? (this.selectedTab.meta.hasOwnProperty('associationTab') ? this.selectedTab.meta['associationTab'] : '') : '';
     });
   }
 
@@ -112,18 +112,18 @@ export class HistoryTabsComponent implements OnInit {
       this.breadCrumb.push({ id: event['id'], name: event['name'], type: event['type'], data: event['data'] });
       event['breadCrumb'] = this.breadCrumb;
     }
-    this.currentHistoryTab = (event['type'] == 'lead' || event['type'] == 'LineItem') ? 'globalHistoryTab' : 'contextualHistoryTab' ;
+    this.currentHistoryTab = (event['type'] == 'lead' || event['type'] == 'LineItem') ? 'globalHistoryTab' : 'contextualHistoryTab';
     this.switchBetweenHistoryTabs('contextualHistoryTab', event);
     this.getTabData(this.buttonConfig.meta['detailTab']);
   }
 
-  switchToConsoleLog(tab: any,event: any) {
+  switchToConsoleLog(tab: any, event: any) {
     this.errorLog = true;
-    this.breadCrumb.push({ id: this.detailsData['id'], name: 'Error Log', type: this.detailsData['type'], data: this.detailsData['data'],proposal: this.detailsData['proposal']? this.detailsData['proposal']:''});
-    event['campaign'] = this.detailsData['campaign']? this.detailsData['campaign']:'';
-    event['proposal'] = this.detailsData['proposal']? this.detailsData['proposal']:'';
+    this.breadCrumb.push({ id: this.detailsData['id'], name: 'Error Log', type: this.detailsData['type'], data: this.detailsData['data'], proposal: this.detailsData['proposal'] ? this.detailsData['proposal'] : '' });
+    event['campaign'] = this.detailsData['campaign'] ? this.detailsData['campaign'] : '';
+    event['proposal'] = this.detailsData['proposal'] ? this.detailsData['proposal'] : '';
     event['breadCrumb'] = this.breadCrumb;
-    this.switchBetweenHistoryTabs(tab,event);
+    this.switchBetweenHistoryTabs(tab, event);
     this.currentHistoryTab = 'debugLogTab';
   }
 
@@ -137,18 +137,18 @@ export class HistoryTabsComponent implements OnInit {
 
       case ('contextualHistoryTab'):
       case ('debugLogTab'):
-        if(event.hasOwnProperty('tab')){
+        if (event.hasOwnProperty('tab')) {
           this.tab = event.tab;
         }
-        if(!event.hasOwnProperty('globalName') || !event['globalName']){
+        if (!event.hasOwnProperty('globalName') || !event['globalName']) {
           event.globalName = this.globalName;
         }
         this.detailData.emit(event);
-        if(this.globalName){
+        if (this.globalName) {
           event.globalName = this.globalName;
         }
         this.globalName = event.globalName;
-        this.detailsData = event;  
+        this.detailsData = event;
         this.isGlobal = false;
         this.isShowDetailData = true;
         break;
@@ -193,68 +193,72 @@ export class HistoryTabsComponent implements OnInit {
     if (titleData && Object.keys(titleData).length > 0) {
       switch (true) {
         case (route.includes('goalDetail')):
-          if(!this.fromHistoryGlobal){
+          if (!this.fromHistoryGlobal) {
             this.breadCrumb.push({ id: titleData['campaign']['lead']['id'], name: titleData['campaign']['lead']['name'], type: 'lead', data: titleData['campaign']['lead'] });
             this.breadCrumb.push({ id: titleData['campaign']['id'], name: titleData['campaign']['name'], type: 'campaign', data: titleData['campaign'] });
           }
           if (titleData) {
             titleData['type'] = 'goal';
-            this.setContextualHistoryParams(titleData);
           }
           break;
         case (route.includes('proposalLineItemDetail')):
-          if(!this.fromHistoryGlobal){
+          if (!this.fromHistoryGlobal) {
             this.breadCrumb.push({ id: titleData['proposal']['lead']['id'], name: titleData['proposal']['lead']['name'], type: 'lead', data: titleData['proposal']['lead'] });
             this.breadCrumb.push({ id: titleData['proposal']['id'], name: titleData['proposal']['name'], type: 'proposal', data: titleData['proposal'] });
           }
           if (titleData) {
             titleData['type'] = 'proposal line item';
-            this.setContextualHistoryParams(titleData);
           }
           break;
         case (route.includes('campaignDetail')):
           if (titleData) {
-            if(!this.fromHistoryGlobal){
+            if (!this.fromHistoryGlobal) {
               this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: 'lead', data: titleData['lead'] });
             }
             titleData['type'] = 'campaign';
-            this.setContextualHistoryParams(titleData);
           }
           break;
         case (route.includes('proposalDetail')):
           if (titleData) {
-            if(!this.fromHistoryGlobal){
+            if (!this.fromHistoryGlobal) {
               this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: 'lead', data: titleData['lead'] });
             }
             titleData['type'] = 'proposal';
-            this.setContextualHistoryParams(titleData);
           }
           break;
         case (route.includes('leadDetail')):
           if (titleData) {
             titleData['type'] = 'lead';
-            this.setContextualHistoryParams(titleData);
           }
           break;
         case (route.includes('lineItemDetail')):
           if (titleData) {
-            if(!this.fromHistoryGlobal){
+            if (!this.fromHistoryGlobal) {
               this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: 'lead', data: titleData['lead'] });
             }
             titleData['type'] = 'LineItem';
-            this.setContextualHistoryParams(titleData);
+          }
+          break;
+        case (route.includes('advertiser')):
+          if (titleData) {
+            titleData['type'] = 'Advertiser';
+          }
+          break;
+        case (route.includes('brand')):
+          if (titleData) {
+            titleData['type'] = 'Brand';
+          }
+          break;
+        case (route.includes('agency')):
+          if (titleData) {
+            titleData['type'] = 'Agency';
           }
           break;
         default:
           titleData['type'] = 'lead';
-          this.setContextualHistoryParams(titleData);
           break;
       }
-
-    } else {
-      setTimeout(() => {
-        this.getHistoryTabInfoBasedOnRoute(route);
-      }, 300);
+      this.setContextualHistoryParams(titleData);
     }
   }
 
@@ -264,16 +268,16 @@ export class HistoryTabsComponent implements OnInit {
     if (tab.name == 'pushHistory') {
       this.disablePane = true;
       this.fromHistoryGlobal = false;
-    } else if(tab.name == 'changeHistory') { 
+    } else if (tab.name == 'changeHistory') {
       this.breadCrumb = [];
       this.disablePane = false;
-    } 
+    }
     if (tab.meta && tab.meta.hasOwnProperty('enableSearch')) {
       this.enableSearch.emit(tab.meta['enableSearch']);
     } else {
       this.enableSearch.emit(false);
     }
-    
+    this.selectedTab = tab;
   }
 
   showDetailData(event) {
@@ -287,7 +291,7 @@ export class HistoryTabsComponent implements OnInit {
     this.breadCrumb.push({ id: event['id'], name: event['name'], type: event['type'], data: event['data'] });
     event['breadCrumb'] = this.breadCrumb;
     this.detailData.emit(event);
-    this.detailsData = event;  
+    this.detailsData = event;
     this.isShowDetailData = true;
     this.getTabData(event.tab);
     this.isGlobal = false;

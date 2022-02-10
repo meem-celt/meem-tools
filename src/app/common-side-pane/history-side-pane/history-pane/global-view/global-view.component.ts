@@ -8,7 +8,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './global-view.component.html',
   styleUrls: ['./global-view.component.scss']
 })
-export class GlobalViewComponent implements OnInit {
+export class GlobalViewComponent {
   @Input() buttonConfig: any;
   @Input() globalUrl: string;
   @Input() objectType: string;
@@ -20,18 +20,15 @@ export class GlobalViewComponent implements OnInit {
   isNavigationLink = false;
   search: boolean = false;
   params = {
-    '&start' : 0,
+    '&start': 0,
   }
-  
-  constructor(private api: ApiService,
-    private dataShare: DataShareService) {}
 
-  ngOnInit(): void {
-  }
+  constructor(private api: ApiService,
+    private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.globalUrl && changes.globalUrl.currentValue){
-      if(changes.globalUrl.currentValue.includes('search')){
+    if (changes.globalUrl && changes.globalUrl.currentValue) {
+      if (changes.globalUrl.currentValue.includes('search')) {
         this.search = true;
       }
       this.gloabalData = [];
@@ -40,19 +37,16 @@ export class GlobalViewComponent implements OnInit {
     }
   }
 
-  ngAfterViewInit() {
-  }
-
   onClick(data, type) {
-      this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'],'proposal': data['proposal'] ? data['proposal'] : '','campaign': data['campaign'] ? data['campaign'] : '' });
+    this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'proposal': data['proposal'] ? data['proposal'] : '', 'campaign': data['campaign'] ? data['campaign'] : '' });
   }
 
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('global-history-scroll');
-    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
+    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
-      this.getGlobalData(); 
+      this.getGlobalData();
     }
   }
 
@@ -60,12 +54,12 @@ export class GlobalViewComponent implements OnInit {
     if (this.startHistory !== null && this.globalUrl) {
       this.scrollLoader = true;
       let changeHistory;
-      if(!this.search) {
+      if (!this.search) {
         changeHistory = this.globalUrl + this.api.toQueryParams(this.params);
       } else {
         changeHistory = this.globalUrl;
       }
-       
+
       this.api.getResponseByUrl(changeHistory).subscribe(result => {
         if (result && result.results && result.results.length > 0) {
           this.gloabalData = this.gloabalData.concat(result.results);
@@ -87,5 +81,5 @@ export class GlobalViewComponent implements OnInit {
     this.loaded = true;
     this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
   }
-  
+
 }

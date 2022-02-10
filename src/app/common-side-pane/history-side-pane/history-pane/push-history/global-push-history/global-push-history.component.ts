@@ -9,7 +9,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   templateUrl: './global-push-history.component.html',
   styleUrls: ['./global-push-history.component.scss']
 })
-export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
+export class GlobalPushHistoryComponent {
   
   @Output() public contextualHistoryEvent = new EventEmitter<{}>();
   @Input() id: any;
@@ -34,10 +34,6 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
       this.pageConfig.getPageComponentActions().subscribe(result => {
           this.historyUtils.getPushHistoryParams(result,this.params);
       });
-  }
-
-  ngOnInit(): void { 
-    
   }
 
   ngAfterViewInit() {
@@ -104,7 +100,6 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
     if (this.historyData && this.historyData['type']) {
       (this.historyData['type'] == 'lead') ? (this.params['lead_id'] = this.id) : (this.historyData['type'] == 'LineItem' ? this.params['lineitem_id'] = this.id : '')
-      this.getGlobalHistoryData();
     } else if (titleData && Object.keys(titleData).length > 0) {
       if (titleData) {
         switch (route) {
@@ -120,13 +115,9 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
             }
             break;
         }
-        this.getGlobalHistoryData();
       }
-    } else {
-      setTimeout(() => {
-        this.getHistoryTabInfoBasedOnRoute(route);
-      }, 300);
     }
+    this.getGlobalHistoryData();
   }
 
 }

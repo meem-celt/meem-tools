@@ -28,7 +28,6 @@ export class MetadataComponent implements OnInit {
     if (this.count === 0) {
       this.count = this.metaData.length;
     }
-    console.log(this.metaData)
   }
 
   getValue(dict) {

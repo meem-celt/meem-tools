@@ -26,7 +26,7 @@
         </div>
 
     </div>
-    <div *ngIf="views && selectedOption && selectedOption['name'] === 'changeHistoryForThis'">
+    <div *ngIf="views && selectedOption && (selectedOption['name'] === 'changeHistoryForThis' || selectedOption['name'] === 'changeHistoryChannelForThis')">
         <div class="ml-4 mr-4" *ngIf="historyLog && loaded" id="tabs">
             <app-tabs (searchText)="filterSearchTextData($event)" [pageName]="'changeHistoryDataTable'"
                 [externalData]="historyLog" [darkBackground]="false" [minHeight]="'100px'" [limit]="8"></app-tabs>
