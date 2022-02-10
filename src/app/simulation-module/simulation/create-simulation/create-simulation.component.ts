@@ -201,7 +201,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
     if(this.basicFormRef && this.basicFormRef.nativeElement) {
       let targetStyle = window.getComputedStyle(this.basicFormRef.nativeElement, null);
       this.basicFormWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]) - 2;
-      this.basicFormHeight = parseInt(targetStyle.getPropertyValue("height").split('p')[0]);
+      this.basicFormHeight = parseInt(targetStyle.getPropertyValue("height").split('p')[0]) + 1;
       document.documentElement.style.setProperty(`--simulation-height`, this.basicFormHeight.toString());
     }
   }
