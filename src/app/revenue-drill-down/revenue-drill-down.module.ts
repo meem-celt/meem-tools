@@ -6,8 +6,6 @@ import { ChartistModule } from 'ng-chartist';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RevenueDrillDownRoutingModule } from './revenue-drill-down-routing.module';
 import { CoreModule } from '../core-module/core.module';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
-import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueDrillDownComponent } from './revenue-drill-down/revenue-drill-down.component';
 import { RevenueFiltersComponent } from './revenue-drill-down/revenue-filters/revenue-filters.component';
 import { SelectOrgComponent } from './revenue-drill-down/revenue-filters/select-org/select-org.component';
@@ -24,11 +22,8 @@ import { SelectOrgComponent } from './revenue-drill-down/revenue-filters/select-
     FormsModule,
     ReactiveFormsModule,
     CoreModule,
-    SnackbarModule,
     SharedModuleModule
   ],
-  providers: [
-    SnackbarService
-  ]
+  providers: []
 })
 export class RevenueDrillDownModule { }

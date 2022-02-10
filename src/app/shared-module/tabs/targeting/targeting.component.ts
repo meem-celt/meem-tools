@@ -2,7 +2,6 @@ import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChange
 import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { bottomHalfLoadingAnimation } from '../../_shared-utility/skelton-loader/dataLoadingAnimations';
 import * as uuid from 'uuid';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -67,7 +66,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private router: Router,
     private dataShare: DataShareService,
     private fb: FormBuilder,
-    private snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private utilService: UtilsService) {
     this.formValues = new Object();
@@ -724,6 +722,5 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
   ngOnDestroy() {
     this.reloadSubscription.unsubscribe();
-    this.snackbarService.clear();
   }
 }

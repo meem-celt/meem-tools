@@ -17,6 +17,8 @@
         </div>
       </div>
     <app-goal-summary 
+        [adServer] = data.server.name
+        [targetingType] = "'goal'"
         (goalTabCount)="targetingCount=$event;"
         [goalSummary] = "data['targetingJSON']">
     </app-goal-summary>
