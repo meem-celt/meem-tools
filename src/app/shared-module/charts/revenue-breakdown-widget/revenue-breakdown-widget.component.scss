@@ -243,7 +243,8 @@
                 margin: 2px 4px;
             }
             .completed,
-            .delivered {
+            .delivered,
+            .net_delivered {
                 background-color: $info_color;
             }
             .pipeline {
@@ -256,7 +257,8 @@
             }
             .in_progress,
             .impressions,
-            .booked {
+            .booked,
+            .in-system_booked {
                 background-color: $live-green;
             }
             .to_do,
