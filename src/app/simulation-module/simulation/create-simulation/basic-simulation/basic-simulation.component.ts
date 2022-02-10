@@ -48,6 +48,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   changeDimensionListnerSubscriber: Subscription;
   changeServerListnerSubscriber: Subscription;
   isAutopopulatingDataInProcess = false;
+  simulationFormDataToBeSaved;
+  isSubmittingTargetingDataInProcess = false;
 
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
@@ -81,6 +83,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         this.isTargetingUpdating = false;
         this.dataShare.toggleTargetingTabSelected({});
         this.switchBetweenTabs(this.activeWizardTab, this.currentActiveIndex);
+      }
+    }
+    if (changes && changes.simulationTargetingData && changes.simulationTargetingData.currentValue) {
+      if (changes.simulationTargetingData.currentValue && this.isCreateEditSimulation && this.isSubmittingTargetingDataInProcess) {
+        let data = this.simulationFormDataToBeSaved;
+        data['targeting_dict'] = changes.simulationTargetingData.currentValue;
+        this.createUpdateSimulation(data);
       }
     }
   }
@@ -187,28 +196,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
             delete data['targetingJSON'];
           }
 
-          let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
-          data['targeting_dict'] = this.simulationTargetingData;
-          this.removeKeysFromTargetingDict(data['targeting_dict']);
-
-          this.service.createSimulation(data).subscribe(res => {
-            this.isCreateEditSimulation = false;
-            if (res && res.id) {
-              let forecastParams = {};
-              forecastParams['targeting_dict'] = res && res['targeting_dict'] ? res['targeting_dict'] : {};
-              this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
-            }
-            if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
-              this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
-            }
-
-            if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
-              this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
-            }
-            this.router.navigate(['/simulation'], { state: { currentTabOnLoad: wizard['dimension'] } });
-          }, err => {
-            this.isCreateEditSimulation = false;
-          });
+          if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
+            this.simulationFormDataToBeSaved = data;
+            this.isSubmittingTargetingDataInProcess = true;
+          } else {
+            data['targeting_dict'] = this.simulationTargetingData;
+            this.createUpdateSimulation(data);
+          }
         }
       } else {
         if (this.isSaveWizardData) {
@@ -218,6 +212,32 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         }
       }
     }
+  }
+
+  createUpdateSimulation(data) {
+      this.isSubmittingTargetingDataInProcess = false;
+      let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
+      if(this.isCreateEditSimulation) {
+        this.removeKeysFromTargetingDict(data['targeting_dict']);
+        this.service.createSimulation(data).subscribe(res => {
+          this.isCreateEditSimulation = false;
+          if (res && res.id) {
+            let forecastParams = {};
+            forecastParams['targeting_dict'] = res && res['targeting_dict'] ? res['targeting_dict'] : {};
+            this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
+          }
+          if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
+            this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
+          }
+
+          if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
+            this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
+          }
+          this.router.navigate(['/simulation'], { state: { currentTabOnLoad: wizard['dimension'] } });
+        }, err => {
+          this.isCreateEditSimulation = false;
+        });
+      }
   }
 
   submitForm(ev) {
