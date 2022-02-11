@@ -165,7 +165,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
       && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']])
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.pipe(startWith(1), pairwise()).subscribe(([prevValue, value]) => {
         if (value && value.hasOwnProperty('id') && value.id) {
-          if (prevValue != 1 && !Utility.deepEqual(prevValue, value)) {
+          if (prevValue != 1 && prevValue.id != value.id) {
             this.form.controls[this.fields.key].setValue('');
           }
           this.clearFilterFromParams();
