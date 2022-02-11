@@ -101,9 +101,9 @@
             </a>
           </li>
           <li *appPageComponentAction="'switchToOldUI'">
-            <a tooltip="Switch to old UI" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
+            <a id="switch" tooltip="Switch to old UI" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
               [adaptivePosition]="false" delay="500" (click)="switchToOldUI()">
-              <img src="./assets/icons/Switch.svg" alt="switch">
+              <img [src]="getSwitchIcon()" alt="switch">
             </a>
           </li>
           <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownProfile="bs-dropdown">
