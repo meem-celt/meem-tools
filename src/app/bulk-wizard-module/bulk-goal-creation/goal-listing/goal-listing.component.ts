@@ -255,7 +255,15 @@ export class GoalListingComponent implements OnChanges {
         }
       }
     }
-    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
+    // 2nd tab add new goal
+    let goalTemplateMergeParams = {};
+    if (goalTemplateData && Object.keys(goalTemplateData).length > 0) {
+      goalTemplateMergeParams['server_id'] = adserver.id,
+      goalTemplateMergeParams['merge_targeting'] = true;
+      goalTemplateMergeParams['goal_template_id'] = goalTemplateData['goalTemplate']['id'];
+      goalTemplateMergeParams['get_raw_processed'] = true;
+    }
+    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(Object.assign({}, params, goalTemplateMergeParams)))
     .subscribe((result) => {
       if (result) {
         let goalMapData;
