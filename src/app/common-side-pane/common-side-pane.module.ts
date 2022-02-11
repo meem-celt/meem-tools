@@ -9,7 +9,6 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { CoreModule } from '../core-module/core.module';
-import { SnackbarModule } from '../snackbar/snackbar.module';
 
 import { CommonSidePaneComponent } from './common-side-pane/common-side-pane.component';
 
@@ -59,7 +58,6 @@ import { GlobalViewComponent } from './history-side-pane/history-pane/global-vie
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
     NgxFileDropModule,
-    SnackbarModule,
     ModalModule.forRoot(),
     CoreModule,
     DashboardModule
