@@ -467,7 +467,13 @@ export class SimulationTargetingComponent implements OnInit {
           let days = '';
           data.push(text);
           value.days.map((el, index) => {
-            days = (value.days.length === index + 1) ? days.concat(el.name.toLowerCase()) : days.concat(el.name.toLowerCase() + ', ');
+            if(el) {
+              if(el.name) {
+                days = (value.days.length === index + 1) ? days.concat(el.name.toLowerCase()) : days.concat(el.name.toLowerCase() + ', ');
+              } else {
+                days = (value.days.length === index + 1) ? days.concat(el.toLowerCase()) : days.concat(el.toLowerCase() + ', ');
+              }
+            }
           });
           data.push(days);
           presetList.push(data);
