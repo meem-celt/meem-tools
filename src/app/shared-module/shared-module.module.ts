@@ -66,8 +66,6 @@ import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-inp
 import { KeyValueInputFieldsComponent } from './custom-forms/key-value/key-value-input-fields/key-value-input-fields.component';
 import { KeyPartComponent } from './custom-forms/key-value/key-value-input-fields/key-part/key-part.component';
 import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
-import { SnackbarModule } from '../snackbar/snackbar.module';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
 import { VideoPositionInputFieldsComponent } from './custom-forms/video-position/video-position-input-fields/video-position-input-fields.component';
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
@@ -90,7 +88,6 @@ import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.c
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
-import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
@@ -104,6 +101,7 @@ import { BasicDetailsComponent } from './wizard/basic-details/basic-details.comp
 import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
+import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
@@ -145,6 +143,7 @@ import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
+import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -242,7 +241,6 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
-    RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
     UploadModalComponent,
@@ -257,6 +255,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     RateDetailsComponent,
     RateCardTreeComponent,
     RateMatrixModalComponent,
+    WizardTargetingComponent,
     DiscountCalculatorComponent,
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
@@ -292,6 +291,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     CheckboxComponent,
+    PercentageCalculatorComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,
@@ -323,7 +323,6 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TreeModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
-    SnackbarModule,
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
@@ -356,7 +355,6 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     SkeltonLoaderComponent,
     BottomHalfDirective,
     SkeltonLoaderComponent,
-    RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
     SearchFocusDirective,
@@ -393,7 +391,6 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
-    SnackbarService,
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe,

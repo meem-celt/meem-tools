@@ -1,10 +1,11 @@
 import { BehaviorSubject, Subject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
-import { DialogModel } from "../dialog-box/model/dialog.modal";
+import { DialogModel } from "../_models/dialog.modal";
 
 @Injectable()
 export class DataShareService {
+    private toggleCommonSidePane = new BehaviorSubject<{}>(null);
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
@@ -28,8 +29,6 @@ export class DataShareService {
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
-    private revenueReconcilationPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private revenueReconcilationEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
@@ -43,7 +42,6 @@ export class DataShareService {
     private tabReload = new BehaviorSubject<string>('');
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
-    public snackBarShow = new BehaviorSubject<{}>(null);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
@@ -60,6 +58,7 @@ export class DataShareService {
     private loader = new BehaviorSubject<{}>({ loading: false });
     public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
+    private snackbar = new BehaviorSubject<any>(null);
     private historyPaneToggle = new BehaviorSubject<{}>({});
     private debugLogToggle = new BehaviorSubject<{}>({});
     
@@ -394,21 +393,12 @@ export class DataShareService {
         return temp.reverse();
     }
 
-    toggleRevenueReconcilationPane(state) {
-        this.revenueReconcilationPane.next(state);
+    toggleCommonSidePaneState(state) {
+        this.toggleCommonSidePane.next(state);
     }
 
-    getRevenueReconcilationPane() {
-        return this.revenueReconcilationPane.asObservable();
-    }
-
-    toggleRevenueReconcilationEditPane(state) {
-        this.revenueReconcilationEditPane.next(state);
-    }
-
-
-    getRevenueReconcilationEditPane() {
-        return this.revenueReconcilationEditPane.asObservable();
+    getToggleCommonSidePaneState() {
+        return this.toggleCommonSidePane.asObservable();
     }
 
     togglDataTableExpanded(state) {
@@ -432,14 +422,6 @@ export class DataShareService {
 
     getDropDownStateForFilter() {
         return this.isShowDropDown.asObservable();
-    }
-
-    setSnackbarShow(state) {
-        this.snackBarShow.next(state);
-    }
-
-    getSnackBarShow() {
-        return this.snackBarShow.asObservable();
     }
 
     toggleApprovalPane(state) {
@@ -556,10 +538,16 @@ export class DataShareService {
         return this.bulkUploadValidationReady.asObservable();
     }
 
+    setSnackbar(state) {
+        this.snackbar.next(state);
+    }
+    getSnackbar() {
+        return this.snackbar.asObservable();
+    }
+
     toggleHistoryPane(state) {
         this.historyPaneToggle.next(state);
     }
-
     getHistoryPane() {
         return this.historyPaneToggle.asObservable();
     }
@@ -567,9 +555,7 @@ export class DataShareService {
     toggleDebugLog(state) {
         this.debugLogToggle.next(state);
     }
-
     getDebugLog() {
         return this.debugLogToggle.asObservable();
     }
-    
 }

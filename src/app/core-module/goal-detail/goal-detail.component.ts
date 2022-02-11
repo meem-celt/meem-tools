@@ -62,16 +62,6 @@ export class GoalDetailComponent implements OnInit {
   constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe,
     private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService,
     private pageConfig : PageComponentActionsService, private mixpanelService: MixpanelService) {
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationToggle = result['isOpened'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
     this.tabLoadSubscription = this.dataShare.getTabChanged().subscribe(result => {
       if(result) {
         this.getGoalTargetingData();
@@ -214,10 +204,6 @@ export class GoalDetailComponent implements OnInit {
     if (event) {
       this.getSummaryData();
     }
-  }
-
-  toggleRevenueReconcilation() {
-    this.dataShare.toggleRevenueReconcilationPane({'isOpened': true, 'activeURL': this.router.url});
   }
 
   // Function for Mixpanel Tracking

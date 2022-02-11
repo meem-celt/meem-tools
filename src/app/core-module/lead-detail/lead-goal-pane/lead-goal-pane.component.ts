@@ -3,6 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-lead-goal-pane',
@@ -20,11 +21,13 @@ export class LeadGoalPaneComponent {
   goalSummaryLoaded = false;
   editConfig: {};
   isButtonDisabled: Boolean = true;
+  adServer: string;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
     private utilService: UtilsService,
-    private service: ApiService) { }
+    private service: ApiService,
+    private formUtilService: FormUtilService) { }
 
 
     ngOnChanges(changes: SimpleChanges) {
@@ -44,6 +47,7 @@ export class LeadGoalPaneComponent {
       const params = { 'fields': 'id,name,server,revenue,object_state', 'depth': 1 };
       this.service.getGoal(this.id.toString(), params).subscribe(result => {
         this.goal = result;
+        this.adServer = this.goal?.server?.name;
         this.goalLoaded = true;
       });
   }
@@ -74,7 +78,7 @@ export class LeadGoalPaneComponent {
 
   openEditPaneTrigger() {
     this.closeNav();
-    this.utilService.setCreateEditForm(this.id, '/core/goalDetail', '');
+    this.formUtilService.setCreateEditForm(this.id, '/core/goalDetail');
   }
 
   getTitleState(state) {

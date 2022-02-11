@@ -1,0 +1,56 @@
+<div @bottom-half>
+  <div class="row d-flex justify-content-between m-4 align-items-center loadingAnim" style="min-height: 30px;">
+    <div class="t-14 d-color">Goals  ({{ getFilterCount(deliveryData | filter:searchText) }})</div>
+    <div class="col text-right" *ngIf="deliveryData.length > 0">
+      <div class="row">
+        <div class="col float-right px-0">
+          <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getFilterData()"></app-filter>
+        </div>
+        <div  class="float-right">
+          <span (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true" class="d-inline-flex pl-0">
+            <span>
+              <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
+                (keyup)="onKeyUp($event)">
+            </span>
+            <span *ngIf="searchShowable && searchText.length === 0">
+              <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-search sg-color cursor ic-16 pl-0"></span></a>
+            </span>
+            <span *ngIf="searchText.length > 0">
+              <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-cross sg-color ic-8 cursor pl-0"></span></a>
+            </span>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div *ngIf = "deliveryData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No Goals To Be Displayed</div>
+    <div *ngIf="getFilterCount(deliveryData | filter:searchText) === 0 && searchText.length > 0" >
+      <div  class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
+      </div>
+    </div>
+  <div class="mr-1 loadingAnim" *ngIf="deliveryData.length > 0 && getFilterCount(deliveryData | filter:searchText) > 0">
+    <div class="d-flex flex-row px-4 align-items-center justify-content-between cursor goals" (click)="onClick(data.id, data.name)"
+      *ngFor="let data of deliveryData | filter:searchText;let i=index" style="min-height: 65px;">
+      <span class="icon2-goals icon-size-20" ></span>
+      <div class="row d-flex flex-column w-50 pl-3">
+        <div class="t-14 d-color" style="max-width: 250px;" appEllipses>{{data.name}}</div>
+        <div class="sbh-10 light-gray mt-1"> {{ data.id }}
+          <span> {{ data.isReconciled ? '| RECONCILED' : '| NOT RECONCILED' }}  </span>
+        </div>
+      </div>
+      <div class="w-25" style="min-width: 25%;">
+        <div class="progress-bar" *ngIf="data && data.revenue.barPercentage && data.revenue.barPercentage > 0">
+          <div class="progress" [style.width.%] = "data.revenue.barPercentage"></div>
+        </div>
+        <div class="progress-label" *ngIf="data && data.revenue && data.revenue.left && data.revenue.right">
+          <div class="t-10 light-gray">{{ data.revenue.left }}</div>
+          <div class="t-10 light-gray">{{ data.revenue.right }}</div>
+        </div>
+      </div>
+      <div class="t-10 light-gray col-2 text-nowrap" >
+        {{ data.history_time }} 
+      </div>
+    </div>
+    <div *ngIf="getFilterCount(deliveryData | filter:searchText) > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+  </div>
+</div>

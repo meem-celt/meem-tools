@@ -18,7 +18,6 @@ import { WizardService } from './shared-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';
-import { MixpanelService } from './_services/mixpanel.service';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
@@ -28,7 +27,7 @@ import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
-import { AnalyticsComponent } from './analytics/analytics.component'
+import { GlobalModule } from './global-module/global.module';
 
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
@@ -43,7 +42,6 @@ import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { SnackbarModule } from './snackbar/snackbar.module';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireMessagingModule } from '@angular/fire/messaging';
@@ -53,7 +51,6 @@ import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { DialogBoxModule } from './dialog-box/dialog-box.module';
-import { SnackbarService } from '../app/snackbar/service/snackbar.service';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
@@ -72,6 +69,7 @@ import { ParentComponent } from './parent/parent.component';
 import { HistoryModule } from './history-module/history-module.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
+import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 
 
 @NgModule({
@@ -93,7 +91,6 @@ import { LoaderModule } from './loader/loader.module';
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
-    AnalyticsComponent,
     ParentComponent,
     ChangeHistoryButtonComponent
   ],
@@ -106,8 +103,6 @@ import { LoaderModule } from './loader/loader.module';
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
-    SearchModule,
-    SnackbarModule,
     SearchModule,
     BsDatepickerModule.forRoot(),
     TimepickerModule.forRoot(),
@@ -125,7 +120,9 @@ import { LoaderModule } from './loader/loader.module';
     CoreModule,
     WizardSingleEntityModule,
     HistoryModule,
-    LoaderModule
+    LoaderModule,
+    CommonSidePaneModule,
+    GlobalModule
   ],
   providers: [
     ApiService,
@@ -142,9 +139,7 @@ import { LoaderModule } from './loader/loader.module';
     TruncatePipe,
     MessagingService,
     NotificationShare,
-    SnackbarService,
-    PageComponentActionsService,
-    MixpanelService
+    PageComponentActionsService
   ],
   bootstrap: [
     AppComponent

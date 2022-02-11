@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { format } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
-import { UtilsService } from 'src/app/_services/utils.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-lead-pane',
@@ -27,7 +27,7 @@ export class LeadPaneComponent implements OnInit {
   currentTab;
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value';
   constructor(private service: ApiService, private dataShare:DataShareService, 
-    private utilService: UtilsService, private router: Router) { }
+    private formUtilService: FormUtilService, private router: Router) { }
 
   ngOnInit(): void {
     this.getData();
@@ -99,7 +99,7 @@ export class LeadPaneComponent implements OnInit {
     this.dataShare.toggleApprovalPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
 
     if (this.isPackage) {
-      this.utilService.setCreateEditForm(this.leadId, '/core/packages', 'createPackage');
+      this.formUtilService.setCreateEditForm(this.leadId, '/core/packages');
     } else {
       this.router.navigate(['/core/leadDetail/', this.leadId]);
     }

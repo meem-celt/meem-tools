@@ -2137,6 +2137,10 @@ i.icon.negotiation {
 	-moz-transition: 0.5s;
 	-o-transition:0.5s;
 	transition: 0.5s ; /* 0.5 second transition effect to slide in the sidenav */
+	
+	&.revenue-pane {
+		width: 576px;
+	}
 }
 
 .b-none {
@@ -3091,4 +3095,8 @@ td > .btn-default {
 		background-color: rgb(56, 181, 185);
 		color: white;
 	}
+}
+
+[hidden] {
+	display: none !important;
 }

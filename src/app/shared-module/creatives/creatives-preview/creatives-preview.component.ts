@@ -1,4 +1,5 @@
 import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'creatives-preview',
@@ -10,48 +11,60 @@ export class CreativesPreviewComponent {
   @Input() type = '';
   @Input() formFields = [];
   @Input() form;
-  @Input() file;
+  @Input() activeFileIndex;
+  @Input() files = [];
 
-  constructor() { }
+  constructor(private service: ApiService) {
+  }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.file && changes.file.currentValue && changes.file.currentValue.type === 'file') {
-      this.getImageDimensions(changes.file.currentValue.file);
+  ngOnInit() {
+    if (this.form) {
+      this.form.get('asset').valueChanges.subscribe(val => {
+        if (val) {
+          this.handleAssetSelect(val['id']);
+        }
+      });
     }
   }
 
-  checkIfImage(filename) {
-    if(filename) {
-      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
-        return false;
-      } else {
-        return true;
-      }
-    }
+  resetPreview() {
+    this.files[this.activeFileIndex] = {
+      'type': null,
+      'file': null,
+      'isSubmitted': false,
+      'isSaved': false,
+      'url': null
+    };
+    this.form.controls['asset'].setValue('');
   }
 
-  getImageDimensions(file) {
-    if (this.checkIfImage(file.name)) {
-      let img = new Image();
-      img.src = window.URL.createObjectURL(file);
-      img.onload = () => {
-        this.file['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
-      }
-    } 
+  showPreview(url) {
+    window.open(url, '_blank');
+  }
+
+  handleAssetSelect(assetId) {
+    this.service.getVPAsset(assetId).subscribe(result => {
+      this.form.controls['type'].setValue('Standard');
+      this.files[this.activeFileIndex] = {'creativeFile': result['creativeFile'], 'type': 'standard', 'id': result['id']};
+    })
   }
 
   handleFileUpload(file) {
     // Add the file to the existing files array
     this.form.controls['type'].setValue('Standard');
-    this.file.file = file;
-    this.file.type = 'file';
+    this.files[this.activeFileIndex] = {'file': file, 'type': 'file'};
+    
   }
 
   handleLinkClick(type) {
     switch (type) {
       case 'link':
         this.form.controls['type'].setValue('Third-Party Ad');
-        this.file.type = 'link';
+        this.files[this.activeFileIndex]['type'] = 'link';
+        break;
+      case 'standard':
+        this.form.controls['type'].setValue('Standard');
+        this.files[this.activeFileIndex]['type'] = 'standard';
         break;
     }
   }

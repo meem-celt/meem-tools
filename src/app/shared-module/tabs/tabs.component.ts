@@ -167,8 +167,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         if (result && result[0] && result[0]['meta'] && result[0]['meta']['checkIfCreateOrEditDisabled'] && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList']
         && result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl)).length > 0) {
           let url = result[0]['meta']['checkIfCreateOrEditDisabled']['routerList'].filter(el => this.router.url.includes(el.routeUrl))[0]['routeUrl'];
-          this.utilService.disableCreateorEditButton(result[0], url).then(isDisabled => {
-            if (isDisabled) {
+          this.utilService.disableCreateorEditButton(result[0], url).then(disableResult => {
+            if (disableResult['isDisabled']) {
               this.isTargetingButtonDisabled = true;
             } else {
               this.isTargetingButtonDisabled = false;
@@ -381,7 +381,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
 
     if (element.countEndPoint) {
+      
       let url = element.countEndPoint;
+      if (url.includes('dateRange')) {
+        let today = format(new Date(), 'yyyy-MM-dd');
+        url = url.replaceAll('{dateRange}', today);
+      }
 
       if (this.urlId && !this.id && element.controlType !== 'datatableDocuments' && !(element.metaFilters && element.metaFilters['type'].includes('tickets-lead'))) {
         url += this.urlId;

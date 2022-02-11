@@ -6,7 +6,7 @@ import { AppConfig } from '../app.config';
 
 import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
 import { Info } from '../core-module/lead-summary/info/info';
-import { LoginModel } from '../login/login';
+import { LoginModel } from '../_models/login';
 import { Notch } from '../top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
@@ -518,6 +518,10 @@ export class ApiService {
     return this.http.get<any>(this.config.reports + 'reconReport/' + goalId + '/', { headers: this.headers })
   }
 
+  getCampaignReconReport(id: any): Observable<any> {
+    return this.http.get<any>(this.config.reports + 'reconReportByCampaign/' + id + '/', { headers: this.headers })
+  }
+
   getTicketTimeline(id): Observable<any> {
     return this.http.get<any>(this.config.ticket + id + '/ticket_timeline/', { headers: this.headers });
   }
@@ -530,7 +534,7 @@ export class ApiService {
     return this.http.get<any>(this.config.reports + 'reconReportHistory/?' + params, { headers: this.headers })
   }
 
-  getreconReportHistoryByLead(params): Observable<any> {
+  getreconReportHistory(params): Observable<any> {
     return this.http.get<any>(this.config.goal + '?' + params + '&fields=id,name,modified_date&ordering=-modified_date', { headers: this.headers })
   }
 
@@ -560,6 +564,10 @@ export class ApiService {
 
   getGoalListByLead(id): Observable<any> {
     return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&lineItem__lead=' + id, { headers: this.headers })
+  }
+
+  getGoalListByCamapign(id): Observable<any> {
+    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&campaign=' + id, { headers: this.headers })
   }
 
   postGenericAttachments(data): Observable<any> {
@@ -794,6 +802,10 @@ export class ApiService {
     return this.http.post<any>(this.config.ad, data, { headers: this.headers });
   }
 
+  deleteAd(id): Observable<any> {
+    return this.http.delete<any>(this.config.ad + id + '/',{ headers: this.headers });
+  }
+
   createVPOMSAdTracker(data): Observable<any> {
     return this.http.post<any>(this.config.adservers + 'vp_oms_ad_tracker/', data, { headers: this.headers })
   }
@@ -830,8 +842,12 @@ export class ApiService {
     return this.http.patch<any>(this.config.adservers + 'vp_creative/' + id + '/', data, { headers: this.headers })
   }
 
-  getVPCreative(id): Observable<any> {
+  getVPCreativesForAd(id): Observable<any> {
     return this.http.get<any>(this.config.adservers + 'vp_creative/?depth=1&omsAd=' + id, { headers: this.headers })
+  }
+
+  getVPCreative(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_creative/' + id + '/', { headers: this.headers })
   }
 
   getVPTracker(id): Observable<any> {
