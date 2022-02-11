@@ -171,7 +171,7 @@ export class StackBarChartComponent implements OnInit {
             if (diff <= 0) {
               this.disableNextRangeButton = true;
             }
-            this.diffInDateRange = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)));
+            this.diffInDateRange = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
             this.getMetricData(this.startDateRange, this.endDateRange);
           }
         }

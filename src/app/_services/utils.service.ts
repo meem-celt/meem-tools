@@ -516,14 +516,14 @@ export class UtilsService {
   }
 
   setSimulationDataBydate(data, simulationData) {
-    let diffInDateRange = (differenceInCalendarDays(new Date(simulationData['endDate']), new Date(simulationData['startDate'])));
+    let diffInDateRange = (differenceInCalendarDays(new Date(simulationData['endDate']), new Date(simulationData['startDate'])) + 1);
     let finalData = [];
     Object.keys(data).forEach(el => {
       if (el) {
         data[el] = (Number(data[el]) / diffInDateRange).toFixed(2);
       }
     });
-    for (let i = 0; i <= diffInDateRange; i++) {
+    for (let i = 0; i <= diffInDateRange - 1 ; i++) {
       let singleRowData = Object.assign({}, data);
       const nextDate = addDays(toDate(new Date(simulationData['startDate'])), Number(i));
       singleRowData['day'] = nextDate;
