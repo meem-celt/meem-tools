@@ -330,7 +330,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       }
       if(result[0]['meta'] && result[0]['meta']['warning']) {
         this.warning = result[0]['meta']['warning'];
-        this.utilService.setToasterHTML('', this.warning, 'Dismiss');
+        this.utilService.setToasterHTML(result[0]['iconType'], this.warning, 'Dismiss');
       }
       if (this.leadType) {
         let customConfigTypes = result[0]['meta'] && result[0]['meta']['customConfigTypes'] ? result[0]['meta']['customConfigTypes'] : [];

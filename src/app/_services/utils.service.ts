@@ -499,6 +499,9 @@ export class UtilsService {
        case('generating'):
          spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
        break;
+       case('warning'):
+         spinner = '<div class="icon3-info fs-16 text-primary" role="status"></div>';
+     break;
        default:
          break;
     }
