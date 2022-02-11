@@ -2,8 +2,8 @@
     backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
 </app-skelton-loader>
 
-<div class="t-12 fw-400 text-wrap warning font-italic mb-4 px-4 py-2 position-absolute rounded" *ngIf="currentTab && currentTab.meta && currentTab.meta['warning']">
-    {{ currentTab.meta['warning'] }}
+<div class="t-12 fw-400 text-wrap warning font-italic mb-4 px-4 py-2 position-absolute rounded" *ngIf="warning">
+    {{ warning }}
 </div>
     
 <div [id]="'dynamicTabs' + pageName" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
