@@ -3,7 +3,7 @@ import { AuthenticationService } from '../_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from '../search-module/basic/basic.component';
-import { MessagingService } from '../_services/messaging.service';
+import { AppConfig } from '../app.config';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
@@ -29,9 +29,9 @@ export class HeaderComponent implements OnInit {
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     private router: Router,
+    private config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
-    private fcmService: MessagingService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService) {
@@ -64,6 +64,10 @@ export class HeaderComponent implements OnInit {
         this.ovalBgColor = this.dataShare.getRandomColor();
       }
     });
+  }
+
+  switchToOldUI() {
+    window.open(this.config.baseUrl, "_blank");
   }
 
   getCreateButtonConfig() {
