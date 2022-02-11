@@ -520,7 +520,7 @@ export class UtilsService {
     let finalData = [];
     Object.keys(data).forEach(el => {
       if (el) {
-        data[el] = (Number(data[el]) / diffInDateRange).toFixed(2);
+        data[el] =  Number(data[el]) % diffInDateRange === 0 ? Number(data[el]) / diffInDateRange  : (Number(data[el]) / diffInDateRange).toFixed(2);
       }
     });
     for (let i = 0; i <= diffInDateRange - 1 ; i++) {
