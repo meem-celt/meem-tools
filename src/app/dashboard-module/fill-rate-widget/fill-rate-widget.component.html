@@ -6,8 +6,8 @@
                 (optionChanged)="selectedOption = $event; getData();" [disabled]="dropdownDisabled"></app-dashboard-multi-dropdown>
         </div>
         <div class="col-5 d-flex justify-content-end align-items-center">
-            <span class="pw-color sbh-10">MTD</span>
-            <!-- <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler> -->
+            <!-- <span class="pw-color sbh-10">MTD</span> -->
+            <app-date-toggler (isYearly)="changeDateRange($event)"></app-date-toggler>
         </div>
     </div>
     <div class="d-block flex-column flex-grow-1" *ngIf="!resultEmpty && !resultArrived">
