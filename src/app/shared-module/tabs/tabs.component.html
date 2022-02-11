@@ -2,10 +2,10 @@
     backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
 </app-skelton-loader>
 
-<div class="t-12 fw-400 text-wrap warning font-italic mb-4 px-3 py-2 position-absolute rounded"
-    *ngIf="currentTab && currentTab.meta && currentTab.meta['warning']">
+<div class="t-12 fw-400 text-wrap warning font-italic mb-4 px-4 py-2 position-absolute rounded" *ngIf="currentTab && currentTab.meta && currentTab.meta['warning']">
     {{ currentTab.meta['warning'] }}
 </div>
+    
 <div [id]="'dynamicTabs' + pageName" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
     <a [style.visibility]="!isShowAble? 'hidden': 'visible'" *ngFor="let d of data" class="nav-link loadingAnim"
         [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
