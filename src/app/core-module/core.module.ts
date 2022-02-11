@@ -26,8 +26,6 @@ import { OverallComponent } from './lead-summary/revenue/overall/overall.compone
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
 import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
-import { SnackbarModule } from '../snackbar/snackbar.module';
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
 import { CommonPaneModule } from '../common-pane/common-pane.module';
 import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-summary-pane.component';
@@ -82,7 +80,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
-    SnackbarModule,
     RouterModule,
     CommonPaneModule,
   ],
@@ -95,8 +92,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     LineItemsListComponent,
     ApprovalTabComponent,
   ],
-  providers: [
-    SnackbarService
-  ]
+  providers: []
 })
 export class CoreModule { }

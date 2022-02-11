@@ -6,7 +6,7 @@ import { AppConfig } from '../app.config';
 
 import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
 import { Info } from '../core-module/lead-summary/info/info';
-import { LoginModel } from '../login/login';
+import { LoginModel } from '../_models/login';
 import { Notch } from '../top-header/notch/notch';
 import { GoalStateObject } from '../core-module/lead-detail/delivery-status/delivery-status'
 import { LineItemTargetingObject } from '../_models/lineItemDetail';
@@ -802,6 +802,10 @@ export class ApiService {
     return this.http.post<any>(this.config.ad, data, { headers: this.headers });
   }
 
+  deleteAd(id): Observable<any> {
+    return this.http.delete<any>(this.config.ad + id + '/',{ headers: this.headers });
+  }
+
   createVPOMSAdTracker(data): Observable<any> {
     return this.http.post<any>(this.config.adservers + 'vp_oms_ad_tracker/', data, { headers: this.headers })
   }
@@ -838,8 +842,12 @@ export class ApiService {
     return this.http.patch<any>(this.config.adservers + 'vp_creative/' + id + '/', data, { headers: this.headers })
   }
 
-  getVPCreative(id): Observable<any> {
+  getVPCreativesForAd(id): Observable<any> {
     return this.http.get<any>(this.config.adservers + 'vp_creative/?depth=1&omsAd=' + id, { headers: this.headers })
+  }
+
+  getVPCreative(id): Observable<any> {
+    return this.http.get<any>(this.config.adservers + 'vp_creative/' + id + '/', { headers: this.headers })
   }
 
   getVPTracker(id): Observable<any> {

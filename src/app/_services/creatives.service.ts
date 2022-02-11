@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
+import { UtilsService } from './utils.service';
 
 @Injectable({
     providedIn: 'root'
@@ -9,7 +9,7 @@ import { DataShareService } from './dataShare.service';
 export class CreativesService {
     constructor(
         private dataShare: DataShareService,
-        private snackbarService: SnackbarService,
+        private utilService: UtilsService,
         private service: ApiService
     ) { }
 
@@ -51,8 +51,8 @@ export class CreativesService {
         }
 
         //Step 1 : Create the Ad
-        if (file.id) {
-            this.service.patchAd(adData, file.id).toPromise().then(result => {
+        if (formData['adID']) {
+            this.service.patchAd(adData, formData['adID']).toPromise().then(result => {
                 submissionData['omsAd'] = result['id'];
                 submissionData['trackers'] = [];
 
@@ -84,15 +84,15 @@ export class CreativesService {
                     let creativeData = {
                         clickDestinationUri: submissionData['clickDestinationUri'],
                         omsAd: submissionData['omsAd'],
-                        asset: submissionData['asset'],
+                        asset: submissionData['asset']['id'],
                         type: submissionData['type'],
                         insertionPoint: submissionData['insertionPoint']
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.addSnackbar("Creative updated successfully");
+                        this.utilService.setToast("Creative updated successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be updated");
+                        this.utilService.setToast("Creative could not be updated", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
@@ -108,15 +108,15 @@ export class CreativesService {
                         vpaidCountdown: submissionData['vpaidCountdown'] ? submissionData['vpaidCountdown'] : false
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.addSnackbar("Creative updated successfully");
+                        this.utilService.setToast("Creative updated successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be updated");
+                        this.utilService.setToast("Creative could not be updated", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
                 } else {
-                    // Step 3.1 : Prep the data for third-party 
+                    // Step 3.1 : Prep the data for placeholder
                     let creativeData = {
                         omsAd: submissionData['omsAd'],
                         type: submissionData['type'],
@@ -124,10 +124,10 @@ export class CreativesService {
                         insertionPoint: submissionData['insertionPoint']
                     };
                     this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.addSnackbar("Creative updated successfully");
+                        this.utilService.setToast("Creative updated successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be updated");
+                        this.utilService.setToast("Creative could not be updated", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
@@ -157,27 +157,39 @@ export class CreativesService {
                 // Step 3 : Create the creative
                 if (submissionData['type'] === 'standard') {
                     let form = new FormData();
+                    let creativeData = {
+                        clickDestinationUri: submissionData['clickDestinationUri'],
+                        omsAd: submissionData['omsAd'],
+                        asset: submissionData['asset'] ? submissionData['asset']['id'] : null,
+                        type: submissionData['type'],
+                        insertionPoint: submissionData['insertionPoint']
+                    };
                     // Step 3.1 : Create the creative asset (if standard)
-                    form.append('creativeFile', file.file, submissionData['name']);
-                    this.service.createVPAsset(form).toPromise().then(result => {
-                        submissionData['asset'] = result['id'];
-                        // Step 3.2 : Create the creatives
-                        let creativeData = {
-                            clickDestinationUri: submissionData['clickDestinationUri'],
-                            omsAd: submissionData['omsAd'],
-                            asset: submissionData['asset'],
-                            type: submissionData['type'],
-                            insertionPoint: submissionData['insertionPoint']
-                        };
+                    if (file.file) {
+                        form.append('creativeFile', file.file, submissionData['name']);
+                        this.service.createVPAsset(form).toPromise().then(result => {
+                            creativeData['asset'] = result['id'];
+                            // Step 3.2 : Create the creatives
+                            this.service.createVPCreative(creativeData).toPromise().then(result => {
+                                this.utilService.setToast('Creative created successfully', 'success');
+                                this.reloadPageAndTab();
+                            }).catch(error => {
+                                this.utilService.setToast('Creative could not be created', 'error');
+                                this.reloadPageAndTab();
+                                return false;
+                            })
+                        })
+                    } else {
+                        // If creative already exists, update that creative with ad ID
                         this.service.createVPCreative(creativeData).toPromise().then(result => {
-                            this.addSnackbar("Creative created successfully");
+                            this.utilService.setToast("Creative created successfully", 'success');
                             this.reloadPageAndTab();
                         }).catch(error => {
-                            this.addSnackbar("Creative could not be created");
+                            this.utilService.setToast("Creative could not be created", 'error');
                             this.reloadPageAndTab();
                             return false;
                         })
-                    })
+                    }
                 } else if (submissionData['type'] === 'thirdparty') {
                     // Step 3.1 : Prep the data for third-party 
                     let creativeData = {
@@ -190,25 +202,26 @@ export class CreativesService {
                         vpaidCountdown: submissionData['vpaidCountdown'] ? submissionData['vpaidCountdown'] : false
                     };
                     this.service.createVPCreative(creativeData).toPromise().then(result => {
-                        this.addSnackbar("Creative created successfully");
+                        this.utilService.setToast("Creative created successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be created");
+                        this.utilService.setToast("Creative could not be created", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
                 } else {
-                    // Step 3.1 : Prep the data for third-party 
+                    // Step 3.1 : Prep the data for placeholder 
                     let creativeData = {
                         omsAd: submissionData['omsAd'],
                         type: submissionData['type'],
+                        clickDestinationUri: submissionData['clickDestinationUri'],
                         insertionPoint: submissionData['insertionPoint']
                     };
                     this.service.createVPCreative(creativeData).toPromise().then(result => {
-                        this.addSnackbar("Creative created successfully");
+                        this.utilService.setToast("Creative created successfully", 'success');
                         this.reloadPageAndTab();
                     }).catch(error => {
-                        this.addSnackbar("Creative could not be created");
+                        this.utilService.setToast("Creative could not be created", 'error');
                         this.reloadPageAndTab();
                         return false;
                     })
@@ -224,20 +237,11 @@ export class CreativesService {
     // Reload Page and Tab
     reloadPageAndTab() {
         this.dataShare.setTabReload('Ads');
-        // this.dataShare.setPageReload(true);
+        // this.dataShare.toggleReloadTabCount(true);
+        this.dataShare.setPageReload(true);
     }
 
-    addSnackbar(msg) {
-        this.snackbarService.add({
-            msg,
-            action: [
-                {
-                    text: "Close",
-                    onClick: () => {
-                        this.snackbarService.clear();
-                    }
-                }],
-            timeout: 2000
-        });
+    isFormInvalidBasedOnType(typeValue, file): Boolean {
+        return (typeValue == "Standard" && !file['file'] && !file['creativeFile'])? true : false;
     }
 }

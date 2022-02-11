@@ -66,8 +66,6 @@ import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-inp
 import { KeyValueInputFieldsComponent } from './custom-forms/key-value/key-value-input-fields/key-value-input-fields.component';
 import { KeyPartComponent } from './custom-forms/key-value/key-value-input-fields/key-part/key-part.component';
 import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
-import { SnackbarModule } from '../snackbar/snackbar.module';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
 import { VideoPositionInputFieldsComponent } from './custom-forms/video-position/video-position-input-fields/video-position-input-fields.component';
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
@@ -145,6 +143,7 @@ import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
+import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -292,6 +291,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     CheckboxComponent,
+    PercentageCalculatorComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,
@@ -323,7 +323,6 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TreeModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
-    SnackbarModule,
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
@@ -392,7 +391,6 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
-    SnackbarService,
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe,

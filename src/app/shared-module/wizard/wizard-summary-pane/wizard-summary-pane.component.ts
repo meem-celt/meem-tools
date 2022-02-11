@@ -209,6 +209,8 @@ export class WizardSummaryPaneComponent {
       title = this.wizardTitle.replace('Create ', '').toLowerCase();
     } else if (this.wizardTitle.includes('Edit')) {
       title = this.wizardTitle.replace('Edit ', '').toLowerCase();
+    } else {
+      title = this.wizardTitle.replace('Duplicate ', '').toLowerCase();
     }
     title = title.charAt(0).toUpperCase() + title.slice(1);
     this.mixpanelWidgetEvent(targeting_id ? true : false, error, id);
