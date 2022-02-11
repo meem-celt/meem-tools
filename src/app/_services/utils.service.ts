@@ -8,6 +8,7 @@ import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 import { environment } from 'src/environments/environment';
+import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
 
 @Injectable({
   providedIn: 'root'
@@ -509,5 +510,22 @@ export class UtilsService {
       }],
       timeout: 2500
     });
+  }
+
+  setSimulationDataBydate(data, simulationData) {
+    let diffInDateRange = (differenceInCalendarDays(new Date(simulationData['endDate']), new Date(simulationData['startDate'])));
+    let finalData = [];
+    Object.keys(data).forEach(el => {
+      if (el) {
+        data[el] = (Number(data[el]) / diffInDateRange).toFixed(2);
+      }
+    });
+    for (let i = 0; i <= diffInDateRange; i++) {
+      let singleRowData = Object.assign({}, data);
+      const nextDate = addDays(toDate(new Date(simulationData['startDate'])), Number(i));
+      singleRowData['day'] = nextDate;
+      finalData.push(singleRowData);
+    }
+    return finalData;
   }
 }

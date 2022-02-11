@@ -57,3 +57,10 @@
     bottom: 0;
     width: calc(100% - 200px);
 } 
+
+.warning {
+    color: $olivetone-color;
+    background-color: $barley-white;
+    right: 50%;
+    top: 0;
+}

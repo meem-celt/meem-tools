@@ -132,6 +132,8 @@ export class StackBarChartComponent implements OnInit {
   XAxisLabelMonth;
   disableNextRangeButton = false;
   disablePreviousRangeButton = true;
+  chartData;
+  diffInDateRange;
   resultArrived = false;
   toolTipMetricsDict = {};
 
@@ -152,7 +154,7 @@ export class StackBarChartComponent implements OnInit {
         this.initialLoad = true;
         this.passedParams = this.currentTab.meta['chartParams'];
         if (this.pageId && this.externalData) {
-          if (this.passedParams && this.passedParams['report_parameters']) {
+          if (this.passedParams && this.passedParams['url']) {
             this.startDateRange = this.externalData['startDate'];
             this.endDateRange = this.externalData['endDate'];
             if (this.currentTab.meta['chartColorParams']) {
@@ -162,42 +164,38 @@ export class StackBarChartComponent implements OnInit {
                 });
               }
             }
-           this.currencyFormat = this.currentTab.meta['currencyFormat'] ? this.currentTab.meta['currencyFormat'] : 'en-US';
-           this.toolTipMetricsDict = this.currentTab.meta['toolTipMetrics'] ? this.currentTab.meta['toolTipMetrics'] : {};
-           let nextDateRangeValue = addDays(toDate(new Date(this.startDateRange)), Number(this.currentMax) - 1);
-           let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(nextDateRangeValue)));
-           if(diff <= 0) {
-            this.disableNextRangeButton = true;
-           }
-           this.getMetricData(this.startDateRange, this.endDateRange);
+            this.currencyFormat = this.currentTab.meta['currencyFormat'] ? this.currentTab.meta['currencyFormat'] : 'en-US';
+            this.toolTipMetricsDict = this.currentTab.meta['toolTipMetrics'] ? this.currentTab.meta['toolTipMetrics'] : {};
+            let nextDateRangeValue = addDays(toDate(new Date(this.startDateRange)), Number(this.currentMax) - 1);
+            let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(nextDateRangeValue)));
+            if (diff <= 0) {
+              this.disableNextRangeButton = true;
+            }
+            this.diffInDateRange = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)));
+            this.getMetricData(this.startDateRange, this.endDateRange);
           }
-        }    
-        
+        }
+
       }
     }
   }
 
   getMetricData(startDateRange, endDateRange) {
     if (this.pageId && this.externalData) {
-      if (this.passedParams && this.passedParams['report_parameters']) {
+      if (this.passedParams && this.passedParams['url']) {
         this.resultArrived = false;
         this.initialLoad = true;
-        let report_parameters = this.utilsService.setMetricParamsForSimulation(this.passedParams, this.externalData);
-        this.metricsArr = report_parameters['report_parameters'] && report_parameters['report_parameters']['metrics'] ? report_parameters['report_parameters']['metrics'] : [];
-        if (report_parameters && report_parameters['report_parameters']['date_range']) {
-          report_parameters['report_parameters']['date_range']['start_date'] = startDateRange;
-          report_parameters['report_parameters']['date_range']['end_date'] = endDateRange;
-        }
+        this.metricsArr = this.passedParams['metrics']  ? this.passedParams['metrics'] : [];
         this.revenueGraphData.series = [];
         this.revenueGraphData.labels = [];
         this.revenueGraphLabels = [];
-        this.apiService.getSimulationMetricData(report_parameters).subscribe(res => {
+        const params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params)).subscribe(res => {
           this.resultArrived = true;
           if (res && res.results && Array.isArray(res.results)) {
             if (res.results.length === 0) {
               this.resultEmpty = true;
             } else {
-              res.results = res.results.reverse();
               this.resultEmpty = false;
               let dateRangeCount = (differenceInCalendarDays(new Date(endDateRange), new Date(startDateRange)) + 1);
               let newGraphLabels = [];
@@ -220,17 +218,13 @@ export class StackBarChartComponent implements OnInit {
                 revenueGraphList[i] = (new Array(this.revenueGraphData.labels.length).fill(0));
               }
               this.revenueGraphData.labels.forEach((label, graphIndex) => {
-                let labelIndex = res.results.findIndex(el => el.day === label);
-                if (labelIndex > -1) {
-                  this.metricsArr.forEach((metric, metricIndex) => {
-                    if (res.results[labelIndex] && res.results[labelIndex][metric + '__sum'].toString()) {
-                      const data = { meta: res.results[labelIndex], value: Number(res.results[labelIndex][metric + '__sum']), 'extraData': res.results[labelIndex] };
-                      revenueGraphList[metricIndex][graphIndex] = data;
-                    } else {
-                      revenueGraphList[metricIndex][graphIndex] = null;
-                    }
-                  });
-                }
+                let metricsData = Object.assign({}, res.results[0]);
+                metricsData["day"] = label;
+                this.metricsArr.forEach((metric, metricIndex) => {
+                  metricsData[metric] = metricsData[metric] / this.diffInDateRange;
+                  const data = { meta: metricsData, value: Number(res.results[0][metric] / this.diffInDateRange), 'extraData': metricsData };
+                  revenueGraphList[metricIndex][graphIndex] = data;
+                });
               });
               this.revenueGraphData.series = revenueGraphList;
               // Temp array of all values to get max currency
@@ -314,7 +308,7 @@ export class StackBarChartComponent implements OnInit {
       }
       let metricHTML = '';
       this.metricsArr.forEach(metric => {
-        const formatedValue = (Number(NumberFormat.nFormatter(meta[metric + '__sum'], 2, this.currencyFormat, this.max_currency.si)))
+        const formatedValue = (Number(NumberFormat.nFormatter(meta[metric], 2, this.currencyFormat, this.max_currency.si)))
         metricHTML += `<div class="d-flex flex-row justify-content-between">
                         <div class="text-nowrap sbh-10 mb-1 text-uppercase" style="color:#8C93B8">${this.toolTipMetricsDict[metric] ? this.toolTipMetricsDict[metric] : metric}</div>
                         <div class="text-nowrap sbh-12 fw-400 pww-color mb-1 text-right">${formatedValue + ' ' + this.max_currency.symbol}</div>
@@ -336,33 +330,33 @@ export class StackBarChartComponent implements OnInit {
 
   actionPerformed(dir) {
     if (dir === 'prevDateRange') {
-      if(!this.disablePreviousRangeButton) {
+      if (!this.disablePreviousRangeButton) {
         this.disableNextRangeButton = false;
         let date_range_value;
         date_range_value = [subDays(toDate(new Date(this.currentStartDateRange)), Number(this.currentMax)), subDays(toDate(new Date(this.currentStartDateRange)), 1)];
         date_range_value = date_range_value.slice();
         let startDateRange = this.getFormValue(date_range_value).split(',')[0];
         let endDateRange = this.getFormValue(date_range_value).split(',')[1];
-        if(startDateRange === this.startDateRange) {
+        if (startDateRange === this.startDateRange) {
           this.disablePreviousRangeButton = true;
         }
         this.getMetricData(startDateRange, endDateRange);
       }
     } else if (dir === 'nextDateRange') {
-        if(!this.disableNextRangeButton) {
-          this.disablePreviousRangeButton = false;
-          let date_range_value;
-          date_range_value = [addDays(toDate(new Date(this.currentEndDateRange)), 1), addDays(toDate(new Date(this.currentEndDateRange)), Number(this.currentMax))];
-          date_range_value = date_range_value.slice();
-          let startDateRange = this.getFormValue(date_range_value).split(',')[0];
-          let endDateRange = this.getFormValue(date_range_value).split(',')[1];
-          let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(endDateRange)));
-          if(diff < 0) {
-            this.disableNextRangeButton = true;   
-            endDateRange = this.endDateRange;
-          }
-          this.getMetricData(startDateRange, endDateRange);
+      if (!this.disableNextRangeButton) {
+        this.disablePreviousRangeButton = false;
+        let date_range_value;
+        date_range_value = [addDays(toDate(new Date(this.currentEndDateRange)), 1), addDays(toDate(new Date(this.currentEndDateRange)), Number(this.currentMax))];
+        date_range_value = date_range_value.slice();
+        let startDateRange = this.getFormValue(date_range_value).split(',')[0];
+        let endDateRange = this.getFormValue(date_range_value).split(',')[1];
+        let diff = (differenceInCalendarDays(new Date(this.endDateRange), new Date(endDateRange)));
+        if (diff < 0) {
+          this.disableNextRangeButton = true;
+          endDateRange = this.endDateRange;
         }
+        this.getMetricData(startDateRange, endDateRange);
+      }
     }
   }
 

@@ -1,4 +1,6 @@
 import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -26,8 +28,11 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   isShowTerminologyComponent = false;
   isTerminologyComponent = false;
   extraDataFromUrls = {};
+  private routeSub: Subscription;
+  pageId;
   constructor(private apiService: ApiService,
-    private utilsService: UtilsService) { }
+    private utilsService: UtilsService,
+    private route: ActivatedRoute,) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
@@ -38,7 +43,6 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
       }
       if (this.currentTab.meta && this.currentTab.meta['legendsParams']) {
         this.passedParams = this.currentTab.meta['legendsParams'];
-        this.getMetricData();
       }
 
       if (this.currentTab.meta && this.currentTab.meta['isShowTerminology']) {
@@ -48,24 +52,29 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
     }
   }
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    this.routeSub = this.route.params.subscribe(params => {
+      this.pageId = params['id'];
+    });
+    this.getMetricData();
+   }
 
   getMetricData() {
     if (this.externalData) {
-      if (this.passedParams && this.passedParams['report_parameters']) {
-        let report_parameters = this.utilsService.setMetricParamsForSimulation(this.passedParams, this.externalData);
-        this.apiService.getSimulationMetricData(report_parameters).subscribe(res => {
+      if (this.passedParams && this.passedParams['url']) {
+        const params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params)).subscribe(res => {
           this.initialLoad = true;
-          if (res && Array.isArray(res)) {
-            if (res.length === 0) {
+          if (res && res.results) {
+            if (res.results.length === 0) {
               this.resultEmpty = true;
             } else {
-              this.metricData = res[0];
+              this.metricData = res.results[0];
             }
           }
         }, err => {
           this.initialLoad = true;
-        });
+        }); 
       }
     }
   }
