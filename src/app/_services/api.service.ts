@@ -468,7 +468,11 @@ export class ApiService {
     return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', params, { headers: this.headers })
   }
 
-  getFillRateMetrics(params: string): Observable<any> {
+  getFillRateMetrics(params): Observable<any> {
+    return this.http.post<any>(this.config.independentMetrics + 'metrics/', params, { headers: this.headers })
+  }
+
+  getFillRateTimestamp(params: string): Observable<any> {
     return this.http.get<any>(this.config.independentMetrics + params, { headers: this.headers })
   }
 
