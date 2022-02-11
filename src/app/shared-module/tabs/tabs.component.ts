@@ -261,7 +261,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             const params = passedParams['params'] ? passedParams['params'] : {};
             this.service.getBaseURL(passedParams['url'] + this.urlId + '&' + this.service.toQueryParams(params)).subscribe(res => {
               if (res && res.results && res.results[0]) {
-                this.limit = 10;
                 this.externalData = this.utilService.setSimulationDataBydate(res.results[0], this.simulationData);
               }
             }, err => {
