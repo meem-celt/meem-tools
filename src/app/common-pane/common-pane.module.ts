@@ -6,8 +6,6 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 
 // module local components
 import { SidePaneComponent } from './side-pane/side-pane.component';
-import { SnackbarModule } from '../snackbar/snackbar.module';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { ActionItemsComponent } from './action-items/action-items.component';
 
 
@@ -17,14 +15,11 @@ import { ActionItemsComponent } from './action-items/action-items.component';
     CommonModule,
     SharedModuleModule,
     ReactiveFormsModule,
-    SnackbarModule,
     AccordionModule.forRoot(),
   ],
   exports: [
     SidePaneComponent
   ],
-  providers: [
-    SnackbarService
-  ]
+  providers: []
 })
 export class CommonPaneModule { }

@@ -45,7 +45,7 @@
       </div>
     </div>
     <div style="max-height: calc(100vh - 500px);overflow-y: scroll;">
-          <app-goal-summary [goalSummary] = "goalSummary" (goalTabCount)="goalSummaryCount = $event;"></app-goal-summary>
+          <app-goal-summary [goalSummary] = "goalSummary" [targetingType] = "'goal'" [adServer] = "adServer" (goalTabCount)="goalSummaryCount = $event;"></app-goal-summary>
     </div>
     <footer>
       <a [routerLink]="['/core/goalDetail/', id]">

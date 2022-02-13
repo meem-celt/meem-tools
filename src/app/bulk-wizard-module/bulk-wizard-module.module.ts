@@ -16,7 +16,6 @@ import { BulkTargetingComponent } from './bulk-item-detail/item-detail/bulk-targ
 import { TrackerPartComponent } from './bulk-item-detail/item-detail/bulk-targeting/tracker-part/tracker-part.component'
 import { BulkReviewDetailFormComponent } from './bulk-review-detail/bulk-review-detail.component';
 import { CoreModule } from '../core-module/core.module';
-import { SnackbarModule } from '../snackbar/snackbar.module';
 import { TreeModule } from '@circlon/angular-tree-component';
 import { BulkGoalCreationComponent } from './bulk-goal-creation/bulk-goal-creation.component';
 import { GoalDetailComponent } from './bulk-goal-creation/goal-detail/goal-detail.component';
@@ -59,7 +58,6 @@ import { WizardModule } from '../wizard-module/wizard-module.module';
   imports: [
     CommonModule,
     SharedModuleModule,
-    SnackbarModule,
     ModalModule.forRoot(),
     CoreModule,
     TreeModule,
