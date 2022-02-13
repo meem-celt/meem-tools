@@ -1,5 +1,4 @@
 import { Component, OnInit, Input, ElementRef, ViewChild, HostListener } from '@angular/core';
-import { listPieWidgetConfig } from 'src/app/_config/list-pie-widget.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
@@ -17,9 +16,9 @@ import { MixpanelService } from '../../_services/mixpanel.service';
 })
 export class ListPieWidgetComponent implements OnInit {
   @ViewChild('scroller') scroller: ElementRef;
-  @Input() type = '';
-  title: string;
-  config = {};
+  @Input() config: any;
+  @Input() title: string;
+  type: string;
   user: string;
   data = [];
   PieGraph = true;
@@ -70,10 +69,10 @@ export class ListPieWidgetComponent implements OnInit {
   constructor(private service: ApiService, private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
+    this.type = this.config['type'];
     if (this.type != 'tickets') {
       this.dropdownOptions3.splice(1, 1);
     }
-    this.config = listPieWidgetConfig[this.type];
     if (this.config['view'] == 'both') {
       this.dropdownOptions1 = [
         { label: 'Overdue', value: 'pending' },

@@ -1,0 +1,3 @@
+<div [ngSwitch]="cardData.chart_type_name.toString()">
+    <app-custom-chart *ngSwitchCase="'custom'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)"></app-custom-chart>
+</div>

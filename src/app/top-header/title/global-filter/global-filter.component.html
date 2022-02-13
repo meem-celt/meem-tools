@@ -1,10 +1,9 @@
-
 <app-skelton-loader *ngIf="!formLoaded" height="38" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
 <div *ngIf="formName" [ngClass]="formLoaded ? 'd-flex' : 'd-none'" class="align-items-center justify-content-between">
     <app-common-form [formName]="formName" [submit]="submit" (values)="applyFilter($event)" (outputFormGroup)="setForm($event)"
-        loader="false" orientation="horizontal" theme="dark" [reset]="reset"></app-common-form>
+        [showLoader]="false" orientation="horizontal" theme="dark" [reset]="reset"></app-common-form>
     <div class="d-flex align-items-center">
-        <button type="button" class="btn btn-primary btn-md sbh-14" style="width: 50px" (click)="submit++;">Apply</button>
-        <button type="button" class="btn btn-link btn-sm ml-2" (click)="formLoaded = false; reset++;">Reset</button>
+        <button type="button" class="btn btn-primary btn-md sbh-14" style="width: 50px" (click)="submit = submit + 1;">Apply</button>
+        <button type="button" class="btn btn-link btn-sm ml-2" (click)="formLoaded = false; reset = reset + 1;">Reset</button>
     </div>
 </div>

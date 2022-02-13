@@ -86,7 +86,12 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         this.processedValues.emit(processedValue);
       }
     }
-    if (changes.reset && changes.reset.currentValue !== changes.reset.previousValue) {
+    if (changes.reset && !changes.reset.firstChange && changes.reset.currentValue !== changes.reset.previousValue) {
+      this.initialLoad = false;
+      this.loader = true;
+      if (this.showLoader) {
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      }
       this.form = this.fieldCS.toFormGroup([]);
       this.fields = [];
       this.formFieldOrderingState = [];
@@ -95,7 +100,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       this.dynamicSubscriptions = [];
       this.formsLoaded = {};
       this.firstLoad = true;
-      this.formValidSubscription.unsubscribe();
+      if (this.formValidSubscription) {
+        this.formValidSubscription.unsubscribe();
+      }
       this.formAPI = undefined;
       this.formsLoaded[this.formName] = false;
       this.getFormConfigurations(this.formName);
@@ -124,6 +131,15 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       this.formName = changes.formName.currentValue;
       this.form = this.fieldCS.toFormGroup([]);
       this.fields = [];
+      this.formFieldOrderingState = [];
+      this.deleteKeys = [];
+      this.formFieldOrderingState = [];
+      this.dynamicSubscriptions = [];
+      this.formsLoaded = {};
+      this.firstLoad = true;
+      if (this.formValidSubscription) {
+        this.formValidSubscription.unsubscribe();
+      }
       this.formAPI = undefined;
       this.formsLoaded[this.formName] = false;
       this.getFormConfigurations(this.formName);

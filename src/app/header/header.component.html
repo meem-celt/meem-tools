@@ -11,7 +11,8 @@
             <li *appPageComponentAction="'dashboard'" class="dropdown" dropdown container="body" [isAnimated]="false"
               #dropdownDashboard="bs-dropdown">
               <a dropdownToggle [tooltip]="dropdownDashboard.isOpen ? '' : 'Dashboard'" placement="right"
-                triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false">
+                triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false"
+                [ngClass]="router.url.includes('/dashboard') ? 'active' : ''">
                 <span class="icon2-dashboard cg-color"></span>
               </a>
               <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
