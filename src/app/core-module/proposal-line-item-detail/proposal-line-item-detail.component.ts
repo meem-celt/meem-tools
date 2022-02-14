@@ -43,6 +43,7 @@ export class ProposalLineItemDetailComponent implements OnInit {
   dataSubscription: any;
   Utility = Utility;
   summaryData;
+  adServer: string;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -94,6 +95,7 @@ export class ProposalLineItemDetailComponent implements OnInit {
     };
     this.dataSubscription = this.service.getProposalLineItem(this.id, params).subscribe(result => {
       this.data = result;
+      this.adServer = this.data?.server?.name;
       this.loaded = true;
       this.changeDetector.detectChanges();
 

@@ -3,11 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { AppConfig } from '../app.config';
-
-import { LoginModel } from '../login/login';
+import { LoginModel } from '../_models/login';
 import { PageComponentActionsService } from './pageConfig.service';
 import { MessagingService } from './messaging.service';
-
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
