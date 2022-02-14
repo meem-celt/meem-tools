@@ -35,6 +35,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isUpdate = false;
   isAction = true;
   @Input() public loopValue = [];
+  @Input() insideChart = false;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
@@ -44,6 +45,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
+  @Output() loadedEvent = new EventEmitter<any>();
 
   data: any;
   active: string;

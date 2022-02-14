@@ -12,11 +12,17 @@
     border-bottom-right-radius: 6px;
 }
 
-::ng-deep .ngx-datatable.bootstrap .datatable-header {
-    height: 35px !important;
-    background-color: $titan-white;
-    font-weight: bold;
-    padding: 0px;
+::ng-deep .ngx-datatable.bootstrap {
+    .datatable-header {
+        height: 35px !important;
+        background-color: $titan-white;
+        font-weight: bold;
+        padding: 0px;
+    }
+    &.insideChart .datatable-header {
+        background-color: $dashboard-widget-bg;
+        border-bottom: 1px solid $dashboard-row-border;
+    }
 }
 
 // ::ng-deep .ngx-datatable .datatable-body .datatable-row-wrapper {
@@ -27,15 +33,22 @@
  line-height: unset;
 }
 
-::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.datatable-row-even {
-    background-color: $white-color !important;
+::ng-deep .ngx-datatable.bootstrap {
+    &:not(.insideChart) .datatable-body .datatable-body-row {
+        &.datatable-row-even {
+            background-color: $white-color !important;
+        }
+        &.datatable-row-odd {
+            background-color: $ghost-white !important;
+        }
+    }
+
+    &.insideChart .datatable-body .datatable-body-row {
+        background-color: $dashboard-row-bg !important;
+    }
 }
 
-::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.datatable-row-odd {
-    background-color: $ghost-white !important;
-}
-
-::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row :hover {
+::ng-deep .ngx-datatable.bootstrap:not(.insideChart) .datatable-body .datatable-body-row :hover {
     background-color: $solitude !important;
     // // box-shadow: 0 1px 0 0 #dadce0, 0 -1px 0 0 #dadce0, 0 1px 2px 0 rgba(60, 64, 67, .3), 0 1px 3px 1px rgba(60, 64, 67, .15) ;
     z-index: 1;

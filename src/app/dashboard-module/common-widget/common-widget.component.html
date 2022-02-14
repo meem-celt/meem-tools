@@ -1,3 +1,5 @@
-<div [ngSwitch]="cardData.chart_type_name.toString()">
+<app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div [ngSwitch]="cardData.chart_type_name.toString()" [ngClass]="initialLoad ? 'd-block' : 'd-none'">
+    <app-table-chart *ngSwitchCase="'table'" [cardData]="cardData" (loadedEvent)="initialLoad = true" [insideChart]="true"></app-table-chart>
     <app-custom-chart *ngSwitchCase="'custom'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)"></app-custom-chart>
 </div>

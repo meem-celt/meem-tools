@@ -47,7 +47,7 @@
             [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
-            [messages]="{ emptyMessage: emptyMessage }"
+            [messages]="{ emptyMessage: emptyMessage }" [ngClass]="insideChart ? 'insideChart' : ''"
             (select)="onSelect($event)" (click)="createEntity($event)">
 
                 <!-- Checkbox Start -->

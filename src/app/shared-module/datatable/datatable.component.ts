@@ -32,6 +32,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
+  @Output() loadedEvent = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -42,6 +43,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() externalData: any[];
   @Input() minHeight;
   @Input() darkBackground = true;
+  @Input() insideChart = false;
 
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
@@ -450,6 +452,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.getWidth();
 
         this.loaded = true;
+        this.loadedEvent.emit(true);
 
         if (this.externalDatatableFilterParams) {
           if (Object.keys(this.externalDatatableFilterParams).length) {
