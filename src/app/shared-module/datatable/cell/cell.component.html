@@ -3,8 +3,8 @@
     <span *ngIf="cellColumn.columnType==='percentage'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue ? cellValue.toFixed(2) : 0 }}%</span>
     <span *ngIf="cellColumn.columnType==='number'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat }}</span>
     <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''">{{ getArrayCellValue(cellValue) }}</span>
-    <span *ngIf="cellColumn.columnType==='currency'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: '' }}</span>
-    <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: 'USD' }}</span>
+    <span *ngIf="cellColumn.columnType==='currency'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat : decimalPlaces | formatCurrency: '' }}</span>
+    <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat : decimalPlaces | formatCurrency: 'USD' }}</span>
     <span *ngIf="cellColumn.columnType==='revenueTrend'" tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top" container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
         {{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days
         <span [ngClass]="{'icon2-dropdown-up': cellValue > 0, 'icon2-dropdown': cellValue < 0}"></span>

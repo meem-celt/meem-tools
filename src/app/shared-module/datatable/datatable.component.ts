@@ -98,6 +98,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   rowAction: RowAction;
   userId: number;
   teamId: number;
+  decimalPlaces : number = 0;
 
   // temp1: any;
   private subject: Subject<any> = new Subject();
@@ -446,6 +447,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (this.tableApiURL) {
           this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
         }
+        this.decimalPlaces = result && result.meta.hasOwnProperty('decimalPlaces') ? Number(result.meta['decimalPlaces']) : 0;
         this.lastColumn();
         this.getWidth();
 
