@@ -504,14 +504,7 @@ export class UtilsService {
        default:
          break;
     }
-    this.dataShare.setSnackbarShow({
-      msg: '',
-      html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>`,
-      action: [{
-        text: closeButtonText
-      }],
-      timeout: 2500
-    });
+    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
   }
 
   setSimulationDataBydate(data, simulationData) {

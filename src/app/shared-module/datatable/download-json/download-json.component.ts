@@ -6,7 +6,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { format } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-download-json',
@@ -43,8 +42,7 @@ export class DownloadJSONComponent implements OnChanges {
     private dataShare: DataShareService,
     private utilService: UtilsService,
     private service: ApiService,
-    private mixpanelService: MixpanelService,
-    private utilService: UtilsService) {
+    private mixpanelService: MixpanelService) {
     this.downloadForm = new FormGroup({
       file_name: new FormControl('', [Validators.required]),
       format: new FormControl('csv', [Validators.required]),
