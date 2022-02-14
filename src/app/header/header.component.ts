@@ -30,7 +30,7 @@ export class HeaderComponent implements OnInit {
 
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
-    private router: Router,
+    public router: Router,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
