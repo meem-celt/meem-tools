@@ -6,8 +6,14 @@
   border-radius: 3px;
 }
 
-.icon {
-  &::before {
-    color: $dark-gray;
+.ic-16 {
+  &.d-color::before {
+    color: $dark-gray !important;
+  }
+  &.pww-color::before {
+    color: $white-color !important;
+  }
+  &.sg-color::before {
+    color: $slate-gray !important;
   }
 }

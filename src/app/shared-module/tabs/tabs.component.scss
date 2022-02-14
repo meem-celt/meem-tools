@@ -11,6 +11,10 @@
     color: $slate-gray;
     text-transform: capitalize;
     cursor: pointer;
+
+    &.insideChart:not(.active) {
+        display: none;
+    }
 }
 
 .nav-link:first-of-type {
@@ -31,13 +35,15 @@
     font-weight: 500;
     background: transparent;
     text-transform: capitalize;
-    // margin-right: 10px;
     position: relative;
     color: $primary-blue !important;
-    // border-bottom: 5px solid $blue;
+
+    &.insideChart {
+        color: $pale-white-background-color !important;
+    }
 }
 
-.nav-link.active::after {
+.nav-link:not(.insideChart).active::after {
     transition: all .1s ease-in;
     width: 90%;
     height: 4px;

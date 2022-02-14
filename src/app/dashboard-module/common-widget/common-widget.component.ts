@@ -13,7 +13,7 @@ export class CommonWidgetComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-    if (this.cardData.chart_type_name.toString() != 'custom') {
+    if (this.cardData.chart_type_name.toString() == 'custom') {
       this.initialLoad = true;
     }
     this.height = ((this.cardData.height / 2) * 196) + (((this.cardData.height / 2) - 1) * 20);

@@ -6,6 +6,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import { CommonWidgetComponent } from './common-widget/common-widget.component';
 import { CustomChartComponent } from './common-widget/custom-chart/custom-chart.component';
+import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
 import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
@@ -65,7 +66,8 @@ import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/reve
     ListPieWidgetComponent,
     DashboardMultiDropdownComponent,
     CommonWidgetComponent,
-    CustomChartComponent
+    CustomChartComponent,
+    TableChartComponent
   ],
   imports: [
     SharedModuleModule,

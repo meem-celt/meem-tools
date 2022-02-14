@@ -1,1 +1,4 @@
-<app-tabs [pageName]="cardData.chart_meta.pageName"></app-tabs>
+<div class="mt-2 mb-1" id="tabs">
+    <app-tabs [pageName]="cardData.chart_meta.pageName" [insideChart]="true" (loadedEvent)="loadedEvent.emit(true)" limit="7"
+        minHeight="280px" expandLimit="14" maxHeight="560px"></app-tabs>
+</div>

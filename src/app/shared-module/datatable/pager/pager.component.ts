@@ -11,6 +11,7 @@ export class PagerComponent {
   @Input() pagerRightArrowIcon: string;
   @Input() pagerPreviousIcon: string;
   @Input() pagerNextIcon: string;
+  @Input() insideChart: boolean;
 
   @Input()
   set size(val: number) {

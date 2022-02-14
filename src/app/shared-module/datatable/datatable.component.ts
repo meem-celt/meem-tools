@@ -40,10 +40,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() public customConfig;
   @Input() expand = false;
   @Input() limit = 10;
+  @Input() expandLimit = 20;
   @Input() externalData: any[];
-  @Input() minHeight;
+  @Input() minHeight: string;
+  @Input() maxHeight: string;
   @Input() darkBackground = true;
-  @Input() insideChart = false;
+  @Input() insideChart: boolean;
 
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
@@ -65,6 +67,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   offset: number = 0;
   end: number;
   page: number = 1;
+  normalLimit = 10;
 
   next: boolean;
   previous: boolean;
@@ -141,6 +144,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   ngOnInit() {
+    this.normalLimit = this.limit;
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
       if(this.externalData) {
@@ -206,10 +210,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
 
     if (changes.limit && changes.limit.currentValue) {
-      this.limit = changes.limit.currentValue
+      this.limit = changes.limit.currentValue;
+      this.normalLimit = changes.limit.currentValue;
     } else {
       if (!this.limit) {
-        this.limit = this.expand ? 20 : 10;
+        this.limit = this.expand ? this.expandLimit : this.normalLimit;
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
@@ -769,7 +774,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   toggleTableView(event) {
     this.expand = !this.expand;
-    this.limit = this.expand ? 20 : 10;
+    this.limit = this.expand ? this.expandLimit : this.normalLimit;
     this.swapData();
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
@@ -787,7 +792,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   toggleMinHeight() {
     if (this.minHeight) {
-      document.documentElement.style.setProperty('--height', this.minHeight);
+      if (this.expand && this.maxHeight) {
+        document.documentElement.style.setProperty('--height', this.maxHeight);
+      } else {
+        document.documentElement.style.setProperty('--height', this.minHeight);
+      }
     } else {
       document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
     }
@@ -1114,14 +1123,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   get emptyMessage() {
     if (this.loadingIndicator && this.loaded) {
-      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
+      return DatatableState.getLoadingState(this.footerTitle, this.insideChart, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
-        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable);
+        return DatatableState.getEmptyState(this.footerTitle, this.insideChart, this.isCreateFromDatatable);
       } else if (this.filters['partner__name']) {
-        return DatatableState.getEmptyState(this.footerTitle);
+        return DatatableState.getEmptyState(this.footerTitle, this.insideChart);
       } else {
-        return DatatableState.getEmptyStateSearch();
+        return DatatableState.getEmptyStateSearch(this.insideChart);
       }
     }
   }

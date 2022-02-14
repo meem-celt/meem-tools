@@ -22,6 +22,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
+  @Input() insideChart: boolean;
 
 
   endAction: boolean;
