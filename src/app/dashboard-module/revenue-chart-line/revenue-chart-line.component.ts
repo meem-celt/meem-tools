@@ -176,6 +176,7 @@ export class RevenueChartLineComponent {
       }
     }
   }
+  tooltipOffset = 62;
 
   // Mixpanel
   startTime: number;
@@ -552,7 +553,8 @@ export class RevenueChartLineComponent {
       this.revenueGraphOptions.plugins.push(
         ChartistVerticalHint({
           valueSuffix: ' ' + this.max_currency.symbol,
-          seriesLabel: []
+          seriesLabel: [],
+          verticalhintOffset: { x: 0, y: this.tooltipOffset }
         })
       )
 
