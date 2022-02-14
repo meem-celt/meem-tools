@@ -10,7 +10,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { SnackbarModule } from '../snackbar/snackbar.module';
 import { SimulationDetailsComponent } from './simulation/simulation-details/simulation-details.component';
 import { SimulationTargetingComponent } from './simulation/create-simulation/simulation-targeting/simulation-targeting.component';
 import { SimulationTargetingFormComponent } from './simulation/create-simulation/simulation-targeting-form/simulation-targeting-form.component';
@@ -26,8 +25,7 @@ import { SimulationTargetingFormComponent } from './simulation/create-simulation
     ReactiveFormsModule,
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
-    TooltipModule.forRoot(),
-    SnackbarModule
+    TooltipModule.forRoot()
   ]
 })
 export class SimulationModule { }
