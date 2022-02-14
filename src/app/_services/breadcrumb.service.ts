@@ -1,5 +1,5 @@
 import { BehaviorSubject } from "rxjs";
-import { Breadcrumb } from '../breadcrumb/breadcrumb';
+import { Breadcrumb } from '../_models/breadcrumb';
 import { Injectable } from "@angular/core";
 
 @Injectable()

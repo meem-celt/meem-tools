@@ -1,7 +1,7 @@
 import { BehaviorSubject, Subject } from "rxjs";
 import { subMonths, format, eachMonthOfInterval, isSameMonth, isSameYear, startOfMonth, endOfMonth } from 'date-fns';
 import { Injectable } from "@angular/core";
-import { DialogModel } from "../dialog-box/model/dialog.modal";
+import { DialogModel } from "../_models/dialog.modal";
 
 @Injectable()
 export class DataShareService {
@@ -42,7 +42,6 @@ export class DataShareService {
     private tabReload = new BehaviorSubject<string>('');
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
-    public snackBarShow = new BehaviorSubject<{}>(null);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
     public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
@@ -59,6 +58,7 @@ export class DataShareService {
     private loader = new BehaviorSubject<{}>({ loading: false });
     public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
+    private snackbar = new BehaviorSubject<any>(null);
     private historyPaneToggle = new BehaviorSubject<{}>({});
     private debugLogToggle = new BehaviorSubject<{}>({});
     private simulationTargetingData = new BehaviorSubject<{}>({});
@@ -426,14 +426,6 @@ export class DataShareService {
         return this.isShowDropDown.asObservable();
     }
 
-    setSnackbarShow(state) {
-        this.snackBarShow.next(state);
-    }
-
-    getSnackBarShow() {
-        return this.snackBarShow.asObservable();
-    }
-
     toggleApprovalPane(state) {
         this.approvalPane.next(state);
     }
@@ -548,10 +540,16 @@ export class DataShareService {
         return this.bulkUploadValidationReady.asObservable();
     }
 
+    setSnackbar(state) {
+        this.snackbar.next(state);
+    }
+    getSnackbar() {
+        return this.snackbar.asObservable();
+    }
+
     toggleHistoryPane(state) {
         this.historyPaneToggle.next(state);
     }
-
     getHistoryPane() {
         return this.historyPaneToggle.asObservable();
     }
@@ -559,7 +557,6 @@ export class DataShareService {
     toggleDebugLog(state) {
         this.debugLogToggle.next(state);
     }
-
     getDebugLog() {
         return this.debugLogToggle.asObservable();
     }

@@ -3,8 +3,8 @@ import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { format } from 'date-fns';
-import { Snack } from 'src/app/snackbar/model/snack.model';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -41,6 +41,7 @@ export class DownloadJSONComponent implements OnChanges {
   constructor(private modalService: BsModalService,
     private renderer: Renderer2,
     private dataShare: DataShareService,
+    private utilService: UtilsService,
     private service: ApiService,
     private mixpanelService: MixpanelService,
     private utilService: UtilsService) {
@@ -205,16 +206,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   showSnackBar(name) {
-    const spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
-    const snackMsg: Snack = {
-      msg: '',
-      html: spinner + '<span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + name + '</span>',
-      action: [{
-        text: 'Dismiss'
-      }],
-      timeout: 3000
-    };
-    this.dataShare.setSnackbarShow(snackMsg);
+    this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The report is being generated &nbsp;&nbsp; </span><span class="t-14 l-color">' + name + '</span>' });
   }
 
   // Function for Mixpanel Tracking
