@@ -27,7 +27,6 @@ export class DetailViewComponent {
   views = [];
   metaData: any;
   associationTabs = [];
-  
   dropdownOptions = [];
   selectedOption: any;
   dashboardLarge = false;
@@ -41,6 +40,9 @@ export class DetailViewComponent {
   searchValue: string = '';
   searchFields: string = '';
   searchInput = false;
+  //filter 
+  filter: boolean = false;
+  prevFilter: any = {};
   constructor(private dataShare: DataShareService,
     private service: ApiService,
     private textFilter: FilterPipe,
@@ -96,7 +98,9 @@ export class DetailViewComponent {
         }
         this.historyLog.push(data);
       }));
-      this.originalList = this.historyLog;
+      if(!this.filter){
+        this.originalList = this.historyLog;
+      }
       this.loaded = true;
       this.dataShare.setLoaderState({ loading: false });
     }, (error => {
@@ -110,6 +114,30 @@ export class DetailViewComponent {
     } else {
       let filterSearchData = this.textFilter.transform(this.historyLog, $event);
       this.historyLog = filterSearchData[0] !== -1 ? filterSearchData : [];
+    }
+  }
+
+  filterData(event) {
+    if(JSON.stringify(event) === JSON.stringify(this.prevFilter)){
+      this.filter = true;
+    } else {
+      this.filter = false;
+    }
+    if (Object.keys(event).length > 0 && !this.filter) {
+      this.filter = true;
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+      let urlParam, urlvalues, searchUrl;
+      Object.entries(event).forEach(([key, value]) => {
+        this.prevFilter[key] = value;
+        urlParam = key.replace('__in', '');
+        urlvalues = value.toString();
+      });
+      searchUrl = this.selectedOption.url + '?' + urlParam + '=' + urlvalues;
+      this.getData(searchUrl);
+    } else if (Object.keys(event).length == 0) {
+      this.filter = false;
+      this.prevFilter = {};
+      this.historyLog = this.originalList;
     }
   }
 
@@ -136,9 +164,9 @@ export class DetailViewComponent {
             tab.meta['parentAssociations'].forEach(parent => {
               let entity = parent['entity'];
               if (entity["parent"] == this.detailsData['type']) {
-                let dropDown = { label: tab.displayName, name: tab.name };
-                this.dropdownOptions.push(dropDown);
                 tab.countEndPoint = entity["globalUrl"].replace("$id", this.detailsData['id']);
+                let dropDown = { label: tab.displayName, name: tab.name ,url:  tab.countEndPoint};
+                this.dropdownOptions.push(dropDown);
                 if (tab.controlType === "datatable") {
                   this.getData(tab.countEndPoint);
                 }
