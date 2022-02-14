@@ -39,7 +39,7 @@ export class FormUtilService {
             activeUrl = 'isEdit';
             id = editData['id'];
         }
-        
+
         if (checkDisabled) {
             await this.utilService.disableCreateorEditButton(config, activeUrl, id).then(res => {
                 if (res && res['isDisabled']) {
@@ -51,7 +51,7 @@ export class FormUtilService {
                     }
                 }
             });
-            
+
             if (!open) {
                 return;
             }
