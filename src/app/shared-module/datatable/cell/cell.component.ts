@@ -22,7 +22,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() hoverIcon: any;
   @Input() changedData: any;
   @Input() pageComponentActions = [];
-  @Input() decimalPlaces;
 
 
   endAction: boolean;
@@ -34,6 +33,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   cellRef: ElementRef;
   reference_period;
   contentTypeValue;
+  decimalPlaces: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
@@ -50,6 +50,10 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage')) {
         this.contentTypeValue = this.changedData[this.rowIndex];
       }
+    }
+
+    if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
+        this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
     }
   }
 
