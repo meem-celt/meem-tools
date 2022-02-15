@@ -1,20 +1,17 @@
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DialogComponent } from './dialog/dialog.component';
-import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal'
+import { DialogComponent } from './dialog.component';
+import { SharedModuleModule } from '../shared-module/shared-module.module';
 
 @NgModule({
   declarations: [DialogComponent],
   imports: [
     CommonModule,
-    ModalModule.forRoot(),
+    SharedModuleModule
   ],
   exports: [
     DialogComponent
-  ],
-  providers: [
-    BsModalRef
-  ],
+  ]
 })
 export class DialogBoxModule {
   static forRoot(): ModuleWithProviders<DialogBoxModule> {

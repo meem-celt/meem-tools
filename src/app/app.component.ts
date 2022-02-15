@@ -5,8 +5,8 @@ import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
-import { SnackbarService } from './snackbar/service/snackbar.service';
 import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
+import { DatatableConfig } from './_config/datatable.config';
 
 @Component({
   selector: 'app-root',
@@ -30,13 +30,18 @@ export class AppComponent {
   parentEntityId;
   isConfigDisabled = false;
   errorMessage;
-
+  historyButtonToggle = false;
+  commonSidePaneToggle = false;
+  paneType: string;
+  paneID: string;
+  paneData;
+  paneClass: boolean;
+  
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
-    private snackbar: SnackbarService,
     private route: ActivatedRoute,
     private errorsHandling : ErrorHandlingService) {
     this.router.events.forEach((event:any) => {
@@ -44,6 +49,12 @@ export class AppComponent {
         document.querySelector("body").style.overflow = "auto";
         if(this.router.navigated) {
           this.errorsHandling.clear();
+        }
+        if (this.commonSidePaneToggle) {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        }
+        if(this.historyButtonToggle) {
+          this.dataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url });
         }
       }
       if (event instanceof NavigationEnd) {
@@ -94,11 +105,7 @@ export class AppComponent {
           this.router.navigate([this.navigationUrl, result['navigateId']]);
           this.navigationUrl = '';
         }
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
+        this.setOverflowStyle(result);
       }
     });
     this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
@@ -108,11 +115,7 @@ export class AppComponent {
         this.paneKey = result['key'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
+        this.setOverflowStyle(result);
       }
     });
     this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -124,15 +127,37 @@ export class AppComponent {
           this.paneKey = result['key'];
           this.isActionItemPane = result['isActionItemPane'];
         }
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
+        this.setOverflowStyle(result);
       }
     });
-    this.showSnackBar();
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
+        this.paneClass = result['paneType'] == DatatableConfig.REVENUEPANE;
+        
+        if (result['isOpened']) {
+          this.paneType = result['paneType'];
+          this.paneID = result['id'];
+          this.paneData = result;
+        }
+        this.commonSidePaneToggle = result['isOpened'];
+      }
+    });
+    this.dataShare.getHistoryPane().subscribe(result => {
+      if (result) {
+        this.historyButtonToggle = result['isOpened'];
+      }
+      this.setOverflowStyle(result);
+    });
     this.openTabUsingQueryParams();
+  }
+
+  setOverflowStyle(result) {
+    if (result['isOpened']) {
+      document.querySelector("body").style.overflow = "hidden";
+    } else {
+      document.querySelector("body").style.overflow = "auto";
+    }
   }
 
   openTabUsingQueryParams() {
@@ -182,11 +207,4 @@ export class AppComponent {
       }, 100);
     }
   }
-
-  showSnackBar() {
-    this.dataShare.getSnackBarShow().subscribe((result: any) => {
-      this.snackbar.add(result);
-    });
-  }
-
 }

@@ -1,5 +1,5 @@
 import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit } from '@angular/core';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -36,7 +36,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
   adServerFilters = "";
 
   constructor(private api: ApiService,
-    private snackbarService: SnackbarService) { }
+    private utilService: UtilsService) { }
 
   ngAfterViewInit() {
     this.isValid.emit(true);
@@ -207,18 +207,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges {
       this.valueUpdated.emit(true);
     } else {
       this.tabNotmoved.emit(1);
-      this.snackbarService.add({
-        html: "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>",
-        msg: 'forms is incomplete',
-        action: [
-          {
-            text: "Close",
-            onClick: () => {
-              this.snackbarService.clear();
-            }
-          }],
-        timeout: 4000
-      });
+      this.utilService.setToast('forms is incomplete', 'error', "<span class='icon2-failed' style='font-size: 14px;'><span class='path1'></span><span class='path2'></span><span class='path3'></span></span><span class='ml-2 d-color op5'>Form is incomplete</span>");
     }
   }
 

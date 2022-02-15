@@ -20,6 +20,7 @@ import { StatusHTMLPipe } from './_pipes/status-html/status-html.pipe';
 import { DateRangePickerComponent } from './custom-forms/date-range-picker/date-range-picker.component';
 import { TypeheadDropdownComponent } from './custom-forms/typehead-dropdown/typehead-dropdown.component';
 import { TextBoxComponent } from './custom-forms/text-box/text-box.component';
+import { BooleanCheckboxComponent } from './custom-forms/boolean-checkbox/boolean-checkbox.component';
 import { ProgressChipsComponent } from './custom-forms/progress-chips/progress-chips.component';
 import { TagsComponent } from './custom-forms/tags/tags.component';
 import { DictToArrayPipe } from 'src/app/_pipes/dictToArray/dict-to-array.pipe';
@@ -65,8 +66,6 @@ import { DayPartSelectDaysComponent } from './custom-forms/day-part/day-part-inp
 import { KeyValueInputFieldsComponent } from './custom-forms/key-value/key-value-input-fields/key-value-input-fields.component';
 import { KeyPartComponent } from './custom-forms/key-value/key-value-input-fields/key-part/key-part.component';
 import { ValuePartComponent } from './custom-forms/key-value/key-value-input-fields/value-part/value-part.component';
-import { SnackbarModule } from '../snackbar/snackbar.module';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { VideoPositionComponent } from './custom-forms/video-position/video-position.component';
 import { VideoPositionInputFieldsComponent } from './custom-forms/video-position/video-position-input-fields/video-position-input-fields.component';
 import { VideoPositionSelectPodComponent } from './custom-forms/video-position/video-position-input-fields/video-position-select-pod/video-position-select-pod.component';
@@ -89,11 +88,9 @@ import { MonthPickerComponent } from './custom-forms/month-picker/month-picker.c
 import { MonthRangePickerComponent } from './custom-forms/month-range-picker/month-range-picker.component';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { BottomHalfDirective } from './_directive/bottom-half/bottom-half.directive';
-import { RevenueReconGoalLevelComponent } from './custom-forms/revenue-recon-goal-level/revenue-recon-goal-level.component';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
-import { DialogBoxModule } from '../dialog-box/dialog-box.module';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from './wizard/wizard.component';
 import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
@@ -104,6 +101,7 @@ import { BasicDetailsComponent } from './wizard/basic-details/basic-details.comp
 import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
+import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
@@ -144,11 +142,28 @@ import { ApprovalButtonComponent } from '../core-module/common/top-half-action/a
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
+import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
+
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
 import { ContentTreeComponent } from './custom-forms/content-tree-wrapper/content-tree/content-tree.component';
 import { NotificationsPermissionsComponent } from './notifications-permissions/notifications-permissions.component';
+import { MetaDataGridComponent } from './meta-data-grid/meta-data-grid.component';
+import { GridContainerComponent } from './grid-container/grid-container/grid-container.component';
+import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe';
+import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
+
+/* Creatives Components */ 
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
+import { CreativesEmptyStateComponent } from '../shared-module/creatives/creatives-empty-state/creatives-empty-state.component';
+import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
+import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
+import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
+import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
+import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
+import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
 
 @NgModule({
   declarations: [
@@ -182,6 +197,7 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     EllipsesDirective,
     ArrayExpandDirective,
     SimpleDropdownComponent,
+    BooleanCheckboxComponent,
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
@@ -225,7 +241,6 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     MonthPickerComponent,
     MonthRangePickerComponent,
     BottomHalfDirective,
-    RevenueReconGoalLevelComponent,
     BasicDropdownComponent,
     TrackerPartComponent,
     UploadModalComponent,
@@ -240,6 +255,7 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     RateDetailsComponent,
     RateCardTreeComponent,
     RateMatrixModalComponent,
+    WizardTargetingComponent,
     DiscountCalculatorComponent,
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
@@ -274,11 +290,25 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
+    CheckboxComponent,
+    PercentageCalculatorComponent,
     FormatTimePipe,
+    CreativesEmptyStateComponent,
+    CreativesFooterComponent,
+    CreativesLinksComponent,
+    CreativesListComponent,
+    CreativesPreviewComponent,
+    CreativesModalComponent,
+    CreativesSearchComponent,
+    CreativesWizardTabComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
     ContentTreeComponent,
-    NotificationsPermissionsComponent
+    NotificationsPermissionsComponent,
+    MetaDataGridComponent,
+    GridContainerComponent,
+    FormatTimeDifferencePipe,
+    IconHtmlPipe
   ],
   imports: [
     CommonModule,
@@ -293,10 +323,8 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TreeModule,
     BsDropdownModule.forRoot(),
     TimepickerModule.forRoot(),
-    SnackbarModule,
     RouterModule,
     TooltipModule.forRoot(),
-    DialogBoxModule,
     AccordionModule.forRoot(),
     CommonFormsModule
   ],
@@ -304,6 +332,7 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TabsComponent,
     FilterComponent,
     InputFieldsComponent,
+    UploadComponent,
     MultiSelectCheckboxDropdownSmallComponent,
     FormatNumberPipe,
     FilterComponent,
@@ -326,7 +355,6 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     SkeltonLoaderComponent,
     BottomHalfDirective,
     SkeltonLoaderComponent,
-    RevenueReconGoalLevelComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
     SearchFocusDirective,
@@ -353,17 +381,23 @@ import { NotificationsPermissionsComponent } from './notifications-permissions/n
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     FormatTimePipe,
-    NotificationsPermissionsComponent
+    NotificationsPermissionsComponent,
+    MetaDataGridComponent,
+    GridContainerComponent,
+    FormatTimeDifferencePipe,
+    IconHtmlPipe
   ],
   providers: [
     FormatNumberPipe,
     NonAjaxSearchPipe,
     BsModalRef,
-    SnackbarService,
     AlignValuesRightPipe,
     ClientNameConventionService,
     ClientNameConventionPipe,
-    FormatTimePipe
+    FormatTimePipe,
+    NumberFormatPipe,
+    FormatCurrencyPipe,
+    FormatTimeDifferencePipe
   ],
 })
 export class SharedModuleModule { }

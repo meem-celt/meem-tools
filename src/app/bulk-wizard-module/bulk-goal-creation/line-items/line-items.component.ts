@@ -1,33 +1,38 @@
-import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, Output, EventEmitter, OnDestroy } from '@angular/core';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { ApiService } from 'src/app/_services/api.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'bulk-goal-line-items',
   templateUrl: './line-items.component.html',
   styleUrls: ['./line-items.component.scss']
 })
-export class LineItemsComponent implements OnChanges {
-  @Output() public lineItemSelection = new EventEmitter<boolean>();
-  @Output() public fileUploaded = new EventEmitter<boolean>();
-  @Output() public valueUpdate = new EventEmitter<boolean>();
-
+export class LineItemsComponent implements OnChanges, OnDestroy {
+  @Output() lineItemSelection = new EventEmitter<boolean>();
+  @Output() fileUploaded = new EventEmitter<boolean>();
+  @Output() valueUpdate = new EventEmitter<boolean>();
   @Input() lineItems: any = [];
   @Input() itemSelected = 0;
-  @Input() lead;
-  @Input() bulkOperationType;
+  @Input() lead: any;
+  @Input() bulkOperationType: any;
   fileDropped = false;
   bulkNode = 'goals';
   bulkUploadFile: NgxFileDropEntry[] = [];
   revenueTypes: [];
+  isbulkUploadFile = false;
 
-  constructor(private api: ApiService) {
+  constructor(private api: ApiService, private utilsService: UtilsService) {
     this.dealType();
+    this.isbulkUploadFile = this.utilsService.isPageComponentActions('isFileUploadEnabled');
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.lineItems && changes.lineItems.currentValue) {
       this.lineItems = changes.lineItems.currentValue;
+      if (this.lineItems.length > 0) {
+        sessionStorage.setItem('lineItem', this.lineItems[this.itemSelected]['id']);
+      }
     }
   }
 
@@ -117,8 +122,9 @@ export class LineItemsComponent implements OnChanges {
 
   downloadFile(data: any) {
     var newBlob = new Blob([data]);
-    if (window.navigator && window.navigator.msSaveOrOpenBlob) {
-      window.navigator.msSaveOrOpenBlob(newBlob);
+    const navigator = (window.navigator as any);
+    if (navigator && navigator.msSaveOrOpenBlob) {
+      navigator.msSaveOrOpenBlob(newBlob);
       return;
     }
 
@@ -137,5 +143,10 @@ export class LineItemsComponent implements OnChanges {
       window.URL.revokeObjectURL(data);
       link.remove();
     }, 100)
+  }
+
+  ngOnDestroy(): void {
+    sessionStorage.removeItem('lineItem');
+    sessionStorage.removeItem('fixedValue');
   }
 }

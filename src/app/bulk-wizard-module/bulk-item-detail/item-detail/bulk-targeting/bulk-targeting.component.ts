@@ -1,14 +1,11 @@
-import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../../../shared-module/custom-forms/_service/field-control.service';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { bottomHalfLoadingAnimation } from '../../../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import * as uuid from 'uuid';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TargetingUtlity } from './bulk-targeting.utility';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { BulkWizardService } from '../../../_service/bulk-wizard.service';
 import { Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -67,23 +64,9 @@ export class BulkTargetingComponent {
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
-    private router: Router,
-    private dataShare: DataShareService,
-    private wizardService: BulkWizardService,
     private fb: FormBuilder,
-    private snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private utilService: UtilsService) {
-    // this.wizardService.getEditModesTabsVisited().subscribe(result => {
-    //   this.visitStateArr = result;
-    // })
-
-    // this.rightClickSubscription = this.dataShare.getWizardRightClick().subscribe(state => {
-    //   this.rightClickState = state;
-    //   if (state['currentIndex'] === this.localIndex) {
-    //     this.onSubmit(true);
-    //   }
-    // })
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
   }
@@ -509,7 +492,6 @@ export class BulkTargetingComponent {
   }
 
   ngOnDestroy() {
-    // this.rightClickSubscription.unsubscribe();
-    this.snackbarService.clear();
+    this.utilService.clearToast();
   }
 }

@@ -52,3 +52,6 @@
 <ng-template #Component_12>
     <app-list-pie-widget type="tickets" *ngIf="initialLoad"></app-list-pie-widget>
 </ng-template>
+<ng-template #revenue_daily>
+    <app-revenue-daily *ngIf="initialLoad" (expandDashboardGraph)="handleExpandDashboardGraph('revenue_daily')"></app-revenue-daily>
+</ng-template>

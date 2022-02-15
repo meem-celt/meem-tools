@@ -5,33 +5,40 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { ParentComponent } from 'src/app/parent/parent.component';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-typehead-dropdown',
   templateUrl: './typehead-dropdown.component.html',
   styleUrls: ['./typehead-dropdown.component.scss']
 })
-export class TypeheadDropdownComponent implements AfterViewInit {
+export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
 
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
-  valueDropDown: {};
+  valueDropDown: any;
   searchText: string = '';
   next = 0;
   initial_state = true;
   fetchDropdOwnData = false;
   params = {};
-
+  urlId: any;
+  activeUrl: any;
+  
+  initialLookUp = false;
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
     private utilsService: UtilsService) {
+      super();
   }
 
   ngAfterViewInit() {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
@@ -65,6 +72,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       .pipe(debounceTime(500), distinctUntilChanged())
       .subscribe(result => {
         if (result) {
+          this.setSessionValue();
           this.setValueOnChange();
         }
       });
@@ -118,7 +126,10 @@ export class TypeheadDropdownComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
       && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
-      this.valueDropDown = this.form.controls[this.fields.key].value;
+      let dropDown = {};
+      dropDown['id'] = this.form.controls[this.fields.key].value["id"];
+      dropDown['name'] = this.form.controls[this.fields.key].value["name"];
+      this.valueDropDown = dropDown;
       this.initial_state = false;
     } else {
       if (this.form.controls && this.form.controls[this.fields.key]) {
@@ -154,13 +165,25 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
-      const value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
-      if (value) {
-        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
-      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if (value) {
-          this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
+        if (!value) {
+          this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
+        } else {
+          if (!this.initialLookUp && this.form.controls[this.fields.key].value) {
+            this.initialLookUp = true;
+          } else if (value) {
+            this.initialLookUp = true;
+            this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
+          }
+        }
+      });
+    }
+    if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
+      this.form.controls[this.fields.metaData['subLookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+        if (!value) {
+          this.setValuesForLookUp(null, this.fields.metaData['subLookUp']);
+        } else if (value) {
+          this.setValuesForLookUp(value, this.fields.metaData['subLookUp']);
         }
       });
     }
@@ -272,11 +295,39 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         }
         if (lookUp['wizardLookUpKey']) {
           const sessionStorageKey = lookUp.hasOwnProperty('wizardLookSessionStorageKey') ? lookUp['wizardLookSessionStorageKey'] : 'wizardProcessed';
-          let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
-          url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
+          if (sessionStorage.getItem(sessionStorageKey)) {
+            let id = JSON.parse(sessionStorage.getItem(sessionStorageKey))[lookUp['wizardLookUpKey']];
+            url = url + lookUp['wizardLookUpCustomParamKey'] + '=' + id + '&';
+          }
+        }
+      } else if (this.form['isEditForm'] && lookUp['getCustomUrl']) {
+        this.show = false;
+        if (lookUp['getCustomUrl'].hasOwnProperty('url') && lookUp['getCustomUrl'].hasOwnProperty('key')) {
+          let customUrl = lookUp['getCustomUrl']['url'];
+          customUrl = customUrl + this.urlId;
+          this.service.getBaseURL(customUrl).subscribe(result => {
+            if (result['results'].length > 0) {
+              let metaKey = lookUp['getCustomUrl']['key'].split('__');
+              let data = result['results'][0];
+              let metaData = data, metaValue: any, values = {};
+              if (metaKey) {
+                metaKey.forEach(key => {
+                  metaValue = metaData[key]
+                  metaData = metaValue;
+                });
+                if (metaValue.hasOwnProperty('id') && metaValue.hasOwnProperty('name')) {
+                  values = { id: metaValue['id'], name: metaValue['name'] };
+                  this.setValue(values, true);
+                }
+              }
+            }
+            else {
+              this.setValue(null, true);
+            }
+          });
         }
       } else {
-        url = url + this.fields.metaData['lookUp']['lookUpKey'] + '=' + id + '&';
+        url = url + lookUp['lookUpKey'] + '=' + id + '&';
       }
       if (lookUp['setUrlByField']) {
         url = this.fields.metaData['lookUp']['fieldUrl'];
@@ -385,7 +436,7 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       this.fields.url = url;
       this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
         if (result.results && result.results.length > 0) {
-          this.setValue(result.results[0], true);
+          this.form.controls[this.fields.key].setValue(result.results[0]);
         }
       });
     }
@@ -501,6 +552,8 @@ export class TypeheadDropdownComponent implements AfterViewInit {
   getValue() {
     if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty('this.fields.custome_display_key') && this.valueDropDown[this.fields.custome_display_key]) {
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
+    } else if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
+      return this.valueDropDown[this.fields.metaData['customNameField']].charAt(0).toUpperCase() + this.valueDropDown[this.fields.metaData['customNameField']].slice(1);
     } else if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else {
@@ -543,6 +596,11 @@ export class TypeheadDropdownComponent implements AfterViewInit {
         this.options = [];
       }
 
+      if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+        if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
+          result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
+        }
+      }
       this.options = this.options.concat(result['results']);
 
       if (this.fields['metaData']['showAll']) {
@@ -572,20 +630,20 @@ export class TypeheadDropdownComponent implements AfterViewInit {
 
   setValue(value, dynamic = false) {
     this.initial_state = false;
-    if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
+    if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
+      this.valueDropDown = '';
+      this.form.controls[this.fields.key].setValue(null);
+    } else if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
       this.form.controls[this.fields.key].setValue(value);
-    } else if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
-      this.valueDropDown = '';
-      this.form.controls[this.fields.key].setValue(null);
     }
     if (!dynamic) {
-      this.show = !this.show;
+      this.show = false;
     }
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
-    if(this.fields.metaData && this.fields.metaData.dynamicFormLoading){
+    if (this.fields.metaData && this.fields.metaData.dynamicFormLoading) {
       this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
     }
   }
@@ -639,6 +697,20 @@ export class TypeheadDropdownComponent implements AfterViewInit {
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
         this.getData();
       }
+    }
+  }
+
+  setSessionValue() {
+    if (this.fields.metaData && this.fields.metaData.setSessionValue) {
+      let value;
+      
+      if (Number.isInteger(Number(this.form.controls[this.fields.key].value))) {
+        value = this.form.controls[this.fields.key].value;
+      } else {
+        value = this.form.controls[this.fields.key].value['id'];
+      }
+
+      sessionStorage.setItem(this.fields.metaData.setSessionValue, value);
     }
   }
 

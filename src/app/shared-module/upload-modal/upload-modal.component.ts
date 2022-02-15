@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
-import { SnackbarService } from 'src/app/snackbar/service/snackbar.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
@@ -62,7 +61,6 @@ export class UploadModalComponent {
   constructor(
     private service: ApiService,
     private fieldCS: FieldControlService,
-    private snackbarService: SnackbarService,
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef,
@@ -80,9 +78,7 @@ export class UploadModalComponent {
       }
 
       if (result['isOpened'] === true && !this.closedFromPane) {
-        if (result['insidePane'] === true) {
-          this.insidePane = true;
-        }
+        this.insidePane = result['insidePane']? true: false;
         this.formGroupName = result['formGroupName'];
         this.parentRecordId = result['recordId'];
         this.isNewRecord = result['recordId']? false: true;
@@ -314,14 +310,18 @@ export class UploadModalComponent {
     this.pageId = routes[routes.length - 1];
     this.isNewRecord = (!isNaN(Number(this.pageId)) || !isNaN(Number(this.parentRecordId)))? false: true;
 
+    if(this.insidePane) {
+      this.isNewRecord = this.isSidePaneEditMode? false: true;
+    }
+
     let currentId;
 
     if (this.insidePane && this.navigateId) {
       currentId = this.navigateId;
-    } else if (!isNaN(this.pageId)) {
-      currentId = this.pageId;
-    } else {
+    } else if(!isNaN(this.parentRecordId)) {
       currentId = this.parentRecordId;
+    } else {
+      currentId = !isNaN(this.pageId)? this.pageId: '';
     }
   
     if (this.isNewRecord) { //Submit logic for new records
@@ -394,7 +394,7 @@ export class UploadModalComponent {
               }
             });
           } else if (this.isChannelsComponent) {
-            const id = !isNaN(Number(this.parentRecordId))? this.parentRecordId: (!isNaN(Number(this.pageId))? this.pageId: localStorage.getItem(this.meta['storeKeyInLocalStorage']));
+            const id = currentId || localStorage.getItem(this.meta['storeKeyInLocalStorage']);
             this.service.uploadChannelsDocuments(this.url, id, form).subscribe(result => {
               if (result) {
                 this.successUpload = this.successUpload + 1;
@@ -473,7 +473,7 @@ export class UploadModalComponent {
   handleFileUpload(files) {
     this.files = [...this.files, files];
     this.formFields.forEach(form => {
-      form.value = '';
+      form.value = null;
     })
     
     this.hide = true;

@@ -1,8 +1,8 @@
 <div class="wizard-modal wizard-bg h-100" *ngIf="activeWizardTab && loaded">
     <div class="header bw-color">
         <div class="row m-0">
-            <div *ngIf="!id" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
-            <div *ngIf="id" class="col-11 p-0 h-24">
+            <div *ngIf="!id || (id && duplicateData)" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
+            <div *ngIf="id && !duplicateData" class="col-11 p-0 h-24">
                 <span>Edit {{ wizardTitle }}</span>
                 <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
                     {{ errorMessage }}
@@ -16,9 +16,9 @@
         </div>
         <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
             <div class="col pl-0" *ngFor="let wizardTab of wizardTabs">
-                <app-wizard-tab-single-entity [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
+                <wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
                     [order]="wizardTab.orderingNumber">
-                </app-wizard-tab-single-entity>
+                </wizard-tab>
             </div>
         </div>
     </div>
@@ -31,7 +31,7 @@
             <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
                 <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
                     <wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
-                        [formName]="activeWizardTab.formGroup" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
+                        [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="isFormValid=$event;"
                         (outputFormListener)="listenForChange($event);listenForDeliveryDetailsChange($event)"></wizard-basic-detail-form>
                     <single-entity-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
@@ -61,10 +61,10 @@
                 Next
                 <span class="ml-1 icon2-chevron-right ic-10 btn-icon"  [ngClass]="!isFormValid ? 'op5 cursor-disabled' : 'op1'"></span>
             </button>
-            <button (click)="handleTabChanged(1);isFormSubmitted = true" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled"
+            <button (click)="handleTabChanged(1);isFormSubmitted = true" type="button" class="btn wizard-btn ml-auto" [disabled]="isFormSubmitted || isConfigDisabled || isProcessing"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)">
-                <span *ngIf="!id">Create {{ wizardTitle }}</span>
-                <span *ngIf="id">Edit {{ wizardTitle }}</span>
+                <span *ngIf="!id || (id && duplicateData)">Create {{ wizardTitle }}</span>
+                <span *ngIf="id && !duplicateData">Edit {{ wizardTitle }}</span>
             </button>
         </div>
     </div>

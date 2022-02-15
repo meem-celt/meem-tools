@@ -1,58 +1,72 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Subscription } from 'rxjs';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
+import { Utility } from 'src/app/_helper/utils';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-top-half-action',
   templateUrl: './top-half-action.component.html',
   styleUrls: ['./top-half-action.component.scss']
 })
-export class TopHalfActionComponent implements OnInit, AfterViewInit, OnDestroy {
-  reconIcon: boolean = false;
-  // excludedRoutes = ['campaignDetail'];
-  includeReconIconRoutes = ['leadDetail', 'goalDetail'];
-  // hideIcon = false;
-  pageId;
-  isApproval = false;
-
-  private routeSub: Subscription;
+export class TopHalfActionComponent implements OnInit {
+  topHalfIcons: any;
+  activeUrl: string;
+  urlId: string;
+  icons: any;
 
   constructor(
     private router: Router,
     private dataShare: DataShareService,
-    private route: ActivatedRoute,
-    private cdr: ChangeDetectorRef,
-  ) {
-    // this.excludedRoutes.forEach(route => {
-    //   if (router.url.includes(route)) {
-    //     this.hideIcon = true;
-    //   }
-    // });
-  }
+    private pageConfig: PageComponentActionsService,
+    private formUtilService: FormUtilService,
+    private api: ApiService
+  ) { }
 
   ngOnInit(): void {
-    this.routeSub = this.route.params.subscribe(params => {
-      this.pageId = params['id'];
-    });
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    
+    this.pageConfig.getButtonConfig('topHalfIcon').subscribe(async result => {
+      if (result) {
+        let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
+        if (config) {
+          this.icons = config;
 
-    this.includeReconIconRoutes.forEach(route => {
-      if (this.router.url.includes(route)) {
-        this.reconIcon = true;
+          this.icons.forEach(async (icon, index) => {
+            let disabled = false;
+        
+            if (icon.meta && icon.meta['checkIfButtonDisabled']) {
+              let checkIfButtonDisabled = icon.meta['checkIfButtonDisabled'].find(el => el.route == this.activeUrl);
+
+              if (checkIfButtonDisabled) {
+                await this.api.getBaseURL(checkIfButtonDisabled['url'] + this.urlId).toPromise().then(res => {
+                  if (res && res.results && res.results.length > 0) {
+                    disabled = true;
+                  }
+                });
+              }
+            }
+        
+            this.icons[index]['disabled'] = disabled;
+          });
+        }
       }
     });
   }
 
-  ngAfterViewInit() {
-    this.cdr.detectChanges();
-  }
-
-  toggleRevenueReconcilation() {
+  reconcilePane() {
     //open recon side pane in lead and goal detail page
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
+  }
+  
+  dynamicFunction(name: string) {
+    this[name]();
   }
 
-  ngOnDestroy() {
-    this.routeSub.unsubscribe();
+  duplicateEntity() {
+    this.formUtilService.setDuplicateEntityForm(this.activeUrl, this.urlId);
   }
 }

@@ -16,20 +16,23 @@ import { FieldControlService } from '../_service/field-control.service';
 export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() rowForm;
   isValueExist = false;
   params = {};
   changeListnerSubscriberForText: Subscription;
+  decimalPlaces = 2;
+  numberPattern = "/\d+/g";
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
-    private route: Router,private utilsService: UtilsService) { }
+    private route: Router, private utilsService: UtilsService) { }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
       this.form.controls[formArrayName].disable();
-      if (this.fields.metaData.defaultValue) {
-        this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
-      }
+    }
+    if (this.fields.metaData.defaultValue) {
+      this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
     }
     if (this.fields.metaData && this.fields.metaData.type) {
       this.fields.type = this.fields.metaData.type;
@@ -37,11 +40,13 @@ export class TextBoxComponent implements AfterViewInit {
 
     if (this.form.controls[this.fields.key].value) {
       if (typeof (this.form.controls[this.fields.key].value) === 'number') {
+        if (this.fields.metaData && this.fields.metaData.decimalPlaces) {
+          this.decimalPlaces = this.fields.metaData.decimalPlaces;
+        }
         //checking if value has decimal value or not
-        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(2);
+        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces);
         this.form.controls[this.fields.key].setValue(value);
       }
-
     }
 
     //set email validator
@@ -52,23 +57,29 @@ export class TextBoxComponent implements AfterViewInit {
     }, 0);
 
     this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
-      if (res) {
+      if (res !== undefined || res !== null) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
+        this.checkForParentAndSetErrors(res);
       }
     });
     this.addFilterParams();
     this.changeLabelBasedOnLeadCurrency();
-    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
+    if (this.form && this.form['isEditForm']) {
+      this.checkIfAlreadyExist();
+    } else if (this.form && this.form['isDuplicateEntity']) {
+      this.checkIfAlreadyExist(this.fields.value);
+    }
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
+    this.setDisableBasedOnOtherFields();
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
 
   disableOnUpdate() {
-    if(this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
+    if (this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
       this.form.controls[this.fields.key].disable();
     }
   }
@@ -77,7 +88,12 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.type) {
       switch (this.fields.metaData.type) {
         case 'number':
-          this.form.controls[this.fields.key].setValue(Number(event.target.value));
+          const val = event.target.value;
+          if (val && val.includes('.')) {
+            Number(val).toFixed(val.match(this.numberPattern).length - 1 > this.decimalPlaces ? this.decimalPlaces : val.match(this.numberPattern).length - 1);
+          } else {
+            this.form.controls[this.fields.key].setValue(Number(val));
+          }
           break;
       }
     } else {
@@ -124,9 +140,11 @@ export class TextBoxComponent implements AfterViewInit {
   checkIfAlreadyExist(value?) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
-      this.fields.metaData['editValue'] = this.fields.value;
+      if (this.fields.metaData && this.fields.metaData.hasOwnProperty('checkForExistingValue') && this.fields.metaData['checkForExistingValue']) {
+        this.fields.metaData['editValue'] = this.fields.value;
+      }
       if (this.fields.metaData && this.fields.metaData.editValue) {
-        if (this.fields.metaData.editValue && value === this.fields.metaData.editValue) {
+        if (this.fields.metaData.editValue && value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
           this.isValueExist = false;
           this.form.setErrors(null);
           this.form.controls[this.fields.key].setErrors(null);
@@ -169,9 +187,25 @@ export class TextBoxComponent implements AfterViewInit {
     this.form.controls[this.fields.key].setErrors(null);
   }
 
+  checkForParentAndSetErrors(value) {
+    if (value !== undefined && value !== null) {
+      if (this.fields.metaData['checkForParentAndSetErrors']) {
+        let parentValue = this.form.get([this.fields.metaData['checkForParentAndSetErrors']['lookUp']['lookUpKey']]).value;
+        if (parentValue) {
+          let opt = this.fields.metaData['checkForParentAndSetErrors']['errors'].find(item => item.key === (parentValue['name'] ? parentValue['name'] : parentValue));
+          if (value < opt['min'] || value > opt['max']) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': opt['error'] });
+          } else {
+            this.form.controls[this.fields.key].setErrors(null);
+          }
+        }
+      }
+    }
+  }
+
   checkForValueAndSetErrors(value) {
     if (value !== undefined && value !== null && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-      let url = this.fields.url + value;
+      let url = this.fields.url + encodeURIComponent(value);
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
           if (this.fields.metaData['customParentField']) {
@@ -190,6 +224,7 @@ export class TextBoxComponent implements AfterViewInit {
       if (this.fields.metaData.hasOwnProperty("filtersParams")) {
         url += '&' + this.service.toQueryParams(this.params);
       }
+      this.form.setErrors({ 'incorrect': true });
       this.service.getBaseURL(url).subscribe(result => {
         if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
           this.disableFormOnNameMatch();
@@ -286,6 +321,7 @@ export class TextBoxComponent implements AfterViewInit {
             .subscribe(async (change) => {
               if (change) {
                 let isChangeDataValid = true;
+                const isDisableAutopopulateOnEdit = this.fields.metaData['setValueBasedOnKeysValue']['isDisableAutopopulateOnEdit'];
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
@@ -293,9 +329,61 @@ export class TextBoxComponent implements AfterViewInit {
                     this.form.controls[this.fields.key].setValue(value);
                   }
                 }
+                if (this.form['isEditForm'] && isDisableAutopopulateOnEdit) {
+                  return;
+                }
+                if (this.fields.metaData['setValueBasedOnKeysValue']['setValueUsingUrl']) {
+                  const url = this.fields.metaData['setValueBasedOnKeysValue']['url'];
+                  const id = change && change[0] && change[0].hasOwnProperty("id") ? change[0]['id'] : '';
+                  if (url && id) {
+                    this.service.getBaseURL(url + id).subscribe(res => {
+                      if (res && res.results) {
+                        const data = res.results;
+                        let autoPopulateValue;
+                        if (this.fields.metaData['setValueBasedOnKeysValue']['setTextValue']) {
+                          autoPopulateValue = res.results[0] && res.results[0].hasOwnProperty(this.fields.key) ? res.results[0][this.fields.key] : '';
+                        } else {
+                          if (data.hasOwnProperty('name')) {
+                            autoPopulateValue = data.results[0].name;
+                          }
+                        }
+                        this.form.controls[this.fields.key].setValue(autoPopulateValue);
+                        if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
+                          this.form.controls[this.fields.key].disable();
+                        }
+                      }
+                    });
+                  } else {
+                    this.form.controls[this.fields.key].setValue(null);
+                    this.form.controls[this.fields.key].disable();
+                  }
+                }
               }
             });
         }
+      }
+    }
+  }
+
+  setDisableBasedOnOtherFields() {
+    if(this.fields && this.fields.metaData && this.fields.metaData['disableBasedOnOtherFieldValues']) {
+      const lookUpKey = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
+      const lookUpValue = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
+      if(this.form && this.form.controls && this.form.controls.hasOwnProperty(lookUpKey)) {
+        this.form.controls[lookUpKey].valueChanges.subscribe((value) => { 
+              if(value && value.hasOwnProperty('name') && value['name'] === lookUpValue) {
+                this.form.controls[this.fields.key].reset();
+                if(this.fields.metaData['disableBasedOnOtherFieldValues']['value']) {
+                  const value = this.fields.metaData['disableBasedOnOtherFieldValues']['value'];
+                  this.form.controls[this.fields.key].setValue(value);
+                }
+                if(this.fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+                  this.form.controls[this.fields.key].disable();
+                } 
+              } else {
+                this.form.controls[this.fields.key].enable();
+              }
+        });
       }
     }
   }

@@ -1,17 +1,18 @@
-<div [formGroup]="form" class="form-group">
+<div [formGroup]="form" class="form-group" [ngClass]="vertical ? 'm-0' : ''">
   <!-- <label [attr.for]="fields.key" *ngIf="fields.showLabel && fields.key !== 'lineItemOption'" class="ts6">{{fields.label}}</label> -->
   <label [attr.for]="fields.key" class="text-uppercase ts6">
     <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
     <span *ngIf="fields.showIsOptional">OPTIONAL</span>
   </label> 
   <br>
-  <div class="d-flex justify-content-start">
-      <div class="radio m-0 mr-3" *ngFor="let option of options;let i=index;">
+  <fieldset [disabled]="disabled">
+    <div class="d-flex justify-content-start" [ngClass]="vertical ? 'flex-column' : ''">
+      <div class="radio m-0" [ngClass]="i != 0 ? (vertical ? 'mt-2' : 'ml-3') : ''" *ngFor="let option of options;let i=index;">
         <!-- If you want to emit name and not id for options, set useName in metadata-->
         <input *ngIf="fields.metaData['useName']" class="form-control" [id]="fields.key + i" [checked]="form.controls[fields.key] ? form.controls[fields.key].value === option.name ? true : false : false" [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio" (click)="setValue(option)">
         <input *ngIf="!fields.metaData['useName']" class="form-control" [id]="fields.key + i" [checked]="form.controls[fields.key] ? form.controls[fields.key].value === option.id ? true : false : false" [placeholder]="fields.placeHolder" [attr.name]="fields.key" type="radio" (click)="setValue(option)">
         <label class="radio-label cursor t-12 d-color" [attr.for]="fields.key + i">{{ option.name }} </label>
       </div>
-  </div>
+    </div>
+  </fieldset>
 </div>
-

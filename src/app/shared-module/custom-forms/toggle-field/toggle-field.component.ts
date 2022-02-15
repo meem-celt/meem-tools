@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -9,15 +9,17 @@ import { FormGroup } from '@angular/forms';
 export class ToggleFieldComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  width = 90;
-  active;
+  @Input() isTargeting: boolean;
+  width: number;
+  active: boolean;
+  isDisabled: boolean = false;
 
   activeName = "ACTIVE";
   inActiveName = "INACTIVE";
 
-  constructor(private cdr: ChangeDetectorRef) {
-    document.documentElement.style.setProperty('--toggleFieldTransformValue', "65px");
-  }
+  @ViewChild('toggle') toggleRef: ElementRef;
+
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
       if (this.form.controls[this.fields.key].value !== undefined) {
@@ -32,9 +34,12 @@ export class ToggleFieldComponent implements AfterViewInit {
       setTimeout(() => {
         this.setCustomValue();
       }, 500);
+      this.cdr.detectChanges();
   }
 
   setCustom() {
+    this.toggleRef.nativeElement.style.width = '90px';
+
     if (this.fields.metaData) {
       if (this.fields.metaData['activeName']) {
         this.activeName = this.fields.metaData['activeName'];
@@ -43,19 +48,37 @@ export class ToggleFieldComponent implements AfterViewInit {
         this.inActiveName = this.fields.metaData['inActiveName'];
       }
       if (this.fields.metaData['width']) {
-        this.width = this.fields.metaData['width'];
-        document.documentElement.style.setProperty('--toggleFieldTransformValue', (this.width - 25).toString().concat("px"));
+        this.toggleRef.nativeElement.style.width = this.fields.metaData['width'] + 'px';
       }
+    }
+    
+    this.setFieldTransform();
+  }
+
+  setFieldTransform() {
+    let offsetWidth = parseInt(this.toggleRef.nativeElement.getBoundingClientRect().width);
+
+    if (offsetWidth != 0) {
+      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - 24).toString().concat('px'));
+      this.width = offsetWidth;
+    }
+      
+    if (offsetWidth == 0 || !this.width || this.width != offsetWidth) {
+      setTimeout(() => {
+        this.setFieldTransform();
+      }, 150);
     }
   }
 
   setCustomValue() {
-    if (this.fields.metaData) {
-      if (this.fields.metaData['initialValue'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null)) {
+    if (this.fields.metaData && this.fields.metaData['initialValue']) {
+      if (this.fields.metaData['initialValue'] && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null || this.form.controls[this.fields.key].value === '')) {
         this.setValue(this.fields.metaData['initialValue']);
       } else {
         if (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null) {
           this.setValue(false);
+        } else {
+          this.setValue(this.form.controls[this.fields.key].value);
         }
       }
     } else {
@@ -68,16 +91,21 @@ export class ToggleFieldComponent implements AfterViewInit {
   setValue(value) {
     this.active = value;
     this.form.controls[this.fields.key].setValue(this.active);
+    this.cdr.detectChanges();
   }
 
   change(event) {
+    this.isDisabled = true;
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(this.active);
+    setTimeout(()=>{
+      this.isDisabled = false;
+    },500);
   }
 
   get sliderProperty() {
-    return  (this.width - 25).toString().concat('px');
+    return (this.width - 25).toString().concat('px');
   }
 
 }

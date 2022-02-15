@@ -29,7 +29,7 @@
         <app-tabs [pageName]="page" [displayData]="targetingData" (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
       </div>
       <div class="col-3 mx-0 mt-5 px-0 py-0 scrollClass rounded" style="top: 4px;" setRelativeHeight *ngIf="!expandTableView">
-        <app-goal-summary setRelativeHeight [change]="counter" [header]="header" [goalSummary] = "targetingData" class="d-flex"></app-goal-summary>
+        <app-goal-summary setRelativeHeight [change]="counter" [header]="header" [goalSummary] = "targetingData" class="d-flex" [targetingType] = "'goal'" [adServer] = "adServer" ></app-goal-summary>
       </div>
     </div>
   </div>

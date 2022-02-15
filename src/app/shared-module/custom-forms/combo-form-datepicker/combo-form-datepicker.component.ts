@@ -15,7 +15,7 @@ export class ComboFormDatepickerComponent implements AfterViewInit {
 
   showDropDown = false;
 
-  daterange: boolean = false;
+  daterange: boolean = true;
   hideDatepicker: boolean = true;
   date_value = new Date();
   date_range_value = [new Date(), new Date()];
@@ -58,11 +58,11 @@ export class ComboFormDatepickerComponent implements AfterViewInit {
   onChange(option) {
     this.datepickerOption = option;
     switch(this.datepickerOption.value) {
-      case 'today':
-        this.daterange = false;
-        this.date_value = toDate(this.date_value);
-        this.hideDatepicker = true;
-        break;
+      // case 'today':
+      //   this.daterange = false;
+      //   this.date_value = toDate(this.date_value);
+      //   this.hideDatepicker = true;
+      //   break;
       case 'custom':
         this.daterange = true;
         this.date_range_value[1] = toDate(this.date_range_value[1]);

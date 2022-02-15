@@ -41,9 +41,7 @@
               "node_modules/chartist/dist/chartist.css",
               "src/styles.scss"
             ],
-            "scripts":[
-              "src/assets/js/chartist-plugin-tooltip.js"
-            ]
+            "scripts":[]
           },
           "configurations": {
             "production": {
@@ -229,6 +227,49 @@
                 {
                   "glob": "firebase-messaging-sw.js",
                   "input": "src/service-workers/zee5",
+                  "output": "/"
+                },
+                {
+                  "glob": "**/*",
+                  "input": "src/assets",
+                  "output": "/assets"
+                },
+                "src/favicon.ico",
+                "src/manifest.json"
+              ],
+              "baseHref": "/phoenix/",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "2mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "150kb",
+                  "maximumError": "150kb"
+                }
+              ]
+            },
+            "sonyliv": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.sonyliv.ts"
+                }
+              ],
+              "assets": [
+                {
+                  "glob": "firebase-messaging-sw.js",
+                  "input": "src/service-workers/sonyliv",
                   "output": "/"
                 },
                 {

@@ -1,5 +1,6 @@
 import { Component, Input, SimpleChanges, ChangeDetectorRef, Output, EventEmitter, AfterViewInit } from '@angular/core';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-goal-summary',
@@ -13,19 +14,39 @@ export class GoalSummaryComponent implements AfterViewInit {
   isOpenStates = {};
   @Input() header: string;
   @Input() change: number;
-  @Output() public goalTabCount = new EventEmitter<number>();
+  @Input() adServer: string;
+  @Input() targetingType: string;
   @Input() goalSummary;
+  @Output() public goalTabCount = new EventEmitter<number>();
+  
   summaryData = []
   activePresetType = ["sbu", "language", "geo", "content_title", "age_gender", "frequencytable"];
   loaded = false;
-  constructor(private cdr: ChangeDetectorRef) { }
+  preset: string;
+  displayNameMap = {};
 
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private service: ApiService,
+    ) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.goalSummary && changes.goalSummary.currentValue !== undefined) {
-      this.getSummaryPaneData(changes.goalSummary.currentValue);
+    if(Object.keys(this.displayNameMap).length) {
+      this.getSummaryPaneData(changes.goalSummary.currentValue !== undefined? changes.goalSummary.currentValue: {});
     } else {
-      this.getSummaryPaneData({});
+      if(this.targetingType && this.adServer) {
+        this.preset = `targeting_${this.targetingType}_${this.adServer}`;
+        this.service.getTabMenuList(this.preset).subscribe(result => {
+          if (result && result.length > 0) {
+            result.forEach(tab => {
+              if(tab?.meta?.displayNameKey) {
+                this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
+              }
+            });
+            this.getSummaryPaneData(this.goalSummary !== undefined? this.goalSummary: {});
+          }
+        })
+      }
     }
   }
 
@@ -109,6 +130,119 @@ export class GoalSummaryComponent implements AfterViewInit {
       `;
     }
     return frequencyTableHTML;
+  }
+
+  getIPRules(ipRulesDetails) {
+    // Creates a display format for the ip rules
+    let ipRulesTableHTML = "";
+    let ipRulesAllowed = [];
+    let ipRulesDenied = [];
+    ipRulesDetails.forEach(element => {
+      if (element.access === 'Allow') {
+        ipRulesAllowed.push(element.ipMatcher);
+      } else {
+        ipRulesDenied.push(element.ipMatcher);
+      }
+    });
+    if (ipRulesAllowed.length > 0) {
+      ipRulesTableHTML += `
+          <div class="d-flex my-3">
+            <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOW</div>
+            <div class="t-12 d-color op8 overflow-auto">${ipRulesAllowed.join(", ")} </div>
+          </div>
+          `;
+    }
+    if (ipRulesDenied.length > 0) {
+      ipRulesTableHTML += `
+          <div class="d-flex my-3">
+            <div class="sbh-10 ts6 l-color targeting-sub-title">DENY</div>
+            <div class="t-12 d-color op8 overflow-auto">${ipRulesDenied.join(", ")} </div>
+          </div>
+          `;
+    }
+    return ipRulesTableHTML;
+  }
+
+  getUserAgentRules(userAgentRulesDetails) {
+    // Creates a display format for the user agent rules
+    let userAgentRulesTableHTML = "";
+    let userAgentsAllowed = [];
+    let userAgentsDenied = [];
+    userAgentRulesDetails.forEach(element => {
+      if (element.access === 'Allow') {
+        let str = `${element.browser.name}(${element.os.name})`
+        userAgentsAllowed.push(str);
+      } else {
+        let str = `${element.browser.name}(${element.os.name})`
+        userAgentsDenied.push(str);
+      }
+    });
+    if (userAgentsAllowed.length > 0) {
+      userAgentRulesTableHTML += `
+      <div class="d-flex my-3">
+        <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOW</div>
+        <div class="t-12 d-color op8 overflow-auto">${userAgentsAllowed.join(", ")} </div>
+      </div>
+      `;
+    }
+    if (userAgentsDenied.length > 0) {
+      userAgentRulesTableHTML += `
+      <div class="d-flex my-3">
+        <div class="sbh-10 ts6 l-color targeting-sub-title">DENY</div>
+        <div class="t-12 d-color op8 overflow-auto">${userAgentsDenied.join(", ")} </div>
+      </div>
+      `;
+    }
+    return userAgentRulesTableHTML;
+  }
+
+  getCustomParameterTableData(presetDetails) {
+    let tableConstruct = "";
+    let tableConstructBody = "";
+
+    let includedPreset = [];
+    let excludedPreset = [];
+    presetDetails.rules.forEach(rule => {
+      if (rule.ruleType === 'AT_LEAST_ONE_OF') {
+        includedPreset.push(rule);
+      } else {
+        excludedPreset.push(rule);
+      }
+    })
+    if (includedPreset) {
+      let presetList = []
+      includedPreset.forEach(element => {
+        presetList.push(element['name'] ? element['name'] : element['value'])
+      });
+      if (presetList && presetList.length > 0) {
+        tableConstructBody += `
+          <div class="d-flex my-3">
+            <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
+            <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+          </div>`;
+      }
+    }
+    if (excludedPreset) {
+      let presetList = []
+      excludedPreset.forEach(element => {
+        presetList.push(element['name'] ? element['name'] : element['value'])
+      });
+      if (presetList && presetList.length > 0) {
+        tableConstructBody += `
+          <div class="d-flex my-3">
+            <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
+            <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+          </div>`;
+      }
+    }
+    if (tableConstructBody != "") {
+      tableConstruct += `<table class="table table-borderless">`;
+      tableConstruct += `<tbody>`;
+      tableConstruct += tableConstructBody
+      tableConstruct += `</tbody>`;
+      tableConstruct += `</table>`;
+    }
+    return tableConstruct;
   }
 
   getGenericPresetTableData(presetName, presetDetails, included = true, excluded = true, sendTableBody = false) {
@@ -357,22 +491,22 @@ export class GoalSummaryComponent implements AfterViewInit {
         Object.keys(tagPart).forEach(key => {
           let presetList = [];
           tagPart[key].forEach(element => {
-              presetList.push(element.name)
+            presetList.push(element.name)
           });
           if (presetList && presetList.length > 0) {
             tableContructBody += `
             <div class="d-flex my-3">
-              <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace( /([A-Z])/g, " $1" )).toUpperCase())}</div>
+              <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
               <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
           }
         });
       }
-      if(geoTargeting) {
+      if (geoTargeting) {
         Object.keys(geoTargeting).forEach(key => {
           let presetList = [];
           geoTargeting[key].forEach(element => {
-              presetList.push(element.name)
+            presetList.push(element.name)
           });
           const filteredArr = presetList.reduce((acc, current) => {
             const x = acc.find(item => item === current);
@@ -385,7 +519,7 @@ export class GoalSummaryComponent implements AfterViewInit {
           if (filteredArr && filteredArr.length > 0) {
             tableContructBody += `
             <div class="d-flex my-3">
-              <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace( /([A-Z])/g, " $1" )).toUpperCase())}</div>
+              <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
               <div class="t-12 d-color op8 overflow-auto">${filteredArr.join(', ')} </div>
             </div>`;
           }
@@ -430,17 +564,50 @@ export class GoalSummaryComponent implements AfterViewInit {
           this.table.push({
             "table": frequencyTable,
             "code": key,
-            "displayName": 'Frequency'
+            "displayName": this.displayNameMap[key]
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+      } else if (key === 'ipRules') {
+        let ipRules = this.getIPRules(goalDetails[key]);
+        if (ipRules) {
+          this.table.push({
+            "table": ipRules,
+            "code": key,
+            "displayName": this.displayNameMap[key]
+          });
+        }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+      } else if (key === 'userAgentRules') {
+        // let userAgentRules = this.getUserAgentRules(goalDetails[key]);
+        // if (userAgentRules) {
+        //   this.table.push({
+        //     "table": userAgentRules,
+        //     "code": key,
+        //     "displayName": this.displayNameMap[key]
+        //   });
+        // }
+        // this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+      } else if (key === 'custom_parameter_targeting') {
+        for (let param in goalDetails['custom_parameter_targeting']) {
+          let temp = this.getCustomParameterTableData(goalDetails['custom_parameter_targeting'][param]);
+          if (temp) {
+            this.table.push({
+              "table": temp,
+              "code": key,
+              "displayName": this.displayNameMap[goalDetails['custom_parameter_targeting'][param]['parameterName']]
+            });
+          }
+          this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
+          this.goalTabCount.emit(this.table.length);
+        }
       } else if (key === "contentTargeting") {
         let contentTable = this.getContentTargetingTable(goalDetails[key]);
         if (contentTable) {
           this.table.push({
             "table": contentTable,
             "code": key,
-            "displayName": 'Content'
+            "displayName": this.displayNameMap[key]
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
@@ -450,7 +617,7 @@ export class GoalSummaryComponent implements AfterViewInit {
           this.table.push({
             "table": temp,
             "code": key,
-            "displayName": key.replace(/([a-z])([A-Z])/g, '$1 $2').charAt(0).toUpperCase() + key.replace(/([a-z])([A-Z])/g, '$1 $2').slice(1)
+            "displayName": this.displayNameMap[key]
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;

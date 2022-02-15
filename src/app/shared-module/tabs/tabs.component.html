@@ -3,7 +3,7 @@
 </app-skelton-loader>
 
 <div [id]="'dynamicTabs' + pageName" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
-    <a [style.display]="!isShowAble? 'none': ''" *ngFor="let d of data" class="nav-link loadingAnim"
+    <a [style.visibility]="!isShowAble? 'hidden': 'visible'" *ngFor="let d of data" class="nav-link loadingAnim"
         [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
         id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
         aria-selected="true" (click)="loadTab(d)">
@@ -25,7 +25,6 @@
             </ng-container>
         </ul>
     </div>
-   
 </div>
 
 <span [ngSwitch]="activeControlType">
@@ -33,7 +32,8 @@
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
         [datatableFilterParams] = "datatableFilterParams" [minHeight]="minHeight" [limit]="limit" 
         [darkBackground]="darkBackground" [externalData]="externalData" (outputData)="outputData.emit($event);" 
-        (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)">
+        (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)" 
+        (searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
@@ -44,6 +44,7 @@
     <app-datatable-documents *ngSwitchCase="'datatableDocuments'" [roDocUrl]="roDocUrl" [dealGridUrl]="dealGridUrl" [supportingDocsUrl]="supportingDocsUrl"></app-datatable-documents>
     <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event" [activeConfig]="formGroup"></app-datatable-generic-form>
+    <creatives-modal *ngSwitchCase="'creativesModal'"></creatives-modal>
     <!-- targeting's footer-->
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
@@ -54,11 +55,6 @@
         <span *ngTemplateOutlet="datatable_footer"></span>
     </div>
 </span>
-<app-snackbar></app-snackbar>
-
-
-
-
 
 <ng-template #datatable_footer>
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer"

@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, SimpleChanges, OnChanges, EventEmitter, Output } from '@angular/core';
+import { Component, Input, SimpleChanges, OnChanges, EventEmitter, Output } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -14,6 +14,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
   activePresets: JSON;
   table: Array<{}>;
   isOpenStates = {};
+  displayNameMap = {};
 
   @Input() mode: string;
   @Input() header = "";
@@ -25,10 +26,26 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
 
   constructor(
     private service: ApiService,
-    private dataShare: DataShareService
   ) { }
 
   ngOnChanges(changes: SimpleChanges) {
+    if(Object.keys(this.displayNameMap).length) {
+      this.setData(changes)
+    } else {
+      this.service.getTabMenuList('LineItemTargetingPreset').subscribe(result => {
+        if (result && result.length > 0) {        
+          result.forEach(tab => {
+            if(tab?.meta?.displayNameKey) {
+              this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
+            }
+          });
+          this.setData(changes)
+        }
+      })
+    }
+  }
+
+  setData(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue !== undefined) {
       this.id = changes.id.currentValue;
       this.getData();
@@ -55,7 +72,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       } else {
         activePresets.push(element.type.code);
         let summary = {
-          "displayName": element.type.name,
+          "displayName": this.displayNameMap[element?.type?.code] || element.type.name,
           "key": element.type.code,
         }
         summary[dataType] = [element.name];
@@ -95,7 +112,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         } else {
           activePresets.push('frequencytable');
           let summary = {
-            "displayName": 'Frequency Cap',
+            "displayName": this.displayNameMap['frequencytable'],
             "key": 'frequencytable',
             "included": [],
           }
@@ -103,6 +120,7 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
           lineItemDetails.push(summary);
         }
       });
+
       if (this.lineItemDetails.subBrand) {
         this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Sub Brand', 'subBrand', this.lineItemDetails.subBrand);
       }
@@ -113,8 +131,9 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
         this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Landing Page URL', 'clickThroughURL', this.lineItemDetails.clickThroughURL);
       }
       if (this.lineItemDetails.freeText) {
-        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, 'Line Item Comments', 'freeText', this.lineItemDetails.freeText);
+        this.setSummaryDataForTrackerUrl(lineItemDetails, activePresets, this.displayNameMap['freeText'], 'freeText', this.lineItemDetails.freeText);
       }
+      
       let trackerArray = [];
       trackersUrlPreset.forEach(tracker => {
          if(this.lineItemDetails[tracker]) {
@@ -127,10 +146,10 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
       });
       if(trackerArray.length > 0) {
         let summary = {
-          "displayName": 'Trackers',
+          "displayName": this.displayNameMap['trackersAndUrl'],
           "key": 'trackersUrl',
         }
-        summary['Trackers'] = trackerArray;
+        summary[this.displayNameMap['trackersAndUrl']] = trackerArray;
         lineItemDetails.push(summary);
       }
       this.getSummaryPaneData(activePresets, lineItemDetails);
@@ -411,11 +430,10 @@ export class LineItemTargetingSummaryComponent implements OnChanges {
             tableConstruct += tableBody
             tableConstruct += `</tbody>`;
             tableConstruct += `</table>`;
-
             this.table.push({
               "table": tableConstruct,
               "code": "age_gender",
-              "displayName": "Demographics"
+              "displayName": this.displayNameMap['age_gender']
             });
             tempActivePresetType.delete("age_gender")
           }

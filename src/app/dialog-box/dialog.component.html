@@ -1,0 +1,39 @@
+<ng-template #confirmDialog>
+    <div class="close-confirm-modal container bw-color">
+        <div class="position-absolute w-100 h-100 spinner d-flex justify-content-center align-items-center" *ngIf="isSubmit">
+            <div>
+                <span class="spinner-border text-primary"></span>
+            </div>
+        </div>
+
+        <div class="my-3" [ngClass]="dialog.formName ? 'sbh-14' : 'sbh-12'">
+            {{ dialog.title }}
+        </div>
+        <div class="dropdown-divider" *ngIf="dialog.title"></div>
+
+        <div class="row m-0" [ngClass]="dialog.formName ? '' : 'my-3'">
+            <div class="col-1" *ngIf="!dialog.formName">
+                <span [ngClass]="{ 'danger-color': dialog.irreversible }">
+                    <i class="mr-2 ic-24" [ngClass]="dialog.icon"></i>
+                </span>
+            </div>
+            <div class="col-11" *ngIf="!dialog.formName">
+                <span class="sbh-14">{{ dialog.message }}</span>
+                <ng-container *ngIf="dialog.irreversible">
+                    <br>
+                    <span class="t-10 cg-color">You cannot undo this action</span>
+                </ng-container>
+            </div>
+            <div class="col-11" *ngIf="dialog.formName">
+                <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" (values)="submitForm($event)"
+                    (formConfig)="formConfigListener($event)"></app-common-form>
+            </div>
+        </div>
+        
+        <div class="dropdown-divider" *ngIf="!dialog.title"></div>
+        <div class="d-flex justify-content-end my-3" >
+            <button *ngFor="let action of dialog.actions" type="button" (click)="actionClick(action)" 
+                [class]="action.class" [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'" [disabled]="isSubmit">{{ action.text }}</button>
+        </div>
+    </div>
+</ng-template>

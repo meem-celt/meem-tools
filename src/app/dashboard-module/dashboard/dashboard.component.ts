@@ -28,6 +28,7 @@ export class DashboardComponent implements OnInit, AfterViewInit {
   @ViewChild('Component_10') Component_10;
   @ViewChild('Component_11') Component_11;
   @ViewChild('Component_12') Component_12;
+  @ViewChild('revenue_daily') revenue_daily;
   expand: boolean = false;
   expandedComponent = '';
   title = 'Dashboard';
@@ -150,6 +151,8 @@ export class DashboardComponent implements OnInit, AfterViewInit {
         return this.Component_11;
       case '12':
         return this.Component_12;
+      case 'revenue_daily':
+        return this.revenue_daily;
     }
   }
 

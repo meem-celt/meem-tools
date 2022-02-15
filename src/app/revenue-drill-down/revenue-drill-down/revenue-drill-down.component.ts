@@ -72,13 +72,13 @@ export class RevenueDrillDownComponent implements OnInit {
   ]
   regularWidgetMappings = [
     {
-      label: 'Delivered',
+      label: 'Net Delivered',
       isMain: false,
       isBar: true,
       value: 'total_delivered_revenue'
     },
     {
-      label: 'Booked',
+      label: 'In-System Booked',
       isMain: false,
       isBar: false,
       value: 'total_booked_revenue'
@@ -130,38 +130,6 @@ export class RevenueDrillDownComponent implements OnInit {
         } else {
           document.querySelector("body").style.overflow = "auto";
         }
-      }
-    });
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationToggle = result['isOpened'];
-        this.reconTab = result['tab'];
-        this.leadDetailInfo = { 'page': result['page'], 'id': result['id'], 'name': result['name'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationEditToggle = result['isOpened'];
-        this.goalClickName = result['name'];
-        this.reconEditTab = result['tab'];
-        this.leadInfoAtGoalLevel = { 'name': result['name'], 'id': result['id'], 'leadName': result['leadName'], 'leadId': result['leadId'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-          this.goalClickName = '';
-          this.reconEditTab = '';
-          this.leadInfoAtGoalLevel = {};
-        }
-      }
-      if (result['id']) {
-        this.goalClickId = result['id'].toString();
       }
     });
   }
@@ -224,7 +192,7 @@ export class RevenueDrillDownComponent implements OnInit {
       this.widgetMappings = this.regularWidgetMappings;
       this.revenueReconciledHeader = {
         title: 'Revenue',
-        subtitle: 'Delivered'
+        subtitle: 'Net Delivered'
       }
       this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
         this.summaryData = res;

@@ -1,15 +1,18 @@
-import { single } from "rxjs/operators";
 import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
+import { MixpanelService } from "src/app/_services/mixpanel.service";
 
 export class BulkService {
     config: any;
     data: any;
     rawData : any;
+    mixpanelTitle: string;
+    activityStartTime: number;
 
     constructor(private apiService: ApiService,
-       private dataShare: DataShareService) { }
+       private dataShare: DataShareService,
+       private mixpanelService: MixpanelService) { }
 
     process(data, rawData, path) {
         if (path.length === 0) {
@@ -89,22 +92,22 @@ export class BulkService {
         return localData
     }
 
-
-
     async processSingleData(singleData, rawData) {
         let response;
         if (this.config && this.config.hasOwnProperty('api_urls')) {
             const api_urls = this.config['api_urls'];
-            // let submitData = this.getDataFromObject(singleData, url)
-
             const apiURLSequence = [... new Set(api_urls.map(el => el.orderingSequence))];
+
             await (apiURLSequence.reduce(async (urlFn, urlCount, index) => {
                 await urlFn;
                 if (urlCount > 1) {
                     let apiOrderingSeqArr = api_urls.filter(el => el && el.orderingSequence && el.orderingSequence === index + 1);
-                    apiOrderingSeqArr.forEach(element => {
+                    apiOrderingSeqArr.forEach((element, i) => {
                         singleData = this.appendAdditionalData(element, singleData);
                         response = this.createEditWizardData(element, singleData, response).then(result => {
+                            if (i === 0) {
+                                this.mixpanelWidgetEvent(response['status'], response['errorMessage'], response['id'], response['type']);
+                            }
                             if ("result" in result) {
                                 rawData = this.updateProcessedData(rawData, result, index + 1, api_urls.length);
                                 response = response["result"];
@@ -116,6 +119,7 @@ export class BulkService {
                     if (urlCount === 1 && api_urls.length >= 1) {
                         singleData = this.appendAdditionalData(api_urls[0], singleData);
                         response = await this.createEditWizardData(api_urls[0], singleData, response);
+                        this.mixpanelWidgetEvent(response['status'], response['errorMessage'], response['id'], response['type']);
                         if ("result" in response) {
                             rawData = this.updateProcessedData(rawData, response, index + 1, api_urls.length);
                             response = response["result"]
@@ -126,7 +130,6 @@ export class BulkService {
             return rawData;
         }
     }
-
 
     async createEditWizardData(metaDataURL, submitFormData, previousResponse) {
         let url;
@@ -143,7 +146,6 @@ export class BulkService {
                 let mappedKey = metaDataURL['checkToBypassAPI']['mappedKey'];
                 if (searchKey && data[searchKey] && typeof (data[searchKey]) === 'object') {
                     if (data[searchKey].hasOwnProperty(mappedKey) && data[searchKey][mappedKey] === metaDataURL['checkToBypassAPI']['value']) {
-                        // return without executing targeting API for fixed goal targeting
                         return;
                     }
                 }
@@ -152,15 +154,15 @@ export class BulkService {
 
             if (newSubmitFormData && !newSubmitFormData.hasOwnProperty('id')) {
                 return await this.apiService.postBaseURL(url, newSubmitFormData).toPromise().then(result => {
-                    return { 'status': true, 'result': result };
+                    return { 'status': true, 'result': result, type: 'Create', id: result['id'], 'errorMessage': '' };
                 }, error => {
-                    return { 'status': false, 'result': error };
+                    return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             } else {
                 return await this.apiService.putFormDataBaseURL(url, newSubmitFormData['id'], newSubmitFormData).toPromise().then(result => {
-                    return { 'status': true, 'result': result };
+                    return { 'status': true, 'result': result, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': '' };
                 }, error => {
-                    return { 'status': false, 'result': error };
+                    return { 'status': false, 'result': error, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             }
         }
@@ -246,5 +248,28 @@ export class BulkService {
         }, 200);
         return singleData;
     }
-
+  
+    getCampaignType(revenueType, bulkOperationType, goalDefaultDFP, leadType) {
+        let data;
+        if (bulkOperationType === 'proposal') {
+          data = goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType && el['leadType']['id'] === leadType['id']);
+        } else {
+          data = goalDefaultDFP.filter(el => el['revenueType']['id'] === revenueType);
+        }
+        if (data.length > 0) {
+          let output = {};
+          for (let [key, value] of Object.entries(data[0])) {
+              if (key && value) {
+                output[key] = value['id']
+              }
+          }
+          return output;
+        }
+    }
+  
+    // Function for Mixpanel Tracking
+    mixpanelWidgetEvent(success: boolean, error: string, id: string, type: string) {
+      let timeTaken = new Date().getTime() - this.activityStartTime;
+      this.mixpanelService.wizardEvent(this.mixpanelTitle, type, success, error, id, timeTaken);
+    }
 }
