@@ -47,6 +47,7 @@ export class FillRateWidgetComponent implements OnInit {
   dropdownOptions = [];
   selectedOption = {};
   dropdownDisabled = false;
+  fiscalYearStartDate = [];
 
   // Mixpanel
   startTime: number;
@@ -58,6 +59,7 @@ export class FillRateWidgetComponent implements OnInit {
 
   ngOnInit() {
     this.getMetricOptions();
+    this.getFYStartEnd();
   }
 
   async getMetricOptions() {
@@ -95,6 +97,13 @@ export class FillRateWidgetComponent implements OnInit {
     this.getData();
   }
 
+  getFYStartEnd() {
+    this.apiService.getConstants().subscribe(result => {
+      let item = result.find(el => el['fiscal_year_start_date']) ? result.find(el => el['fiscal_year_start_date'])['fiscal_year_start_date'] : [];
+      this.fiscalYearStartDate = item;
+    })
+  }
+
   changeDateRange(isYearly: boolean) {
     this.isYearly = isYearly;
     this.getData();
@@ -119,8 +128,8 @@ export class FillRateWidgetComponent implements OnInit {
     }
     if (this.isYearly) {
       this.params['report_parameters']['time_dimension'] = "year";
-      this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-      this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
+      this.params.report_parameters.date_range.end_date = this.fiscalYearStartDate.find(item => item.id === "end_date") ? this.fiscalYearStartDate.find(item => item.id === "end_date")["name"] : new Date().toISOString().split('T')[0];
+      this.params.report_parameters.date_range.start_date = this.fiscalYearStartDate.find(item => item.id === "start_date") ? this.fiscalYearStartDate.find(item => item.id === "start_date")["name"] : Utility.toISOLocal(toDate(startOfYear(new Date()))).split('T')[0];
     } else {
       this.params['report_parameters']['time_dimension'] = "monthly";
       this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
@@ -135,11 +144,10 @@ export class FillRateWidgetComponent implements OnInit {
     this.rate = 0;
     this.apiService.getFillRateMetrics(this.params).toPromise().then(result => {
       if (result.length > 0) {
-        result = result[0];
         if (this.selectedOption['option']['value'] === 'fillRate') {
-          this.rate = result['fill_rate'];
+          this.rate = result.reduce((a, b) => a + b['fill_rate'], 0);
         } else {
-          this.rate = result['eCPM'];
+          this.rate = result.reduce((a, b) => a + b['eCPM'], 0);
         }
 
         // If result, get updated timestamp.
@@ -153,7 +161,8 @@ export class FillRateWidgetComponent implements OnInit {
   
         this.apiService.getFillRateTimestamp(timestampParams).toPromise().then(result => {
           if (result && result.results && result.results.length > 0) {
-            this.updatedTimeStamp = new Date(result.modified_date);
+            this.updatedTimeStamp = new Date(result.results[0].modified_date);
+            this.resultEmpty = false;
           } else {
             this.resultEmpty = true;
           }

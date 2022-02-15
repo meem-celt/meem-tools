@@ -16,14 +16,14 @@
     <div class="d-flex flex-column flex-grow-1" *ngIf="!resultEmpty && resultArrived">
         <div class="number-row loadingAnim row m-0" [ngSwitch]="selectedOption['option']['value']">
             <span class="revenue-number" *ngSwitchCase="'fillRate'">
-                {{ rate * 100 | number : '1.2-2' }} %
+                {{ rate | number : '1.2-2' }} %
             </span>
             <span class="revenue-number" *ngSwitchDefault>
                 {{ rate | number : '1.2-2' }}
             </span>
         </div>
         <div class="footer-row rounded loadingAnim row m-0 l-color t-12">
-            Updated at {{ updatedTimeStamp | date: 'h:mma' | lowercase }}
+            Updated at {{ updatedTimeStamp | date: "dd MMM '''yy" }} {{ updatedTimeStamp | date: "h:mma" | lowercase }}
         </div>
     </div>
     <div class="d-block flex-column flex-grow-1" *ngIf="resultEmpty && resultArrived">
