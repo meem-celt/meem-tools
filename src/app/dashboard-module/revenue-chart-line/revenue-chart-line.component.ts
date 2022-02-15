@@ -178,6 +178,8 @@ export class RevenueChartLineComponent {
   }
   tooltipOffset = 62;
 
+  tooltipOffset: Number = 62;
+
   // Mixpanel
   startTime: number;
   endTime: number;
