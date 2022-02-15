@@ -2498,6 +2498,18 @@ main::after {
 			fill: $barbie-pink;
 		}
 	}
+	.ct-chart-pie {
+		transform: scale(1.005,1.005);
+		.ct-series.purpley .ct-slice-pie {
+			fill: $purpley;
+		}
+		.ct-series.ash-gray .ct-slice-pie {
+			fill: $ash-gray;
+		}
+		.ct-series.barbie-pink .ct-slice-pie {
+			fill: $barbie-pink;
+		}
+	}
 	.bar-series-0 {
 		.ct-series-a .ct-bar {
 			stroke: $live-green;
@@ -2561,6 +2573,18 @@ main::after {
 			fill: $orange-peel;
 		}
 		.ct-series.live-green .ct-slice-donut-solid {
+			fill: $live-green;
+		}
+	}
+	.ct-chart-pie {
+		transform: scale(1.005,1.005);
+		.ct-series.failed .ct-slice-pie {
+			fill: $failed;
+		}
+		.ct-series.orange-peel .ct-slice-pie {
+			fill: $orange-peel;
+		}
+		.ct-series.live-green .ct-slice-pie {
 			fill: $live-green;
 		}
 	}

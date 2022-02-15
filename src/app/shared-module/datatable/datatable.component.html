@@ -36,9 +36,9 @@
         <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
 
-    <div class="expander-icon mx-2" *ngIf="insideChart">
+    <!-- <div class="expander-icon mx-2" *ngIf="insideChart">
         <a (click)="toggleTableView(!expand)"><span class="ic-16 sg-color" [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
-    </div>
+    </div> -->
 </div>
 <div class="datatable" @bottom-half>
     <div class="loadingAnim" *ngIf="!loaded">
@@ -48,7 +48,7 @@
         <div class="col loadingAnim">
             <ngx-datatable #table 
             class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
-            [footerHeight]="insideChart ? 25 : 50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
+            [footerHeight]="insideChart ? 25 : 50" [rowHeight]="rowHeight" [selected]="selected" (activate)="onActivate($event)"
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
             [messages]="{ emptyMessage: emptyMessage }" (select)="onSelect($event)" (click)="createEntity($event)"
@@ -114,7 +114,7 @@
                     <ng-template ngx-datatable-footer-template let-rowCount="rowCount" let-pageSize="pageSize"
                         let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
                         <div class="datatable-footer-inner selected-count" [ngClass]="insideChart ? 'mx-2' : ''">
-                            <div class="page-count p-0 t-10" *ngIf="count" [ngClass]="insideChart ? 'pww-color' : 'd-color'">
+                            <div class="page-count p-0 t-10" *ngIf="count && !insideChart" [ngClass]="insideChart ? 'pww-color' : 'd-color'">
                                 <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) + rowCount}} out of
                                     {{ count }} {{ count === 1 ? footerTitle : getPluralForm(footerTitle) }}</span>
                                 &nbsp;&nbsp;
@@ -124,6 +124,7 @@
                                     <span *ngIf="selected.length !== 1">rows</span>
                                     selected</span>
                             </div>
+                            <div class="page-count p-0 t-10" *ngIf="insideChart"></div>
                             <app-pager [page]="page" [size]="pageSize" [count]="count" [hidden]="!((count / limit) > 1)"
                                 [insideChart]="insideChart" (change)="LoadInfo($event)">
                             </app-pager>

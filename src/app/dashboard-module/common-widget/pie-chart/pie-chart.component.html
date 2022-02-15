@@ -2,6 +2,16 @@
     <div class="row m-0 w-100">
         <div class="col-6 px-0">
             <x-chartist type="Pie" [data]="widgetData" [options]="widgetOptions"></x-chartist>
+            <ng-container *ngFor="let value of cardData.chart_meta.values">
+                <div class="m-0 d-flex justify-content-center" *ngIf="type == 'Pie' && value.center">
+                    <div class="m-0 t-14 l-color text-uppercase pt-1">
+                        Total: 
+                    </div>
+                    <div class="m-0 t-14 w-color pt-1 ml-1">
+                        <span>{{ values[value.key + keySuffix] }}</span>
+                    </div>
+                </div>
+            </ng-container>
         </div>
         <div class="col-6 px-0 py-0">
             <ng-container *ngFor="let value of cardData.chart_meta.values; let i = index">

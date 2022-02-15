@@ -19,7 +19,7 @@ export class PieChartComponent implements OnInit {
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
   @Input() cardData: any;
-  // type: ChartType = 'Pie';
+  @Input() type: string;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -36,16 +36,7 @@ export class PieChartComponent implements OnInit {
   };
   colors = ['purpley', 'ash-gray', 'barbie-pink'];
   widgetData: IChartistData = { series: [], labels: [] };
-  widgetOptions: IPieChartOptions = {
-    showLabel: false,
-    donut: true,
-    height: '114px',
-    donutWidth: 12,
-    donutSolid: true,
-    plugins: [
-
-    ],
-  };
+  widgetOptions: IPieChartOptions;
 
   // Mixpanel
   startTime: number;
@@ -59,6 +50,23 @@ export class PieChartComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (this.type == 'Donut') {
+      this.widgetOptions = {
+        showLabel: false,
+        donut: true,
+        height: '114px',
+        donutWidth: 12,
+        donutSolid: true,
+        plugins: []
+      };
+    } else if (this.type == 'Pie') {
+      this.widgetOptions = {
+        showLabel: false,
+        donut: false,
+        height: '100px',
+        plugins: []
+      };
+    }
     if (this.cardData.chart_meta.keySuffix) {
       this.keySuffix = this.cardData.chart_meta.keySuffix;
     }
@@ -112,15 +120,17 @@ export class PieChartComponent implements OnInit {
             this.values[key] = Number(NumberFormat.nFormatter(this.values[key], 2, 'en-US', max.si)) + ' ' + max.symbol;
           });
     
-          let centerKey = this.cardData.chart_meta.values.find(el => el.center).key + this.keySuffix;
-          let centerText = ChartistFillDonut({
-            items: [
-              {
-                content: '<h5 class="t-18 w-color">' + this.values[centerKey] + '</h5>'
-              }
-            ]
-          })
-          this.widgetOptions.plugins.push(centerText);
+          if (this.type == 'Donut') {
+            let centerKey = this.cardData.chart_meta.values.find(el => el.center).key + this.keySuffix;
+            let centerText = ChartistFillDonut({
+              items: [
+                {
+                  content: '<h5 class="t-18 w-color">' + this.values[centerKey] + '</h5>'
+                }
+              ]
+            })
+            this.widgetOptions.plugins.push(centerText);
+          }
           this.resultEmpty = false;
           this.emptyEvent.emit(false);
         }

@@ -46,6 +46,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() maxHeight: string;
   @Input() darkBackground = true;
   @Input() insideChart: boolean;
+  @Input() rowHeight: string | number;
 
   @ViewChild(DatatableComponent) table: DatatableComponent;
 

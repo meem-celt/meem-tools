@@ -28,7 +28,7 @@
 </div>
 
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [insideChart]="insideChart"
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [insideChart]="insideChart" [rowHeight]="rowHeight"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']" [maxHeight]="maxHeight" 
         [expandLimit]="limit" [minHeight]="minHeight" [limit]="limit" [datatableFilterParams]="datatableFilterParams"
         [darkBackground]="darkBackground" [externalData]="externalData" (outputData)="outputData.emit($event);" 

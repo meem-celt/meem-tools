@@ -38,6 +38,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() insideChart = false;
   @Input() maxHeight: string;
   @Input() expandLimit: number;
+  @Input() rowHeight: string | number = 'auto';
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
