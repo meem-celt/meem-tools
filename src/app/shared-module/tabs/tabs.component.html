@@ -27,6 +27,9 @@
     </div>
 </div>
 
+<div class="loadingAnim" *ngIf="!activeControlType">
+    <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
+</div>
 <span [ngSwitch]="activeControlType">
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [insideChart]="insideChart" [rowHeight]="rowHeight"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']" [maxHeight]="maxHeight" 
