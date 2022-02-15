@@ -41,7 +41,7 @@ export class FormUtilService {
             id = editData['id'];
         }
 
-        if (config.meta['checkFormType']) {
+        if (config.meta && config.meta['checkFormType']) {
             await this.setFormType(config).then(res => {
                 config = res;
             });
