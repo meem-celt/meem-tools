@@ -28,18 +28,9 @@ export class FillRateWidgetComponent implements OnInit {
       "dimensions": [
         "dimension__name"
       ],
-      "metrics": [
-        "delivered_revenue",
-        "ecpm_impressions",
-        "fill_rate_impressions",
-        "inventory"
-      ],
-      "dimension_filters": [
-      ],
-      "calculated_metrics": {
-        "fill_rate": "data.apply(lambda row: min(1, row.fill_rate_impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
-        "eCPM": "data.apply(lambda row: ((row.delivered_revenue__sum * 1000) / row.ecpm_impressions__sum) if row.ecpm_impressions__sum > 0 else 0, axis = 1)"
-      }
+      "metrics": [],
+      "dimension_filters": [],
+      "calculated_metrics": {}
     }
   }
   rate = 0;
@@ -111,6 +102,17 @@ export class FillRateWidgetComponent implements OnInit {
 
   setParams() {
     this.params['report_parameters']['dimension_filters'] = [];
+    if (this.selectedOption['option']['value'] === "fillRate") {
+      this.params['report_parameters']['metrics'] = ["fill_rate_impressions", "inventory"];
+      this.params['report_parameters']['calculated_metrics'] = {
+        "fill_rate": "data.apply(lambda row: min(1, row.fill_rate_impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
+      }
+    } else {
+      this.params['report_parameters']['metrics'] = ["delivered_revenue", "ecpm_impressions"];
+      this.params['report_parameters']['calculated_metrics'] = {
+        "eCPM": "data.apply(lambda row: ((row.delivered_revenue__sum * 1000) / row.ecpm_impressions__sum) if row.ecpm_impressions__sum > 0 else 0, axis = 1)"
+      }
+    }
     if (this.selectedOption['subOption'] == 'Overall') {
       let dimensionFilter = {
         "filters": [
@@ -158,7 +160,7 @@ export class FillRateWidgetComponent implements OnInit {
           timestampParams += '&dimension__name__iexact=' + this.selectedOption['subOption'];
         }
         timestampParams += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
-  
+
         this.apiService.getFillRateTimestamp(timestampParams).toPromise().then(result => {
           if (result && result.results && result.results.length > 0) {
             this.updatedTimeStamp = new Date(result.results[0].modified_date);
