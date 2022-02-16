@@ -65,6 +65,7 @@ export class ApprovalTabComponent implements OnInit {
               group['approverOrRejector'] = res['user__username'] ? res['user__username'] : '-';
             }
             if (res['timestampOfAction']) {
+              group['timestampOfAction'] = res['timestampOfAction'];
               res = ReconReportsTimeConversion.getTimeDifference(res, res['timestampOfAction']);
             }
           });
