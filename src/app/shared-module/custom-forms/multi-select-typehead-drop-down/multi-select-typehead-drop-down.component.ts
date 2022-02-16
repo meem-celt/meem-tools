@@ -448,7 +448,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   }
 
   search(search) {
-    this.searchText = search;
+    this.searchText = Utility.getUrlasciiEnoded(search);
     if (!this.searchText) {
       this.params['search'] = '';
     }
