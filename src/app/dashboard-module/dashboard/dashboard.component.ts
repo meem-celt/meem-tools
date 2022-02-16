@@ -1,12 +1,11 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { GridStack } from 'gridstack';
 import 'gridstack/dist/h5/gridstack-dd-native';
-import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -22,14 +21,28 @@ export class DashboardComponent implements OnInit {
   newSerializedData = [];
   expanded = [{ id: -1, x_axis: 0, y_axis: 0, width: 0, height: 0 }];
   initialLoad = false;
+  options = {
+    cellHeight: '108',
+    animate: false
+  };
+  routeSubscription: Subscription;
 
-  constructor(
+  constructor(private route: ActivatedRoute,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
     private router: Router,
-    private dataShare: DataShareService,
-    private utilService: UtilsService
-  ) {
+    private dataShare: DataShareService) { }
+
+  ngOnInit() {
+    this.routeSubscription = this.route.params.subscribe(params => {
+      let id = params['id'];
+
+      if (id) {
+        this.getDashboard(id);
+      }
+    });
+    document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
+    this.dataShare.toggleErrorHandlingVisible(true);
   }
   
   handleExpandDashboardGraph(id: number) {
@@ -65,27 +78,17 @@ export class DashboardComponent implements OnInit {
     window.scroll({ top: 0, left: 0, behavior: 'smooth' });
   }
 
-  ngOnInit() {
-    let id = this.utilService.getIdFroRoute();
+  getDashboard(id: string) {
     this.service.getDashboard('id=' + id).subscribe((result: any) => {
       if (result && result.length === 1) {
         this.title = result[0]['display_name'];
         this.serializedData = result[0]['cards'];
         this.newSerializedData = result[0]['cards'];
-        let options = {
-          cellHeight: '108',
-          animate: false
-        };
-        document.documentElement.style.setProperty('--backgroundImageHeight', "0px");
-        document.getElementsByTagName('body')[0].style.backgroundColor = '#1a1c2a';
-        document.getElementById('footer-text').classList.remove('d-color');
-        document.getElementById('footer-text').classList.add('l-color');
         this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
         this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
-        this.dataShare.toggleErrorHandlingVisible(true);
       
         setTimeout(() => {
-          GridStack.init(options);
+          GridStack.init(this.options);
           this.initialLoad = true;
         }, 250);
       }
@@ -97,9 +100,7 @@ export class DashboardComponent implements OnInit {
     for (let i = 0; i < tooltip.length; i++) {
       tooltip[i].remove();
     }
-    document.getElementsByTagName('body')[0].style.backgroundColor = '#dfdfe6';
-    document.getElementById('footer-text').classList.remove('l-color');
-    document.getElementById('footer-text').classList.add('d-color');
+    this.routeSubscription.unsubscribe();
     this.dataShare.toggleErrorHandlingVisible(false);
   }
 }

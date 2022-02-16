@@ -11,7 +11,6 @@ export class GlobalFilterComponent implements OnInit {
   form: FormGroup;
   formLoaded = false;
   formName: string;
-  submit = 0;
   reset = 0;
 
   constructor(private dataShare: DataShareService) { }

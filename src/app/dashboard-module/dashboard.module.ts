@@ -7,7 +7,7 @@ import { DashboardComponent } from './dashboard/dashboard.component';
 import { CommonWidgetComponent } from './common-widget/common-widget.component';
 import { CustomChartComponent } from './common-widget/custom-chart/custom-chart.component';
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
-import { PieChartComponent } from './common-widget/pie-chart/pie-chart.component';
+import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
 import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
@@ -69,7 +69,7 @@ import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/reve
     CommonWidgetComponent,
     CustomChartComponent,
     TableChartComponent,
-    PieChartComponent
+    DonutPieChartComponent
   ],
   imports: [
     SharedModuleModule,

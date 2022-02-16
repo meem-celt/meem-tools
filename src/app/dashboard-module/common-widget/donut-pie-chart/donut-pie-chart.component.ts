@@ -9,11 +9,11 @@ import { toDate, startOfMonth, addMonths } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
-  selector: 'app-pie-chart',
-  templateUrl: './pie-chart.component.html',
-  styleUrls: ['./pie-chart.component.scss']
+  selector: 'app-donut-pie-chart',
+  templateUrl: './donut-pie-chart.component.html',
+  styleUrls: ['./donut-pie-chart.component.scss']
 })
-export class PieChartComponent implements OnInit {
+export class DonutPieChartComponent implements OnInit {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
@@ -54,7 +54,7 @@ export class PieChartComponent implements OnInit {
       this.widgetOptions = {
         showLabel: false,
         donut: true,
-        height: '114px',
+        height: (this.cardData.height * 60) + 'px',
         donutWidth: 12,
         donutSolid: true,
         plugins: []
@@ -63,7 +63,7 @@ export class PieChartComponent implements OnInit {
       this.widgetOptions = {
         showLabel: false,
         donut: false,
-        height: '100px',
+        height: (this.cardData.height * 50) + 'px',
         plugins: []
       };
     }

@@ -14,8 +14,8 @@
         <app-dashboard-empty></app-dashboard-empty>
     </div>
     <div [ngSwitch]="cardData.chart_type_name.toString()" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'">
-        <app-pie-chart *ngSwitchCase="'pie'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Pie"></app-pie-chart>
-        <app-pie-chart *ngSwitchCase="'donut'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Donut"></app-pie-chart>
+        <app-donut-pie-chart *ngSwitchCase="'pie'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Pie"></app-donut-pie-chart>
+        <app-donut-pie-chart *ngSwitchCase="'donut'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Donut"></app-donut-pie-chart>
         <app-table-chart *ngSwitchCase="'table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = true"></app-table-chart>
         <app-custom-chart *ngSwitchCase="'custom'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)"></app-custom-chart>
     </div>

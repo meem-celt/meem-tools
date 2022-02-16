@@ -1,6 +1,6 @@
 <div class="loadingAnim dashboard-chart-wrapper d-flex" *ngIf="resultArrived && !resultEmpty">
     <div class="row m-0 w-100">
-        <div class="col-6 px-0">
+        <div class="px-0" [ngClass]="cardData.card_type_name == 'A2H' ? 'col-12' : 'col-6'">
             <x-chartist type="Pie" [data]="widgetData" [options]="widgetOptions"></x-chartist>
             <ng-container *ngFor="let value of cardData.chart_meta.values">
                 <div class="m-0 d-flex justify-content-center" *ngIf="type == 'Pie' && value.center">
@@ -13,7 +13,7 @@
                 </div>
             </ng-container>
         </div>
-        <div class="col-6 px-0 py-0">
+        <div class="px-0 py-0 d-flex justify-content-evenly" [ngClass]="cardData.card_type_name == 'A2H' ? 'flex-row col-12' : 'flex-column col-6'">
             <ng-container *ngFor="let value of cardData.chart_meta.values; let i = index">
                 <div class="m-0 d-flex flex-column" *ngIf="!value.center">
                     <div class="m-0 t-14 w-color" [ngClass]="i != 0 ? 'pt-3' : ''">

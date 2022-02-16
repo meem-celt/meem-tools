@@ -76,7 +76,8 @@
           </li>
           <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
             <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"
-              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500"
+              [ngClass]="toolsActive ? 'active' : ''">
               <span class="icon2-tool cg-color"></span>
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right top">

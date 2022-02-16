@@ -1,6 +1,6 @@
 import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
 import { AuthenticationService } from '../_services/authentication.service';
-import { NavigationEnd, Router } from '@angular/router';
+import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from '../search-module/basic/basic.component';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
@@ -9,7 +9,6 @@ import { DataShareService } from '../_services/dataShare.service';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
 import { FormUtilService } from '../_services/form-util.service';
-import { startWith } from 'rxjs/operators';
 
 @Component({
   selector: 'app-header',
@@ -27,6 +26,7 @@ export class HeaderComponent implements OnInit {
   createConfig = [];
   dashboardConfig = [];
   currentUrl = '';
+  toolsPages = ['/revenueDrilldown', '/tickets', '/packages', '/simulation', '/creativeRepository'];
 
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
@@ -132,5 +132,9 @@ export class HeaderComponent implements OnInit {
     if (errorsTable) {
       this.errorsHandling.clear();
     }
+  }
+
+  get toolsActive() {
+    return this.toolsPages.findIndex(el => this.router.url.includes(el)) > -1;
   }
 }

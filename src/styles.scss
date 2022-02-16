@@ -2787,6 +2787,10 @@ ul.dropdown-menu {
 		&:hover, &.open-nested {
 			background-color: $pale-white-background-color;
 		}
+
+		&.active {
+			color: $white-color;
+		}
 	}
 
 	&.nested-dropdown {
