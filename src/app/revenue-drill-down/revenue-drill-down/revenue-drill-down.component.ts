@@ -78,7 +78,7 @@ export class RevenueDrillDownComponent implements OnInit {
       value: 'total_delivered_revenue'
     },
     {
-      label: 'Booked',
+      label: 'In-System Booked',
       isMain: false,
       isBar: false,
       value: 'total_booked_revenue'

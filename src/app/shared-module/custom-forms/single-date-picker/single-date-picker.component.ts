@@ -56,7 +56,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
       }
     });
 
-    this.setDefaultValue();
+    setTimeout(() => {
+      this.setDefaultValue();
+    }, 500);
 
     if (this.fields.metaData && this.fields.metaData['minDate']) {
       switch (this.fields.metaData['minDate']) {
@@ -100,8 +102,6 @@ export class SingleDatePickerComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.defaultValue && !this.form['isEditForm']) {
       if (this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
         const defaultValue = new Date();
-        // const preselectedDate = format(new Date(defaultValue), "dd MMM").concat(" '", format(new Date(defaultValue), "yy"));
-        // this.singleDatePickerRef.nativeElement.value = `${preselectedDate}`;
         this.onValueChange(defaultValue);
       }
     }
@@ -115,17 +115,19 @@ export class SingleDatePickerComponent implements AfterViewInit {
   }
 
   onValueChange(event) {
-    let value = null
-    if (event && !isNaN(event.getTime())) {
-      if (typeof event === 'string') {
-        event = new Date(event);
+    if (event !== this.form.controls[this.fields.key].value) {
+      let value = null
+      if (event && !isNaN(event.getTime())) {
+        if (typeof event === 'string') {
+          event = new Date(event);
+        }
+        value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
+        setTimeout(() => {
+          this.preselect = event;
+          this.form.controls[this.fields.key].setValue(event);
+          this.form.controls[this.fields.key].markAsTouched();
+        }, 100);
       }
-      value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-      setTimeout(() => {
-        this.preselect = event;
-        this.form.controls[this.fields.key].setValue(event);
-        this.form.controls[this.fields.key].markAsTouched();
-      }, 100);
     }
   }
 
