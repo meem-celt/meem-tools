@@ -104,11 +104,11 @@
             <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [dropdownOptions]="drilldownOptions" [defaultOption]="selectedDrilldown"
             (optionChanged)="changeDrilldown($event)"></app-drilldown-toggle>
         </div>
-        <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'" [hidden]="sticky">
+        <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'">
             All revenue in {{ " " | formatCurrency }}
         </div>
         <div *ngIf="['dashboard', 'allChannel'].includes(pageDetails.page)">
-            <app-global-filter [pageName]="pageDetails.page == 'dashboard' ? pageDetails.title : pageDetails.page"></app-global-filter>
+            <app-global-filter [pageName]="pageDetails.title"></app-global-filter>
         </div>
     </div>
 </ng-template>

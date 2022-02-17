@@ -14,6 +14,7 @@
         <app-toggle-field *ngSwitchCase="'toggle'" [isTargeting]="isTargeting" [fields]="fields" [form]="form"></app-toggle-field>
         <app-basic-dropdown *ngSwitchCase="'basicDropdown'" [fields]="fields" [form]="form"></app-basic-dropdown>
         <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
+        <app-dashboard-dropdown *ngSwitchCase="'dashboardDropdown'" [fields]="fields" [form]="form"></app-dashboard-dropdown>
         <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-typehead-dropdown>
         <app-multi-select-typehead-drop-down *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form" (valueChange)='getExcludingParams($event)'></app-multi-select-typehead-drop-down>
         <app-multi-select-checkbox *ngSwitchCase="'multiSelectCheckbox'" [fields]="fields" [form]="form"></app-multi-select-checkbox>
