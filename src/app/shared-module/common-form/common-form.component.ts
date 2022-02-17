@@ -425,7 +425,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     if (this.firstLoad) {
       this.formsLoaded[formName] = loaded;
   
-      if (loaded) {
+      if (loaded && fields) {
         let allLoaded = true;
   
         fields.forEach((field: any) => {
@@ -445,13 +445,17 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
             this.isFormValid.emit(this.form.valid);
           });
+          this.loader = false;
+          if (this.showLoader) {
+            this.dataShare.setLoaderState({ loading: false });
+          }
         }
       }
-    }
-
-    this.loader = false;
-    if (this.showLoader) {
-      this.dataShare.setLoaderState({ loading: false });
+    } else {
+      this.loader = false;
+      if (this.showLoader) {
+        this.dataShare.setLoaderState({ loading: false });
+      }
     }
   }
 
