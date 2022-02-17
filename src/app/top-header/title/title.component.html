@@ -107,7 +107,7 @@
         <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'">
             All revenue in {{ " " | formatCurrency }}
         </div>
-        <div *ngIf="['dashboard', 'allChannel'].includes(pageDetails.page)" class="ml-3 flex-basis-0 flex-grow-1">
+        <div *ngIf="showGlobalFilter" class="ml-3 flex-basis-0 flex-grow-1">
             <app-global-filter [pageName]="pageDetails.title"></app-global-filter>
         </div>
     </div>
