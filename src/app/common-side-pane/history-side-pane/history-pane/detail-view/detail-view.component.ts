@@ -128,8 +128,12 @@ export class DetailViewComponent {
         }
         this.historyLog.push(data);
       }));
-      if(!this.searchInput && !this.filter && this.historyLog.length>0){
-        this.historyLog[this.historyLog.length-1]['history_reason'] = this.historyLog[this.historyLog.length-1]['fields__field'] = "Created";
+      if (!this.searchInput && !this.filter && this.historyLog.length > 0) {
+        let createdData = { ...this.historyLog[this.historyLog.length - 1] };
+        createdData['history_reason'] = createdData['fields__field'] = "Created";
+        delete createdData['fields__old__name'];
+        delete createdData['fields__new__name'];
+        this.historyLog.push(createdData);
       }
       if(!this.filter){
         this.originalList = this.historyLog;
@@ -166,16 +170,26 @@ export class DetailViewComponent {
       } else {
         this.filter = false;
       }
+
       if (Object.keys(event).length > 0 && !this.filter) {
         this.filter = true;
         this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
-        let urlParam, urlvalues, searchUrl='';
-        let i=0;
+        let urlParam, searchUrl='';
+        this.prevFilter
         Object.entries(event).forEach(([key, value],index) => {
+          if (key === "start_date") {
+            let val: any = value;
+            const dates = val.split(",");
+            if (dates.length > 1) {
+              urlParam = 'start_date=' + dates[0] + '&end_date=' + dates[1];
+            } else if (dates.length === 1) {
+              urlParam = 'start_date=' + dates[0];
+            }
+          }else{
+            urlParam = key.replace('__in', '') + '=' + value.toString();
+          }
           this.prevFilter[key] = value;
-          urlParam = key.replace('__in', '');
-          urlvalues = value.toString();
-          searchUrl += index===0 ? this.selectedOption.url + '?' + urlParam + '=' + urlvalues : '&' + urlParam + '=' + urlvalues;
+          searchUrl += index===0 ? this.selectedOption.url + '?' + urlParam  : '&' + urlParam;
         });
         this.getData(searchUrl);
       } else if (Object.keys(event).length == 0) {
