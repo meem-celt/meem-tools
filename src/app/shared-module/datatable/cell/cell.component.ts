@@ -34,6 +34,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   reference_period;
   contentTypeValue;
   decimalPlaces: number = 0;
+  currencyFormat = '';
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
@@ -54,6 +55,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
 
     if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
         this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
+        this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
     }
   }
 
