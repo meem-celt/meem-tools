@@ -27,17 +27,42 @@ export class SimulationDetailsComponent implements OnInit {
       this.id = params['id'];
       if (this.id) {
         this.apiService.getSimulationData(this.id).subscribe(res => {
-          this.loaded = true;
           if (res && res.results && res.results[0]) {
             this.simulationDetailsData = res.results[0];
             this.title = res.results[0].name;
-            this.dimension = res.results[0].dimension;
+            if(res.results[0].dimension && res.results[0].dimension.hasOwnProperty('name') && res.results[0].dimension['name'] === 'Custom') {
+              const dimensions = async () => await this.getForecastDimensions();
+              dimensions().then(value => {
+                if (value) {
+                  res.results[0].dimension = value.filter(el => (el.name).toLowerCase() === ('LineItem').toLowerCase())[0] ? value.filter(el => (el.name).toLowerCase() === ('LineItem').toLowerCase())[0] : null;
+                  this.setDimension(res.results[0].dimension);
+                }
+              });
+            } else {
+               this.setDimension(res.results[0].dimension);
+            }
             this.dataShare.setStickyHeaderTitle({ 'page': 'simulation-details', 'title': this.title });
-            this.breadcrumbService.addBreadcrumb({ type: 'Simulation Detail', label: this.title, url: this.router.url })
+            this.breadcrumbService.addBreadcrumb({ type: 'Simulation Detail', label: this.title, url: this.router.url });
           }
         });
       }
     });
   }
 
+  setDimension(dimension) {
+    this.dimension = dimension;
+    this.loaded = true;
+  }
+ 
+  async getForecastDimensions() {
+    let forecastingDimensions = [];
+    let params = { 'fields': 'id,name' };
+    await this.apiService.getForecastingDimension(this.apiService.toQueryParams(params)).toPromise().then(res => {
+      if (res && res.results) {
+        forecastingDimensions = res.results;
+        return forecastingDimensions;
+      };
+    });
+    return forecastingDimensions;
+  }
 }

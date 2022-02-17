@@ -172,9 +172,10 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     if (data) {
       if (this.isCreateEditSimulation) {
         if (data['dimension'] === 'Inventory') {
-          data['dimension'] = 'LineItem';
+          data['dimension'] = data['lineItem'] ? 'LineItem' : 'Custom';
           data['goal'] = null;
         } else if (data['dimension'] === 'Goal') {
+          data['dimension'] = data['goal'] ? 'Goal' : 'Custom';
           data['lineItem'] = null;
         }
         data['dimension'] = this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0] ? this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0]['id'] : null;

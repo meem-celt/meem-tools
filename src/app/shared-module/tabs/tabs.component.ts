@@ -325,10 +325,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
-      if (result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
+      if (result && result[0] && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
         this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
       }
-      if(result[0]['meta'] && result[0]['meta']['warning']) {
+      if(result && result[0] && result[0]['meta'] && result[0]['meta']['warning']) {
         this.warning = result[0]['meta']['warning'];
         this.utilService.setToasterHTML(result[0]['meta']['iconType'], this.warning, 'Dismiss');
       }
