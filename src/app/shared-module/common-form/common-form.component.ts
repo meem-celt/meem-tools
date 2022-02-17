@@ -23,6 +23,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Output() public isFormValid = new EventEmitter<boolean>();
   @Output() public removeKeysFromStorage = new EventEmitter<Object>();
   @Output() public formConfig = new EventEmitter<any>();
+  @Output() formLoaded = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -159,6 +160,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   getFormConfigurations(formName: string, parentKey?: string): void {
     this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
       this.formConfigurationsLoaded = true;
+      if (!result.results || result.results.length == 0) {
+        this.formLoaded.emit(true);
+      }
       this.loadForm(result.results, (parentKey ? parentKey : formName));
       this.setFormOrderingState(result.results, parentKey);
     });
@@ -442,6 +446,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   
         if (allLoaded) {
           this.firstLoad = false;
+          this.formLoaded.emit(true);
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
             this.isFormValid.emit(this.form.valid);
           });
