@@ -1,3 +1,4 @@
+import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -34,6 +35,7 @@ export class DetailViewComponent {
   selectedView: any;
   tempUrl: string;
   //search
+  dataTableSearch = false;
   searchUrl: string;
   darkBackground = false;
   searchShowable: boolean = false;
@@ -43,6 +45,7 @@ export class DetailViewComponent {
   //filter 
   filter: boolean = false;
   prevFilter: any = {};
+  filteredData: any;
   constructor(private dataShare: DataShareService,
     private service: ApiService,
     private textFilter: FilterPipe,
@@ -79,27 +82,59 @@ export class DetailViewComponent {
     this.detailData.emit(event);
   }
 
+  getConcatenatedValues(arr: any[]) {
+    return arr.map((ele)=> {return ele.name}).join(',');
+  }
+  
+  checkForDate(val: string) {
+    const validDate = new Date(val);
+    if (validDate instanceof Date && !isNaN(validDate.getTime())) {
+      return "date";
+    } else {
+      return "rawText";
+    }
+  }
+
   getData(url: string) {
     this.service.getResponseByUrl(url).subscribe(result => {
       this.data = result.changelog;
       this.historyLog = [];
-      this.data.map((item: any) => Object.values(item['fields']).forEach((value) => {
-        let data = {
-          fields__field: value['field'], fields__content_name: value['content_name'] ? value['content_name'] : '-', fields__content_id: value['content_id'] ? value['content_id'] : '',
-          fields__old__name: value['old'] ? (value['old']['name'] ? value['old']['name'] : (value['old'].length > 0 ? value['old'][value['old'].length - 1]['name'] : '-')):'',
-          fields__old__id: value['old'] ? (value['old']['id'] ? value['old']['id'] : (value['old'].length > 0 ? value['old'][value['old'].length - 1]['id'] : '-')):'',
-          fields__new__name: value['new'] ? (value['new']['name'] ? value['new']['name'] : (value['new'].length > 0 ? value['new'][0]['name'] : '-')):'',
-          fields__new__id:  value['new'] ? (value['new']['id'] ? value['new']['id'] : (value['new'].length > 0 ? value['new'][0]['id'] : '-')):'',
-          ...item
-        };
+      this.data.map((item: any) => Object.entries(item['fields']).forEach(([key,value]) => {
+        let data: any,val:any=value;
+        if(key==='group'){
+          if(this.checkForDate(val)==='date'){
+            value = new DatePipe('en-US').transform(value, 'medium');
+          }
+          data = {fields__group:value,...item};
+        } else {
+          data = {
+            fields__field: value['field'], fields__content_name: value['content_name'] ? value['content_name'] : '-', fields__content_id: value['content_id'] ? value['content_id'] : '',
+            fields__old__name: value['old'] ? (value['old']['name'] ? value['old']['name'] : (value['old'].length > 0 ? this.getConcatenatedValues(value['old']) : '-')) : '',
+            fields__new__name: value['new'] ? (value['new']['name'] ? value['new']['name'] : (value['new'].length > 0 ? this.getConcatenatedValues(value['new']) : '-')) : '',
+            ...item
+          };
+
+          if (this.checkForDate(data['fields__old__name']) === 'date') {
+            data['fields__old__name'] = new DatePipe('en-US').transform(data['fields__old__name'], 'medium');
+          } 
+
+          if (this.checkForDate(data['fields__new__name']) === 'date') {
+            data['fields__new__name'] = new DatePipe('en-US').transform(data['fields__new__name'], 'medium');
+          }
+        }
         // success-row  rejected-row  pending-row
         if (item && item['history_reason']) {
           data['customClass'] = item['history_reason'] == "Approved" ? 'success-row' : (item['history_reason'] == "Submit for approvals" ? 'pending-row' : (item['history_reason'] == "Rejected" ? 'rejected-row' : ''))
         }
         this.historyLog.push(data);
       }));
+      if(!this.searchInput && !this.filter && this.historyLog.length>0){
+        this.historyLog[this.historyLog.length-1]['history_reason'] = this.historyLog[this.historyLog.length-1]['fields__field'] = "Created";
+      }
       if(!this.filter){
         this.originalList = this.historyLog;
+      } else{
+        this.filteredData = this.historyLog;
       }
       this.loaded = true;
       this.dataShare.setLoaderState({ loading: false });
@@ -109,35 +144,45 @@ export class DetailViewComponent {
   }
 
   filterSearchTextData($event) {
+    this.historyLog = !this.filter ? this.originalList : this.filteredData;
     if ($event == " " || !$event) {
-      this.historyLog = this.originalList;
+      this.historyLog = !this.filter ? this.originalList : this.filteredData;
+      this.dataTableSearch = false;
     } else {
+      this.dataTableSearch = true;
       let filterSearchData = this.textFilter.transform(this.historyLog, $event);
       this.historyLog = filterSearchData[0] !== -1 ? filterSearchData : [];
     }
   }
 
   filterData(event) {
-    if(JSON.stringify(event) === JSON.stringify(this.prevFilter)){
-      this.filter = true;
-    } else {
-      this.filter = false;
-    }
-    if (Object.keys(event).length > 0 && !this.filter) {
-      this.filter = true;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
-      let urlParam, urlvalues, searchUrl;
-      Object.entries(event).forEach(([key, value]) => {
-        this.prevFilter[key] = value;
-        urlParam = key.replace('__in', '');
-        urlvalues = value.toString();
-      });
-      searchUrl = this.selectedOption.url + '?' + urlParam + '=' + urlvalues;
-      this.getData(searchUrl);
-    } else if (Object.keys(event).length == 0) {
-      this.filter = false;
-      this.prevFilter = {};
-      this.historyLog = this.originalList;
+    if (!this.dataTableSearch) {
+      if (event.hasOwnProperty('search')) {
+        delete event['search'];
+        delete event['search_fields'];
+      }
+      if (JSON.stringify(event) === JSON.stringify(this.prevFilter)) {
+        this.filter = true;
+      } else {
+        this.filter = false;
+      }
+      if (Object.keys(event).length > 0 && !this.filter) {
+        this.filter = true;
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+        let urlParam, urlvalues, searchUrl='';
+        let i=0;
+        Object.entries(event).forEach(([key, value],index) => {
+          this.prevFilter[key] = value;
+          urlParam = key.replace('__in', '');
+          urlvalues = value.toString();
+          searchUrl += index===0 ? this.selectedOption.url + '?' + urlParam + '=' + urlvalues : '&' + urlParam + '=' + urlvalues;
+        });
+        this.getData(searchUrl);
+      } else if (Object.keys(event).length == 0) {
+        this.filter = false;
+        this.prevFilter = {};
+        this.historyLog = this.originalList;
+      }
     }
   }
 

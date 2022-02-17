@@ -53,20 +53,21 @@
     </span>
 
     <span *ngIf="cellColumn.columnType==='rawTextMultivalues' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
-        <div class="d-flex flex-column"
-            *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
-            <div class="d-flex flex-row justify-content-evenly">
-                <span class="sbh-12 mr-2 fw-400 manatee-color" [ngStyle]="cellColumn.value['lookUpColumn']['appendTextStyles']"
+        <div class="d-flex flex-column" *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
+            <div class="d-flex flex-row justify-content-evenly" *ngIf="contentTypeValue[columnValue.key]">
+                <span class="sbh-12 mr-2 fw-400 manatee-color"
+                    [ngStyle]="cellColumn.value['lookUpColumn']['appendTextStyles']"
                     *ngIf="columnValue && columnValue.appendText">
                     {{ columnValue.appendText }}
                 </span>
-                <span class="sbh-12 fw-400 " [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
-                    *ngIf="columnValue && columnValue.type ==='rawText'" appEllipses style="max-width: 125px;">
-                    {{ getContentValue(contentTypeValue[columnValue.key]) ? (contentTypeValue[columnValue.key] | date:'medium') :
-                    (contentTypeValue[columnValue.key] ? contentTypeValue[columnValue.key] : '-') }}
+                <span container="body"
+                    [tooltip]="contentTypeValue[columnValue.key].length > 15 ? contentTypeValue[columnValue.key] : false"
+                    class="sbh-12 fw-400 " [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
+                    *ngIf="columnValue && columnValue.type ==='rawText'" style="max-width: 125px;">
+                    {{ getContentValue(contentTypeValue[columnValue.key]) }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
-                    {{ contentTypeValue[columnValue.key] | formatTimeDifference }}</span>
+                    {{ contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa" }}</span>
             </div>
         </div>
     </span>

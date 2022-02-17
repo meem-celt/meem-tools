@@ -42,7 +42,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() externalData: any[];
   @Input() minHeight;
   @Input() darkBackground = true;
-
+  @Input() downloadUrl: string;
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
@@ -114,7 +114,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   activeUrl;
   reloadSubscription: Subscription;
   disableCreateEntity = false;
-  
+  dataTableHeight: string;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -129,6 +129,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private mixpanelService: MixpanelService,
     private formUtilService: FormUtilService
   ) {
+    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
     this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
         this.tableConfig();
@@ -148,7 +149,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
           this.searchFilter(searchTextValue);
       }
-    });
+    }); 
     this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
     this.pageComponent();
@@ -397,7 +398,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 this.dataURL = result.dataURL;
               }
             }
-          }
+          } 
           this.dataTableTitle = result.name;
           this.columns = result.columns;
           this.hoverIcons = result.hoverIcons;
@@ -1276,6 +1277,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   ngOnDestroy() {
+    document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.reloadSubscription.unsubscribe();
   }
 }
