@@ -1,4 +1,4 @@
-<div [style.height.px]="height">
+<div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div *ngIf="cardData.chart_type_name.toString() != 'custom' && cardData.title" class="loadingAnim row options-row m-0">
         <div class="col-6">
@@ -13,7 +13,7 @@
     <div class="dashboard-chart-wrapper" *ngIf="resultArrived && resultEmpty">
         <app-dashboard-empty></app-dashboard-empty>
     </div>
-    <div [ngSwitch]="cardData.chart_type_name.toString()" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'">
+    <div class="flex-grow-1 flex-shrink-1" [ngSwitch]="cardData.chart_type_name.toString()" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'">
         <app-donut-pie-chart *ngSwitchCase="'pie'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Pie"></app-donut-pie-chart>
         <app-donut-pie-chart *ngSwitchCase="'donut'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Donut"></app-donut-pie-chart>
         <app-table-chart *ngSwitchCase="'table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = true"></app-table-chart>

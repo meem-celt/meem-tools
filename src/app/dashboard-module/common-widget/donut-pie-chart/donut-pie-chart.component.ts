@@ -55,7 +55,7 @@ export class DonutPieChartComponent implements OnInit {
         showLabel: false,
         donut: true,
         height: (this.cardData.height * 60) + 'px',
-        donutWidth: 12,
+        donutWidth: (this.cardData.height * 6),
         donutSolid: true,
         plugins: []
       };
@@ -63,7 +63,7 @@ export class DonutPieChartComponent implements OnInit {
       this.widgetOptions = {
         showLabel: false,
         donut: false,
-        height: (this.cardData.height * 50) + 'px',
+        height: (this.cardData.height * 55) + 'px',
         plugins: []
       };
     }

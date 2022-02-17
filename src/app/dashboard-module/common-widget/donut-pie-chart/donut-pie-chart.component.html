@@ -1,6 +1,6 @@
-<div class="loadingAnim dashboard-chart-wrapper d-flex" *ngIf="resultArrived && !resultEmpty">
-    <div class="row m-0 w-100">
-        <div class="px-0" [ngClass]="cardData.card_type_name == 'A2H' ? 'col-12' : 'col-6'">
+<div class="loadingAnim dashboard-chart-wrapper d-flex h-100" *ngIf="resultArrived && !resultEmpty">
+    <div class="row m-0 w-100" [ngClass]="cardData.card_type_name == 'A2V' ? 'd-flex flex-column justify-content-around' : ''">
+        <div class="px-0" [ngClass]="cardData.card_type_name == 'A2V' ? 'w-100' : 'col-6'">
             <x-chartist type="Pie" [data]="widgetData" [options]="widgetOptions"></x-chartist>
             <ng-container *ngFor="let value of cardData.chart_meta.values">
                 <div class="m-0 d-flex justify-content-center" *ngIf="type == 'Pie' && value.center">
@@ -13,14 +13,19 @@
                 </div>
             </ng-container>
         </div>
-        <div class="px-0 py-0 d-flex justify-content-evenly" [ngClass]="cardData.card_type_name == 'A2H' ? 'flex-row col-12' : 'flex-column col-6'">
+        <div class="px-0 py-0 d-flex justify-content-around" [ngClass]="cardData.card_type_name == 'A2V' ? 'flex-row pb-2' : 'col-6'">
             <ng-container *ngFor="let value of cardData.chart_meta.values; let i = index">
-                <div class="m-0 d-flex flex-column" *ngIf="!value.center">
-                    <div class="m-0 t-14 w-color" [ngClass]="i != 0 ? 'pt-3' : ''">
+                <div class="m-0 d-flex flex-column flex-basis-0 flex-grow-1" *ngIf="!value.center">
+                    <div class="m-0 t-14 w-color" [ngClass]="cardData.card_type_name == 'A2V' ? '' : (i != 0 ? 'pt-3' : '')">
                         <span class="ml-3">{{ values[value.key + keySuffix] }}</span>
                     </div>
-                    <div class="m-0 sub-text l-color text-uppercase pt-1">
-                        <span class="oval {{ colors[i] }} mr-2"></span>{{ value.name }}
+                    <div class="pt-1 d-flex flex-row align-items-center">
+                        <div>
+                            <span class="oval {{ colors[i] }} mr-2"></span>
+                        </div>
+                        <div class="sub-text l-color text-uppercase">
+                            {{ value.name }}
+                        </div>
                     </div>
                 </div>
             </ng-container>
