@@ -100,6 +100,12 @@
               <span class="icon2-support cg-color"></span>
             </a>
           </li>
+          <li *appPageComponentAction="'switchToOldUI'">
+            <a id="switch" tooltip="Switch to old UI" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
+              [adaptivePosition]="false" delay="500" (click)="switchToOldUI()">
+              <img [src]="getSwitchIcon()" alt="switch">
+            </a>
+          </li>
           <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownProfile="bs-dropdown">
             <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right"
               triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">

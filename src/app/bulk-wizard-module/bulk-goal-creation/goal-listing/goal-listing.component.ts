@@ -255,15 +255,31 @@ export class GoalListingComponent implements OnChanges {
         }
       }
     }
-    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
+    // 2nd tab add new goal
+    let goalTemplateMergeParams = {};
+    if (goalTemplateData && Object.keys(goalTemplateData).length > 0) {
+      goalTemplateMergeParams['server_id'] = adserver.id,
+      goalTemplateMergeParams['merge_targeting'] = true;
+      goalTemplateMergeParams['goal_template_id'] = goalTemplateData['goalTemplate']['id'];
+      goalTemplateMergeParams['get_raw_processed'] = true;
+    }
+    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(Object.assign({}, params, goalTemplateMergeParams)))
     .subscribe((result) => {
       if (result) {
         let goalMapData;
         if (result && result['revenue_type']) {
           goalMapData = this.getCampaignType(result['revenue_type']['id']);
         }
-        let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData, goalTemplateData);
-        let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData, goalTemplateData);
+        let ad_server_defaults = {};
+        let ad_server_defaults_processed = {};
+        if (result.hasOwnProperty('ad_server_defaults') && result['ad_server_defaults']) {
+          ad_server_defaults = Object.assign({}, result['ad_server_defaults']);
+        }
+        if (result.hasOwnProperty('ad_server_defaults_processed') && result['ad_server_defaults_processed']) {
+          ad_server_defaults_processed = Object.assign({}, result['ad_server_defaults_processed']);
+        }
+        let rawData = Object.assign({}, ad_server_defaults, Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData, goalTemplateData);
+        let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData, goalTemplateData);
         rawData = this.validation.formValidataion(rawData, false);
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
