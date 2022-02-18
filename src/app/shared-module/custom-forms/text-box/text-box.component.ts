@@ -85,20 +85,6 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   onInput(event) {
-    if (this.fields.metaData && this.fields.metaData.type) {
-      switch (this.fields.metaData.type) {
-        case 'number':
-          const val = event.target.value;
-          if (val && val.includes('.')) {
-            Number(val).toFixed(val.match(this.numberPattern).length - 1 > this.decimalPlaces ? this.decimalPlaces : val.match(this.numberPattern).length - 1);
-          } else {
-            this.form.controls[this.fields.key].setValue(Number(val));
-          }
-          break;
-      }
-    } else {
-      this.form.controls[this.fields.key].setValue(event.target.value);
-    }
     this.form.controls[this.fields.key].markAsTouched();
   }
 
