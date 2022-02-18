@@ -254,6 +254,11 @@ export class HistoryTabsComponent {
             titleData['type'] = 'Agency';
           }
           break;
+        case (route.includes('ticketDetail')):
+            if (titleData) {
+              titleData['type'] = 'Ticket';
+            }
+            break;
         default:
           titleData['type'] = 'lead';
           break;
