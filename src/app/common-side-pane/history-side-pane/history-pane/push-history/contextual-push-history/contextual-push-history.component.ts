@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -19,16 +19,19 @@ export class ContextualPushHistoryComponent implements OnInit {
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
-    setTimeout(() => {
-      this.loaded = true;
+  }
+
+  ngOnChanges(changes:SimpleChanges) {
+    if(changes && changes.historyData && changes.historyData.currentValue !== undefined) {
       this.dataShare.setLoaderState({ loading: false });
       this.contextualHistoryData = {
         id: this.historyData['id'],
         name: this.historyData['name'],
         type: this.historyData['type'],
       }
+      this.loaded = true;
       this.disablePane = this.historyData['disablePane'];
-    }, 2000);
+    }
   }
 
 }
