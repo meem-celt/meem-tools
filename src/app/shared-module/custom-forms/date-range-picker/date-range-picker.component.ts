@@ -87,6 +87,9 @@ export class DateRangePickerComponent implements AfterViewInit {
         case "today":
           this.minDate = new Date();
           break;
+        case Number(this.fields["metaData"]["minDate"]):
+          this.minDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
+          break;    
       }
     }
     if (this.fields["metaData"]["showPreviousMonth"]) {
