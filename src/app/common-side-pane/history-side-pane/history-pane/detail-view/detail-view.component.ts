@@ -99,7 +99,15 @@ export class DetailViewComponent {
     this.service.getResponseByUrl(url).subscribe(result => {
       this.data = result.changelog;
       this.historyLog = [];
-      this.data.map((item: any) => Object.entries(item['fields']).forEach(([key,value]) => {
+      this.data.map((item: any) => {
+        if (Object.keys(item['fields']).length == 0) {
+          let data = { ...item };
+          if (item && item['history_reason']) {
+            data['customClass'] = item['history_reason'] == "Approved" ? 'success-row' : (item['history_reason'] == "Submit for approvals" ? 'pending-row' : (item['history_reason'] == "Rejected" ? 'rejected-row' : ''))
+          }
+          this.historyLog.push(data);
+        }
+        Object.entries(item['fields']).forEach(([key,value]) => {
         let data: any,val:any=value;
         if(key==='group'){
           if(this.checkForDate(val)==='date'){
@@ -133,7 +141,8 @@ export class DetailViewComponent {
           data['customClass'] = item['history_reason'] == "Approved" ? 'success-row' : (item['history_reason'] == "Submit for approvals" ? 'pending-row' : (item['history_reason'] == "Rejected" ? 'rejected-row' : ''))
         }
         this.historyLog.push(data);
-      }));
+        })
+      });
       if (!this.searchInput && !this.filter && this.historyLog.length > 0) {
         let createdData = { ...this.historyLog[this.historyLog.length - 1] };
         createdData['history_reason'] = createdData['fields__field'] = "Created";
@@ -266,6 +275,7 @@ export class DetailViewComponent {
   }
 
   dropDownSelect(event: any) {
+    this.filter = false;
     this.selectedOption = event;
     this.selectedView = this.views.find(ele => ele.name === event.name);
     this.searchUrl = undefined;
