@@ -114,6 +114,12 @@ export class DetailViewComponent {
             ...item
           };
 
+          if(data['history_reason'] && data['history_reason']=="Uploaded"){
+            data['fields__field'] = data['fields__content_name'];
+            delete data['fields__new__name'];
+            delete data['fields__old__name'];
+          }
+
           if (this.checkForDate(data['fields__old__name']) === 'date') {
             data['fields__old__name'] = new DatePipe('en-US').transform(data['fields__old__name'], 'medium');
           } 
