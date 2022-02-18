@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -8,7 +8,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './contextual-push-history.component.html',
   styleUrls: ['./contextual-push-history.component.scss']
 })
-export class ContextualPushHistoryComponent implements OnInit {
+export class ContextualPushHistoryComponent implements OnInit, OnChanges {
   @Input() historyData: any;
   @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
   loaded = false;

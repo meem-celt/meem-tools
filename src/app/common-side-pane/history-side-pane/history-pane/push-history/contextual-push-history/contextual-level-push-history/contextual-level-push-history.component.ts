@@ -71,8 +71,7 @@ export class ContextualLevelPushHistoryComponent implements OnInit {
         this.accordianLoaded[i] = false;
       }, 500);
     } else {
-      this.filterSearchTextData('', i)
-      console.log(this.contextualLevelHistoryData.push_history_data[i].entity_data)
+      this.filterSearchTextData('', i);
     }
   }
 
