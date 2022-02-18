@@ -195,7 +195,15 @@ export class DetailViewComponent {
             urlParam = key.replace('__in', '') + '=' + value.toString();
           }
           this.prevFilter[key] = value;
-          searchUrl += index===0 ? this.selectedOption.url + '?' + urlParam  : '&' + urlParam;
+          if (index == 0) {
+            if (this.selectedOption.url.includes('?')) {
+              searchUrl += this.selectedOption.url + '&' + urlParam;
+            } else {
+              searchUrl += this.selectedOption.url + '?' + urlParam;
+            }
+          } else {
+            searchUrl += '&' + urlParam;
+          }
         });
         this.getData(searchUrl);
       } else if (Object.keys(event).length == 0) {
