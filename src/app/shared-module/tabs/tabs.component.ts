@@ -31,6 +31,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public adServer;
   @Input() public externalData;
   @Input() entityTabType: string;
+  @Input() downloadUrl: string;
   isReset = false;
   isUpdate = false;
   isAction = true;
@@ -381,7 +382,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     }
 
     if (element.countEndPoint) {
+      
       let url = element.countEndPoint;
+      if (url.includes('dateRange')) {
+        let today = format(new Date(), 'yyyy-MM-dd');
+        url = url.replaceAll('{dateRange}', today);
+      }
 
       if (this.urlId && !this.id && element.controlType !== 'datatableDocuments' && !(element.metaFilters && element.metaFilters['type'].includes('tickets-lead'))) {
         url += this.urlId;

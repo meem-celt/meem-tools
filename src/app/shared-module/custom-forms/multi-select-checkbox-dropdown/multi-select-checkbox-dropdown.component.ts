@@ -20,7 +20,7 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
 
   show = false;
   options: any = [];
-
+  originalOptions: any = [];
   searchTerm: string = '';
   offset: number = 0;
   setHeight: string = 'h40';
@@ -60,6 +60,19 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     }
   }
 
+  addConstantOptions() {
+    this.originalOptions = [];
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty("options")) {
+      this.originalOptions.push.apply(this.originalOptions, this.fields.metaData['options']);
+      if(this.searchTerm){  
+        this.originalOptions = this.originalOptions.filter(ele => ele.name.toUpperCase().includes(this.searchTerm.toUpperCase()));
+      }
+      this.options = this.originalOptions;
+      this.loading = false;
+      this.cdr.detectChanges();
+    }
+  }
+
   setDefaultOption() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty("defaultOption")) {
       this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOption']);
@@ -88,17 +101,21 @@ export class MultiSelectCheckboxDropdownComponent implements AfterViewInit {
     if (this.searchTerm && this.searchTerm.length > 0) {
       params['search'] = this.searchTerm;
     }
-    this.service.getTypeHeadSearch(this.fields.url + '&' + this.service.toQueryParams(params)).subscribe((result) => {
-      if (this.offset === 0) {
-        this.addExtraOptions();
-      }
-      this.loading = false;
-      this.options.push.apply(this.options, [...result.results]);
-      if (this.offset === 0) {
-        this.singleCheckboxDefault();
-      }
-      this.cdr.detectChanges();
-    });
+    if (this.fields.url) {
+      this.service.getTypeHeadSearch(this.fields.url + '&' + this.service.toQueryParams(params)).subscribe((result) => {
+        if (this.offset === 0) {
+          this.addExtraOptions();
+        }
+        this.loading = false;
+        this.options.push.apply(this.options, [...result.results]);
+        if (this.offset === 0) {
+          this.singleCheckboxDefault();
+        }
+        this.cdr.detectChanges();
+      });
+    } else if(this.fields.metaData) {
+      this.addConstantOptions();
+    }
   }
 
   checkIfAlreadySelected(object_id) {

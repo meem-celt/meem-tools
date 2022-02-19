@@ -10,6 +10,7 @@ import { NotificationShare } from 'src/app/_services/notitificationShare.service
 })
 export class CommonSidePaneComponent implements OnInit {
   @Input() paneData: any;
+  id: string;
   isEdit = false;
   editConfig;
   isDisabled = false;
@@ -24,11 +25,9 @@ export class CommonSidePaneComponent implements OnInit {
     private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
-
-  }
-  ngAfterViewInit() {
-    if(this.paneData){
+    if (this.paneData) {
       this.paneType = this.paneData['paneType'];
+      this.id = this.paneData['id'];
     }
     this.cdr.detectChanges();
   }

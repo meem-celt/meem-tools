@@ -2178,6 +2178,17 @@ label {
 	height: 40px;
 }
 
+.success-row {
+    border: 1px solid $success_color !important;
+}
+
+.rejected-row {
+    border: 1px solid $danger_color !important;
+}
+
+.pending-row {
+    border: 1px solid #228CFF !important;
+}
 
 .form-control::placeholder {
 	color: $slate-gray !important;
@@ -3096,4 +3107,8 @@ td > .btn-default {
 		background-color: rgb(56, 181, 185);
 		color: white;
 	}
+}
+
+[hidden] {
+	display: none !important;
 }

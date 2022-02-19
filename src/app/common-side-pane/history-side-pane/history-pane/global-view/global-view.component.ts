@@ -8,10 +8,11 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './global-view.component.html',
   styleUrls: ['./global-view.component.scss']
 })
-export class GlobalViewComponent implements OnInit {
+export class GlobalViewComponent {
   @Input() buttonConfig: any;
   @Input() globalUrl: string;
   @Input() objectType: string;
+  @Input() tabData: any;
   gloabalData = [];
   loaded = false;
   scrollLoader = false;
@@ -20,27 +21,21 @@ export class GlobalViewComponent implements OnInit {
   isNavigationLink = false;
   search: boolean = false;
   params = {
-    '&start' : 0,
+    '&start': 0,
   }
-  
-  constructor(private api: ApiService,
-    private dataShare: DataShareService) {}
 
-  ngOnInit(): void {
-  }
+  constructor(private api: ApiService,
+    private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.globalUrl && changes.globalUrl.currentValue){
-      if(changes.globalUrl.currentValue.includes('search')){
+    if (changes.globalUrl && changes.globalUrl.currentValue) {
+      if (changes.globalUrl.currentValue.includes('search')) {
         this.search = true;
       }
       this.gloabalData = [];
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
       this.getGlobalData();
     }
-  }
-
-  ngAfterViewInit() {
   }
 
   onClick(data, type) {
@@ -50,9 +45,9 @@ export class GlobalViewComponent implements OnInit {
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('global-history-scroll');
-    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
+    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
-      this.getGlobalData(); 
+      this.getGlobalData();
     }
   }
 
@@ -60,14 +55,23 @@ export class GlobalViewComponent implements OnInit {
     if (this.startHistory !== null && this.globalUrl) {
       this.scrollLoader = true;
       let changeHistory;
-      if(!this.search) {
+      if (!this.search) {
         changeHistory = this.globalUrl + this.api.toQueryParams(this.params);
       } else {
         changeHistory = this.globalUrl;
       }
-       
+
       this.api.getResponseByUrl(changeHistory).subscribe(result => {
         if (result && result.results && result.results.length > 0) {
+          if (this.tabData && this.tabData.meta && this.tabData.meta.hasOwnProperty('changeParamName')) {
+            result.results = result.results.map(ele => {
+              if (ele.hasOwnProperty(this.tabData.meta['changeParamName']['from'])) {
+                ele[this.tabData.meta['changeParamName']['to']] = ele[this.tabData.meta['changeParamName']['from']];
+                delete ele[this.tabData.meta['changeParamName']['from']];
+              }
+              return ele;
+            })
+          }
           this.gloabalData = this.gloabalData.concat(result.results);
           this.startHistory += result.results.length;
         } else {
@@ -87,5 +91,5 @@ export class GlobalViewComponent implements OnInit {
     this.loaded = true;
     this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
   }
-  
+
 }

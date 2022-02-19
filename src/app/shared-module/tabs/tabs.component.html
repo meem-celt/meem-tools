@@ -31,7 +31,7 @@
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" 
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
         [datatableFilterParams] = "datatableFilterParams" [minHeight]="minHeight" [limit]="limit" 
-        [darkBackground]="darkBackground" [externalData]="externalData" (outputData)="outputData.emit($event);" 
+        [darkBackground]="darkBackground" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
         (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)" 
         (searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)"> 
     </app-datatable>
@@ -55,11 +55,6 @@
         <span *ngTemplateOutlet="datatable_footer"></span>
     </div>
 </span>
-<app-snackbar></app-snackbar>
-
-
-
-
 
 <ng-template #datatable_footer>
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer"

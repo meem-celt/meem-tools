@@ -31,7 +31,7 @@
                 <span *ngIf="detailsData && detailsData.type"
                     [innerHTML]=" detailsData.type | iconHtml : 'ic-24 w-color px-2'"></span>
                 <div class="row d-flex flex-column mx-2">
-                    <div class="sbh-20 d-color text-nowrap" *ngIf="detailsData.name" style="max-width: 500px;" appEllipses>
+                    <div class="sbh-20 d-color text-nowrap" *ngIf="detailsData.name" style=" width:500px;max-width: 500px;" appEllipses>
                         {{ detailsData.name }}
                     </div>
                     <div class="sbh-10 d-color mt-2 op-5">

@@ -146,8 +146,13 @@ export class FilterComponent implements OnChanges {
       this.overallFilters[key] = value.map(el => el["name"]);
       this.filterList[datatable_filter.name] = value.map(el => el.name);
     } else if (Array.isArray(value)) {
-      this.filters[key] = value.map(el => el["id"]);
-      this.overallFilters[key] = value.map(el => el["id"]);
+      if(datatable_filter['field_config']['controlType'] === InputFieldConfig.valueRange) {
+        this.filters[key] = value.map(el => el);
+        this.overallFilters[key] = value.map(el => el);        
+      } else {
+        this.filters[key] = value.map(el => el["id"]);
+        this.overallFilters[key] = value.map(el => el["id"]);
+      }
       this.filterList[datatable_filter.name] = value.map(el => el.name);
     } else {
       this.filters[key] = value;

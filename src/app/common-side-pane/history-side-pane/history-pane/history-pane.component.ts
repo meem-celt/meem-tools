@@ -76,7 +76,7 @@ export class HistoryPaneComponent implements OnInit {
         this.buttonConfigs = res['config'];
         this.loaded = true;
         //Title
-        if (config.hasOwnProperty('meta')) {
+        if (config && config.hasOwnProperty('meta')) {
           if (config['meta'].hasOwnProperty('title')) {
             this.title = config['meta']['title'];
           } else {

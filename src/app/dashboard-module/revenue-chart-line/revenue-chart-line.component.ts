@@ -35,7 +35,7 @@ export class RevenueChartLineComponent {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'booked_revenue' },
+    { label: 'In-System Booked', value: 'booked_revenue' },
     { label: 'Net Delivered', value: 'delivered_revenue' },
     { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
@@ -275,7 +275,7 @@ export class RevenueChartLineComponent {
 
       if (selectedYears[i].name === "Last 1 Year") {
         this.lastYearGraph = true;
-        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year()
+        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year(this.lastYear);
         params.report_parameters.date_range.start_date = timeRange.start_date;
         params.report_parameters.date_range.end_date = timeRange.end_date;
       }

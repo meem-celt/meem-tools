@@ -12,7 +12,6 @@ export class CreativesLinksComponent implements OnInit {
 
   constructor() {
     this.handleLinkClick = _.debounce(this.handleLinkClick, 500);
-    this.handleFileUpload = _.debounce(this.handleFileUpload, 500);
   }
 
   ngOnInit(): void {
@@ -20,9 +19,5 @@ export class CreativesLinksComponent implements OnInit {
 
   handleLinkClick(type) {
     this.createNewBlock.emit(type);
-  }
-
-  handleFileUpload(file) {
-    this.createNewBlock.emit(file);
   }
 }

@@ -1,8 +1,7 @@
 import { Component, Output, ViewChild, EventEmitter, Input, AfterViewInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
-import { Snack } from 'src/app/snackbar/model/snack.model';
-import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { base64ToFile, ImageCroppedEvent } from 'ngx-image-cropper';
 
@@ -27,16 +26,15 @@ export class ImageUploadComponent implements AfterViewInit {
 
   @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
+
   constructor(
-    private dataShare: DataShareService,
+    private utilService: UtilsService,
     private modalService: BsModalService
-  ) {
-  }
+  ) { }
 
   ngAfterViewInit() {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       this.displayPicture = this.form.controls[this.fields.key].value;
-      // this.getBase64Image(this.form.controls[this.fields.key].value);
     }
   }
 
@@ -54,15 +52,7 @@ export class ImageUploadComponent implements AfterViewInit {
           reader.readAsDataURL(file);
         })
       } else {
-        const snackMsg: Snack = {
-          iconClass: 'icon-error',
-          msg: 'Allowed file types are .png, .jpeg and .tiff',
-          action: [{
-            text: "Close",
-          }],
-          timeout: 5000
-        };
-        this.dataShare.setSnackbarShow(snackMsg);
+        this.utilService.setToast('Allowed file types are .png, .jpeg and .tiff', 'error');
       }
     }
   }
@@ -102,41 +92,11 @@ export class ImageUploadComponent implements AfterViewInit {
   }
 
   uploadImage() {
-    // const form = new FormData();
     let file = new File([base64ToFile(this.image64)], this.fileName);
     this.displayPicture = this.image64;
-    // form.append('file', file, this.fileName);
     this.modalRef.hide();
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
     this.form.controls[this.fields.key].setValue(file);
-    // this.apiService.postGenericAttachments(form).subscribe(result => {
-    //   if (result) {
-    //     // set value to form Control
-    //     this.displayPicture = result['file'];
-    //     this.form.controls[this.fields.key].setValue(result['id']);
-    //   }
-    // });
   }
-
-
-  // getBase64Image(imgUrl) {
-  //   this.http.get(imgUrl, { responseType: 'blob' })
-  //     .subscribe(blob => {
-  //       const reader = new FileReader();
-  //       const binaryString = reader.readAsDataURL(blob);
-  //       reader.onload = (event: any) => {
-  //         this.image64 = event.target.result;
-  //         this.displayPicture = event.target.result;
-  //         let file = new File([base64ToFile(this.image64)], "logo.png");
-  //         this.form.controls[this.fields.key].setValue(file);
-  //       };
-
-  //       reader.onerror = (event: any) => {
-  //         console.log("File could not be read: " + event.target.error.code);
-  //       };
-
-  //     });
-  // }
-
 }

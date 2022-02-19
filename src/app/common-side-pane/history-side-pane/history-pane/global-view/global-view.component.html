@@ -19,7 +19,7 @@
           <!-- <div class="t-10 d-color op-5 text-nowrap" #unread notifications>
             
           </div> -->
-          <div class="t-10 manatee-color text-nowrap">
+          <div class="t-10 manatee-color text-nowrap" *ngIf="data.modified_date">
             {{ data.modified_date | formatTimeDifference }}
           </div>
         </div>

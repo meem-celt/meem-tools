@@ -5,6 +5,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
+import { DatePipe } from '@angular/common';
 ​
 @Component({
   selector: 'app-cell',
@@ -52,9 +53,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.getLookUpValues();
     }
     if(changes.rowIndex) {
-      if(changes.rowIndex.currentValue >=0 && this.cellColumn  && this.cellColumn.columnType &&
-        this.cellColumn.columnType === 'contentType' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-            this.contentTypeValue = this.changedData[this.rowIndex];
+      if (changes.rowIndex.currentValue >= 0 && this.cellColumn && this.cellColumn.columnType &&
+        (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage')) {
+        this.contentTypeValue = this.changedData[this.rowIndex];
       }
     }
   }
@@ -285,16 +286,14 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   getContentValue(content) {
-    if (content) {
-      const validDate = new Date(content);
-      if (validDate instanceof Date && !isNaN(validDate.getTime())) {
-        return true;
-      } else {
-        return false;
-      }
+    let currentValue: any,truncatedText: string;
+    currentValue = content;
+    if (currentValue && currentValue.length > 15) {
+       truncatedText = currentValue.toString().substring(0, 10) + '...' + currentValue.toString().substring(currentValue.length - 3, currentValue.length);
     } else {
-      return false;
+      truncatedText = undefined;
     }
+    return truncatedText ? truncatedText : currentValue;
   }
 
   getStyleColor(data) {

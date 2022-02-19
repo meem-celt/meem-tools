@@ -28,12 +28,10 @@ import { ApiService } from '../_services/api.service';
 import { ContextualLevelPushHistoryComponent } from '../common-side-pane/history-side-pane/history-pane/push-history/contextual-push-history/contextual-level-push-history/contextual-level-push-history.component';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
-import { LoaderModule } from '../loader/loader.module';
 import { HistoryTabsComponent } from '../common-side-pane/history-side-pane/history-pane/history-tabs/history-tabs.component';
 
 import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { CommentsComponent } from './history-side-pane/history-pane/comments/comments.component';
-import { SnackbarModule } from '../snackbar/snackbar.module';
 import { DetailViewComponent } from './history-side-pane/history-pane/detail-view/detail-view.component';
 import { GlobalViewComponent } from './history-side-pane/history-pane/global-view/global-view.component';
 
@@ -63,7 +61,6 @@ import { GlobalViewComponent } from './history-side-pane/history-pane/global-vie
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
     NgxFileDropModule,
-    SnackbarModule,
     ModalModule.forRoot(),
     CoreModule,
     DashboardModule
