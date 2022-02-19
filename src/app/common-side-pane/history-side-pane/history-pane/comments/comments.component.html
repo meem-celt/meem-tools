@@ -1,0 +1,30 @@
+<div *ngIf="loaded">
+    <div class="comments" #scrollMe *ngIf="user" (scroll)="onScroll()">
+        <div class="d-flex flex-column ml-3 mr-3 mt-3" *ngFor="let comment of comments;let last = last;">
+            <div class="d-flex flex-row justify-content-between align-items-center">
+                <div class="d-flex flex-row">
+                    <img class="oval rounded-circle mt-2" [src]="comment.logo"
+                        *ngIf="comment.logo && comment.logo !== ''">
+                    <span
+                        class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
+                        [style.background-color]="comment.background_color" *ngIf="comment.logo === ''">{{
+                        comment.user_name | slice: 0:1 }}
+                    </span>
+                    <span class="sbh-14 ml-2">{{ comment.user_name }}</span>
+                </div>
+                <span class="t-12 manatee-color text-nowrap">{{comment.created_date | formatTimeDifference}}</span>
+            </div>
+            <span class="t-12 comment text-justify" [innerHtml]="comment.comment"></span>
+            <div class="mt-4 hr"> </div>
+        </div>
+    </div>
+    <div *ngFor="let field of fields">
+        <app-input-fields [fields]="field" [form]="form"></app-input-fields>
+    </div>
+    <footer class="footer mx-2">
+        <div class="d-flex justify-content-end">
+            <button type="button" [disabled]="!form.valid" (click)="onSubmit()" class="btn btn-primary btn-md sbh-14"
+                style="min-height:40px;width:64px;"> Send</button>
+        </div>
+    </footer>
+</div>

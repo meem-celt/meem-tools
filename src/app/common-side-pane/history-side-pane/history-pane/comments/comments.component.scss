@@ -1,0 +1,22 @@
+.oval {
+    min-width: 30px;
+    max-width: 30px;
+    min-height: 30px;
+    max-height: 30px;
+}
+
+.comments {
+    height: 370px;
+    max-height: 370px;
+    overflow: auto;
+}
+
+.comment {
+    margin-left: 37px;
+    margin-top: -8px;
+}
+
+.hr {
+    border:1px solid #E9E9EB;
+    margin-left: 7%;
+}
