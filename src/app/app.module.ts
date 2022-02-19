@@ -70,6 +70,7 @@ import { HistoryModule } from './history-module/history-module.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
+import { NgxEchartsModule } from 'ngx-echarts';
 
 
 @NgModule({
@@ -122,7 +123,10 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     HistoryModule,
     LoaderModule,
     CommonSidePaneModule,
-    GlobalModule
+    GlobalModule,
+    NgxEchartsModule.forRoot({
+      echarts: () => import('echarts')
+    })
   ],
   providers: [
     ApiService,
