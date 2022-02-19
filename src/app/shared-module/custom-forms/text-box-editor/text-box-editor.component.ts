@@ -17,6 +17,8 @@ export class TextBoxEditorComponent implements OnInit {
   italic: boolean = false;
   underline: boolean = false;
   isValueExist = false;
+  selectedText='';
+  selectedClick= false;
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
@@ -54,6 +56,7 @@ export class TextBoxEditorComponent implements OnInit {
   }
 
   onInput(event) {
+    this.selectedText='';
     if (this.fields.metaData && this.fields.metaData.type) {
       switch (this.fields.metaData.type) {
         case 'number':
@@ -96,8 +99,24 @@ export class TextBoxEditorComponent implements OnInit {
     })
   }
   
-  makeTextBold() {  
+  selectedTextOnOff() {
+    if(!this.selectedClick){
+      this.selectedText = '';
+    }else{
+      this.selectedClick = false;
+    }
+  }
+
+  getSelectedText(event) {
+    const start = event.target.selectionStart;
+    const end = event.target.selectionEnd;
+    this.selectedText = event.target.value.substr(start, end - start);
+    this.selectedClick = true;
+  }
+
+  makeTextBold() {
     this.bold = !this.bold;
+    console.log(this.selectedText)
     this.checkForTextDecorators(this.value);
   }
 

@@ -4,7 +4,9 @@
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
     <div class="d-flex flex-column editor">
-        <textarea class="text-editor" cols="3" rows="3" [ngClass]="{'text-bold':bold,'text-italic':italic,'text-underline':underline}" autocomplete="off"  [placeholder]="fields.placeHolder" (input)="onInput($event)"></textarea>
+        <textarea (click)="selectedTextOnOff()" (select)="getSelectedText($event)" class="text-editor" cols="3" rows="3" 
+        [ngClass]="{'text-bold':bold,'text-italic':italic,'text-underline':underline}" autocomplete="off"  
+        [placeholder]="fields.placeHolder" (input)="onInput($event)"></textarea>
         <textarea hidden [id]="fields.key"  [formControlName]="fields.key"></textarea>
         <div class="d-flex flex-row">
             <div>

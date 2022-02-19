@@ -36,7 +36,7 @@ export class CommentButtonComponent implements OnInit {
   }
 
   openCommentsPane() {
-    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, paneType: 'HitoryPane' });
+    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, enlargePane:false, paneType: 'HitoryPane' });
   }
 
   toggleCommentsButton() {

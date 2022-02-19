@@ -19,6 +19,7 @@ export class CommentsComponent implements OnInit {
   user: any;
   loaded:boolean;
   disableScrollDown: boolean = false;
+  formName='';
   constructor(private api: ApiService,
     private cdr: ChangeDetectorRef,
     private fieldCS: FieldControlService,
@@ -35,7 +36,8 @@ export class CommentsComponent implements OnInit {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
     this.loaded = false;
     if(this.tab && this.tab.formGroup){
-      this.getFormConfigurations(this.tab.formGroup);
+      this.formName = this.tab.formGroup
+      this.getFormConfigurations(this.formName);
     }
     this.getCommments();
   }
@@ -89,13 +91,6 @@ export class CommentsComponent implements OnInit {
     return colour;
   }
 
-  getRandomColor() {
-    let colors = ['#FF5252', '#FF9800', '#FCD740',
-                  '#19D27E', '#37DEFC', '#7B40FF',
-                  '#FC4DC5'];
-    return colors[Math.floor(Math.random() * colors.length)];
-  }
-
   scrollToBottom(): void {
     if (!this.disableScrollDown && this.myScrollContainer) {
       this.myScrollContainer.nativeElement.scrollTop = this.myScrollContainer.nativeElement.scrollHeight;
@@ -114,9 +109,11 @@ export class CommentsComponent implements OnInit {
       }
       if (data) {
         this.api.addGenericComment(data).subscribe((result: any) => {
-          result['background_color'] = this.getRandomColor();
+          result['background_color'] = this.convertStrToHexColorCode(result['user_name']);;
           result['logo'] = result['logo'] ? result['logo'] : '';
           this.comments.push(result);
+          this.getFormConfigurations(this.formName);
+          this.getCommments();
           this.disableScrollDown = false;
           this.scrollToBottom();
         }, (error: any) => {
