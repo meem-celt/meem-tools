@@ -9,7 +9,6 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { NgxFileDropModule } from 'ngx-file-drop';
 import { CoreModule } from '../core-module/core.module';
-import { SnackbarModule } from '../snackbar/snackbar.module';
 
 import { CommonSidePaneComponent } from './common-side-pane/common-side-pane.component';
 
@@ -31,10 +30,12 @@ import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
 import { LoaderModule } from '../loader/loader.module';
 import { HistoryTabsComponent } from '../common-side-pane/history-side-pane/history-pane/history-tabs/history-tabs.component';
-import { GlobalViewComponent } from '../common-side-pane/history-side-pane/history-pane/global-side-pane/global-view/global-view.component';
-import { DetailViewComponent } from '../common-side-pane/history-side-pane/history-pane/global-side-pane/detail-view/detail-view.component';
+
 import { DashboardModule } from '../dashboard-module/dashboard.module';
-import { CommentsComponent } from './history-side-pane/history-pane/global-side-pane/comments/comments.component';
+import { CommentsComponent } from './history-side-pane/history-pane/comments/comments.component';
+import { SnackbarModule } from '../snackbar/snackbar.module';
+import { DetailViewComponent } from './history-side-pane/history-pane/detail-view/detail-view.component';
+import { GlobalViewComponent } from './history-side-pane/history-pane/global-view/global-view.component';
 
 @NgModule({
   declarations: [CommonSidePaneComponent,
@@ -51,7 +52,8 @@ import { CommentsComponent } from './history-side-pane/history-pane/global-side-
     ContextualLevelPushHistoryComponent, 
     HistoryTabsComponent, 
     GlobalViewComponent, 
-    DetailViewComponent, CommentsComponent],
+    DetailViewComponent, 
+    CommentsComponent],
   imports: [
     CommonModule,
     RouterModule,

@@ -69,23 +69,33 @@ export class TextBoxEditorComponent implements OnInit {
 
   checkForTextDecorators(value: string) {
     if (this.bold && this.italic && this.underline) {
-      value = '<b><i><u>' + value + '</u></i></b>';
+      value = '<b><i><u>' + this.urlify(value) + '</u></i></b>';
     } else if (this.bold && this.italic) {
-      value = '<b><i>' + value + '</i></b>';
+      value = '<b><i>' + this.urlify(value) + '</i></b>';
     } else if (this.bold && this.underline) {
-      value = '<b><u>' + value + '</u></b>';
+      value = '<b><u>' + this.urlify(value) + '</u></b>';
     } else if (this.italic && this.underline) {
-      value = '<i><u>' + value + '</u></i>';
+      value = '<i><u>' + this.urlify(value) + '</u></i>';
     } else if (this.bold) {
-      value = '<b>' + value + '</b>';
+      value = '<b>' + this.urlify(value) + '</b>';
     } else if (this.italic) {
-      value = '<i>' + value + '</i>';
+      value = '<i>' + this.urlify(value) + '</i>';
     } else if (this.underline) {
-      value = '<u>' + value + '</u>';
+      value = '<u>' + this.urlify(value) + '</u>';
+    } else {
+      value = this.urlify(value);
     }
     this.form.controls[this.fields.key].setValue(value);
   }
 
+  urlify(text) {
+    let urlRegex = /(((https?:\/\/)|(www\.))[^\s]+)/g;
+    return text.replace(urlRegex, function (url, b, c) {
+      let url2 = (c == 'www.') ? 'http://' + url : url;
+      return '<a href="' + url2 + '" target="_blank">' + url + '</a>';
+    })
+  }
+  
   makeTextBold() {  
     this.bold = !this.bold;
     this.checkForTextDecorators(this.value);
