@@ -41,10 +41,6 @@ export class ChannelsRevenueComponent {
 
   constructor(private service: ApiService, private dataShare: DataShareService, private mixpanelService: MixpanelService) { }
 
-  ngOnInit() {
-    this.getFYStartEnd();
-  }
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue !== undefined) {
       this.filters = new filters();
@@ -100,7 +96,7 @@ export class ChannelsRevenueComponent {
     this.expandGraph.emit(this.expand);
   }
 
-  async getRevenueData(revenueParams, key) {
+  getRevenueData(revenueParams, key) {
     this.startTime = new Date().getTime();
     let parameters = { "report_parameters": revenueParams };
     this.service.postSalesMonthlyMetric(parameters).subscribe(res => {
