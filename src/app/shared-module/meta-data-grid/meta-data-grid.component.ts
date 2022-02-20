@@ -8,6 +8,7 @@ import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@
 export class MetaDataGridComponent implements OnChanges {
   @Input() data_dict = [];
   @Input() templateColumns = 2;
+  @Input() mode = 'light';
   count = 0;
   metaCountDisplay = 6;
 
