@@ -750,6 +750,10 @@ export class ApiService {
     return this.http.get<any>(this.config.proposal + url + (url && !url.endsWith('/') ? "/?" : '?') + this.toQueryParams(params), { headers: this.headers });   
   }
 
+  getConstants() {
+    return this.http.get<any>(this.config.core + '/constants/', { headers: this.headers });
+  }
+
   getProposalLineItem(url, params) {
     return this.http.get<any>(this.config.proposalLineItem + url +  (url && !url.endsWith('/') ? "/?" : '?') + this.toQueryParams(params), { headers: this.headers });   
   }

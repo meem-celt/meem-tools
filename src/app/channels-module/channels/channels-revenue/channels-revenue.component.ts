@@ -2,7 +2,7 @@ import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { report_parameters, filters, channels_revnue_parameters } from '../sales-metric.model';
-import { format, startOfMonth, startOfYear, toDate } from 'date-fns';
+import { format, startOfMonth, startOfYear, toDate, sub } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
@@ -26,10 +26,9 @@ export class ChannelsRevenueComponent {
   params;
   end = 2;
   count = 0;
-  startDate = '2016-01-01';
   dateRange;
   revenueParams;
-  overallDateRange = { "start_date": '2016-01-01', "end_date": format(toDate(new Date()), 'yyyy-MM-dd') };
+  overallDateRange = { "start_date": '', "end_date": ''};
   currentMonthRange = { "start_date": format(startOfMonth(new Date()), 'yyyy-MM-dd'), "end_date": format(toDate(new Date()), 'yyyy-MM-dd') };
   currentYearRange = { "start_date": format(startOfYear(new Date()), 'yyyy-MM-dd'), "end_date": format(toDate(new Date()), 'yyyy-MM-dd') };
   revenueRangeArr = ["overallDateRange", "currentMonthRange", "currentYearRange"];
@@ -41,6 +40,10 @@ export class ChannelsRevenueComponent {
   endTime: number;
 
   constructor(private service: ApiService, private dataShare: DataShareService, private mixpanelService: MixpanelService) { }
+
+  ngOnInit() {
+    this.getFYStartEnd();
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue !== undefined) {
@@ -56,11 +59,19 @@ export class ChannelsRevenueComponent {
       this.revenueParams.dimensions = [this.channelDimension];
       this.revenueParams.dimension_filters[0].filters[0].value = this.id;
       this.revenueParams.dimension_filters[0].filters[0]['field'] = this.channelDimension;
+      
 
       this.revenueRangeArr.some(element => {
         if (element === 'overallDateRange') {
-          this.revenueParams.date_range = this.overallDateRange;
-          this.getRevenueData(this.revenueParams, 'overall');
+          if (this.overallDateRange.start_date) {
+            this.revenueParams.date_range = this.overallDateRange;
+            this.getRevenueData(this.revenueParams, 'overall');
+          } else {
+            this.getFYStartEnd().then(() => {
+              this.revenueParams.date_range = this.overallDateRange;
+              this.getRevenueData(this.revenueParams, 'overall');  
+            })
+          }
         } else if (element === 'currentMonthRange') {
           this.revenueParams.date_range = this.currentMonthRange;
           this.getRevenueData(this.revenueParams, 'current_month');
@@ -72,12 +83,24 @@ export class ChannelsRevenueComponent {
     }
   }
 
+  getFYStartEnd() {
+    return this.service.getConstants().toPromise().then(result => {
+      let fiscalYearStartDate = result.find(el => el['fiscal_year_start_date']) ? result.find(el => el['fiscal_year_start_date'])['fiscal_year_start_date'] : [];
+      this.overallDateRange.end_date = fiscalYearStartDate.find(item => item.id === "end_date") ? fiscalYearStartDate.find(item => item.id === "end_date")["name"] : format(toDate(new Date()), 'yyyy-MM-dd');
+      this.overallDateRange.start_date = fiscalYearStartDate.find(item => item.id === "start_date") ? fiscalYearStartDate.find(item => item.id === "start_date")["name"] : format(startOfYear(new Date()), 'yyyy-MM-dd');
+
+      /* Subtract one year for previous financial year */
+      this.overallDateRange.end_date = format(sub(new Date(this.overallDateRange.end_date), {years: 1}), 'yyyy-MM-dd');
+      this.overallDateRange.start_date = format(sub(new Date(this.overallDateRange.start_date), {years: 1}), 'yyyy-MM-dd');
+    })
+  }
+
   toggleExpand() {
     this.expand = !this.expand;
     this.expandGraph.emit(this.expand);
   }
 
-  getRevenueData(revenueParams, key) {
+  async getRevenueData(revenueParams, key) {
     this.startTime = new Date().getTime();
     let parameters = { "report_parameters": revenueParams };
     this.service.postSalesMonthlyMetric(parameters).subscribe(res => {
