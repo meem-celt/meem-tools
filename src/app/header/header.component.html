@@ -77,6 +77,12 @@
               <li role="menuitem" *appPageComponentAction="'packages'">
                 <a class="dropdown-item" href="#" routerLink='/packages' routerLinkActive="active">Packages</a>
               </li>
+              <!-- Redirect URLs from Phoenix to Old UI -->
+              <div *ngIf="redirectURLConfig && redirectURLConfig.length > 0">
+                <li role="menuitem" *ngFor="let config of redirectURLConfig">
+                  <a class="dropdown-item" (click)="openRedirectURL(config.redirectionURL)">{{config.name}}</a>
+                </li>
+              </div>
             </ul>
           </li>
         </ul>
