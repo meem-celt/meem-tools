@@ -14,8 +14,8 @@
             </a>
           </li>
           <li *appPageComponentAction="'leadList'">
-            <a tooltip="{{ 'Lead' | clientNameConvention | async }} List" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
-              routerLink='/core' routerLinkActive="active">
+            <a tooltip="{{ 'Lead' | clientNameConvention | async }} List" container="body" placement="right"
+              triggers="hover" containerClass="text-nowrap" routerLink='/core' routerLinkActive="active">
               <span class="icon2-leads cg-color"></span>
             </a>
           </li>
@@ -42,7 +42,8 @@
               <div *ngIf="createConfig && createConfig.length > 0">
                 <span *ngFor="let config of createConfig">
                   <li *appPageComponentAction="config.key" class="dropdown-item t-12" role="menuitem"
-                    (click)="openCreateWizard(config)">{{ config.name.replace('Create ', '') | clientNameConvention | async }}</li>
+                    (click)="openCreateWizard(config)">{{ config.name.replace('Create ', '') | clientNameConvention |
+                    async }}</li>
                 </span>
               </div>
             </ul>
@@ -67,21 +68,24 @@
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right top">
               <div class="sbh-14 d-color p-3">Tools</div>
-              <li role="menuitem" *appPageComponentAction="'revenueDrillDown'">
-                <a class="dropdown-item" href="#" routerLink='/revenueDrilldown' routerLinkActive="active">Revenue
-                  Drill-down</a>
-              </li>
-              <li role="menuitem" *appPageComponentAction="'tickets'">
-                <a class="dropdown-item" href="#" routerLink='/tickets/ticketSummary' routerLinkActive="active">Tickets</a>
-              </li>
-              <li role="menuitem" *appPageComponentAction="'packages'">
-                <a class="dropdown-item" href="#" routerLink='/packages' routerLinkActive="active">Packages</a>
-              </li>
-              <!-- Redirect URLs from Phoenix to Old UI -->
-              <div *ngIf="redirectURLConfig && redirectURLConfig.length > 0">
-                <li role="menuitem" *ngFor="let config of redirectURLConfig">
-                  <a class="dropdown-item" (click)="openRedirectURL(config.redirectionURL)">{{config.name}}</a>
+              <div style="overflow-y: scroll;">
+                <li role="menuitem" *appPageComponentAction="'revenueDrillDown'">
+                  <a class="dropdown-item" href="#" routerLink='/revenueDrilldown' routerLinkActive="active">Revenue
+                    Drill-down</a>
                 </li>
+                <li role="menuitem" *appPageComponentAction="'tickets'">
+                  <a class="dropdown-item" href="#" routerLink='/tickets/ticketSummary'
+                    routerLinkActive="active">Tickets</a>
+                </li>
+                <li role="menuitem" *appPageComponentAction="'packages'">
+                  <a class="dropdown-item" href="#" routerLink='/packages' routerLinkActive="active">Packages</a>
+                </li>
+                <!-- Redirect URLs from Phoenix to Old UI -->
+                <div *ngIf="redirectURLConfig && redirectURLConfig.length > 0">
+                  <li role="menuitem" *ngFor="let config of redirectURLConfig">
+                    <a class="dropdown-item" (click)="openRedirectURL(config.redirectionURL)">{{config.name}}</a>
+                  </li>
+                </div>
               </div>
             </ul>
           </li>
@@ -107,8 +111,8 @@
             </a>
           </li>
           <li *appPageComponentAction="'switchToOldUI'">
-            <a id="switch" tooltip="Switch to old UI" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
-              [adaptivePosition]="false" delay="500" (click)="switchToOldUI()">
+            <a id="switch" tooltip="Switch to old UI" containerClass="text-nowrap" placement="right" container="body"
+              triggers="hover" [adaptivePosition]="false" delay="500" (click)="switchToOldUI()">
               <img [src]="getSwitchIcon()" alt="switch">
             </a>
           </li>
