@@ -91,7 +91,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   entityTabSubscription;
   currentTab: any;
   loadFromSubscription: string;
-  warning;
 
   constructor(private service: ApiService,
     private dataShare: DataShareService,
@@ -327,10 +326,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
       if (result && result[0] && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
         this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
-      }
-      if(result && result[0] && result[0]['meta'] && result[0]['meta']['warning']) {
-        this.warning = result[0]['meta']['warning'];
-        this.utilService.setToasterHTML(result[0]['meta']['iconType'], this.warning, 'Dismiss');
       }
       if (this.leadType) {
         let customConfigTypes = result[0]['meta'] && result[0]['meta']['customConfigTypes'] ? result[0]['meta']['customConfigTypes'] : [];

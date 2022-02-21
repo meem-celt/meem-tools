@@ -1,6 +1,6 @@
 <app-skelton-loader *ngIf="!initialLoad" height="55" bottom="0" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div id="chart-details" *ngIf="extraKeyMapping && initialLoad">
+<div id="chart-details" class="bw-color rounded-top" *ngIf="extraKeyMapping && initialLoad">
     <div class="d-flex flex-row">
         <div class="d-flex flex-row bw-color rounded-top"
             [ngClass]="chartTab ? 'simulation-wrapper-chart col-10' : 'simulation-wrapper-datatable col-12'">
@@ -42,6 +42,11 @@
             <a *ngIf="isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5 mt-1"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
+    </div>
+
+    <div class="t-12 fw-400 font-italic warning mx-2" *ngIf="warning"
+    [ngClass]="!chartTab ? 'simulation-warning-datatable' : 'mt-1'">
+         <span>{{ warning }}</span>
     </div>
 </div>
 

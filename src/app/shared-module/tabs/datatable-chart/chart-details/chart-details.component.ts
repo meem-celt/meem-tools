@@ -30,6 +30,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   extraDataFromUrls = {};
   private routeSub: Subscription;
   pageId;
+  warning;
   constructor(private apiService: ApiService,
     private utilsService: UtilsService,
     private route: ActivatedRoute,) { }
@@ -43,6 +44,11 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
       }
       if (this.currentTab.meta && this.currentTab.meta['legendsParams']) {
         this.passedParams = this.currentTab.meta['legendsParams'];
+      }
+      if(this.currentTab.meta && this.currentTab.meta['showWarning']) {
+        if(this.currentTab.meta['showWarning']['text']) {
+          this.warning = this.currentTab.meta['showWarning']['text'];
+        }
       }
 
       if (this.currentTab.meta && this.currentTab.meta['isShowTerminology']) {

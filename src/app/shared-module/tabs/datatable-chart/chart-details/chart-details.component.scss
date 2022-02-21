@@ -5,7 +5,11 @@
 }
 
 .simulation-wrapper-datatable {
-    padding: 16px 24px !important;
+    padding: 16px 24px 8px 24px !important;
+}
+
+.simulation-warning-datatable {
+    padding: 0px 0px 8px 15px !important;
 }
 
 .terminology {
@@ -32,4 +36,8 @@
     .card {
       margin-bottom: 0px;
     }
+}
+
+.warning {
+    color : $quick-sand;
 }

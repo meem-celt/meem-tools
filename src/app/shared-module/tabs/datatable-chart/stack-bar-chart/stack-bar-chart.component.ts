@@ -370,4 +370,12 @@ export class StackBarChartComponent implements OnInit {
     this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
   }
 
+  ngOnDestroy() {
+    if(document.querySelector<HTMLElement>('.prog-db-tooltip')) {
+      document.querySelector<HTMLElement>('.prog-db-tooltip').style.visibility = 'hidden';
+      document.querySelector<HTMLElement>('.prog-db-tooltip').style.width = '0';
+      document.querySelector<HTMLElement>('.prog-db-tooltip').style.height = '0';
+      document.querySelector<HTMLElement>('.prog-db-tooltip').style.padding = '0';
+    }
+  }
 }
