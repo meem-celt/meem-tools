@@ -1,29 +1,29 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
 
 @Component({
-  selector: 'wizard-basic-detail-form',
-  templateUrl: './basic-detail-form.component.html',
-  styleUrls: ['./basic-detail-form.component.scss']
+  selector: 'wizard-basic-details',
+  templateUrl: './wizard-basic-details.component.html'
 })
-export class BasicDetailFormComponent implements OnChanges {
-  @Output() public valueUpdated = new EventEmitter<boolean>();
-  @Output() public isFormValid = new EventEmitter<boolean>();
-  @Output() public outputFormListener = new EventEmitter<boolean>();
+export class WizardBasicDetailsComponent implements OnInit, OnChanges {
+  @Output() valueUpdated = new EventEmitter<boolean>();
+  @Output() isFormValid = new EventEmitter<boolean>();
+  @Output() outputFormListener = new EventEmitter<boolean>();
   @Input() duplicateData?: boolean;
   @Input() id: number;
   @Input() formName: string;
   @Input() submit: number;
-  @Input() tabID: number;
   @Input() sessionStorageUpdate: boolean;
-  form: FormGroup;
+  @Input() loaderPosition: number;
+  @Input() summary: boolean;
   externalData: any;
-  formSubscription: any;
 
   constructor() { }
 
-  ngOnChanges(changes: SimpleChanges) {
+  ngOnInit(): void {
+    this.loadForm();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes.submit && changes.submit.currentValue > 0) {
       this.submit = changes.submit.currentValue;
     }
@@ -31,7 +31,6 @@ export class BasicDetailFormComponent implements OnChanges {
       this.loadForm();
     }
   }
-
 
   loadForm() {
     this.externalData = JSON.parse(sessionStorage.getItem("wizard"));
