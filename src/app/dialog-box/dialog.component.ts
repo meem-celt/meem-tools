@@ -26,7 +26,7 @@ export class DialogComponent {
   enableIcon:boolean = false;
   // Mixpanel
   activityStartTime = 0;
-  field: any;
+  
   constructor(
     private mixpanelService: MixpanelService,
     private dataShareService: DataShareService, 

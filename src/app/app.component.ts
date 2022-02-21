@@ -128,7 +128,7 @@ export class AppComponent {
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
         document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
-        this.expandSidePane = result.hasOwnProperty('enlargePane')? result['enlargePane'] :this.getPaneClass(result['paneType']);
+        this.expandSidePane = result.hasOwnProperty('expandSidePane')? result['expandSidePane'] :this.getPaneClass(result['paneType']);
         
         if (result['isOpened']) {
           this.paneData = result;
