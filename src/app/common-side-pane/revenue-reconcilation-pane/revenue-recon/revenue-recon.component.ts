@@ -40,7 +40,7 @@ export class RevenueReconComponent implements OnInit {
       this.pageName = changes.contextName.currentValue;
       if (this.pageName === 'Lead') {
         this.service.getLeadReconReport(this.pageId).subscribe(res => {
-          this.totalRevenueData = res.total;
+          this.totalRevenueData = res.totalRevenueData;
           this.monthlyRevenueData = res.monthlyRevenueData;
           this.revenueNumberFormatting();
           setTimeout(() => {
@@ -50,7 +50,7 @@ export class RevenueReconComponent implements OnInit {
         this.getData(this.pageId,'getGoalListByLead');
       } else if(this.pageName === 'Campaign'){
         this.service.getCampaignReconReport(this.pageId).subscribe(res => {
-          this.totalRevenueData = res.total;
+          this.totalRevenueData = res.totalRevenueData;
           this.monthlyRevenueData = res.monthlyRevenueData;
           this.revenueNumberFormatting();
           setTimeout(() => {
