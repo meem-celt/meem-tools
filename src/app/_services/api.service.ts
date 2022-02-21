@@ -891,20 +891,12 @@ export class ApiService {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
   }
 
-  getResponseByUrl(url: string){
-    return this.http.get<any>( this.config.baseUrl + url, { headers: this.headers });
-  }
-
   addGenericComment(data: any) {
     return this.http.post<any>(this.config.genericComments, data, { headers: this.headers });
   }
 
   deleteComment(id: string) {
     return this.http.delete(this.config.genericComments + id + '/', { headers: this.headers });
-  }
-
-  getComments(url: any) {
-    return this.http.get<any>(this.config.baseUrl + url, {headers: this.headers});
   }
   
   lineItemMergeAPI(lineItemId, params = {}) {

@@ -25,13 +25,10 @@ export class ApprovalTabComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Approve';
   approverAction;
-  form:any;
-  fields: any[] = [];
+
   constructor(private apiService: ApiService,
     private dataShare: DataShareService,
-    private utilService: UtilsService,
-    private api: ApiService,
-    private fieldCS: FieldControlService,) { }
+    private utilService: UtilsService) { }
 
   isLeadApproving = false;
 
@@ -45,8 +42,6 @@ export class ApprovalTabComponent implements OnInit {
     }, () => {
       this.getApprovalStatus(this.leadId);
     });
-    this.form = this.fieldCS.toFormGroup([]);
-    this.getFormConfigurations('commentsPane');
   }
 
   getApprovalStatus(leadId) {
@@ -147,17 +142,6 @@ export class ApprovalTabComponent implements OnInit {
     }
   }
 
-  getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
-      if(result.results && result.results.length>0 && result.results[0].fields){
-        this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, result.results[0].fields);
-        this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-      }
-    },(error) => {
-      this.utilService.setErrors(error);
-    });
-  }
-
   openConfirmModal(group, buttonName) {
     switch (buttonName) {
       case ('Approve'): 
@@ -181,7 +165,7 @@ export class ApprovalTabComponent implements OnInit {
       icon: 'icon2-warning',
       title: this.submitText + ' Confirmation',
       message: this.confirmModalText,
-      enableComments: { field: this.fields[0], form: this.form },
+      formName:'commentsPane',
       actions: [
         {
           text: 'Cancel',
@@ -189,7 +173,7 @@ export class ApprovalTabComponent implements OnInit {
           onClick: () => {}
         }, {
           text: this.submitText,
-          enableComments:true,
+          submit:true,
           class: "btn btn-primary sbh-14 btn-lg",
           closeable: false,
           onClick: (event) => {

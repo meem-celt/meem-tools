@@ -9,12 +9,11 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-history-pane',
   templateUrl: './history-pane.component.html',
-  styleUrls: ['./history-pane.component.scss']
 })
 export class HistoryPaneComponent implements OnInit {
   @Output() public closePane = new EventEmitter<boolean>();
-  @Input() enlargeSidePane: boolean;
-  private subject: Subject<any> = new Subject();
+  @Input() expandSidePane: boolean;
+  search: Subject<any> = new Subject();
   currentBreadCrumb: any;
   detailsData: any;
   loaded = false;
@@ -39,7 +38,7 @@ export class HistoryPaneComponent implements OnInit {
     private cdr: ChangeDetectorRef) {
       [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
       this.getPageConfig(); 
-      this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.search.pipe(debounceTime(500)).subscribe(searchTextValue => {
           this.globalSearchTerm = searchTextValue;
       });
   }
@@ -57,7 +56,7 @@ export class HistoryPaneComponent implements OnInit {
   }
 
   onValueChanges(e: any) {
-    this.subject.next(e.target.value);
+    this.search.next(e.target.value);
   } 
 
   enableGlobalSearch(event){
@@ -89,7 +88,7 @@ export class HistoryPaneComponent implements OnInit {
     }
     if(!currentData['content_type_id'] && currentData.hasOwnProperty('url')){
       let url = currentData['url'] + currentData['id'] + '/' + '?fields=id,content_type_id,content_type_name';
-      this.service.getResponseByUrl(url).subscribe(result => {
+      this.service.getBaseURL(url).subscribe(result => {
         this.detailsData['content_type_id'] = result['content_type_id'];
         this.detailsData['content_type_name'] = result['content_type_name'];
         this.currentBreadCrumb = this.detailsData;

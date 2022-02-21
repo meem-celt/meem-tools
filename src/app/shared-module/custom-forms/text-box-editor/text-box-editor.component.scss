@@ -11,30 +11,18 @@ input:focus::placeholder {
 .form-control {
     // height: unset;
     color: $navbar_bg !important;
-}
-
-::placeholder {
-    color: $cove-gray !important;
+    height: 88px;
+    color: $navbar_bg !important;
 }
 
 .inside .form-control {
     border-left: none;
 }
 
-.input-group-text {
-    background-color: transparent;
-    border: solid 1px #8990ad;
-}
-
 label {
     color: $slate-gray-title;
 }
 
-.form-control {
-    // height: unset;
-    color: $navbar_bg !important;
-    height: 88px;
-}
 
 .input-group-prepend {
     .input-group-text {
@@ -44,27 +32,6 @@ label {
         border-bottom-left-radius: 6px;
         border-top-left-radius: 6px;
     }
-}
-
-/* Chrome, Safari, Edge, Opera */
-input::-webkit-outer-spin-button,
-input::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-}
-
-/* Firefox */
-input[type="number"] {
-    -moz-appearance: textfield;
-}
-
-input:not(:placeholder-shown) {
-    color: $dark-gray !important;
-}
-
-input:disabled,
-input[disabled] {
-    cursor: not-allowed !important;
 }
 
 /* Chrome, Safari, Edge, Opera */
@@ -99,10 +66,6 @@ textarea {
     outline: none;
 }
 
-.editor:focus-within {
-    border: 1px solid #228cff !important;
-  }
-
 .text-editor {
     font-size: 12px;
 	color: #2f325a;
@@ -115,16 +78,18 @@ textarea {
     border: 1px solid #838BAA;
     border-radius: 6px;
     padding: 10px;
+    &:focus-within {
+    border: 1px solid #228cff !important;
+  }
 }
 
 .editor-elements {
     margin-right: 20px;
     font-size: 16px;
     color: #8990AD;
-}
-
-.editor-elements:hover {
-    color: black;
+    &:hover {
+        color: black;
+    }
 }
 
 .italic {

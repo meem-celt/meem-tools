@@ -1,6 +1,5 @@
 class Action {
     text: string;
-    enableComments?:boolean;
     onClick?: Function;
     class: string;
     closeable?: boolean;
@@ -17,5 +16,4 @@ export class DialogModel {
     formName?: string;
     id?: string;
     duplicateData?: boolean;
-    enableComments?: any;
 }

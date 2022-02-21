@@ -8,7 +8,6 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 @Component({
   selector: 'app-comment-button',
   templateUrl: './comment-button.component.html',
-  styleUrls: ['./comment-button.component.scss']
 })
 export class CommentButtonComponent implements OnInit {
   comments: any;
@@ -26,8 +25,7 @@ export class CommentButtonComponent implements OnInit {
           [this.activeUrl, this.id] = Utility.getIdAndUrl(event.url.split("?")[0]);
            this.toggleCommentsButton();
         }
-    });
-
+      });
   }
 
   ngOnInit(): void {
@@ -37,11 +35,11 @@ export class CommentButtonComponent implements OnInit {
   }
 
   openCommentsPane() {
-    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, enlargePane:this.enlargePane, paneType: 'HitoryPane', globalName:"Comments" });
+    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, enlargePane:this.enlargePane, paneType: 'HistoryPane', globalName:"Comments" });
   }
 
   toggleCommentsButton() {
-    this.pageConfig.getButtonConfig(this.buttonConfig).subscribe(async result => {
+    this.pageConfig.getButtonConfig(this.buttonConfig).subscribe(result => {
       let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
       if (config && config.type) {
         this.config = config;

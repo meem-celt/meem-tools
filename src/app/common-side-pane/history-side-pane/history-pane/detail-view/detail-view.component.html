@@ -33,7 +33,7 @@
         </div>
     </div>
     <div *ngIf="views && selectedOption && selectedOption['name'] === 'commentsForThis'">
-        <app-comments [enlargeSidePane]="enlargeSidePane" [tab]="selectedOption['tab']" [detailsData]="detailsData"></app-comments>
+        <app-comments [expandSidePane]="expandSidePane" [tab]="selectedOption['tab']" [detailsData]="detailsData"></app-comments>
     </div>
     <div *ngFor="let assoc of associationTabs;">
         <div *ngIf="views && selectedOption && selectedOption['name'] === assoc.name">

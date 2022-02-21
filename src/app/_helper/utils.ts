@@ -39,6 +39,19 @@ export class Utility {
     return url.replace(/\(/g, "%5C%28").replace(/\)/g, "%5C%29").replace(/\%5B/g, "%5C%5B").replace(/\%5D/g, "%5C%5D").replace(/\%7B/g, "%5C%7B").replace(/\%7D/g, "%5C%7D").replace(/\./g, "%5C%2E");
   }
 
+  static convertStrToHexColorCode(str: string) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    let colour = '#';
+    for (let i = 0; i < 3; i++) {
+      var value = (hash >> (i * 8)) & 0xFF;
+      colour += ('00' + value.toString(16)).substr(-2);
+    }
+    return colour;
+  }
+
   static calculateMetadataTableWidth(count) {
     let width = 'pl-0 ';
     if (count >= 12 && count <= 14) {

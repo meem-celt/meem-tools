@@ -7,7 +7,7 @@ import { debounceTime } from 'rxjs/operators';
   templateUrl: './text-box-editor.component.html',
   styleUrls: ['./text-box-editor.component.scss']
 })
-export class TextBoxEditorComponent implements OnInit {
+export class TextBoxEditorComponent {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() rowForm;
@@ -25,9 +25,6 @@ export class TextBoxEditorComponent implements OnInit {
       comment: new FormControl()
     });
    }
-
-  ngOnInit(): void {
-  }
 
   ngOnChanges(changes:SimpleChanges){
     if(changes.reset && changes.reset.currentValue){
@@ -53,11 +50,6 @@ export class TextBoxEditorComponent implements OnInit {
       }
     }, 0);
 
-    this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
-      if (res !== undefined || res !== null) {
-       
-      }
-    });
     this.cdr.detectChanges();
   }
 

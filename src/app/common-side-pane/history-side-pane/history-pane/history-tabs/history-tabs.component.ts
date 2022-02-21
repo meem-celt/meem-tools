@@ -18,7 +18,7 @@ export class HistoryTabsComponent {
   @Input() flag: boolean;
   @Input() public activeUrl: string;
   @Input() public urlId: string;
-  @Input() enlargeSidePane: boolean; 
+  @Input() expandSidePane: boolean; 
   @Input() globalSearchTerm:string;
   @Output() detailData = new EventEmitter<{}>();
   @Output() pop = new EventEmitter<{}>();

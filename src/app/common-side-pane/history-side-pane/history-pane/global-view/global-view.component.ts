@@ -13,12 +13,12 @@ export class GlobalViewComponent {
   @Input() globalUrl: string;
   @Input() objectType: string;
   @Input() tabData: any;
-  @Input() enlargeSidePane: any;
+  @Input() expandSidePane: any;
   @Input() breadCrumbTitle:string;
   @Input() globalSearchTerm:string;
   searchUrl:string;
   currentSearchUrl:string;
-  gloabalData = [];
+  globalData = [];
   loaded = false;
   scrollLoader = false;
   @Output() public detailData = new EventEmitter<{}>();
@@ -35,8 +35,8 @@ export class GlobalViewComponent {
       if (changes.globalUrl.currentValue.includes('search')) {
         this.search = true;
       }
-      this.gloabalData = [];
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.enlargeSidePane? 80 : 85 });
+      this.globalData = [];
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
       this.getGlobalData();
     }
     if(changes.hasOwnProperty('globalSearchTerm') && changes.globalSearchTerm.currentValue){
@@ -85,7 +85,7 @@ export class GlobalViewComponent {
         changeHistory = this.currentSearchUrl ? this.currentSearchUrl : this.globalUrl;
       }
 
-      this.api.getResponseByUrl(changeHistory).subscribe(result => {
+      this.api.getBaseURL(changeHistory).subscribe(result => {
         if (result && result.results && result.results.length > 0) {
           if (this.tabData && this.tabData.meta && this.tabData.meta.hasOwnProperty('changeParamName')) {
             result.results = result.results.map(ele => {
@@ -101,16 +101,16 @@ export class GlobalViewComponent {
           }
 
           if (this.search) {
-            this.gloabalData = result.results;
+            this.globalData = result.results;
             this.startHistory = 0;
           } else {
-            this.gloabalData = this.gloabalData.concat(result.results);
+            this.globalData = this.globalData.concat(result.results);
             this.startHistory += result.results.length;
           }
 
         } else {
           if (this.search) {
-            this.gloabalData = [];
+            this.globalData = [];
             this.startHistory = 0;
           }
         }

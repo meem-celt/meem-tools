@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -13,7 +14,7 @@ export class CommentsComponent implements OnInit {
   @ViewChild('scrollMe') private myScrollContainer: ElementRef;
   @Input() tab: any;
   @Input() detailsData: any;
-  @Input() enlargeSidePane: any;
+  @Input() expandSidePane: any;
   resetField=false;
   fields: any[] = [];
   comments: any[] = [];
@@ -43,7 +44,7 @@ export class CommentsComponent implements OnInit {
    
   ngOnChanges(changes: SimpleChanges) {
     if (changes.tab.currentValue) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.enlargeSidePane ? 80 : 85 });
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
       this.loaded = false;
       this.getCommments();
     }
@@ -86,10 +87,10 @@ export class CommentsComponent implements OnInit {
   }
 
   getCommments() {
-    this.api.getComments(this.tab.countEndPoint).subscribe((result)=>{
+    this.api.getBaseURL(this.tab.countEndPoint).subscribe((result)=>{
       this.comments = result;
       this.comments.forEach(element => {
-        element['background_color'] = this.convertStrToHexColorCode(element['user_name']);
+        element['background_color'] = Utility.convertStrToHexColorCode(element['user_name']);
         element['logo'] = element['logo']?element['logo']:'';
       });
       this.dataShare.setLoaderState({ loading: false });
@@ -97,19 +98,6 @@ export class CommentsComponent implements OnInit {
     },(error)=>{
       this.dataShare.setLoaderState({ loading: false });
     })
-  }
-
-  convertStrToHexColorCode(str: string) {
-    let hash = 0;
-    for (let i = 0; i < str.length; i++) {
-      hash = str.charCodeAt(i) + ((hash << 5) - hash);
-    }
-    let colour = '#';
-    for (let i = 0; i < 3; i++) {
-      var value = (hash >> (i * 8)) & 0xFF;
-      colour += ('00' + value.toString(16)).substr(-2);
-    }
-    return colour;
   }
 
   scrollToBottom(): void {
@@ -148,7 +136,7 @@ export class CommentsComponent implements OnInit {
       }
       if (data) {
         this.api.addGenericComment(data).subscribe((result: any) => {
-          result['background_color'] = this.convertStrToHexColorCode(result['user_name']);;
+          result['background_color'] = Utility.convertStrToHexColorCode(result['user_name']);;
           result['logo'] = result['logo'] ? result['logo'] : this.user['logo'] ? this.user['logo'] : '';
           this.disableScrollDown = false;
           this.reset();

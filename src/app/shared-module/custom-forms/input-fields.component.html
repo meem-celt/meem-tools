@@ -31,7 +31,7 @@
         <app-contact-field *ngSwitchCase="'contact'" [fields]="fields" [form]="form"></app-contact-field>
         <app-boolean-checkbox *ngSwitchCase="'booleanCheckbox'" [fields]="fields" [form]="form"></app-boolean-checkbox>
         <app-checkbox *ngSwitchCase="'checkbox'" [fields]="fields" [form]="form"></app-checkbox>
-        <app-text-box-editor [reset]="reset" *ngSwitchCase="'textboxEditor'" [fields]="fields" [form]="form"></app-text-box-editor>
+        <app-text-box-editor *ngSwitchCase="'textboxEditor'" [reset]="reset" [fields]="fields" [form]="form"></app-text-box-editor>
         <app-percentage-calculator *ngSwitchCase="'percentageCalculator'" [fields]="fields" [form]="form"></app-percentage-calculator>
     </div>
 </div>

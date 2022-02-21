@@ -34,7 +34,7 @@ export class ChangeHistoryButtonComponent implements OnInit {
   }
 
   openHistoryPane() {
-    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, paneType: 'HitoryPane',globalName:"Change history" });
+    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, paneType: 'HistoryPane',globalName:"Change history" });
   }
 
   toggleHistoryButton() {

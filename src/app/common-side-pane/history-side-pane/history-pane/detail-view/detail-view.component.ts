@@ -19,7 +19,7 @@ export class DetailViewComponent {
   @Input() buttonConfig: any;
   @Input() tab: any;
   @Input() associationTab: string;
-  @Input() enlargeSidePane: any;
+  @Input() expandSidePane: any;
   @Output() detailData = new EventEmitter<{}>();
   private subject: Subject<any> = new Subject();
   data: any;
@@ -62,7 +62,7 @@ export class DetailViewComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.enlargeSidePane? 80 : 85 });
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
       this.loaded = false;
       if(!this.associationTab){
         this.associationTab = this.tab ? (this.tab['meta'] ? this.tab['meta']['associationTab'] : '') : '';
@@ -97,7 +97,7 @@ export class DetailViewComponent {
   }
 
   getData(url: string) {
-    this.service.getResponseByUrl(url).subscribe(result => {
+    this.service.getBaseURL(url).subscribe(result => {
       this.data = result.changelog;
       this.historyLog = [];
       this.data.map((item: any) => {
