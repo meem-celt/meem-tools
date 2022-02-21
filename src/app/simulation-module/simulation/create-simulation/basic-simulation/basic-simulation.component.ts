@@ -552,6 +552,19 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     this.isAutopopulatingDataInProcess = false;
     this.dataShare.setLoaderState({ loading: false });
   }
+ 
+  checkIfTargetingValid() {
+    let isTargetingInValid = false;
+    if (this.wizardData && this.wizardData[0] && this.wizardData[0]['meta']) {
+      if (this.wizardData[0].meta['checkValidityForTargeting']) {
+        if (this.simulationTargetingData &&  Object.keys(this.simulationTargetingData).length === 0) {
+          isTargetingInValid = true;
+          return isTargetingInValid;
+        }
+      }
+    }
+    return isTargetingInValid;
+  }
 
   ngOnDestroy() {
     if (this.changeTypeListnerSubscriber) { this.changeTypeListnerSubscriber.unsubscribe(); }
