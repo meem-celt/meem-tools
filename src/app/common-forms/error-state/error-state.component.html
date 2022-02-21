@@ -1,5 +1,6 @@
 <div 
-    *ngIf="fieldControl && fieldControl.invalid" 
+    *ngIf="fieldControl && fieldControl.errors &&
+    (fieldControl.invalid || fieldControl.disabled)"
     [ngClass]="rowForm ? 'pos-absolute' : ''"
     class="text-danger text-capitaliaze t-12 mt-2">
     <div *ngIf="fieldControl.errors.minlength">

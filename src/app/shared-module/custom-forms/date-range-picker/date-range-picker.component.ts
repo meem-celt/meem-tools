@@ -126,6 +126,7 @@ export class DateRangePickerComponent implements AfterViewInit {
      });
     this.setByDefaultValue();
     this.disableFieldOnUpdate();
+    this.checkIfTimeSelectedAlreadyPast();
     this.cdr.detectChanges();
   }
 
@@ -252,6 +253,28 @@ export class DateRangePickerComponent implements AfterViewInit {
         this.setDisabledValue();
       }
     });
+  }
+
+  checkIfTimeSelectedAlreadyPast() {
+    if (this.fields.metaData && this.fields.metaData['checkIfTimeSelectedAlreadyPast']) {
+      const meta = this.fields.metaData['checkIfTimeSelectedAlreadyPast'];
+      const lookUpKey = this.fields.metaData['checkIfTimeSelectedAlreadyPast']['lookUpKey'];
+      if (lookUpKey) {
+        this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
+          const val = this.form.controls[this.fields.key].value;
+          if (val) {
+            const startDate = val.split(',')[0];
+            if (meta['checkIfStartDateInPast']) {
+              if (new Date().getTime() - new Date(startDate).getTime() >= 0) {
+                this.form.controls[this.fields.key].setErrors({ 'incorrect': true, 'customError': meta['errorMessage'] });
+              } else {
+                this.form.controls[this.fields.key].setErrors(null);
+              }
+            }
+          }
+        });
+      }
+    }
   }
 
   get isSameComponent() {
