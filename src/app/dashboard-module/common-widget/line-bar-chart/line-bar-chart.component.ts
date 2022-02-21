@@ -7,8 +7,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-line-bar-chart',
-  templateUrl: './line-bar-chart.component.html',
-  styleUrls: ['./line-bar-chart.component.scss']
+  templateUrl: './line-bar-chart.component.html'
 })
 export class LineBarChartComponent implements OnInit {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
@@ -47,12 +46,19 @@ export class LineBarChartComponent implements OnInit {
       trigger: 'axis',
       backgroundColor: '#11131e',
       borderWidth: 0,
-      formatter: (item: any) => {
-        console.log(item[0]);
-        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3">';
-        test += item[0].value + ' ' + this.maxValue.symbol + '</span></div><div class="d-flex align-items-center"><div>';
-        test += '<span class="oval mr-2" style="background-color: ' + item[0].color + ';"></span></div>';
-        test += '<div class="sub-text l-color text-uppercase">' + item[0].name + '</div></div></div>';
+      formatter: (items: any) => {
+        let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
+        test += items[0].name + '</span></div><div class="d-flex align-items-center">';
+        test += '<div class="d-flex flex-column align-items-center pr-3">';
+        for (let i = 0; i < items.length; i++) {
+          test += '<div class="d-flex align-items-center"><div><span class="oval mr-2" style="background-color: ' + items[i].color + ';">';
+          test += '</span></div><div class="sub-text l-color text-uppercase">' + items[i].seriesName + '</div></div>';
+        }
+        test += '<div class="d-flex flex-column align-items-center">';
+        for (let j = 0; j < items.length; j++) {
+          test += '<div class="sub-text w-color text-uppercase">' + items[j].value + ' ' + this.maxValue.symbol + '</div>';
+        }
+        test += '</div></div></div>';
         return test;
       },
       position: (point, params, dom, rect, size) => {
@@ -126,17 +132,10 @@ export class LineBarChartComponent implements OnInit {
         }
       }
     },
-    series: [
-      {
-        type: 'line',
-        data: [],
-        lineStyle: {
-          color: '#19d27e',
-          width: 4
-        }
-      }
-    ]
+    series: []
   };
+  lineSeries: any;
+  barSeries: any;
 
   // Mixpanel
   startTime: number;
@@ -145,11 +144,20 @@ export class LineBarChartComponent implements OnInit {
   constructor(private apiService: ApiService, private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
+    this.lineSeries = {
+      type: 'line',
+      smooth: !!this.cardData.chart_meta['smooth'],
+      showSymbol: false,
+      symbol: 'circle',
+      symbolSize: 10
+    };
+    this.barSeries = {
+      type: 'bar'
+    };
     if (this.type == 'Line') {
       Object.assign(this.chartOption.tooltip, {
         axisPointer: {
           lineStyle: {
-            color: '#228cff',
             type: 'solid'
           }
         }
@@ -157,18 +165,7 @@ export class LineBarChartComponent implements OnInit {
       Object.assign(this.chartOption.xAxis, {
         boundaryGap: false
       });
-      Object.assign(this.chartOption.series[0], {
-        smooth: !!this.cardData.chart_meta['smooth'],
-        showSymbol: false,
-        symbol: 'circle',
-        symbolSize: 10,
-        itemStyle: {
-          color: '#19d27e',
-          borderColor: 'white',
-          borderWidth: 4
-        }
-      });
-    } else if (this.type == 'Bar') {
+    } else {
       Object.assign(this.chartOption.tooltip, {
         axisPointer: {
           type: 'shadow',
@@ -178,18 +175,12 @@ export class LineBarChartComponent implements OnInit {
           }
         }
       });
-      Object.assign(this.chartOption.series[0], {
-        type: 'bar',
-        itemStyle: {
-          color: '#19d27e'
-        }
-      });
     }
-    Object.assign(this.chartOption.series[0], {
-      name: this.cardData.title
+    let metrics = [];
+    this.cardData.chart_meta.metrics.forEach((element: any) => {
+      metrics.push(element.key);
     });
-    this.metric = this.cardData.chart_meta.metric;
-    this.params.report_parameters.metrics.push(this.metric);
+    this.params.report_parameters.metrics = [...metrics];
     this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -2)))).split('T')[0];
     this.params.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(endOfYear(addYears(new Date(), -2)))).split('T')[0];
     this.getData();
@@ -199,35 +190,78 @@ export class LineBarChartComponent implements OnInit {
     this.startTime = new Date().getTime();
     this.resultArrived = false;
     this.resultsArrivedEvent.emit(false);
-    this.chartOption.series[0].data = [];
-    this.apiService.postBaseURL(this.cardData.dataURL, this.params).subscribe(result => {
+    this.chartOption.series = [];
+    this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       let allArray = [];
-      result = this.reduceResponse(result);
-      result.forEach((element: any) => {
-        allArray.push(element[this.metric + '__sum']);
+      result.forEach((row: any) => {
+        this.cardData.chart_meta.metrics.forEach((element: any) => {
+          allArray.push(row[element.key + '__sum']);
+        });
       });
       this.maxValue = Math.max.apply(null, allArray);
       this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, 'en-US');
+      this.cardData.chart_meta.metrics.forEach((element: any) => {
+        let series = Object.assign({}, ((this.type === 'Line' || element.chart === 'Line') ? this.lineSeries : this.barSeries));
+        Object.assign(series, {
+          name: element.name,
+          data: []
+        });
+        if (series.type == 'line') {
+          Object.assign(series, {
+            itemStyle: {
+              color: element.color,
+              borderColor: 'white',
+              borderWidth: 4
+            },
+            lineStyle: {
+              color: element.color,
+              width: 4
+            }
+          });
+        } else {
+          Object.assign(series, {
+            itemStyle: {
+              color: element.color
+            },
+            lineStyle: {
+              color: element.color
+            }
+          });
+        }
+        Object.assign(series.itemStyle, {
+          color: element.color
+        });
+        Object.assign(series.lineStyle, {
+          color: element.color
+        });
+        for (let i = 0; i < differenceInMonths(addDays(endOfYear(addYears(new Date(), -2)), 1), startOfYear(addYears(new Date(), -2))); i++) {
+          let value = result.find(el => el['monthly'] == Utility.toISOLocal(addMonths(startOfYear(addYears(new Date(), -2)), i)).split('T')[0]);
+          if (value) {
+            series.data.push(this.formatValue(value[element.key + '__sum']));
+          } else {
+            series.data.push(0);
+          }
+        }
+        this.chartOption.series.push(series);
+      });
       for (let i = 0; i < differenceInMonths(addDays(endOfYear(addYears(new Date(), -2)), 1), startOfYear(addYears(new Date(), -2))); i++) {
         let month = addMonths(startOfYear(addYears(new Date(), -2)), i);
         this.chartOption.xAxis.data.push(format(month, "MMM '\''") + format(month, "yy"));
-        let value = result.find(el => el['monthly'] == Utility.toISOLocal(addMonths(startOfYear(addYears(new Date(), -2)), i)).split('T')[0]);
-        if (value) {
-          this.chartOption.series[0].data.push(this.formatValue(value[this.metric + '__sum']));
-        } else {
-          this.chartOption.series[0].data.push(0);
-        }
       }
-      setTimeout(() => {
-        this.resultArrived = true;
-        this.resultEmpty = false;
-        this.resultsArrivedEvent.emit(true);
-        this.emptyEvent.emit(false);
-        this.loadedEvent.emit(true);
-      }, 500);
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
+      this.resultsArrived(false);
+    }, error => {
+      this.resultsArrived(true);
     });
+  }
+
+  resultsArrived(empty: boolean) {
+    this.resultEmpty = empty;
+    this.emptyEvent.emit(empty);
+    this.resultArrived = true;
+    this.resultsArrivedEvent.emit(true);
+    this.loadedEvent.emit(true);
+    this.endTime = new Date().getTime();
+    this.mixpanelWidgetEvent();
   }
 
   formatValue(value: number) {

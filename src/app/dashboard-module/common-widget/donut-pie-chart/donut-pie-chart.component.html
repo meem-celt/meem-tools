@@ -8,17 +8,17 @@
                         Total: 
                     </div>
                     <div class="m-0 w-color pt-1 ml-1" [ngClass]="cardData.card_type_name == 'A2V' ? 't-20' : 't-14'">
-                        <span>{{ values[value.key + keySuffix] }}</span>
+                        <span>{{ values[value.key] }}</span>
                     </div>
                 </div>
             </ng-container>
         </div>
         <div class="px-0 py-0 d-flex justify-content-around" [ngClass]="cardData.card_type_name == 'A2V' ? 'pb-2' : 'flex-column col-6'">
-            <ng-container *ngFor="let value of cardData.chart_meta.values; let i = index">
+            <ng-container *ngFor="let value of cardData.chart_meta.metrics; let i = index">
                 <div *ngIf="!value.center" class="m-0 d-flex flex-column flex-basis-0 flex-grow-1" 
                     [ngClass]="cardData.card_type_name == 'A2V' ? '' : (i != 0 ? 'pt-2' : '')">
                     <div class="m-0 t-14 w-color">
-                        <span class="ml-3">{{ values[value.key + keySuffix] }}</span>
+                        <span class="ml-3">{{ values[value.key] }}</span>
                     </div>
                     <div class="d-flex align-items-center">
                         <div>

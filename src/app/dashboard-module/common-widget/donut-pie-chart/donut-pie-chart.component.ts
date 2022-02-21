@@ -3,14 +3,13 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, startOfMonth, addMonths } from 'date-fns';
+import { toDate, addYears, startOfYear, endOfYear } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { EChartsOption } from 'echarts';
 
 @Component({
   selector: 'app-donut-pie-chart',
-  templateUrl: './donut-pie-chart.component.html',
-  styleUrls: ['./donut-pie-chart.component.scss']
+  templateUrl: './donut-pie-chart.component.html'
 })
 export class DonutPieChartComponent implements OnInit {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
@@ -22,7 +21,6 @@ export class DonutPieChartComponent implements OnInit {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
-  keySuffix = '';
   values = {};
   params = {
     'report_parameters': {
@@ -34,7 +32,7 @@ export class DonutPieChartComponent implements OnInit {
     }
   };
   maxValue: any;
-  colors = ['#7b40ff', '#acacb5', '#fc4dc5'];
+  colors = [];
   chartOption: EChartsOption = {
     tooltip: {
       trigger: 'item',
@@ -78,7 +76,7 @@ export class DonutPieChartComponent implements OnInit {
     },
     series: [
       {
-        name: 'Inventory',
+        name: '',
         type: 'pie',
         radius: '80%',
         label: {
@@ -112,22 +110,21 @@ export class DonutPieChartComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.chartOption.series[0].name = this.cardData.title;
     if (this.type == 'Donut') {
       this.chartOption.series[0].radius = ['65%', '90%'];
     } else if (this.type == 'Pie') {
       this.chartOption.series[0].radius = '80%';
     }
-    if (this.cardData.chart_meta.keySuffix) {
-      this.keySuffix = this.cardData.chart_meta.keySuffix;
-    }
     let metrics = [];
-    this.cardData.chart_meta.values.forEach((element: any) => {
-      this.values[element.key + this.keySuffix] = '0';
+    this.cardData.chart_meta.metrics.forEach((element: any) => {
+      this.values[element.key] = '0';
       metrics.push(element.key);
+      this.colors.push(element.color);
     });
     this.params.report_parameters.metrics = [...metrics];
-    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(addMonths(new Date(), -8)))).split('T')[0];
-    this.params.report_parameters.date_range.end_date = addMonths(new Date(), -8).toISOString().split('T')[0];
+    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -2)))).split('T')[0];
+    this.params.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(endOfYear(addYears(new Date(), -2)))).split('T')[0];
     this.getData();
   }
 
@@ -136,57 +133,49 @@ export class DonutPieChartComponent implements OnInit {
     this.resultArrived = false;
     this.resultsArrivedEvent.emit(false);
     this.chartOption.series[0].data = [];
-    this.apiService.postBaseURL(this.cardData.dataURL, this.params).subscribe(result => {
-      setTimeout(() => {
-        if (Array.isArray(result) && result.length === 0) {
-          this.resultEmpty = true;
-          this.emptyEvent.emit(true);
-        } else {
-          // if (typeof result === "object" && !Array.isArray(result) && result !== null) {
-          //   result = [result];
-          // }
-          // result = result[0];
-          let result = {"inventory__sum": 48640845, "unfilled__sum": 9966526, "impressions__sum": 38021421, "unconverted_code_serves__sum": 652898};
-          this.cardData.chart_meta.values.forEach((element: any) => {
-            let key = element.key + this.keySuffix;
-            this.values[key] = Math.abs(result[key]);
-          });
-    
-          let allArray = [];
-          this.cardData.chart_meta.values.forEach((element: any) => {
-            let key = element.key + this.keySuffix;
-            allArray.push(Math.abs(result[key]));
-          });
-          this.maxValue = Math.max.apply(null, allArray);
-          this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, 'en-US');
-          this.cardData.chart_meta.values.forEach((element: any) => {
-            let key = element.key + this.keySuffix;
-            this.values[key] = this.formatValue(this.values[key]);
-            if (result.hasOwnProperty(key) && parseInt(result[key]) != 0) {
-              if (!element.center) {
-                this.chartOption.series[0].data.push({ 'name': element.name, 'value': Math.abs(result[key]) });
-              } else if (this.type == 'Donut') {
-                this.chartOption.series[0].label = {
-                  color: '#FFF',
-                  fontSize: this.cardData.card_type_name == 'A2V' ? '24' : '14',
-                  position: 'center',
-                  formatter: () => {
-                    return this.values[key];
-                  },
-                }
-              }
-            }
-          });
-          this.resultEmpty = false;
-          this.emptyEvent.emit(false);
+    this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+      result = result[0];
+      this.cardData.chart_meta.metrics.forEach((element: any) => {
+        this.values[element.key] = Math.abs(result[element.key + '__sum']);
+      });
+      let allArray = [];
+      this.cardData.chart_meta.metrics.forEach((element: any) => {
+        allArray.push(Math.abs(result[element.key + '__sum']));
+      });
+      this.maxValue = Math.max.apply(null, allArray);
+      this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, 'en-US');
+      this.cardData.chart_meta.metrics.forEach((element: any) => {
+        this.values[element.key] = this.formatValue(this.values[element.key]);
+        if (result[element.key + '__sum'] === null) {
+          result[element.key + '__sum'] = 0
         }
-        this.resultArrived = true;
-        this.resultsArrivedEvent.emit(true);
-        this.loadedEvent.emit(true);
-      }, 500);
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
-    })
+        if (!element.center) {
+          this.chartOption.series[0].data.push({ 'name': element.name, 'value': Math.abs(result[element.key + '__sum']) });
+        } else if (this.type == 'Donut') {
+          this.chartOption.series[0].label = {
+            color: '#FFF',
+            fontSize: this.cardData.card_type_name == 'A2V' ? '24' : '14',
+            position: 'center',
+            formatter: () => {
+              return this.values[element.key];
+            },
+          }
+        }
+      });
+      this.resultsArrived(false);
+    }, error => {
+      this.resultsArrived(true);
+    });
+  }
+
+  resultsArrived(empty: boolean) {
+    this.resultEmpty = empty;
+    this.emptyEvent.emit(empty);
+    this.resultArrived = true;
+    this.resultsArrivedEvent.emit(true);
+    this.loadedEvent.emit(true);
+    this.endTime = new Date().getTime();
+    this.mixpanelWidgetEvent();
   }
 
   formatValue(value: number) {
@@ -195,6 +184,6 @@ export class DonutPieChartComponent implements OnInit {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title ? this.cardData.title : '', false, this.startTime, this.endTime);
+    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime);
   }
 }

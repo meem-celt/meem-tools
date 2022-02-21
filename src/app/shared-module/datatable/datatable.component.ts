@@ -69,6 +69,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   end: number;
   page: number = 1;
   normalLimit = 10;
+  totalWidth: number;
 
   next: boolean;
   previous: boolean;
@@ -327,6 +328,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     let screenWidth = window.screen.availWidth;
+    this.totalWidth = 0;
     this.columns.forEach(column => {
       if (column.name == this.lastColumnName) {
         column['min-width'] = column.width;
@@ -350,7 +352,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         else
           column.width = column.width * 0.625;
       }
-    })
+      if (this.insideChart) {
+        this.totalWidth += (column.name == this.lastColumnName ? column['min-width'] : column.width);
+      }
+    });
   }
 
   getUserId() {
