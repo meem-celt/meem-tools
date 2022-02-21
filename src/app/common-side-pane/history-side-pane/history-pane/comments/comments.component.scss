@@ -1,3 +1,5 @@
+@import 'voiro-color';
+
 .oval {
     min-width: 30px;
     max-width: 30px;
@@ -6,17 +8,40 @@
 }
 
 .comments {
-    height: 370px;
-    max-height: 370px;
+    height: 400px;
+    max-height: 400px;
     overflow: auto;
 }
 
 .comment {
-    margin-left: 37px;
+    margin-left: 52px;
     margin-top: -8px;
+    width: 82%;
 }
 
 .hr {
-    border:1px solid #E9E9EB;
-    margin-left: 7%;
+    border:1px solid #F0F0F0;
+    margin-left: 11%;
+}
+
+.s-color {
+    color:$slate-gray !important
+}
+
+.isolate:hover {
+    background-color: #228CFF1A !important;
+}
+
+.actions {
+    display: none;
+    opacity: 0;
+    transition: visibility 0s, opacity 0.5s linear;
+}
+  
+.isolate:hover > div >.actions {
+    display: block;
+    opacity: 1;
+    &:hover {
+        color: $primary-blue !important;
+    }
 }

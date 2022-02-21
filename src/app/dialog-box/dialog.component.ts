@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, SimpleChanges, ViewChild } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormGroup } from '@angular/forms';
@@ -6,6 +6,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 
 @Component({
   selector: 'dialog-box',
@@ -20,10 +21,11 @@ export class DialogComponent {
   submit = 0;
   form: FormGroup;
   formConfig: any;
-
+  enableComments:boolean = false;
+  comment: string;
   // Mixpanel
   activityStartTime = 0;
-
+  field: any;
   constructor(
     private mixpanelService: MixpanelService,
     private dataShareService: DataShareService, 
@@ -39,6 +41,12 @@ export class DialogComponent {
             this.modalRef.hide();
           }
         } else {
+          this.enableComments = dialog['enableComments'] ? true : false;
+          if(this.enableComments){
+            this.field = dialog['enableComments']['field'];
+            this.form = dialog['enableComments']['form'];
+            this.onChanges();
+          }
           this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
@@ -51,6 +59,13 @@ export class DialogComponent {
           }, 50);
         }
       }
+    });
+    
+  }
+
+  onChanges(): void {
+    this.form.valueChanges.subscribe(val => {
+     this.comment = val;
     });
   }
 
@@ -68,7 +83,7 @@ export class DialogComponent {
     if (action.submit) {
       this.submit++;
     } else if (typeof action.onClick === 'function') {
-      action.onClick();
+      this.enableComments?action.onClick(this.comment):action.onClick();
     }
   }
 

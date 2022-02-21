@@ -3,6 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 
 @Component({
   selector: 'app-approval-tab',
@@ -24,10 +25,13 @@ export class ApprovalTabComponent implements OnInit {
   cancelText = 'Cancel';
   submitText = 'Approve';
   approverAction;
-
+  form:any;
+  fields: any[] = [];
   constructor(private apiService: ApiService,
     private dataShare: DataShareService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private api: ApiService,
+    private fieldCS: FieldControlService,) { }
 
   isLeadApproving = false;
 
@@ -41,6 +45,8 @@ export class ApprovalTabComponent implements OnInit {
     }, () => {
       this.getApprovalStatus(this.leadId);
     });
+    this.form = this.fieldCS.toFormGroup([]);
+    this.getFormConfigurations('commentsPane');
   }
 
   getApprovalStatus(leadId) {
@@ -81,12 +87,15 @@ export class ApprovalTabComponent implements OnInit {
     this.isApprovalStateOpen[i] = $event;
   }
 
-  approveOrRejectLead() {
+  approveOrRejectLead(appendData?:any) {
     if (this.approverGroup) {
       const approver = this.approverArr.filter(approver => approver.group_name === this.approverGroup);
       if (approver && approver[0].approver_id) {
         let data = {
           "approver_id": approver[0].approver_id,
+        }
+        if (appendData) {
+          data['comment'] = appendData.comments ? appendData.comments : '';
         }
         if (this.approverAction === 'Approve') {
           data['approve'] = true;
@@ -138,9 +147,20 @@ export class ApprovalTabComponent implements OnInit {
     }
   }
 
+  getFormConfigurations(formName): void {
+    this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
+      if(result.results && result.results.length>0 && result.results[0].fields){
+        this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, result.results[0].fields);
+        this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+      }
+    },(error) => {
+      this.utilService.setErrors(error);
+    });
+  }
+
   openConfirmModal(group, buttonName) {
     switch (buttonName) {
-      case ('Approve'):
+      case ('Approve'): 
         this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Approve';
         this.approverAction = 'Approve';
@@ -161,6 +181,7 @@ export class ApprovalTabComponent implements OnInit {
       icon: 'icon2-warning',
       title: this.submitText + ' Confirmation',
       message: this.confirmModalText,
+      enableComments: { field: this.fields[0], form: this.form },
       actions: [
         {
           text: 'Cancel',
@@ -168,10 +189,11 @@ export class ApprovalTabComponent implements OnInit {
           onClick: () => {}
         }, {
           text: this.submitText,
+          enableComments:true,
           class: "btn btn-primary sbh-14 btn-lg",
           closeable: false,
-          onClick: () => {
-            this.approveOrRejectLead();
+          onClick: (event) => {
+            this.approveOrRejectLead(event);
           }
         }
       ]

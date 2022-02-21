@@ -1,7 +1,6 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { ChangeDetectorRef, Component, Input, OnInit, SimpleChange, SimpleChanges } from '@angular/core';
+import { FormArray, FormControl, FormGroup, Validators } from '@angular/forms';
 import { debounceTime } from 'rxjs/operators';
-import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-text-box-editor',
@@ -12,6 +11,7 @@ export class TextBoxEditorComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() rowForm;
+  @Input() reset;
   value: string;
   bold: boolean = false;
   italic: boolean = false;
@@ -19,11 +19,21 @@ export class TextBoxEditorComponent implements OnInit {
   isValueExist = false;
   selectedText='';
   selectedClick= false;
-  constructor(private cdr: ChangeDetectorRef) { }
+  static: any;
+  constructor(private cdr: ChangeDetectorRef) {
+    this.static = new FormGroup({
+      comment: new FormControl()
+    });
+   }
 
   ngOnInit(): void {
   }
 
+  ngOnChanges(changes:SimpleChanges){
+    if(changes.reset && changes.reset.currentValue){
+      this.static.reset();
+    }
+  }
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       const formArrayName = this.fields.key;
@@ -100,6 +110,7 @@ export class TextBoxEditorComponent implements OnInit {
   }
   
   selectedTextOnOff() {
+    // (click)="selectedTextOnOff()" use it for part of text to make bold,italic
     if(!this.selectedClick){
       this.selectedText = '';
     }else{
@@ -108,6 +119,7 @@ export class TextBoxEditorComponent implements OnInit {
   }
 
   getSelectedText(event) {
+    // (select)="getSelectedText($event)" use it for part of text to make bold,italic
     const start = event.target.selectionStart;
     const end = event.target.selectionEnd;
     this.selectedText = event.target.value.substr(start, end - start);
@@ -116,7 +128,6 @@ export class TextBoxEditorComponent implements OnInit {
 
   makeTextBold() {
     this.bold = !this.bold;
-    console.log(this.selectedText)
     this.checkForTextDecorators(this.value);
   }
 

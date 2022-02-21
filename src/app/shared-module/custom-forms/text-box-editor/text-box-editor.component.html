@@ -1,13 +1,17 @@
 <div [hidden]="fields.metaData.hidden" [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" class="text-uppercase ts6"  [id]="fields.key+'label'">
+    <label *ngIf="fields.showLabel" [attr.for]="fields.key" class="text-uppercase ts6"  [id]="fields.key+'label'">
         <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
     </label>
     <div class="d-flex flex-column editor">
-        <textarea (click)="selectedTextOnOff()" (select)="getSelectedText($event)" class="text-editor" cols="3" rows="3" 
-        [ngClass]="{'text-bold':bold,'text-italic':italic,'text-underline':underline}" autocomplete="off"  
-        [placeholder]="fields.placeHolder" (input)="onInput($event)"></textarea>
-        <textarea hidden [id]="fields.key"  [formControlName]="fields.key"></textarea>
+        <div [formGroup]="static">
+            <textarea  class="text-editor" cols="3" rows="3"
+            [ngClass]="{'text-bold':bold,'text-italic':italic,'text-underline':underline}" 
+            autocomplete="off"  [placeholder]="fields.placeHolder" formControlName="comment" (input)="onInput($event)"></textarea>
+        </div>
+        <div style="display: none;">
+        <textarea required hidden [id]="fields.key"  [formControlName]="fields.key"></textarea>
+        </div>
         <div class="d-flex flex-row">
             <div>
                 <span [ngStyle]=" bold ? {color:'#228cff'} : '' " class="editor-elements cursor" (click)="makeTextBold()">B</span>
@@ -18,6 +22,6 @@
                 <!-- tool options -->
             </div>
         </div>
-        <app-error-state [fields]="fields" [form]="form"></app-error-state>
     </div>
 </div>
+<app-error-state  [fields]="fields" [form]="form"></app-error-state>

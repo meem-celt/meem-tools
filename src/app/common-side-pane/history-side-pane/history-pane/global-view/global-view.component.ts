@@ -13,6 +13,11 @@ export class GlobalViewComponent {
   @Input() globalUrl: string;
   @Input() objectType: string;
   @Input() tabData: any;
+  @Input() enlargeSidePane: any;
+  @Input() breadCrumbTitle:string;
+  @Input() globalSearchTerm:string;
+  searchUrl:string;
+  currentSearchUrl:string;
   gloabalData = [];
   loaded = false;
   scrollLoader = false;
@@ -20,35 +25,50 @@ export class GlobalViewComponent {
   startHistory = 0;
   isNavigationLink = false;
   search: boolean = false;
-  params = {
-    '&start': 0,
-  }
+  params = 'start=0';
 
   constructor(private api: ApiService,
     private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.globalUrl && changes.globalUrl.currentValue) {
+    if (changes.hasOwnProperty('globalUrl') && changes.globalUrl && changes.globalUrl.currentValue) {
       if (changes.globalUrl.currentValue.includes('search')) {
         this.search = true;
       }
       this.gloabalData = [];
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.enlargeSidePane? 80 : 85 });
+      this.getGlobalData();
+    }
+    if(changes.hasOwnProperty('globalSearchTerm') && changes.globalSearchTerm.currentValue){
+      this.searchData(changes.globalSearchTerm.currentValue);
+    } else if(changes.hasOwnProperty('globalSearchTerm') && changes.globalSearchTerm.currentValue==""){
+      this.startHistory = 0;
+      this.currentSearchUrl=undefined;
+      this.search = false;
       this.getGlobalData();
     }
   }
 
   onClick(data, type) {
-    this.detailData.emit({ 'globalName': 'Change History', 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'proposal': data['proposal'] ? data['proposal'] : '', 'campaign': data['campaign'] ? data['campaign'] : '', 'content_type_id': data['content_type_id'] ? data['content_type_id'] : '' });
+    this.detailData.emit({ 'globalName': this.breadCrumbTitle, 'isOpened': 'true', 'id': data['id'], 'name': data['name'], 'type': type, 'tab': this.buttonConfig.meta['detailTab'], 'proposal': data['proposal'] ? data['proposal'] : '', 'campaign': data['campaign'] ? data['campaign'] : '', 'content_type_id': data['content_type_id'] ? data['content_type_id'] : '' });
   }
 
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('global-history-scroll');
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
-      this.params['start'] = this.startHistory;
+      this.params = 'start='+this.startHistory;
       this.getGlobalData();
     }
+  }
+
+  searchData(term:any){
+    this.search = true;
+    this.currentSearchUrl;
+    if(this.searchUrl){
+      this.currentSearchUrl = this.searchUrl.replace("$str", term);
+    }
+    this.getGlobalData();
   }
 
   getGlobalData() {
@@ -56,9 +76,13 @@ export class GlobalViewComponent {
       this.scrollLoader = true;
       let changeHistory;
       if (!this.search) {
-        changeHistory = this.globalUrl + this.api.toQueryParams(this.params);
+        if (this.globalUrl.includes('?')) {
+          changeHistory = this.globalUrl + '&' + this.params;
+        } else {
+          changeHistory = this.globalUrl + '?' + this.params;
+        }
       } else {
-        changeHistory = this.globalUrl;
+        changeHistory = this.currentSearchUrl ? this.currentSearchUrl : this.globalUrl;
       }
 
       this.api.getResponseByUrl(changeHistory).subscribe(result => {
@@ -72,10 +96,23 @@ export class GlobalViewComponent {
               return ele;
             })
           }
-          this.gloabalData = this.gloabalData.concat(result.results);
-          this.startHistory += result.results.length;
+          if (this.tabData && this.tabData.meta && this.tabData.meta.hasOwnProperty('enableSearch') && this.tabData['meta']['enableSearch']) {
+            this.searchUrl = this.tabData['meta']['searchUrl'];
+          }
+
+          if (this.search) {
+            this.gloabalData = result.results;
+            this.startHistory = 0;
+          } else {
+            this.gloabalData = this.gloabalData.concat(result.results);
+            this.startHistory += result.results.length;
+          }
+
         } else {
-          this.startHistory = 0;
+          if (this.search) {
+            this.gloabalData = [];
+            this.startHistory = 0;
+          }
         }
         this.stopLoading();
       }, err => {

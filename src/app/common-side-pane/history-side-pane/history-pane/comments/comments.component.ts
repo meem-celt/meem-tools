@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, Input, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -13,13 +13,17 @@ export class CommentsComponent implements OnInit {
   @ViewChild('scrollMe') private myScrollContainer: ElementRef;
   @Input() tab: any;
   @Input() detailsData: any;
+  @Input() enlargeSidePane: any;
+  resetField=false;
   fields: any[] = [];
   comments: any[] = [];
   form: any;
   user: any;
   loaded:boolean;
   disableScrollDown: boolean = false;
+  commentStatus:any;
   formName='';
+  status:any;
   constructor(private api: ApiService,
     private cdr: ChangeDetectorRef,
     private fieldCS: FieldControlService,
@@ -30,20 +34,38 @@ export class CommentsComponent implements OnInit {
 
   ngOnInit(): void {
     this.form = this.fieldCS.toFormGroup([]);
+    this.commentStatus = {
+      "approved": { icon: "icon-approved", text: "Approved", type: "pipeline" },
+      "rejected": { icon: "icon3-rejected", text: "Rejected", type: "pipeline" }
+    }
+    this.status = this.commentStatus.rejected;
   }
    
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes.tab.currentValue) {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.enlargeSidePane ? 80 : 85 });
+      this.loaded = false;
+      this.getCommments();
+    }
+  }
+  
   ngAfterViewInit() {
-    this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
-    this.loaded = false;
-    if(this.tab && this.tab.formGroup){
+    if (this.tab && this.tab.formGroup) {
       this.formName = this.tab.formGroup
       this.getFormConfigurations(this.formName);
     }
-    this.getCommments();
   }
 
   ngAfterViewChecked() {        
     this.scrollToBottom();        
+  }
+
+  reset() {
+    this.resetField= true;
+    setTimeout(()=>{
+      this.resetField= false;
+    },50)
+    this.form.reset();
   }
 
   getFormConfigurations(formName): void {
@@ -66,7 +88,6 @@ export class CommentsComponent implements OnInit {
   getCommments() {
     this.api.getComments(this.tab.countEndPoint).subscribe((result)=>{
       this.comments = result;
-      console.log(result)
       this.comments.forEach(element => {
         element['background_color'] = this.convertStrToHexColorCode(element['user_name']);
         element['logo'] = element['logo']?element['logo']:'';
@@ -101,25 +122,72 @@ export class CommentsComponent implements OnInit {
     this.disableScrollDown = true;
   }
 
+  commentActions(id,action) {
+    const helper: { [key: string]: boolean } = {
+      'delete':this.openConfirmModal(id,'Delete')
+    }
+    helper[action] || "";
+  }
+
+  delete(id){
+    this.api.deleteComment(id).subscribe((result: any) => {
+      const index: number = this.comments.findIndex(ele=> ele.id==id);
+      if (index !== -1) {
+          this.comments.splice(index, 1);
+      } 
+      this.getCommments();
+    },(error)=>{});
+    this.dataShare.closeDialogBox();
+  }
+
   onSubmit() {
     if (this.form && this.form.valid) {
       let data;
       if (this.form.value.comments) {
-        data = { "content_type": this.detailsData['content_type_id'] ? this.detailsData['content_type_id'] : '', "object_id": this.detailsData['id'], "comment": this.form.value.comments, "user": this.user ? this.user['id'] : '' }
+        data = { "content_type": this.detailsData['content_type_id'] ? this.detailsData['content_type_id'] : '', "object_id": this.detailsData['id'], "comment": this.form.value.comments, "user": this.user ? this.user['id'] : '',logo:this.user['logo']?this.user['logo']:'' }
       }
       if (data) {
         this.api.addGenericComment(data).subscribe((result: any) => {
           result['background_color'] = this.convertStrToHexColorCode(result['user_name']);;
-          result['logo'] = result['logo'] ? result['logo'] : '';
-          this.comments.push(result);
-          this.getFormConfigurations(this.formName);
-          this.getCommments();
+          result['logo'] = result['logo'] ? result['logo'] : this.user['logo'] ? this.user['logo'] : '';
           this.disableScrollDown = false;
+          this.reset();
+          this.getCommments();
           this.scrollToBottom();
         }, (error: any) => {
-          console.log(error);
         })
       }
     }
   }
+
+  openConfirmModal(id,buttonName) {
+    let confirmModalText,submitText,approverAction='';
+    switch (buttonName) {
+      case ('Delete'):
+        confirmModalText = 'Are you sure you want to delete!';
+        submitText = 'Delete';
+        break;
+    }
+    this.dataShare.showDialogBox({
+      icon: 'icon2-warning',
+      title: submitText + ' Confirmation',
+      message: confirmModalText,
+      actions: [
+        {
+          text: 'Cancel',
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: submitText,
+          class: "btn btn-primary sbh-14 btn-lg",
+          closeable: false,
+          onClick: () => {
+            this.delete(id);
+          }
+        }
+      ]
+    });
+    return true;
+  }
+
 }

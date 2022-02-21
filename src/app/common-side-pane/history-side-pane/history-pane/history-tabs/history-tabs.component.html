@@ -20,7 +20,7 @@
         </div>
         <div *ngIf="tabData.name!=='pushHistory'">
             <div *ngIf="tab == tabData.name">
-                <app-global-view [tabData]="tabData" [objectType]="tabData.meta['type']" [globalUrl]="tabData.countEndPoint" [buttonConfig]="buttonConfig" *ngIf="isGlobal"
+                <app-global-view [globalSearchTerm]="globalSearchTerm" [breadCrumbTitle]="breadCrumbTitle" [enlargeSidePane]="enlargeSidePane" [tabData]="tabData" [objectType]="tabData.meta['type']" [globalUrl]="tabData.countEndPoint" [buttonConfig]="buttonConfig" *ngIf="isGlobal"
                 (detailData)="showDetailData($event)"></app-global-view>
             </div>
         </div>
@@ -47,7 +47,7 @@
             (switchToErrorLogEvent)="switchToConsoleLog('debugLogTab', $event)"></app-push-history>
     </div>
     <div *ngIf="tabs && tab !== 'pushHistoryDetail'">
-        <app-detail-view [buttonConfig]="buttonConfig" *ngIf="detailsData" [activeUrl]="activeUrl" [tab]="selectedTab" 
+        <app-detail-view [enlargeSidePane]="enlargeSidePane" [buttonConfig]="buttonConfig" *ngIf="detailsData" [activeUrl]="activeUrl" [tab]="selectedTab" 
         [associationTab]="associationTab" [detailsData]="detailsData" [id]="detailsData.id" (detailData)="switchToContextualHistoryTabs($event)">
         </app-detail-view>
     </div>

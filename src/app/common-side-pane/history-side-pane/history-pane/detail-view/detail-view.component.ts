@@ -19,6 +19,7 @@ export class DetailViewComponent {
   @Input() buttonConfig: any;
   @Input() tab: any;
   @Input() associationTab: string;
+  @Input() enlargeSidePane: any;
   @Output() detailData = new EventEmitter<{}>();
   private subject: Subject<any> = new Subject();
   data: any;
@@ -61,7 +62,7 @@ export class DetailViewComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.enlargeSidePane? 80 : 85 });
       this.loaded = false;
       if(!this.associationTab){
         this.associationTab = this.tab ? (this.tab['meta'] ? this.tab['meta']['associationTab'] : '') : '';
@@ -247,7 +248,7 @@ export class DetailViewComponent {
               let entity = parent['entity'];
               if (entity["parent"] == this.detailsData['type']) {
                 tab.countEndPoint = entity["globalUrl"].replace("$id", this.detailsData['id']);
-                let dropDown = { label: tab.displayName, name: tab.name ,url:  tab.countEndPoint};
+                let dropDown = { label: tab.displayName, name: tab.name, url: tab.countEndPoint, tab: tab };
                 this.dropdownOptions.push(dropDown);
                 if (tab.controlType === "datatable") {
                   this.getData(tab.countEndPoint);

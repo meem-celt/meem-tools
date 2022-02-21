@@ -18,6 +18,7 @@ export class CommentButtonComponent implements OnInit {
   buttonConfig = 'commentsPane';
   config: any;
   toolTip: string;
+  enlargePane:boolean;
   constructor(private dataShare: DataShareService, private router: Router,
     private pageConfig: PageComponentActionsService) {
       this.router.events.forEach((event:any) => {
@@ -36,7 +37,7 @@ export class CommentButtonComponent implements OnInit {
   }
 
   openCommentsPane() {
-    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, enlargePane:false, paneType: 'HitoryPane' });
+    this.dataShare.toggleCommonSidePaneState({ isOpened: true, activeURL: this.router.url, config: this.config, enlargePane:this.enlargePane, paneType: 'HitoryPane', globalName:"Comments" });
   }
 
   toggleCommentsButton() {
@@ -44,7 +45,8 @@ export class CommentButtonComponent implements OnInit {
       let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
       if (config && config.type) {
         this.config = config;
-        this.toolTip = config.name;
+        this.toolTip = config['meta'] ? config['meta']['title'] ? config['meta']['title'] : config.name : config.name;
+        this.enlargePane = config['meta'] ? config['meta']['enlargePane'] ? config['meta']['enlargePane'] : false : false;
         this.enableButton = true;
       } else {
         this.enableButton = false;
