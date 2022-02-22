@@ -14,9 +14,8 @@
                 [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state, 
                 'error': form.get(fields.key).errors?.customError}"
                 [placeholder]="fields.placeHolder" readonly="readonly" appFieldFocus>
-            <div class="input-group-btn">
-                <button type="button" class="btn btn-default h-100"
-                [ngClass]="{'error-button': form.get(fields.key).errors?.customError}">
+            <div class="input-group-btn" [ngClass]="{'error-button': form.get(fields.key).errors?.customError}">
+                <button type="button" class="btn btn-default h-100">
                     <span
                         [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark']}"
                         class=" ic-20"></span>
