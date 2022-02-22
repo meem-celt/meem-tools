@@ -40,12 +40,20 @@ export class GlobalViewComponent {
       this.getGlobalData();
     }
     if(changes.hasOwnProperty('globalSearchTerm') && changes.globalSearchTerm.currentValue){
+      this.loaded = false;
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
       this.searchData(changes.globalSearchTerm.currentValue);
     } else if(changes.hasOwnProperty('globalSearchTerm') && changes.globalSearchTerm.currentValue==""){
       this.startHistory = 0;
+      this.params = 'start='+this.startHistory;
+      this.globalData =[];
       this.currentSearchUrl=undefined;
       this.search = false;
-      this.getGlobalData();
+      if(changes.globalSearchTerm.previousValue){
+        this.loaded = false;
+        this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
+        this.getGlobalData();
+      }
     }
   }
 

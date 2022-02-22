@@ -32,7 +32,7 @@
         
         <div class="dropdown-divider" *ngIf="!dialog.title"></div>
         <div class="d-flex justify-content-end my-3">
-            <button [disabled]="!formValid && action.text!=='Cancel'"  *ngFor="let action of dialog.actions" type="button" (click)="actionClick(action)" 
+            <button [disabled]="!formValid && action.submit"  *ngFor="let action of dialog.actions" type="button" (click)="actionClick(action)" 
                 [class]="action.class" [ngClass]="isSubmit ? 'op5 cursor-disabled' : 'op1'">{{ action.text }}</button>
         </div>
     </div>
