@@ -72,6 +72,8 @@ export class IconHtmlPipe implements PipeTransform {
 
       case "lead":
       case "icon2-leads":
+      case "Brief":
+      case "I/O":
           html = `
               <span class="icon2-leads  ${customClasses ? customClasses : ''}"></span>
               `
