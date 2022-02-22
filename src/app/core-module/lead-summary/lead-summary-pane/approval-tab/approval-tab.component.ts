@@ -90,7 +90,7 @@ export class ApprovalTabComponent implements OnInit {
           "approver_id": approver[0].approver_id,
         }
         if (appendData) {
-          data['comment'] = appendData.comments ? appendData.comments : '';
+          data['comment'] = appendData.comments || '';
         }
         if (this.approverAction === 'Approve') {
           data['approve'] = true;
