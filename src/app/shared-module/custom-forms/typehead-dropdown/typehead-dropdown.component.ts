@@ -538,6 +538,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         }
       });
+    } else if(this.fields.metaData && this.fields.metaData['checkIfValueSetExistInDropdown']){
+      const dynamicSetValueCheckMeta = this.fields.metaData['checkIfValueSetExistInDropdown'];
+      this.checkIfValueSetExistsInDropodown(dynamicSetValueCheckMeta);
     }
   }
 
@@ -740,6 +743,29 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           });
         }
       }
+    }
+  }
+
+  checkIfValueSetExistsInDropodown(meta) {
+    const lookUpParam = meta['lookUpParam'];
+    let url = meta['url'];
+    if (this.form && this.fields.key && this.form.controls && this.form.controls[this.fields.key]) {
+      this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+        if (value && value.hasOwnProperty(lookUpParam)) {
+          if (url) {
+            this.service.getBaseURL(url + value[lookUpParam]).subscribe(result => {
+              if (typeof (result) === 'number') {
+                if (result === 0) {
+                  if (meta['error']) {
+                    this.form.controls[this.fields.key].markAsPending();
+                    this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+                  }
+                }
+              }
+            });
+          }
+        }
+      });
     }
   }
 }
