@@ -3133,12 +3133,21 @@ td > .btn-default {
     flex-basis: 0;
 }
 
-.oval {
+.oval, .squircle {
+    display: inline-block;
     height: 8px;
     width: 8px;
     margin-top: 1.75px;
-    display: inline-block;
+}
+
+.oval {
+    height: 8px;
     border-radius: 50%;
+}
+
+.squircle {
+	height: 4px;
+    border-radius: 2px;
 }
 
 .overflow-x-scroll {

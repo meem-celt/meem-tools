@@ -48,17 +48,18 @@ export class LineBarChartComponent implements OnInit {
       borderWidth: 0,
       formatter: (items: any) => {
         let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
-        test += items[0].name + '</span></div><div class="d-flex align-items-center">';
-        test += '<div class="d-flex flex-column align-items-center pr-3">';
+        test += items[0].name + '</span></div><div class="d-flex flex-row align-items-center pt-1">';
+        test += '<div class="d-flex flex-column align-items-start pr-3">';
         for (let i = 0; i < items.length; i++) {
-          test += '<div class="d-flex align-items-center"><div><span class="oval mr-2" style="background-color: ' + items[i].color + ';">';
+          test += '<div class="d-flex flex-row align-items-center justify-content-start"><div>';
+          test += '<span class="squircle mr-2" style="background-color: ' + items[i].color + ';">';
           test += '</span></div><div class="sub-text l-color text-uppercase">' + items[i].seriesName + '</div></div>';
         }
-        test += '<div class="d-flex flex-column align-items-center">';
+        test += '</div><div class="d-flex flex-column align-items-end">';
         for (let j = 0; j < items.length; j++) {
           test += '<div class="sub-text w-color text-uppercase">' + items[j].value + ' ' + this.maxValue.symbol + '</div>';
         }
-        test += '</div></div></div>';
+        test += '</div></div>';
         return test;
       },
       position: (point, params, dom, rect, size) => {
@@ -154,10 +155,21 @@ export class LineBarChartComponent implements OnInit {
     this.barSeries = {
       type: 'bar'
     };
+    if (this.cardData.card_type_name == 'A2H') {
+      Object.assign(this.chartOption, {
+        grid: {
+          left: 45,
+          top: 15,
+          right: 25,
+          bottom: 25
+        },
+      });
+    }
     if (this.type == 'Line') {
       Object.assign(this.chartOption.tooltip, {
         axisPointer: {
           lineStyle: {
+            color: '#228cff',
             type: 'solid'
           }
         }
