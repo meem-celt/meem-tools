@@ -215,6 +215,9 @@ export class UtilsService {
                 } else if (meta['snackbarMessage']) {
                   returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
                 }
+                await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
+                  returnDisabled['snackbarMessage'] = sentence;
+                });
               }
               return returnDisabled;
             }
