@@ -1,21 +1,21 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div *ngIf="cardData.chart_type_name.toString() != 'custom' && cardData.title" class="loadingAnim row options-row m-0">
-        <div class="col-6">
+    <div *ngIf="cardData.chart_type_name.toString() != 'custom' && cardData.title" class="loadingAnim row options-row m-0 d-flex justify-content-between">
+        <div>
             <span class="pw-color sbh-14">{{ cardData.title }}</span>
         </div>
-        <div class="col-6 d-flex">
-            <div *ngIf="legend === 'top'" class="px-2 mx-2 series-indicators d-flex background-midnight-express-color w-100 justify-content-end">
-                <div *ngFor="let metric of cardData.chart_meta.metrics" class="mx-1 d-flex align-items-center">
+        <div class="d-flex">
+            <div *ngIf="legend === 'top'" class="px-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
+                <div *ngFor="let metric of cardData.chart_meta.metrics" class="mx-2 d-flex align-items-center">
                     <span class="squircle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
                     <span class="t-10 cg-color">{{ metric.name }}</span>
                 </div>
             </div>
         </div>
     </div>
-    <div *ngIf="legend === 'bottom'" class="px-2 mx-2 mt-1 series-indicators d-flex background-midnight-express-color">
-        <div *ngFor="let metric of cardData.chart_meta.metrics" class="mx-1">
-            <span class="squircle" [style]="'background-color: ' + metric.color + ';'"></span>
+    <div *ngIf="legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
+        <div *ngFor="let metric of cardData.chart_meta.metrics" class="mx-2 d-flex align-items-center">
+            <span class="squircle mr-1" [style]="'background-color: ' + metric.color + ';'"></span>
             <span class="t-10 cg-color">{{ metric.name }}</span>
         </div>
     </div>
@@ -26,6 +26,7 @@
         <app-dashboard-empty></app-dashboard-empty>
     </div>
     <div [ngSwitch]="cardData.chart_type_name.toString()" class="flex-grow-1 flex-shrink-1" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'">
+        <app-line-bar-chart *ngSwitchCase="'combine'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Combine"></app-line-bar-chart>
         <app-line-bar-chart *ngSwitchCase="'bar'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Bar"></app-line-bar-chart>
         <app-line-bar-chart *ngSwitchCase="'line'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Line"></app-line-bar-chart>
         <app-donut-pie-chart *ngSwitchCase="'pie'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Pie"></app-donut-pie-chart>
