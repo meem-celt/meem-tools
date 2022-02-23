@@ -36,7 +36,7 @@
                     extraDataFromUrls[data.key]
                     }}</span>
                 <span *ngIf="data && data.key && data.type === 'calculation' && data.primaryKey && data.secondaryKey"
-                class="d-color mt-1 t-12 fw-400">{{ getDataAfterArthmeticOperation(data) }}</span>    
+                class="d-color mt-1 t-12 fw-400">{{ getDataAfterArthmeticOperation(data) | number:'1.0':'en-US' }}</span>    
             </div>
         </div>
         <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart" *ngIf="chartTab">
