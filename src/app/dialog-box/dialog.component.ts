@@ -113,12 +113,6 @@ export class DialogComponent implements OnInit {
 
     return { copy_depth: copy_depth };
   }
-  
-  clickOutside(event: any): void {
-    if (event.target.classList.contains('modal')) {
-      this.closeAndDestroy();
-    }
-  }
 
   closeAndDestroy() {
     this.modalRef.hide();
