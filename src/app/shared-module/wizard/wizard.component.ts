@@ -132,9 +132,6 @@ export class WizardComponent {
         sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
         this.loaded = true;
       });
-      if (this.isDuplicateData) {
-        this.id = null;
-      }
     } else {
       sessionStorage.setItem("wizard", JSON.stringify({}));
       sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
@@ -208,7 +205,7 @@ export class WizardComponent {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(success: boolean, error: string, id: string) {
-    let type = this.id ? 'Update' : 'Create';
+    let type = (this.id && !this.isDuplicateData) ? 'Update' : 'Create';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.wizardEvent('Line Item', type, success, error, id, timeTaken);
   }
