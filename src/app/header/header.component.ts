@@ -26,6 +26,7 @@ export class HeaderComponent implements OnInit {
   @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
+  toolConfig = [];
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     private router: Router,
@@ -82,6 +83,16 @@ export class HeaderComponent implements OnInit {
           this.createConfig = buttonConfig;
         } else {
           this.createConfig = [];
+        }
+      }
+    });
+    this.pageConfig.getButtonConfig('toolsSideHeader').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.toolConfig = buttonConfig;
+        } else {
+          this.toolConfig = [];
         }
       }
     });

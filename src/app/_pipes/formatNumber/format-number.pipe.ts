@@ -12,6 +12,11 @@ export class FormatNumberPipe implements PipeTransform {
               'shortForm': 'Cr',
               'limit': 10**7
           },
+          'million':{
+            'longForm': 'Million',
+            'shortForm': 'M',
+            'limit': 10**6
+          },
           'lakh':{
               'longForm': 'Lakh',
               'shortForm': 'L',

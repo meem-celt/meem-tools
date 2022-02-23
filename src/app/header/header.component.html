@@ -67,6 +67,13 @@
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right top">
               <div class="sbh-14 d-color p-3">Tools</div>
+              <div *ngFor="let tool of toolConfig">
+                <li role="menuitem" *appPageComponentAction="tool.key">
+                  <a class="dropdown-item" href="#" [routerLink]="tool.redirectionURL" routerLinkActive="active">
+                    {{tool.name}}
+                  </a>
+                </li>
+              </div>
               <li role="menuitem" *appPageComponentAction="'revenueDrillDown'">
                 <a class="dropdown-item" href="#" routerLink='/revenueDrilldown' routerLinkActive="active">Revenue
                   Drill-down</a>

@@ -1,7 +1,13 @@
-<!-- <app-skelton-loader *ngIf="" height="185" mClass='my-12,mt-0' backgroundColor="#2E3146" bottom="0"
-    backgroundAnimationColor='#22263C'></app-skelton-loader> -->
-<div class="ml-5 mr-5 mt-3 d-flex flex-row justify-content-between align-items-center">
-    <div *ngFor="let data of metadata" class="mt-0">
+<div *ngIf="!loaded" class="ml-5 mr-5 mt-3 d-flex flex-row justify-content-between align-items-center">
+    <app-skelton-loader class="number-widget mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
+        backgroundColor="#2E3146" bottom="0" backgroundAnimationColor='#22263C'></app-skelton-loader>
+    <app-skelton-loader class="number-widget mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
+        backgroundColor="#2E3146" bottom="0" backgroundAnimationColor='#22263C'></app-skelton-loader>
+    <app-skelton-loader class="number-widget mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
+        backgroundColor="#2E3146" bottom="0" backgroundAnimationColor='#22263C'></app-skelton-loader>
+</div>
+<div  *ngIf="loaded && widgets.length>0" class="ml-5 mr-5 mt-3 d-flex flex-row justify-content-between align-items-center">
+    <div *ngFor="let data of widgets" class="mt-0">
         <div class="number-widget mt-0">
             <div class="loadingAnim row options-row m-0">
                 <div class="col-12 mt-1 text-nowrap">
@@ -9,7 +15,12 @@
                 </div>
             </div>
             <div class="loadingAnim number-row row m-0  d-flex align-items-center">
-                <span class="revenue-number">{{data.value}}</span>
+                <span [ngStyle]="data.style?data.style:''" class="revenue-number" *ngIf="data.pipe">
+                    {{data.value | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
+                </span>
+                <span [ngStyle]="data.style?data.style:''" class="revenue-number" *ngIf="!data.pipe">
+                    {{data.value }}
+                </span>
             </div>
         </div>
     </div>
