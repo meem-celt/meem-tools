@@ -264,7 +264,7 @@ export class DateRangePickerComponent implements AfterViewInit {
           const val = this.form.controls[this.fields.key].value;
           if (val) {
             const startDate = val.split(',')[0];
-            if (meta['checkIfStartDateInPast']) {
+            if (meta['checkIfStartDateInPast'] && this.form['isEditForm']) {
               if (new Date().getTime() - new Date(startDate).getTime() >= 0) {
                 this.form.controls[this.fields.key].setErrors({ 'incorrect': true, 'customError': meta['errorMessage'] });
               } else {
