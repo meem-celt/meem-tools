@@ -2,7 +2,7 @@
 </app-skelton-loader>
 <div id="chart-details" class="bw-color rounded-top" *ngIf="extraKeyMapping && initialLoad">
     <div class="d-flex flex-row">
-        <div class="d-flex flex-row bw-color rounded-top"
+        <div class="d-flex flex-row bw-color rounded-top text-nowrap"
             [ngClass]="chartTab ? 'simulation-wrapper-chart col-10' : 'simulation-wrapper-datatable col-12'">
             <div class="d-flex flex-column pr-4" *ngFor="let data of extraKeyMapping">
                 <span class="sg-color sbh-10 ts6 text-uppercase"
@@ -44,7 +44,7 @@
         </div>
     </div>
 
-    <div class="t-12 fw-400 font-italic warning mx-2" *ngIf="warning"
+    <div class="t-12 fw-400 font-italic warning mx-2 text-nowrap" *ngIf="warning"
     [ngClass]="!chartTab ? 'simulation-warning-datatable' : 'mt-1'">
          <span>{{ warning }}</span>
     </div>
