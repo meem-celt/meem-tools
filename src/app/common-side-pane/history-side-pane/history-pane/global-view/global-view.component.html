@@ -7,7 +7,7 @@
         <div class="d-flex flex-row align-items-center justify-content-between">
           <span [innerHTML]="objectType | iconHtml : 'ic-24 cg-color px-2'" class="pr-4"></span>
           <div class="row d-flex flex-column">
-            <div class="sbh-14 d-color  history-name" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false"
+            <div *ngIf="data.name" class="sbh-14 d-color" style="min-width: 250px;" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false"
               appEllipses>{{ data.name }}</div>
             <div class="sbh-10 d-color mt-2 op-5">
               <span class="text-uppercase">{{objectType}}</span> |

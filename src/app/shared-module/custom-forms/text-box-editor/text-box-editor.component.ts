@@ -67,6 +67,7 @@ export class TextBoxEditorComponent {
       }
     } else {
         this.value = event.target.value;
+        this.value = this.value.replace("\\s+", " ").trim()
         this.checkForTextDecorators(this.value);
       }
     this.form.controls[this.fields.key].markAsTouched();

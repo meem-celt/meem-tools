@@ -36,10 +36,9 @@ export class CommentsComponent implements OnInit {
   ngOnInit(): void {
     this.form = this.fieldCS.toFormGroup([]);
     this.commentStatus = {
-      "approved": { icon: "icon-approved", text: "Approved", type: "pipeline" },
-      "rejected": { icon: "icon3-rejected", text: "Rejected", type: "pipeline" }
+      "Approved": { icon: "icon-approved", text: "Approved", type: "pipeline" },
+      "Rejected": { icon: "icon3-rejected", text: "Rejected", type: "pipeline" }
     }
-    this.status = this.commentStatus.rejected;
   }
    
   ngOnChanges(changes: SimpleChanges) {
@@ -92,6 +91,9 @@ export class CommentsComponent implements OnInit {
       this.comments.forEach(element => {
         element['background_color'] = Utility.convertStrToHexColorCode(element['user_name']);
         element['logo'] = element['logo']?element['logo']:'';
+        if(element.hasOwnProperty('tag_names') && element.tag_names.length>0){
+          element['status'] = this.commentStatus[element.tag_names[0]];
+        } 
       });
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
