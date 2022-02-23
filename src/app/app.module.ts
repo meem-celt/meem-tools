@@ -65,7 +65,6 @@ import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/sid
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 import { ParentComponent } from './parent/parent.component';
-import { HistoryModule } from './history-module/history-module.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
@@ -117,7 +116,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     ErrorsHandlerModule,
     CoreModule,
     WizardSingleEntityModule,
-    HistoryModule,
     LoaderModule,
     CommonSidePaneModule,
     GlobalModule

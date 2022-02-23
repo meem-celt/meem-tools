@@ -891,6 +891,10 @@ export class ApiService {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
   }
 
+  getResponseByUrl(url: string){
+    return this.http.get<any>( this.config.baseUrl + url, { headers: this.headers });
+  }
+
   lineItemMergeAPI(lineItemId, params = {}) {
     return this.http.get<any>(this.config.lineItem + lineItemId.toString() + '/mergeTargeting/?' + this.toQueryParams(params) , { headers: this.headers });
   }
