@@ -57,7 +57,7 @@ export class FormUtilService {
                     }
                 }
             });
-            
+
             if (!open) {
                 return;
             }
