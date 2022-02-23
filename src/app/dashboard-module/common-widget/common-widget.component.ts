@@ -13,6 +13,7 @@ export class CommonWidgetComponent implements OnInit {
   resultEmpty = false;
   height = 196;
   legend: string;
+  legendReverse = false;
 
   constructor() { }
 
@@ -24,11 +25,14 @@ export class CommonWidgetComponent implements OnInit {
     if (['custom', 'table'].includes(this.cardData.chart_type_name.toString())) {
       this.resultArrived = true;
     }
-    if (['bar', 'line'].includes(this.cardData.chart_type_name) && this.cardData.chart_meta.metrics.length > 1) {
+    if (['bar', 'line', 'combine'].includes(this.cardData.chart_type_name) && this.cardData.chart_meta.metrics.length > 1) {
       if (this.cardData.card_type_name == 'A2H') {
         this.legend = 'top';
       } else {
         this.legend = 'bottom';
+      }
+      if (this.cardData.chart_type_name == 'bar' && (this.cardData.chart_meta['stacked'] || this.cardData.chart_meta['trailing'])) {
+        this.legendReverse = true;
       }
     }
   }
