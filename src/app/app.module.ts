@@ -70,7 +70,6 @@ import { ChangeHistoryButtonComponent } from './top-header/change-history-button
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 
-
 @NgModule({
   declarations: [
     AppComponent,
