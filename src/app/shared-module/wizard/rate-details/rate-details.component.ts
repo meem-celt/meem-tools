@@ -231,7 +231,7 @@ export class RateDetailsComponent implements OnInit {
       })
 
       if (values['rateCard'] && values['rate']) {
-        this.selectedRateCardId = values['rateCard'];
+        this.selectedRateCardId = values['rateCard'] && values['rateCard'].hasOwnProperty('id') ? values['rateCard']['id'] : values['rateCard'];
         this.selectedRateCardJourney = values['rateCardJourney'] ? values['rateCardJourney'] : values['rateJourney'] ? values['rateJourney'] : [];
         if(this.selectedRateCardJourney && this.selectedRateCardJourney[0] &&
           this.selectedRateCardJourney[0].hasOwnProperty('name') && this.form.get('journey')) {
