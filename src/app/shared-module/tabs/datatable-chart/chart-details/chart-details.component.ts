@@ -137,4 +137,15 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
     });
   }
 
+  getDataAfterArthmeticOperation(data) {
+    if (data && data.primaryKey && data.secondaryKey && data.operation) {
+      if (this.metricData && Number(this.metricData[data.primaryKey]) >= 0 && Number(this.metricData[data.secondaryKey]) >= 0) {
+        const calculation = eval(Number(this.metricData[data.primaryKey]) + data.operation + Number(this.metricData[data.secondaryKey]));
+        return calculation >= 0 ? calculation.toFixed(0) : 0;
+      } else {
+        return '-';
+      }
+    }
+  }
+
 }
