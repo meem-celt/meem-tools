@@ -208,7 +208,6 @@ export class SimulationTargetingComponent implements OnInit {
     });
     this.dataCountStates[key] = Number(userAgentsAllowed) + Number(userAgentsDenied);
     if (userAgentsAllowed.length > 0) {
-      console.log(userAgentsAllowed)
       userAgentRulesTableHTML += `
       <div class="d-flex my-3 flex-row">
         <div class="sbh-10 ts6 l-color targeting-sub-title text-nowrap col-6 px-0">ALLOW</div>

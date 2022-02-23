@@ -22,7 +22,6 @@ export class SimulationComponent implements OnInit {
     if (this.router && this.router.getCurrentNavigation()) {
       if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
         this.currentTabOnLoad = this.router.getCurrentNavigation().extras.state.currentTabOnLoad;
-        console.log(this.currentTabOnLoad)
       }
     }
   }
