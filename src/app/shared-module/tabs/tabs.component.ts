@@ -312,7 +312,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
       }
       if (this.leadType) {
-        let customConfigTypes = (result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
+        let customConfigTypes = (result.isArray() && result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
         if (customConfigTypes.includes(this.leadType)) {
           this.getData(result[0]['meta']['customTabConfigName']);
           return;
