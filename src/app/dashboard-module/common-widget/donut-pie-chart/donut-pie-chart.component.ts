@@ -21,6 +21,9 @@ export class DonutPieChartComponent implements OnInit {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
+  showPercentage = false;
+  showTotal = false;
+  total = 0;
   values = {};
   params = {
     'report_parameters': {
@@ -28,10 +31,12 @@ export class DonutPieChartComponent implements OnInit {
         'start_date': '',
         'end_date': ''
       },
-      'metrics': []
+      'metrics': [],
+      'dimensions': []
     }
   };
   maxValue: any;
+  chartMetrics = [];
   colors = [];
   chartOption: EChartsOption = {
     tooltip: {
@@ -86,7 +91,7 @@ export class DonutPieChartComponent implements OnInit {
           show: false
         },
         data: [],
-        color: this.colors,
+        color: [],
         emphasis: {
           itemStyle: {
             shadowBlur: 10,
@@ -110,6 +115,10 @@ export class DonutPieChartComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.showTotal = !!this.cardData.chart_meta['showTotal'];
+    this.showPercentage = !!this.cardData.chart_meta['showPercentage'];
+    this.colors = [...this.cardData.colors];
+    this.chartOption.series[0].color = [...this.cardData.colors];
     this.chartOption.series[0].name = this.cardData.title;
     if (this.type == 'Donut') {
       this.chartOption.series[0].radius = ['65%', '90%'];
@@ -117,12 +126,15 @@ export class DonutPieChartComponent implements OnInit {
       this.chartOption.series[0].radius = '80%';
     }
     let metrics = [];
+    let dimensions = [];
     this.cardData.chart_meta.metrics.forEach((element: any) => {
-      this.values[element.key] = '0';
       metrics.push(element.key);
-      this.colors.push(element.color);
     });
+    if (this.cardData.chart_meta.dimension) {
+      dimensions.push(this.cardData.chart_meta.dimension);
+    }
     this.params.report_parameters.metrics = [...metrics];
+    this.params.report_parameters.dimensions = [...dimensions];
     this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -2)))).split('T')[0];
     this.params.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(endOfYear(addYears(new Date(), -2)))).split('T')[0];
     this.getData();
@@ -133,35 +145,43 @@ export class DonutPieChartComponent implements OnInit {
     this.resultArrived = false;
     this.resultsArrivedEvent.emit(false);
     this.chartOption.series[0].data = [];
+    this.chartMetrics = [];
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
-      result = result[0];
-      this.cardData.chart_meta.metrics.forEach((element: any) => {
-        this.values[element.key] = Math.abs(result[element.key + '__sum']);
-      });
       let allArray = [];
-      this.cardData.chart_meta.metrics.forEach((element: any) => {
-        allArray.push(Math.abs(result[element.key + '__sum']));
-      });
+      if (this.cardData.chart_meta['dimensionGraph']) {
+        result.forEach((row: any) => {
+          if (row[this.cardData.chart_meta.dimension] !== null) {
+            let value = row[this.cardData.chart_meta.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.chart_meta.metrics[0].key + '__sum'];
+            this.chartOption.series[0].data.push({ 'name': row[this.cardData.chart_meta.dimension], 'value': value });
+            this.values[row[this.cardData.chart_meta.dimension]] = value;
+            allArray.push(value);
+            this.total += value;
+          }
+        });
+      } else {
+        result = result[0];
+        this.cardData.chart_meta.metrics.forEach((element: any) => {
+          let value = result[element.key + '__sum'] === null ? 0 : result[element.key + '__sum'];
+          this.chartOption.series[0].data.push({ 'name': element.name, 'value': value });
+          this.values[element.name] = value;
+          allArray.push(value);
+          this.total += value;
+        });
+      }
+      allArray.push(this.total);
       this.maxValue = Math.max.apply(null, allArray);
       this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, 'en-US');
-      this.cardData.chart_meta.metrics.forEach((element: any) => {
-        this.values[element.key] = this.formatValue(this.values[element.key]);
-        if (result[element.key + '__sum'] === null) {
-          result[element.key + '__sum'] = 0
-        }
-        if (!element.center) {
-          this.chartOption.series[0].data.push({ 'name': element.name, 'value': Math.abs(result[element.key + '__sum']) });
-        } else if (this.type == 'Donut') {
-          this.chartOption.series[0].label = {
-            color: '#FFF',
-            fontSize: this.cardData.card_type_name == 'A2V' ? '24' : '14',
-            position: 'center',
-            formatter: () => {
-              return this.values[element.key];
-            },
+      if (this.type == 'Donut' && this.showTotal) {
+        this.chartOption.series[0].label = {
+          color: '#FFF',
+          fontSize: this.cardData.card_type_name == 'A2V' ? '24' : '14',
+          position: 'center',
+          formatter: () => {
+            return this.formatValue(this.total);
           }
         }
-      });
+      }
+      console.log(this.chartOption.series[0]);
       this.resultsArrived(false);
     }, error => {
       this.resultsArrived(true);
@@ -180,6 +200,14 @@ export class DonutPieChartComponent implements OnInit {
 
   formatValue(value: number) {
     return Number(NumberFormat.nFormatter(value, 2, 'en-US', this.maxValue.si)) + ' ' + this.maxValue.symbol;
+  }
+
+  percentage(value: number) {
+    if (this.showPercentage) {
+      return '(' + ((value / this.total) * 100).toFixed(2) + '%)';
+    } else {
+      return '';
+    }
   }
 
   // Function for Mixpanel Tracking
