@@ -116,7 +116,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   reloadSubscription: Subscription;
   disableCreateEntity = false;
   dataTableHeight: string;
-  dataTableHeightClass; string;
+  dataTableHeightClass: string;
   // Mixpanel
   startTime: number;
   endTime: number;

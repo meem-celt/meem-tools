@@ -42,14 +42,14 @@ export class HistoryTabsComponent {
   fromHistoryGlobal: boolean = false;
   globalName: string;
   breadCrumb = [];
-  isTitleDataRecivedFromURL = false;
+  stickyHeaderTitle:Boolean = false;
   constructor(private router: Router, private dataShare: DataShareService,
     private historyUtils: HistoryUtilsService, private cdr: ChangeDetectorRef,
     private service: ApiService) { 
       this.dataShare.getStickyHeaderTitle().subscribe(result => {
         if (result && result['data'] && result['data']['name'] && result['data']['id']) {
           let titleData = result['data'];
-          if(titleData && this.router && this.router.url && !this.isTitleDataRecivedFromURL && this.isGlobal !== undefined) {
+          if(titleData && this.router && this.router.url && !this.stickyHeaderTitle && this.isGlobal !== undefined) {
             this.getHistoryTabInfoBasedOnRoute(this.router.url);
           }
         }
@@ -201,7 +201,7 @@ export class HistoryTabsComponent {
    getHistoryTabInfoBasedOnRoute(route) {
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
     if (titleData && Object.keys(titleData).length > 0) {
-      this.isTitleDataRecivedFromURL = true;
+      this.stickyHeaderTitle = true;
       titleData['type'] = this.getRouteTypes(route);
       switch (true) {
         case (route.includes('goalDetail')):
