@@ -35,6 +35,7 @@ export class DetailViewComponent {
   customClass = 'd-color sbh-12';
   selectedView: any;
   tempUrl: string;
+  title:string;
   //search
   dataTableSearch = false;
   searchUrl: string;
@@ -270,6 +271,9 @@ export class DetailViewComponent {
       //meta
       if (result[0].meta) {
         this.metaData = result[0].meta;
+        if(this.metaData.hasOwnProperty('title')){
+          this.title = this.metaData.title;
+        }
       }
       this.selectedOption = this.dropdownOptions[0];
     });
