@@ -1,5 +1,8 @@
-<app-metadata [metaData]="metaData"></app-metadata>
-<div class="bottom-half mx-0 col-12 p-0 mt-4" id="tabs" appBottomHalf>
-    <!-- <app-tabs [pageName]="'contextualHistory'" [externalData]="contextualData" [minHeight]="'100px'" [limit]="5"
-    (searchText)="filterSearchTextData($event, index)" (filterParams)="getFilterData($event, index)"></app-tabs> -->
+<div class="container-fluid row col mx-0 p-0">
+    <div class="top-half w-100">
+        <app-metadata [metaData]="metaData"></app-metadata>
+    </div>
+    <div class="bottom-half mx-0 p-0 mt-4 ml-5" style="width: 94%;" id="tabs" appBottomHalf>
+        <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
+    </div>
 </div>
