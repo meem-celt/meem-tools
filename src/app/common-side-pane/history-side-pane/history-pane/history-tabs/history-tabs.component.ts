@@ -42,9 +42,19 @@ export class HistoryTabsComponent {
   fromHistoryGlobal: boolean = false;
   globalName: string;
   breadCrumb = [];
+  isTitleDataRecivedFromURL = false;
   constructor(private router: Router, private dataShare: DataShareService,
     private historyUtils: HistoryUtilsService, private cdr: ChangeDetectorRef,
-    private service: ApiService) { }
+    private service: ApiService) { 
+      this.dataShare.getStickyHeaderTitle().subscribe(result => {
+        if (result && result['data'] && result['data']['name'] && result['data']['id']) {
+          let titleData = result['data'];
+          if(titleData && this.router && this.router.url && !this.isTitleDataRecivedFromURL && this.isGlobal !== undefined) {
+            this.getHistoryTabInfoBasedOnRoute(this.router.url);
+          }
+        }
+      });
+    }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.isGlobal) {
@@ -183,14 +193,15 @@ export class HistoryTabsComponent {
       this.switchBetweenHistoryTabs('contextualHistoryTab', paramsData);
 
     }
-    if (this.buttonConfig.meta.hasOwnProperty('detailTab') && this.buttonConfig.meta['detailTab']) {
+    if (this.buttonConfig && this.buttonConfig.meta.hasOwnProperty('detailTab') && this.buttonConfig.meta['detailTab']) {
       this.getTabData(this.buttonConfig.meta['detailTab']);
     }
   }
 
-  getHistoryTabInfoBasedOnRoute(route) {
+   getHistoryTabInfoBasedOnRoute(route) {
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
     if (titleData && Object.keys(titleData).length > 0) {
+      this.isTitleDataRecivedFromURL = true;
       titleData['type'] = this.getRouteTypes(route);
       switch (true) {
         case (route.includes('goalDetail')):
@@ -234,7 +245,7 @@ export class HistoryTabsComponent {
 
   getRouteTypes(route){
     let routeType;
-    if(this.buttonConfig.hasOwnProperty('meta') && this.buttonConfig['meta'].hasOwnProperty('routeTypes')){
+    if(this.buttonConfig && this.buttonConfig.hasOwnProperty('meta') && this.buttonConfig['meta'].hasOwnProperty('routeTypes')){
       let routeTypes = this.buttonConfig['meta']['routeTypes'];
       let index = routeTypes.findIndex(ele=>route.includes(ele.key));
       if(index>=0){
@@ -247,14 +258,14 @@ export class HistoryTabsComponent {
   assignTab(tab: any) {
     this.tab = tab.name;
     this.mainTab = tab.name;
-    if (tab.name == 'pushHistory') {
+    if (tab && tab.name == 'pushHistory') {
       this.disablePane = true;
       this.fromHistoryGlobal = false;
-    } else if (tab.name == 'changeHistory') {
+    } else if (tab && tab.name == 'changeHistory') {
       this.breadCrumb = [];
       this.disablePane = false;
     }
-    if (tab.meta && tab.meta.hasOwnProperty('enableSearch')) {
+    if (tab && tab.meta && tab.meta.hasOwnProperty('enableSearch')) {
       this.enableSearch.emit(tab.meta['enableSearch']);
     } else {
       this.enableSearch.emit(false);
