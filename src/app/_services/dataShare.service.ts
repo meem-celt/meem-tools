@@ -545,13 +545,6 @@ export class DataShareService {
         return this.snackbar.asObservable();
     }
 
-    toggleHistoryPane(state) {
-        this.historyPaneToggle.next(state);
-    }
-    getHistoryPane() {
-        return this.historyPaneToggle.asObservable();
-    }
-
     toggleDebugLog(state) {
         this.debugLogToggle.next(state);
     }

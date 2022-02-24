@@ -9,6 +9,7 @@ import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/up
 import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
+import { ApiService } from './api.service';
 
 @Injectable({
     providedIn: 'root'
@@ -19,13 +20,13 @@ export class FormUtilService {
         private utilService: UtilsService,
         private dataShare: DataShareService,
         private router: Router,
-        private pageConfig: PageComponentActionsService
+        private pageConfig: PageComponentActionsService,
+        private api: ApiService
     ) { }
 
     async setCreateEntityForm(config: any, checkDisabled: boolean, editData: any, extraOptions: any) {
-        // this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
         let activeUrl = '';
-        let id;
+        let id: string;
         let open = true;
         let configDisabled = {
             'isConfigDisabled': false,
@@ -37,6 +38,12 @@ export class FormUtilService {
         } else {
             activeUrl = 'isEdit';
             id = editData['id'];
+        }
+
+        if (config.meta && config.meta['checkFormType']) {
+            await this.setFormType(config).then(res => {
+                config = res;
+            });
         }
         
         if (checkDisabled) {
@@ -50,7 +57,7 @@ export class FormUtilService {
                     }
                 }
             });
-            
+
             if (!open) {
                 return;
             }
@@ -145,5 +152,29 @@ export class FormUtilService {
                 this.setCreateEntityForm(config, true, {}, duplicateData);
             }
         });
+    }
+
+    async setFormType(buttonConfig: any) {
+        const route = this.router.url.split('/');
+        const id = route[route.length - 1];
+        const param = buttonConfig['meta']['checkFormType']['param'];
+        const url = buttonConfig['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
+        let typeConfig = buttonConfig;
+
+        await this.api.getBaseURL(url).toPromise().then(result => {
+            if (result && result.results) {
+                const type = result.results[0][param];
+                let config = buttonConfig['meta']['checkFormType']['formTypeMapping'].find((el: any) => el.value === type);
+
+                if (config) {
+                    typeConfig.type = config.type;
+                    typeConfig.key = config.key;
+                    typeConfig.name = config.name;
+                    typeConfig.formName = config.formName;
+                }
+            }
+        });
+
+        return typeConfig;
     }
 }

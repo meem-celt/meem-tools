@@ -41,8 +41,8 @@
             style="width: 2rem; height: 2rem;z-index: 10000;top: 170px;">
         </div>
     </div>
-    <span [ngStyle]="{'visibility': !accordianLoaded[index] ? 'visible' : 'hidden'}">
-        <app-tabs [pageName]="'contextualHistory'" [externalData]="contextualData" [minHeight]="'100px'" [limit]="5"
+    <span [ngStyle]="{'visibility': !accordianLoaded[index] ? 'visible' : 'hidden'}" id="tabs">
+        <app-tabs [pageName]="'contextualHistory'" [darkBackground]="false" [externalData]="contextualData" [minHeight]="'100px'" [limit]="5"
             (searchText)="filterSearchTextData($event, index)" (filterParams)="getFilterData($event, index)"></app-tabs>
     </span>
 </ng-template>
