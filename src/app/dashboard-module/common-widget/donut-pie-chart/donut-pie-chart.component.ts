@@ -107,14 +107,14 @@ export class DonutPieChartComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+  constructor(private apiService: ApiService, 
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) { }
+
+  ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-  }
-
-  ngOnInit(): void {
     this.showTotal = !!this.cardData.chart_meta['showTotal'];
     this.showPercentage = !!this.cardData.chart_meta['showPercentage'];
     this.colors = [...this.cardData.colors];
@@ -198,7 +198,7 @@ export class DonutPieChartComponent implements OnInit {
   }
 
   formatValue(value: number) {
-    return Number(NumberFormat.nFormatter(value, 2, 'en-US', this.maxValue.si)) + ' ' + this.maxValue.symbol;
+    return Number(NumberFormat.nFormatter(value, 2, this.currencyFormat, this.maxValue.si)) + ' ' + this.maxValue.symbol;
   }
 
   percentage(value: number) {

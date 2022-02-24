@@ -4,6 +4,7 @@ import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 import { toDate, addMonths, addYears, startOfYear, endOfYear, addDays, differenceInMonths, format } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-line-bar-chart',
@@ -18,6 +19,7 @@ export class LineBarChartComponent implements OnInit {
   @Input() type: string;
   resultArrived = false;
   resultEmpty = false;
+  currencyFormat: string;
   metric: string;
   params = {
     'report_parameters': {
@@ -171,9 +173,14 @@ export class LineBarChartComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private mixpanelService: MixpanelService) { }
+  constructor(private apiService: ApiService,
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+    });
     this.lineSeries = {
       type: 'line',
       smooth: !!this.cardData.chart_meta['smooth'],
@@ -414,7 +421,7 @@ export class LineBarChartComponent implements OnInit {
   }
 
   formatValue(value: number) {
-    return Number(NumberFormat.nFormatter(value, 2, 'en-US', this.maxValue.si));
+    return Number(NumberFormat.nFormatter(value, 2, this.currencyFormat, this.maxValue.si));
   }
 
   // Function for Mixpanel Tracking

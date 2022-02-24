@@ -1,4 +1,12 @@
-<div class="pt-2 pb-1" id="tabs">
-    <app-tabs [pageName]="cardData.chart_meta.pageName" [insideChart]="true" (loadedEvent)="loadedEvent.emit(true)" limit="8"
-        minHeight="304px" expandLimit="16" maxHeight="608px" rowHeight="38"></app-tabs>
+<div *ngIf="resultArrived && !resultEmpty" class="loadingAnim d-flex flex-column h-100 w-100 w-color bdr-color t-12">
+    <div class="table-header-row d-flex">
+        <span class="sb-color bdw-color pr-4" [style.width.%]="100 / (this.cardData.chart_meta.metrics.length + 1)">{{ this.cardData.chart_meta['dimensionHeader'] }}</span>
+        <span *ngFor="let metric of this.cardData.chart_meta.metrics" class="sb-color bdw-color" [style.width.%]="100 / (this.cardData.chart_meta.metrics.length + 1)">{{ metric.name }}</span>
+    </div>
+    <div class="d-flex flex-column overflow-y-auto" [style.height.px]="(this.cardData.height * 108) - 20 - 50">
+        <div *ngFor="let row of tableValue" class="table-row d-flex">
+            <span class="pr-4" [style.width.%]="100 / (this.cardData.chart_meta.metrics.length + 1)">{{ row[this.cardData.chart_meta['dimension']] }}</span>
+            <span *ngFor="let metric of this.cardData.chart_meta.metrics" [style.width.%]="100 / (this.cardData.chart_meta.metrics.length + 1)">{{ row[metric.key + '__sum'] | numberFormat }}</span>
+        </div>
+    </div>
 </div>

@@ -35,14 +35,14 @@ export class ScorecardChartComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+  constructor(private apiService: ApiService, 
+    private preference: PrefrencesService, 
+    private mixpanelService: MixpanelService) { }
+
+  ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-  }
-
-  ngOnInit(): void {
     let metrics = [];
     this.cardData.chart_meta.metrics.forEach((element: any) => {
       metrics.push(element.key);
@@ -59,7 +59,7 @@ export class ScorecardChartComponent implements OnInit {
     this.resultsArrivedEvent.emit(false);
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       result = result[0];
-      let value = NumberFormat.nFormatter(result[this.cardData.chart_meta.metrics[0].key + '__sum'], 2, 'en-US');
+      let value = NumberFormat.nFormatter(result[this.cardData.chart_meta.metrics[0].key + '__sum'], 2, this.currencyFormat);
       this.mainValue = value['value'] + ' ' + value['symbol'];
       this.resultsArrived(false);
     }, error => {
@@ -76,10 +76,6 @@ export class ScorecardChartComponent implements OnInit {
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
   }
-
-  // formatValue(value: number) {
-  //   return Number(NumberFormat.nFormatter(value, 2, 'en-US', this.maxValue.si)) + ' ' + this.maxValue.symbol;
-  // }
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
