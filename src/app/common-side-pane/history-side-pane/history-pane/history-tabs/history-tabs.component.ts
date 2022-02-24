@@ -116,10 +116,9 @@ export class HistoryTabsComponent {
     if (this.isGlobal) {
       this.breadCrumb = [];
       this.fromHistoryGlobal = true;
-    }
-    if (this.fromHistoryGlobal) {
       this.tab = event.tab;
     }
+
     if (!removed) {
       this.breadCrumb.push({ id: event['id'], name: event['name'], type: event['type'], data: event['data'],content_type_id:event['content_type_id'] });
       event['breadCrumb'] = this.breadCrumb;
