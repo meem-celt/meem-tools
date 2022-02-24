@@ -1,0 +1,35 @@
+<div class="h-100" style="overflow: hidden;" backdrop (clickBackDrop)="closeNav()" *ngIf="loaded">
+    <div class="d-flex justify-content-between align-items-start px-4 mt-4">
+        <div class="d-flex flex-column w-80">
+            <div class="sbh-20 d-color ts6 cursor" appEllipses>{{ name }}</div>
+            <div class="sbh-10 d-color text-uppercase op5 mt-2 ts6">CREATIVE | {{ creativeId }}</div>
+        </div>
+        <!-- Open Edit Pane -->
+        <div class="cursor mt-1" (click)="openEditPaneTrigger()"><span
+            class="icon2-edit fs-16 cove-gray-color ic-12"></span></div>
+        <div class="cursor mt-1" (click)="closeNav()"><span
+                class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
+    </div>
+    <hr>
+    <div class="preview">
+        <img src="./assets/images/voiro_logo.svg" loading="lazy" alt="" class="bordered-image">
+    </div>
+    <div class="pane-tabs mt-3 mx-4" *ngIf="tabs">
+        <div class="mt-4 t-14 pb-2 d-flex justify-content-start">
+            <span *ngFor="let tabData of tabs;let i = index" class="cursor ts6" [ngClass]="i > 0 ? 'pl-md-4' : 'pl-1'">
+                <span [ngClass]="tab === tabData.name ? 'active': 'cove-gray-color'" (click)="assignTab(tabData)">
+                    {{tabData.displayName}}
+                </span>
+            </span>
+        </div>
+    </div>
+    <div *ngIf="tab==='Basic Details'">
+        <!-- <app-meta-data-grid [data_dict]="metaData"></app-meta-data-grid> -->
+    </div>
+    <footer>
+        <a>
+          <button type="button" class="btn btn-block btn-link hover-state" (click)="navigateToDetailPage();">View in
+            Detail</button>
+        </a>
+      </footer>
+</div>

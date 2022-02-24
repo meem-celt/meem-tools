@@ -1,0 +1,111 @@
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription } from 'rxjs';
+
+
+@Component({
+  selector: 'app-creatives-repository-detail',
+  templateUrl: './creatives-repository-detail.component.html',
+  styleUrls: ['./creatives-repository-detail.component.scss'],
+  host: {
+    class: 'd-flex container-fluid'
+  }
+})
+export class CreativesRepositoryDetailComponent implements OnInit {
+  id: string;
+  creative;
+  creativeMetaData = [];
+  page = DatatableConfig.CREATIVES_REPOSITORY_DETAIL;
+  expandTableView = false;
+  end = 5;
+  count: any;
+  expandRevenue: boolean = false;
+  tagEnd = 3;
+  expand = false;
+  @ViewChild('title', { static: false }) title: ElementRef;
+  creativeLoaded = false;
+  configs: any;
+  componentName = "CreativesDetailComponent";
+  editButtonToggle = false;
+
+  // Mixpanel
+  startTime: number;
+  endTime: number;
+
+  constructor(
+    private route: ActivatedRoute,
+    private service: ApiService,
+    private dataShare: DataShareService,
+    private changeDetector : ChangeDetectorRef,
+    private breadcrumbService: BreadcrumbService,
+    private router: Router,
+    private mixpanelService: MixpanelService,
+    private utilsService: UtilsService
+    ) { 
+  }
+
+  ngOnInit() {
+    this.route.params.subscribe(params => {
+      this.id = params['id'];
+      if (this.componentName) {
+        this.service.getComponentConfig(this.componentName).subscribe(configs => {
+          if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
+            this.configs = configs[0].config;
+            this.getCreative(configs[0].config);
+          }
+        });
+      }
+    });
+    this.dataShare.toggleEditPencilTopHeaderState(true);
+    this.dataShare.getToggleEditPaneState().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+          this.editButtonToggle = result['isOpened'];
+      }
+    });
+  }
+
+  getCreative(configs: any) {
+    this.startTime = new Date().getTime();
+    this.count = 0;
+    let metaData: any;
+    this.creativeLoaded = false;
+    if (this.configs) {
+        this.service.getCreativesMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
+        if(data) {
+          this.creative = data;
+          this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.creative, 'name': 'Cretive', 'id': this.id });
+        }
+        this.creativeLoaded = true;
+        [metaData, this.count] = this.utilsService.getMetaDataConfigsFormat(configs, this.creative);
+        this.creativeMetaData = metaData;
+        this.end = this.count > 3 ? 5 : 2;
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent('Metadata');
+      }, error => {
+        this.creativeMetaData = [];
+      });
+    }
+  }
+
+  toggleView(event) {
+    this.expandTableView = event;
+  }
+
+  expandView() {
+    this.expand = !this.expand;
+  }
+
+  reloadPage(event) {
+    this.getCreative(this.configs);
+  }
+
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
+  }
+}

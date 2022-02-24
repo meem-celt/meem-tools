@@ -387,7 +387,14 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     WizardBasicDetailsComponent,
-    WizardTabComponent
+    WizardTabComponent,
+    CreativesSearchComponent,
+    CreativesListComponent,
+    CreativesLinksComponent,
+    CreativesWizardTabComponent,
+    CreativesPreviewComponent,
+    CreativesFooterComponent,
+    CreativesEmptyStateComponent
   ],
   providers: [
     FormatNumberPipe,

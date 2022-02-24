@@ -34,4 +34,6 @@ export namespace DatatableConfig {
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
     export const REPORT: string = 'report';
+    export const CREATIVES_REPOSITORY: string = 'creativesRepository';
+    export const CREATIVES_REPOSITORY_DETAIL: string = 'creativesRepositoryDetail';
 }

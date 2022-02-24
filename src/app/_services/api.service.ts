@@ -898,4 +898,30 @@ export class ApiService {
   lineItemMergeAPI(lineItemId, params = {}) {
     return this.http.get<any>(this.config.lineItem + lineItemId.toString() + '/mergeTargeting/?' + this.toQueryParams(params) , { headers: this.headers });
   }
+  
+  createCreatives(data): Observable<any> {
+    return this.http.post<any>(this.config.creatives, data, { headers: this.headers });
+  }
+
+  deleteCreatives(id): Observable<any> {
+    return this.http.delete<any>(this.config.creatives + id + '/',{ headers: this.headers });
+  }
+
+  patchCreatives(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creatives + id + '/', data, { headers: this.headers });
+  }
+
+  getCreative(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.creatives + url + '/?';
+    } else {
+      url = this.config.creatives + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params) + '&depth=1', { headers: this.headers });
+  }
+
+  getCreativesMetaDataById(id, params): Observable<any> {
+    return this.http.get<any>(this.config.creatives + id + '/?' + params, { headers: this.headers });
+  }
+
 }

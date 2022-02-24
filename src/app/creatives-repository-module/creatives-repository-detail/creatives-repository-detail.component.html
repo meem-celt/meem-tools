@@ -1,0 +1,33 @@
+<div class="container-fluid row col mx-0 p-0">
+    <div class="w-100 main">
+        <div class="row mx-0 col-12 p-0">
+            <div class="caption d-flex w-100" @title>
+                <div class="col-6 pl-0 h-100">
+                    <app-skelton-loader *ngIf="!creativeLoaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
+                        backgroundAnimationColor="#22263C">
+                    </app-skelton-loader>
+                </div>
+            </div>
+            <div class="d-flex col flex-column p-0">
+                <div class="top-half">
+                    <div class="row mx-0">
+                        <div class="col-6 p-0" *ngIf="creativeMetaData && !expandRevenue">
+                            <app-metadata [metaData]="creativeMetaData" [expandRevenue]="expandRevenue" [count]="count" [end]="end"
+                            [metaLoaded]="creativeLoaded" [hidePerformanceRecordSection]="true"></app-metadata>
+                        </div>
+                        <div class="col-6 p-0 card rounded preview-card">
+                            <img src="./assets/images/voiro_logo.svg" loading="lazy" alt="" class="bordered-image">
+                        </div>
+                    </div>
+                </div>
+                <div class="mx-0 p-0 mt-3" appBottomHalf id="tabs">
+                    <app-tabs [pageName]="page"></app-tabs>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
+    <app-side-pane [formName]="'editBrand'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
+</div>
