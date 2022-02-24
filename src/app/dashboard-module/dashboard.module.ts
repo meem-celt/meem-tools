@@ -9,6 +9,7 @@ import { CustomChartComponent } from './common-widget/custom-chart/custom-chart.
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
 import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
 import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
+import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
 import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
@@ -72,7 +73,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     CustomChartComponent,
     TableChartComponent,
     DonutPieChartComponent,
-    LineBarChartComponent
+    LineBarChartComponent,
+    ScorecardChartComponent
   ],
   imports: [
     SharedModuleModule,

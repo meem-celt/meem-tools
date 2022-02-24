@@ -21,8 +21,6 @@ export class CommonWidgetComponent implements OnInit {
     this.height = (this.cardData.height * 108) - 20;
     if (this.cardData.chart_type_name.toString() == 'custom') {
       this.initialLoad = true;
-    }
-    if (['custom', 'table'].includes(this.cardData.chart_type_name.toString())) {
       this.resultArrived = true;
     }
     if (['bar', 'line', 'combine'].includes(this.cardData.chart_type_name) && this.cardData.chart_meta.metrics.length > 1) {
