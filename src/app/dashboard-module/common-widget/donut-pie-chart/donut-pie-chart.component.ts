@@ -181,7 +181,6 @@ export class DonutPieChartComponent implements OnInit {
           }
         }
       }
-      console.log(this.chartOption.series[0]);
       this.resultsArrived(false);
     }, error => {
       this.resultsArrived(true);

@@ -17,6 +17,7 @@ import { Subscription } from 'rxjs';
 })
 export class DashboardComponent implements OnInit {
   title = 'Dashboard';
+  gridstackRef: any;
   serializedData = [];
   newSerializedData = [];
   expanded = [{ id: -1, x_axis: 0, y_axis: 0, width: 0, height: 0 }];
@@ -81,14 +82,18 @@ export class DashboardComponent implements OnInit {
   getDashboard(id: string) {
     this.service.getDashboard('id=' + id).subscribe((result: any) => {
       if (result && result.length === 1) {
+        if (this.gridstackRef) {
+          this.gridstackRef.destroy(false);
+          this.initialLoad = false;
+        }
         this.title = result[0]['display_name'];
         this.serializedData = result[0]['cards'];
         this.newSerializedData = result[0]['cards'];
         this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
         this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
-      
+        
         setTimeout(() => {
-          GridStack.init(this.options);
+          this.gridstackRef = GridStack.init(this.options);
           this.initialLoad = true;
         }, 250);
       }
