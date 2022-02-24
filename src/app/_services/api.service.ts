@@ -261,7 +261,7 @@ export class ApiService {
     for (let key in options) {
       params.set(key, options[key])
     }
-    return Utility.getUrlasciiEnoded(params.toString());
+    return params.toString();
   }
 
   getChannelsAdvertiser(): Observable<any> {

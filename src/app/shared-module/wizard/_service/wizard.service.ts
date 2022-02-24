@@ -30,7 +30,8 @@ export class WizardService {
         this.editModeTabsVisited.next(state);
     }
 
-    toFormSubmitValue(formValue: any,leadId) {
+    toFormSubmitValue(leadId: boolean) {
+        let formValue = JSON.parse(sessionStorage.getItem('wizard'));
         let value = {};
         Object.keys(formValue).forEach(key => {
             switch (key) {
@@ -62,6 +63,10 @@ export class WizardService {
                     value['endTime'] = format(new Date(dates[1]), 'HH:mm:ss');
 
                     break;
+                case 'startDate':
+                case 'startTime':
+                case 'endDate':
+                case 'endTime':
                 case 'name':
                 case 'value':
                 case 'rateCard':

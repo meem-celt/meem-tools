@@ -191,77 +191,59 @@ export class HistoryTabsComponent {
   getHistoryTabInfoBasedOnRoute(route) {
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
     if (titleData && Object.keys(titleData).length > 0) {
+      titleData['type'] = this.getRouteTypes(route);
       switch (true) {
         case (route.includes('goalDetail')):
           if (!this.fromHistoryGlobal) {
-            this.breadCrumb.push({ id: titleData['campaign']['lead']['id'], name: titleData['campaign']['lead']['name'], type: 'lead', data: titleData['campaign']['lead'] });
-            this.breadCrumb.push({ id: titleData['campaign']['id'], name: titleData['campaign']['name'], type: 'campaign', data: titleData['campaign'] });
-          }
-          if (titleData) {
-            titleData['type'] = 'goal';
+            this.breadCrumb.push({ id: titleData['campaign']['lead']['id'], name: titleData['campaign']['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['campaign']['lead'] });
+            this.breadCrumb.push({ id: titleData['campaign']['id'], name: titleData['campaign']['name'], type: this.getRouteTypes('campaignDetail'), data: titleData['campaign'] });
           }
           break;
         case (route.includes('proposalLineItemDetail')):
           if (!this.fromHistoryGlobal) {
-            this.breadCrumb.push({ id: titleData['proposal']['lead']['id'], name: titleData['proposal']['lead']['name'], type: 'lead', data: titleData['proposal']['lead'] });
-            this.breadCrumb.push({ id: titleData['proposal']['id'], name: titleData['proposal']['name'], type: 'proposal', data: titleData['proposal'] });
-          }
-          if (titleData) {
-            titleData['type'] = 'proposal line item';
+            this.breadCrumb.push({ id: titleData['proposal']['lead']['id'], name: titleData['proposal']['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['proposal']['lead'] });
+            this.breadCrumb.push({ id: titleData['proposal']['id'], name: titleData['proposal']['name'], type: this.getRouteTypes('proposalDetail'), data: titleData['proposal'] });
           }
           break;
         case (route.includes('campaignDetail')):
           if (titleData) {
             if (!this.fromHistoryGlobal) {
-              this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: 'lead', data: titleData['lead'] });
+              this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead'] });
             }
-            titleData['type'] = 'campaign';
           }
           break;
         case (route.includes('proposalDetail')):
           if (titleData) {
             if (!this.fromHistoryGlobal) {
-              this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: 'lead', data: titleData['lead'] });
+              this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead'] });
             }
-            titleData['type'] = 'proposal';
           }
           break;
-        case (route.includes('leadDetail')):
-          if (titleData) {
-            titleData['type'] = 'lead';
-          }
-          break;
+ 
         case (route.includes('lineItemDetail')):
           if (titleData) {
             if (!this.fromHistoryGlobal) {
-              this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: 'lead', data: titleData['lead'] });
+              this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead'] });
             }
-            titleData['type'] = 'LineItem';
           }
-          break;
-        case (route.includes('advertiser')):
-          if (titleData) {
-            titleData['type'] = 'Advertiser';
-          }
-          break;
-        case (route.includes('brand')):
-          if (titleData) {
-            titleData['type'] = 'Brand';
-          }
-          break;
-        case (route.includes('agency')):
-          if (titleData) {
-            titleData['type'] = 'Agency';
-          }
-          break;
-        default:
-          titleData['type'] = 'lead';
           break;
       }
       this.setContextualHistoryParams(titleData);
     }
   }
 
+  getRouteTypes(route){
+    let routeType;
+    if(this.buttonConfig.hasOwnProperty('meta') && this.buttonConfig['meta'].hasOwnProperty('routeTypes')){
+      let routeTypes = this.buttonConfig['meta']['routeTypes'];
+      let index = routeTypes.findIndex(ele=>route.includes(ele.key));
+      if(index>=0){
+        routeType = routeTypes[index]['type'];
+      }
+    }
+    return routeType;
+  }
+  
   assignTab(tab: any) {
     this.tab = tab.name;
     this.mainTab = tab.name;

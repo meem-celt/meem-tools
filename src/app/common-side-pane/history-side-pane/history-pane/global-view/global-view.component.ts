@@ -12,6 +12,7 @@ export class GlobalViewComponent {
   @Input() buttonConfig: any;
   @Input() globalUrl: string;
   @Input() objectType: string;
+  @Input() tabData: any;
   gloabalData = [];
   loaded = false;
   scrollLoader = false;
@@ -62,6 +63,15 @@ export class GlobalViewComponent {
 
       this.api.getResponseByUrl(changeHistory).subscribe(result => {
         if (result && result.results && result.results.length > 0) {
+          if (this.tabData && this.tabData.meta && this.tabData.meta.hasOwnProperty('changeParamName')) {
+            result.results = result.results.map(ele => {
+              if (ele.hasOwnProperty(this.tabData.meta['changeParamName']['from'])) {
+                ele[this.tabData.meta['changeParamName']['to']] = ele[this.tabData.meta['changeParamName']['from']];
+                delete ele[this.tabData.meta['changeParamName']['from']];
+              }
+              return ele;
+            })
+          }
           this.gloabalData = this.gloabalData.concat(result.results);
           this.startHistory += result.results.length;
         } else {

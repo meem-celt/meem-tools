@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
-import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
 import { DataShareService } from './dataShare.service';
@@ -10,6 +9,7 @@ import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/up
 import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
+import { ApiService } from './api.service';
 
 @Injectable({
     providedIn: 'root'
@@ -20,13 +20,13 @@ export class FormUtilService {
         private utilService: UtilsService,
         private dataShare: DataShareService,
         private router: Router,
-        private pageConfig: PageComponentActionsService
+        private pageConfig: PageComponentActionsService,
+        private api: ApiService
     ) { }
 
     async setCreateEntityForm(config: any, checkDisabled: boolean, editData: any, extraOptions: any) {
-        // this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
         let activeUrl = '';
-        let id;
+        let id: string;
         let open = true;
         let configDisabled = {
             'isConfigDisabled': false,
@@ -38,6 +38,12 @@ export class FormUtilService {
         } else {
             activeUrl = 'isEdit';
             id = editData['id'];
+        }
+
+        if (config.meta && config.meta['checkFormType']) {
+            await this.setFormType(config).then(res => {
+                config = res;
+            });
         }
         
         if (checkDisabled) {
@@ -51,7 +57,7 @@ export class FormUtilService {
                     }
                 }
             });
-            
+
             if (!open) {
                 return;
             }
@@ -66,12 +72,6 @@ export class FormUtilService {
                 break;
             case 'singleEntityFormWizard':
                 this.modalService.show(WizardMainComponent, {
-                    id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                    ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
-                });
-                break;
-            case 'formWizard':
-                this.modalService.show(WizardComponent, {
                     id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
                     ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
@@ -152,5 +152,29 @@ export class FormUtilService {
                 this.setCreateEntityForm(config, true, {}, duplicateData);
             }
         });
+    }
+
+    async setFormType(buttonConfig: any) {
+        const route = this.router.url.split('/');
+        const id = route[route.length - 1];
+        const param = buttonConfig['meta']['checkFormType']['param'];
+        const url = buttonConfig['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
+        let typeConfig = buttonConfig;
+
+        await this.api.getBaseURL(url).toPromise().then(result => {
+            if (result && result.results) {
+                const type = result.results[0][param];
+                let config = buttonConfig['meta']['checkFormType']['formTypeMapping'].find((el: any) => el.value === type);
+
+                if (config) {
+                    typeConfig.type = config.type;
+                    typeConfig.key = config.key;
+                    typeConfig.name = config.name;
+                    typeConfig.formName = config.formName;
+                }
+            }
+        });
+
+        return typeConfig;
     }
 }
