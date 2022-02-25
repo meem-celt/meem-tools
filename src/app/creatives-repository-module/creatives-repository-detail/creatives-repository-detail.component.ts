@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -6,7 +6,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -42,7 +41,6 @@ export class CreativesRepositoryDetailComponent implements OnInit {
     private route: ActivatedRoute,
     private service: ApiService,
     private dataShare: DataShareService,
-    private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
     private router: Router,
     private mixpanelService: MixpanelService,
@@ -79,7 +77,8 @@ export class CreativesRepositoryDetailComponent implements OnInit {
         this.service.getCreativesMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
         if(data) {
           this.creative = data;
-          this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.creative, 'name': 'Cretive', 'id': this.id });
+          this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.creative, 'name': 'Creative', 'id': this.id });
+          this.breadcrumbService.addBreadcrumb({ type: 'Creative Detail', label: this.creative.name, url: this.router.url });
         }
         this.creativeLoaded = true;
         [metaData, this.count] = this.utilsService.getMetaDataConfigsFormat(configs, this.creative);
