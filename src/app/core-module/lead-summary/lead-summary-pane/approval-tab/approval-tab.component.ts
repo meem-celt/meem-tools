@@ -68,13 +68,15 @@ export class ApprovalTabComponent implements OnInit {
           group['isRejected'] = res.groups[data]['rejectionStatusForGroup'] ? true : false;
           group['name'] = data;
           if (res.groups[data].hasOwnProperty('comment_dict') && Object.keys(res.groups[data]['comment_dict']).length > 0) {
-            let index = res.groups[data].users.findIndex(ele => ele.user__username == res.groups[data]['comment_dict']['user_email']);
-            if (index >= 0) {
-              group['comment'] = res.groups[data]['comment_dict'];
-            } else {
-              if (res.groups[data]['comment_dict']['user'] = "Voiro Admin") {
+            if ((res.groups[data]['comment_dict']['tag'] == 'Rejected' && group['isRejected']) || (res.groups[data]['comment_dict']['tag'] == 'Approved' && group['isApproved'])) {
+              let index = res.groups[data].users.findIndex(ele => ele.user__username == res.groups[data]['comment_dict']['user_email']);
+              if (index >= 0) {
                 group['comment'] = res.groups[data]['comment_dict'];
-                group['comment']['user_email'] = "voiroadmin"
+              } else {
+                if (res.groups[data]['comment_dict']['user'] = "Voiro Admin") {
+                  group['comment'] = res.groups[data]['comment_dict'];
+                  group['comment']['user_email'] = "voiroadmin"
+                }
               }
             }
           }
