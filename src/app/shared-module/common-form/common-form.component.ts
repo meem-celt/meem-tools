@@ -38,6 +38,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() orientation = 'vertical';
   @Input() theme = 'light';
   @Input() reset: number;
+  @Input() submitOnChange: boolean;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -62,6 +63,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
 
   formAPI: any;
   formValidSubscription: Subscription;
+  formValueSubscription: Subscription;
   dynamicSubscriptions = [];
   formsLoaded = {};
   firstLoad = true;
@@ -111,9 +113,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     if (changes.externalData && changes.externalData.currentValue) {
       if (!changes.externalData.firstChange && this.formName) {
         this.externalData = changes.externalData.currentValue;
-        // if (!Utility.deepEqual(changes.externalData.previousValue, changes.externalData.currentValue)) {
-          this.setDataToExistingForm(this.externalData, null, null, true);
-        // }
+        this.setDataToExistingForm(this.externalData, null, null, true);
       } else {
         this.externalData = changes.externalData.currentValue;
       }
@@ -450,6 +450,16 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
             this.isFormValid.emit(this.form.valid);
           });
+          if (this.submitOnChange && !this.externalData) {
+            this.formValueSubscription = this.form.valueChanges.subscribe(() => {
+              let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+              value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
+              this.values.emit(value);
+              let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
+              processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
+              this.processedValues.emit(processedValue);
+            });
+          }
           this.loader = false;
           if (this.showLoader) {
             this.dataShare.setLoaderState({ loading: false });
@@ -467,6 +477,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   ngOnDestroy() {
     if (this.formValidSubscription) {
       this.formValidSubscription.unsubscribe();
+    }
+    if (this.formValueSubscription) {
+      this.formValueSubscription.unsubscribe();
     }
   }
 }
