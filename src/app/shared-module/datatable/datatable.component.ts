@@ -32,7 +32,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
-  @Output() loadedEvent = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -40,10 +39,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() public customConfig;
   @Input() expand = false;
   @Input() limit = 10;
-  @Input() expandLimit = 20;
   @Input() externalData: any[];
-  @Input() minHeight: string;
-  @Input() maxHeight: string;
+  @Input() minHeight;
   @Input() darkBackground = true;
   @Input() downloadUrl: string;
   @ViewChild(DatatableComponent) table: DatatableComponent;
@@ -66,8 +63,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   offset: number = 0;
   end: number;
   page: number = 1;
-  normalLimit = 10;
-  totalWidth: number;
 
   next: boolean;
   previous: boolean;
@@ -145,7 +140,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   ngOnInit() {
-    this.normalLimit = this.limit;
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
       if(this.externalData) {
@@ -211,11 +205,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
 
     if (changes.limit && changes.limit.currentValue) {
-      this.limit = changes.limit.currentValue;
-      this.normalLimit = changes.limit.currentValue;
+      this.limit = changes.limit.currentValue
     } else {
       if (!this.limit) {
-        this.limit = this.expand ? this.expandLimit : this.normalLimit;
+        this.limit = this.expand ? 20 : 10;
       }
     }
     if (changes.externalData && changes.externalData.currentValue) {
@@ -338,7 +331,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     let screenWidth = window.screen.availWidth;
-    this.totalWidth = 0;
     this.columns.forEach(column => {
       if (column.name == this.lastColumnName) {
         column['min-width'] = column.width;
@@ -362,10 +354,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         else
           column.width = column.width * 0.625;
       }
-      if (this.insideChart) {
-        this.totalWidth += (column.name == this.lastColumnName ? column['min-width'] : column.width);
-      }
-    });
+    })
   }
 
   getUserId() {
@@ -749,7 +738,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   toggleTableView(event) {
     this.expand = !this.expand;
-    this.limit = this.expand ? this.expandLimit : this.normalLimit;
+    this.limit = this.expand ? 20 : 10;
     this.swapData();
     this.expandTable.emit(this.expand);
     this.toggleMinHeight();
@@ -767,11 +756,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   toggleMinHeight() {
     if (this.minHeight) {
-      if (this.expand && this.maxHeight) {
-        document.documentElement.style.setProperty('--height', this.maxHeight);
-      } else {
-        document.documentElement.style.setProperty('--height', this.minHeight);
-      }
+      document.documentElement.style.setProperty('--height', this.minHeight);
     } else {
       document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
     }
@@ -1098,14 +1083,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   get emptyMessage() {
     if (this.loadingIndicator && this.loaded) {
-      return DatatableState.getLoadingState(this.footerTitle, this.insideChart, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
+      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
-        return DatatableState.getEmptyState(this.footerTitle, this.insideChart, this.isCreateFromDatatable);
+        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable);
       } else if (this.filters['partner__name']) {
-        return DatatableState.getEmptyState(this.footerTitle, this.insideChart);
+        return DatatableState.getEmptyState(this.footerTitle);
       } else {
-        return DatatableState.getEmptyStateSearch(this.insideChart);
+        return DatatableState.getEmptyStateSearch();
       }
     }
   }

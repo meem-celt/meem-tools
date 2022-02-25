@@ -1,30 +1,30 @@
 <div class="d-flex align-items-center justify-content-end">
-    <span container="body" [adaptivePosition]="false" delay="200" placement="top" tooltip="Jump {{ jumpSize }} pages" class="sbh-10 ls8 p-1 cursor d-flex align-items-center" (click)="canJumpleft() ? selectPage(page - jumpSize) : ''" [ngClass]="canJumpleft() ? (insideChart ? 'pww-color cursor' : 'd-color cursor') : 'sg-color cursor-disabled'">
+    <span class="sbh-10 d-color ls8 p-1 cursor d-flex align-items-center" (click)="selectPage(page - jumpSize)" [ngClass]="canJumpleft() ? 'd-color cursor' : 'sg-color cursor-disabled'">
         <i class="icon2-chevrondoubleleft ic-16"></i>
     </span>
-    <span class="sbh-10 ls8 {{ insideChart ? 'mr-2' : 'mr-3' }} p-1 d-flex align-items-center" (click)="prevPage()" [ngClass]="canPrevious() ? (insideChart ? 'pww-color cursor' : 'd-color cursor') : 'sg-color cursor-disabled'">
-        <i class="icon-chevron-left ic-16" [ngClass]="canPrevious() ? (insideChart ? 'pww-color' : 'd-color') : 'sg-color'"></i>PREV
+    <span class="sbh-10 d-color ls8 mr-3 p-1 d-flex align-items-center" (click)="prevPage()" [ngClass]="canPrevious() ? 'd-color  cursor' : 'sg-color cursor-disabled'">
+        <i class="icon-chevron-left ic-16" [ngClass]="canPrevious() ? 'icon' : ''"></i>PREV
     </span>
-    <span class="t-10 ls8 {{ insideChart ? 'mx-1' : 'mx-2' }} p-1 cursor" *ngIf="showFirstPage()" (click)="selectPage(1)" [ngClass]="insideChart ? 'pww-color' : ''">
+    <span class="t-10 ls8 mx-2 p-1 cursor" *ngIf="showFirstPage()" (click)="selectPage(1)">
         01
     </span>
-    <span class="t-10 ls-8 {{ insideChart ? 'mx-1' : 'mx-2' }} p-1" *ngIf="showFirstPage()" [ngClass]="insideChart ? 'pww-color' : 'd-color'">
+    <span class="t-10 ls-8 d-color mx-2 p-1" *ngIf="showFirstPage()">
         ...
     </span>
-    <span class="t-10 ls8 {{ insideChart ? 'mx-1' : 'mx-2' }} p-1 cursor" [ngClass]="pg.number === page ? 'active' : (insideChart ? 'pww-color' : 'd-color')" *ngFor="let pg of pages" (click)="selectPage(pg.number)">
+    <span class="t-10 ls8 mx-2 p-1 cursor" [ngClass]="pg.number === page ? 'active' : 'd-color'" *ngFor="let pg of pages" (click)="selectPage(pg.number)">
         {{ convertMinDigits(pg.text) }}
     </span>
-    <span class="t-10 ls-8 {{ insideChart ? 'mx-1' : 'mx-2' }} p-1" *ngIf="showLastPage()" [ngClass]="insideChart ? 'pww-color' : 'd-color'">
+    <span class="t-10 ls-8 d-color mx-2 p-1" *ngIf="showLastPage()">
         ...
     </span>
-    <span class="t-10 ls8 {{ insideChart ? 'mx-1' : 'mx-2' }} p-1 cursor" *ngIf="showLastPage()" (click)="selectPage(lastPage())" [ngClass]="insideChart ? 'pww-color' : ''">
+    <span class="t-10 ls8 mx-2 p-1 cursor" *ngIf="showLastPage()" (click)="selectPage(lastPage())">
         {{ lastPage() }}
     </span>
-    <span class="sbh-10 ls8 {{ insideChart ? 'ml-2' : 'ml-3' }} p-1 cursor d-flex align-items-center" (click)="nextPage()" [ngClass]="canNext() ? (insideChart ? 'pww-color cursor' : 'd-color cursor') : 'sg-color cursor-disabled'">
+    <span class="sbh-10 d-color ls8 ml-3 p-1 cursor d-flex align-items-center" (click)="nextPage()" [ngClass]="canNext() ? 'd-color cursor' : 'sg-color cursor-disabled'">
         NEXT
-        <i class="icon-chevron-right ic-16" [ngClass]="canNext() ? (insideChart ? 'pww-color' : 'd-color') : 'sg-color'"></i>
+        <i class="icon-chevron-right ic-16" [ngClass]="canNext() ? 'icon' : ''"></i>
     </span>
-    <span container="body" [adaptivePosition]="false" delay="200" placement="top" tooltip="Jump {{ jumpSize }} pages" class="sbh-10 ls8 p-1 cursor d-flex align-items-center" (click)="canJumpRight() ? selectPage(page + jumpSize) : ''" [ngClass]="canJumpRight() ? (insideChart ? 'pww-color cursor' : 'd-color cursor') : 'sg-color cursor-disabled'">
+    <span container="body" [adaptivePosition]="false" delay="200" placement="top" tooltip="Jump {{ jumpSize }} pages" class="sbh-10 d-color ls8 pl-1 py-1 cursor d-flex align-items-center" (click)="canJumpRight() ? selectPage(page + jumpSize) : ''" [ngClass]="canJumpRight() ? 'd-color cursor' : 'sg-color cursor-disabled'">
         <i class="icon2-chevrondoubleright ic-16"></i>
     </span>
 </div>

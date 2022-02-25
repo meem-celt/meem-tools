@@ -18,7 +18,6 @@ export class HeaderCellComponent implements AfterViewInit {
   @Input() columnKey: any;
   @Input() draggable: boolean = false;
   @Input() isExpand:boolean;
-  @Input() insideChart: boolean;
 
   expand = false;
   isExpandableCheck = false;

@@ -36,19 +36,19 @@
         <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
 </div>
-<div class="datatable" @bottom-half [ngClass]="insideChart ? 'overflow-x-scroll' : ''">
+<div class="datatable" @bottom-half>
     <div class="loadingAnim" *ngIf="!loaded">
         <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
     </div>
-    <div class="row" *ngIf='loaded' [style]="insideChart ? ('width: ' + totalWidth + 'px') : ''">
-        <div class="col loadingAnim" [ngClass]="insideChart ? 'pr-0' : ''">
+    <div class="row" *ngIf='loaded'>
+        <div class="col loadingAnim">
             <ngx-datatable #table 
             [rowClass]="getRowClass" class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
             [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
-            [messages]="{ emptyMessage: emptyMessage }" (select)="onSelect($event)" (click)="createEntity($event)"
-            [ngClass]="[insideChart ? 'insideChart' : '', darkBackground ? '' : 'arrow']">
+            [messages]="{ emptyMessage: emptyMessage }" [ngClass]="darkBackground ? '' : 'arrow'"
+            (select)="onSelect($event)" (click)="createEntity($event)">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">
@@ -89,7 +89,7 @@
                         ngx-datatable-header-template>
                         <app-header-cell [headerColumn]="column" [isExpandable]="isExpandable"
                             (expandable)="toggleTableView($event)" (sorting)="sortCallback($event)"
-                            [draggable]="columnDraggable" [columnKey]="column.name" [insideChart]="insideChart"
+                            [draggable]="columnDraggable" [columnKey]="column.name"
                             [endColumnType]="lastColumnFieldType" [endKey]="lastColumnName" [isExpand] = "expand"></app-header-cell>
                     </ng-template>
                     <!-- end of header cell call back -->
@@ -109,8 +109,8 @@
                 <ngx-datatable-footer>
                     <ng-template ngx-datatable-footer-template let-rowCount="rowCount" let-pageSize="pageSize"
                         let-selectedCount="selectedCount" let-curPage="curPage" let-offset="offset">
-                        <div class="datatable-footer-inner selected-count" [ngClass]="insideChart ? 'mx-2' : ''">
-                            <div class="page-count p-0 t-10" *ngIf="count && !insideChart">
+                        <div class="datatable-footer-inner selected-count">
+                            <div class="page-count p-0 d-color t-10" *ngIf="count">
                                 <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) + rowCount}} out of
                                     {{ count }} {{ count === 1 ? footerTitle : getPluralForm(footerTitle) }}</span>
                                 &nbsp;&nbsp;
@@ -120,11 +120,11 @@
                                     <span *ngIf="selected.length !== 1">rows</span>
                                     selected</span>
                             </div>
-                            <!-- <div class="page-count p-0 t-10" *ngIf="insideChart"></div> -->
                             <app-pager [page]="page" [size]="pageSize" [count]="count" [hidden]="!((count / limit) > 1)"
-                                [insideChart]="insideChart" (change)="LoadInfo($event)">
+                                (change)="LoadInfo($event)">
                             </app-pager>
                         </div>
+
                     </ng-template>
                 </ngx-datatable-footer>
             </ngx-datatable>

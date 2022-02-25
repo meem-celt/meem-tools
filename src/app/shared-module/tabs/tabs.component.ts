@@ -24,8 +24,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public leadType: any;
   @Input() public datatableFilterParams;
   @Input() public preset;
-  @Input() minHeight: string;
-  @Input() limit: number;
+  @Input() public minHeight;
+  @Input() public limit;
   @Input() darkBackground = true;
   @Input() public targetingType;
   @Input() public adServer;
@@ -36,10 +36,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   isUpdate = false;
   isAction = true;
   @Input() public loopValue = [];
-  @Input() insideChart = false;
-  @Input() maxHeight: string;
-  @Input() expandLimit: number;
-  @Input() rowHeight: string | number = 'auto';
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
@@ -49,7 +45,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
-  @Output() loadedEvent = new EventEmitter<any>();
 
   data: any;
   active: string;
