@@ -3,6 +3,8 @@
         <app-metadata [metaData]="metaData"></app-metadata>
     </div>
     <div class="bottom-half mx-0 p-0 mt-4 ml-5" style="width: 94%;" id="tabs" appBottomHalf>
-        <app-tabs [pageName]="page" (expandTable)="toggleView($event)"></app-tabs>
+        <app-tabs [externalTabConfig]="tabConfig" [darkBackground]="true" *ngIf="tabConfig"
+             [limit]="limit || 10" (expandTable)="toggleView($event)"
+            (searchText)="filterSearchTextData($event)" (filterParams)="getFilterData($event)"></app-tabs>
     </div>
 </div>

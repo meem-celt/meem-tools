@@ -32,6 +32,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public externalData;
   @Input() entityTabType: string;
   @Input() downloadUrl: string;
+  @Input() externalTabConfig:any;
   isReset = false;
   isUpdate = false;
   isAction = true;
@@ -180,6 +181,14 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       });
     }
+
+    if(changes.hasOwnProperty('externalTabConfig') && changes.externalTabConfig.currentValue!== undefined){
+      this.rowCount = {};
+      this.dynamicTabData = [];
+      this.result = changes.externalTabConfig.currentValue;
+      this.getTabContainerWidth();
+    }
+
     if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
       this.loopValue = changes.loopValue.currentValue;
       this.getData(this.pageName);
@@ -307,22 +316,24 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getData(page_name) {
-    this.service.getTabConfiguration(page_name).subscribe((result) => {
-      if (result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
-        this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
-      }
-      if (this.leadType) {
-        let customConfigTypes = result[0]['meta'] && result[0]['meta']['customConfigTypes'] ? result[0]['meta']['customConfigTypes'] : [];
-        if (customConfigTypes.includes(this.leadType)) {
-          this.getData(result[0]['meta']['customTabConfigName']);
-          return;
+    if (page_name) {
+      this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        if (result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
+          this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
         }
-      }
-      this.rowCount = {};
-      this.dynamicTabData = [];
-      this.result = result;
-      this.getTabContainerWidth();
-    });
+        if (this.leadType) {
+          let customConfigTypes = (result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
+          if (customConfigTypes.includes(this.leadType)) {
+            this.getData(result[0]['meta']['customTabConfigName']);
+            return;
+          }
+        }
+        this.rowCount = {};
+        this.dynamicTabData = [];
+        this.result = result;
+        this.getTabContainerWidth();
+      });
+    }
   }
 
   toggleView(event) {
