@@ -236,7 +236,7 @@ export class DetailViewComponent {
             if (this.detailsData && this.detailsData['type']) {
               urlParam = this.detailsData['type'] ? this.detailsData['type'] : '';
             }
-            element.displayName = element.displayName + ' ' + urlParam;
+            element.displayName = element.displayName + ' ' + urlParam.toLowerCase();
           }
           return element;
         });

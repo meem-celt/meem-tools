@@ -45,7 +45,14 @@
         <div class="sbh-10 l-color mt-3">Approvers</div>
         <div *ngFor="let approver of element.approvers">
           <div class="sbh-12 d-color mt-2 fw-400" [ngClass]="approver.hasApproved ? 'op1' : 'op8'">
-            {{approver.user__username}} <span *ngIf="approver.history_time"> ( {{approver.history_time}} )</span></div>
+            {{approver.user__username}} <span *ngIf="approver.history_time"> (
+              {{approver.hasApproved?'Approved':approver.hasRejected?'Rejected':''}} {{approver.history_time}} )</span>
+          </div>
+          <div *ngIf="element.comment">
+            <span class="t-12" *ngIf="element.comment['user_email']==approver.user__username">
+              <q [innerHtml]="element.comment.comment"></q>
+            </span>
+          </div>
         </div>
         <div *ngIf="element.approvers && element.approvers.length === 0" class="text-start t-12 blue-haze-color mt-3">
           No Approvers Assigned

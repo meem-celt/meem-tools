@@ -24,6 +24,7 @@ export class ApprovalTabComponent implements OnInit {
   confirmModalText;
   cancelText = 'Cancel';
   submitText = 'Approve';
+  buttonConfig: any;
   approverAction;
 
   constructor(private apiService: ApiService,
@@ -42,6 +43,15 @@ export class ApprovalTabComponent implements OnInit {
     }, () => {
       this.getApprovalStatus(this.leadId);
     });
+    this.getTabConfig();
+  }
+
+  getTabConfig() {
+    this.apiService.getWidgetTabConfigurations('approvalTab').subscribe(element => {
+      if (element && element.results && element.results.length > 0 && element.results[0].meta) {
+       this.buttonConfig =  element.results[0].meta;
+      }
+    });
   }
 
   getApprovalStatus(leadId) {
@@ -57,6 +67,17 @@ export class ApprovalTabComponent implements OnInit {
           group['isApproved'] = res.groups[data]['approvalStatusForGroup'] ? true : false;
           group['isRejected'] = res.groups[data]['rejectionStatusForGroup'] ? true : false;
           group['name'] = data;
+          if (res.groups[data].hasOwnProperty('comment_dict') && Object.keys(res.groups[data]['comment_dict']).length > 0) {
+            let index = res.groups[data].users.findIndex(ele => ele.user__username == res.groups[data]['comment_dict']['user_email']);
+            if (index >= 0) {
+              group['comment'] = res.groups[data]['comment_dict'];
+            } else {
+              if (res.groups[data]['comment_dict']['user'] = "Voiro Admin") {
+                group['comment'] = res.groups[data]['comment_dict'];
+                group['comment']['user_email'] = "voiroadmin"
+              }
+            }
+          }
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
             if (res['user__username'] === this.currentUserUsername) {
@@ -143,8 +164,9 @@ export class ApprovalTabComponent implements OnInit {
   }
 
   openConfirmModal(group, buttonName) {
+    let enableComments: boolean;
     switch (buttonName) {
-      case ('Approve'): 
+      case ('Approve'):
         this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Approve';
         this.approverAction = 'Approve';
@@ -155,25 +177,27 @@ export class ApprovalTabComponent implements OnInit {
         this.approverAction = 'Reject';
         break;
       case ('Revoke Approval'):
-          this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
-          this.submitText = 'Revoke';
-          this.approverAction = 'Revoke';
-          break;  
+        this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
+        this.submitText = 'Revoke';
+        this.approverAction = 'Revoke';
+        break;
     }
     this.approverGroup = group;
+    let index = this.buttonConfig['enableCommentBox'].findIndex(ele => ele == buttonName);
+    enableComments = (index >= 0) ? true : false;
     this.dataShare.showDialogBox({
       icon: 'icon2-warning',
       title: this.submitText + ' Confirmation',
       message: this.confirmModalText,
-      formName:'commentsPane',
+      formName: enableComments ? 'commentsPane' : undefined,
       actions: [
         {
           text: 'Cancel',
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: this.submitText,
-          submit:true,
+          submit: enableComments ? true : false,
           class: "btn btn-primary sbh-14 btn-lg",
           closeable: false,
           onClick: (event) => {

@@ -31,7 +31,7 @@ export class HistoryPaneComponent implements OnInit {
   searchValue: string = '';
   searchFields: string = '';
   searchInput = false;
-  globalSearchTerm:string;
+  globalSearchTerm:string='';
   constructor(private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,

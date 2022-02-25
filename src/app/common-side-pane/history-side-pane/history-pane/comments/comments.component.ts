@@ -25,6 +25,7 @@ export class CommentsComponent implements OnInit {
   commentStatus:any;
   formName='';
   status:any;
+  button: string;
   constructor(private api: ApiService,
     private cdr: ChangeDetectorRef,
     private fieldCS: FieldControlService,
@@ -51,6 +52,7 @@ export class CommentsComponent implements OnInit {
   
   ngAfterViewInit() {
     if (this.tab && this.tab.formGroup) {
+      this.button = (this.tab.meta && this.tab.meta.hasOwnProperty('button') && this.tab.meta['button'].length>0) ? this.tab.meta['button'] : 'Comments'
       this.formName = this.tab.formGroup
       this.getFormConfigurations(this.formName);
     }

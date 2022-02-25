@@ -13,7 +13,7 @@
                         <span class="sbh-14 ml-2">{{ comment.user==user.id?'You':comment.user_name }}</span>
                     </div>
                     
-                    <span *ngIf="comment.user==user.id" tooltip="delete" (click)="commentActions(comment.id,'delete')"class="actions mr-2 mb-2 icon2-delete sg-color cursor"></span>
+                    <span *ngIf="comment.user==user.id" [tooltip]="'delete'" placement="bottom" (click)="commentActions(comment.id,'delete')"class="actions mr-2 mb-2 icon2-delete sg-color cursor"></span>
                     <span class="t-12 mr-2 mb-2 manatee-color text-nowrap">{{comment.created_date | formatTimeDifference}}</span>
                     
                 </div>
@@ -45,7 +45,7 @@
     <footer class="footer mx-2">
         <div class="d-flex justify-content-end">
             <button type="button" [disabled]="!form.valid" (click)="onSubmit()" class="btn btn-primary btn-md sbh-14"
-                style="min-height:32px;width:64px;"> Send</button>
+                style="min-height:32px;width:85px;"> {{ button }} </button>
         </div>
     </footer>
     
