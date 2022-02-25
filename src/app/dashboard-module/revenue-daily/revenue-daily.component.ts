@@ -1,6 +1,5 @@
 import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
-import { cloneDeep } from 'lodash';
 
 @Component({
   selector: 'app-revenue-daily',
@@ -64,7 +63,7 @@ export class RevenueDailyComponent implements OnInit {
   changeDateRange(event) {
       this.selectedDateRange = event
       this.selectedTime = event.value;
-      this.selectedMetric = cloneDeep(this.selectedMetric);
+      this.selectedMetric = Object.assign({}, this.selectedMetric);
   }
 }
 

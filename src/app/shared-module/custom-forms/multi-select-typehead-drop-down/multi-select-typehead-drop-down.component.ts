@@ -21,7 +21,6 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   @Input() fields: any;
   @Input() form: FormGroup;
   show = false;
-  hidden = false;
   options = [];
   searchText = '';
   valueDropDown = [];
@@ -434,10 +433,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
       this.next = 0;
       this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
-        this.hidden = false;
         this.getData();
-      } else {
-        this.hidden = true;
       }
     }
 

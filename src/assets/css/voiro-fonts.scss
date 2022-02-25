@@ -52,7 +52,7 @@
     color: $slate-gray !important;
 }
 
-.shadow-blue-color {
+.shadow-blue-color, .sb-color {
     color: $shadow-blue-color !important;
 }
 
@@ -118,6 +118,10 @@
 
 .warning-color, .wn-color {
     color: $warning_color !important;
+}
+
+.midnight-express-color, .me-color {
+    color: $midnight-express !important;
 }
  
 // background-color
@@ -187,6 +191,22 @@
 
 .background-warning-color, .bwn-color {
     background-color: $warning_color !important;
+}
+
+.background-midnight-express-color, .bme-color {
+    background-color: $midnight-express !important;
+}
+
+.background-dashboard-footer-color, .bdf-color {
+    background-color: $dashboard-footer-bg !important;
+}
+
+.background-dashboard-row-color, .bdr-color {
+    background-color: $dashboard-row-bg !important;
+}
+
+.background-dashboard-widget-color, .bdw-color {
+    background-color: $dashboard-widget-bg !important;
 }
 
 .submit-button, .sb-button {
@@ -356,6 +376,15 @@
 
 .text-28, .t-28 {
     font-size: 28px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
+
+.text-42, .t-42 {
+    font-size: 42px;
     font-weight: normal;
     font-stretch: normal;
     font-style: normal;

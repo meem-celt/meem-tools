@@ -7,12 +7,26 @@
     <nav class="main_nav">
       <div class="top-nav">
         <ul class="main-navigation pinned-links">
-          <li *appPageComponentAction="'dashboard'">
-            <a tooltip="Dashboard" container="body" containerClass="text-nowrap" triggers="hover"
-              routerLink="/dashboard" placement="right" routerLinkActive="active">
-              <span class="icon2-dashboard cg-color"></span>
-            </a>
-          </li>
+          <ng-container *ngIf="dashboardConfig && dashboardConfig.length > 0">
+            <li *appPageComponentAction="'dashboard'" class="dropdown" dropdown container="body" [isAnimated]="false"
+              #dropdownDashboard="bs-dropdown">
+              <a dropdownToggle [tooltip]="dropdownDashboard.isOpen ? '' : 'Dashboard'" placement="right"
+                triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false"
+                [ngClass]="router.url.includes('/dashboard') ? 'active' : ''">
+                <span class="icon2-dashboard cg-color"></span>
+              </a>
+              <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
+                <div class="sbh-14 d-color p-3">Dashboards</div>
+                <div>
+                  <span *ngFor="let config of dashboardConfig">
+                    <li class="dropdown-item t-12" role="menuitem" (click)="openDashboard(config.id)">
+                      {{ config.display_name }}
+                    </li>
+                  </span>
+                </div>
+              </ul>
+            </li>
+          </ng-container>
           <li *appPageComponentAction="'leadList'">
             <a tooltip="{{ 'Lead' | clientNameConvention | async }} List" container="body" placement="right" triggers="hover" containerClass="text-nowrap"
               routerLink='/core' routerLinkActive="active">
@@ -62,7 +76,8 @@
           </li>
           <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
             <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"
-              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500"
+              [ngClass]="toolsActive ? 'active' : ''">
               <span class="icon2-tool cg-color"></span>
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right top">

@@ -3,7 +3,6 @@ import { FormGroup } from '@angular/forms';
 import { addMinutes } from 'date-fns';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { Utility } from 'src/app/_helper/utils';
-import { InputFieldConfig } from '../../_config/input-field.config';
 import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
@@ -96,10 +95,6 @@ export class SingleDatePickerWithTimePickerComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key]) {
       this.disabledValue = Utility.dateFormatting(this.form.controls[this.fields.key].value);
     }
-  }
-
-  get isSameComponent() {
-    return this.fields.controlType === InputFieldConfig.singleDatePickerWithTimePicker;
   }
 
   get placeHolderValue() {

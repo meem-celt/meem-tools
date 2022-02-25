@@ -1,0 +1,14 @@
+@import 'voiro-color';
+
+.table-row {
+    height: 50px;
+}
+
+.table-header-row {
+    height: 50px;
+    border-bottom: 1px solid $dashboard-row-border;
+}
+
+span {
+    padding: 16px 0 16px 16px;
+}

@@ -1,8 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
+<div [formGroup]="form" class="dropdown has-feedback" #dropDown>
     <div (clickOutside)="show = false;">
         <input type="hidden" [formControlName]="fields.key">
         <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
@@ -49,7 +45,5 @@
                 </div>
             </div>
         </div>
-        <app-error-state [fields]="fields" [form]="form"></app-error-state>
     </div>
-    <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
 </div>

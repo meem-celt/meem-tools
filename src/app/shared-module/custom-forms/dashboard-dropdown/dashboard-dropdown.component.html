@@ -1,0 +1,11 @@
+<div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
+    <button id="button-basic" dropdownToggle type="button" class="btn t-12 cg-color p-0 ml-1 text-nowrap"
+        (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" aria-controls="dropdown-basic">
+        {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+    </button>
+    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
+        <ng-container *ngFor="let option of options">
+            <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)">{{ option[labelField] }}</a></li>
+        </ng-container>
+    </ul>
+</div>

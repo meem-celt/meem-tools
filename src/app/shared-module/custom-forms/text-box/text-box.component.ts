@@ -3,7 +3,6 @@ import { FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FieldControlService } from '../_service/field-control.service';
@@ -16,8 +15,6 @@ import { FieldControlService } from '../_service/field-control.service';
 export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @Input() rowForm;
-  isValueExist = false;
   params = {};
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
@@ -64,7 +61,6 @@ export class TextBoxComponent implements AfterViewInit {
       }
     });
     this.addFilterParams();
-    this.changeLabelBasedOnLeadCurrency();
     if (this.form && this.form['isEditForm']) {
       this.checkIfAlreadyExist();
     } else if (this.form && this.form['isDuplicateEntity']) {
@@ -145,8 +141,6 @@ export class TextBoxComponent implements AfterViewInit {
       }
       if (this.fields.metaData && this.fields.metaData.editValue) {
         if (this.fields.metaData.editValue && value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
-          this.isValueExist = false;
-          this.form.setErrors(null);
           this.form.controls[this.fields.key].setErrors(null);
         } else {
           this.checkForValueAndSetErrors(value);
@@ -159,9 +153,7 @@ export class TextBoxComponent implements AfterViewInit {
             this.service.getAssociationsCount(this.fields.metaData['name'], this.params).subscribe(res => {
               if (res > 0) {
                 this.fields.metaData['editValue'] = this.fields.value;
-                this.isValueExist = false;
-                if (this.form.errors && this.form.errors['incorrect'] === true) {
-                  this.form.setErrors(null);
+                if (this.form.errors && this.form.errors['customError'] === this.fields.metaData.error) {
                   this.form.controls[this.fields.key].setErrors(null);
                 }
               }
@@ -173,18 +165,6 @@ export class TextBoxComponent implements AfterViewInit {
       // if form is opened in create state
       this.checkForValueAndSetErrors(value);
     }
-  }
-
-  disableFormOnNameMatch() {
-    this.isValueExist = true;
-    this.form.setErrors({ 'incorrect': true });
-    this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
-  }
-
-  enableFormOnNameMatch() {
-    this.isValueExist = false;
-    this.form.setErrors(null);
-    this.form.controls[this.fields.key].setErrors(null);
   }
 
   checkForParentAndSetErrors(value) {
@@ -221,7 +201,7 @@ export class TextBoxComponent implements AfterViewInit {
           let val = localStorage.getItem(this.fields.metaData['parentInLocalStorageKey']);
           url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
         } else {
-          this.enableFormOnNameMatch();
+          this.form.controls[this.fields.key].setErrors(null);
           return;
         }
       }
@@ -231,12 +211,12 @@ export class TextBoxComponent implements AfterViewInit {
       this.form.setErrors({ 'incorrect': true });
       this.service.getBaseURL(url).subscribe(result => {
         if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-          this.disableFormOnNameMatch();
+          this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
         } else {
-          this.enableFormOnNameMatch();
+          this.form.controls[this.fields.key].setErrors(null);
         }
       }, (error) => {
-        this.disableFormOnNameMatch();
+        this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
       });
     }
   }
@@ -265,17 +245,6 @@ export class TextBoxComponent implements AfterViewInit {
           }
         }
       }
-    }
-  }
-
-  changeLabelBasedOnLeadCurrency() {
-    const lead = Utility.getLeadFromMetaFieldForCurrencyExchange(this.fields, this.form);
-    if (lead) {
-      this.service.getLead(lead.toString(), { 'fields': 'display_currency_exchange' }).subscribe(result => {
-        if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
-          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
-        }
-      });
     }
   }
 

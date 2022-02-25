@@ -1,7 +1,4 @@
-<div 
-    *ngIf="fieldControl && fieldControl.invalid" 
-    [ngClass]="rowForm ? 'pos-absolute' : ''"
-    class="text-danger text-capitaliaze t-12 mt-2">
+<div *ngIf="fieldControl && fieldControl.invalid" [ngClass]="rowForm ? 'pos-absolute' : ''" class="text-danger text-capitaliaze t-12">
     <div *ngIf="fieldControl.errors.minlength">
         {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
     </div>

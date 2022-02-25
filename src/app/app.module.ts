@@ -54,6 +54,7 @@ import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
+import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
 import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
@@ -68,6 +69,7 @@ import { ParentComponent } from './parent/parent.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
+import { NgxEchartsModule } from 'ngx-echarts';
 
 @NgModule({
   declarations: [
@@ -83,6 +85,7 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     TexthighlightPipe,
     CreateButtonComponent,
     TitleComponent,
+    GlobalFilterComponent,
     ObjectStatusComponent,
     DrilldownToggleComponent,
     EditButtonComponent,
@@ -117,7 +120,10 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     WizardSingleEntityModule,
     LoaderModule,
     CommonSidePaneModule,
-    GlobalModule
+    GlobalModule,
+    NgxEchartsModule.forRoot({
+      echarts: () => import('echarts')
+    })
   ],
   providers: [
     ApiService,

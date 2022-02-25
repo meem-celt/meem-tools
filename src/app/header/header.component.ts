@@ -17,19 +17,21 @@ import { FormUtilService } from '../_services/form-util.service';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent implements OnInit {
-
+  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
+  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   displayPicture: string = '';
   logo: string = '';
   name: string = '';
   ovalBgColor: string = '';
-  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
-  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
+  dashboardConfig = [];
+  currentUrl = '';
+  toolsPages = ['/revenueDrilldown', '/tickets', '/packages', '/simulation', '/creativeRepository'];
   toolConfig = [];
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
-    private router: Router,
+    public router: Router,
     private config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
@@ -50,7 +52,8 @@ export class HeaderComponent implements OnInit {
         this.getUserDetails();
         this.dataShare.toggleNewOrgLogo(false);
       }
-    })
+    });
+    this.getDashboardConfig();
     this.getUserDetails();
     this.getCreateButtonConfig();
   }
@@ -98,6 +101,20 @@ export class HeaderComponent implements OnInit {
     });
   }
 
+  getDashboardConfig() {
+    this.apiService.getAllDashboard().subscribe((result: any) => {
+      if (result && result.length > 0) {
+        this.dashboardConfig = result.reverse();
+      } else {
+        this.dashboardConfig = [];
+      }
+    });
+  }
+
+  openDashboard(dashboardID: string) {
+    this.router.navigateByUrl('/dashboard/' + dashboardID);
+  }
+
   openCreateWizard(config) {
     if (config && config.type) {
       this.formUtilService.setCreateEntityForm(config, false, {}, {});
@@ -135,5 +152,9 @@ export class HeaderComponent implements OnInit {
     if (errorsTable) {
       this.errorsHandling.clear();
     }
+  }
+
+  get toolsActive() {
+    return this.toolsPages.findIndex(el => this.router.url.includes(el)) > -1;
   }
 }

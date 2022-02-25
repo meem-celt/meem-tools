@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LabelTooltipComponent } from './label-tooltip.component';
+import { ScorecardChartComponent } from './scorecard-chart.component';
 
-describe('LabelTooltipComponent', () => {
-  let component: LabelTooltipComponent;
-  let fixture: ComponentFixture<LabelTooltipComponent>;
+describe('ScorecardChartComponent', () => {
+  let component: ScorecardChartComponent;
+  let fixture: ComponentFixture<ScorecardChartComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LabelTooltipComponent ]
+      declarations: [ ScorecardChartComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LabelTooltipComponent);
+    fixture = TestBed.createComponent(ScorecardChartComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
