@@ -1,5 +1,5 @@
-<div [formGroup]="form" *ngIf="fields && !isRemoved" [hidden]="isHidden" class="form-group d-flex" 
-    [ngClass]="orientation == 'vertical' ? 'flex-column mt-1 mb-3 align-items-start' : 'flex-row ml-1 mr-3 align-items-center'">
+<div *ngIf="fields && !isRemoved" [ngClass]="orientation == 'vertical' ? 'form-group flex-column mt-1 mb-3 align-items-start' : 'flex-row ml-1 mr-3 align-items-center'"
+    [formGroup]="form" [hidden]="isHidden" class="d-flex">
     <app-input-label [fields]="fields" [form]="form" [theme]="theme" [orientation]="orientation"
         [ngClass]="orientation == 'vertical' ? 'w-100' : ''"></app-input-label>
     <div [ngSwitch]="fields.controlType" [ngClass]="orientation == 'vertical' ? 'w-100' : ''">

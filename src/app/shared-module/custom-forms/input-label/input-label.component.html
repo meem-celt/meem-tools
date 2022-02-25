@@ -1,4 +1,5 @@
-<label *ngIf="showLabel" [id]="fields.key + 'label'" class="text-uppercase ts6 d-flex align-items-center justify-content-between" [ngClass]="theme">
+<label *ngIf="showLabel" [id]="fields.key + 'label'" [ngClass]="orientation == 'vertical' ? '' : 'mb-0 mt-1'"
+    [class]="'text-uppercase ts6 d-flex align-items-center justify-content-between ' + theme">
     <div class="d-flex align-items-center">
         <div *ngIf="fields.metaData && fields.metaData.prefixIcon" class="fs-12 mr-1" [ngClass]="fields.metaData.prefixIcon"></div>
         {{ fields.label + (orientation == 'vertical' ? '' : ' - ') }}

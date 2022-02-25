@@ -13,30 +13,33 @@ export class DashboardDropdownComponent implements OnInit {
   isExpanded = false;
   options = [];
   selectedOption = {};
-  initialLoad = false;
+  labelField = 'name';
 
   constructor(private api: ApiService) { }
 
   ngOnInit(): void {
+    if (this.fields.metaData && this.fields.metaData['labelField']) {
+      this.labelField = this.fields.metaData['labelField'];
+    }
     this.getOptions();
   }
 
   getOptions() {
     this.api.getBaseURL(this.fields.url).subscribe(result => {
-      if (result && result.results) {
-        this.options = [...result.results]
-        if (!this.initialLoad) {
-          this.setDefaultValue();
-        }
+      if (result) {
+        this.options = [...result]
+        this.setDefaultValue();
       }
     });
   }
 
   setDefaultValue() {
-    this.initialLoad = true;
-    if (this.fields.metaData['default']) {
-      this.selectedOption = this.fields.metaData['default'];
-      this.form.controls[this.fields.key].setValue(this.fields.metaData['default']);
+    if (this.fields.metaData['defaultValue']) {
+      let defaultValue = this.options.find(el => el[this.labelField] == this.fields.metaData['defaultValue']);
+      if (defaultValue) {
+        this.selectedOption = defaultValue;
+        this.form.controls[this.fields.key].setValue(defaultValue);
+      }
     }
   }
 
