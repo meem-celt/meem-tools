@@ -21,7 +21,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   show = false;
   options: any = [];
   valueDropDown: any;
-  searchText: string = '';
   next = 0;
   initial_state = true;
   fetchDropdOwnData = false;
@@ -621,7 +620,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   search(search) {
-    this.params['search'] = search;
+    this.params['search'] = Utility.getUrlasciiEnoded(search);
     if (this.fields.url) {
       this.next = 0;
       this.getData();

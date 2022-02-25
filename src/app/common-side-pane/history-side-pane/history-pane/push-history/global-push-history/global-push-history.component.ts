@@ -1,6 +1,6 @@
-import { AfterViewInit, Component, EventEmitter, HostListener, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnInit, Output } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { HistoryUtilsService } from 'src/app/history-module/history-service/history-utils/history-utils.service';
+import { HistoryUtilsService } from 'src/app/common-side-pane/history-side-pane/history-service/history-utils/history-utils.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -9,11 +9,14 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   templateUrl: './global-push-history.component.html',
   styleUrls: ['./global-push-history.component.scss']
 })
-export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
+export class GlobalPushHistoryComponent {
+  
+  @Output() public contextualHistoryEvent = new EventEmitter<{}>();
+  @Input() id: any;
+  @Input() historyData: any;
   gloabalPushHistoryData = [];
   loaded = false;
   scrollLoader = false;
-  @Output() public contextualHistoryEvent = new EventEmitter<{}>();
   startHistory = 0;
   showHistoryId: number;
   isNavigationLink = false;
@@ -21,6 +24,8 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
   params = {
     'start': 0
   }
+
+ 
   constructor(private api: ApiService,
     private router: Router,
     private pageConfig: PageComponentActionsService,
@@ -30,8 +35,6 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
           this.historyUtils.getPushHistoryParams(result,this.params);
       });
   }
-
-  ngOnInit(): void { }
 
   ngAfterViewInit() {
     this.pageConfig.getPageComponentActions().subscribe(result => {
@@ -47,6 +50,9 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
         });
         if (!isRouteFound) {
           this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+          if(this.historyData){
+            (this.historyData['type'] == 'lead') ? (this.params['lead_id'] = this.id) : (this.historyData['type'] == 'LineItem' ? this.params['lineitem_id'] = this.id : '')
+          }
           this.getGlobalHistoryData();
         }
       } else {
@@ -56,8 +62,8 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
     });
   }
 
-  onClick(id, name, type) {
-    this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': id, 'name': name, 'type': type === 'Order' ? 'campaign' : type });
+  onClick(id, name, type, data) {
+    this.contextualHistoryEvent.emit({ 'isOpened': 'true', 'id': id, 'name': name, 'type': type === 'Order' ? 'campaign' : type, 'globalName': 'Push History', 'data': data });
   }
 
   @HostListener('scroll')
@@ -92,32 +98,26 @@ export class GlobalPushHistoryComponent implements OnInit, AfterViewInit {
 
   getHistoryTabInfoBasedOnRoute(route) {
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
-    if (titleData && Object.keys(titleData).length > 0) {
+    if (this.historyData && this.historyData['type']) {
+      (this.historyData['type'] == 'lead') ? (this.params['lead_id'] = this.id) : (this.historyData['type'] == 'LineItem' ? this.params['lineitem_id'] = this.id : '')
+    } else if (titleData && Object.keys(titleData).length > 0) {
       if (titleData) {
         switch (route) {
           case ('leadDetail'):
             if (titleData && titleData['id']) {
-              this.params['lead_id'] = titleData['id'];
-              this.getGlobalHistoryData();
+              this.params['lead_id'] = this.id ? this.id : titleData['id'];
             }
             break;
 
           case ('lineItemDetail'):
             if (titleData && titleData['id']) {
               this.params['lineitem_id'] = titleData['id'];
-              this.getGlobalHistoryData();
             }
-            break;
-          default:
-            this.getGlobalHistoryData();
             break;
         }
       }
-    } else {
-      setTimeout(() => {
-        this.getHistoryTabInfoBasedOnRoute(route);
-      }, 300);
     }
+    this.getGlobalHistoryData();
   }
 
 }

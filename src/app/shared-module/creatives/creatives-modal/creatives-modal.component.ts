@@ -5,7 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { Subscription } from 'rxjs';
 @Component({
@@ -47,6 +47,7 @@ export class CreativesModalComponent {
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private route: ActivatedRoute,
+    private router: Router, 
     private creativesService: CreativesService
   ) {
     this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {
@@ -80,7 +81,7 @@ export class CreativesModalComponent {
   loadForm(formGroupName) {
     this.resetVariables();
     this.dataShare.setLoaderState({ loading: true });
-    this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
+    this.service.getFormGroupConfiguration(formGroupName).toPromise().then(result => {
       if (Array.isArray(result['results'])) {
         // Set the tabs needed
         this.tabs = result.results[0]['meta']['tabs'];
@@ -89,7 +90,8 @@ export class CreativesModalComponent {
         if (this.formFields.length == 0) {
           this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
         }
-        this.service.getCreatives(this.urlId).subscribe(result => {
+        this.urlId = Utility.getIdAndUrl(this.router.url.split("?")[0])[1];
+        this.service.getCreatives(this.urlId).toPromise().then(result => {
           this.loadExistingCreatives(result.results);
         })
       }

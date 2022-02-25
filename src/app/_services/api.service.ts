@@ -261,7 +261,7 @@ export class ApiService {
     for (let key in options) {
       params.set(key, options[key])
     }
-    return Utility.getUrlasciiEnoded(params.toString());
+    return params.toString();
   }
 
   getChannelsAdvertiser(): Observable<any> {
@@ -893,6 +893,10 @@ export class ApiService {
 
   getContextualPushHistory(fields) {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
+  }
+
+  getResponseByUrl(url: string){
+    return this.http.get<any>( this.config.baseUrl + url, { headers: this.headers });
   }
 
   lineItemMergeAPI(lineItemId, params = {}) {

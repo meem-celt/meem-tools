@@ -7,7 +7,7 @@
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event);"></app-filter>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
+            <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL?tableApiURL:downloadUrl" [title]="getPluralForm(footerTitle)" [filters]="filters"
             [urlId] = "urlId">
             </app-download-json>
         </span>
@@ -43,8 +43,8 @@
     <div class="row" *ngIf='loaded' [style]="insideChart ? ('width: ' + totalWidth + 'px') : ''">
         <div class="col loadingAnim" [ngClass]="insideChart ? 'pr-0' : ''">
             <ngx-datatable #table 
-            class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
-            [footerHeight]="insideChart ? 25 : 50" [rowHeight]="rowHeight" [selected]="selected" (activate)="onActivate($event)"
+            [rowClass]="getRowClass" class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
+            [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
             [messages]="{ emptyMessage: emptyMessage }" (select)="onSelect($event)" (click)="createEntity($event)"

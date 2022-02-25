@@ -32,10 +32,8 @@ export class AppComponent {
   errorMessage;
   historyButtonToggle = false;
   commonSidePaneToggle = false;
-  paneType: string;
-  paneID: string;
-  paneData;
-  paneClass: boolean;
+  paneData: any;
+  enlargeSidePane: boolean;
   
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -52,9 +50,6 @@ export class AppComponent {
         }
         if (this.commonSidePaneToggle) {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
-        }
-        if(this.historyButtonToggle) {
-          this.dataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url });
         }
       }
       if (event instanceof NavigationEnd) {
@@ -140,23 +135,19 @@ export class AppComponent {
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
         document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
-        this.paneClass = result['paneType'] == DatatableConfig.REVENUEPANE;
+        this.enlargeSidePane = this.getPaneClass(result['paneType']);
         
         if (result['isOpened']) {
-          this.paneType = result['paneType'];
-          this.paneID = result['id'];
           this.paneData = result;
         }
         this.commonSidePaneToggle = result['isOpened'];
       }
     });
-    this.dataShare.getHistoryPane().subscribe(result => {
-      if (result) {
-        this.historyButtonToggle = result['isOpened'];
-      }
-      this.setOverflowStyle(result);
-    });
     this.openTabUsingQueryParams();
+  }
+
+  getPaneClass(paneType) {
+    return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
   }
 
   setOverflowStyle(result) {

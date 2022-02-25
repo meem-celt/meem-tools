@@ -9,12 +9,11 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./contextual-push-history.component.scss']
 })
 export class ContextualPushHistoryComponent implements OnInit {
-  @Input() id: any;
-  @Input() name: string;
-  @Input() type: string;
+  @Input() historyData: any;
   @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
   loaded = false;
   tab = 1;
+  disablePane: boolean;
   contextualHistoryData;
   constructor(private dataShare: DataShareService) { }
 
@@ -24,10 +23,11 @@ export class ContextualPushHistoryComponent implements OnInit {
       this.loaded = true;
       this.dataShare.setLoaderState({ loading: false });
       this.contextualHistoryData = {
-        id: this.id,
-        name: this.name,
-        type: this.type
+        id: this.historyData['id'],
+        name: this.historyData['name'],
+        type: this.historyData['type'],
       }
+      this.disablePane = this.historyData['disablePane'];
     }, 2000);
   }
 
