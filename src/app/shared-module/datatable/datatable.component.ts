@@ -43,6 +43,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() minHeight;
   @Input() darkBackground = true;
   @Input() downloadUrl: string;
+  @Input() isTabInSidePane: Boolean;
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
@@ -115,6 +116,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   reloadSubscription: Subscription;
   disableCreateEntity = false;
   dataTableHeight: string;
+  dataTableHeightClass: string;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -129,7 +131,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private mixpanelService: MixpanelService,
     private formUtilService: FormUtilService
   ) {
-    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    this.dataTableHeight = this.minHeight ? document.documentElement.style.getPropertyValue('--minHeight') : document.documentElement.style.getPropertyValue('--height');
     this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
         this.tableConfig();
@@ -798,8 +800,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   toggleMinHeight() {
     if (this.minHeight) {
-      document.documentElement.style.setProperty('--height', this.minHeight);
+      this.dataTableHeightClass = 'datatableWithMinHeight';
+      document.documentElement.style.setProperty('--minHeight', this.minHeight);
     } else {
+      this.dataTableHeightClass = 'regularDatatable';
       document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
     }
   }
@@ -1128,9 +1132,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
-        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable);
+        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable, this.isTabInSidePane);
       } else if (this.filters['partner__name']) {
-        return DatatableState.getEmptyState(this.footerTitle);
+        return DatatableState.getEmptyState(this.footerTitle, this.isTabInSidePane);
       } else {
         return DatatableState.getEmptyStateSearch();
       }
