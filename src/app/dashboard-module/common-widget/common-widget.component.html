@@ -1,6 +1,6 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div *ngIf="cardData.chart_type_name.toString() != 'custom' && cardData.title" class="loadingAnim row options-row m-0 d-flex justify-content-between">
+    <div *ngIf="chartType != 'custom' && cardData.title" class="loadingAnim row options-row m-0 d-flex justify-content-between">
         <div>
             <span class="pw-color sbh-14">{{ cardData.title }}</span>
         </div>
@@ -25,14 +25,14 @@
     <div *ngIf="resultArrived && resultEmpty" class="dashboard-chart-wrapper">
         <app-dashboard-empty></app-dashboard-empty>
     </div>
-    <div [ngSwitch]="cardData.chart_type_name.toString()" class="flex-grow-1 flex-shrink-1" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'">
-        <app-scorecard-chart *ngSwitchCase="'scorecard'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event"></app-scorecard-chart>
-        <app-line-bar-chart *ngSwitchCase="'combine'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Combine" (metricsEvent)="chartMetrics = $event"></app-line-bar-chart>
-        <app-line-bar-chart *ngSwitchCase="'bar'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Bar" (metricsEvent)="chartMetrics = $event"></app-line-bar-chart>
-        <app-line-bar-chart *ngSwitchCase="'line'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Line" (metricsEvent)="chartMetrics = $event"></app-line-bar-chart>
-        <app-donut-pie-chart *ngSwitchCase="'pie'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Pie"></app-donut-pie-chart>
-        <app-donut-pie-chart *ngSwitchCase="'donut'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Donut"></app-donut-pie-chart>
-        <app-table-chart *ngSwitchCase="'table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event"></app-table-chart>
-        <app-custom-chart *ngSwitchCase="'custom'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)"></app-custom-chart>
+    <div [ngSwitch]="chartType" class="flex-grow-1 flex-shrink-1" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'">
+        <app-scorecard-chart *ngSwitchCase="'Scorecard'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event"></app-scorecard-chart>
+        <app-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Combine" (metricsEvent)="chartMetrics = $event"></app-line-bar-chart>
+        <app-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Bar" (metricsEvent)="chartMetrics = $event"></app-line-bar-chart>
+        <app-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Line" (metricsEvent)="chartMetrics = $event"></app-line-bar-chart>
+        <app-donut-pie-chart *ngSwitchCase="'Pie'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Pie"></app-donut-pie-chart>
+        <app-donut-pie-chart *ngSwitchCase="'Donut'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Donut"></app-donut-pie-chart>
+        <app-table-chart *ngSwitchCase="'Table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event"></app-table-chart>
+        <app-custom-chart *ngSwitchCase="'Custom'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)"></app-custom-chart>
     </div>
 </div>
