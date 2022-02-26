@@ -4,8 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-input-fields',
-  templateUrl: './input-fields.component.html',
-  styleUrls: ['./input-fields.component.scss']
+  templateUrl: './input-fields.component.html'
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();

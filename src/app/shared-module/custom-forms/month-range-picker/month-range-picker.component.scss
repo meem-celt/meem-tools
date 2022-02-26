@@ -1,18 +1,17 @@
 @import 'voiro-color';
 
 .input-group-btn {
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
-    border: solid 1px $light-gray;
-    border-left: none !important;
-    background-color: $patten-blue;
+    &:not(.dark) {
+        border-top-right-radius: 6px;
+        border-bottom-right-radius: 6px;
+        border: solid 1px $light-gray;
+        border-left: none !important;
+        background-color: $patten-blue;
+    }
+    &.dark {
+        color: $cove-gray;
+    }
 }
-
-// ::ng-deep .bs-datepicker-container{
-//     padding: 0;
-//     box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
-//     background-color: $white-color;
-// }
 
 ::ng-deep .theme-default .bs-datepicker-head {
     background-color: transparent;
@@ -65,34 +64,26 @@
     padding: 0 8px;
 }
 
-// ::ng-deep .bs-calendar-container:before {
-//     font-size: 14px;
-//     font-weight: 500;
-//     border-radius: 4px;
-//     font-stretch: normal;
-//     font-style: normal;
-//     letter-spacing: normal;
-//     color: $dark-gray;
-//     padding: 1em;
-//     line-height: 4em;
-//     content: "Select Month Range";
-// }
-
 ::ng-deep .bs-datepicker .bs-media-container {
     border-top: 1px solid $white-lilac;
 }
 
-// .input-focus-blue {
-//     border: 1px solid #228cff;
-// }
-
 .form-control {
-    // border-right: none !important;
-    // height: unset;
     font-size: 12px;
+
     &::placeholder {
         color: $slate-gray !important;
         font-size: 12px;
+    }
+
+    &.dark {
+        flex: 0 0 100px;
+        padding-left: 0;
+        padding-right: 0;
+
+        &:focus {
+            background-color: transparent;
+        }
     }
 }
 

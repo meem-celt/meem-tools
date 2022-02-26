@@ -1,4 +1,4 @@
-<div *ngIf="fields && !isRemoved" [ngClass]="orientation == 'vertical' ? 'form-group flex-column mt-1 mb-3 align-items-start' : 'flex-row ml-1 mr-3 align-items-center'"
+<div *ngIf="fields && !isRemoved" [ngClass]="orientation == 'vertical' ? 'form-group flex-column mt-1 mb-3 align-items-start' : 'flex-row ml-1 mr-4 align-items-center'"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
     <app-input-label [fields]="fields" [form]="form" [theme]="theme" [orientation]="orientation"
         [ngClass]="orientation == 'vertical' ? 'w-100' : ''"></app-input-label>
@@ -27,7 +27,7 @@
         <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
         <app-date-range-picker-with-timepicker *ngSwitchCase="'datepickerRangeWithTimepicker'" [fields]="fields" [form]="form"></app-date-range-picker-with-timepicker>
         <app-month-picker *ngSwitchCase="'monthPicker'" [fields]="fields" [form]="form"></app-month-picker>
-        <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form"></app-month-range-picker>
+        <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form" [theme]="theme"></app-month-range-picker>
         <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
         <app-combo-form-datepicker *ngSwitchCase="'comboFormDatepicker'" [fields]="fields" [form]="form"></app-combo-form-datepicker>
         <app-value-range *ngSwitchCase="'valueRange'" [fields]="fields" [form]="form"></app-value-range>

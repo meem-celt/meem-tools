@@ -23,6 +23,7 @@ export class DonutPieChartComponent implements OnInit {
   currencyFormat: string;
   showPercentage = false;
   showTotal = false;
+  dimensionGraph = false;
   total = 0;
   values = {};
   params = {
@@ -115,8 +116,11 @@ export class DonutPieChartComponent implements OnInit {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-    this.showTotal = !!this.cardData.chart_meta['showTotal'];
-    this.showPercentage = !!this.cardData.chart_meta['showPercentage'];
+    if (this.cardData.chart_meta) {
+      this.showTotal = !!this.cardData.chart_meta['showTotal'];
+      this.showPercentage = !!this.cardData.chart_meta['showPercentage'];
+      this.dimensionGraph = !!this.cardData.chart_meta['dimensionGraph'];
+    }
     this.colors = [...this.cardData.colors];
     this.chartOption.series[0].color = [...this.cardData.colors];
     this.chartOption.series[0].name = this.cardData.title;
@@ -148,7 +152,7 @@ export class DonutPieChartComponent implements OnInit {
     this.chartMetrics = [];
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       let allArray = [];
-      if (this.cardData.chart_meta['dimensionGraph']) {
+      if (this.dimensionGraph) {
         result.forEach((row: any) => {
           if (row[this.cardData.dimension] !== null) {
             let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
