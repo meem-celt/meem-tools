@@ -127,11 +127,11 @@ export class DonutPieChartComponent implements OnInit {
     }
     let metrics = [];
     let dimensions = [];
-    this.cardData.chart_meta.metrics.forEach((element: any) => {
+    this.cardData.metrics.forEach((element: any) => {
       metrics.push(element.key);
     });
-    if (this.cardData.chart_meta.dimension) {
-      dimensions.push(this.cardData.chart_meta.dimension);
+    if (this.cardData.dimension) {
+      dimensions.push(this.cardData.dimension);
     }
     this.params.report_parameters.metrics = [...metrics];
     this.params.report_parameters.dimensions = [...dimensions];
@@ -150,17 +150,17 @@ export class DonutPieChartComponent implements OnInit {
       let allArray = [];
       if (this.cardData.chart_meta['dimensionGraph']) {
         result.forEach((row: any) => {
-          if (row[this.cardData.chart_meta.dimension] !== null) {
-            let value = row[this.cardData.chart_meta.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.chart_meta.metrics[0].key + '__sum'];
-            this.chartOption.series[0].data.push({ 'name': row[this.cardData.chart_meta.dimension], 'value': value });
-            this.values[row[this.cardData.chart_meta.dimension]] = value;
+          if (row[this.cardData.dimension] !== null) {
+            let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
+            this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
+            this.values[row[this.cardData.dimension]] = value;
             allArray.push(value);
             this.total += value;
           }
         });
       } else {
         result = result[0];
-        this.cardData.chart_meta.metrics.forEach((element: any) => {
+        this.cardData.metrics.forEach((element: any) => {
           let value = result[element.key + '__sum'] === null ? 0 : result[element.key + '__sum'];
           this.chartOption.series[0].data.push({ 'name': element.name, 'value': value });
           this.values[element.name] = value;

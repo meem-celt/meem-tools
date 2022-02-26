@@ -20,7 +20,8 @@ export class ScorecardChartComponent implements OnInit {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
-  mainValue: any;
+  mainValue: string;
+  subValue: number;
   params = {
     'report_parameters': {
       'date_range': {
@@ -44,7 +45,7 @@ export class ScorecardChartComponent implements OnInit {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
     let metrics = [];
-    this.cardData.chart_meta.metrics.forEach((element: any) => {
+    this.cardData.metrics.forEach((element: any) => {
       metrics.push(element.key);
     });
     this.params.report_parameters.metrics = [...metrics];
@@ -59,11 +60,26 @@ export class ScorecardChartComponent implements OnInit {
     this.resultsArrivedEvent.emit(false);
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       result = result[0];
-      let value = NumberFormat.nFormatter(result[this.cardData.chart_meta.metrics[0].key + '__sum'], 2, this.currencyFormat);
+      let value = NumberFormat.nFormatter((result[this.cardData.metrics[0].key + '__sum'] ? result[this.cardData.metrics[0].key + '__sum'] : 0), 2, this.currencyFormat);
       this.mainValue = value['value'] + ' ' + value['symbol'];
       this.resultsArrived(false);
     }, error => {
       this.resultsArrived(true);
+    });
+    let subParams = Object.assign({}, this.params);
+    subParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -1)))).split('T')[0];
+    subParams.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(new Date())).split('T')[0];
+    subParams.report_parameters['time_dimension'] = 'year';
+    subParams.report_parameters['order_by'] = [
+      {
+        'field_name': 'year'
+      }
+    ];
+    this.apiService.postBaseURL(this.cardData.dataURL.data.url, subParams).subscribe(result => {
+      let currentYearValue = result[0][this.cardData.metrics[0].key + '__sum'] ? result[0][this.cardData.metrics[0].key + '__sum'] : 0;
+      let previousYearValue = result[1][this.cardData.metrics[0].key + '__sum'] ? result[1][this.cardData.metrics[0].key + '__sum'] : 0;
+      this.subValue = (previousYearValue == 0 ? 0 : parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2)));
+
     });
   }
 

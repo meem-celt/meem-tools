@@ -12,6 +12,8 @@ export class CommonWidgetComponent implements OnInit {
   resultArrived = false;
   resultEmpty = false;
   height = 196;
+  colors = [];
+  chartMetrics = [];
   legend: string;
   legendReverse = false;
 
@@ -19,11 +21,14 @@ export class CommonWidgetComponent implements OnInit {
 
   ngOnInit(): void {
     this.height = (this.cardData.height * 108) - 20;
+    if (this.cardData.colors) {
+      this.colors = [...this.cardData.colors];
+    }
     if (this.cardData.chart_type_name.toString() == 'custom') {
       this.initialLoad = true;
       this.resultArrived = true;
     }
-    if (['bar', 'line', 'combine'].includes(this.cardData.chart_type_name) && this.cardData.chart_meta.metrics.length > 1) {
+    if (['bar', 'line', 'combine'].includes(this.cardData.chart_type_name)) {
       if (this.cardData.card_type_name == 'A2H') {
         this.legend = 'top';
       } else {
