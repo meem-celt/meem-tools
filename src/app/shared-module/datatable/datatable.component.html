@@ -48,7 +48,8 @@
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
             [messages]="{ emptyMessage: emptyMessage }"
-            (select)="onSelect($event)" (click)="createEntity($event)">
+            (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
+            class="{{ dataTableHeightClass }}">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">

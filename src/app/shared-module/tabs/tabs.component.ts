@@ -32,6 +32,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public externalData;
   @Input() entityTabType: string;
   @Input() downloadUrl: string;
+  @Input() isTabInSidePane: Boolean;
   isReset = false;
   isUpdate = false;
   isAction = true;
