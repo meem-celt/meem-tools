@@ -903,7 +903,7 @@ export class ApiService {
     return this.http.post<any>(this.config.creatives, data, { headers: this.headers });
   }
 
-  deleteCreatives(id): Observable<any> {
+  deleteCreative(id): Observable<any> {
     return this.http.delete<any>(this.config.creatives + id + '/',{ headers: this.headers });
   }
 

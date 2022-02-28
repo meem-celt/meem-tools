@@ -1,5 +1,5 @@
 <div class="creatives-modal bw-color">
-    <div *ngIf="showHeader" class="header">
+    <div class="header">
         <h4 class="sbh-14 d-color pull-left">Creatives</h4>
         <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
             <img src="./assets/icons/ModalCross.svg" />
@@ -23,6 +23,9 @@
             <creatives-links
                 (createNewBlock)="handleCreativeAdd($event)"
                 [isCreativeRepository]="true"
+                [files]="files"
+                [activeFileIndex]="activeFileIndex"
+                [form]="overallForm.controls[activeFileIndex]"
             ></creatives-links>
         </div>
         <!-- Right Pane -->
@@ -44,7 +47,6 @@
                 (submit)="handleFormSubmit()"
                 (close)="closeModal()"
                 [isCreativeRepository]="true"
-                [editMode]="editMode"
             ></creatives-footer>
         </div>
     </div>

@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { CreativesRepositoryModalComponent } from 'src/app/creatives-repository-module/creatives-repository-modal/creatives-repository-modal.component';
+import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'app-creative-repository-pane',
   templateUrl: './creative-repository-pane.component.html',
@@ -31,6 +32,7 @@ export class CreativeRepositoryPaneComponent {
     private router: Router, 
     private service:ApiService,
     private modalService: BsModalService,
+    private util: UtilsService
   ) {
   }
 
@@ -86,6 +88,43 @@ export class CreativeRepositoryPaneComponent {
   navigateToDetailPage() {
     this.router.navigate(['/creatives/creativesRepositoryDetail', this.creativeId]);
     this.closeNav();
+  }
+
+  openDeleteModal() {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Delete " + this.name,
+      irreversible: true,
+      message: 'Are you sure you want to delete ' + this.name + '?',
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {}
+        }, {
+          text: "Delete",
+          closeable: false,
+          class: "btn btn-danger sbh-14 btn-lg",
+          onClick: () => {
+            this.deleteCreative();
+          }
+        }
+      ]
+    });
+  }
+
+  deleteCreative() {
+    this.service.deleteCreative(this.creativeId).subscribe(result => {
+        this.dataShare.closeDialogBox();
+        this.closeNav();
+        this.util.setToast('Creative deleted successfully.', 'success');
+        }, error => {
+          this.dataShare.closeDialogBox();
+          this.closeNav();
+          if (error) {
+            this.util.setToast('Creative could not be deleted.', 'error');
+          }
+        });
   }
 
   closeNav() {

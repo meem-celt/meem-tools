@@ -50,8 +50,8 @@ export class CreativeRepositoryService {
         if (submissionData?.type?.key === 'image' || submissionData?.type?.key === 'video') {
             if (file.file) {
                 form.append('file', file.file);
-                this.service.patchCreativeAsset(form, formData['id']).toPromise().then(result => {
-                    creativeData['file'] = result['id'];
+                // this.service.patchCreativeAsset(form, formData['id']).toPromise().then(result => {
+                    // creativeData['file'] = result['id'];
                     this.service.patchCreatives(creativeData, formData['id']).toPromise().then(result => {
                         this.utilService.setToast("Creative updated successfully", 'success');
                         this.reloadPageAndTab();
@@ -60,7 +60,7 @@ export class CreativeRepositoryService {
                         this.reloadPageAndTab();
                         return false;
                     })
-                })
+                // })
             } 
         } else {
             this.service.createCreatives(creativeData).toPromise().then(result => {
@@ -106,9 +106,9 @@ export class CreativeRepositoryService {
 
   // Reload Page and Tab
   reloadPageAndTab() {
-    this.modalService.hide(12);
-    this.dataShare.closeDialogBox();
-    this.dataShare.setTabReload('All Creatives');
+    // this.modalService.hide(12);
+    // this.dataShare.closeDialogBox();
+    this.dataShare.toggleReloadDatatable(true);
     // this.dataShare.toggleReloadTabCount(true);
     // this.dataShare.setPageReload(true);
   }

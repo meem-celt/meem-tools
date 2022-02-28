@@ -19,7 +19,6 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
   @Input() creativeTypes: any;
 
   creativeType: string;
-  currentFile: any;
 
   constructor(
     private service: ApiService,
@@ -29,6 +28,7 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
   }
 
   ngOnInit() {
+    debugger
     if (this.form) {
       this.form.get('asset')?.valueChanges.subscribe(val => {
         if (val) {
@@ -80,7 +80,6 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
           reader.onloadend = () => {
             file['url'] = reader.result;
           }
-          this.currentFile = file;
           this.handleFileUpload(file)
 
         });
@@ -89,7 +88,6 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
   }
 
   handleFileUpload(file) {
-    // Add the file to the existing files array
     if(this.util.checkIfImage(file?.name)) {
       const type =  this.creativeTypes?.filter(type => type?.key == "image")[0]
       this.form.controls['type'].setValue(type);
@@ -104,13 +102,13 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
 
   handleLinkClick(type) {
     switch (type) {
-      case 'link':
-        this.form.controls['type'].setValue('Third-Party Ad');
-        this.files[this.activeFileIndex]['type'] = 'link';
+      case 'videoVastURL':
+        const vastURIType =  this.creativeTypes?.filter(type => type?.key == "videoVastURL")[0]
+        this.form.controls['type'].setValue(vastURIType);
         break;
-      case 'standard':
-        this.form.controls['type'].setValue('Standard');
-        this.files[this.activeFileIndex]['type'] = 'standard';
+      case 'asset':
+        const imageType =  this.creativeTypes?.filter(type => type?.key == "image")[0]
+        this.form.controls['type'].setValue(imageType);
         break;
     }
   }

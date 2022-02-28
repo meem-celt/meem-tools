@@ -9,6 +9,8 @@ import { Subscription } from 'rxjs';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { CreativeRepositoryService } from 'src/app/_services/creative-repository.service';
 import { AppConfig } from 'src/app/app.config';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 
 @Component({
   selector: 'app-creatives-repository-modal',
@@ -51,6 +53,8 @@ export class CreativesRepositoryModalComponent {
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private creativeRepositoryService: CreativeRepositoryService,
+    private util: UtilsService,
+    private fileSizePipe: FileSizePipe
   ) {
     this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {      
       if (result && !this.initialLoad) {
@@ -116,9 +120,13 @@ export class CreativesRepositoryModalComponent {
       'url': null
     }
 
-    obj.type = event;
-    obj.file = null;
-    this.files.push(obj);
+    if(event?.file) {
+      this.files.push({'file': event.file, 'type': 'file'});
+    } else {
+      obj.type = event;
+      obj.file = null;
+      this.files.push(obj);
+    }
 
     setTimeout(() => {
       let newForm: FormGroup = this.fieldCS.toFormGroup([]);
@@ -132,18 +140,29 @@ export class CreativesRepositoryModalComponent {
 
       newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
       newForm.controls['type'].setValue(this.creativeType);
+
+      if(event?.file) {
+        const file = event.file
+        if(this.util.checkIfImage(file?.name)) {
+          const type =  this.creativeTypes?.filter(type => type?.key == "image")[0]
+          newForm.controls['type'].setValue(type);
+        } else if(this.util.checkIfVideo(file?.name)) {
+          const type =  this.creativeTypes?.filter(type => type?.key == "video")[0]
+          newForm.controls['type'].setValue(type);
+        }
+        const size = this.fileSizePipe.transform(file?.size);
+        newForm.controls['size'].setValue(size);
+      }
       // newForm.controls['enabled'].setValue(true);
       
       switch (event) {
-        // case 'link':
-        //   newForm.controls['type'].setValue('Third-Party Ad');
-        //   break;
-        case 'placeholder':
+        case 'vastURIAndAsset':
           newForm.controls['type'].setValue('Placeholder');
           break;
-        // case 'standard':
-        //   newForm.controls['type'].setValue('Standard');
-        //   break;
+        case 'asset':
+          this.creativeType = this.creativeTypes?.filter(type => type?.key == "image")[0]
+          newForm.controls['type'].setValue(this.creativeType);
+          break;
       }
 
       this.overallForm.push(newForm);
@@ -192,12 +211,12 @@ export class CreativesRepositoryModalComponent {
     let urlId = Utility.getIdAndUrl(location.href)[1];
 
     let data = this.creativeRepositoryService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
-    // this.files[this.activeFileIndex]['isSubmitted'] = true;
-    // if (!data) {
-    //   this.files[this.activeFileIndex]['isSaved'] = false;
-    // } else {
-    //   this.files[this.activeFileIndex]['isSaved'] = true;
-    // };
+    this.files[this.activeFileIndex]['isSubmitted'] = true;
+    if (!data) {
+      this.files[this.activeFileIndex]['isSaved'] = false;
+    } else {
+      this.files[this.activeFileIndex]['isSaved'] = true;
+    };
     this.dataShare.closeDialogBox();
   }
 

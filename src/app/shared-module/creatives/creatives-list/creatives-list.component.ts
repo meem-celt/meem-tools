@@ -1,4 +1,5 @@
 import { Component, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -16,6 +17,7 @@ export class CreativesListComponent {
   @Input() files = [];
   @Input() creativeIds = [];
   @Input() form;
+  @Input() isCreativeRepository: boolean;
 
   @Output() public fileIndexChanged = new EventEmitter<number>();
 
@@ -23,7 +25,8 @@ export class CreativesListComponent {
     public creativesService: CreativesService,
     private dataShare: DataShareService,
     private utilService: UtilsService,
-    private service: ApiService
+    private service: ApiService,
+    private modalService: BsModalService,
   ) { }
 
   ngOnInit() {
@@ -34,7 +37,7 @@ export class CreativesListComponent {
       this.files = changes.files.currentValue;
       this.files.forEach((file, index) => {
         if (file.type === 'file') {
-          if (this.checkIfImage(file.file.name)) {
+          if (this.utilService.checkIfImage(file.file.name)) {
             this.getImageDimensions(file.file, index);
           }
         }
@@ -46,7 +49,7 @@ export class CreativesListComponent {
   }
 
   getImageDimensions(file, index) {
-    if (this.checkIfImage(file.name)) {
+    if (this.utilService.checkIfImage(file.name)) {
       let img = new Image();
       img.src = window.URL.createObjectURL(file);
       img.onload = () => {
@@ -76,7 +79,11 @@ export class CreativesListComponent {
           closeable: false,
           class: "btn btn-danger sbh-14 btn-lg",
           onClick: () => {
-            this.deleteAd(index);
+            if(this.isCreativeRepository) {
+              this.deleteCreative(index);
+            } else {
+              this.deleteAd(index);
+            }
           }
         }
       ]
@@ -86,7 +93,7 @@ export class CreativesListComponent {
   deleteAd(index) {
     // If the file has an ID, it is a saved file. Delete using API call. 
     if (this.overallForm.controls[index].value['adID']) {
-      this.service.deleteAd(this.overallForm.controls[index].value['adID']).toPromise()
+      this.service.deleteAd(this.overallForm.controls[index].value['id']).toPromise()
         .then(result => {
           this.dataShare.closeDialogBox();
           this.creativesService.reloadPageAndTab();
@@ -95,26 +102,38 @@ export class CreativesListComponent {
           this.utilService.setToast('Ad could not be deleted as it has been pushed.', 'error');
         });
     } else {
-      this.overallForm.removeAt(index);
-      this.creativeIds.splice(index, 1);
-      this.files.splice(index, 1);
-
-      if (index > 1) {
-        this.setActiveFileIndex(index - 1);
-      } else {
-        this.setActiveFileIndex(0);
-      }
-      this.dataShare.closeDialogBox();
+      this.deleteUnSavedCreative(index)
     }
   }
 
-  checkIfImage(filename) {
-    if (filename) {
-      if (!filename.match(/.(jpg|jpeg|png|gif)$/i)) {
-        return false;
-      } else {
-        return true;
-      }
+  deleteCreative(index) {
+    // If the file has an ID, it is a saved file. Delete using API call. 
+    if (this.overallForm.controls[index].value['id']) {
+      this.service.deleteCreative(this.overallForm.controls[index].value['id']).toPromise()
+        .then(result => {
+          this.utilService.setToast('Creative deleted successfully.', 'success');
+          this.dataShare.closeDialogBox();
+          this.modalService.hide(12);
+          // this.creativesService.reloadPageAndTab();
+        }).catch(error => {
+          this.utilService.setToast('Creative could not be deleted.', 'error');
+          this.dataShare.closeDialogBox();
+        });
+    } else {
+      this.deleteUnSavedCreative(index)
     }
+  }
+
+  deleteUnSavedCreative(index) {
+    this.overallForm.removeAt(index);
+    this.creativeIds.splice(index, 1);
+    this.files.splice(index, 1);
+
+    if (index > 1) {
+      this.setActiveFileIndex(index - 1);
+    } else {
+      this.setActiveFileIndex(0);
+    }
+    this.dataShare.closeDialogBox();
   }
 }
