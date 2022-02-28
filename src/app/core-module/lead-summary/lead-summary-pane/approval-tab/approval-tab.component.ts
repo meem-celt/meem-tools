@@ -166,7 +166,7 @@ export class ApprovalTabComponent implements OnInit {
   }
 
   openConfirmModal(group, buttonName) {
-    let enableComments: boolean;
+    let enableComments: boolean= false,form: any;
     switch (buttonName) {
       case ('Approve'):
         this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
@@ -186,12 +186,15 @@ export class ApprovalTabComponent implements OnInit {
     }
     this.approverGroup = group;
     let index = this.buttonConfig['enableCommentBox'].findIndex(ele => ele == buttonName);
-    enableComments = (index >= 0) ? true : false;
+    if(index>=0){
+      enableComments = true;
+      form = this.buttonConfig['formName'][buttonName];
+    }
     this.dataShare.showDialogBox({
       icon: 'icon2-warning',
       title: this.submitText + ' Confirmation',
       message: this.confirmModalText,
-      formName: enableComments ? 'commentsPane' : undefined,
+      formName: enableComments ? form : undefined,
       actions: [
         {
           text: 'Cancel',
