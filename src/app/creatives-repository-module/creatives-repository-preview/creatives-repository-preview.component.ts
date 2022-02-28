@@ -28,7 +28,6 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
   }
 
   ngOnInit() {
-    debugger
     if (this.form) {
       this.form.get('asset')?.valueChanges.subscribe(val => {
         if (val) {
