@@ -58,7 +58,6 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
 import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
-import { WizardModule } from './wizard-module/wizard-module.module';
 import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
 import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 import { FooterComponent } from './footer/footer.component';
@@ -66,7 +65,6 @@ import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/sid
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 import { ParentComponent } from './parent/parent.component';
-import { HistoryModule } from './history-module/history-module.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
@@ -115,12 +113,10 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     AngularFireModule.initializeApp(environment.firebase),
     DialogBoxModule,
     CommonPaneModule,
-    WizardModule,
     BulkWizardModule,
     ErrorsHandlerModule,
     CoreModule,
     WizardSingleEntityModule,
-    HistoryModule,
     LoaderModule,
     SimulationModule,
     CommonSidePaneModule,

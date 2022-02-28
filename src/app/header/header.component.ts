@@ -3,7 +3,7 @@ import { AuthenticationService } from '../_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from '../search-module/basic/basic.component';
-import { MessagingService } from '../_services/messaging.service';
+import { AppConfig } from '../app.config';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
@@ -26,12 +26,13 @@ export class HeaderComponent implements OnInit {
   @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
+  redirectURLConfig = [];
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     private router: Router,
+    private config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
-    private fcmService: MessagingService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService) {
@@ -52,6 +53,7 @@ export class HeaderComponent implements OnInit {
     })
     this.getUserDetails();
     this.getCreateButtonConfig();
+    this.getRedirectButtonConfig();
   }
 
   getUserDetails() {
@@ -66,6 +68,14 @@ export class HeaderComponent implements OnInit {
     });
   }
 
+  switchToOldUI() {
+    window.open(this.config.baseUrl, "_blank");
+  }
+
+  getSwitchIcon() {
+    return document.getElementById('switch').matches(':hover') ? './assets/icons/SwitchWhite.svg': './assets/icons/Switch.svg'
+  }
+
   getCreateButtonConfig() {
     this.pageConfig.getButtonConfig('isSideHeader').subscribe(result => {
       if (result) {
@@ -77,6 +87,24 @@ export class HeaderComponent implements OnInit {
         }
       }
     });
+  }
+
+  /* To redirect to old modules from Phoenix */
+  getRedirectButtonConfig() {
+    this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.redirectURLConfig = buttonConfig;
+        } else {
+          this.redirectURLConfig = [];
+        }
+      }
+    });
+  }
+
+  openRedirectURL(url) {
+    window.open(this.config.baseUrl + url, '_blank');
   }
 
   openCreateWizard(config) {

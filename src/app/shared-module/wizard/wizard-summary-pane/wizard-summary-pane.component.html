@@ -6,69 +6,20 @@
         <div class="row m-0">
             <div class="col p-0 d-flex">
                 <span class="icon2-line-item ic-20 cg-color mr-1"></span>
-                <span class="t-14 w-color item-name">{{ lineItemdata ? lineItemdata['name'] : '-' }}</span>
+                <span class="t-14 w-color item-name">{{ summaryName }}</span>
             </div>
         </div>
-        <div class="grid-container">
-            <div class="grid-item">
-                <span>
-                    <div class="t-12 w-color mb-1">
-                        {{ lineItemdata ? (lineItemDate | dateRangeTimeFormat) : '-'}}</div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Start-End</div>
-                </span>
-            </div>
-            <div class="grid-item">
-                <span>
-                    <div class="t-12 w-color mb-3">
-                        {{ typeName ? typeName : '-' }}
-                    </div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Type</div>
-                </span>
-            </div>
-            <div class="grid-item">
-                <span>
-                    <div class="t-12 w-color mb-1 text-nowrap overflow-hidden" appEllipses>
-                        {{ rateCardName }}</div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate Card</div>
-                </span>
-            </div>
-            <div class="grid-item">
-                <span>
-                    <div class="t-12 w-color mb-1">
-                        {{ lineItemdata && lineItemdata['rate'] ? (lineItemdata['rate'] + ' / ' +
-                        lineItemdata['quantity']) : '-'}}
-                    </div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Rate ({{ " " | formatCurrency }}) / Qty</div>
-                </span>
-            </div>
-            <div class="grid-item">
-                <span>
-                    <div [ngClass]="discount > 0 ? 'danger-color' : 'success-color'" class="t-12 mb-1">
-                        {{ discount ? (discount | number: '.1-2') : '0' }} %
-                        <span [ngClass]="discount > 0 ? 'danger-color' : 'success-color transform-icon'"
-                            class="icon2-dropdown ic-16"></span>
-                    </div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Discount</div>
-                </span>
-            </div>
-            <div class="grid-item">
-                <span>
-                    <div class="t-12 w-color mb-1">
-                        {{ lineItemdata && lineItemdata['value'] ? lineItemdata['value'] : '-' }}</div>
-                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Value ({{ " " | formatCurrency }})</div>
-                </span>
-            </div>
-        </div>
-        <div class="pane-tabs">
+        <app-meta-data-grid [data_dict]="metaData" [mode]="'dark'"></app-meta-data-grid>
+        <div *ngIf="lineItemCount" class="pane-tabs">
             <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
-                <span class="cursor active">Targeting ({{lineItemCount}})</span>
+                <span class="cursor active">Targeting ({{ lineItemCount }})</span>
                 <!-- <span class="cursor ml-40">Documents</span>
                 <span class="cursor ml-40">Creatives</span> -->
             </div>
         </div>
         <div *ngIf="loadTargeting" style="max-height: 50vh; overflow-y: auto;">
             <app-line-item-targeting-summary [mode]="'dark'" [id]="id" (lineItemCount)="lineItemCount=$event;"
-                [summaryData]="lineItemdata">
+                [summaryData]="targetingData">
             </app-line-item-targeting-summary>
         </div>
     </div>

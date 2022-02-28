@@ -45,6 +45,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() currentTab;
   @Input() simulationData;
 
+  @Input() downloadUrl: string;
+  @Input() isTabInSidePane: Boolean;
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
@@ -55,7 +57,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   selectAllOnPage: any = {};
 
   pageComponentActions = [];
-
+  approved: boolean= true;
   selected = [];
   searchInput = false;
   ColumnMode = ColumnMode;
@@ -116,7 +118,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   activeUrl;
   reloadSubscription: Subscription;
   disableCreateEntity = false;
-  
+  dataTableHeight: string;
+  dataTableHeightClass: string;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -131,6 +134,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private mixpanelService: MixpanelService,
     private formUtilService: FormUtilService
   ) {
+    this.dataTableHeight = this.minHeight ? document.documentElement.style.getPropertyValue('--minHeight') : document.documentElement.style.getPropertyValue('--height');
     this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
       if (result) {
         this.tableConfig();
@@ -150,7 +154,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
           this.searchFilter(searchTextValue);
       }
-    });
+    }); 
     this.getButtonConfigForDatatable();
     this.loadingIndicator = true;
     this.pageComponent();
@@ -222,11 +226,22 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
+  getRowClass = (row) => {
+    if(row.hasOwnProperty('customClass')){
+      let customClass = row['customClass'];
+      if(customClass){
+        return customClass;
+      }
+    }
+  }
 
   @HostListener('window:resize', ['$event'])
   onResize(event) {
-    this.table.recalculate();
-    this.table.recalculateColumns();
+    if(this.table){
+      this.table.recalculate();
+      this.table.recalculateColumns();
+    }
+    
   }
 
   resetTable() {
@@ -362,110 +377,112 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.tableConfigAPI) {
       this.tableConfigAPI.unsubscribe();
     }
-    this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
-      if (result && result.columns) {
-        if (result.dataURL) {
-          // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
-          if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
-            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
-            this.dataURL = result.dataURL + this.urlId;
-          } else if (this.customConfig) {
-            if (result['meta'] && result['meta']['type'] && result['meta']['appendUserId']) {
-              this.getUserId().then(userId => {
-                this.userId = userId;
-                this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-                this.dataURL = result.dataURL + this.userId + '&';
-                this.fetch(this.offset);
-              })
-            } else {
-              this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
-              this.dataURL = this.customConfig['url'];
+    if (this.dataTableId) {
+      this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
+        if (result && result.columns) {
+          if (result.dataURL) {
+            // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
+            if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
+              this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.urlId);
+              this.dataURL = result.dataURL + this.urlId;
+            } else if (this.customConfig) {
+              if (result['meta'] && result['meta']['type'] && result['meta']['appendUserId']) {
+                this.getUserId().then(userId => {
+                  this.userId = userId;
+                  this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                  this.dataURL = result.dataURL + this.userId + '&';
+                  this.fetch(this.offset);
+                })
+              } else {
+                this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
+                this.dataURL = this.customConfig['url'];
+              }
             }
-          }
-          else {
-            this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
-            //append date to URL
-            if (result['meta'] && result['meta']['appendToQueryParams'] && result['meta']['param']) {
-              this.dataURL = this.tableApiURL;
-            } else {
-              this.dataURL = result.dataURL;
+            else {
+              this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL);
+              //append date to URL
+              if (result['meta'] && result['meta']['appendToQueryParams'] && result['meta']['param']) {
+                this.dataURL = this.tableApiURL;
+              } else {
+                this.dataURL = result.dataURL;
+              }
             }
-          }
-        }
-        this.dataTableTitle = result.name;
-        this.columns = result.columns;
-        this.hoverIcons = result.hoverIcons;
-        this.isCheckable = result.isCheckBox;
-        this.isExpandable = result.isExpandable;
-        this.isBulkArchivable = result.isBulkArchivable;
-        this.columnDraggable = result.isDraggable;
-        this.minColumnsShowable = result.minColumnsShowable;
-        this.maxColumnsShowable = result.maxColumnsShowable;
-        this.footerTitle = result.footerTitle;
-        this.hiddenFields = result.hiddenFields !== null ? result.hiddenFields : '';
-        this.dTMeta = result.metaFilters;
-        this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
-        this.rowAction = result.rowAction;
+          } 
+          this.dataTableTitle = result.name;
+          this.columns = result.columns;
+          this.hoverIcons = result.hoverIcons;
+          this.isCheckable = result.isCheckBox;
+          this.isExpandable = result.isExpandable;
+          this.isBulkArchivable = result.isBulkArchivable;
+          this.columnDraggable = result.isDraggable;
+          this.minColumnsShowable = result.minColumnsShowable;
+          this.maxColumnsShowable = result.maxColumnsShowable;
+          this.footerTitle = result.footerTitle;
+          this.hiddenFields = result.hiddenFields !== null ? result.hiddenFields : '';
+          this.dTMeta = result.metaFilters;
+          this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
+          this.rowAction = result.rowAction;
 
-        this.searchFields = '';
-        this.columns.filter(column => column.isSearchable).forEach(column => {
-          if (column.override_search_key && column.override_search_key.includes(',')) {
-            column.override_search_key.split(',').forEach(col => {
-              this.searchFields += ',$' + col.replace('.', '__');
-            });
-          } else {
-            this.searchFields += ',$' + (column.override_search_key ? column.override_search_key : (column.override_data_key ? column.override_data_key : column.dataKey)).replace('.', '__');
-          }
-        });
-        if (this.searchFields) {
-          this.searchFields = this.searchFields.substring(1);
-        }
-        if (this.filters && this.filters['search_fields']) {
+          this.searchFields = '';
+          this.columns.filter(column => column.isSearchable).forEach(column => {
+            if (column.override_search_key && column.override_search_key.includes(',')) {
+              column.override_search_key.split(',').forEach(col => {
+                this.searchFields += ',$' + col.replace('.', '__');
+              });
+            } else {
+              this.searchFields += ',$' + (column.override_search_key ? column.override_search_key : (column.override_data_key ? column.override_data_key : column.dataKey)).replace('.', '__');
+            }
+          });
           if (this.searchFields) {
-            this.filters['search_fields'] = this.searchFields;
-          } else {
-            delete this.filters['search_fields'];
+            this.searchFields = this.searchFields.substring(1);
           }
-        }
+          if (this.filters && this.filters['search_fields']) {
+            if (this.searchFields) {
+              this.filters['search_fields'] = this.searchFields;
+            } else {
+              delete this.filters['search_fields'];
+            }
+          }
 
-        this.searchShowable = result.search;
-        this.downloadAble = result.download;
-        this.filterAble = result.filters;
-        this.columnSelectionAble = result.columnSelection;
-        if (result.ui_element) {
-          this.uiElement = result.ui_element.name;
-        }
-        this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
-        // Logic to make sure meta column is always the last column
-        let meta_column = this.columns.find(column => column.columnType === 'meta');
+          this.searchShowable = result.search;
+          this.downloadAble = result.download;
+          this.filterAble = result.filters;
+          this.columnSelectionAble = result.columnSelection;
+          if (result.ui_element) {
+            this.uiElement = result.ui_element.name;
+          }
+          this.columns.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
+          // Logic to make sure meta column is always the last column
+          let meta_column = this.columns.find(column => column.columnType === 'meta');
 
-        this.columns = this.columns.filter(column => column.columnType !== 'meta');
+          this.columns = this.columns.filter(column => column.columnType !== 'meta');
 
-        if (result.meta && result.meta.hasOwnProperty('selectionType')) {
-          this.selectionType = result.meta['selectionType'];
-        }
+          if (result.meta && result.meta.hasOwnProperty('selectionType')) {
+            this.selectionType = result.meta['selectionType'];
+          }
 
-        if (meta_column) {
-          this.columns.push(meta_column);
-        }
-        
-        if (this.tableApiURL) {
-          this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
-        }
-        this.lastColumn();
-        this.getWidth();
+          if (meta_column) {
+            this.columns.push(meta_column);
+          }
 
-        this.loaded = true;
+          if (this.tableApiURL) {
+            this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
+          }
+          this.lastColumn();
+          this.getWidth();
 
-        if (this.externalDatatableFilterParams) {
-          if (Object.keys(this.externalDatatableFilterParams).length) {
+          this.loaded = true;
+
+          if (this.externalDatatableFilterParams) {
+            if (Object.keys(this.externalDatatableFilterParams).length) {
+              this.fetch(this.offset);
+            }
+          } else {
             this.fetch(this.offset);
           }
-        } else {
-          this.fetch(this.offset);
         }
-      }
-    });
+      });
+    }
   }
 
   getSubmissionParams() {
@@ -790,8 +807,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   toggleMinHeight() {
     if (this.minHeight) {
-      document.documentElement.style.setProperty('--height', this.minHeight);
+      this.dataTableHeightClass = 'datatableWithMinHeight';
+      document.documentElement.style.setProperty('--minHeight', this.minHeight);
     } else {
+      this.dataTableHeightClass = 'regularDatatable';
       document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
     }
   }
@@ -1120,9 +1139,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
-        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable);
+        return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable, this.isTabInSidePane);
       } else if (this.filters['partner__name']) {
-        return DatatableState.getEmptyState(this.footerTitle);
+        return DatatableState.getEmptyState(this.footerTitle, this.isTabInSidePane);
       } else {
         return DatatableState.getEmptyStateSearch();
       }
@@ -1269,6 +1288,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   ngOnDestroy() {
+    document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.reloadSubscription.unsubscribe();
   }
 }

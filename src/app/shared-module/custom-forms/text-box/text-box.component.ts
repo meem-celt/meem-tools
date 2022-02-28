@@ -206,6 +206,10 @@ export class TextBoxComponent implements AfterViewInit {
   checkForValueAndSetErrors(value) {
     if (value !== undefined && value !== null && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
       let url = this.fields.url + encodeURIComponent(value);
+
+      if (this.fields.metaData.hasOwnProperty("iexactLookUpField") && this.fields.metaData.hasOwnProperty("iexactLookUpKey")) {
+        url += '&' + this.fields.metaData['iexactLookUpKey'] + '=' + this.form.controls[this.fields.metaData['iexactLookUpField']].value;
+      }
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
           if (this.fields.metaData['customParentField']) {
@@ -224,6 +228,7 @@ export class TextBoxComponent implements AfterViewInit {
       if (this.fields.metaData.hasOwnProperty("filtersParams")) {
         url += '&' + this.service.toQueryParams(this.params);
       }
+      this.form.setErrors({ 'incorrect': true });
       this.service.getBaseURL(url).subscribe(result => {
         if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
           this.disableFormOnNameMatch();

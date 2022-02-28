@@ -32,8 +32,7 @@ export class DateRangePickerComponent implements AfterViewInit {
 
   bsConfig: Partial<BsDatepickerConfig>;
 
-
-  disabledValue: string;
+  disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
 
@@ -106,10 +105,11 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.fields["queryOperator"] = "__range";
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val === null) {
+      if (val === null && this.datePickerRangeRef) {
         this.datePickerRangeRef.nativeElement.value = null;
         this.preselect = null;
       }
+      this.setDisabledValue();
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
       if (this.datepicker) {
@@ -123,7 +123,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       if (res && !this.datepickerOpen) {
         this.datepicker.hide();
       }
-     });
+    });
     this.setByDefaultValue();
     this.disableFieldOnUpdate();
     this.checkIfTimeSelectedAlreadyPast();
@@ -174,7 +174,7 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         if (value) {
           let lookUp = this.fields.metaData['lookUp'];
-          let params = `?fields=${lookUp['range_keys']['start_date']},${lookUp['range_keys']['end_date']}` 
+          let params = `?fields=${lookUp['range_keys']['start_date']},${lookUp['range_keys']['end_date']}`;
           this.service.getBaseURL(lookUp['lookUpUrl'] + value.id.toString() + '/' + params).subscribe(result => {
             this.onValueChange([new Date(result[lookUp['range_keys']['start_date']]), new Date(result[lookUp['range_keys']['end_date']])]);
           })
@@ -216,7 +216,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   checkIfDisabled() {
-    if(this.fields && this.fields.metaData && this.fields.metaData['isDisabled']) {
+    if (this.fields && this.fields.metaData && this.fields.metaData['isDisabled']) {
       this.setDisabledValue();
       this.fields.disabled = true;
       this.form.controls[this.fields.key].disable();

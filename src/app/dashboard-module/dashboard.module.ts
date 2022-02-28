@@ -75,7 +75,8 @@ import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/reve
   ],
   exports: [
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    DashboardDropdownComponent
   ]
 })
 export class DashboardModule { }

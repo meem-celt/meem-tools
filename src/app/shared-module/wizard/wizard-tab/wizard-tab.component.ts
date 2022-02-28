@@ -1,7 +1,7 @@
 import { Component, OnInit, Input } from '@angular/core';
 
 @Component({
-  selector: 'app-wizard-tab',
+  selector: 'wizard-tab',
   templateUrl: './wizard-tab.component.html',
   styleUrls: ['./wizard-tab.component.scss']
 })

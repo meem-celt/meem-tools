@@ -2178,6 +2178,17 @@ label {
 	height: 40px;
 }
 
+.success-row {
+    border: 1px solid $success_color !important;
+}
+
+.rejected-row {
+    border: 1px solid $danger_color !important;
+}
+
+.pending-row {
+    border: 1px solid #228CFF !important;
+}
 
 .form-control::placeholder {
 	color: $slate-gray !important;
@@ -2773,6 +2784,7 @@ main::after {
     background-color: black;
     opacity: 0.5;
     z-index: 2000;
+	transition: 0.5s ease-in-out;
 }
 
 .pane-container {

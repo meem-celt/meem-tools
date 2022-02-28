@@ -38,7 +38,7 @@ export class RevenueLineDailyComponent {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'booked_revenue' },
+    { label: 'In-System Booked', value: 'booked_revenue' },
     { label: 'Net Delivered', value: 'delivered_revenue' },
     { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
