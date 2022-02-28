@@ -12,6 +12,9 @@ export class CommonWidgetComponent implements OnInit {
   resultArrived = false;
   resultEmpty = false;
   height = 196;
+  chartType: string;
+  colors = [];
+  chartMetrics = [];
   legend: string;
   legendReverse = false;
 
@@ -19,19 +22,17 @@ export class CommonWidgetComponent implements OnInit {
 
   ngOnInit(): void {
     this.height = (this.cardData.height * 108) - 20;
-    if (this.cardData.chart_type_name.toString() == 'custom') {
+    this.chartType = this.cardData.chart_type_name;
+    if (this.cardData.colors) {
+      this.colors = [...this.cardData.colors];
+    }
+    if (this.chartType == 'Custom') {
       this.initialLoad = true;
       this.resultArrived = true;
     }
-    if (['bar', 'line', 'combine'].includes(this.cardData.chart_type_name) && this.cardData.chart_meta.metrics.length > 1) {
-      if (this.cardData.card_type_name == 'A2H') {
-        this.legend = 'top';
-      } else {
-        this.legend = 'bottom';
-      }
-      if (this.cardData.chart_type_name == 'bar' && (this.cardData.chart_meta['stacked'] || this.cardData.chart_meta['trailing'])) {
-        this.legendReverse = true;
-      }
+    if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
+      this.legend = this.cardData.card_type_name == 'A2H' ? 'top' : 'bottom';
+      this.legendReverse = (this.chartType == 'Bar' && this.cardData.chart_meta && (this.cardData.chart_meta['stacked'] || this.cardData.chart_meta['trailing']));
     }
   }
 }

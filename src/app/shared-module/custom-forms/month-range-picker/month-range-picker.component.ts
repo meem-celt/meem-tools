@@ -14,6 +14,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
+  @Input() theme = 'light';
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   today = new Date();
@@ -73,12 +74,18 @@ export class MonthRangePickerComponent implements AfterViewInit {
       this.setDisabledValue();
     }
 
-    if(this.fields.metaData && this.fields.metaData.defaultValue) {
-      const defaultmonthRange = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
-      const monthRange = `${new Date().toLocaleString('default', { month: 'short' })} '${new Date().getUTCFullYear() % 100}`;
-      this.datePickerRangeRef.nativeElement.value = `${monthRange} - ${monthRange}`;
+    if (this.fields.metaData && this.fields.metaData.defaultValue) {
+      let defaultmonthRange = [];
+      if (this.fields.metaData.defaultValue === 'last year') {
+        defaultmonthRange = [new Date(new Date().getFullYear() - 1, new Date().getMonth() + 1, 1), new Date()];
+      } else {
+        defaultmonthRange = [new Date(new Date().getFullYear(), new Date().getMonth(), 1), new Date()];
+      }
+      const startMonth = `${new Date(defaultmonthRange[0]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[0]).getUTCFullYear() % 100}`;
+      const endMonth = `${new Date(defaultmonthRange[1]).toLocaleString('default', { month: 'short' })} '${new Date(defaultmonthRange[1]).getUTCFullYear() % 100}`;
+      this.datePickerRangeRef.nativeElement.value = `${startMonth} - ${endMonth}`;
       this.onValueChange(defaultmonthRange);
-     }
+    }
   }
 
   ngOnChanges(changes) {

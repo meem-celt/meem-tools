@@ -779,12 +779,15 @@ export class FieldControlService {
     if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
       additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
     }
+    additionalFormName += field['key'].toString().concat('_');
     if (value.hasOwnProperty('name')) {
-      additionalFormName += field['key'].toString().concat('_', value['name'].toString());
+      additionalFormName += value['name'].toString();
     } else if (field['controlType'] === InputFieldConfig.radio) {
-      additionalFormName += field['key'].toString().concat('_', value.toString().replaceAll(' ', ''));
+      additionalFormName += value.toString().replaceAll(' ', '');
+    } else if (field['controlType'] === InputFieldConfig.dashboardDropdown) {
+      additionalFormName += value[field['metaData']['labelField']].toString();
     } else {
-      additionalFormName += field['key'].toString().concat('_', value.toString());
+      additionalFormName += value.toString();
     }
     return additionalFormName;
   }

@@ -40,11 +40,11 @@ export class TableChartComponent implements OnInit {
   ngOnInit(): void {
     let metrics = [];
     let dimensions = [];
-    this.cardData.chart_meta.metrics.forEach((element: any) => {
+    this.cardData.metrics.forEach((element: any) => {
       metrics.push(element.key);
     });
-    if (this.cardData.chart_meta['dimension']) {
-      dimensions.push(this.cardData.chart_meta['dimension']);
+    if (this.cardData.dimension) {
+      dimensions.push(this.cardData.dimension);
     }
     this.params.report_parameters.metrics = [...metrics];
     this.params.report_parameters.dimensions = [...dimensions];
