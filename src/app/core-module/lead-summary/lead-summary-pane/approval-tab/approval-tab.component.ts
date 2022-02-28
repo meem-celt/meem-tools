@@ -24,6 +24,7 @@ export class ApprovalTabComponent implements OnInit {
   confirmModalText;
   cancelText = 'Cancel';
   submitText = 'Approve';
+  title: string;
   buttonConfig: any;
   approverAction;
 
@@ -171,16 +172,19 @@ export class ApprovalTabComponent implements OnInit {
       case ('Approve'):
         this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Approve';
+        this.title = 'Approval';
         this.approverAction = 'Approve';
         break;
       case ('Reject'):
         this.confirmModalText = 'Are you sure you want to reject ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Reject';
+        this.title = 'Rejection';
         this.approverAction = 'Reject';
         break;
       case ('Revoke Approval'):
         this.confirmModalText = 'Are you sure you want to revoke approvals? This action will remove the approvals and the ' + this.utilService.setClientNameConvention(this.typeName) + ' has to be re-submitted for approvals.';
         this.submitText = 'Revoke';
+        this.title = 'Revoke';
         this.approverAction = 'Revoke';
         break;
     }
@@ -192,7 +196,7 @@ export class ApprovalTabComponent implements OnInit {
     }
     this.dataShare.showDialogBox({
       icon: 'icon2-warning',
-      title: this.submitText + ' Confirmation',
+      title: this.title + ' Confirmation',
       message: this.confirmModalText,
       formName: enableComments ? form : undefined,
       actions: [
