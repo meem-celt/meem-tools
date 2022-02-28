@@ -67,6 +67,7 @@ import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-e
 import { ParentComponent } from './parent/parent.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
+import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 
 
@@ -117,6 +118,7 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     CoreModule,
     WizardSingleEntityModule,
     LoaderModule,
+    SimulationModule,
     CommonSidePaneModule,
     GlobalModule
   ],

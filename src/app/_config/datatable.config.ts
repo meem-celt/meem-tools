@@ -33,5 +33,10 @@ export namespace DatatableConfig {
     export const HISTORYPANE = 'HitoryPane';
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
+    export const SIMULATION = 'Simulation'
+    export const CREATE_INVENTORY_SIMULATION_DATATABLE = 'createInventorySimulationDatatable'
+    export const CREATE_GOAL_SIMULATION_DATATABLE = 'createGoalSimulationDatatable'
+    export const UPDATE_INVENTORY_SIMULATION_DATATABLE = 'updateInventorySimulationDatatable'
+    export const UPDATE_GOAL_SIMULATION_DATATABLE = 'updateGoalSimulationDatatable'
     export const REPORT: string = 'report';
 }
