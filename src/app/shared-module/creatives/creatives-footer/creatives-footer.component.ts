@@ -1,4 +1,5 @@
 import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { CreativeRepositoryService } from 'src/app/_services/creative-repository.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -21,7 +22,8 @@ export class CreativesFooterComponent {
 
   constructor(
     private dataShare: DataShareService,
-    public creativeService: CreativesService
+    public creativeService: CreativesService,
+    public creativeRepositoryService: CreativeRepositoryService
     ) { }
 
   ngOnChanges(changes:SimpleChanges) {
