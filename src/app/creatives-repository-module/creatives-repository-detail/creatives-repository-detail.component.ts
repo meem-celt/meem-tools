@@ -74,7 +74,7 @@ export class CreativesRepositoryDetailComponent implements OnInit {
     let metaData: any;
     this.creativeLoaded = false;
     if (this.configs) {
-        this.service.getCreativesMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
+        this.service.getCreative(this.id).subscribe(data => {
         if(data) {
           this.creative = data;
           this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.creative, 'name': 'Creative', 'id': this.id });

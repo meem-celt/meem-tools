@@ -7,7 +7,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 @Component({
   selector: 'app-creatives-repository',
   templateUrl: './creatives-repository.component.html',
-  styleUrls: ['./creatives-repository.component.scss'],
   host: {
     class: 'd-flex container-fluid'
   }

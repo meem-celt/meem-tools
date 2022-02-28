@@ -15,8 +15,9 @@
                             <app-metadata [metaData]="creativeMetaData" [expandRevenue]="expandRevenue" [count]="count" [end]="end"
                             [metaLoaded]="creativeLoaded" [hidePerformanceRecordSection]="true"></app-metadata>
                         </div>
-                        <div class="col-6 p-0 card rounded preview-card">
-                            <img src="./assets/images/voiro_logo.svg" loading="lazy" alt="" class="bordered-image">
+                        <div *ngIf="creative.type.key == 'image' || creative.type.key == 'video'" class="col-6 p-0 card rounded preview-card">
+                            <img *ngIf="creative.type.key == 'image'" [src]="creative.file.file" alt="" class="bordered-image">
+                            <video *ngIf="creative.type.key == 'video'" [src]="creative.file.file" class="bordered-image"></video>
                         </div>
                     </div>
                 </div>
