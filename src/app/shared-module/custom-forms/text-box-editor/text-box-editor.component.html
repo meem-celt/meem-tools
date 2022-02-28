@@ -10,7 +10,7 @@
             autocomplete="off"  [placeholder]="fields.placeHolder" formControlName="comment" (input)="onInput($event)"></textarea>
         </div>
         <div style="display: none;">
-        <textarea required hidden [id]="fields.key"  [formControlName]="fields.key"></textarea>
+        <textarea [required]="fields.required" hidden [id]="fields.key"  [formControlName]="fields.key"></textarea>
         </div>
         <div class="d-flex flex-row">
             <div>
