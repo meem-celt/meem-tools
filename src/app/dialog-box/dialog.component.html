@@ -11,7 +11,7 @@
         </div>
         <div class="dropdown-divider" *ngIf="dialog.title"></div>
 
-        <div class="row m-0 mt-1" [ngClass]="dialog.formName ? '' : 'my-3'">
+        <div class="row m-0 mt-3" [ngClass]="dialog.formName ? '' : 'my-3'">
             <div class="col-1" *ngIf="enableIcon || !dialog.formName">
                 <span [ngClass]="{ 'danger-color': dialog.irreversible }">
                     <i class="mr-2 ic-24" [ngClass]="dialog.icon"></i>
@@ -24,7 +24,7 @@
                     <span class="t-10 cg-color">You cannot undo this action</span>
                 </ng-container>
             </div>
-            <div class="col-12 mt-2" *ngIf="dialog.formName">
+            <div class="col-12 mt-3" *ngIf="dialog.formName">
                 <app-common-form [form]="form" [formName]="dialog.formName" [submit]="submit" (values)="submitForm($event)"
                   (isFormValid)="formValid=$event"  (formConfig)="formConfigListener($event)"></app-common-form>
             </div>
