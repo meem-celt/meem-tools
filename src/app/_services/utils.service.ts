@@ -441,4 +441,24 @@ export class UtilsService {
 
     return list;
   }
+
+  checkIfImage(filename) {
+    if(filename) {
+      if (!filename.match(/.(jpg|jpeg|png|gif|svg)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
+
+  checkIfVideo(filename) {
+    if(filename) {
+      if (!filename.match(/.(mp4|webm|mpg|mpeg|mpe|mpv|ogg|m4p|m4v|avi|wmv|mov|qt|flv|swf|avchd)$/i)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
 }

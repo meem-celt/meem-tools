@@ -1,0 +1,236 @@
+import { Component, ViewChild, Input } from '@angular/core';
+import { FormArray, FormGroup } from '@angular/forms';
+import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ActivatedRoute } from '@angular/router';
+import { Utility } from 'src/app/_helper/utils';
+import { Subscription } from 'rxjs';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { CreativeRepositoryService } from 'src/app/_services/creative-repository.service';
+import { AppConfig } from 'src/app/app.config';
+
+@Component({
+  selector: 'app-creatives-repository-modal',
+  templateUrl: './creatives-repository-modal.component.html',
+  styleUrls: ['./creatives-repository-modal.component.scss']
+})
+export class CreativesRepositoryModalComponent {
+  @Input() showHeader: boolean = false;
+  @Input() creativeId: string = '';
+  @Input() creativeType: any = {};
+
+  modalRef: BsModalRef;
+
+  /* Creatives Modal Variables */
+  dataTableHeight: string;
+  files = [];
+  creativeIds = [];
+  activeFileIndex: number = 0;
+  hide: boolean = false;
+  tabs = [];
+  resetToMainTab: boolean = false;
+
+  /* Form Variables */
+  overallForm = new FormArray([]);
+  formFields = [];
+  formGroupName: string = "createCreatives";
+
+  /* Subscription */
+  pageReloadSubscribe: Subscription;
+  initialLoad: boolean = true;
+  creativeTypes: any;
+  editMode: boolean = false;
+
+
+  @ViewChild('creativesModal', { static: true }) creativesModal;
+
+  constructor(
+    private service: ApiService,
+    private fieldCS: FieldControlService,
+    private dataShare: DataShareService,
+    private modalService: BsModalService,
+    private creativeRepositoryService: CreativeRepositoryService,
+  ) {
+    this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {      
+      if (result && !this.initialLoad) {
+        this.loadForm(this.formGroupName);
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    this.editMode = this.creativeId? true: false;
+    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    this.service.getCreativeTypes().subscribe(types => {
+      this.creativeTypes = types?.results;
+      this.creativeType = types?.results?.filter(type => type?.key == this.creativeType)[0]
+      this.loadForm(this.formGroupName);
+      this.initialLoad = false;
+    })
+    
+
+  }
+
+  resetVariables() {
+    this.files = [];
+    this.creativeIds = [];
+    this.activeFileIndex = 0;
+    this.tabs = [];
+    this.overallForm = new FormArray([]);
+    this.formFields = [];
+  }
+
+  loadForm(formGroupName) {
+    this.resetVariables();
+    this.dataShare.setLoaderState({ loading: true });
+    this.service.getFormGroupConfiguration(formGroupName).subscribe(result => {
+      if (Array.isArray(result['results'])) {
+        // Set the tabs needed
+        this.tabs = result.results[0]['meta']['tabs'];
+
+        // Filter out form fields
+        if (this.formFields.length == 0) {
+          this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
+        }
+        if(this.creativeId) {
+          this.service.getCreative(this.creativeId).subscribe(result => {
+            this.loadExistingCreatives(result);
+          })
+        } else {
+          this.handleCreativeAdd();
+        }
+      }
+    });
+  }
+
+  handleCreativeAdd(event?) {
+    this.hide = true;
+    this.dataShare.setLoaderState({ loading: true });
+
+    let obj = {
+      'type': null,
+      'file': null,
+      'isSubmitted': false,
+      'isSaved': false,
+      'url': null
+    }
+
+    obj.type = event;
+    obj.file = null;
+    this.files.push(obj);
+
+    setTimeout(() => {
+      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+
+      // Reset form field values
+      this.formFields.forEach(form => {
+        form.value = '';
+      })
+
+      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+
+      newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
+      newForm.controls['type'].setValue(this.creativeType);
+      // newForm.controls['enabled'].setValue(true);
+      
+      switch (event) {
+        // case 'link':
+        //   newForm.controls['type'].setValue('Third-Party Ad');
+        //   break;
+        case 'placeholder':
+          newForm.controls['type'].setValue('Placeholder');
+          break;
+        // case 'standard':
+        //   newForm.controls['type'].setValue('Standard');
+        //   break;
+      }
+
+      this.overallForm.push(newForm);
+      this.activeFileIndex = this.overallForm.length - 1;
+      this.resetToMainTab = !this.resetToMainTab;
+      this.dataShare.setLoaderState({ loading: false });
+      this.hide = false;
+    }, 1000);
+  }
+
+  handleFileIndexChanged(event) {
+    this.hide = true;
+    this.dataShare.setLoaderState({ loading: true });
+    setTimeout(() => {
+      this.activeFileIndex = event;
+      this.resetToMainTab = !this.resetToMainTab;
+      this.dataShare.setLoaderState({ loading: false });
+      this.hide = false;
+    }, 500);
+  }
+
+  closeModal() {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {
+            this.dataShare.closeDialogBox();
+          }
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.ngOnDestroy();
+          }
+        }
+      ]
+    });
+  }
+
+  handleFormSubmit() {
+    let urlId = Utility.getIdAndUrl(location.href)[1];
+
+    let data = this.creativeRepositoryService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
+    // this.files[this.activeFileIndex]['isSubmitted'] = true;
+    // if (!data) {
+    //   this.files[this.activeFileIndex]['isSaved'] = false;
+    // } else {
+    //   this.files[this.activeFileIndex]['isSaved'] = true;
+    // };
+    this.dataShare.closeDialogBox();
+  }
+
+  /* Load Existing Creatives for Edit Flow */
+  async loadExistingCreatives(ad) {
+    let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+    newForm['isEditForm'] = true;
+    newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+
+    newForm.controls['id'].setValue(ad.id);
+    newForm.controls['name'].setValue(ad.name);
+
+    let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
+    formFields = this.fieldCS.toFormFieldObjects(formFields);
+    this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
+    this.overallForm.push(newForm);
+    if(ad?.file?.id) {
+      this.service.getCreativeAsset(ad?.file?.id).subscribe(asset=> {
+        ad['file'] = asset;
+        this.files.push(ad);
+      })
+    } else {
+      this.files.push(ad);
+    }
+
+    this.hide = false;
+    this.dataShare.setLoaderState({ loading: false });
+  }
+
+  ngOnDestroy() {
+    document.documentElement.style.setProperty('--height', this.dataTableHeight);
+    this.modalService.hide(12);
+    this.dataShare.closeDialogBox();
+    this.pageReloadSubscribe.unsubscribe();
+  }
+}

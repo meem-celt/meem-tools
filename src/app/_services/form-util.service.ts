@@ -89,7 +89,7 @@ export class FormUtilService {
             case 'creativesRepositoryModal':
                 this.modalService.show(CreativesRepositoryModalComponent, {
                     id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
-                    ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: config?.meta?.creativeType, id }
+                    ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: config?.meta?.creativeType}
                 });
                 break;
             case 'sidePane':

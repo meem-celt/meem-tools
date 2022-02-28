@@ -924,4 +924,19 @@ export class ApiService {
     return this.http.get<any>(this.config.creatives + id + '/?' + params, { headers: this.headers });
   }
 
+  getCreativeTypes(): Observable<any> {
+    return this.http.get<any>(this.config.creativeTypes, { headers: this.headers });
+  }
+
+  createCreativeAsset(data): Observable<any> {
+    return this.http.post<any>(this.config.creativeAsset, data, { headers: new HttpHeaders() })
+  }
+
+  patchCreativeAsset(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creativeAsset + id + '/', data, { headers: new HttpHeaders() })
+  }
+
+  getCreativeAsset(id): Observable<any> {
+    return this.http.get<any>(this.config.creativeAsset + id + '/', { headers: new HttpHeaders() })
+  }
 }

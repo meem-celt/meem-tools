@@ -407,7 +407,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     NumberFormatPipe,
     FormatCurrencyPipe,
     FormatTimeDifferencePipe,
-    DateRangeTimePipe
+    DateRangeTimePipe,
+    FileSizePipe
   ],
 })
 export class SharedModuleModule { }

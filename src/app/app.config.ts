@@ -53,6 +53,8 @@ export class AppConfig {
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly ad = this.gethost() + 'core/ad/';
     public readonly creatives = this.gethost() + 'creatives/creative/';
+    public readonly creativeTypes = this.gethost() + 'creatives/creative_type/';
+    public readonly creativeAsset = this.gethost() + 'creatives/asset/';
 
     public readonly dealType = this.gethost() + 'core/dealType/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
