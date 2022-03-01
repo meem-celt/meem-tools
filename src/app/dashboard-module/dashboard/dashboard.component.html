@@ -6,7 +6,8 @@
                     [(attr.gs-x)]="item.x_axis" [attr.gs-y]="item.y_axis" [attr.gs-w]="item.width" [attr.gs-h]="item.height"
                     [hidden]="this.expanded[0]['id'] != -1 && this.expanded[0]['id'] != i">
                     <div class="grid-stack-item-content">
-                        <app-common-widget *ngIf="initialLoad" (expandEmit)="handleExpandDashboardGraph(i)" [cardData]="item"></app-common-widget>
+                        <dashboard-common-widget *ngIf="initialLoad" (expandEmit)="handleExpandDashboardGraph(i)" [cardData]="item" 
+                            [globalFilter]="globalFilter" [globalFilterChanged]="globalFilterChanged"></dashboard-common-widget>
                     </div>
                 </div>
             </ng-container>

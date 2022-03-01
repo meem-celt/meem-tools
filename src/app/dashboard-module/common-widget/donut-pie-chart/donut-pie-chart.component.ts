@@ -1,23 +1,23 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { Utility } from 'src/app/_helper/utils';
-import { toDate, addYears, startOfYear, endOfYear } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { EChartsOption } from 'echarts';
 
 @Component({
-  selector: 'app-donut-pie-chart',
+  selector: 'dashboard-donut-pie-chart',
   templateUrl: './donut-pie-chart.component.html'
 })
-export class DonutPieChartComponent implements OnInit {
+export class DonutPieChartComponent implements OnInit, OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
   @Input() cardData: any;
   @Input() type: string;
+  @Input() params: any;
+  @Input() paramsChanged: number;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -26,16 +26,6 @@ export class DonutPieChartComponent implements OnInit {
   dimensionGraph = false;
   total = 0;
   values = {};
-  params = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'metrics': [],
-      'dimensions': []
-    }
-  };
   maxValue: any;
   chartMetrics = [];
   colors = [];
@@ -129,25 +119,20 @@ export class DonutPieChartComponent implements OnInit {
     } else if (this.type == 'Pie') {
       this.chartOption.series[0].radius = '80%';
     }
-    let metrics = [];
-    let dimensions = [];
-    this.cardData.metrics.forEach((element: any) => {
-      metrics.push(element.key);
-    });
-    if (this.cardData.dimension) {
-      dimensions.push(this.cardData.dimension);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.paramsChanged) {
+      this.resultArrived = false;
+      this.resultsArrivedEvent.emit(false);
+      if (this.params.report_parameters.date_range.end_date) {
+        this.getData();
+      }
     }
-    this.params.report_parameters.metrics = [...metrics];
-    this.params.report_parameters.dimensions = [...dimensions];
-    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -2)))).split('T')[0];
-    this.params.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(endOfYear(addYears(new Date(), -2)))).split('T')[0];
-    this.getData();
   }
 
   getData() {
     this.startTime = new Date().getTime();
-    this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
     this.chartOption.series[0].data = [];
     this.chartMetrics = [];
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {

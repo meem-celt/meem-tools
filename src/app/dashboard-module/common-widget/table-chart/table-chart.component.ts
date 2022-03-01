@@ -1,35 +1,25 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { Utility } from 'src/app/_helper/utils';
-import { toDate, addYears, startOfYear, endOfYear } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
-  selector: 'app-table-chart',
+  selector: 'dashboard-table-chart',
   templateUrl: './table-chart.component.html',
   styleUrls: ['./table-chart.component.scss']
 })
-export class TableChartComponent implements OnInit {
+export class TableChartComponent implements OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
   @Input() cardData: any;
   @Input() type: string;
+  @Input() params: any;
+  @Input() paramsChanged: number;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
   tableValue: any;
-  params = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'dimensions': [],
-      'metrics': []
-    }
-  };
 
   // Mixpanel
   startTime: number;
@@ -37,26 +27,18 @@ export class TableChartComponent implements OnInit {
 
   constructor(private apiService: ApiService, private mixpanelService: MixpanelService) { }
 
-  ngOnInit(): void {
-    let metrics = [];
-    let dimensions = [];
-    this.cardData.metrics.forEach((element: any) => {
-      metrics.push(element.key);
-    });
-    if (this.cardData.dimension) {
-      dimensions.push(this.cardData.dimension);
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.paramsChanged) {
+      this.resultArrived = false;
+      this.resultsArrivedEvent.emit(false);
+      if (this.params.report_parameters.date_range.end_date) {
+        this.getData();
+      }
     }
-    this.params.report_parameters.metrics = [...metrics];
-    this.params.report_parameters.dimensions = [...dimensions];
-    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -2)))).split('T')[0];
-    this.params.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(endOfYear(addYears(new Date(), -2)))).split('T')[0];
-    this.getData();
   }
 
   getData() {
     this.startTime = new Date().getTime();
-    this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result.length > 1) {
         result.pop();

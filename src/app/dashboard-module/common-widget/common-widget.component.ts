@@ -1,13 +1,15 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 
 @Component({
-  selector: 'app-common-widget',
+  selector: 'dashboard-common-widget',
   templateUrl: './common-widget.component.html',
   styleUrls: ['./common-widget.component.scss']
 })
-export class CommonWidgetComponent implements OnInit {
+export class CommonWidgetComponent implements OnInit, OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Input() cardData: any;
+  @Input() globalFilter: any;
+  @Input() globalFilterChanged: number;
   initialLoad = false;
   resultArrived = false;
   resultEmpty = false;
@@ -17,6 +19,17 @@ export class CommonWidgetComponent implements OnInit {
   chartMetrics = [];
   legend: string;
   legendReverse = false;
+  params = {
+    'report_parameters': {
+      'date_range': {
+        'start_date': '',
+        'end_date': ''
+      },
+      'dimensions': [],
+      'metrics': []
+    }
+  };
+  paramsChanged = 0;
 
   constructor() { }
 
@@ -33,6 +46,39 @@ export class CommonWidgetComponent implements OnInit {
     if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
       this.legend = this.cardData.card_type_name == 'A2H' ? 'top' : 'bottom';
       this.legendReverse = (this.chartType == 'Bar' && this.cardData.chart_meta && (this.cardData.chart_meta['stacked'] || this.cardData.chart_meta['trailing']));
+    }
+    let metrics = [];
+    let dimensions = [];
+    this.cardData.metrics.forEach((element: any) => {
+      metrics.push(element.key);
+    });
+    if (this.cardData.dimension) {
+      dimensions.push(this.cardData.dimension);
+    }
+    this.params.report_parameters.metrics = [...metrics];
+    this.params.report_parameters.dimensions = [...dimensions];
+    if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
+      Object.assign(this.params.report_parameters, {
+        'time_dimension': 'monthly',
+        'order_by': [
+          {
+            'field_name': 'month'
+          }
+        ]
+      });
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.globalFilterChanged) {
+      if (this.globalFilter.hasOwnProperty('time') && this.globalFilter.hasOwnProperty(this.globalFilter['time']['label'] + 'Range')) {
+        this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
+        this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
+      } else {
+        this.params.report_parameters.date_range.start_date = '';
+        this.params.report_parameters.date_range.end_date = '';
+      }
+      this.paramsChanged++;
     }
   }
 }

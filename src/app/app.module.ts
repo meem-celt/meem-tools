@@ -69,7 +69,6 @@ import { ParentComponent } from './parent/parent.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
-import { NgxEchartsModule } from 'ngx-echarts';
 
 
 @NgModule({
@@ -121,10 +120,7 @@ import { NgxEchartsModule } from 'ngx-echarts';
     WizardSingleEntityModule,
     LoaderModule,
     CommonSidePaneModule,
-    GlobalModule,
-    NgxEchartsModule.forRoot({
-      echarts: () => import('echarts')
-    })
+    GlobalModule
   ],
   providers: [
     ApiService,
