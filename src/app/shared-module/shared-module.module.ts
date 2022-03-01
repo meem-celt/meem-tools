@@ -164,6 +164,8 @@ import { CreativesListComponent } from '../shared-module/creatives/creatives-lis
 import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
 import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
+
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
 import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
@@ -312,6 +314,7 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
+    TextBoxEditorComponent,
     DatatableChartComponent,
     ChartDetailsComponent,
     StackBarChartComponent

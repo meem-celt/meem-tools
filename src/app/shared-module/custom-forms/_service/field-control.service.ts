@@ -36,6 +36,7 @@ import { PercentageCalculatorField } from '../percentage-calculator/percentage-c
 import { format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
+import { TextboxEditorField } from '../text-box-editor/textBoxEditor-field';
 
 @Injectable()
 export class FieldControlService {
@@ -131,6 +132,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.textbox):
         control = new TextboxField(field);
+        break;
+      case (InputFieldConfig.textboxEditor):
+        control = new TextboxEditorField(field);
         break;
       case (InputFieldConfig.datepickerRange):
         control = new DatePickerRangeField(field);

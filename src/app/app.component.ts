@@ -33,7 +33,7 @@ export class AppComponent {
   historyButtonToggle = false;
   commonSidePaneToggle = false;
   paneData: any;
-  enlargeSidePane: boolean;
+  expandSidePane: boolean;
   
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -128,7 +128,7 @@ export class AppComponent {
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
         document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
-        this.enlargeSidePane = this.getPaneClass(result['paneType']);
+        this.expandSidePane = result.hasOwnProperty('expandSidePane')? result['expandSidePane'] :this.getPaneClass(result['paneType']);
         
         if (result['isOpened']) {
           this.paneData = result;

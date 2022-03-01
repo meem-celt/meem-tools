@@ -174,7 +174,7 @@ export class LineItemDetailComponent implements OnInit {
         setTimeout(() => {
           this.dataShare.setStickyHeaderTitle({
             'page': 'summary', 'icon': 'icon2-line-item', 'data': this.data, 'id': this.id,
-            'filterKey': 'lineItem'
+            'filterKey': 'lineItem',content_type_id:this.data['content_type_id']
           });
         }, 300);
       }
