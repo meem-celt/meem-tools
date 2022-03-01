@@ -68,7 +68,7 @@ export class CreativeRepositoryPaneComponent {
       { name: 'Advertiser', formatting: '', value: data?.advertiser?.name },
       { name: 'Brand', formatting: '', value: data?.brand?.name },
       { name: 'Created On', formatting: 'formatDate', value: data?.created_date },
-      { name: 'Created By', formatting: '', value: data?.created_by },
+      { name: 'Created By', formatting: '', value: data?.created_by?.name },
     ];
 
     this.metaData = returnData;

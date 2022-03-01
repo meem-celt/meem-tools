@@ -16,11 +16,6 @@ export class CreativeRepositoryService {
   ) { }
 
 
-  testMethod(formData, urlId, file, creativeId) {
-      
-    return true;
-  }
-
   // Submission data for creatives
   handleSubmissionForCreatives(formData, urlId, file, creativeId) {
       let submissionData = { ...formData };
@@ -42,7 +37,8 @@ export class CreativeRepositoryService {
         brand: submissionData?.brand?.id,
         insertion_point: submissionData.insertion_point,
         size: submissionData?.size,
-        vast_uri: submissionData?.vast_uri
+        vast_uri: submissionData?.vast_uri,
+        created_by: JSON.parse(localStorage.getItem('userProfileDetails'))['id']
     };
 
       if (formData['id']) {
