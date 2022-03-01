@@ -97,7 +97,7 @@ import { TopHalfActionComponent } from '../core-module/common/top-half-action/to
 import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
 import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
 import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
-import { BasicDetailsComponent } from './wizard/basic-details/basic-details.component';
+import { WizardBasicDetailsComponent } from './wizard/wizard-basic-details/wizard-basic-details.component';
 import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
 import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
 import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
@@ -166,6 +166,10 @@ import { CreativesWizardTabComponent } from '../shared-module/creatives/creative
 import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 
+import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
+import { ChartistModule } from 'ng-chartist';
+import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
+import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -252,7 +256,7 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
     WizardTabComponent,
     WizardSummaryPaneComponent,
     WizardFormPaneComponent,
-    BasicDetailsComponent,
+    WizardBasicDetailsComponent,
     RateDetailsComponent,
     RateCardTreeComponent,
     RateMatrixModalComponent,
@@ -310,7 +314,10 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
     GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
-    TextBoxEditorComponent
+    TextBoxEditorComponent,
+    DatatableChartComponent,
+    ChartDetailsComponent,
+    StackBarChartComponent
   ],
   imports: [
     CommonModule,
@@ -328,7 +335,8 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    CommonFormsModule
+    CommonFormsModule,
+    ChartistModule
   ],
   exports: [
     TabsComponent,
@@ -387,7 +395,9 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
     MetaDataGridComponent,
     GridContainerComponent,
     FormatTimeDifferencePipe,
-    IconHtmlPipe
+    IconHtmlPipe,
+    WizardBasicDetailsComponent,
+    WizardTabComponent
   ],
   providers: [
     FormatNumberPipe,
@@ -399,7 +409,8 @@ import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-
     FormatTimePipe,
     NumberFormatPipe,
     FormatCurrencyPipe,
-    FormatTimeDifferencePipe
+    FormatTimeDifferencePipe,
+    DateRangeTimePipe
   ],
 })
 export class SharedModuleModule { }

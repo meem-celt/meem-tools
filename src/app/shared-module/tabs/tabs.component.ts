@@ -32,10 +32,14 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public externalData;
   @Input() entityTabType: string;
   @Input() downloadUrl: string;
+  @Input() isTabInSidePane: Boolean;
   isReset = false;
   isUpdate = false;
   isAction = true;
   @Input() public loopValue = [];
+  @Input() public isSimulationTargeting: Boolean = false;
+  @Input() public simulationData;
+  @Input() public currentTabOnLoad;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
@@ -250,6 +254,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             url: activeTab.countEndPoint + this.userId,
             name: activeTab.name
           }
+        } else if (activeTab && activeTab['meta'] && activeTab['meta']['chartParams']) {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = null;
+          if (this.simulationData && activeTab['meta']['chartParams']) {
+            let passedParams = activeTab['meta']['chartParams'];
+            const params = passedParams['params'] ? passedParams['params'] : {};
+            this.service.getBaseURL(passedParams['url'] + this.urlId + '&' + this.service.toQueryParams(params)).subscribe(res => {
+              if (res && res.results && res.results[0]) {
+                this.externalData = this.utilService.setSimulationDataBydate(res.results[0], this.simulationData);
+              }
+            }, err => {
+              this.externalData = [];
+            });
+          }
         } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
@@ -308,7 +326,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   getData(page_name) {
     this.service.getTabConfiguration(page_name).subscribe((result) => {
-      if (result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
+      if (result && result[0] && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
         this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
       }
       if (this.leadType) {
@@ -660,7 +678,17 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           if (this.currentTab && this.data.includes(this.currentTab)) {
             this.loadTab(this.currentTab);
           } else {
-            this.loadTab(this.data[0]);
+            // load specific tab initially
+            if(this.currentTabOnLoad) {
+               const index = this.data.findIndex(el => el.displayName === this.currentTabOnLoad);
+               if(index > -1) {
+                this.loadTab(this.data[index]);
+               } else {
+                this.loadTab(this.data[0]);
+               }
+            } else {
+              this.loadTab(this.data[0]);
+            }
           }
         }
       }

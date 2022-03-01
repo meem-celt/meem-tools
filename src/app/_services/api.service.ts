@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Http, URLSearchParams } from '@angular/http'
 import { AppConfig } from '../app.config';
 
 import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
@@ -261,7 +260,7 @@ export class ApiService {
     for (let key in options) {
       params.set(key, options[key])
     }
-    return Utility.getUrlasciiEnoded(params.toString());
+    return params.toString();
   }
 
   getChannelsAdvertiser(): Observable<any> {
@@ -893,6 +892,41 @@ export class ApiService {
 
   addGenericComment(data: any) {
     return this.http.post<any>(this.config.genericComments, data, { headers: this.headers });
+  }
+  getSimulationData(data) {
+    return this.http.get<any>(this.config.voodoo + 'forecasting/?id=' + data + '&depth=2&', { headers: this.headers });
+  }
+
+  createSimulation(data) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/', data, { headers: this.headers });
+  }
+
+  getSimulationMetricData(params) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/metrics/', params, { headers: this.headers });
+  }
+
+  getSimulationMetricDataForDownload(params) {
+    let headers = new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Accept': '*/*'
+    });
+    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/metrics/', params, { headers, responseType: 'blob' as 'json' });
+  }
+
+  setSimulationForecastTargeting(id, params) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecast/', params, { headers: this.headers });
+  }
+
+  getSimulationForecastTargeting(id) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecasts/', { headers: this.headers });
+  }
+
+  getForecastingDimension(fields) {
+    return this.http.get<any>(this.config.voodoo + 'forecastingDimensions/?' + fields , { headers: this.headers });
+  }
+  
+  getAdServer(fields) {
+    return this.http.get<any>(this.config.core + '/adServer/?' + fields , { headers: this.headers });
   }
 
   deleteComment(id: string) {

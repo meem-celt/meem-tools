@@ -36,7 +36,7 @@ export class Utility {
   }
 
   static getUrlasciiEnoded(url: string) {
-    return url.replace(/\(/g, "%5C%28").replace(/\)/g, "%5C%29").replace(/\%5B/g, "%5C%5B").replace(/\%5D/g, "%5C%5D").replace(/\%7B/g, "%5C%7B").replace(/\%7D/g, "%5C%7D").replace(/\./g, "%5C%2E");
+    return decodeURI(url.replace(/\(/g, "%5C%28").replace(/\)/g, "%5C%29").replace(/\%5B/g, "%5C%5B").replace(/\%5D/g, "%5C%5D").replace(/\%7B/g, "%5C%7B").replace(/\%7D/g, "%5C%7D").replace(/\./g, "%5C%2E"));
   }
 
   static convertStrToHexColorCode(str: string) {
@@ -175,7 +175,7 @@ export class Utility {
       Object.keys(keysConfig).forEach(key => {
         if (key.includes("__")) {
           newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
-        } else if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
+        } else if (data.hasOwnProperty(key) && keysConfig[key]) {
           newData[keysConfig[key]] = data[key];
         }
       });

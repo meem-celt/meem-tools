@@ -1,5 +1,5 @@
 <ng-template #confirmDialog>
-    <div class="close-confirm-modal container bw-color">
+    <div class="close-confirm-modal container bw-color" (clickOutside)="!dialog['isBackdropDisabled'] && closeAndDestroy()">
         <div class="position-absolute w-100 h-100 spinner d-flex justify-content-center align-items-center" *ngIf="isSubmit">
             <div>
                 <span class="spinner-border text-primary"></span>
