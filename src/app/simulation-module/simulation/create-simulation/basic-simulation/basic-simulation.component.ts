@@ -8,6 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-basic-simulation',
@@ -50,6 +51,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   isAutopopulatingDataInProcess = false;
   simulationFormDataToBeSaved;
   isSubmittingTargetingDataInProcess = false;
+  mixPanelData = {};
 
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
@@ -60,7 +62,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     private service: ApiService,
     private fieldCS: FieldControlService,
     private cdr: ChangeDetectorRef,
-    private router: Router) {
+    private router: Router,
+    private mixpanelService: MixpanelService) {
     this.form = this.fieldCS.toFormGroup([]);
   }
 
@@ -171,6 +174,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   saveProcessedData(data) {
     if (data) {
       if (this.isCreateEditSimulation) {
+        this.mixPanelData = {};
         if (data['dimension'] === 'Inventory') {
           data['dimension'] = data['lineItem'] ? 'LineItem' : 'Custom';
           data['goal'] = null;
@@ -178,6 +182,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           data['dimension'] = data['goal'] ? 'Goal' : 'Custom';
           data['lineItem'] = null;
         }
+        this.mixPanelData['entity'] = data['dimension'] === 'Goal' ? 'Goal Simulation' : 'Inventory Simulation';
+        this.mixPanelData['server'] = data['ad_server'];
         data['dimension'] = this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0] ? this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0]['id'] : null;
         if (data['dimension']) {
           const adServer = this.adServerData.filter(el => (el.name).toLowerCase() === (data['ad_server']).toLowerCase());
@@ -196,7 +202,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           if (data['targetingJSON']) {
             delete data['targetingJSON'];
           }
-
+          
           if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
             this.simulationFormDataToBeSaved = data;
             this.isSubmittingTargetingDataInProcess = true;
@@ -226,6 +232,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
             let forecastParams = {};
             forecastParams['targeting_dict'] = res && res['targeting_dict'] ? res['targeting_dict'] : {};
             this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
+            this.mixpanelWidgetEvent(true, res.id);
           }
           if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
             this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
@@ -237,6 +244,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.router.navigate(['/simulation'], { state: { currentTabOnLoad: wizard['dimension'] } });
         }, err => {
           this.isCreateEditSimulation = false;
+          this.mixpanelWidgetEvent(false);
         });
       }
   }
@@ -583,9 +591,18 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     return isFormValid;
   }
 
+    // Function for Mixpanel Tracking
+    mixpanelWidgetEvent(isSucess, id?) {
+       if(this.mixPanelData && this.mixPanelData['entity']) {
+        this.mixpanelService.simulationEvent(this.mixPanelData['entity'], this.mixPanelData['server'], isSucess, id ? id.toString() : '');
+        this.mixPanelData = {} 
+      }
+    }
+
   ngOnDestroy() {
     if (this.changeTypeListnerSubscriber) { this.changeTypeListnerSubscriber.unsubscribe(); }
     if (this.changeDimensionListnerSubscriber) { this.changeDimensionListnerSubscriber.unsubscribe(); }
     if (this.changeServerListnerSubscriber) { this.changeServerListnerSubscriber.unsubscribe(); }
+    if (this.mixPanelData) { this.mixPanelData = {} };
   }
 } 
