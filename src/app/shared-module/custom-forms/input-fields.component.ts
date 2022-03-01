@@ -16,6 +16,7 @@ export class InputFieldsComponent implements OnInit {
   @Input() rowForm: any;
   @Input() uploadFormGroup: string;
   @Input() isTargeting: boolean;
+  @Input() reset: boolean;
   isHidden = false;
   isRemoved = false;
 
@@ -50,7 +51,7 @@ export class InputFieldsComponent implements OnInit {
       }
     }
   }
-
+  
   get isValid() {
     return this.form.controls[this.fields.key].valid;
   }

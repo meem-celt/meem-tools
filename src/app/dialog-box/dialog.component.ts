@@ -20,10 +20,13 @@ export class DialogComponent implements OnInit {
   submit = 0;
   form: FormGroup;
   formConfig: any;
-
+  submitFunction:any;
+  formValid:boolean;
+  enableMessage:boolean = false;
+  enableIcon:boolean = false;
   // Mixpanel
   activityStartTime = 0;
-
+  
   constructor(
     private mixpanelService: MixpanelService,
     private dataShareService: DataShareService, 
@@ -50,6 +53,7 @@ export class DialogComponent implements OnInit {
         }
       }
     });
+    
   }
 
   closeable(isClose) {
@@ -65,38 +69,49 @@ export class DialogComponent implements OnInit {
 
     if (action.submit) {
       this.submit++;
+      if (typeof action.onClick === 'function') {
+        this.submitFunction = action.onClick;
+      }
     } else if (typeof action.onClick === 'function') {
       action.onClick();
     }
   }
 
   submitForm(event) {
-    let url = this.formConfig.url.includes('{0}') ? this.formConfig.url.replace('{0}', this.dialog.id) : (this.formConfig.url + this.dialog.id);
-    let param = event;
+    if (this.submitFunction) {
+      this.submitFunction(event);
+    } else {
+      let url = this.formConfig.url.includes('{0}') ? this.formConfig.url.replace('{0}', this.dialog.id) : (this.formConfig.url + this.dialog.id);
+      let param = event;
 
-    if (this.formConfig.meta['customParamFunction']) {
-      param = this[this.formConfig.meta['customParamFunction']](param);
-    }
-    
-    this.api.postBaseURL(url, param).subscribe(result => {
-      this.mixpanelWidgetEvent(true, 'NA', result.id);
-      this.modalRef.hide();
-      this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
-
-      if (this.formConfig.meta['redirectionUrl']) {
-        this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
+      if (this.formConfig.meta['customParamFunction']) {
+        param = this[this.formConfig.meta['customParamFunction']](param);
       }
-    }, error => {
-      this.mixpanelWidgetEvent(false, error.toString(), '');
-      this.modalRef.hide();
-      this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
-    });
+
+      this.api.postBaseURL(url, param).subscribe(result => {
+        this.mixpanelWidgetEvent(true, 'NA', result.id);
+        this.modalRef.hide();
+        this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
+
+        if (this.formConfig.meta['redirectionUrl']) {
+          this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);
+        }
+      }, error => {
+        this.mixpanelWidgetEvent(false, error.toString(), '');
+        this.modalRef.hide();
+        this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
+      });
+    }
   }
 
   formConfigListener(event) {
     if (!this.formConfig) {
       this.formConfig = event;
-      this.dialog.title = event.title;
+      this.dialog.title = event.title ? event.title : this.dialog.title;
+      if (this.formConfig.hasOwnProperty('meta') && this.formConfig['meta'] && this.formConfig['meta'].hasOwnProperty('dialog')) {
+        this.enableIcon = this.formConfig['meta']['dialog'].hasOwnProperty('icon')?this.formConfig['meta']['dialog']['icon']:false;
+        this.enableMessage = this.formConfig['meta']['dialog'].hasOwnProperty('message')?this.formConfig['meta']['dialog']['message']:false;
+      }
     }
   }
 

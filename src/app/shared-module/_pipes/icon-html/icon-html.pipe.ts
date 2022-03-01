@@ -45,6 +45,7 @@ export class IconHtmlPipe implements PipeTransform {
         break;
 
       case "LineItem":
+      case "Line Item":
       case "icon2-line-item":
         html = `
         <span class="icon2-line-item ${customClasses ? customClasses : ''}"></span>

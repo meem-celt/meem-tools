@@ -69,6 +69,7 @@ import { ChangeHistoryButtonComponent } from './top-header/change-history-button
 import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
+import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 
 
 @NgModule({
@@ -91,7 +92,8 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     FooterComponent,
     SidePaneCommonComponent,
     ParentComponent,
-    ChangeHistoryButtonComponent
+    ChangeHistoryButtonComponent,
+    CommentButtonComponent
   ],
   imports: [
     BrowserModule,

@@ -1,5 +1,6 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
+import { AppConfig } from 'src/app/app.config';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -17,10 +18,14 @@ export class HistoryTabsComponent {
   @Input() flag: boolean;
   @Input() public activeUrl: string;
   @Input() public urlId: string;
+  @Input() expandSidePane: boolean; 
+  @Input() globalSearchTerm:string;
   @Output() detailData = new EventEmitter<{}>();
   @Output() pop = new EventEmitter<{}>();
   @Output() public enableSearch = new EventEmitter<{}>();
+  @Output() public globalSearch = new EventEmitter<{}>();
   @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
+  @Input() breadCrumbTitle:string;
   associationTab: string;
   selectedTab: any;
   metaData: any;
@@ -68,7 +73,7 @@ export class HistoryTabsComponent {
       this.fromHistoryGlobal = false;
       this.errorLog = false;
       this.switchToContextualHistoryTabs(changes.currentBreadCrumb.currentValue, true);
-      if (this.globalName == "Change History") {
+      if (this.globalName == "Change history") {
         this.selectedTab = this.tabs[0];
         this.tab = 'changeHistoryDetail';
       }
@@ -107,9 +112,13 @@ export class HistoryTabsComponent {
       }
       //meta
       if (result[0].meta) {
+        this.disablePane = result[0].meta['disablePane'] ? result[0].meta['disablePane'] : false;
         this.metaData = result[0].meta;
       }
       this.associationTab = this.selectedTab.meta ? (this.selectedTab.meta.hasOwnProperty('associationTab') ? this.selectedTab.meta['associationTab'] : '') : '';
+      if(this.isGlobal && this.selectedTab.hasOwnProperty('meta')){
+         this.globalSearch.emit(this.selectedTab.meta);
+      }
     });
   }
 
@@ -117,9 +126,11 @@ export class HistoryTabsComponent {
     if (this.isGlobal) {
       this.breadCrumb = [];
       this.fromHistoryGlobal = true;
+      this.tab = event.tab;
     }
+
     if (!removed) {
-      this.breadCrumb.push({ id: event['id'], name: event['name'], type: event['type'], data: event['data'] });
+      this.breadCrumb.push({ id: event['id'], name: event['name'], type: event['type'], data: event['data'],content_type_id:event['content_type_id'] });
       event['breadCrumb'] = this.breadCrumb;
     }
     this.currentHistoryTab = (event['type'] == 'lead' || event['type'] == 'LineItem') ? 'globalHistoryTab' : 'contextualHistoryTab';
@@ -147,7 +158,7 @@ export class HistoryTabsComponent {
 
       case ('contextualHistoryTab'):
       case ('debugLogTab'):
-        if (event.hasOwnProperty('tab')) {
+        if (!this.fromHistoryGlobal && event.hasOwnProperty('tab')) {
           this.tab = event.tab;
         }
         if (!event.hasOwnProperty('globalName') || !event['globalName']) {
@@ -181,8 +192,9 @@ export class HistoryTabsComponent {
     if (this.fromHistoryGlobal) {
       paramsData = this.detailsData;
     } else {
-      this.breadCrumb.push({ id: titleData['id'], name: titleData['name'], type: titleData['type'], data: titleData });
-      paramsData = { 'id': this.urlId, 'name': titleData['name'], 'isShowDetailsData': true, 'type': titleData['type'], 'disablePane': false, 'globalName': 'Change History', 'data': titleData, 'breadCrumb': this.breadCrumb };
+      this.breadCrumb.push({ id: titleData['id'], name: titleData['name'], type: titleData['type'], data: titleData ,'content_type_id': titleData['content_type_id']});
+      paramsData = { 'id': this.urlId, 'name': titleData['name'], 'isShowDetailsData': true, 'type': titleData['type'], 
+      'disablePane': false, 'globalName': this.breadCrumbTitle, 'data': titleData, 'breadCrumb': this.breadCrumb,'content_type_id': titleData['content_type_id'] };
       this.fromHistoryGlobal = true;
     }
 
@@ -207,19 +219,24 @@ export class HistoryTabsComponent {
         case (route.includes('goalDetail')):
           if (!this.fromHistoryGlobal) {
             this.breadCrumb.push({ id: titleData['campaign']['lead']['id'], name: titleData['campaign']['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['campaign']['lead'] });
+            this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/lead/' : '';
             this.breadCrumb.push({ id: titleData['campaign']['id'], name: titleData['campaign']['name'], type: this.getRouteTypes('campaignDetail'), data: titleData['campaign'] });
+            this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/campaign/' : '';
           }
           break;
         case (route.includes('proposalLineItemDetail')):
           if (!this.fromHistoryGlobal) {
             this.breadCrumb.push({ id: titleData['proposal']['lead']['id'], name: titleData['proposal']['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['proposal']['lead'] });
+            this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/lead/' : '';
             this.breadCrumb.push({ id: titleData['proposal']['id'], name: titleData['proposal']['name'], type: this.getRouteTypes('proposalDetail'), data: titleData['proposal'] });
+            this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/proposal/' : '';
           }
           break;
         case (route.includes('campaignDetail')):
           if (titleData) {
             if (!this.fromHistoryGlobal) {
               this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead'] });
+              this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/lead/' : '';
             }
           }
           break;
@@ -227,6 +244,7 @@ export class HistoryTabsComponent {
           if (titleData) {
             if (!this.fromHistoryGlobal) {
               this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead'] });
+              this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/lead/' : '';
             }
           }
           break;
@@ -234,7 +252,8 @@ export class HistoryTabsComponent {
         case (route.includes('lineItemDetail')):
           if (titleData) {
             if (!this.fromHistoryGlobal) {
-              this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead'] });
+              this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead']});
+              this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/lead/' : '';
             }
           }
           break;
@@ -277,11 +296,10 @@ export class HistoryTabsComponent {
     this.breadCrumb = [];
     this.fromHistoryGlobal = true;
     this.tabs = [];
-    this.tab = '';
-    event['globalName'] = 'Change History';
+    this.tab = undefined;
     event['disablePane'] = true;
     this.globalName = event.globalName;
-    this.breadCrumb.push({ id: event['id'], name: event['name'], type: event['type'], data: event['data'] });
+    this.breadCrumb.push({ id: event['id'], name: event['name'], type: event['type'], data: event['data'],content_type_id: event['content_type_id'] });
     event['breadCrumb'] = this.breadCrumb;
     this.detailData.emit(event);
     this.detailsData = event;
