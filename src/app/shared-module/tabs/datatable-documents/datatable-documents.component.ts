@@ -89,15 +89,17 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
     this.dealGridDocuments = [];
     this.supportingDocuments = [];
 
-    this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
-      this.roDocuments = [...result.results];
-    })
-    this.service.getDocumentsArraySupporting(this.dealGridUrl, this.urlId).subscribe(result => {
-      this.dealGridDocuments = [...result.results];
-    })
-    this.service.getDocumentsArraySupporting(this.supportingDocsUrl, this.urlId).subscribe(result => {
-      this.supportingDocuments = [...result.results];
-    })
+    if(this.urlId) {
+      this.service.getDocumentsArray(this.roDocUrl, this.urlId).subscribe(result => {
+        this.roDocuments = [...result.results];
+      })
+      this.service.getDocumentsArraySupporting(this.dealGridUrl, this.urlId).subscribe(result => {
+        this.dealGridDocuments = [...result.results];
+      })
+      this.service.getDocumentsArraySupporting(this.supportingDocsUrl, this.urlId).subscribe(result => {
+        this.supportingDocuments = [...result.results];
+      })
+    }
   }
 
   openUploadModal(form) {
