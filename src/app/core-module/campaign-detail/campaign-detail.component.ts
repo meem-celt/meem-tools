@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { OnInit, Component, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -7,8 +7,6 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
     selector: 'app-campaign-detail',
@@ -19,7 +17,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
         class: 'd-flex container-fluid'
     }
 })
-export class CampaignDetailComponent {
+export class CampaignDetailComponent implements OnInit {
     @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
@@ -37,10 +35,14 @@ export class CampaignDetailComponent {
 
     goalClickId: number;
     goalPaneToggle = false;
+    editButtonToggle: boolean = false;
+    adServer;
+    campaignTargetingData;
+    targetingType = "campaign";
+    isTargeting = true;
 
     dataSubscription: any;
-    editButtonToggle = false;
-    
+
     // Mixpanel
     startTime: number;
     endTime: number;
@@ -50,23 +52,15 @@ export class CampaignDetailComponent {
         private router: Router,
         private dataShare: DataShareService,
         private breadcrumbService: BreadcrumbService,
-        private mixpanelService: MixpanelService,
-        private preferences: PrefrencesService,
-        private utilService: UtilsService) {
-        this.route.params.subscribe(params => {
-            this.id = params['id'];
-            this.getBaseData();
-            this.getMetaData();
-        });
-
+        private mixpanelService: MixpanelService) {
         this.dataShare.getGoalPane().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
                 this.goalClickId = result['id'];
                 if (result['isOpened']) {
-                  document.querySelector("body").style.overflow = "hidden";
+                    document.querySelector("body").style.overflow = "hidden";
                 } else {
-                  document.querySelector("body").style.overflow = "auto";
+                    document.querySelector("body").style.overflow = "auto";
                 }
             }
         });
@@ -88,16 +82,29 @@ export class CampaignDetailComponent {
         });
     }
 
+    ngOnInit() {
+        this.route.params.subscribe(params => {
+            this.id = params['id'];
+
+            if (this.id) {
+                this.getBaseData();
+                this.getMetaData();
+            }
+        });
+    }
+
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions,widget_data';
+        params['show_all_fields'] = 'true';
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
+            this.adServer = result['adServer'] && result['adServer'][0];
+            this.campaignTargetingData = result;
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.widget_data,
+                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id, 'widgetStatus': this.data.widget_data,
                     'filterKey': 'id'
                 });
                 this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
@@ -129,7 +136,7 @@ export class CampaignDetailComponent {
         this.getBaseData();
         this.getMetaData();
     }
-    
+
     // Function for Mixpanel Tracking
     mixpanelWidgetEvent(title) {
         this.mixpanelService.widgetUpdated(title, this.expandMetaData, this.startTime, this.endTime);

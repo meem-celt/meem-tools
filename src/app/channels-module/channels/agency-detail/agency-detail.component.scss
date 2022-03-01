@@ -4,22 +4,6 @@
   min-height: 36px;
 }
 
-.outer-rectangle {
-    border-radius: 10px;
-    padding-left: -25px;
-    border-right: none;
-    margin: 0;
-    overflow: hidden;
-  }
-
-  .rectangle {
-    width: calc((100%/var(--cards-columns-count)) - 2px);;
-    height: calc((100%/3));
-    background-color: $valhalla;
-    min-height: 80px;
-    margin: 0px 1px 1px 1px;
-  }
-
   .summary-card {
    height: 100%;
     background-color: $valhalla;
@@ -30,22 +14,6 @@ hr {
   margin-bottom: 0px;
   background-color: $midnight-express;
   height: 2px;
-}
-
-.performance {
-  width: 100%;
-  padding-left: -25px;
-  border-right: none;
-  margin: 0;
-  overflow: hidden;
-  background-color: $valhalla;
-  .performance-button{
-    border: 1px solid #228cff;
-    background-color: $valhalla; 
-    & :hover {
-      cursor: not-allowed;
-    }
-  }
 }
 
 .oval {
@@ -143,10 +111,6 @@ hr {
   border-radius: 4px;
   z-index: 1;
   width: 190px;
-}
-
-.icon2-performance {
-  color: $light-gray;
 }
 
 .summary-pane {

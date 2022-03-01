@@ -1,0 +1,17 @@
+<div class="grid-container mt-3" [style]="'grid-template-columns: repeat(' + templateColumns + ', minmax(0, 1fr));'" [ngClass]="mode">
+    <div *ngFor="let data of data_dict | slice: 0: metaCountDisplay; let i = index" class="grid-item" [ngClass]="data.name ? '' : 'p-0'">
+        <span *ngIf="data.name" class="h-100 d-flex flex-column justify-content-between">
+            <div *ngIf="data.value && !(['array', 'discount', 'dateRange'].includes(data.formatting))" class="t-12 text-nowrap" style="max-width: 150px;" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'" appEllipses placement="left">{{ data.value }}</div>
+            <div *ngIf="data.value && data.formatting === 'discount'" class="t-12 w-color text-nowrap d-flex align-items-center" [ngClass]="data.value > 0 ? 'danger-color' : 'success-color'">{{ data.value | number: '.1-2' }} % <span [ngClass]="data.value > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span></div>
+            <div *ngIf="data.value && data.formatting === 'array'" class="t-12 text-nowrap" style="max-width: 150px;" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'" arrayExpand>{{ data.value }}</div>
+            <div *ngIf="data.value && data.formatting === 'dateRange'" class="t-12" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'">{{ data.value }}</div>
+            <div *ngIf="!data.value" class="t-12 text-nowrap" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'">-</div>
+            <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
+        </span>
+        <div *ngIf="!data.name" class="meta-empty-box-white w-100 h-100"></div>
+    </div>
+</div>
+  
+<div *ngIf="count > 6" class="pb-color sbh-12 p-2 float-right mx-4 cursor" (click)="metaCountDisplay = (metaCountDisplay <= 6 ? data_dict.length : 6)">
+    {{ metaCountDisplay <= 6 ? 'View More' : 'View Less'}}
+</div>

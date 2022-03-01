@@ -1,6 +1,5 @@
 @import './voiro-color.scss';
 
-
 // Color attribute 
 .dark-gray, .d-color {
     color: $dark-gray;
@@ -116,6 +115,10 @@
 .live-green-color, .lgr-color {
     color: $live-green !important;
 }
+
+.warning-color, .wn-color {
+    color: $warning_color !important;
+}
  
 // background-color
 .background-dark-gray, .bd-color {
@@ -180,6 +183,10 @@
 
 .background-valhalla-light , .vhl-color {
     background-color: $valhalla-light  !important;
+}
+
+.background-warning-color, .bwn-color {
+    background-color: $warning_color !important;
 }
 
 .submit-button, .sb-button {
@@ -436,4 +443,8 @@
 
 .fw-400 {
     font-weight: 400 !important;
+}
+
+.fw-700 {
+    font-weight: 700 !important;
 }

@@ -30,20 +30,26 @@ export class WizardService {
         this.editModeTabsVisited.next(state);
     }
 
-    toFormSubmitValue(formValue: any,leadId) {
+    toFormSubmitValue(leadId: boolean) {
+        let formValue = JSON.parse(sessionStorage.getItem('wizard'));
         let value = {};
         Object.keys(formValue).forEach(key => {
             switch (key) {
                 case 'roDoc':
                 case 'billable_metric':
                 case 'brand':
+                case 'lineItemOption':
                 case 'lineItem_bulk_upload_config': 
-                    if(formValue[key]) {
+                    if(formValue && formValue[key] && formValue[key].hasOwnProperty('id')) {
                         value[key] = formValue[key].id;
+                    }else if(formValue && formValue[key]){
+                        value[key] = formValue[key];
+                    }else if(formValue && !formValue[key]){
+                        value[key] = '';
                     }
                     break;
                 case 'lead':
-                    if(formValue[key] && !leadId) {
+                    if(formValue && formValue[key] && !leadId) {
                         value[key] = formValue[key].id;
                     }
                     break;
@@ -57,8 +63,11 @@ export class WizardService {
                     value['endTime'] = format(new Date(dates[1]), 'HH:mm:ss');
 
                     break;
+                case 'startDate':
+                case 'startTime':
+                case 'endDate':
+                case 'endTime':
                 case 'name':
-                case 'lineItemOption':
                 case 'value':
                 case 'rateCard':
                 case 'original_value':

@@ -8,21 +8,25 @@ export class VoiroUtility {
         }
         let revenueType = data.revenueType.name;
         let calculated_rate = data.rate;
-        let quantity = data.quantity;
+        let quantity: number;
+        if (!data.vtr) {
+            quantity = data.quantity;
+        } else {
+            quantity = Number(((data.quantity * data.vtr) / 100).toFixed(0));
+        }
         if (typeof data.revenueType == "object" && "revenueType" in data && data.revenueType.hasOwnProperty('unitCostDivider')) {
             local_divider = data.revenueType['unitCostDivider'];
         } else if (typeof data.revenueType == "number" && "revenueType" in data && typeof revenueTypes == "object") {
             const revenueTypeObj = revenueTypes.filter(item => item["id"]===data.revenueType)
-            revenueType = revenueTypeObj[0]['name'];
             if (revenueTypeObj && revenueTypeObj[0] && revenueTypeObj[0].hasOwnProperty('unitCostDivider')) {
                 local_divider = revenueTypeObj[0]['unitCostDivider'];
+                revenueType = revenueTypeObj[0]['name'];
             } else {
                 local_divider = 1;
             }
         } else {
             local_divider = 1;
         }
-
 
         if (data.hasOwnProperty('booked_revenue')) {
             return data['booked_revenue'] ? data['booked_revenue'] : 0;
@@ -44,8 +48,7 @@ export class VoiroUtility {
             if (days > 0) {
                 original_value = original_value * days;
             }
-        }
-        else if (revenueType == "CPD") {
+        } else if (revenueType == "CPD") {
             if (data.hasOwnProperty('startDate')) {
                 startDate = data['startDate'];
             }

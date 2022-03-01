@@ -16,35 +16,30 @@
         </div>
         <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
             <div class="col pl-0" *ngFor="let wizardTab of wizardTabs">
-                <bulk-wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
+                <wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
                     [order]="wizardTab.orderingNumber">
-                </bulk-wizard-tab>
+                </wizard-tab>
             </div>
         </div>
     </div>
     <div class="modal-body bw-color rounded p-0">
-        <div class="sbh-14 p-3" *ngIf="title">
-            {{ title }}
-        </div>
-        <div class="border-bottom" *ngIf="activeWizardTab.controlType !== 'datatableWithSummary'"></div>
-        <div class="row p-0" [style.height]="title ? 'calc(100% - 110px)' : 'calc(100% - 70px)'" style="overflow-y: auto">
+        <div class="row p-0" style="height: calc(100% - 70px);">
             <div class="col-12 flex-grow-1 h-100" *ngIf="tabChangeFlag">
                 <div class="h-100" [ngSwitch]="activeWizardTab.controlType" >
-                    <bulk-wizard-basic-detail-form *ngSwitchCase="'basicDetailsComponent'" [id]="id"
-                        (valueUpdated)="changeTab($event)" [formName]="activeWizardTab.formGroup"
-                        [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
-                        (isFormValid)="isFormValid=$event;"></bulk-wizard-basic-detail-form>
+                    <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
+                        [formName]="activeWizardTab.formGroup" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
+                        (isFormValid)="changeFormValidity($event)"></wizard-basic-details>
                     <bulk-wizard-item-detail *ngSwitchCase="'lineItemBulkWizard'" [submit]="submit" [id]="id"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" [tabConfig]="activeWizardTab"
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" [tabConfig]="activeWizardTab"
                         (submitUpdated)="submitUpdated()" (lineItemUrl)="lineItemUrl = $event"></bulk-wizard-item-detail>
                     <bulk-wizard-review-detail *ngSwitchCase="'reviewDetailsComponent'"></bulk-wizard-review-detail>
                     <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
-                        [pageName]="activeWizardTab['uiElement']" [summaryKeys]="activeWizardTab['meta']['summaryKeys']"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
+                        [pageName]="activeWizardTab['uiElement']" [meta]="activeWizardTab['meta']"
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
                     <bulk-wizard-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isValid)="isFormValid=$event;" 
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" (mixpanelTitle)="titleEvent($event)"
                         [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
-                        (tabNotmoved)="jump=$event;" (emitOverrideTitle)="title=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
+                        (tabNotmoved)="jump=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
                     </bulk-wizard-goal-creation>
                 </div>
             </div>
@@ -64,9 +59,9 @@
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(!isCentPercentComplete&&!isProcessing)">
                 Create
             </button>
-            <button (click)="ngOnDestroy()" type="button" [disabled]="!isFormValid||isProcessing" class="btn wizard-btn ml-auto"
+            <button (click)="toNavigate()" type="button" [disabled]="!isFormValid||isProcessing" class="btn wizard-btn ml-auto"
                 *ngIf="activeTabIndex===(wizardTabs.length - 1)&&(isCentPercentComplete||isProcessing)">
-                Finish
+                Close
             </button>
         </div>
     </div>

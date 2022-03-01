@@ -1,0 +1,106 @@
+@import 'voiro-color';
+
+.revenue-chart {
+    height: 412px;
+    flex-direction: column;
+    .options-row {
+        height: 50px;
+        margin: 0 16px;
+        border-bottom: 1px solid $dashboard-row-border;
+        .col-6 {
+            padding: 16px;
+        }
+        .dr-col-lg {
+            width: 140px;
+            padding-right: 8px;
+        }
+        .dr-col {
+            width: 130px;
+            padding: 0 8px;
+        }
+        .dr-col-sm {
+            width: 90px;
+            padding-right: 8px;
+        }
+        .expand-btn {
+            cursor: pointer;
+            margin-left: 1rem;
+            font-size: 16px;
+            &:before {
+                color: $light-gray;
+            }
+        }
+        .chevron {
+            height: 10px;
+            width: 10px;
+        }
+        .series-indicators {
+            padding: 0 10px;
+            background-color: #1f2232;
+            border-radius: 25px;
+        }
+        .indicator-wrapper {
+            margin: 0 5px;
+        }
+        .indicator {
+            width: 8px;
+            height: 4px;
+            border-radius: 2px;
+            margin-right: 3px;
+            display: inline-block;
+            top: -1px;
+            position: relative;
+        }
+        .chart-series-a {
+            background-color: $live-green;
+        }
+        .chart-series-b {
+            background-color: $purpley;
+        }
+        .chart-series-c {
+            background-color: $light-gray;
+        }
+    }
+    .chart-wrapper {
+        display: block;
+        padding: 16px;
+        flex-grow: 1;
+    }
+}
+
+.mt-45p {
+    margin-top: 4.25px;
+}
+
+.display-dropdown {
+    display: block;
+    overflow-x: hidden;
+}
+
+.full-height {
+    height: 720px;
+}
+
+.date-toggler {
+    width: 68px;
+    height: 20px;
+    border-radius: 13px;
+    background-color: $toggler-bg;
+    .option {
+        cursor: pointer;
+        color: $light-gray;
+        width: 30px;
+        height: 18px;
+        text-align: center;
+        padding: 2px 0;
+        margin: 2px;
+        opacity: 0.5;
+        &.active {
+            color: white;
+            height: 16px;
+            border-radius: 13px;
+            background-color: $toggler-active-bg;
+            opacity: 1;
+        }
+    }
+}

@@ -12,10 +12,11 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { MultiSelectCheckboxDropdownSmallField } from 'src/app/shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { MultiSelectCheckboxDropdownSmallField as MultiSelectCheckboxDropdownSmallFieldSharedModule } from '../../../shared-module/custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, startOfYear, add, format } from 'date-fns';
+import { toDate, startOfYear, add, format, isSameYear } from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
+import { DashboardUtilService } from '../../dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-line-chart',
@@ -38,8 +39,9 @@ export class RevenueLineChartComponent {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'booked_revenue' },
-    { label: 'Delivered', value: 'delivered_revenue' }
+    { label: 'In-System Booked', value: 'booked_revenue' },
+    { label: 'Net Delivered', value: 'delivered_revenue' },
+    { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
 
   uiElement__name = 'revenue-line-chart';
@@ -92,6 +94,7 @@ export class RevenueLineChartComponent {
   revenueGraphOptions: ILineChartOptions = {
     height: '298px',
     width: '100%',
+    low: 0,
     axisX: {
       showGrid: true,
       labelOffset: { x: -8 },
@@ -188,9 +191,13 @@ export class RevenueLineChartComponent {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private fieldCS: FieldControlService, 
-    private cdr: ChangeDetectorRef, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+  constructor(private apiService: ApiService, 
+    private fieldCS: FieldControlService, 
+    private cdr: ChangeDetectorRef, 
+    private preference: PrefrencesService,
+    private mixpanelService: MixpanelService,
+    private dashboardUtil: DashboardUtilService
+    ) {
     this.filterField = [
       new MultiSelectCheckboxDropdownSmallField({
         key: 'year',
@@ -340,14 +347,9 @@ export class RevenueLineChartComponent {
       /* Check if the year is prior to current year */
       if (selectedYears[i].name === "Last 1 Year") {
         this.lastYearGraph = true;
-        let today = new Date();
-        let year = selectedYears[i].value;
-        let month = this.lastYear.getMonth() + 2;
-        let utcDate = today.getUTCDate();
-        params.report_parameters.date_range.start_date = year + '-' + month +'-01';
-        let start_date = new Date(params.report_parameters.date_range.start_date)
-        let end_date = addMonths(start_date,+12);
-        params.report_parameters.date_range.end_date = end_date.getFullYear() + '-' + end_date.getMonth() + '-' +(utcDate);
+        const timeRange = this.dashboardUtil.getTimeRangeForLast1Year(this.lastYear);
+        params.report_parameters.date_range.start_date = timeRange.start_date;
+        params.report_parameters.date_range.end_date = timeRange.end_date;
       }
       else {
         this.lastYearGraph = false;
@@ -562,11 +564,9 @@ export class RevenueLineChartComponent {
       if (passedYear.name === "Last 1 Year") {
         let year = passedYear.value.toString().substr(-2);
         year = parseInt(year) + 1;
-        let currDate = new Date();
-        let m = currDate.getMonth();
         let yearname;
-        if (m === 11) {
-          yearname = passedYear.value;
+        if (isSameYear(new Date(passedParams.report_parameters.date_range.start_date), new Date(passedParams.report_parameters.date_range.end_date))) {
+          yearname = new Date(passedParams.report_parameters.date_range.start_date).getFullYear();
         } else {
           yearname = passedYear.value + '-' + year;
         }

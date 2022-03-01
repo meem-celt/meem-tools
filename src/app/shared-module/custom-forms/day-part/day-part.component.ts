@@ -2,10 +2,8 @@ import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } fro
 import { FormGroup, FormArray, FormBuilder, FormControl } from '@angular/forms';
 import { FieldControlService } from '../_service/field-control.service';
 import * as uuid from 'uuid';
-import { Snack } from 'src/app/snackbar/model/snack.model';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-
 
 @Component({
   selector: 'app-day-part',
@@ -557,7 +555,7 @@ export class DayPartComponent implements OnInit {
 
   setSnackBAr(msg) {
     if (msg !== '') {
-      this.utilService.setToast(msg,'error');
+      this.utilService.setToast(msg, 'error');
     }
   }
 

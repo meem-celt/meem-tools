@@ -46,13 +46,3 @@
   <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle"></app-lead-goal-pane>
   </div>
-
-  <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;"
-    [parameters]="leadDetailInfo" [reconTab] = "reconTab" *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
-</div>
-
-<div class="side-pane" [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-  <app-revenue-reconcilation-edit-pane [leadDetailInfo] = "leadInfoAtGoalLevel" [name]="goalClickName"
-   [goalId]="goalClickId" [reconEditTab] = "reconEditTab" *ngIf="revenueReconcilationEditToggle"></app-revenue-reconcilation-edit-pane>
-</div>

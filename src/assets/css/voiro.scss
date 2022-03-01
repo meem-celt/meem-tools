@@ -64,9 +64,10 @@
   padding: 3px 8px;
   background: $ng-custom-tooltip;
   border-radius: 4px;
-  z-index: 1001;
+  z-index: 1100;
   opacity: 0;
   box-shadow: 0 0 0 0.5px #343c5f;
+  max-width: 500px;
 }
 
 .ng-tooltip:after {
@@ -168,7 +169,7 @@
 
 div.panel-body {
   .targeting-sub-title {
-    min-width: 160px;
+    min-width: 140px;
   }
 }
 
@@ -399,4 +400,8 @@ input[type=number]::-webkit-outer-spin-button {
   border: 1px solid $danger_color !important;
   border-left: none !important;
   box-sizing: border-box !important;
+}
+
+.op-5 {
+  opacity: 0.5;
 }

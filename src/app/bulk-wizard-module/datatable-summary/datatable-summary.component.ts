@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, EventEmitter, Output, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, EventEmitter, Output, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -7,13 +7,14 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./datatable-summary.component.scss']
 })
 export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
-  @Output() public valueUpdated = new EventEmitter<boolean>();
-  @Output() public isValid = new EventEmitter<boolean>();
-  @Output() public centPercentage = new EventEmitter<boolean>();
-
+  @Output() valueUpdated = new EventEmitter<boolean>();
+  @Output() isValid = new EventEmitter<boolean>();
+  @Output() centPercentage = new EventEmitter<boolean>();
   @Input() pageName: any;
   @Input() submit: any;
-  @Input() summaryKeys: [];
+  @Input() meta: any;
+
+  summaryKeys: [];
   data: any = [];
   overallData: any;
   height = '600px';
@@ -21,8 +22,9 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   activeGoalData: any;
   activeDTTabData: any;
   bulkOperationType: string;
+  initialLoad = true;
 
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
     this.setBulkOperationType();
 
     this.dataShare.getBulkUploadDatatableSummaryStatus().subscribe(result => {
@@ -38,12 +40,13 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (!changes.submit.firstChange) {
+    if (changes.submit !== undefined && !changes.submit.firstChange) {
       this.valueUpdated.emit(true);
     }
   }
 
   ngAfterViewInit() {
+    this.summaryKeys = this.meta[this.bulkOperationType == 'Goal' ? 'goals' : 'proposalLineItems']['summaryKeys'];
     this.isValid.emit(true);
     setTimeout(() => {
       if (window.innerHeight) {
@@ -51,6 +54,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
         this.limit = Math.round((window.innerHeight - 400) / 40);
       }
     }, 500);
+    this.cdr.detectChanges();
   }
 
   loadData() {
@@ -83,6 +87,12 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
       }
     }
 
+    if (this.initialLoad && this.data.length == 0) {
+      setTimeout(() => {
+        this.dataShare.setTabReload('New ' + this.bulkOperationType);
+      }, 500);
+      this.initialLoad = false;
+    }
   }
 
   getOverallData() {
@@ -96,5 +106,4 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
       });
     }
   }
-
 }

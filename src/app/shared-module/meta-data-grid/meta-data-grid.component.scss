@@ -1,0 +1,31 @@
+@import 'voiro-color';
+
+.grid-container {
+    display: grid;
+    grid-column-gap: 1px;
+    grid-row-gap: 1px;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 1px solid rgba($color: $dark-gray, $alpha: 0.2);
+    background-color: rgba($color: $dark-gray, $alpha: 0.2);
+
+    .grid-item {
+        padding: 20px;
+        background-color: $white-color;
+    }
+    
+    &.dark {
+        border: 1px solid rgba($color: $border-color, $alpha: 0.2);
+        background-color: rgba($color: $border-color, $alpha: 0.2);
+
+        .grid-item {
+            background-color: $martinique-color;
+        }
+    }
+}
+
+.transform-icon::before {
+    content: "";
+    display: inline-block;
+    transform: rotate(180deg);       
+}

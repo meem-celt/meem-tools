@@ -1,0 +1,5 @@
+<app-targeting [targetingData]="targetingJSON" [presetShowDropDown]="false" [isReset]="false" 
+    [submitTrigger]="submit" [insideWizard]="'true'" (targetingDataChange)="submitForm($event)"
+    (formLoad)="targetingLoad.emit($event)" [loaderPosition]="loaderPosition" 
+    (processedTargetingDataChange)="saveProcessedData($event)"
+    [isDuplicateData]="isDuplicateData" preset="LineItemTargetingPreset"></app-targeting>

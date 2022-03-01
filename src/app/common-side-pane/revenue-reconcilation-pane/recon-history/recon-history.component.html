@@ -1,0 +1,74 @@
+<div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!initialLoad">
+  <div class="d-flex text-center align-items-center flex-column">
+    <span class="spinner-border text-primary align-middle"></span>
+    <span class="p-3 t-12 ts6 d-color ">Fetching History</span>
+  </div>
+</div>
+<div class="ml-4" *ngIf="contextName === 'Goal' && initialLoad" @bottom-half>
+  <table class="col mt-0 mb-2 mr-4 loadingAnim" *ngIf = "reconReportHistoryByGoal.length > 0">
+    <thead class="mb">
+      <tr class="row main-row ml-0 mr-4 mt-4 mb-0 border rounded">
+        <th scope="row" class="col-4 sbh-10 px-2 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">USER</p>
+        </th>
+        <th scope="row" class="col-4 sbh-10 px-1 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">WHAT CHANGED</p>
+        </th>
+        <th scope="row" class="col-4 sbh-10 px-1 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">DETAILS</p>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <div class="mr-1 history">
+        <tr class="row ml-0 mr-3 report" *ngFor="let data of reconReportHistoryByGoal ; let i = index">
+          <td class="col-4 text-break t-12 px-2 d-color mt-2 flex-column d-flex">
+            <p class="m-0 p-0 flex-column" *ngIf="data.history_user__username">
+              {{ data.history_user__username | titlecase }} </p>
+            <p class="m-0 p-0 flex-column" *ngIf="!data.history_user__username"> - </p>
+            <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.history_time }} </p>
+          </td>
+          <td class="col-4 text-break t-12 px-2 d-color mt-2 flex-column d-flex">
+            <p class="m-0 pt-1 flex-column"> {{ data.key | titlecase }} </p>
+            <p class="pt-1 flex-column t-10" style="color: #9798AC;"> {{ data.startDate | date: "MMM '''yy" }}</p>
+          </td>
+          <td class="col-4 text-break px-2 pt-1 manatee-color mt-2">
+            <p class="m-0 p-0 t-10"> to <span class="d-color t-12">{{ data.value }} </span></p>
+          </td>
+        </tr>
+        <div *ngIf="reconReportHistoryByGoal.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+      </div>
+    </tbody>
+  </table>
+  <div *ngIf = "reconReportHistoryByGoal.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No History To Be Displayed</div>
+</div>
+
+<div class="ml-4" *ngIf="contextName === 'Lead' || contextName === 'Campaign' && initialLoad"  @bottom-half>
+  <table class="col mt-0 mb-2 mr-4 loadingAnim" *ngIf="reconReportHistoryByLead.length > 0">
+    <thead>
+      <tr class="row main-row ml-0 mr-4 mt-4 mb-0 border rounded">
+        <th scope="row" class="col-2 sbh-10 px-2 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">id</p>
+        </th>
+        <th scope="row" class="col-6 sbh-10 px-2 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">goal</p>
+        </th>
+        <th scope="row" class="col-4 sbh-10 px-2 m-auto">
+          <p class="m-0 p-0 text-uppercase ts6">Last Updated</p>
+        </th>
+      </tr>
+    </thead>
+    <tbody>
+      <div class="mr-1 history">
+      <tr class="row ml-0 mr-3  report cursor lead-history" *ngFor="let data of reconReportHistoryByLead ; let i = index"
+        (click)="goalReconHistory(data.id,data.name)">
+        <td class="col-2 t-12 px-2 d-color mt-3"> {{ data.id }} </td>
+        <td class="col-6 t-12 px-2 d-color mt-3" appEllipses> {{ data.name | titlecase }} </td>
+        <td class="col-4 t-12 px-2 d-color mt-3"> {{ data.history_time }} </td>
+      </tr>
+      <div *ngIf="reconReportHistoryByLead.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
+      </div>
+    </tbody>
+  </table>
+  <div *ngIf = "reconReportHistoryByLead.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No History To Be Displayed</div>
+</div>

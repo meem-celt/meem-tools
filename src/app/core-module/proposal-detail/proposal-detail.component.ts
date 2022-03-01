@@ -19,7 +19,7 @@ import { Utility } from 'src/app/_helper/utils';
   }
 })
 
-export class ProposalDetailComponent {
+export class ProposalDetailComponent implements OnInit {
   @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
@@ -49,12 +49,6 @@ export class ProposalDetailComponent {
         private preferences: PrefrencesService,
         private utilService: UtilsService,
         private breadcrumbService: BreadcrumbService) {
-        this.route.params.subscribe(params => {
-            this.id = params['id'];
-            this.getBaseData();
-            this.getMetaData();
-        });
-
         this.dataShare.getGoalPane().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
@@ -79,9 +73,20 @@ export class ProposalDetailComponent {
         });
     }
 
+    ngOnInit() {
+        this.route.params.subscribe(params => {
+            this.id = params['id'];
+
+            if (this.id) {
+                this.getBaseData();
+                this.getMetaData();
+            }
+        });
+    }
+
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,proposalOptions,widget_data';
+        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,lead__id,lead__name,proposalOptions,widget_data';
         params['depth'] = 2;
         this.dataSubscription = this.service.getProposal(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;

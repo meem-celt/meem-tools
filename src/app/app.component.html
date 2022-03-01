@@ -36,3 +36,7 @@
 <app-common-loader></app-common-loader>
 
 <app-analytics></app-analytics>
+
+<div class="side-pane" [ngClass]="{ 'side-pane-open': commonSidePaneToggle, 'side-pane-close': !commonSidePaneToggle, 'revenue-pane': enlargeSidePane }">
+    <app-common-side-pane *ngIf="commonSidePaneToggle" [paneData]="paneData"></app-common-side-pane>
+</div>

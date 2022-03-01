@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
@@ -9,6 +9,7 @@ import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.serv
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-line-item-detail',
@@ -19,7 +20,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
     class: 'd-flex container-fluid'
   }
 })
-export class LineItemDetailComponent {
+export class LineItemDetailComponent implements OnInit {
   id: number;
   data: any;
   end = 3;
@@ -42,7 +43,9 @@ export class LineItemDetailComponent {
   loaded = false;
   metaDataLoaded = false;
   preset = 'LineItemTargetingPreset';
-  dataSubscription: any;
+  dataSubscription: Subscription;
+  routeSubscription: Subscription;
+  pageReloadSubscription: Subscription;
   summaryData;
   isTargeting;
   goalPaneToggle: boolean;
@@ -109,14 +112,28 @@ export class LineItemDetailComponent {
         }, 500);
       }
     })
-    this.route.params.subscribe(params => {
-      this.id = params['id'];
-      this.getData();
-      this.getMetaData();
-      this.getLineItemDetails();
-    });
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
     document.documentElement.style.setProperty('--cards-columns-count', '4');
+  }
+
+  ngOnInit() {
+    this.routeSubscription = this.route.params.subscribe(params => {
+      this.id = params['id'];
+
+      if (this.id) {
+        this.getData();
+        this.getMetaData();
+        this.getLineItemDetails();
+      }
+    });
+    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result && this.id) {
+        this.getData();
+        this.getMetaData();
+        this.getLineItemDetails();
+        this.counter++;
+      }
+    });
   }
 
   getLineItemDetails() {
@@ -220,5 +237,7 @@ export class LineItemDetailComponent {
 
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
+    this.routeSubscription.unsubscribe();
+    this.pageReloadSubscription.unsubscribe();
   }
 }

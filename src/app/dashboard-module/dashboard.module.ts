@@ -15,6 +15,7 @@ import { DateTogglerComponent } from './date-toggler/date-toggler.component';
 import { TopHorizontalChartComponent } from './top-horizontal-chart/top-horizontal-chart.component';
 import { ListPieWidgetComponent } from './list-pie-widget/list-pie-widget.component';
 import { DashboardDropdownComponent } from './dashboard-dropdown/dashboard-dropdown.component';
+import { DashboardMultiDropdownComponent } from './dashboard-multi-dropdown/dashboard-multi-dropdown.component';
 
 import { ChartistModule } from 'ng-chartist';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
@@ -30,6 +31,9 @@ import { ProgrammaticBarChartComponent } from './programmatic-dashboard/programm
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { RevenueChartLineComponent } from './revenue-chart-line/revenue-chart-line.component';
 import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.component';
+import { RevenueDailyComponent } from './revenue-daily/revenue-daily.component';
+import { RevenueLineDailyComponent } from './revenue-daily/revenue-line-daily/revenue-line-daily.component';
+import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/revenue-bar-daily.component';
 
 @NgModule({
   declarations: [
@@ -53,7 +57,11 @@ import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.
     ProgrammaticBarChartComponent,
     RevenueChartLineComponent,
     RevenueChartBarComponent,
-    ListPieWidgetComponent
+    RevenueDailyComponent,
+    RevenueLineDailyComponent,
+    RevenueBarDailyComponent,
+    ListPieWidgetComponent,
+    DashboardMultiDropdownComponent
   ],
   imports: [
     SharedModuleModule,
@@ -67,7 +75,8 @@ import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.
   ],
   exports: [
     FormsModule,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    DashboardDropdownComponent
   ]
 })
 export class DashboardModule { }

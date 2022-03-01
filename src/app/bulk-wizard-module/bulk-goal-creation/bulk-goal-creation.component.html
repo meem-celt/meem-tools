@@ -1,4 +1,8 @@
-<div class="d-flex w-100 h-100">
+<div class="sbh-14 p-3" *ngIf="title">
+    {{ title }}
+</div>
+<div class="border-bottom"></div>
+<div class="d-flex w-100" style="height: calc(100% - 45px);">
     <div class="col-3 p-0 h-100 overflow-auto border-right">
         <bulk-goal-line-items [lineItems]="data" [itemSelected]="lineItemSelected" [lead]="lead" [bulkOperationType]="bulkOperationType" 
             (lineItemSelection)="lineItemSelection($event);" (valueUpdate)="updateStorage($event)" 
@@ -8,14 +12,15 @@
         <wizard-goal-listing [data]="data[lineItemSelected]" [processedData]="processedData[lineItemSelected]" [validation]="validation"
                 [adServerFilters]="adServerFilters" [operationTitle]="overrideTitle" [tabConfig]="tabConfig" [leadType]="leadType"
                 [bulkOperationType]="bulkOperationType" (valueUpdate)="updateStorage($event)" [goalDefaultDFP]="goalDefaultDFP"
-                (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;">
+                (goalChangeOutput)="updateGoalSelected($event)" (selectedGoalDelete)="selectedGoalDelete=$event;" [resetGoal]="resetGoal">
         </wizard-goal-listing>
     </div>
     <div class="col-6 p-0 h-100">
         <wizard-goal-detail (valueUpdated)="updateStorage($event)" [data]="data[lineItemSelected]" 
                 [processedData]="processedData[lineItemSelected]" [adserverSelection]="adServer" [bulkOperationType]="bulkOperationType"
                 [goalIndex]="selectedGoalIndex" [lineItemChanged]="lineItemChanged" [tabConfig]="tabConfig"
-                [existing]="existing" [selectedGoalDelete]="selectedGoalDelete" [overrideTitle]="overrideTitle">
+                [existing]="existing" [selectedGoalDelete]="selectedGoalDelete" [overrideTitle]="overrideTitle"
+                [existingEntityBulkOperationType]="existingEntityBulkOperationType">
         </wizard-goal-detail>
     </div>
 </div>

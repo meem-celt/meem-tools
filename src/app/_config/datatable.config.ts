@@ -23,12 +23,15 @@ export namespace DatatableConfig {
     export const TICKETS: string = 'tickets';
     export const PROGRAMMATIC_DRILLDOWN: string = 'programmaticdrill-down';
     export const LEADRECON: string = 'leadRecon';
-    export const GOALRECON: string = 'goalRecon'
+    export const GOALRECON: string = 'goalRecon';
+    export const CAMPAIGNRECON: string = 'campaignRecon';
     export const PANE: string = 'pane';
     export const EDITPANE: string = 'editPane';
     export const GOALS: string = 'goals';
     export const LINEITEM: string = 'lineItem';
-    export const REVENUEPANE = 'RevenueDrillDownPane'
+    export const REVENUEPANE = 'RevenueDrillDownPane';
+    export const HISTORYPANE = 'HitoryPane';
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
+    export const REPORT: string = 'report';
 }

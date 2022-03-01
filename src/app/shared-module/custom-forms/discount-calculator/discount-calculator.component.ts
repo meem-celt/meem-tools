@@ -1,8 +1,7 @@
-import { AfterContentInit, ChangeDetectorRef, Component, Input } from '@angular/core';
+import { AfterContentInit, Component, Input } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-discount-calculator',
@@ -15,8 +14,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
 
   discount = 0;
 
-  constructor(private cdr: ChangeDetectorRef,
-    private service: ApiService,private fieldCS: FieldControlService) { }
+  constructor(private service: ApiService) { }
 
   ngAfterContentInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -43,7 +41,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
       this.form.valueChanges.subscribe((value) => {
         if (this.form.getRawValue()[parentField]) {
           if (!this.fields.metaData['discountMode']) {
-            this.discount = Number(((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100);
+            this.discount = Number((((this.form.getRawValue()[parentField] - this.form.controls[this.fields.key].value) / (this.form.getRawValue()[parentField])) * 100).toFixed(2));
           } else {
             let multiplier = (100 - this.discount);
             multiplier = multiplier / 100;

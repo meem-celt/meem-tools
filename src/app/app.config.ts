@@ -37,6 +37,7 @@ export class AppConfig {
     public readonly ticket = this.gethost() + 'core/ticket/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
     public readonly radioButtonOptions = this.gethost() + 'cosmetix/radioButtonOptions/';
+    public readonly checkboxOptions = this.gethost() + 'cosmetix/checkboxOptions/';
     public readonly dropdownOptions = this.gethost() + 'cosmetix/dropdownOptions/';
     public readonly formGroupConfiguration = this.gethost() + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
@@ -56,7 +57,7 @@ export class AppConfig {
     public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';
-    public readonly independentMetrics = this.gethost() + 'core/independentMetrics/metrics/';
+    public readonly independentMetrics = this.gethost() + 'core/independentMetrics/';
     public readonly dailyMetrics = this.gethost() + 'core/dailyMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
     public readonly campaignSummary = this.gethost() + 'core/campaign/';
@@ -75,6 +76,7 @@ export class AppConfig {
     public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
     public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
     public readonly addbuttonconfig = this.gethost() + 'cosmetix/addButtonConfigs/?noPagination=true&identifier__name=';
+    public readonly componentConfig = this.gethost() + 'cosmetix/componentConfig/?noPagination=true&component_name=';
     public readonly weekDays = this.gethost() + 'targeting/weekDaysDFP/?noPagination=true&fields=id,name&'
     public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
     public readonly proposal = this.gethost() + 'core/proposal/';
@@ -85,4 +87,5 @@ export class AppConfig {
     public readonly dashboard = this.gethost() + 'cosmetix/dashboard/';
     public readonly vpShare = this.gethost() + 'core/vp_share/';
     public readonly widgetTabConfig = this.gethost() + 'cosmetix/tabConfig/';
+    public readonly bigbrother = this.gethost() + 'bigbrother/';
 }

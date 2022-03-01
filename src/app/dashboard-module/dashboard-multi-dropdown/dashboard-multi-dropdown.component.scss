@@ -1,0 +1,17 @@
+@import 'voiro-color';
+
+.dashboard-dropdown {
+    #button-basic {
+        border: none;
+    }
+    .toggle-icon {
+        margin-left: 2px;
+        height: 12px;
+        width: 12px;
+    }
+    li {
+        & :hover {
+            cursor: pointer;
+        }
+    }
+}

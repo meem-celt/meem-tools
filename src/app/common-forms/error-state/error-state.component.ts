@@ -8,6 +8,7 @@ import { Component, Input } from '@angular/core';
 export class ErrorStateComponent {
   @Input() fields;
   @Input() form;
+  @Input() rowForm;
 
   constructor() { }
 

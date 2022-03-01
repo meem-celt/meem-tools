@@ -96,6 +96,7 @@
         vertical-align: middle;
 }
 
+
 ::ng-deep .datatable-body-cell {
    display: flex !important;
    align-items: center !important;
@@ -141,8 +142,11 @@
 }
 
 .filters {
+    span:not(:first-child) {
+        padding-left: 22px;
+    }
+
     span {
-        padding-left: 24px;
         padding-right: 3px;
     }
 }
@@ -159,6 +163,27 @@
     width: 12px;
     height: 12px;
 }
+
 .custom-control-label::after {
     top: 2px;
+}
+
+::ng-deep .datatable-body-row.active:after {
+    content: '';
+    position: absolute;
+    right: 10px;
+    width: 12px;
+    height: 12px;
+    margin-top: 15px;
+    background-color: $dark-gray;
+    clip-path: polygon(47% 18%, 76% 50%, 48% 83%, 35% 83%, 64% 50%, 34% 17%);
+    z-index: 1;
+}
+
+::ng-deep .ngx-datatable.bootstrap.datatableWithMinHeight .datatable-body {
+    min-height: calc(var(--minHeight) + 15px);
+}
+
+::ng-deep .ngx-datatable.datatableWithMinHeight .datatable-body .datatable-scroll {
+   min-Height: calc(var(--minHeight));
 }

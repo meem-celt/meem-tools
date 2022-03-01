@@ -7,7 +7,7 @@
     <div class="input-group">
         <input class="form-control input-field" [type]="'text'" [id]="fields.key"
             [ngClass]="{'error':form.get(fields.key).errors?.customError }" [placeholder]="fields.placeHolder"
-            [formControlName]="fields.key" autocomplete="off" pattern="^\d*(\.\d{0,2})?$" (input)="onInput($event)">
+            [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
         <input
             [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':form.get(fields.key).errors?.customError }"
             [type]="'number'" class="form-control input-field discount-field"

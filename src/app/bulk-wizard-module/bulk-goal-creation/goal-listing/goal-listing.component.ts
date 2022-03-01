@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, EventEmitter, Output, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, EventEmitter, Output, OnChanges, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -12,7 +12,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './goal-listing.component.html',
   styleUrls: ['./goal-listing.component.scss']
 })
-export class GoalListingComponent implements OnInit, OnChanges {
+export class GoalListingComponent implements OnChanges {
   @Output() public valueUpdate = new EventEmitter<boolean>();
   @Output() public selectedGoalDelete = new EventEmitter<boolean>();
   @Output() public goalChangeOutput = new EventEmitter<{"adserver": string, "index": number, "existing": boolean}>();
@@ -25,6 +25,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
   @Input() goalDefaultDFP: any;
   @Input() validation: BulkWizardValidationService;
   @Input() leadType: any;
+  @Input() resetGoal: number;
   
   existing = true;
   submit = true;
@@ -41,22 +42,19 @@ export class GoalListingComponent implements OnInit, OnChanges {
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService) { }
 
-  ngOnInit(): void {
-    // this.createNewForm();
-    // this.validation = new BulkWizardValidationService(this.fieldCS, this.api);
-  }
-
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.data && changes.data.currentValue 
-          && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
+    if (changes.data && changes.data.currentValue && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
       this.data = changes.data.currentValue;
       Object.keys(this.goalSelected).forEach(key => {
         this.goalSelected[key] = undefined;
       });
-      // this.setFirstExistingGoalPreselected();
+      this.existing = this.data[this.bulkNode].filter(el => el.hasOwnProperty('id')).length > 0;
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
+    }
+    if (changes.resetGoal && changes.resetGoal.currentValue) {
+      this.goalSelected = {};
     }
   }
 
@@ -75,7 +73,6 @@ export class GoalListingComponent implements OnInit, OnChanges {
         });
       }
     });
-    // this.adServerList = this.getGoals().map(el => el.adServer).filter((item, i, ar) => ar.map(el => el.id).indexOf(item.id) === i);
   }
 
   setFormGroupTemplate(form: FormGroup, adserver) {
@@ -159,32 +156,20 @@ export class GoalListingComponent implements OnInit, OnChanges {
     }
   }
 
-  // createNewForm() {
-  //   this.api.getFormGroupConfiguration('goalTemplate').subscribe(result => {
-  //     if (result.results && result.results.length > 0 && result.results[0]['fields'] && result.results[0]['fields'].length > 0) {
-  //       this.fields = this.fieldCS.toFormFieldObjects(result.results[0]['fields']);
-  //       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-  //       this.form.controls['lineItemBulkUploadConfig'].valueChanges.subscribe(result => {
-  //         if (result) {
-  //           console.log(result);
-  //         }
-  //       });
-  //     }
-  //   });
-  // }
-
-  submitForm(event) {
-
-  }
-
   getCount(adserver) {
     return this.getGoals(adserver).length;
   }
 
-  get goalName() {
+  goalName(processed: boolean) {
     let count = 1;
-    if (this.getGoals().length > 0) {
-      count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => Number(el['name'].slice(-1)))) + 1;
+    if (processed) {
+      if (this.getProcessGoal().length > 0) {
+        count = Math.max(...this.getProcessGoal().filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
+      }
+    } else {
+      if (this.getGoals().length > 0) {
+        count = Math.max(...this.getGoals().filter(el => el && el['name']).map(el => (el['name'].includes(this.data['name'] + '_') ? Number(el['name'].slice(-1)) : 0))) + 1;
+      }
     }
     return this.data['name'] + "_" + count;
   }
@@ -270,27 +255,44 @@ export class GoalListingComponent implements OnInit, OnChanges {
         }
       }
     }
-    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(params))
+    // 2nd tab add new goal
+    let goalTemplateMergeParams = {};
+    if (goalTemplateData && Object.keys(goalTemplateData).length > 0) {
+      goalTemplateMergeParams['server_id'] = adserver.id,
+      goalTemplateMergeParams['merge_targeting'] = true;
+      goalTemplateMergeParams['goal_template_id'] = goalTemplateData['goalTemplate']['id'];
+      goalTemplateMergeParams['get_raw_processed'] = true;
+    }
+    this.api.getLineItem(this.data.id, "?" + this.api.toQueryParams(Object.assign({}, params, goalTemplateMergeParams)))
     .subscribe((result) => {
       if (result) {
         let goalMapData;
         if (result && result['revenue_type']) {
           goalMapData = this.getCampaignType(result['revenue_type']['id']);
         }
-        let rawData = Object.assign({}, result['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData, goalTemplateData);
-        let processedData = Object.assign({}, result['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData, goalTemplateData);
+        let ad_server_defaults = {};
+        let ad_server_defaults_processed = {};
+        if (result.hasOwnProperty('ad_server_defaults') && result['ad_server_defaults']) {
+          ad_server_defaults = Object.assign({}, result['ad_server_defaults']);
+        }
+        if (result.hasOwnProperty('ad_server_defaults_processed') && result['ad_server_defaults_processed']) {
+          ad_server_defaults_processed = Object.assign({}, result['ad_server_defaults_processed']);
+        }
+        let rawData = Object.assign({}, ad_server_defaults, Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData, goalTemplateData);
+        let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData, goalTemplateData);
         rawData = this.validation.formValidataion(rawData, false);
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);
+        this.goalSelected = {};
+        this.setGoalSelected(adserver.id, this.getGoals(adserver).length - 1);
       }
     });
-    
   }
 
   addRawPushGoalData(server, default_data) {
     let data = {
-      'name': this.goalName,
+      'name': this.goalName(false),
       'server': server
     };
     if (default_data.hasOwnProperty('id')) {
@@ -304,7 +306,7 @@ export class GoalListingComponent implements OnInit, OnChanges {
 
   addProcessGoal(adserver, default_data) {
     let data = {
-      'name': this.goalName,
+      'name': this.goalName(true),
       'server': adserver.id
     };
     if (default_data.hasOwnProperty('id')) {
@@ -331,10 +333,10 @@ export class GoalListingComponent implements OnInit, OnChanges {
   }
 
   setGoalSelected(adserver, index) { 
-    if(adserver && this.goalSelected && this.goalSelected[adserver] && this.goalSelected[adserver]['index'] === index) {
-      // selected active goal
+    if (index === this.getSelectedGoal(adserver)) {
       return;
     }
+    sessionStorage.removeItem('fixedValue');
     this.goalSelected = {};
     sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
     Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
