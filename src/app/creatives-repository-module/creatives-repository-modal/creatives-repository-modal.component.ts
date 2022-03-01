@@ -232,6 +232,20 @@ export class CreativesRepositoryModalComponent {
     let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
     formFields = this.fieldCS.toFormFieldObjects(formFields);
     this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
+
+    let array = new FormArray([]);
+    newForm.addControl('trackers', array);
+    for (let event of ad?.trackers) {
+      let formFields = this.formFields.filter(field => field.metaData['tab'] === "trackers");
+      let form = this.fieldCS.toFormGroup(formFields);
+
+      form.controls['eventId'].setValue(event.event);
+      form.controls['url'].setValue(event.url);
+      form.controls['id'].setValue(event.id);
+
+      array.push(form);
+    }
+
     this.overallForm.push(newForm);
     if(ad?.file?.id) {
       this.service.getCreativeAsset(ad?.file?.id).subscribe(asset=> {

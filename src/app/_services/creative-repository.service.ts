@@ -38,28 +38,63 @@ export class CreativeRepositoryService {
         insertion_point: submissionData.insertion_point,
         size: submissionData?.size,
         vast_uri: submissionData?.vast_uri,
-        created_by: JSON.parse(localStorage.getItem('userProfileDetails'))['id']
+        created_by: JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
+        trackers: [],
     };
 
+    //create trackers one by one and then submit the creative
+    if(formData.trackers?.length) {
+        for (let [index, tracker] of formData['trackers'].entries()) {
+            let obj = {
+                event: tracker['eventId']['id'],
+                url: tracker['url']
+            }
+            if (tracker['id']) {
+                this.service.patchCreativeTracker(obj, tracker['id']).toPromise().then(result => {
+                    creativeData['trackers'].push(result.id);
+                    if(index === formData.trackers.length - 1) { //If all the trackers are created, submit creative
+                        return this.submitCreative(formData, submissionData, file, creativeData);
+                    }
+                }).catch(error => {
+                    return false;
+                })
+            } else {
+                this.service.createCreativeTracker(obj).toPromise().then(result => {
+                    creativeData['trackers'].push(result.id);
+                    if(index === formData.trackers.length - 1) { //If all the trackers are created, submit creative
+                        return this.submitCreative(formData, submissionData, file, creativeData);
+                    }
+                }).catch(error => {
+                    return false;
+                })
+            }
+        }
+    } else {
+        return this.submitCreative(formData, submissionData, file, creativeData);
+    }
+  }
+
+  submitCreative(formData, submissionData, file, creativeData): boolean {
+    let form = new FormData();
+
+    //Edit Creative
+    if (formData['id']) { 
       if (formData['id']) {
-        let form = new FormData();
+    if (formData['id']) { 
         if (submissionData?.type?.key === 'image' || submissionData?.type?.key === 'video') {
             if (file.file) {
                 form.append('file', file.file);
-                // this.service.patchCreativeAsset(form, formData['id']).toPromise().then(result => {
-                    // creativeData['file'] = result['id'];
-                    this.service.patchCreatives(creativeData, formData['id']).toPromise().then(result => {
-                        this.utilService.setToast("Creative updated successfully", 'success');
-                        this.reloadPageAndTab();
-                    }).catch(error => {
-                        this.utilService.setToast("Creative could not be updated", 'error');
-                        this.reloadPageAndTab();
-                        return false;
-                    })
-                // })
+                this.service.patchCreatives(creativeData, formData['id']).toPromise().then(result => {
+                    this.utilService.setToast("Creative updated successfully", 'success');
+                    this.reloadPageAndTab();
+                }).catch(error => {
+                    this.utilService.setToast("Creative could not be updated", 'error');
+                    this.reloadPageAndTab();
+                    return false;
+                })
             } 
         } else {
-            this.service.createCreatives(creativeData).toPromise().then(result => {
+            this.service.patchCreatives(creativeData, formData['id']).toPromise().then(result => {
                 this.utilService.setToast("Creative created successfully", 'success');
                 this.reloadPageAndTab();
             }).catch(error => {
@@ -68,10 +103,10 @@ export class CreativeRepositoryService {
                 return false;
             })
         }
-      } else {
-        let form = new FormData();
+      } else { //Create Creative
         if (submissionData?.type?.key === 'image' || submissionData?.type?.key === 'video') {
             // Step 3.1 : Create the creative asset (if standard)
+
             if (file.file) {
                 form.append('file', file.file);
                 this.service.createCreativeAsset(form).toPromise().then(result => {

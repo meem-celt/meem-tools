@@ -917,7 +917,7 @@ export class ApiService {
     } else {
       url = this.config.creatives + '?';
     }
-    return this.http.get<any>(url + this.toQueryParams(params) + '&depth=1', { headers: this.headers });
+    return this.http.get<any>(url + this.toQueryParams(params) + '&depth=2', { headers: this.headers });
   }
 
   getCreativesMetaDataById(id, params): Observable<any> {
@@ -938,5 +938,13 @@ export class ApiService {
 
   getCreativeAsset(id): Observable<any> {
     return this.http.get<any>(this.config.creativeAsset + id + '/', { headers: new HttpHeaders() })
+  }
+
+  createCreativeTracker(data): Observable<any> {
+    return this.http.post<any>(this.config.creativeTracker, data, { headers: this.headers });
+  }
+
+  patchCreativeTracker(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
   }
 }
