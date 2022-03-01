@@ -61,6 +61,8 @@ export class DataShareService {
     private snackbar = new BehaviorSubject<any>(null);
     private historyPaneToggle = new BehaviorSubject<{}>({});
     private debugLogToggle = new BehaviorSubject<{}>({});
+    private simulationTargetingData = new BehaviorSubject<{}>({});
+    private targetingTabSelected = new BehaviorSubject<{}>({});
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -551,4 +553,21 @@ export class DataShareService {
     getDebugLog() {
         return this.debugLogToggle.asObservable();
     }
+
+    toggleSimulationTargetingData(state) {
+        this.simulationTargetingData.next(state);
+    }
+
+    getTargetingTabSelected() {
+        return this.targetingTabSelected.asObservable();
+    }
+
+    toggleTargetingTabSelected(state) {
+        this.targetingTabSelected.next(state);
+    }
+
+    getSimulationTargetingData() {
+        return this.simulationTargetingData.asObservable();
+    }
+    
 }

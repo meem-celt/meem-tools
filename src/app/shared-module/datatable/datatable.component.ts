@@ -42,6 +42,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() externalData: any[];
   @Input() minHeight;
   @Input() darkBackground = true;
+  @Input() currentTab;
+  @Input() simulationData;
+
   @Input() downloadUrl: string;
   @Input() isTabInSidePane: Boolean;
   @ViewChild(DatatableComponent) table: DatatableComponent;
@@ -216,6 +219,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
       this.fetch(this.offset);
+    }
+
+    if(changes.simulationData && changes.simulationData) {
+      document.documentElement.style.setProperty(`--border_radius`, changes.simulationData.currentValue ? '0px' : '6px');
     }
   }
 

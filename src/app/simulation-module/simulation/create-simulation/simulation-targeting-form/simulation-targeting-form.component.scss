@@ -1,0 +1,7 @@
+@import 'voiro-color';
+
+.simulation-border {
+    border-left : 1px solid $section-border;
+    border-top-left-radius: none !important;
+    border-bottom-left-radius: none !important;
+}

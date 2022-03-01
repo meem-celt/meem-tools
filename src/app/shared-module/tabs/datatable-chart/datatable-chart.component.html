@@ -1,0 +1,23 @@
+<div *ngIf="pageId && chartType && externalData && 
+((externalData['status'] && externalData['status'] !== 'IN PROGRESS') || !externalData['status'])">
+    <span [ngSwitch]="chartType">
+        <app-stack-bar-chart *ngSwitchCase="'stackBarChart'" [currentTab]="currentTab" [pageId]="pageId"
+            [externalData]="externalData" (expandable)="expandTable.emit($event)">
+        </app-stack-bar-chart>
+    </span>
+</div>
+<div class="chart-datatable rounded bw-color h-100" *ngIf="!pageId">
+    <div class="d-flex flex-column chart-datatable justify-content-center align-items-center">
+        <div class="sbh-20 d-color">Generate Simulations!</div>
+        <div class="t-12 fw-400 cg-color mt-2">Just fill out the fields to get simulations results</div>
+        <img class="mt-5" src="./assets/images/simulation-create.svg"/>
+    </div>
+</div>
+<div class="chart-datatable rounded bw-color h-100" 
+    *ngIf="pageId && externalData && externalData['status'] && externalData['status'] === 'IN PROGRESS'">
+    <div class="d-flex flex-column chart-datatable justify-content-center align-items-center">
+        <div class="sbh-14 d-color">Generating Simulations</div>
+        <!-- Disabling Cancel Button for now -->
+        <!-- <button class="mt-3 btn btn-lg sbh-14 pb-color discard-button" (click)="goToSimulationPage()">Cancel</button> -->
+    </div>
+</div>
