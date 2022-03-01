@@ -631,7 +631,7 @@ export class ApiService {
   }
 
   getDocumentsArraySupporting(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,document,documentName,created_date', { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,document,documentName,created_date,source__name', { headers: this.headers });
   }
 
   uploadDocuments(url, params) {
