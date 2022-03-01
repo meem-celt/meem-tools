@@ -347,6 +347,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   getData() {
     if (this.searchText) {
       this.params[this.searchParam] = this.searchText;
+      this.setExtraParamForSearch('add');
     }
     this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
@@ -458,6 +459,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
     this.searchText = Utility.getUrlasciiEnoded(search);
     if (!this.searchText) {
       this.params[this.searchParam] = '';
+      this.setExtraParamForSearch('remove');
     }
     this.options = [];
     this.next = 0;
@@ -589,6 +591,20 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
     let obj = document.getElementById('multi-select-typehead-scroll');
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && Math.round(obj.scrollTop) !== 0) {
       this.getData();
+    }
+  }
+
+  setExtraParamForSearch(action) {
+    if (this.fields && this.fields.metaData && this.fields.metaData['extraParamsForSearch']) {
+      Object.keys(this.fields.metaData['extraParamsForSearch']).forEach(key => {
+        if (action === 'add') {
+          this.params[key] = this.fields.metaData['extraParamsForSearch'][key];
+        } else {
+          if (this.params && this.params[key]) {
+            delete this.params[key];
+          }
+        }
+      });
     }
   }
 }
