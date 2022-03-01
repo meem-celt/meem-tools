@@ -347,7 +347,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   getData() {
     if (this.searchText) {
       this.params[this.searchParam] = this.searchText;
-      this.setExtraParamForSearch('add');
+      this.setExtraParamsForSearch('add');
     }
     this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
@@ -459,7 +459,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
     this.searchText = Utility.getUrlasciiEnoded(search);
     if (!this.searchText) {
       this.params[this.searchParam] = '';
-      this.setExtraParamForSearch('remove');
+      this.setExtraParamsForSearch('remove');
     }
     this.options = [];
     this.next = 0;
@@ -594,7 +594,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
     }
   }
 
-  setExtraParamForSearch(action) {
+  setExtraParamsForSearch(action) {
     if (this.fields && this.fields.metaData && this.fields.metaData['extraParamsForSearch']) {
       Object.keys(this.fields.metaData['extraParamsForSearch']).forEach(key => {
         if (action === 'add') {
