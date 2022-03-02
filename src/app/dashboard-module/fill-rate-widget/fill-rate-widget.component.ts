@@ -41,7 +41,7 @@ export class FillRateWidgetComponent implements OnInit {
     await this.preferences.getPreferences().toPromise().then(result => {
       const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
       const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
-      if (result[fillRate]) {
+      if (result[fillRate] && result[fillRate]['value']) {
         let fillRateValues = result[fillRate]['value'];
         let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: [...Object.keys(fillRateValues), 'Overall'] };
         this.dropdownOptions.push(fillRateOption);
@@ -52,7 +52,7 @@ export class FillRateWidgetComponent implements OnInit {
           }
         });
       }
-      if (result[ecpm]) {
+      if (result[ecpm] && result[ecpm]['value']) {
         let ecpmValues = result[ecpm]['value'];
         let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: [...Object.keys(ecpmValues), 'Overall'] };
         this.dropdownOptions.push(ecpmOption);
@@ -87,7 +87,8 @@ export class FillRateWidgetComponent implements OnInit {
     if (this.isYearly) {
       this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
     } else {
-      this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+      // this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
+      this.params += '&month=' + '2022-01-01';
     }
   }
 
