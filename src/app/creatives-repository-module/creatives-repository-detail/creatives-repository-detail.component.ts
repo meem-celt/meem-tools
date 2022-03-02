@@ -60,12 +60,6 @@ export class CreativesRepositoryDetailComponent implements OnInit {
         });
       }
     });
-    this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-          this.editButtonToggle = result['isOpened'];
-      }
-    });
   }
 
   getCreative(configs: any) {
