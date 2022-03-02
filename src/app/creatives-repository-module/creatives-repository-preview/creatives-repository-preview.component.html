@@ -16,12 +16,15 @@
         </ng-container> -->
     </div>
 
-    <div *ngSwitchCase="'videoVastURL'">
+    <div *ngSwitchCase="'videoVastURL'" class="section-vast-uri">
         <ng-container *ngFor="let field of formFields">
             <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'Video Vast URL'" [fields]="field"
                 [form]="form">
             </app-input-fields>
         </ng-container>
+        <button [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" (click)="showPreview(form.controls['vast_uri'].value)" class="sbh-14 btn btn-secondary float-right btn-link">
+            Open Link
+        </button>
     </div>
 
     <div *ngSwitchCase="'image'">
@@ -34,7 +37,8 @@
                     {{ form && form.controls['name']['value'] }}
                 </div>
                 <div *ngIf="files[activeFileIndex]['file']" class="d-flex mt-1">
-                    <div class="cg-color t-10">{{ files[activeFileIndex]['file'].size | fileSize }}</div>
+                    <div *ngIf="files[activeFileIndex]['file'].size" class="cg-color t-10">{{ files[activeFileIndex]['file'].size | fileSize }}</div>
+                    <div *ngIf="!files[activeFileIndex]['file'].size" class="cg-color t-10">{{ files[activeFileIndex].size }}</div>
                 </div>
             </div>
             <!-- <div class="mt-2" *ngIf="files[activeFileIndex]['file']">
@@ -77,7 +81,8 @@
                     {{ form && form.controls['name']['value'] }}
                 </div>
                 <div *ngIf="files[activeFileIndex]['file']" class="d-flex mt-1">
-                    <div class="cg-color t-10">{{ files[activeFileIndex]['file'].size | fileSize }}</div>
+                    <div *ngIf="files[activeFileIndex]['file'].size" class="cg-color t-10">{{ files[activeFileIndex]['file'].size | fileSize }}</div>
+                    <div *ngIf="!files[activeFileIndex]['file'].size" class="cg-color t-10">{{ files[activeFileIndex].size }}</div>
                 </div>
             </div>
             <!-- <div class="mt-2" *ngIf="files[activeFileIndex]['file']">

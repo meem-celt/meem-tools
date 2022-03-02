@@ -20,3 +20,14 @@
 ngx-file-drop {
     width: 100%;
 }
+
+.section-vast-uri {
+    .btn.btn-link {
+        margin-top: 32px;
+        width: 25%;
+    }
+    app-input-fields {
+        display: inline-block;
+        width: 73%;
+    }
+}

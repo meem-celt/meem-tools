@@ -61,6 +61,7 @@ export class DataShareService {
     private snackbar = new BehaviorSubject<any>(null);
     private historyPaneToggle = new BehaviorSubject<{}>({});
     private debugLogToggle = new BehaviorSubject<{}>({});
+    private creativeList = new Subject<boolean>();
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -551,4 +552,13 @@ export class DataShareService {
     getDebugLog() {
         return this.debugLogToggle.asObservable();
     }
+
+    setCreativeList(state) {
+        this.creativeList.next(state);
+    }
+
+    getCreativeList() {
+        return this.creativeList.asObservable();
+    }
+
 }

@@ -32,6 +32,9 @@ export class CreativesRepositoryModalComponent {
   hide: boolean = false;
   tabs = [];
   resetToMainTab: boolean = false;
+  initialLoad: boolean = true;
+  creativeTypes: any;
+  editMode: boolean = false;
 
   /* Form Variables */
   overallForm = new FormArray([]);
@@ -40,10 +43,7 @@ export class CreativesRepositoryModalComponent {
 
   /* Subscription */
   pageReloadSubscribe: Subscription;
-  initialLoad: boolean = true;
-  creativeTypes: any;
-  editMode: boolean = false;
-
+  creativeListSubscribe: Subscription;
 
   @ViewChild('creativesModal', { static: true }) creativesModal;
 
@@ -60,6 +60,9 @@ export class CreativesRepositoryModalComponent {
       if (result && !this.initialLoad) {
         this.loadForm(this.formGroupName);
       }
+    });
+    this.creativeListSubscribe = this.dataShare.getCreativeList().subscribe(result => {      
+      this.deleteCreatedFile()
     });
   }
 
@@ -128,49 +131,47 @@ export class CreativesRepositoryModalComponent {
       this.files.push(obj);
     }
 
-    setTimeout(() => {
-      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+    let newForm: FormGroup = this.fieldCS.toFormGroup([]);
 
-      // Reset form field values
-      this.formFields.forEach(form => {
-        form.value = '';
-      })
+    // Reset form field values
+    this.formFields.forEach(form => {
+      form.value = '';
+    })
 
-      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+    newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
 
-      newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
-      newForm.controls['type'].setValue(this.creativeType);
+    newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
+    newForm.controls['type'].setValue(this.creativeType);
 
-      if(event?.file) {
-        const file = event.file
-        if(this.util.checkIfImage(file?.name)) {
-          const type =  this.creativeTypes?.filter(type => type?.key == "image")[0]
-          newForm.controls['type'].setValue(type);
-        } else if(this.util.checkIfVideo(file?.name)) {
-          const type =  this.creativeTypes?.filter(type => type?.key == "video")[0]
-          newForm.controls['type'].setValue(type);
-        }
-        const size = this.fileSizePipe.transform(file?.size);
-        newForm.controls['size'].setValue(size);
+    if(event?.file) {
+      const file = event.file
+      if(this.util.checkIfImage(file?.name)) {
+        const type =  this.creativeTypes?.filter(type => type?.key == "image")[0]
+        newForm.controls['type'].setValue(type);
+      } else if(this.util.checkIfVideo(file?.name)) {
+        const type =  this.creativeTypes?.filter(type => type?.key == "video")[0]
+        newForm.controls['type'].setValue(type);
       }
-      // newForm.controls['enabled'].setValue(true);
-      
-      switch (event) {
-        case 'vastURIAndAsset':
-          newForm.controls['type'].setValue('Placeholder');
-          break;
-        case 'asset':
-          this.creativeType = this.creativeTypes?.filter(type => type?.key == "image")[0]
-          newForm.controls['type'].setValue(this.creativeType);
-          break;
-      }
+      const size = this.fileSizePipe.transform(file?.size);
+      newForm.controls['size'].setValue(size);
+    }
+    // newForm.controls['enabled'].setValue(true);
+    
+    switch (event) {
+      case 'vastURIAndAsset':
+        newForm.controls['type'].setValue('Placeholder');
+        break;
+      case 'asset':
+        this.creativeType = this.creativeTypes?.filter(type => type?.key == "image")[0]
+        newForm.controls['type'].setValue(this.creativeType);
+        break;
+    }
 
-      this.overallForm.push(newForm);
-      this.activeFileIndex = this.overallForm.length - 1;
-      this.resetToMainTab = !this.resetToMainTab;
-      this.dataShare.setLoaderState({ loading: false });
-      this.hide = false;
-    }, 1000);
+    this.overallForm.push(newForm);
+    this.activeFileIndex = this.overallForm.length - 1;
+    this.resetToMainTab = !this.resetToMainTab;
+    this.dataShare.setLoaderState({ loading: false });
+    this.hide = false;
   }
 
   handleFileIndexChanged(event) {
@@ -210,7 +211,7 @@ export class CreativesRepositoryModalComponent {
   handleFormSubmit() {
     let urlId = Utility.getIdAndUrl(location.href)[1];
 
-    let data = this.creativeRepositoryService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
+    let data = this.creativeRepositoryService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, this.files[this.activeFileIndex]);
     this.files[this.activeFileIndex]['isSubmitted'] = true;
     if (!data) {
       this.files[this.activeFileIndex]['isSaved'] = false;
@@ -260,10 +261,27 @@ export class CreativesRepositoryModalComponent {
     this.dataShare.setLoaderState({ loading: false });
   }
 
+  deleteCreatedFile() {
+    this.overallForm.removeAt(this.activeFileIndex);
+    this.creativeIds.splice(this.activeFileIndex, 1);
+    this.files.splice(this.activeFileIndex, 1);
+
+    if (this.activeFileIndex > 1) {
+      this.handleFileIndexChanged(this.activeFileIndex - 1);
+    } else {
+      this.handleFileIndexChanged(0);
+    }
+    if(!this.files.length) {
+      this.modalService.hide(12);
+    }
+    this.dataShare.closeDialogBox();
+  }
+
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.modalService.hide(12);
     this.dataShare.closeDialogBox();
     this.pageReloadSubscribe.unsubscribe();
+    this.creativeListSubscribe.unsubscribe();
   }
 }

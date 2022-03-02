@@ -11,13 +11,13 @@
 </div>
 
 <div *ngIf="isCreativeRepository" class="creatives-links row m-0 d-flex justify-content-between">
-    <div *ngIf="!form.isEditForm" class="add-banner">
+    <div *ngIf="!editMode" class="add-banner">
         + ADD
     </div>
-    <button *ngIf="!form.isEditForm" (click)="handleLinkClick('vastURIAndAsset')" type="button" class="btn btn-link p-0 shadow-none">
+    <button *ngIf="!editMode" (click)="handleLinkClick('vastURIAndAsset')" type="button" class="btn btn-link p-0 shadow-none">
         <span class="add sbh-14">Add Placeholder</span>
     </button>
-    <button *ngIf="!form.isEditForm" (click)="file1.click()" type="button" class="btn btn-link p-0 shadow-none">
+    <button *ngIf="!editMode" (click)="file1.click()" type="button" class="btn btn-link p-0 shadow-none">
         <span class="add sbh-14">Upload Creatives</span>
     </button>
     <input (change)="handleFileUpload(file1)" [hidden]="true" type="file" multiple accept="*" #file1>

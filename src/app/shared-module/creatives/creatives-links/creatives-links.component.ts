@@ -13,6 +13,7 @@ export class CreativesLinksComponent implements OnInit {
   @Input() activeFileIndex;
   @Input() files = [];
   @Input() form;
+  @Input() editMode: boolean = false;
 
   constructor() {
     this.handleLinkClick = _.debounce(this.handleLinkClick, 500);
