@@ -39,6 +39,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   fetchSearchData = false;
   selectAllOption: boolean;
   allOptions = [];
+  searchParam = 'search';
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -51,6 +52,9 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
       this.searchText = searchTextValue.target.value;
       this.search(this.searchText);
     });
+    if(this.fields && this.fields.metaData && this.fields.metaData['searchParam']) {
+      this.searchParam = this.fields.metaData['searchParam'];
+    }
   }
 
   ngAfterViewInit() {
@@ -124,7 +128,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   }
 
   clearFilterFromParams() {
-    this.params = Object.keys(this.params).filter(el => el === 'start' || el === 'search').reduce((obj, key) => {
+    this.params = Object.keys(this.params).filter(el => el === 'start' || el === this.searchParam).reduce((obj, key) => {
       obj[key] = this.params[key];
       return obj;
     }, {});
@@ -342,7 +346,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
 
   getData() {
     if (this.searchText) {
-      this.params['search'] = this.searchText;
+      this.params[this.searchParam] = this.searchText;
     }
     this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
@@ -453,7 +457,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   search(search) {
     this.searchText = Utility.getUrlasciiEnoded(search);
     if (!this.searchText) {
-      this.params['search'] = '';
+      this.params[this.searchParam] = '';
     }
     this.options = [];
     this.next = 0;
@@ -587,4 +591,5 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
       this.getData();
     }
   }
+
 }
