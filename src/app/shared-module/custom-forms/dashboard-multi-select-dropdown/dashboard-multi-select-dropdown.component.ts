@@ -16,7 +16,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   data: any;
   options = [];
   firstOption: any;
-  searchText: string;
+  searchText = '';
   selectedOptions = [];
   dataSubscription: Subscription;
   displayText = 'All';
@@ -31,7 +31,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
 
   getData() {
     let params = {};
-    params['length'] = 20;
+    params['length'] = 10;
     params['start'] = this.start;
     params['search'] = this.searchText;
     let url = this.fields.url.concat(this.api.toQueryParams(params)) + '&';

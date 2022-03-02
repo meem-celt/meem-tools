@@ -67,6 +67,16 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         ]
       });
     }
+    if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
+      Object.assign(this.params.report_parameters, {
+        'order_by': [
+          {
+            'field_name': this.cardData.chart_meta.order_by,
+            'sort_order': 'descending'
+          }
+        ]
+      });
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {

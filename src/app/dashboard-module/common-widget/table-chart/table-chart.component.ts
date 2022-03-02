@@ -41,8 +41,11 @@ export class TableChartComponent implements OnChanges {
     this.startTime = new Date().getTime();
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result.length > 1) {
-        result.pop();
         this.tableValue = result;
+        let nullValue = this.tableValue.findIndex(el => el[this.cardData.dimension] == null);
+        if (nullValue > -1) {
+          this.tableValue.splice(nullValue, 1);
+        }
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit } from '@angular/core';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -36,7 +36,9 @@ export class DashboardComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
     private router: Router,
-    private dataShare: DataShareService) { }
+    private dataShare: DataShareService,
+    private zone: NgZone
+  ) { }
 
   ngOnInit() {
     this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
@@ -103,7 +105,7 @@ export class DashboardComponent implements OnInit {
         this.newSerializedData = result[0]['cards'];
         
         setTimeout(() => {
-          this.gridstackRef = GridStack.init(this.options);
+          this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));
           this.initialLoad = true;
         }, 250);
       }
