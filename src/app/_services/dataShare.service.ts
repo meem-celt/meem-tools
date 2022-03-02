@@ -62,6 +62,7 @@ export class DataShareService {
     private historyPaneToggle = new BehaviorSubject<{}>({});
     private debugLogToggle = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
+    private reloadCreativePage = new Subject<boolean>();
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -559,6 +560,14 @@ export class DataShareService {
 
     getCreativeList() {
         return this.creativeList.asObservable();
+    }
+
+    setReloadCreativePage(state) {
+        this.reloadCreativePage.next(state);
+    }
+
+    getReloadCreativePage() {
+        return this.reloadCreativePage.asObservable();
     }
 
 }

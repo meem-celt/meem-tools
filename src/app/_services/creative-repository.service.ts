@@ -91,7 +91,7 @@ export class CreativeRepositoryService {
                 form.append('file', file.file);
                 this.service.patchCreatives(creativeData, formData['id']).toPromise().then(result => {
                     this.utilService.setToast("Creative updated successfully", 'success');
-                    this.reloadPageAndTab(true);
+                    this.reloadPageAndTab(true, true);
                 }).catch(error => {
                     this.utilService.setToast("Creative could not be updated", 'error');
                     this.reloadPageAndTab();
@@ -101,7 +101,7 @@ export class CreativeRepositoryService {
         } else {
             this.service.patchCreatives(creativeData, formData['id']).toPromise().then(result => {
                 this.utilService.setToast("Creative created successfully", 'success');
-                this.reloadPageAndTab(true);
+                this.reloadPageAndTab(true, true);
             }).catch(error => {
                 this.utilService.setToast("Creative could not be created", 'error');
                 this.reloadPageAndTab();
@@ -141,9 +141,12 @@ export class CreativeRepositoryService {
   }
 
   // Reload Page and Tab
-  reloadPageAndTab(saved: boolean = false) {
+  reloadPageAndTab(saved: boolean = false, reloadCreativePage: boolean = false) {
     if(saved) {
         this.dataShare.setCreativeList(true)
+    }
+    if(reloadCreativePage) {
+        this.dataShare.setReloadCreativePage(true);
     }
     this.dataShare.toggleReloadDatatable(true);
   }

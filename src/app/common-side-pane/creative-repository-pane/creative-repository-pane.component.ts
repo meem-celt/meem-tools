@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { CreativesRepositoryModalComponent } from 'src/app/creatives-repository-module/creatives-repository-modal/creatives-repository-modal.component';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription } from 'rxjs';
 @Component({
   selector: 'app-creative-repository-pane',
   templateUrl: './creative-repository-pane.component.html',
@@ -26,6 +27,7 @@ export class CreativeRepositoryPaneComponent {
   showPreview: boolean = false;
   isVideo: boolean = false;
   isImage: boolean = false
+  reloadPageSubscription: Subscription;
 
   constructor(
     private dataShare:DataShareService, 
@@ -34,12 +36,14 @@ export class CreativeRepositoryPaneComponent {
     private modalService: BsModalService,
     private util: UtilsService
   ) {
+    this.reloadPageSubscription = this.dataShare.getReloadCreativePage().subscribe(result => {
+      this.getData();
+    })
   }
 
   ngOnChanges(changes) {
     if (changes && changes.creativeId && changes.creativeId.currentValue !== undefined) {
       this.creativeId = changes.creativeId.currentValue;
-       
       this.getData();
     }
   }
@@ -129,5 +133,9 @@ export class CreativeRepositoryPaneComponent {
 
   closeNav() {
     this.closePane.emit(false);
+  }
+
+  ngOnDestroy() {
+    this.reloadPageSubscription.unsubscribe();
   }
 }

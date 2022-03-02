@@ -29,9 +29,6 @@ export class CreativesListComponent {
     private modalService: BsModalService,
   ) { }
 
-  ngOnInit() {
-  }
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes.files && changes.files.currentValue !== undefined) {
       this.files = changes.files.currentValue;
