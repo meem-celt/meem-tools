@@ -26,7 +26,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         'end_date': ''
       },
       'dimensions': [],
-      'metrics': []
+      'metrics': [],
+      'dimension_filters': []
     }
   };
   paramsChanged = 0;
@@ -84,6 +85,26 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       if (this.globalFilter.hasOwnProperty('time') && this.globalFilter.hasOwnProperty(this.globalFilter['time']['label'] + 'Range')) {
         this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
         this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
+        this.params.report_parameters.dimension_filters = [];
+        Object.keys(this.globalFilter).forEach(key => {
+          if (key != 'time' && key != (this.globalFilter['time']['label'] + 'Range')) {
+            if (this.globalFilter[key] && this.globalFilter[key].length > 0) {
+              let dimension_filter = {
+                'filters': [],
+                'operator_string': 'or'
+              };
+              this.globalFilter[key].forEach((value: any) => {
+                dimension_filter.filters.push({
+                  'field': key.replace('__name', ''),
+                  'include': true,
+                  'operator_string': '=',
+                  'value': value.id
+                });
+              });
+              this.params.report_parameters.dimension_filters.push(dimension_filter);
+            }
+          }
+        });
       }
       this.paramsChanged++;
     }
