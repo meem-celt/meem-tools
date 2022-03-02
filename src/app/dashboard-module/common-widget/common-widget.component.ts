@@ -74,9 +74,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       if (this.globalFilter.hasOwnProperty('time') && this.globalFilter.hasOwnProperty(this.globalFilter['time']['label'] + 'Range')) {
         this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
         this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
-      } else {
-        this.params.report_parameters.date_range.start_date = '';
-        this.params.report_parameters.date_range.end_date = '';
       }
       this.paramsChanged++;
     }

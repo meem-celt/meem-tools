@@ -1,12 +1,10 @@
 <div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
     <button id="button-basic" dropdownToggle type="button" class="btn t-12 cg-color p-0 ml-1 text-nowrap"
         (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" aria-controls="dropdown-basic">
-        {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+        {{ displayText }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
-    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
-        <div #scroll (scroll)="onScroll($event)" [formGroup]="form" class="dropdown form-group" style="height: 150px;"
-            (click)="$event.stopPropagation()">
-            <div *ngIf="maxCheckAble" class="sg-color t-10 mb-2">Select a maximum of {{maxCheckAble}} options</div>
+    <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu p-2" role="menu" aria-labelledby="button-basic">
+        <div [formGroup]="form" class="dropdown form-group" (click)="$event.stopPropagation()">
             <div class="input-group inside mb-1">
                 <div class="input-group-prepend">
                     <span class="input-group-text">
@@ -16,17 +14,18 @@
                 <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
                     (input)="search($event.target.value)" appFieldFocus>
             </div>
-            <div class="overflow-auto" style="height: 150px;">
-                <div class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event);"
-                    *ngFor="let opt of options | filter: searchText">
-                    <div *ngIf="opt === -1" class="d-flex align-items-center justify-content-center d-color sbh-12">
-                        No Results Found!!</div>
-                    <input *ngIf="opt !== -1" type="checkbox" class="custom-control-input" [id]="opt.id+fields.key"
-                        [checked]="isChecked(opt.id)">
-                    <label *ngIf="opt !== -1" class="custom-control-label t-12 d-color" [for]="opt.id+fields.key">{{opt.name}}</label>
+            <div *ngIf="options.length > 0" #scroll (scroll)="onScroll($event)" class="overflow-auto" style="height: 150px;">
+                <div *ngFor="let opt of options" class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event);">
+                    <input *ngIf="opt !== -1" type="checkbox" class="custom-control-input" [id]="opt.id + fields.key" [checked]="isChecked(opt.id)">
+                    <label *ngIf="opt !== -1" class="custom-control-label t-12 d-color" [for]="opt.id + fields.key">{{opt.name}}</label>
                 </div>
             </div>
+            <div class="spinner text-center" *ngIf="loader">
+                <span class="spinner-border text-primary align-middle"></span>
+            </div>
+            <div *ngIf="options.length === 0 && !loader" class="d-flex align-items-center justify-content-center d-color sbh-12">
+                No Results Found</div>
         </div>
-        <button class="btn btn-primary bottom-right-submit-button btn-block mt-2" (click)="applyChanges()">Apply</button>
+        <button *ngIf="options.length > 0" class="btn btn-primary bottom-right-submit-button btn-block" (click)="applyChanges()">Apply</button>
     </ul>
 </div>

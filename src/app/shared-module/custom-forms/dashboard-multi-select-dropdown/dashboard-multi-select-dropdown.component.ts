@@ -18,40 +18,45 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   firstOption: any;
   searchText: string;
   selectedOptions = [];
-  url: string;
   dataSubscription: Subscription;
   displayText = 'All';
+  start = 0;
+  loader = false;
 
   constructor(private api: ApiService) { }
 
   ngOnInit(): void {
-    this.url = this.fields.url.concat(this.api.toQueryParams({ limit: 20 }));
     this.getData();
   }
 
   getData() {
+    let params = {};
+    params['length'] = 20;
+    params['start'] = this.start;
+    params['search'] = this.searchText;
+    let url = this.fields.url.concat(this.api.toQueryParams(params)) + '&';
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.api.getTypeHeadSearch(this.url).subscribe(result => {
-      this.options.concat(result.results);
-      this.url = result.next;
+    this.dataSubscription = this.api.getBaseURL(url).subscribe(result => {
+      this.options = [...this.options, ...result.results];
+      this.start = result.next ? (this.start + 10) : -1;
+      this.loader = false;
     });
   }
 
   search(text: string) {
-    this.url = this.fields.url.concat(this.api.toQueryParams({ limit: 20, search: text }));
+    this.searchText = text;
+    this.loader = true;
     this.options = [];
     this.getData();
   }
 
   isChecked(id: number) {
     let output = false;
-    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      const data = this.form.controls[this.fields.key].value;
-      if (data.findIndex((x: any) => x.id === id) !== -1) {
-        output = true;
-      }
+    const data = [...this.selectedOptions];
+    if (data.findIndex((x: any) => x.id === id) !== -1) {
+      output = true;
     }
     return output;
   }
@@ -67,21 +72,20 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       }
     }
     this.selectedOptions = [...data];
-    this.displayText = this.getDisplayText();
   }
 
   onScroll(event: any) {
-    console.log(event);
-    let element = this.scrollContainer.nativeElement;
+    let element = event.target;
     let atBottom = Math.round(element.scrollHeight - element.scrollTop) === element.clientHeight;
 
-    if (atBottom && this.url) {
+    if (atBottom && this.start > -1) {
       this.getData();
     }
   }
 
   applyChanges() {
     this.form.controls[this.fields.key].setValue(this.selectedOptions);
+    this.displayText = this.getDisplayText();
   }
 
   getDisplayText() {

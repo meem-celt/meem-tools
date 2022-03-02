@@ -25,7 +25,7 @@
     <div *ngIf="resultArrived && resultEmpty" class="dashboard-chart-wrapper">
         <dashboard-empty></dashboard-empty>
     </div>
-    <div *ngIf="params.report_parameters.date_range.end_date" [ngSwitch]="chartType" class="flex-grow-1 flex-shrink-1" 
+    <div [ngSwitch]="chartType" class="flex-grow-1 flex-shrink-1" 
         [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'">
         <dashboard-scorecard-chart *ngSwitchCase="'Scorecard'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" [params]="params" [paramsChanged]="paramsChanged"></dashboard-scorecard-chart>
         <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Combine" (metricsEvent)="chartMetrics = $event" [params]="params" [paramsChanged]="paramsChanged"></dashboard-line-bar-chart>
