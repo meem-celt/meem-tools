@@ -90,7 +90,7 @@ export class DashboardComponent implements OnInit {
   }
 
   getDashboard(id: string) {
-    this.service.getDashboard('id=' + id).subscribe((result: any) => {
+    this.service.getDashboard('fields=display_name,cards&id=' + id).subscribe((result: any) => {
       if (result && result.length === 1) {
         this.title = result[0]['display_name'];
         this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });

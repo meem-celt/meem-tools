@@ -786,10 +786,6 @@ export class ApiService {
     return this.http.get(this.config.dashboard + '?noPagination=true&' + params, { headers: this.headers });
   }
   
-  getAllDashboard() {
-    return this.http.get(this.config.allDashboard + '?noPagination=true', { headers: this.headers });
-  }
-  
   getLeadApprovalStatus(id,fields) {
     return this.http.get<any>(this.config.lead + id + '/?' + fields, { headers: new HttpHeaders() });
   }
