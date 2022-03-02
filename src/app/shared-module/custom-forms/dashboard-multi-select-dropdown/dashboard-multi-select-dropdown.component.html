@@ -4,7 +4,8 @@
         {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
-        <div [formGroup]="form" class="dropdown form-group" (click)="$event.stopPropagation()">
+        <div #scroll (scroll)="onScroll($event)" [formGroup]="form" class="dropdown form-group" style="height: 150px;"
+            (click)="$event.stopPropagation()">
             <div *ngIf="maxCheckAble" class="sg-color t-10 mb-2">Select a maximum of {{maxCheckAble}} options</div>
             <div class="input-group inside mb-1">
                 <div class="input-group-prepend">
@@ -26,7 +27,6 @@
                 </div>
             </div>
         </div>
-        <button class="btn btn-primary bottom-right-submit-button btn-block mt-2"
-            (click)="applyChanges();">Apply</button>
+        <button class="btn btn-primary bottom-right-submit-button btn-block mt-2" (click)="applyChanges()">Apply</button>
     </ul>
 </div>

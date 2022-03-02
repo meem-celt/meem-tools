@@ -1,5 +1,6 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -8,44 +9,91 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./dashboard-multi-select-dropdown.component.scss']
 })
 export class DashboardMutliSelectDropdownComponent implements OnInit {
+  @ViewChild('scroll') scrollContainer: ElementRef;
   @Input() fields: any;
   @Input() form: FormGroup;
   isExpanded = false;
+  data: any;
   options = [];
-  selectedOption = {};
-  labelField = 'name';
+  firstOption: any;
+  searchText: string;
+  selectedOptions = [];
+  url: string;
+  dataSubscription: Subscription;
+  displayText = 'All';
 
   constructor(private api: ApiService) { }
 
   ngOnInit(): void {
-    if (this.fields.metaData && this.fields.metaData['labelField']) {
-      this.labelField = this.fields.metaData['labelField'];
-    }
-    this.getOptions();
+    this.url = this.fields.url.concat(this.api.toQueryParams({ limit: 20 }));
+    this.getData();
   }
 
-  getOptions() {
-    this.api.getBaseURL(this.fields.url).subscribe(result => {
-      if (result) {
-        this.options = [...result]
-        this.setDefaultValue();
-      }
+  getData() {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.api.getTypeHeadSearch(this.url).subscribe(result => {
+      this.options.concat(result.results);
+      this.url = result.next;
     });
   }
 
-  setDefaultValue() {
-    if (this.fields.metaData['defaultValue']) {
-      let defaultValue = this.options.find(el => el[this.labelField] == this.fields.metaData['defaultValue']);
-      if (defaultValue) {
-        this.selectedOption = defaultValue;
-        this.form.controls[this.fields.key].setValue(defaultValue);
+  search(text: string) {
+    this.url = this.fields.url.concat(this.api.toQueryParams({ limit: 20, search: text }));
+    this.options = [];
+    this.getData();
+  }
+
+  isChecked(id: number) {
+    let output = false;
+    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
+      const data = this.form.controls[this.fields.key].value;
+      if (data.findIndex((x: any) => x.id === id) !== -1) {
+        output = true;
       }
+    }
+    return output;
+  }
+
+  setValue(opt: any, event: any) {
+    let data = [...this.selectedOptions];
+    if (event.target.checked) {
+      data.push(opt);
+    } else {
+      let index = data.findIndex(x => x.id === opt.id);
+      if (index > -1) {
+        data.splice(index, 1);
+      }
+    }
+    this.selectedOptions = [...data];
+    this.displayText = this.getDisplayText();
+  }
+
+  onScroll(event: any) {
+    console.log(event);
+    let element = this.scrollContainer.nativeElement;
+    let atBottom = Math.round(element.scrollHeight - element.scrollTop) === element.clientHeight;
+
+    if (atBottom && this.url) {
+      this.getData();
     }
   }
 
-  handleOptionChange(option: any) {
-    this.isExpanded = false;
-    this.selectedOption = option;
-    this.form.controls[this.fields.key].setValue(option);
+  applyChanges() {
+    this.form.controls[this.fields.key].setValue(this.selectedOptions);
+  }
+
+  getDisplayText() {
+    let values = this.form.controls[this.fields.key].value;
+    if (values && values.length > 0) {
+      if (values.length === 1) {
+        return values[0]['name'];
+      } else if (values.length > 1) {
+        return `${values.length} options selected`;
+      }
+    } else {
+      return 'All';
+    }
   }
 }

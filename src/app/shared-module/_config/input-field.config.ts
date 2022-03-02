@@ -34,6 +34,7 @@ export namespace InputFieldConfig {
     export const checkbox:string = 'checkbox';
     export const percentageCalculator = 'percentageCalculator';
     export const dashboardDropdown = 'dashboardDropdown';
+    export const dashboardMultiSelectDropdown = 'dashboardMultiSelectDropdown';
     export const weekArray = [
         {
           id: 0,
