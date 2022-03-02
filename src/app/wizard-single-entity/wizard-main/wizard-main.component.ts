@@ -352,8 +352,8 @@ export class WizardMainComponent implements OnInit {
         }
       } else {
         if (metaDataURL) {
-          successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'].replace('created', 'duplicated') : `${this.wizardTitle} created successfully`;
-          errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'].replace('created', 'duplicated') : `${this.wizardTitle} could not be created`;
+          successMessage = metaDataURL.hasOwnProperty('successMessage') ? metaDataURL['successMessage'] : `${this.wizardTitle} created successfully`;
+          errorMessage = metaDataURL.hasOwnProperty('errorMessage') ? metaDataURL['errorMessage'] : `${this.wizardTitle} could not be created`;
         } else {
           successMessage = `${this.wizardTitle} created successfully`;
           errorMessage = `${this.wizardTitle} could not be created`;
