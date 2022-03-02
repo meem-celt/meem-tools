@@ -630,7 +630,7 @@ export class ApiService {
   }
 
   getDocumentsArraySupporting(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,document,documentName,created_date', { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,document,documentName,created_date,source__name', { headers: this.headers });
   }
 
   uploadDocuments(url, params) {
@@ -726,7 +726,7 @@ export class ApiService {
   }
 
   getAllGenericDocs(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/', { headers: new HttpHeaders() });
+    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/?depth=1', { headers: new HttpHeaders() });
   }
 
   uploadGenericDocs(url, id, data) {
