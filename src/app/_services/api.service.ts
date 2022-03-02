@@ -727,7 +727,7 @@ export class ApiService {
   }
 
   getAllGenericDocs(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/?depth=2', { headers: new HttpHeaders() });
+    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/?depth=1', { headers: new HttpHeaders() });
   }
 
   uploadGenericDocs(url, id, data) {
