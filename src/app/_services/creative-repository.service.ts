@@ -79,8 +79,6 @@ export class CreativeRepositoryService {
 
     //Edit Creative
     if (formData['id']) { 
-      if (formData['id']) {
-    if (formData['id']) { 
         if (submissionData?.type?.key === 'image' || submissionData?.type?.key === 'video') {
             if (file.file) {
                 form.append('file', file.file);
