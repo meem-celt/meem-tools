@@ -5,6 +5,7 @@ export namespace InputFieldConfig {
     export const tag: string = 'tag';
     export const datepickerRange: string = 'datepickerRange';
     export const textbox: string = 'textbox';
+    export const textboxEditor: string = 'textboxEditor';
     export const simpleDropDown: string = 'simpleDropDown';
     export const singleDatePicker: string = 'singleDatePicker';
     export const singleDatePickerWithTimePicker: string = 'singleDatePickerWithTimePicker';

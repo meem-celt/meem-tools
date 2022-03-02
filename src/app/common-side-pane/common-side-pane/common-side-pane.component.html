@@ -1,4 +1,4 @@
 <div class="h-100" style="overflow: hidden;" [ngSwitch]="paneType" backdrop (clickBackDrop)="close()">
     <app-revenue-reconcilation-pane *ngSwitchCase="DatatableConfig.REVENUEPANE" [parameters]="paneData" (closePane)="close()"></app-revenue-reconcilation-pane>
-    <app-history-pane  *ngSwitchCase="DatatableConfig.HISTORYPANE" (closePane)="close()"></app-history-pane>
+    <app-history-pane [expandSidePane]="expandSidePane"  *ngSwitchCase="DatatableConfig.HISTORYPANE" (closePane)="close()"></app-history-pane>
 </div>

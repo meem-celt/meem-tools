@@ -1,16 +1,19 @@
-import { ChangeDetectorRef, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
+import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-history-pane',
   templateUrl: './history-pane.component.html',
-  styleUrls: ['./history-pane.component.scss']
 })
 export class HistoryPaneComponent implements OnInit {
   @Output() public closePane = new EventEmitter<boolean>();
+  @Input() expandSidePane: boolean;
+  search: Subject<any> = new Subject();
   currentBreadCrumb: any;
   detailsData: any;
   loaded = false;
@@ -19,12 +22,25 @@ export class HistoryPaneComponent implements OnInit {
   buttonConfigs: any;
   activeUrl: string;
   urlId: string;
+  globalName:string;
+  //search
+  dataTableSearch = false;
+  searchUrl: string;
+  darkBackground = false;
+  searchShowable: boolean = false;
+  searchValue: string = '';
+  searchFields: string = '';
+  searchInput = false;
+  globalSearchTerm:string='';
   constructor(private router: Router,
-    private pageConfig: PageComponentActionsService,
+    private service: ApiService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
       [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
       this.getPageConfig(); 
+      this.search.pipe(debounceTime(500)).subscribe(searchTextValue => {
+          this.globalSearchTerm = searchTextValue;
+      });
   }
 
   ngOnInit(): void {
@@ -39,8 +55,18 @@ export class HistoryPaneComponent implements OnInit {
     this.closePane.emit(false);
   }
 
+  onValueChanges(e: any) {
+    this.search.next(e.target.value);
+  } 
+
+  enableGlobalSearch(event){
+    if(event.hasOwnProperty('enableSearch')){
+      this.searchShowable = event.enableSearch;
+    }
+  }
+
   setDetailsData(event: any) {
-    if(event){
+    if (event) {
       event['type'] = event['type'] === 'Order' ? 'campaign' : event['type'];
       this.detailsData = event;
       this.isGlobal = false;
@@ -60,7 +86,17 @@ export class HistoryPaneComponent implements OnInit {
       delete this.detailsData['isShowErrorLogData'];
       this.detailsData['isShowDetailsData'] = true;
     }
-    this.currentBreadCrumb = this.detailsData;
+    if(!currentData['content_type_id'] && currentData.hasOwnProperty('url')){
+      let url = currentData['url'] + currentData['id'] + '/' + '?fields=id,content_type_id,content_type_name';
+      this.service.getBaseURL(url).subscribe(result => {
+        this.detailsData['content_type_id'] = result['content_type_id'];
+        this.detailsData['content_type_name'] = result['content_type_name'];
+        this.currentBreadCrumb = this.detailsData;
+      });
+    }else{
+      this.detailsData['content_type_id'] = currentData['content_type_id'];
+      this.currentBreadCrumb = this.detailsData;
+    }
   }
 
   goBack() {
@@ -71,6 +107,7 @@ export class HistoryPaneComponent implements OnInit {
   getPageConfig() {
     this.dataShare.getToggleCommonSidePaneState().subscribe(res => {
       if (res && res['isOpened']) {
+        this.globalName = res['globalName']
         this.isGlobal = res['globalUrl'];
         let config = res['config'];
         this.buttonConfigs = res['config'];

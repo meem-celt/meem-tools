@@ -122,6 +122,8 @@ export class FormUtilService {
             case 'routeLink':
                 this.router.navigateByUrl(config.redirectionURL);
                 break;
+            case 'simulationModal':
+                this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } });    
             default:
                 break;
         }

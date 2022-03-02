@@ -29,8 +29,10 @@ import { ContextualLevelPushHistoryComponent } from '../common-side-pane/history
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
 import { HistoryTabsComponent } from '../common-side-pane/history-side-pane/history-pane/history-tabs/history-tabs.component';
-import { DetailViewComponent } from './history-side-pane/history-pane/detail-view/detail-view.component';
+
 import { DashboardModule } from '../dashboard-module/dashboard.module';
+import { CommentsComponent } from './history-side-pane/history-pane/comments/comments.component';
+import { DetailViewComponent } from './history-side-pane/history-pane/detail-view/detail-view.component';
 import { GlobalViewComponent } from './history-side-pane/history-pane/global-view/global-view.component';
 
 @NgModule({
@@ -48,7 +50,8 @@ import { GlobalViewComponent } from './history-side-pane/history-pane/global-vie
     ContextualLevelPushHistoryComponent, 
     HistoryTabsComponent, 
     GlobalViewComponent, 
-    DetailViewComponent],
+    DetailViewComponent, 
+    CommentsComponent],
   imports: [
     CommonModule,
     RouterModule,

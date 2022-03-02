@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Http, URLSearchParams } from '@angular/http'
 import { AppConfig } from '../app.config';
 
 import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
@@ -101,10 +100,10 @@ export class ApiService {
   }
 
   getLeadCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget,content_type_name,content_type_id', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type', { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type,content_type_name,content_type_id', { headers: this.headers });
   }
 
   getLineItemnCountByLeadId(id): Observable<any> {
@@ -891,10 +890,49 @@ export class ApiService {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
   }
 
-  getResponseByUrl(url: string){
-    return this.http.get<any>( this.config.baseUrl + url, { headers: this.headers });
+  addGenericComment(data: any) {
+    return this.http.post<any>(this.config.genericComments, data, { headers: this.headers });
+  }
+  getSimulationData(data) {
+    return this.http.get<any>(this.config.voodoo + 'forecasting/?id=' + data + '&depth=2&', { headers: this.headers });
   }
 
+  createSimulation(data) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/', data, { headers: this.headers });
+  }
+
+  getSimulationMetricData(params) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/metrics/', params, { headers: this.headers });
+  }
+
+  getSimulationMetricDataForDownload(params) {
+    let headers = new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Accept': '*/*'
+    });
+    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/metrics/', params, { headers, responseType: 'blob' as 'json' });
+  }
+
+  setSimulationForecastTargeting(id, params) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecast/', params, { headers: this.headers });
+  }
+
+  getSimulationForecastTargeting(id) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecasts/', { headers: this.headers });
+  }
+
+  getForecastingDimension(fields) {
+    return this.http.get<any>(this.config.voodoo + 'forecastingDimensions/?' + fields , { headers: this.headers });
+  }
+  
+  getAdServer(fields) {
+    return this.http.get<any>(this.config.core + '/adServer/?' + fields , { headers: this.headers });
+  }
+
+  deleteComment(id: string) {
+    return this.http.delete(this.config.genericComments + id + '/', { headers: this.headers });
+  }
+  
   lineItemMergeAPI(lineItemId, params = {}) {
     return this.http.get<any>(this.config.lineItem + lineItemId.toString() + '/mergeTargeting/?' + this.toQueryParams(params) , { headers: this.headers });
   }

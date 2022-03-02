@@ -28,7 +28,8 @@ export class HeaderComponent implements OnInit {
   dashboardConfig = [];
   currentUrl = '';
   toolsPages = ['/revenueDrilldown', '/tickets', '/packages', '/simulation', '/creativeRepository'];
-
+  redirectURLConfig = [];
+  
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     public router: Router,
@@ -56,6 +57,7 @@ export class HeaderComponent implements OnInit {
     this.getDashboardConfig();
     this.getUserDetails();
     this.getCreateButtonConfig();
+    this.getRedirectButtonConfig();
   }
 
   getUserDetails() {
@@ -100,9 +102,27 @@ export class HeaderComponent implements OnInit {
       }
     });
   }
+  
+  /* To redirect to old modules from Phoenix */
+  getRedirectButtonConfig() {
+    this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.redirectURLConfig = buttonConfig;
+        } else {
+          this.redirectURLConfig = [];
+        }
+      }
+    });
+  }
 
   openDashboard(dashboardID: string) {
     this.router.navigateByUrl('/dashboard/' + dashboardID);
+  }
+  
+  openRedirectURL(url) {
+    window.open(this.config.baseUrl + url, '_blank');
   }
 
   openCreateWizard(config) {
