@@ -87,8 +87,7 @@ export class FillRateWidgetComponent implements OnInit {
     if (this.isYearly) {
       this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
     } else {
-      // this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
-      this.params += '&month=' + '2022-01-01';
+      this.params += '&month=' + Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
     }
   }
 
