@@ -20,6 +20,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges {
   @Input() type: string;
   @Input() params: any;
   @Input() paramsChanged: number;
+  @Input() globalFilterMixpanel: any;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -92,6 +93,6 @@ export class ScorecardChartComponent implements OnInit, OnChanges {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime);
+    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
   }
 }

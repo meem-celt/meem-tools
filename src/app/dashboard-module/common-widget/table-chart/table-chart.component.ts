@@ -16,10 +16,12 @@ export class TableChartComponent implements OnChanges {
   @Input() type: string;
   @Input() params: any;
   @Input() paramsChanged: number;
+  @Input() globalFilterMixpanel: any;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
   tableValue: any;
+  offset = 0;
 
   // Mixpanel
   startTime: number;
@@ -32,27 +34,54 @@ export class TableChartComponent implements OnChanges {
       this.resultArrived = false;
       this.resultsArrivedEvent.emit(false);
       if (this.params.report_parameters.date_range.end_date) {
+        this.tableValue = [];
+        this.offset = 0;
         this.getData();
       }
     }
   }
 
-  getData() {
+  async getData() {
     this.startTime = new Date().getTime();
-    this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
-      if (result.length > 1) {
-        this.tableValue = result;
-        let nullValue = this.tableValue.findIndex(el => el[this.cardData.dimension] == null);
-        if (nullValue > -1) {
-          this.tableValue.splice(nullValue, 1);
-        }
-        this.resultsArrived(false);
-      } else {
-        this.resultsArrived(true);
+    let empty = await this.getTableData();
+    this.resultsArrived(empty);
+  }
+
+  async getTableData(): Promise<boolean> {
+    let empty = true;
+    let params = Object.assign({}, this.params);
+    Object.assign(params.report_parameters, {
+      'meta_in_response': true,
+      'pagination': {
+        'limit': 20,
+        'offset': this.offset
       }
-    }, error => {
-      this.resultsArrived(true);
     });
+    await this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).toPromise().then(result => {
+      this.tableValue = [...this.tableValue, ...result.results];
+      let nullValue = this.tableValue.findIndex((el: any) => el[this.cardData.dimension] == null);
+      if (nullValue > -1) {
+        this.tableValue.splice(nullValue, 1);
+      }
+      if (!result.next) {
+        this.offset = -1;
+      }
+      if (this.tableValue.length > 0) {
+        empty = false;
+      }
+    });
+
+    return empty;
+  }
+
+  onScroll(event: any) {
+    let element = event.target;
+    let atBottom = Math.round(element.scrollHeight - element.scrollTop) === element.clientHeight;
+
+    if (atBottom && this.offset > -1) {
+      this.offset += 20;
+      this.getTableData();
+    }
   }
 
   resultsArrived(empty: boolean) {
@@ -67,6 +96,6 @@ export class TableChartComponent implements OnChanges {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime);
+    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
   }
 }

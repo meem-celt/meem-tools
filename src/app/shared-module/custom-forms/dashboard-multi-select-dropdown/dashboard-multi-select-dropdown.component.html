@@ -14,7 +14,7 @@
                 <input class="form-control t-10 pl-0" type="text" [placeholder]="fields.placeHolder"
                     (input)="search($event.target.value)" appFieldFocus>
             </div>
-            <div *ngIf="options.length > 0" #scroll (scroll)="onScroll($event)" class="overflow-auto" style="height: 150px;">
+            <div *ngIf="options.length > 0" (scroll)="onScroll($event)" class="overflow-auto" style="height: 150px;">
                 <div *ngFor="let opt of options" class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event);">
                     <input *ngIf="opt !== -1" type="checkbox" class="custom-control-input" [id]="opt.id + fields.key" [checked]="isChecked(opt.id)">
                     <label *ngIf="opt !== -1" class="custom-control-label t-12 d-color" [for]="opt.id + fields.key">{{opt.name}}</label>
