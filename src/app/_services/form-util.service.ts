@@ -88,7 +88,7 @@ export class FormUtilService {
                 break;
             case 'creativesRepositoryModal':
                 this.modalService.show(CreativesRepositoryModalComponent, {
-                    id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
+                    id: 12, class: 'modal-dialog-centered modal-md creatives-repository-modal-width',
                     ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: config?.meta?.creativeType,  creativeId: id || ''}
                 });
                 break;

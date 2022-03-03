@@ -84,7 +84,7 @@ export class CreativeRepositoryPaneComponent {
 
   openEditPaneTrigger() {
     this.modalService.show(CreativesRepositoryModalComponent, {
-      id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
+      id: 12, class: 'modal-dialog-centered modal-md creatives-repository-modal-width',
       ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: "", creativeId: this.creativeId}
   });
   }
