@@ -286,7 +286,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
-  getContentValue(content,size:any) {
+  getContentValue(content,size:number = 15) {
     let currentValue: any,truncatedText: string;
     currentValue = content;
     if (currentValue && currentValue.length > size) {
