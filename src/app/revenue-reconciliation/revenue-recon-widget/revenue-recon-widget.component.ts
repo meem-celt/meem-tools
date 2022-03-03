@@ -30,7 +30,7 @@ export class RevenueReconWidget {
 
     if (changes.filters && changes.filters.currentValue && changes.filters.currentValue && !this.internalFilter) {
       if (this.enableFilter) {
-        let filters = changes.filters.currentValue;
+        let filters = Object.assign({},changes.filters.currentValue);
         if (Object.keys(filters).length > 0 && JSON.stringify(this.prevFilter) !== JSON.stringify(filters)) {
           this.prevFilter = filters;
           this.loaded = false;

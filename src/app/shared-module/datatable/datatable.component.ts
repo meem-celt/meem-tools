@@ -44,7 +44,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() darkBackground = true;
   @Input() currentTab;
   @Input() simulationData;
-
+  @Input() filterKeys;
   @Input() downloadUrl: string;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
@@ -245,22 +245,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.table.recalculate();
       this.table.recalculateColumns();
     }
-    
   }
 
-  reloadDataTable(event,id) {
+  reloadDataTable(event) {
     if (this.externalParams) {
       this.internalFilter = true;
       if (this.filters) {
-        this.filters['id'] = id;
-        this.filterParams.emit(this.filters);
         Object.entries(this.filters).forEach(([key, value]) => {
-          if (key !== "search" && key !== 'month' && key !== 'search_fields') {
-            delete this.filters[key];
-          }
+          this.filterKeys.find(ele => {
+            if (ele.key == key && typeof value === 'object') {
+              delete this.filters[key];
+              this.filters[key] = value[ele.filter]
+            }
+          });
         })
       }
       this.datas = [];
+      this.fetch(0);
     } else {
       this.fetch(event);
     }
@@ -496,7 +497,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
           this.loaded = true;
 
-          if (this.externalDatatableFilterParams) {
+          if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length>0) {
             this.fetch(0);
           } else {
             this.fetch(this.offset);
@@ -633,6 +634,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       if (this.dTMeta && this.dTMeta['isPostApi']) {
         if (this.externalParams && this.dTMeta.hasOwnProperty('pagination') && !this.dTMeta['pagination']) {
+          delete this.externalParams['report_parameters']['download'];
           if (this.datas.length == 0) {
             if(Object.keys(this.filters).length>0){
               this.tableApiURL = this.tableApiURL + '&';

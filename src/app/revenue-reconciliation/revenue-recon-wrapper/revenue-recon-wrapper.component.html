@@ -3,8 +3,7 @@
         <revenue-recon-widget [internalFilter]="internalFilter" [filters]="filters" [metaData]="metaData"></revenue-recon-widget>
     </div>
     <div class="bottom-half mx-0 p-0 mt-4 ml-5" style="width: 94%;" id="tabs" appBottomHalf>
-        <app-tabs *ngIf="tabConfig" [filters]="filters"  [externalTabConfig]="tabConfig" [externalParams]="params" [darkBackground]="true" 
-             [limit]="limit || 10"
-            (searchText)="filterSearchTextData($event)" (filterParams)="getFilterData($event)"></app-tabs>
+        <app-tabs *ngIf="tabConfig" [filterKeys]="filterKeys" [filters]="filters"  [externalTabConfig]="tabConfig" [externalParams]="params" [darkBackground]="true" 
+             [limit]="limit || 10" (searchText)="filterSearchTextData($event)"></app-tabs>
     </div>
 </div>

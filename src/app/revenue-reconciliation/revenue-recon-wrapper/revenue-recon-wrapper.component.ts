@@ -89,39 +89,8 @@ export class RevenueReconWrapperComponent implements OnInit {
           this.filterKeys = result[0].meta['filterKeys'];
         }
       }
-
       this.filters['month'] = start_date
       this.tabConfig = result;
     });
-  }
-
-  getFilterData(event: any) {
-    let filter = {}, enableFilter = false;
-    if (this.dataTableId == event.id) {
-      enableFilter = true;
-    }
-    this.dataTableId = event.id;
-    delete event['id'];
-    if (Object.keys(event).length > 0) {
-      this.internalFilter = true;
-      this.prevFilters = Object.assign({},this.filters);
-      Object.entries(event).forEach(([key, value]) => {
-        if (key == 'month') {
-          this.updateParams(event['month']);
-        } else if (key !== 'search' && key !== 'search_fields') {
-          this.filterKeys.find(ele => {
-            if (ele.key == key) {
-              filter[key] = value[ele.filter];
-            }
-          });
-        }
-      })
-      this.filters = Object.assign({},filter);
-    } else {
-      if (this.prevFilters && Object.keys(this.prevFilters).length > 0 && enableFilter) {
-        this.filters = Object.assign({},filter);
-        this.prevFilters = {};
-      }
-    }
   }
 }

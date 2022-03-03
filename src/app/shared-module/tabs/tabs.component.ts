@@ -43,6 +43,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public isSimulationTargeting: Boolean = false;
   @Input() public simulationData;
   @Input() public currentTabOnLoad;
+  @Input() public filterKeys;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
@@ -191,13 +192,13 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if(changes.hasOwnProperty('externalTabConfig') && changes.externalTabConfig.currentValue!== undefined) {
       this.rowCount = {};
       this.dynamicTabData = [];
-      this.datatableFilterParams = this.filters;
+      this.datatableFilterParams = Object.assign({},this.filters);
       this.result = changes.externalTabConfig.currentValue;
       this.getTabContainerWidth();
     }
 
     if(changes.hasOwnProperty('filters')) {
-      this.datatableFilterParams = this.filters;
+      this.datatableFilterParams = Object.assign({},this.filters);
       this.getTabContainerWidth();
     }
 

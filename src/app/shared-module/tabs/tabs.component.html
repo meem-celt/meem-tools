@@ -33,7 +33,7 @@
 <span [ngSwitch]="activeControlType">
     <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" 
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
-        [datatableFilterParams] = "datatableFilterParams" [minHeight]="minHeight" [limit]="limit" 
+        [datatableFilterParams] = "datatableFilterParams" [filterKeys]="filterKeys" [minHeight]="minHeight" [limit]="limit" 
         [darkBackground]="darkBackground" [externalParams]="externalParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
         (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)" 
         (searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)"
