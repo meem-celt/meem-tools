@@ -3,7 +3,7 @@
         <span class="sb-color bdw-color pr-4" [style.width.%]="100 / (this.cardData.metrics.length + 1)">{{ this.cardData.chart_meta['dimensionHeader'] }}</span>
         <span *ngFor="let metric of this.cardData.metrics" class="sb-color bdw-color" [style.width.%]="100 / (this.cardData.metrics.length + 1)">{{ metric.name }}</span>
     </div>
-    <div class="d-flex flex-column overflow-y-auto" [style.height.px]="(this.cardData.height * 108) - 20 - 50">
+    <div class="d-flex flex-column overflow-y-auto" [style.height.px]="(this.cardData.height * 108) - 20 - 100">
         <div *ngFor="let row of tableValue" class="table-row d-flex">
             <span class="pr-4" [style.width.%]="100 / (this.cardData.metrics.length + 1)">{{ row[this.cardData.dimension] }}</span>
             <span *ngFor="let metric of this.cardData.metrics" [style.width.%]="100 / (this.cardData.metrics.length + 1)">{{ row[metric.key + '__sum'] | numberFormat }}</span>
