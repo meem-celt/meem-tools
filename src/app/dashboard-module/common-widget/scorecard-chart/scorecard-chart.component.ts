@@ -1,36 +1,31 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, addYears, startOfYear, endOfYear } from 'date-fns';
+import { toDate, addYears, startOfYear } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Subscription } from 'rxjs';
 
 @Component({
-  selector: 'app-scorecard-chart',
+  selector: 'dashboard-scorecard-chart',
   templateUrl: './scorecard-chart.component.html'
 })
-export class ScorecardChartComponent implements OnInit {
+export class ScorecardChartComponent implements OnInit, OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
   @Input() cardData: any;
   @Input() type: string;
+  @Input() params: any;
+  @Input() paramsChanged: number;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
   mainValue: string;
   subValue: number;
-  params = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'metrics': []
-    }
-  };
+  dataSubscription: Subscription;
 
   // Mixpanel
   startTime: number;
@@ -44,21 +39,24 @@ export class ScorecardChartComponent implements OnInit {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-    let metrics = [];
-    this.cardData.metrics.forEach((element: any) => {
-      metrics.push(element.key);
-    });
-    this.params.report_parameters.metrics = [...metrics];
-    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -2)))).split('T')[0];
-    this.params.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(endOfYear(addYears(new Date(), -2)))).split('T')[0];
-    this.getData();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.paramsChanged) {
+      this.resultArrived = false;
+      this.resultsArrivedEvent.emit(false);
+      if (this.params.report_parameters.date_range.end_date) {
+        this.getData();
+      }
+    }
   }
 
   getData() {
     this.startTime = new Date().getTime();
-    this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
-    this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       result = result[0];
       let value = NumberFormat.nFormatter((result[this.cardData.metrics[0].key + '__sum'] ? result[this.cardData.metrics[0].key + '__sum'] : 0), 2, this.currencyFormat);
       this.mainValue = value['value'] + ' ' + value['symbol'];
@@ -79,7 +77,6 @@ export class ScorecardChartComponent implements OnInit {
       let currentYearValue = result[0][this.cardData.metrics[0].key + '__sum'] ? result[0][this.cardData.metrics[0].key + '__sum'] : 0;
       let previousYearValue = result[1][this.cardData.metrics[0].key + '__sum'] ? result[1][this.cardData.metrics[0].key + '__sum'] : 0;
       this.subValue = (previousYearValue == 0 ? 0 : parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2)));
-
     });
   }
 

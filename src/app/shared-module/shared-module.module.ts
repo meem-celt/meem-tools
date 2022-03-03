@@ -145,6 +145,7 @@ import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticke
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
+import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -165,7 +166,12 @@ import { CreativesListComponent } from '../shared-module/creatives/creatives-lis
 import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
 import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 
+import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
+import { ChartistModule } from 'ng-chartist';
+import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
+import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -295,6 +301,7 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     CheckboxComponent,
     PercentageCalculatorComponent,
     DashboardDropdownComponent,
+    DashboardMutliSelectDropdownComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,
@@ -311,7 +318,11 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     MetaDataGridComponent,
     GridContainerComponent,
     FormatTimeDifferencePipe,
-    IconHtmlPipe
+    IconHtmlPipe,
+    TextBoxEditorComponent,
+    DatatableChartComponent,
+    ChartDetailsComponent,
+    StackBarChartComponent
   ],
   imports: [
     CommonModule,
@@ -328,7 +339,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     TimepickerModule.forRoot(),
     RouterModule,
     TooltipModule.forRoot(),
-    AccordionModule.forRoot()
+    AccordionModule.forRoot(),
+    ChartistModule
   ],
   exports: [
     TabsComponent,

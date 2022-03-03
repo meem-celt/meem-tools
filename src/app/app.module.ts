@@ -68,8 +68,9 @@ import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-e
 import { ParentComponent } from './parent/parent.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
+import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
-import { NgxEchartsModule } from 'ngx-echarts';
+import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 
 @NgModule({
   declarations: [
@@ -92,7 +93,8 @@ import { NgxEchartsModule } from 'ngx-echarts';
     FooterComponent,
     SidePaneCommonComponent,
     ParentComponent,
-    ChangeHistoryButtonComponent
+    ChangeHistoryButtonComponent,
+    CommentButtonComponent
   ],
   imports: [
     BrowserModule,
@@ -119,11 +121,9 @@ import { NgxEchartsModule } from 'ngx-echarts';
     CoreModule,
     WizardSingleEntityModule,
     LoaderModule,
+    SimulationModule,
     CommonSidePaneModule,
-    GlobalModule,
-    NgxEchartsModule.forRoot({
-      echarts: () => import('echarts')
-    })
+    GlobalModule
   ],
   providers: [
     ApiService,

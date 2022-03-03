@@ -95,16 +95,20 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
       }
+      let keys = this.fields.map(field => field.key);
       this.form = this.fieldCS.toFormGroup([]);
       this.fields = [];
       this.formFieldOrderingState = [];
       this.deleteKeys = [];
-      this.formFieldOrderingState = [];
-      this.dynamicSubscriptions = [];
+      this.removeDynamicSubscriptions(keys);
+      this.removePreviousValues(keys);
       this.formsLoaded = {};
       this.firstLoad = true;
       if (this.formValidSubscription) {
         this.formValidSubscription.unsubscribe();
+      }
+      if (this.formValueSubscription) {
+        this.formValueSubscription.unsubscribe();
       }
       this.formAPI = undefined;
       this.formsLoaded[this.formName] = false;
@@ -130,16 +134,20 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
       }
       this.formName = changes.formName.currentValue;
+      let keys = this.fields.map(field => field.key);
       this.form = this.fieldCS.toFormGroup([]);
       this.fields = [];
       this.formFieldOrderingState = [];
       this.deleteKeys = [];
-      this.formFieldOrderingState = [];
-      this.dynamicSubscriptions = [];
+      this.removeDynamicSubscriptions(keys);
+      this.removePreviousValues(keys);
       this.formsLoaded = {};
       this.firstLoad = true;
       if (this.formValidSubscription) {
         this.formValidSubscription.unsubscribe();
+      }
+      if (this.formValueSubscription) {
+        this.formValueSubscription.unsubscribe();
       }
       this.formAPI = undefined;
       this.formsLoaded[this.formName] = false;

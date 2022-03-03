@@ -1,13 +1,13 @@
-<div class="mr-1 loadingAnim" *ngIf="gloabalData && gloabalData.length >= 0 && loaded"
+<div class="mr-1 loadingAnim" *ngIf="globalData && globalData.length >= 0 && loaded"
     id="global-history-scroll" class="global-history-scroll" (scroll)="scroll()">
     <div>
       <div #{{data.object_id}} class="d-flex flex-row px-4 align-items-center justify-content-between cursor history"
         (click)="onClick(data, objectType)"
-        *ngFor="let data of gloabalData;let i=index" style="min-height: 82px;">
+        *ngFor="let data of globalData;let i=index" style="min-height: 82px;">
         <div class="d-flex flex-row align-items-center justify-content-between">
           <span [innerHTML]="objectType | iconHtml : 'ic-24 cg-color px-2'" class="pr-4"></span>
           <div class="row d-flex flex-column">
-            <div class="sbh-14 d-color  history-name" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false"
+            <div *ngIf="data.name" class="sbh-14 d-color" style="min-width: 250px;" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false"
               appEllipses>{{ data.name }}</div>
             <div class="sbh-10 d-color mt-2 op-5">
               <span class="text-uppercase">{{objectType}}</span> |
@@ -25,7 +25,7 @@
         </div>
       </div>
     </div>
-    <div *ngIf="gloabalData && gloabalData.length > 0"
+    <div *ngIf="globalData && globalData.length > 0"
       class="text-center shb-14 text-uppercase blue-haze-color my-4">
       <span *ngIf="!scrollLoader">End of the List</span>
       <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;"
@@ -33,7 +33,7 @@
         <span class="sr-only">Loading...</span>
       </div>
     </div>
-    <div *ngIf="gloabalData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
+    <div *ngIf="globalData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
       History To Be Displayed</div>
   </div>
   

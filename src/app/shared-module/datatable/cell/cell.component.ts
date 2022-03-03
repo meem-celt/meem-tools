@@ -188,7 +188,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         }
       } else {
-        this.cell.nativeElement.innerHTML = this.text ? this.text : '-';
+        this.cell.nativeElement.innerHTML = this.text.toString() ? this.text : '-';
         this.truncatedText = undefined;
       }
       this.isUpdated = true;

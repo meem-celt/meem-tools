@@ -18,6 +18,7 @@ export class InputFieldsComponent implements OnInit {
   @Input() orientation = 'vertical';
   @Input() theme = 'light';
   preselect: any;
+  @Input() reset: boolean;
   isHidden = false;
   isRemoved = false;
 
@@ -61,7 +62,7 @@ export class InputFieldsComponent implements OnInit {
       }
     }
   }
-
+  
   get isValid() {
     return this.form.controls[this.fields.key].valid;
   }

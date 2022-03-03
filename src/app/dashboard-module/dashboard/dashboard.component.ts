@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit } from '@angular/core';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { GridStack } from 'gridstack';
 import 'gridstack/dist/h5/gridstack-dd-native';
 import { Subscription } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-dashboard',
@@ -27,14 +28,25 @@ export class DashboardComponent implements OnInit {
     animate: false
   };
   routeSubscription: Subscription;
+  globalFilterSubscription: Subscription;
+  globalFilter: any;
+  globalFilterChanged = 0;
 
   constructor(private route: ActivatedRoute,
     private breadcrumbService: BreadcrumbService,
     private service: ApiService,
     private router: Router,
-    private dataShare: DataShareService) { }
+    private dataShare: DataShareService,
+    private zone: NgZone
+  ) { }
 
   ngOnInit() {
+    this.globalFilterSubscription = this.dataShare.getGlobalFilter().subscribe(result => {
+      if (result && !Utility.deepEqual(this.globalFilter, result)) {
+        this.globalFilter = result;
+        this.globalFilterChanged++;
+      }
+    });
     this.routeSubscription = this.route.params.subscribe(params => {
       let id = params['id'];
 
@@ -80,20 +92,20 @@ export class DashboardComponent implements OnInit {
   }
 
   getDashboard(id: string) {
-    this.service.getDashboard('id=' + id).subscribe((result: any) => {
+    this.service.getDashboard('fields=display_name,cards&id=' + id).subscribe((result: any) => {
       if (result && result.length === 1) {
+        this.title = result[0]['display_name'];
+        this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
+        this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
         if (this.gridstackRef) {
           this.gridstackRef.destroy(false);
           this.initialLoad = false;
         }
-        this.title = result[0]['display_name'];
         this.serializedData = result[0]['cards'];
         this.newSerializedData = result[0]['cards'];
-        this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
-        this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
         
         setTimeout(() => {
-          this.gridstackRef = GridStack.init(this.options);
+          this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));
           this.initialLoad = true;
         }, 250);
       }
@@ -105,6 +117,7 @@ export class DashboardComponent implements OnInit {
     for (let i = 0; i < tooltip.length; i++) {
       tooltip[i].remove();
     }
+    this.globalFilterSubscription.unsubscribe();
     this.routeSubscription.unsubscribe();
     this.dataShare.toggleErrorHandlingVisible(false);
   }

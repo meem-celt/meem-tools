@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
-  selector: 'app-custom-chart',
+  selector: 'dashboard-custom-chart',
   templateUrl: './custom-chart.component.html'
 })
 export class CustomChartComponent {

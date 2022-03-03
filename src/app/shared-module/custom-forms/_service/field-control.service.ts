@@ -34,9 +34,11 @@ import { ContactField } from '../contact-field/contact-field';
 import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
 import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown-field';
+import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown-field';
 import { format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
+import { TextboxEditorField } from '../text-box-editor/textBoxEditor-field';
 
 @Injectable()
 export class FieldControlService {
@@ -133,6 +135,9 @@ export class FieldControlService {
       case (InputFieldConfig.textbox):
         control = new TextboxField(field);
         break;
+      case (InputFieldConfig.textboxEditor):
+        control = new TextboxEditorField(field);
+        break;
       case (InputFieldConfig.datepickerRange):
         control = new DatePickerRangeField(field);
         break;
@@ -213,6 +218,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.dashboardDropdown):
         control = new DashboardDropdownField(field);
+        break;
+      case (InputFieldConfig.dashboardMultiSelectDropdown):
+        control = new DashboardMultiSelectDropdownField(field);
         break;
       default:
         control = null;

@@ -1,9 +1,5 @@
 @import 'voiro-color';
 
-.table-row {
-    height: 50px;
-}
-
 .table-header-row {
     height: 50px;
     border-bottom: 1px solid $dashboard-row-border;
@@ -11,4 +7,22 @@
 
 span {
     padding: 16px 0 16px 16px;
+}
+
+.overflow-y-auto {
+    &::-webkit-scrollbar-track {
+        background-color: $dashboard-footer-bg;
+        box-shadow: none;
+    }
+    &::-webkit-scrollbar-thumb {
+        background-color: $slate-gray;
+        box-shadow: none;
+    }
+}
+
+@-moz-document url-prefix() {
+    .overflow-y-auto {
+        scrollbar-color: $slate-gray $dashboard-footer-bg;
+        scrollbar-width: thin;
+    }
 }

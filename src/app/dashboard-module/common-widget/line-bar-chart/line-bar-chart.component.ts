@@ -1,16 +1,16 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, addMonths, addYears, startOfYear, endOfYear, addDays, differenceInMonths, format } from 'date-fns';
+import { addMonths, differenceInMonths, format } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
-  selector: 'app-line-bar-chart',
+  selector: 'dashboard-line-bar-chart',
   templateUrl: './line-bar-chart.component.html'
 })
-export class LineBarChartComponent implements OnInit {
+export class LineBarChartComponent implements OnInit, OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
@@ -18,6 +18,8 @@ export class LineBarChartComponent implements OnInit {
   @Output() metricsEvent = new EventEmitter<any>();
   @Input() cardData: any;
   @Input() type: string;
+  @Input() params: any;
+  @Input() paramsChanged: number;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -26,20 +28,12 @@ export class LineBarChartComponent implements OnInit {
   trailing = false;
   dimensionAxis = false;
   dimensionGraph = false;
-  params = {
-    'report_parameters': {
-      'date_range': {
-        'start_date': '',
-        'end_date': ''
-      },
-      'dimensions': [],
-      'metrics': []
-    }
-  };
   maxValue: any;
   colors = [];
   chartMetrics = [];
   overallData = [];
+  limit = 12;
+  activeIndex = 0;
   chartOption = {
     tooltip: {
       trigger: 'axis',
@@ -72,9 +66,9 @@ export class LineBarChartComponent implements OnInit {
           if (this.dimensionAxis) {
             value = this.overallData.find(el => el[this.cardData.dimension] == items[0].name);
           } else if (this.dimensionGraph) {
-            value = this.overallData.find(el => el['monthly'] == Utility.toISOLocal(new Date(items[0].name)).split('T')[0] && el[this.cardData.dimension] == metrics[j].key);
+            value = this.overallData.find(el => el['monthly'] == items[0].name && el[this.cardData.dimension] == metrics[j].key);
           } else {
-            value = this.overallData.find(el => el['monthly'] == Utility.toISOLocal(new Date(items[0].name)).split('T')[0]);
+            value = this.overallData.find(el => el['monthly'] == items[0].name);
           }
           let key = this.dimensionGraph ? this.cardData.metrics[0].key : metrics[j].key;
           test += '<div class="sub-text w-color text-uppercase">' + (value ? this.formatValue(value[key + '__sum']) : 0) + ' ' + this.maxValue.symbol + '</div>';
@@ -262,36 +256,23 @@ export class LineBarChartComponent implements OnInit {
         }
       });
     }
-    let metrics = [];
     this.cardData.metrics.forEach((element: any) => {
-      metrics.push(element.key);
       this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'] });
     });
-    let dimensions = [];
-    if (this.cardData.dimension) {
-      dimensions.push(this.cardData.dimension);
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.paramsChanged) {
+      this.resultArrived = false;
+      this.resultsArrivedEvent.emit(false);
+      if (this.params.report_parameters.date_range.end_date) {
+        this.getData();
+      }
     }
-    if (!this.dimensionAxis) {
-      Object.assign(this.params.report_parameters, {
-        'time_dimension': 'monthly',
-        'order_by': [
-          {
-            'field_name': 'month'
-          }
-        ]
-      });
-    }
-    this.params.report_parameters.metrics = [...metrics];
-    this.params.report_parameters.dimensions = [...dimensions];
-    this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -2)))).split('T')[0];
-    this.params.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(endOfYear(addYears(new Date(), -2)))).split('T')[0];
-    this.getData();
   }
 
   getData() {
     this.startTime = new Date().getTime();
-    this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
     this.chartOption.series = [];
     this.overallData = [];
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
@@ -313,6 +294,7 @@ export class LineBarChartComponent implements OnInit {
       });
       this.maxValue = Math.max.apply(null, allArray);
       this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, this.currencyFormat);
+      this.chartOption.xAxis.data = [];
       if (this.dimensionAxis) {
         for (let i = 0; i < result.length; i++) {
           if (result[i][this.params.report_parameters.dimensions[0]]) {
@@ -320,8 +302,8 @@ export class LineBarChartComponent implements OnInit {
           }
         }
       } else {
-        for (let i = 0; i < differenceInMonths(addDays(endOfYear(addYears(new Date(), -2)), 1), startOfYear(addYears(new Date(), -2))); i++) {
-          this.chartOption.xAxis.data.push(addMonths(startOfYear(addYears(new Date(), -2)), i));
+        for (let i = 0; i <= differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)); i++) {
+          this.chartOption.xAxis.data.push(Utility.toISOLocal(addMonths(new Date(this.params.report_parameters.date_range.start_date), i)).split('T')[0]);
         }
       }
       this.chartMetrics.forEach((element: any, index: number) => {
@@ -376,9 +358,9 @@ export class LineBarChartComponent implements OnInit {
               if (this.dimensionAxis) {
                 value = result.find((el: any) => el[this.cardData.dimension] == this.chartOption.xAxis.data[i]);
               } else if (this.dimensionGraph) {
-                value = result.find((el: any) => el['monthly'] == Utility.toISOLocal(addMonths(startOfYear(addYears(new Date(), -2)), i)).split('T')[0] && el[this.cardData.dimension] == element.key);
+                value = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == element.key);
               } else {
-                value = result.find((el: any) => el['monthly'] == Utility.toISOLocal(addMonths(startOfYear(addYears(new Date(), -2)), i)).split('T')[0]);
+                value = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i]);
               }
               let allValues = [];
               for (let j = 0; j < this.cardData.metrics.length; j++) {
@@ -412,7 +394,7 @@ export class LineBarChartComponent implements OnInit {
               }
               let trailValue: number;
               if (this.dimensionGraph) {
-                let dimensionTrailValue = result.find((el: any) => el['monthly'] == Utility.toISOLocal(addMonths(startOfYear(addYears(new Date(), -2)), i)).split('T')[0] && el[this.cardData.dimension] == this.chartMetrics[0].key);
+                let dimensionTrailValue = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == this.chartMetrics[0].key);
                 trailValue = Math.max(...allValues) - this.formatValue(dimensionTrailValue[this.cardData.metrics[0].key + '__sum']);
               } else {
                 trailValue = Math.max(...allValues) - this.formatValue(value[this.cardData.metrics[0].key + '__sum']);
@@ -433,9 +415,9 @@ export class LineBarChartComponent implements OnInit {
             if (this.dimensionAxis) {
               value = result.find((el: any) => el[this.cardData.dimension] == this.chartOption.xAxis.data[i]);
             } else if (this.dimensionGraph) {
-              value = result.find((el: any) => el['monthly'] == Utility.toISOLocal(addMonths(startOfYear(addYears(new Date(), -2)), i)).split('T')[0] && el[this.cardData.dimension] == element.key);
+              value = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == element.key);
             } else {
-              value = result.find((el: any) => el['monthly'] == Utility.toISOLocal(addMonths(startOfYear(addYears(new Date(), -2)), i)).split('T')[0]);
+              value = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i]);
             }
             if (value) {
               let key = this.dimensionGraph ? this.cardData.metrics[0].key : element.key;

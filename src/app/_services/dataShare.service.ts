@@ -58,9 +58,10 @@ export class DataShareService {
     public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
     private snackbar = new BehaviorSubject<any>(null);
-    private historyPaneToggle = new BehaviorSubject<{}>({});
     private debugLogToggle = new BehaviorSubject<{}>({});
     private globalFilter = new BehaviorSubject<{}>({});
+    private simulationTargetingData = new BehaviorSubject<{}>({});
+    private targetingTabSelected = new BehaviorSubject<{}>({});
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -549,5 +550,20 @@ export class DataShareService {
     }
     getGlobalFilter() {
         return this.globalFilter.asObservable();
+    }
+    toggleSimulationTargetingData(state) {
+        this.simulationTargetingData.next(state);
+    }
+
+    getTargetingTabSelected() {
+        return this.targetingTabSelected.asObservable();
+    }
+
+    toggleTargetingTabSelected(state) {
+        this.targetingTabSelected.next(state);
+    }
+
+    getSimulationTargetingData() {
+        return this.simulationTargetingData.asObservable();
     }
 }
