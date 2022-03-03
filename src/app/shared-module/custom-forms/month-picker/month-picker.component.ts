@@ -25,7 +25,6 @@ export class MonthPickerComponent implements AfterViewInit {
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
-   
   }
 
   ngOnInit() {
