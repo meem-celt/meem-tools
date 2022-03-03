@@ -600,7 +600,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       url = url + format(new Date(), 'yyyy-MM-dd');
     }
     if(this.externalParams){
-       this.service.postBaseURL(url, this.externalParams, this.filters)
+      url += this.service.toQueryParams(this.filters);
+       this.service.postBaseURL(url, this.externalParams)
       .subscribe((result) => {
         if (totalTabs === index + 1) {
           this.loaded = true;
