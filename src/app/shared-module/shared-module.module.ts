@@ -164,6 +164,7 @@ import { CreativesListComponent } from '../shared-module/creatives/creatives-lis
 import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
 import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
 @NgModule({
   declarations: [
@@ -308,7 +309,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     MetaDataGridComponent,
     GridContainerComponent,
     FormatTimeDifferencePipe,
-    IconHtmlPipe
+    IconHtmlPipe,
+    FormatDatePipe,
   ],
   imports: [
     CommonModule,
@@ -394,7 +396,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     CreativesWizardTabComponent,
     CreativesPreviewComponent,
     CreativesFooterComponent,
-    CreativesEmptyStateComponent
+    CreativesEmptyStateComponent,
+    FormatDatePipe,
   ],
   providers: [
     FormatNumberPipe,
@@ -408,7 +411,8 @@ import { CreativesSearchComponent } from '../shared-module/creatives/creatives-s
     FormatCurrencyPipe,
     FormatTimeDifferencePipe,
     DateRangeTimePipe,
-    FileSizePipe
+    FileSizePipe,
+    FormatDatePipe
   ],
 })
 export class SharedModuleModule { }

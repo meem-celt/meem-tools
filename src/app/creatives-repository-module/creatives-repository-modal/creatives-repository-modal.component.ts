@@ -174,9 +174,9 @@ export class CreativesRepositoryModalComponent {
     this.hide = false;
   }
 
-  handleFileIndexChanged(event) {
+  handleFileIndexChanged(event, hideLoder: boolean = false) {
     this.hide = true;
-    this.dataShare.setLoaderState({ loading: true });
+    this.dataShare.setLoaderState({ loading: !hideLoder });
     setTimeout(() => {
       this.activeFileIndex = event;
       this.resetToMainTab = !this.resetToMainTab;
@@ -210,8 +210,9 @@ export class CreativesRepositoryModalComponent {
 
   handleFormSubmit() {
     let urlId = Utility.getIdAndUrl(location.href)[1];
-
-    let data = this.creativeRepositoryService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, this.files[this.activeFileIndex]);
+    
+    const creativeType = this.overallForm.controls[this.activeFileIndex]['controls'].type.value;
+    let data = this.creativeRepositoryService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, this.files[this.activeFileIndex], creativeType);
     this.files[this.activeFileIndex]['isSubmitted'] = true;
     if (!data) {
       this.files[this.activeFileIndex]['isSaved'] = false;
@@ -267,9 +268,9 @@ export class CreativesRepositoryModalComponent {
     this.files.splice(this.activeFileIndex, 1);
 
     if (this.activeFileIndex > 1) {
-      this.handleFileIndexChanged(this.activeFileIndex - 1);
+      this.handleFileIndexChanged(this.activeFileIndex - 1, true);
     } else {
-      this.handleFileIndexChanged(0);
+      this.handleFileIndexChanged(0, true);
     }
     if(!this.files.length) {
       this.modalService.hide(12);

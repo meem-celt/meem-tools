@@ -7,9 +7,9 @@
                     <!-- <img *ngIf="isCreativeRepository" [src]="file && file[file] || file[file]['url']"/> -->
                     <span *ngIf="isCreativeRepository"
                         [ngClass]="{
-                            'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'videoVastURL', 
-                            'icon2-creatives': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'video', 
-                            'icon2-image': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'image'
+                            'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'videoVastURL',
+                            'icon2-image': ((overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'image') || (overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'video')),
+                            'icon2-creatives': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'Placeholder'
                         }"
                         class="file-icon">
                     </span>

@@ -17,7 +17,7 @@ export class CreativeRepositoryService {
 
 
   // Submission data for creatives
-  handleSubmissionForCreatives(formData, file) {
+  handleSubmissionForCreatives(formData, file, creativeType) {
       
     //Removing empty trackers
       for(let [index, tracker] of formData.trackers.entries()) {
@@ -26,6 +26,7 @@ export class CreativeRepositoryService {
           }
       }
       
+      formData.type = creativeType;
       let submissionData = { ...formData };
       // Delete eventId and URL
       delete submissionData['eventId'];
@@ -142,13 +143,13 @@ export class CreativeRepositoryService {
 
   // Reload Page and Tab
   reloadPageAndTab(saved: boolean = false, reloadCreativePage: boolean = false) {
+    this.dataShare.toggleReloadDatatable(true);
     if(saved) {
         this.dataShare.setCreativeList(true)
     }
     if(reloadCreativePage) {
         this.dataShare.setReloadCreativePage(true);
     }
-    this.dataShare.toggleReloadDatatable(true);
   }
 
   isFormInvalidBasedOnType(controls, file): Boolean {
