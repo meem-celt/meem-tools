@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener } from '@angular/core';
+import { Component, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -36,7 +36,8 @@ export class FilterComponent implements OnChanges {
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef) {
 
     this.dataShare.getToggleIsDirectiveClose().subscribe((result) => {
       this.isCloseable = result;

@@ -15,7 +15,7 @@
         <app-basic-dropdown *ngSwitchCase="'basicDropdown'" [fields]="fields" [form]="form"></app-basic-dropdown>
         <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
         <app-dashboard-dropdown *ngSwitchCase="'dashboardDropdown'" [fields]="fields" [form]="form"></app-dashboard-dropdown>
-        <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-typehead-dropdown>
+        <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [theme]="theme" [fields]="fields" [form]="form"></app-typehead-dropdown>
         <app-multi-select-typehead-drop-down *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form" (valueChange)='getExcludingParams($event)'></app-multi-select-typehead-drop-down>
         <app-multi-select-checkbox *ngSwitchCase="'multiSelectCheckbox'" [fields]="fields" [form]="form"></app-multi-select-checkbox>
         <app-multi-select-checkbox-options *ngSwitchCase="'multiSelectCheckboxOption'" [fields]="fields" [form]="form"></app-multi-select-checkbox-options>
@@ -26,7 +26,7 @@
         <app-single-date-picker-with-timepicker *ngSwitchCase="'singleDatePickerWithTimePicker'" [fields]="fields" [form]="form"></app-single-date-picker-with-timepicker>
         <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
         <app-date-range-picker-with-timepicker *ngSwitchCase="'datepickerRangeWithTimepicker'" [fields]="fields" [form]="form"></app-date-range-picker-with-timepicker>
-        <app-month-picker *ngSwitchCase="'monthPicker'" [fields]="fields" [form]="form"></app-month-picker>
+        <app-month-picker *ngSwitchCase="'monthPicker'" [preselect]="preselect" [fields]="fields" [form]="form" [theme]="theme"></app-month-picker>
         <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form" [theme]="theme"></app-month-range-picker>
         <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
         <app-combo-form-datepicker *ngSwitchCase="'comboFormDatepicker'" [fields]="fields" [form]="form"></app-combo-form-datepicker>

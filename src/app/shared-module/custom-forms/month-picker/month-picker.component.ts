@@ -10,6 +10,7 @@ import { Utility } from 'src/app/_helper/utils';
   styleUrls: ['./month-picker.component.scss']
 })
 export class MonthPickerComponent implements AfterViewInit {
+  @Input() theme: string;
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
@@ -18,14 +19,23 @@ export class MonthPickerComponent implements AfterViewInit {
   inputValue: string = new Date().toISOString().split('T')[0];
   minMode: BsDatepickerViewMode = 'month';
   @ViewChild('mp') datepicker: BsDatepickerDirective;
-
+  darkTheme: boolean;
   disabledValue: string;
-
+  bsValue: any;
+  initialValue: any;
   constructor(private dataShare: DataShareService,
     private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef) {
-    this._bsDatePicker.dateInputFormat = 'MMM \'YY';
+   
+  }
+
+  ngOnInit() {
     this._bsDatePicker.containerClass = 'theme-default month-picker-text';
+    if(this.fields.metaData && this.fields.metaData.hasOwnProperty('dateFormat')){
+      this._bsDatePicker.dateInputFormat = this.fields.metaData['dateFormat'];
+    }else {
+      this._bsDatePicker.dateInputFormat = 'MMM \'YY';
+    }
     this._bsDatePicker.isAnimated = true;
     this._bsDatePicker.adaptivePosition = true;
     this._bsDatePicker.showWeekNumbers = false;
@@ -34,6 +44,7 @@ export class MonthPickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
+    this.darkTheme = this.theme == 'dark' ? true : false;
     this.fields["queryOperator"] = "";
     if (this.fields.value && this.fields.value.split(',').length == 1) {
       const value = new Date(new Date(this.fields.value).getTime() - new Date(this.fields.value).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
@@ -61,6 +72,8 @@ export class MonthPickerComponent implements AfterViewInit {
     if (changes && changes.preselect) {
       value = new Date(changes.preselect.currentValue.getTime() - changes.preselect.currentValue.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
       this.form.controls[this.fields.key].setValue(value);
+      this.inputValue = value;
+      this.initialValue = changes.preselect.currentValue;
     }
   }
 

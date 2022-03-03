@@ -64,7 +64,29 @@
                     [tooltip]="contentTypeValue[columnValue.key].length > 15 ? contentTypeValue[columnValue.key] : false"
                     class="sbh-12 fw-400 " [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
                     *ngIf="columnValue && columnValue.type ==='rawText'" style="max-width: 125px;">
-                    {{ getContentValue(contentTypeValue[columnValue.key]) }}
+                    {{ getContentValue(contentTypeValue[columnValue.key],15) }}
+                </span>
+                <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
+                    {{ contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa" }}</span>
+            </div>
+        </div>
+    </span>
+
+    <span *ngIf="cellColumn.columnType==='multiValues' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
+        <div class="d-flex flex-column" *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
+            <div class="d-flex flex-row justify-content-evenly" *ngIf="contentTypeValue[columnValue.key]">
+                <span *ngIf="columnValue && columnValue.type ==='rawText'" container="body"
+                    [tooltip]="contentTypeValue[columnValue.key].length > columnValue.size ? contentTypeValue[columnValue.key] : false"
+                    class="sbh-12 fw-400 " [ngStyle]="{'max-width.px': cellColumn.width - 25}">
+                    {{ getContentValue(contentTypeValue[columnValue.key],columnValue.size) }}
+                </span>
+                <span *ngIf="columnValue && columnValue.icon"
+                    [innerHTML]="columnValue.icon | iconHtml : 'ic-12 w-color pr-2'">
+                </span>
+                <span *ngIf="columnValue && columnValue.type ==='subText'" container="body"
+                    [tooltip]="contentTypeValue[columnValue.key].length > columnValue.size ? contentTypeValue[columnValue.key] : false"
+                    class="sbh-10 fw-400 manatee-color" [ngStyle]="{'max-width.px': cellColumn.width - 50}">
+                    {{ getContentValue(contentTypeValue[columnValue.key],columnValue.size) }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
                     {{ contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa" }}</span>

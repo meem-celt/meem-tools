@@ -464,8 +464,12 @@ export class ApiService {
     return this.http.get(this.config.notifications + url, { headers: this.headers });
   }
 
-  getDashboardMetrics(params): Observable<any> {
-    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', params, { headers: this.headers })
+  getDashboardMetrics(params, filters?: any): Observable<any> {
+    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?' +this.toQueryParams(filters), params, { headers: this.headers })
+  }
+
+  getDataFromPostMethod(url, params, filters): Observable<any> {
+    return this.http.post<any>(this.config.baseUrl + url + this.toQueryParams(filters) , params, { headers: this.headers })
   }
 
   getFillRateMetrics(params: string): Observable<any> {

@@ -16,10 +16,10 @@
             </div>
             <div class="loadingAnim number-row row m-0  d-flex align-items-center">
                 <span [ngStyle]="data.style?data.style:''" class="revenue-number" *ngIf="data.pipe">
-                    {{data.value | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
+                    {{ (data.value > 0) ? (data.value | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2}) : 0 }}
                 </span>
                 <span [ngStyle]="data.style?data.style:''" class="revenue-number" *ngIf="!data.pipe">
-                    {{data.value }}
+                    {{data.value | number }}
                 </span>
             </div>
         </div>

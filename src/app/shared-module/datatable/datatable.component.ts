@@ -43,6 +43,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() minHeight;
   @Input() darkBackground = true;
   @Input() downloadUrl: string;
+  @Input() externalParams: any;
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
@@ -51,7 +52,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   temp: Array<any> = new Array<any>();
   hoverIcons: Array<any> = new Array<any>();
   selectAllOnPage: any = {};
-
+  internalFilter: boolean = false;
   pageComponentActions = [];
   approved: boolean= true;
   selected = [];
@@ -63,7 +64,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   offset: number = 0;
   end: number;
   page: number = 1;
-
+  datas = [];
   next: boolean;
   previous: boolean;
   active = '';
@@ -101,7 +102,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   // temp1: any;
   private subject: Subject<any> = new Subject();
-
+  
   urlId: string;
   loaded = false;
   externalDatatableFilterParams;
@@ -142,7 +143,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      if(this.externalData) {
+      if(this.externalData || this.externalParams) {
         this.searchText.emit(searchTextValue);
       }
       if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
@@ -195,6 +196,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       if (this.tableApiURL) {
+        if(this.externalParams){
+          this.datas = [];
+        }
         this.fetch(0);
       }
     }
@@ -235,6 +239,25 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     
   }
 
+  reloadDataTable(event,id) {
+    if (this.externalParams) {
+      this.internalFilter = true;
+      if (this.filters) {
+        this.filters['id'] = id;
+        this.filterParams.emit(this.filters);
+        Object.entries(this.filters).forEach(([key, value]) => {
+          if (key !== "search" && key !== 'month' && key !== 'search_fields') {
+            delete this.filters[key];
+          }
+        })
+
+      }
+      this.datas = [];
+    } else {
+      this.fetch(event);
+    }
+  }
+
   resetTable() {
     if (this.table && this.table.selected) {
       this.table.selected.splice(0, this.table.selected.length);
@@ -243,6 +266,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     this.offset = 0;
     this.rows = [];
+    this.datas = [];
     this.swapRows = [];
     this.count = 0;
     this.dataTableTitle = '';
@@ -456,7 +480,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.columns.push(meta_column);
           }
 
-          if (this.tableApiURL) {
+          if (this.tableApiURL && Object.keys(this.extraMetaFilters).length>0) {
             this.tableApiURL = this.tableApiURL + '&' + this.service.toQueryParams(this.extraMetaFilters);
           }
           this.lastColumn();
@@ -602,36 +626,61 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }
 
       if (this.dTMeta && this.dTMeta['isPostApi']) {
-        let submissionParams = this.getSubmissionParams();
-        this.isMetrics = true;
-
-        if (this.filters['monthSelection__range']) {
-          submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
-          submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
-
-          delete this.filters['monthSelection__range'];
-        } else if (this.filters['programmaticPartner']) {
-          this.filters['partner__name'] = this.filters['programmaticPartner'];
-          delete this.filters['programmaticPartner'];
-        }
-
-        if (this.externalDatatableFilterParams['inventory_type']) {
-          this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
-        } else {
-          delete this.filters['inventory_type'];
-        }
-
-        this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
-          .subscribe((result) => {
-            this.count = result['recordsTotal'];
-            this.rows = [...result['results']];
-            this.loadingIndicator = false;
-            this.initialLoad = false;
-            this.outputRowCount(updateAllCount);
+        if (this.externalParams && this.dTMeta.hasOwnProperty('pagination') && !this.dTMeta['pagination']) {
+          if (this.datas.length == 0) {
+            if(Object.keys(this.filters).length>0){
+              this.tableApiURL = this.tableApiURL + '&';
+            }
+            this.dataAPI = this.service.getDataFromPostMethod(this.tableApiURL, this.externalParams, this.filters)
+              .subscribe((result) => {
+                this.count = result.results.length;
+                this.datas = [...result['results']];
+                this.rows = this.datas.slice(0, this.limit);
+                this.loadingIndicator = false;
+                this.initialLoad = false;
+                this.outputRowCount(updateAllCount);
+                this.toggleMinHeight();
+                this.checkCreateFromDataTable();
+                this.endTime = new Date().getTime();
+                this.mixPanelDataTableUpdatedEvent();
+              });
+          } else {
+            this.rows = this.datas.slice(this.offset, this.offset + this.limit);
             this.toggleMinHeight();
-            this.endTime = new Date().getTime();
-            this.mixPanelDataTableUpdatedEvent();
-          });
+            this.checkCreateFromDataTable();
+          }
+        } else {
+          let submissionParams = this.getSubmissionParams();
+          this.isMetrics = true;
+
+          if (this.filters['monthSelection__range']) {
+            submissionParams['report_parameters']['date_range']['start_date'] = this.filters['monthSelection__range'].split(',')[0];
+            submissionParams['report_parameters']['date_range']['end_date'] = this.filters['monthSelection__range'].split(',')[1];
+
+            delete this.filters['monthSelection__range'];
+          } else if (this.filters['programmaticPartner']) {
+            this.filters['partner__name'] = this.filters['programmaticPartner'];
+            delete this.filters['programmaticPartner'];
+          }
+
+          if (this.externalDatatableFilterParams['inventory_type']) {
+            this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
+          } else {
+            delete this.filters['inventory_type'];
+          }
+
+          this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+            .subscribe((result) => {
+              this.count = result['recordsTotal'];
+              this.rows = [...result['results']];
+              this.loadingIndicator = false;
+              this.initialLoad = false;
+              this.outputRowCount(updateAllCount);
+              this.toggleMinHeight();
+              this.endTime = new Date().getTime();
+              this.mixPanelDataTableUpdatedEvent();
+            });
+        }
       } else {
         this.isMetrics = false;
         this.dataAPI = this.service.getDataTableRows(this.tableApiURL + fields, offset, this.filters, this.limit)
