@@ -8,7 +8,8 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
-  templateUrl: './line-bar-chart.component.html'
+  templateUrl: './line-bar-chart.component.html',
+  styleUrls: ['./line-bar-chart.component.scss']
 })
 export class LineBarChartComponent implements OnInit, OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
@@ -33,7 +34,10 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   chartMetrics = [];
   overallData = [];
   limit = 12;
-  activeIndex = 0;
+  startIndex = 0;
+  endIndex = 12;
+  totalLength = 12;
+  showNavigation = false;
   chartOption = {
     tooltip: {
       trigger: 'axis',
@@ -273,7 +277,6 @@ export class LineBarChartComponent implements OnInit, OnChanges {
 
   getData() {
     this.startTime = new Date().getTime();
-    this.chartOption.series = [];
     this.overallData = [];
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       this.overallData = [...result];
@@ -294,144 +297,155 @@ export class LineBarChartComponent implements OnInit, OnChanges {
       });
       this.maxValue = Math.max.apply(null, allArray);
       this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, this.currencyFormat);
-      this.chartOption.xAxis.data = [];
-      if (this.dimensionAxis) {
-        for (let i = 0; i < result.length; i++) {
-          if (result[i][this.params.report_parameters.dimensions[0]]) {
-            this.chartOption.xAxis.data.push(result[i][this.params.report_parameters.dimensions[0]]);
-          }
-        }
-      } else {
-        for (let i = 0; i <= differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)); i++) {
-          this.chartOption.xAxis.data.push(Utility.toISOLocal(addMonths(new Date(this.params.report_parameters.date_range.start_date), i)).split('T')[0]);
+      this.totalLength = this.dimensionAxis ? this.overallData.length : (differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) + 1);
+      this.showNavigation = this.totalLength > this.limit;
+      this.setChartData();
+      this.resultsArrived(false);
+    }, error => {
+      this.resultsArrived(true);
+    });
+  }
+
+  setChartData() {
+    this.chartOption.xAxis.data = [];
+    this.chartOption.series = [];
+    this.endIndex = this.totalLength > (this.startIndex + this.limit) ? (this.startIndex + this.limit) : this.totalLength;
+    if (this.dimensionAxis) {
+      for (let i = this.startIndex; i < this.endIndex; i++) {
+        if (this.overallData[i][this.params.report_parameters.dimensions[0]]) {
+          this.chartOption.xAxis.data.push(this.overallData[i][this.params.report_parameters.dimensions[0]]);
         }
       }
-      this.chartMetrics.forEach((element: any, index: number) => {
-        let series = Object.assign({}, ((this.type === 'Line' || element.chart === 'Line') ? this.lineSeries : this.barSeries));
+    } else {
+      for (let i = this.startIndex; i < this.endIndex; i++) {
+        this.chartOption.xAxis.data.push(Utility.toISOLocal(addMonths(new Date(this.params.report_parameters.date_range.start_date), i)).split('T')[0]);
+      }
+    }
+    console.log(this.startIndex);
+    console.log(this.endIndex);
+    console.log(this.limit);
+    this.chartMetrics.forEach((element: any, index: number) => {
+      let series = Object.assign({}, ((this.type === 'Line' || element.chart === 'Line') ? this.lineSeries : this.barSeries));
+      Object.assign(series, {
+        name: element.name,
+        data: []
+      });
+      if (series.type == 'line') {
         Object.assign(series, {
-          name: element.name,
-          data: []
+          itemStyle: {
+            color: this.colors[index],
+            borderColor: 'white',
+            borderWidth: 4
+          },
+          lineStyle: {
+            color: this.colors[index],
+            width: 4
+          }
         });
-        if (series.type == 'line') {
+      } else {
+        Object.assign(series, {
+          itemStyle: {
+            color: this.colors[index]
+          },
+          lineStyle: {
+            color: this.colors[index]
+          }
+        });
+        if (this.stacked || this.trailing) {
           Object.assign(series, {
-            itemStyle: {
-              color: this.colors[index],
-              borderColor: 'white',
-              borderWidth: 4
-            },
-            lineStyle: {
-              color: this.colors[index],
-              width: 4
+            stack: 'stack',
+            markPoint: {
+              data: []
             }
           });
-        } else {
-          Object.assign(series, {
-            itemStyle: {
-              color: this.colors[index]
-            },
-            lineStyle: {
-              color: this.colors[index]
-            }
-          });
-          if (this.stacked || this.trailing) {
-            Object.assign(series, {
-              stack: 'stack',
-              markPoint: {
-                data: []
-              }
-            });
-          }
-          if (element['stack']) {
-            Object.assign(series, {
-              stack: element['stack']
-            });
-          }
         }
-        if (this.trailing && index > 0) {
-          if (index == 1) {
-            Object.assign(series.itemStyle, {
-              color: this.colors[0],
-              opacity: 0.35
-            });
-            for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
-              let value: any;
-              if (this.dimensionAxis) {
-                value = result.find((el: any) => el[this.cardData.dimension] == this.chartOption.xAxis.data[i]);
-              } else if (this.dimensionGraph) {
-                value = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == element.key);
-              } else {
-                value = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i]);
-              }
-              let allValues = [];
-              for (let j = 0; j < this.cardData.metrics.length; j++) {
-                let key = this.dimensionGraph ? this.cardData.metrics[0].key : this.cardData.metrics[j].key;
-                allValues.push(this.formatValue(value[key + '__sum']));
-  
-                if (j > 0) {
-                  let triangleMarkPoint = {
-                    xAxis: i,
-                    yAxis: this.formatValue(value[key + '__sum']),
-                    symbol: 'triangle',
-                    symbolSize: [10, 5],
-                    symbolRotate: 270,
-                    symbolOffset: [-25, 0],
-                    itemStyle: {
-                      color: this.colors[j]
-                    }
-                  };
-                  let lineMarkPoint = {
-                    xAxis: i,
-                    yAxis: this.formatValue(value[key + '__sum']),
-                    symbol: 'rect',
-                    symbolSize: [40, 3],
-                    itemStyle: {
-                      color: this.colors[j]
-                    }
-                  };
-                  series.markPoint.data.push(triangleMarkPoint);
-                  series.markPoint.data.push(lineMarkPoint);
-                }
-              }
-              let trailValue: number;
-              if (this.dimensionGraph) {
-                let dimensionTrailValue = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == this.chartMetrics[0].key);
-                trailValue = Math.max(...allValues) - this.formatValue(dimensionTrailValue[this.cardData.metrics[0].key + '__sum']);
-              } else {
-                trailValue = Math.max(...allValues) - this.formatValue(value[this.cardData.metrics[0].key + '__sum']);
-              }
-              series.data.push(trailValue);
-            }
-            this.chartOption.series.push(series);
-          }
-        } else {
-          Object.assign(series.itemStyle, {
-            color: this.colors[index]
+        if (element['stack']) {
+          Object.assign(series, {
+            stack: element['stack']
           });
-          Object.assign(series.lineStyle, {
-            color: this.colors[index]
+        }
+      }
+      if (this.trailing && index > 0) {
+        if (index == 1) {
+          Object.assign(series.itemStyle, {
+            color: this.colors[0],
+            opacity: 0.35
           });
           for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
             let value: any;
             if (this.dimensionAxis) {
-              value = result.find((el: any) => el[this.cardData.dimension] == this.chartOption.xAxis.data[i]);
+              value = this.overallData.find((el: any) => el[this.cardData.dimension] == this.chartOption.xAxis.data[i]);
             } else if (this.dimensionGraph) {
-              value = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == element.key);
+              value = this.overallData.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == element.key);
             } else {
-              value = result.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i]);
+              value = this.overallData.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i]);
             }
-            if (value) {
-              let key = this.dimensionGraph ? this.cardData.metrics[0].key : element.key;
-              series.data.push(this.formatValue(value[key + '__sum']));
+            let allValues = [];
+            for (let j = 0; j < this.cardData.metrics.length; j++) {
+              let key = this.dimensionGraph ? this.cardData.metrics[0].key : this.cardData.metrics[j].key;
+              allValues.push(this.formatValue(value[key + '__sum']));
+
+              if (j > 0) {
+                let triangleMarkPoint = {
+                  xAxis: i,
+                  yAxis: this.formatValue(value[key + '__sum']),
+                  symbol: 'triangle',
+                  symbolSize: [10, 5],
+                  symbolRotate: 270,
+                  symbolOffset: [-25, 0],
+                  itemStyle: {
+                    color: this.colors[j]
+                  }
+                };
+                let lineMarkPoint = {
+                  xAxis: i,
+                  yAxis: this.formatValue(value[key + '__sum']),
+                  symbol: 'rect',
+                  symbolSize: [40, 3],
+                  itemStyle: {
+                    color: this.colors[j]
+                  }
+                };
+                series.markPoint.data.push(triangleMarkPoint);
+                series.markPoint.data.push(lineMarkPoint);
+              }
+            }
+            let trailValue: number;
+            if (this.dimensionGraph) {
+              let dimensionTrailValue = this.overallData.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == this.chartMetrics[0].key);
+              trailValue = Math.max(...allValues) - this.formatValue(dimensionTrailValue[this.cardData.metrics[0].key + '__sum']);
             } else {
-              series.data.push(0);
+              trailValue = Math.max(...allValues) - this.formatValue(value[this.cardData.metrics[0].key + '__sum']);
             }
+            series.data.push(trailValue);
           }
           this.chartOption.series.push(series);
         }
-      });
-      this.resultsArrived(false);
-    }, error => {
-      this.resultsArrived(true);
+      } else {
+        Object.assign(series.itemStyle, {
+          color: this.colors[index]
+        });
+        Object.assign(series.lineStyle, {
+          color: this.colors[index]
+        });
+        for (let i = 0; i < this.chartOption.xAxis.data.length; i++) {
+          let value: any;
+          if (this.dimensionAxis) {
+            value = this.overallData.find((el: any) => el[this.cardData.dimension] == this.chartOption.xAxis.data[i]);
+          } else if (this.dimensionGraph) {
+            value = this.overallData.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i] && el[this.cardData.dimension] == element.key);
+          } else {
+            value = this.overallData.find((el: any) => el['monthly'] == this.chartOption.xAxis.data[i]);
+          }
+          if (value) {
+            let key = this.dimensionGraph ? this.cardData.metrics[0].key : element.key;
+            series.data.push(this.formatValue(value[key + '__sum']));
+          } else {
+            series.data.push(0);
+          }
+        }
+        this.chartOption.series.push(series);
+      }
     });
   }
 
@@ -447,6 +461,17 @@ export class LineBarChartComponent implements OnInit, OnChanges {
 
   formatValue(value: number) {
     return Number(NumberFormat.nFormatter(value, 2, this.currencyFormat, this.maxValue.si));
+  }
+
+  navigate(direction: string) {
+    if (direction == 'Next') {
+      this.startIndex = this.startIndex + this.limit;
+      this.startIndex = (this.totalLength - this.startIndex) < this.limit ? (this.totalLength - this.limit) : this.startIndex;
+    } else if (direction == 'Previous') {
+      this.startIndex = this.startIndex - this.limit;
+      this.startIndex = this.startIndex < 0 ? 0 : this.startIndex;
+    }
+    this.setChartData();
   }
 
   // Function for Mixpanel Tracking
