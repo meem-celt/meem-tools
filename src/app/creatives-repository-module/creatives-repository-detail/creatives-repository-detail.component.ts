@@ -6,6 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription } from 'rxjs';
 
 
 @Component({
@@ -32,6 +33,7 @@ export class CreativesRepositoryDetailComponent implements OnInit {
   configs: any;
   componentName = "CreativesDetailComponent";
   editButtonToggle = false;
+  reloadPageSubscription: Subscription;
 
   // Mixpanel
   startTime: number;
@@ -45,7 +47,10 @@ export class CreativesRepositoryDetailComponent implements OnInit {
     private router: Router,
     private mixpanelService: MixpanelService,
     private utilsService: UtilsService
-    ) { 
+    ) {
+      this.reloadPageSubscription = this.dataShare.getReloadCreativePage().subscribe(result => {
+        this.getCreative( this.configs);
+      })
   }
 
   ngOnInit() {

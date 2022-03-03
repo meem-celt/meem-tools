@@ -4,7 +4,15 @@
             [ngClass]="i === activeFileIndex ? 'active-file' : ''">
             <div class="left-file-preview-inner">
                 <div class="file-icon-wrapper">
-                    <img *ngIf="isCreativeRepository" [src]="file && file[file] && file[file]['url']"/>
+                    <!-- <img *ngIf="isCreativeRepository" [src]="file && file[file] || file[file]['url']"/> -->
+                    <span *ngIf="isCreativeRepository"
+                        [ngClass]="{
+                            'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'videoVastURL', 
+                            'icon2-creatives': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'video', 
+                            'icon2-image': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'image'
+                        }"
+                        class="file-icon">
+                    </span>
                     <span *ngIf="!isCreativeRepository"
                         [ngClass]="{
                             'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Third-Party Ad', 
