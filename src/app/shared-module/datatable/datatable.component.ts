@@ -640,7 +640,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             if(Object.keys(this.filters).length>0){
               this.tableApiURL = this.tableApiURL + '&';
             }
-            this.dataAPI = this.service.getDataFromPostMethod(this.tableApiURL, this.externalParams, this.filters)
+            this.dataAPI = this.service.postBaseURL(this.tableApiURL, this.externalParams, this.filters)
               .subscribe((result) => {
                 this.count = result.results.length;
                 this.datas = [...result['results']];

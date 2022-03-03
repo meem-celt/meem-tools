@@ -2,24 +2,24 @@
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
   <div class="input-group add-on" *ngIf="!fields.disabled">
     <input class="form-control" [ngStyle]="fields.metaData ? fields.metaData['style'] ? fields.metaData['style'] : '' : '' "
-      [ngClass]="[datepickerOpen ? 'input-focus-blue' : '',darkTheme ? 'l-color no-border datePicker' : '']" [placeholder]="fields.placeHolder" type="text"
+      [ngClass]="[datepickerOpen ? 'input-focus-blue' : '',theme == 'dark' ? 'l-color border-0 datePicker' : '']" [placeholder]="fields.placeHolder" type="text"
       [id]="fields.key" bsDatepicker [bsValue]="initialValue" value="{{ inputValue }}" [bsConfig]="bsConfig" (onHidden)="closeable(true)"
       (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)" #singleDatePicker autocomplete="off"
       #mp="bsDatepicker" appFieldFocus />
     <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center"
-      [ngClass]="darkTheme ? '':'btn-light'">
+      [ngClass]="theme == 'dark' ? '':'btn-light'">
       <button type="button" class="btn btn-default" (click)="singleDatePicker.click()">
-        <span class="icon2-calendar icon-size-16 " [ngClass]="darkTheme ? 'l-color' : 'd-color'"></span>
+        <span class="icon2-calendar icon-size-16 " [ngClass]="theme == 'dark' ? 'l-color' : 'd-color'"></span>
       </button>
     </div>
   </div>
 
   <div class="input-group add-on" *ngIf="fields.disabled">
-    <input type="text" class="form-control" [ngClass]="darkTheme ? 'l-color' : ''" [value]="disabledValue"
+    <input type="text" class="form-control" [ngClass]="theme == 'dark' ? 'l-color' : ''" [value]="disabledValue"
       [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key">
-    <div class="input-group-btn d-flex align-items-center" [ngClass]="darkTheme ? '':'btn-light'">
+    <div class="input-group-btn d-flex align-items-center" [ngClass]="theme == 'dark' ? '':'btn-light'">
       <button type="button" class="btn btn-default">
-        <span class="icon2-calendar icon-size-16" [ngClass]="darkTheme ? 'l-color' : 'd-color'"></span>
+        <span class="icon2-calendar icon-size-16" [ngClass]="theme == 'dark' ? 'l-color' : 'd-color'"></span>
       </button>
     </div>
   </div>

@@ -27,7 +27,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   params = {};
   urlId: any;
   activeUrl: any;
-  darkTheme: boolean;
   initialLookUp = false;
   constructor(private service: ApiService,
     private route: Router,
@@ -37,7 +36,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngAfterViewInit() {
-    this.darkTheme = this.theme == 'dark' ? true : false;
     [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;

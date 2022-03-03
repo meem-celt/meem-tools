@@ -4,7 +4,7 @@
     </div>
     <div class="bottom-half mx-0 p-0 mt-4 ml-5" style="width: 94%;" id="tabs" appBottomHalf>
         <app-tabs *ngIf="tabConfig" [filters]="filters"  [externalTabConfig]="tabConfig" [externalParams]="params" [darkBackground]="true" 
-             [limit]="limit || 10" (expandTable)="toggleView($event)"
+             [limit]="limit || 10"
             (searchText)="filterSearchTextData($event)" (filterParams)="getFilterData($event)"></app-tabs>
     </div>
 </div>

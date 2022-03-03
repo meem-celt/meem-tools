@@ -235,8 +235,8 @@ export class ApiService {
     return this.http.patch(this.config.lineItemPatch + id + '/', data, { headers: this.headers });
   }
 
-  postBaseURL(url, data) {
-    return this.http.post<any>(this.config.baseUrl + url, data, { headers: this.headers });
+  postBaseURL(url, data, filters?:any) {
+    return this.http.post<any>(this.config.baseUrl + url + this.toQueryParams(filters) , data, { headers: this.headers });
   }
 
   postFormDataBaseURL(url, data) {
@@ -465,10 +465,6 @@ export class ApiService {
 
   getDashboardMetrics(params, filters?: any): Observable<any> {
     return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?' +this.toQueryParams(filters), params, { headers: this.headers })
-  }
-
-  getDataFromPostMethod(url, params, filters): Observable<any> {
-    return this.http.post<any>(this.config.baseUrl + url + this.toQueryParams(filters) , params, { headers: this.headers })
   }
 
   getFillRateMetrics(params: string): Observable<any> {

@@ -19,7 +19,6 @@ export class MonthPickerComponent implements AfterViewInit {
   inputValue: string = new Date().toISOString().split('T')[0];
   minMode: BsDatepickerViewMode = 'month';
   @ViewChild('mp') datepicker: BsDatepickerDirective;
-  darkTheme: boolean;
   disabledValue: string;
   bsValue: any;
   initialValue: any;
@@ -44,7 +43,6 @@ export class MonthPickerComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.darkTheme = this.theme == 'dark' ? true : false;
     this.fields["queryOperator"] = "";
     if (this.fields.value && this.fields.value.split(',').length == 1) {
       const value = new Date(new Date(this.fields.value).getTime() - new Date(this.fields.value).getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];

@@ -6,8 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-revenue-reconciliation',
-  templateUrl: './revenue-reconciliation.component.html',
-  styleUrls: ['./revenue-reconciliation.component.scss']
+  templateUrl: './revenue-reconciliation.component.html'
 })
 export class RevenueReconciliationComponent implements OnInit {
   title = "Revenue Recon";
@@ -67,14 +66,9 @@ export class RevenueReconciliationComponent implements OnInit {
     this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(value)), "yyyy-MM-dd");
   }
 
-  toggleView(event) {
-
-  }
-
   filterSearchTextData(event: any) {
     let filter = {}
     filter = {...this.filters};
-    console.log(filter)
     this.filters = filter;
   }
 
@@ -102,7 +96,6 @@ export class RevenueReconciliationComponent implements OnInit {
 
   getFilterData(event: any) {
     let filter = {},enableFilter=false;
-    console.log(event);
     if(this.dataTableId == event.id){
       enableFilter = true;
     }

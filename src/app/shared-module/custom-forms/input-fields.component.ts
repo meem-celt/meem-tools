@@ -25,8 +25,7 @@ export class InputFieldsComponent implements OnInit {
   constructor(private api: ApiService) { }
 
   ngOnInit(): void {
-    let firstDay = startOfMonth(new Date());
-    this.preselect = firstDay;
+    this.preselect = startOfMonth(new Date());
     if (this.fields.metaData) {
       if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
         if (localStorage.getItem(this.fields.metaData['localStorageKey'])) {
