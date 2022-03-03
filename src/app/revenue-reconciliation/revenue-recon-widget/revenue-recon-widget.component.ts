@@ -3,11 +3,11 @@ import { endOfMonth, format, startOfMonth } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
-  selector: 'app-metadata',
-  templateUrl: './metadata.component.html',
-  styleUrls: ['./metadata.component.scss']
+  selector: 'revenue-recon-widget',
+  templateUrl: './revenue-recon-widget.component.html',
+  styleUrls: ['./revenue-recon-widget.component.scss']
 })
-export class MetadataComponent {
+export class RevenueReconWidget {
   @Input() metaData: any;
   @Input() filters: any;
   @Input() internalFilter: boolean = false;

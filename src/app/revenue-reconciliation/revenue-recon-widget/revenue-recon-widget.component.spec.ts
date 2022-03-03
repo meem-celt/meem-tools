@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { MetadataComponent } from './metadata.component';
+import { RevenueReconWidget } from './revenue-recon-widget.component';
 
 describe('MetadataComponent', () => {
-  let component: MetadataComponent;
-  let fixture: ComponentFixture<MetadataComponent>;
+  let component: RevenueReconWidget;
+  let fixture: ComponentFixture<RevenueReconWidget>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ MetadataComponent ]
+      declarations: [ RevenueReconWidget ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(MetadataComponent);
+    fixture = TestBed.createComponent(RevenueReconWidget);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

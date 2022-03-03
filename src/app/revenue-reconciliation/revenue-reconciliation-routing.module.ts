@@ -1,10 +1,10 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
-import { RevenueReconciliationComponent } from './revenue-reconciliation/revenue-reconciliation.component';
+import { RevenueReconWrapperComponent } from './revenue-recon-wrapper/revenue-recon-wrapper.component';
 
 
 const routes: Routes = [
-  {path: '', component: RevenueReconciliationComponent},
+  {path: '', component: RevenueReconWrapperComponent},
   {path: '**', redirectTo: 'login'}
 ];
 

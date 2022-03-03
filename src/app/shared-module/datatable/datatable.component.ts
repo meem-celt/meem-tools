@@ -259,7 +259,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             delete this.filters[key];
           }
         })
-
       }
       this.datas = [];
     } else {
@@ -498,9 +497,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.loaded = true;
 
           if (this.externalDatatableFilterParams) {
-            if (Object.keys(this.externalDatatableFilterParams).length) {
-              this.fetch(this.offset);
-            }
+            this.fetch(0);
           } else {
             this.fetch(this.offset);
           }
@@ -1033,6 +1030,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'isPackage': true });
             } else if (this.rowAction.key === DatatableConfig.TICKETS) {
               this.dataShare.toggleTicketsPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
+            } else if (this.rowAction.key === DatatableConfig.CAMPAIGNRECON) {
+              if (this.hoverIcons.length > 0 && this.hoverIcons[0].hasOwnProperty('metaData') && this.hoverIcons[0]['metaData']) {
+                const configPage = this.getReconType(this.rowAction.key);
+                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'name': '', 'page': configPage });
+              }
             }
 
             break;

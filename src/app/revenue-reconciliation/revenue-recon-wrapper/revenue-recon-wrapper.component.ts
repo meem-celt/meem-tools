@@ -5,10 +5,10 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
-  selector: 'app-revenue-reconciliation',
-  templateUrl: './revenue-reconciliation.component.html'
+  selector: 'revenue-recon-wrapper',
+  templateUrl: './revenue-recon-wrapper.component.html'
 })
-export class RevenueReconciliationComponent implements OnInit {
+export class RevenueReconWrapperComponent implements OnInit {
   title = "Revenue Recon";
   componentName = "RevenueReconComponent";
   page = "revenueRecon";
@@ -21,32 +21,33 @@ export class RevenueReconciliationComponent implements OnInit {
   filterKeys = [];
   data: any;
   prevFilters: any;
-  filters: any = {};
+  filters: any;
+
   dataTableId: number;
   internalFilter: boolean = false;
   constructor(private dataShare: DataShareService,
     private service: ApiService) {
-    this.dataShare.getGlobalFilter().subscribe(filters => {
-      this.internalFilter = false;
-      let filter = {};
-      if (Object.keys(filters).length > 0) {
-        Object.entries(filters).forEach(([key, value]: any) => {
-          if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
-            filter[key] = value;
-            this.updateParams(value);
-          } else if (!value) {
-            delete filters[key];
-          } else {
-            this.filterKeys.find(ele => {
-              if (ele.key == key) {
-                filter[key] = value[ele.filter];
-              }
-            });
-          }
-        });
-      }
-      this.filters = filter;
-    })
+      this.dataShare.getGlobalFilter().subscribe(filters => {
+        this.internalFilter = false;
+        let filter = {};
+        if (Object.keys(filters).length > 0) {
+          Object.entries(filters).forEach(([key, value]: any) => {
+            if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
+              filter[key] = value;
+              this.updateParams(value);
+            } else if (!value) {
+              delete filters[key];
+            } else {
+              this.filterKeys.find(ele => {
+                if (ele.key == key) {
+                  filter[key] = value[ele.filter];
+                }
+              });
+            }
+          });
+        }
+        this.filters = Object.assign({},filter);
+      })
   }
 
   ngOnInit(): void {
@@ -95,15 +96,15 @@ export class RevenueReconciliationComponent implements OnInit {
   }
 
   getFilterData(event: any) {
-    let filter = {},enableFilter=false;
-    if(this.dataTableId == event.id){
+    let filter = {}, enableFilter = false;
+    if (this.dataTableId == event.id) {
       enableFilter = true;
     }
     this.dataTableId = event.id;
     delete event['id'];
     if (Object.keys(event).length > 0) {
       this.internalFilter = true;
-      this.prevFilters = this.filters;
+      this.prevFilters = Object.assign({},this.filters);
       Object.entries(event).forEach(([key, value]) => {
         if (key == 'month') {
           this.updateParams(event['month']);
@@ -115,10 +116,10 @@ export class RevenueReconciliationComponent implements OnInit {
           });
         }
       })
-      this.filters = filter;
-    }else{
+      this.filters = Object.assign({},filter);
+    } else {
       if (this.prevFilters && Object.keys(this.prevFilters).length > 0 && enableFilter) {
-        this.filters = filter;
+        this.filters = Object.assign({},filter);
         this.prevFilters = {};
       }
     }

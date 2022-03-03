@@ -1,6 +1,6 @@
 <div class="container-fluid row col mx-0 p-0">
     <div class="top-half w-100">
-        <app-metadata [internalFilter]="internalFilter" [filters]="filters" [metaData]="metaData"></app-metadata>
+        <revenue-recon-widget [internalFilter]="internalFilter" [filters]="filters" [metaData]="metaData"></revenue-recon-widget>
     </div>
     <div class="bottom-half mx-0 p-0 mt-4 ml-5" style="width: 94%;" id="tabs" appBottomHalf>
         <app-tabs *ngIf="tabConfig" [filters]="filters"  [externalTabConfig]="tabConfig" [externalParams]="params" [darkBackground]="true" 
