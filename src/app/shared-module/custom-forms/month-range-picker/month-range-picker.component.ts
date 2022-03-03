@@ -14,7 +14,8 @@ export class MonthRangePickerComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
-  @Input() theme = 'light';
+  @Input() darkTheme = false;
+  @Input() horizontalOrientation = false;
   @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
   @ViewChild('dp') datepicker: BsDaterangepickerDirective;
   today = new Date();

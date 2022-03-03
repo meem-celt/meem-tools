@@ -31,6 +31,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     }
   };
   paramsChanged = 0;
+  globalFilterMixpanel = [];
 
   constructor() { }
 
@@ -85,6 +86,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       if (this.globalFilter.hasOwnProperty('time') && this.globalFilter.hasOwnProperty(this.globalFilter['time']['label'] + 'Range')) {
         this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
         this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
+        this.globalFilterMixpanel.push({ 'Time': this.globalFilter['time']['label'] });
+        let rangeParam = {};
+        rangeParam[this.globalFilter['time']['label'] + 'Range'] = this.globalFilter[this.globalFilter['time']['label'] + 'Range'];
+        this.globalFilterMixpanel.push(rangeParam);
         this.params.report_parameters.dimension_filters = [];
         Object.keys(this.globalFilter).forEach(key => {
           if (key != 'time' && key != (this.globalFilter['time']['label'] + 'Range')) {
@@ -93,6 +98,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                 'filters': [],
                 'operator_string': 'or'
               };
+              let dimensionParamValue = '';
               this.globalFilter[key].forEach((value: any) => {
                 dimension_filter.filters.push({
                   'field': key.replace('__name', ''),
@@ -100,7 +106,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                   'operator_string': '=',
                   'value': value.id
                 });
+                dimensionParamValue += value.name + ',';
               });
+              dimensionParamValue = dimensionParamValue.slice(0, -1);
+              let dimensionKey = key.replace('__name', '').split('__');
+              let dimensionParam = {};
+              dimensionParam[dimensionKey[dimensionKey.length - 1]] = dimensionParamValue;
+              this.globalFilterMixpanel.push(dimensionParam);
               this.params.report_parameters.dimension_filters.push(dimension_filter);
             }
           }

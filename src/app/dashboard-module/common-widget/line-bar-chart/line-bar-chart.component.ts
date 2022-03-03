@@ -21,6 +21,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   @Input() type: string;
   @Input() params: any;
   @Input() paramsChanged: number;
+  @Input() globalFilterMixpanel: any;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -33,11 +34,12 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   colors = [];
   chartMetrics = [];
   overallData = [];
-  limit = 12;
   startIndex = 0;
-  endIndex = 12;
-  totalLength = 12;
+  endIndex: number;
+  totalLength: number;
+  limit: number;
   showNavigation = false;
+  echartsInstance: any;
   chartOption = {
     tooltip: {
       trigger: 'axis',
@@ -221,9 +223,9 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     } else if (this.cardData.card_type_name == 'A2V') {
       Object.assign(this.chartOption, {
         grid: {
-          left: 55,
+          left: 50,
           top: 25,
-          right: 35,
+          right: 30,
           bottom: 35
         }
       });
@@ -263,6 +265,20 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.cardData.metrics.forEach((element: any) => {
       this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'] });
     });
+    if (this.dimensionAxis) {
+      if (this.cardData.card_type_name == 'A2V') {
+        this.limit = 4;
+      } else {
+        this.limit = 8;
+      }
+    } else {
+      if (this.cardData.card_type_name == 'A2V') {
+        this.limit = 6;
+      } else {
+        this.limit = 12;
+      }
+    }
+    this.endIndex = this.limit;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -280,6 +296,12 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.overallData = [];
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       this.overallData = [...result];
+      if (this.dimensionAxis) {
+        let nullValue = this.overallData.findIndex((el: any) => el[this.cardData.dimension] == null);
+        if (nullValue > -1) {
+          this.overallData.splice(nullValue, 1);
+        }
+      }
       if (this.dimensionGraph) {
         this.chartMetrics = [];
         result.forEach((row: any) => {
@@ -321,9 +343,6 @@ export class LineBarChartComponent implements OnInit, OnChanges {
         this.chartOption.xAxis.data.push(Utility.toISOLocal(addMonths(new Date(this.params.report_parameters.date_range.start_date), i)).split('T')[0]);
       }
     }
-    console.log(this.startIndex);
-    console.log(this.endIndex);
-    console.log(this.limit);
     this.chartMetrics.forEach((element: any, index: number) => {
       let series = Object.assign({}, ((this.type === 'Line' || element.chart === 'Line') ? this.lineSeries : this.barSeries));
       Object.assign(series, {
@@ -447,13 +466,15 @@ export class LineBarChartComponent implements OnInit, OnChanges {
         this.chartOption.series.push(series);
       }
     });
+    setTimeout(() => {
+      this.resultArrived = true;
+      this.resultsArrivedEvent.emit(true);
+    }, 250);
   }
 
   resultsArrived(empty: boolean) {
     this.resultEmpty = empty;
     this.emptyEvent.emit(empty);
-    this.resultArrived = true;
-    this.resultsArrivedEvent.emit(true);
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
@@ -464,6 +485,8 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   }
 
   navigate(direction: string) {
+    this.resultArrived = false;
+    this.resultsArrivedEvent.emit(false);
     if (direction == 'Next') {
       this.startIndex = this.startIndex + this.limit;
       this.startIndex = (this.totalLength - this.startIndex) < this.limit ? (this.totalLength - this.limit) : this.startIndex;
@@ -476,6 +499,6 @@ export class LineBarChartComponent implements OnInit, OnChanges {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime);
+    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
   }
 }

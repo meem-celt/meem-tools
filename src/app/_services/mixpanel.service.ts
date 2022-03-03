@@ -115,13 +115,16 @@ export class MixpanelService {
   }
 
   /***************** WIDGET EVENTS **************/
-  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number) {
+  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any) {
     let obj = {
       'PageName': this.currentPage,
       'WidgetName': name,
       'Expanded': expanded,
       'LoadTime': endTime - startTime
     };
+    if (globalFilter) {
+      Object.assign(obj, globalFilter);
+    }
     this.track('WidgetUpdated', obj);
   }
 

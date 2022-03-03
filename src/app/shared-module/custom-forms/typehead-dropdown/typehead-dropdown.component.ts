@@ -16,7 +16,7 @@ import { Utility } from 'src/app/_helper/utils';
 export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @Input() theme: string;
+  @Input() darkTheme: boolean;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];

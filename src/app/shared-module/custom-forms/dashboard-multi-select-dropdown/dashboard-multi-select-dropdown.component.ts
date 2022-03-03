@@ -9,7 +9,6 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./dashboard-multi-select-dropdown.component.scss']
 })
 export class DashboardMutliSelectDropdownComponent implements OnInit {
-  @ViewChild('scroll') scrollContainer: ElementRef;
   @Input() fields: any;
   @Input() form: FormGroup;
   isExpanded = false;

@@ -1,14 +1,14 @@
 <div [formGroup]="form" class="has-feedback">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
     <div class="input-group add-on" *ngIf="!fields.disabled">
-        <input class="form-control" [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', theme]"
+        <input class="form-control" [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'dark' : '']"
             [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDaterangepicker
             [bsConfig]="bsConfig" (onHidden)="closeable(true)"
             (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)" #dp="bsDaterangepicker"
             #datePickerRange autocomplete="off" appFieldFocus/>
-        <div [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', theme]" class="input-group-btn d-flex align-items-center" >
-            <button type="button" class="btn btn-default" (click)="datePickerRange.click()" [ngClass]="theme ? 'px-0' : ''">
-                <span class="icon2-calendar icon-size-16" [ngClass]="theme ? 'cg-color' : 'd-color'"></span>
+        <div [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'dark' : '']" class="input-group-btn d-flex align-items-center" >
+            <button type="button" class="btn btn-default" (click)="datePickerRange.click()" [ngClass]="horizontalOrientation ? 'px-0' : ''">
+                <span class="icon2-calendar icon-size-16" [ngClass]="darkTheme ? 'cg-color' : 'd-color'"></span>
             </button>
         </div>
     </div>

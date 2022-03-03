@@ -5,8 +5,12 @@
     border-bottom: 1px solid $dashboard-row-border;
 }
 
+.table-row {
+    flex: 0 0 50px;
+}
+
 span {
-    padding: 16px 0 16px 16px;
+    padding-left: 16px;
 }
 
 .overflow-y-auto {

@@ -10,7 +10,7 @@ import { Utility } from 'src/app/_helper/utils';
   styleUrls: ['./month-picker.component.scss']
 })
 export class MonthPickerComponent implements AfterViewInit {
-  @Input() theme: string;
+  @Input() darkTheme: boolean;
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;

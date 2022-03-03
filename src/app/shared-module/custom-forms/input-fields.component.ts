@@ -15,8 +15,8 @@ export class InputFieldsComponent implements OnInit {
   @Input() rowForm: any;
   @Input() uploadFormGroup: string;
   @Input() isTargeting: boolean;
-  @Input() orientation = 'vertical';
-  @Input() theme = 'light';
+  @Input() horizontalOrientation = false;
+  @Input() darkTheme = false;
   preselect: any;
   @Input() reset: boolean;
   isHidden = false;

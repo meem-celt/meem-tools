@@ -35,8 +35,8 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() dataResetExternal: boolean = false;
   @Input() loaderPosition: number = 50;
   @Input() showLoader: boolean = true;
-  @Input() orientation = 'vertical';
-  @Input() theme = 'light';
+  @Input() horizontalOrientation = false;
+  @Input() darkTheme = false;
   @Input() reset: number;
   @Input() submitOnChange: boolean;
   title: string = "";

@@ -11,8 +11,8 @@ import { Utility } from 'src/app/_helper/utils';
 export class InputLabelComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @Input() orientation: string;
-  @Input() theme: string;
+  @Input() horizontalOrientation: boolean;
+  @Input() darkTheme: boolean;
   data = {};
   showLabel = true;
 

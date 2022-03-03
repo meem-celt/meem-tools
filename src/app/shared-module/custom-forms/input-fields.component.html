@@ -1,8 +1,8 @@
-<div *ngIf="fields && !isRemoved" [ngClass]="orientation == 'vertical' ? 'form-group flex-column mt-1 mb-3 align-items-start' : 'flex-row ml-1 mr-4 align-items-center'"
+<div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-4 align-items-center' : 'form-group flex-column mt-1 mb-3 align-items-start'"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
-    <app-input-label [fields]="fields" [form]="form" [theme]="theme" [orientation]="orientation"
-        [ngClass]="orientation == 'vertical' ? 'w-100' : ''"></app-input-label>
-    <div [ngSwitch]="fields.controlType" [ngClass]="orientation == 'vertical' ? 'w-100' : ''">
+    <app-input-label [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
+        [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
+    <div [ngSwitch]="fields.controlType" [ngClass]="horizontalOrientation ? '' : 'w-100'">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
         <app-contact-field *ngSwitchCase="'contact'" [fields]="fields" [form]="form"></app-contact-field>
         <app-discount-calculator *ngSwitchCase="'discountCalculator'" [fields]="fields" [form]="form"></app-discount-calculator>
@@ -16,7 +16,7 @@
         <app-basic-dropdown *ngSwitchCase="'basicDropdown'" [fields]="fields" [form]="form"></app-basic-dropdown>
         <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
         <app-dashboard-dropdown *ngSwitchCase="'dashboardDropdown'" [fields]="fields" [form]="form"></app-dashboard-dropdown>
-        <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [theme]="theme" [fields]="fields" [form]="form"></app-typehead-dropdown>
+        <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [darkTheme]="darkTheme" [fields]="fields" [form]="form"></app-typehead-dropdown>
         <app-multi-select-typehead-drop-down *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form" (valueChange)='getExcludingParams($event)'></app-multi-select-typehead-drop-down>
         <app-multi-select-checkbox *ngSwitchCase="'multiSelectCheckbox'" [fields]="fields" [form]="form"></app-multi-select-checkbox>
         <app-multi-select-checkbox-options *ngSwitchCase="'multiSelectCheckboxOption'" [fields]="fields" [form]="form"></app-multi-select-checkbox-options>
@@ -28,8 +28,8 @@
         <app-single-date-picker-with-timepicker *ngSwitchCase="'singleDatePickerWithTimePicker'" [fields]="fields" [form]="form"></app-single-date-picker-with-timepicker>
         <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
         <app-date-range-picker-with-timepicker *ngSwitchCase="'datepickerRangeWithTimepicker'" [fields]="fields" [form]="form"></app-date-range-picker-with-timepicker>
-        <app-month-picker *ngSwitchCase="'monthPicker'" [preselect]="preselect" [fields]="fields" [form]="form" [theme]="theme"></app-month-picker>
-        <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form" [theme]="theme"></app-month-range-picker>
+        <app-month-picker *ngSwitchCase="'monthPicker'" [preselect]="preselect" [fields]="fields" [form]="form" [darkTheme]="darkTheme"></app-month-picker>
+        <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-month-range-picker>
         <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
         <app-combo-form-datepicker *ngSwitchCase="'comboFormDatepicker'" [fields]="fields" [form]="form"></app-combo-form-datepicker>
         <app-value-range *ngSwitchCase="'valueRange'" [fields]="fields" [form]="form"></app-value-range>
@@ -38,7 +38,7 @@
         <app-upload-button *ngSwitchCase="'uploadButton'" [fields]="fields" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup"></app-upload-button>
         <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form"></app-image-upload>
     </div>
-    <div *ngIf="orientation == 'vertical'" class="d-flex flex-column justify-content-between align-items-center mt-2">
+    <div *ngIf="!horizontalOrientation" class="d-flex flex-column justify-content-between align-items-center mt-2">
         <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
         <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
     </div>
