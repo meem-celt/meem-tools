@@ -7,6 +7,7 @@ import { GridStack } from 'gridstack';
 import 'gridstack/dist/h5/gridstack-dd-native';
 import { Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -37,7 +38,8 @@ export class DashboardComponent implements OnInit {
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
-    private zone: NgZone
+    private zone: NgZone,
+    private mixpanelService: MixpanelService
   ) { }
 
   ngOnInit() {
@@ -74,7 +76,7 @@ export class DashboardComponent implements OnInit {
       el.setAttribute("gs-x", "0");
       el.setAttribute("gs-y", "0");
       el.setAttribute("gs-w", "12");
-      el.setAttribute("gs-h", ((maxHeight["y_axis"] + maxHeight["height"]) < 7 ? (maxHeight["y_axis"] + maxHeight["height"]) : 7).toString());
+      el.setAttribute("gs-h", "7");
 
       gridstack['style'].height = "756px";
     } else {
@@ -103,6 +105,11 @@ export class DashboardComponent implements OnInit {
         }
         this.serializedData = result[0]['cards'];
         this.newSerializedData = result[0]['cards'];
+        for (let i = 0; i < this.serializedData.length; i++) {
+          if (this.serializedData[i]['chart_type_name'] != 'Custom') {
+            this.mixpanelService.customDashboard(this.title, this.serializedData[i]['title']);
+          }
+        }
         
         setTimeout(() => {
           this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));

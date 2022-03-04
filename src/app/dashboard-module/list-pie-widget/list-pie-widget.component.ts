@@ -17,7 +17,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
 export class ListPieWidgetComponent implements OnInit {
   @ViewChild('scroller') scroller: ElementRef;
   @Input() config: any;
-  @Input() title: string;
+  title: string;
   type: string;
   user: string;
   data = [];

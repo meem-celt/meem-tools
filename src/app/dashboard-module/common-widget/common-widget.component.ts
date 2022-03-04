@@ -10,6 +10,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   @Input() cardData: any;
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
+  expanded = false;
   initialLoad = false;
   resultArrived = false;
   resultEmpty = false;
@@ -18,7 +19,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   colors = [];
   chartMetrics = [];
   legend: string;
-  legendReverse = false;
   params = {
     'report_parameters': {
       'date_range': {
@@ -47,13 +47,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     }
     if (['Bar', 'Line', 'Combine'].includes(this.chartType)) {
       this.legend = this.cardData.card_type_name == 'A2H' ? 'top' : 'bottom';
-      this.legendReverse = (this.chartType == 'Bar' && this.cardData.chart_meta && (this.cardData.chart_meta['stacked'] || this.cardData.chart_meta['trailing']));
     }
     let metrics = [];
     let dimensions = [];
-    this.cardData.metrics.forEach((element: any) => {
-      metrics.push(element.key);
-    });
+    if (this.cardData.metrics) {
+      this.cardData.metrics.forEach((element: any) => {
+        metrics.push(element.key);
+      });
+    }
     if (this.cardData.dimension) {
       dimensions.push(this.cardData.dimension);
     }
@@ -119,6 +120,16 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         });
       }
       this.paramsChanged++;
+    }
+  }
+
+  expand() {
+    this.expandEmit.emit(true);
+    this.expanded = !this.expanded;
+    if (this.expanded) {
+      this.height = (this.cardData.height * 108) - 20;
+    } else {
+      this.height = (7 * 108) - 20;
     }
   }
 }

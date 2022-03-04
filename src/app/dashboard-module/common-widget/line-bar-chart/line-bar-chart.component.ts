@@ -30,6 +30,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   trailing = false;
   dimensionAxis = false;
   dimensionGraph = false;
+  horizontal = false;
   maxValue: any;
   colors = [];
   chartMetrics = [];
@@ -39,8 +40,8 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   totalLength: number;
   limit: number;
   showNavigation = false;
-  echartsInstance: any;
-  chartOption = {
+  initialLoad = true;
+  chartOption: any = {
     tooltip: {
       trigger: 'axis',
       backgroundColor: '#11131e',
@@ -57,10 +58,6 @@ export class LineBarChartComponent implements OnInit, OnChanges {
         test += '<div class="d-flex flex-column align-items-start pr-3">';
         let metrics = [...this.chartMetrics];
         let colors = [...this.colors];
-        if (this.type == 'Bar' && (this.stacked || this.trailing)) {
-          metrics = metrics.reverse();
-          colors = colors.reverse();
-        }
         for (let i = 0; i < metrics.length; i++) {
           test += '<div class="d-flex flex-row align-items-end"><div>';
           test += '<span class="squircle mr-2" style="background-color: ' + colors[i] + ';">';
@@ -200,6 +197,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
       this.trailing = !!this.cardData.chart_meta['trailing'];
       this.dimensionAxis = !!this.cardData.chart_meta['dimensionAxis'];
       this.dimensionGraph = !!this.cardData.chart_meta['dimensionGraph'];
+      this.horizontal = !!this.cardData.chart_meta['horizontal'];
     }
     this.lineSeries = {
       type: 'line',
@@ -223,7 +221,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     } else if (this.cardData.card_type_name == 'A2V') {
       Object.assign(this.chartOption, {
         grid: {
-          left: 50,
+          left: (this.horizontal ? 75 : 50),
           top: 25,
           right: 30,
           bottom: 35
@@ -265,17 +263,21 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.cardData.metrics.forEach((element: any) => {
       this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'] });
     });
-    if (this.dimensionAxis) {
-      if (this.cardData.card_type_name == 'A2V') {
-        this.limit = 4;
-      } else {
-        this.limit = 8;
-      }
+    if (this.cardData.chart_meta && this.cardData.chart_meta.limit) {
+      this.limit = this.cardData.chart_meta.limit;
     } else {
-      if (this.cardData.card_type_name == 'A2V') {
-        this.limit = 6;
+      if (this.dimensionAxis) {
+        if (this.cardData.card_type_name == 'A2V' && !this.horizontal) {
+          this.limit = 3;
+        } else {
+          this.limit = 6;
+        }
       } else {
-        this.limit = 12;
+        if (this.cardData.card_type_name == 'A2V') {
+          this.limit = 6;
+        } else {
+          this.limit = 12;
+        }
       }
     }
     this.endIndex = this.limit;
@@ -329,6 +331,18 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   }
 
   setChartData() {
+    if (!this.initialLoad) {
+      if (this.horizontal) {
+        let xAxis = Object.assign({}, this.chartOption.xAxis);
+        let yAxis = Object.assign({}, this.chartOption.yAxis);
+        delete this.chartOption.xAxis;
+        delete this.chartOption.yAxis;
+        this.chartOption.xAxis = Object.assign({}, yAxis);
+        this.chartOption.yAxis = Object.assign({}, xAxis);
+      }
+    } else {
+      this.initialLoad = false;
+    }
     this.chartOption.xAxis.data = [];
     this.chartOption.series = [];
     this.endIndex = this.totalLength > (this.startIndex + this.limit) ? (this.startIndex + this.limit) : this.totalLength;
@@ -466,6 +480,14 @@ export class LineBarChartComponent implements OnInit, OnChanges {
         this.chartOption.series.push(series);
       }
     });
+    if (this.horizontal) {
+      let xAxis = Object.assign({}, this.chartOption.xAxis);
+      let yAxis = Object.assign({}, this.chartOption.yAxis);
+      delete this.chartOption.xAxis;
+      delete this.chartOption.yAxis;
+      this.chartOption.xAxis = Object.assign({}, yAxis);
+      this.chartOption.yAxis = Object.assign({}, xAxis);
+    }
     setTimeout(() => {
       this.resultArrived = true;
       this.resultsArrivedEvent.emit(true);
@@ -489,7 +511,6 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.resultsArrivedEvent.emit(false);
     if (direction == 'Next') {
       this.startIndex = this.startIndex + this.limit;
-      this.startIndex = (this.totalLength - this.startIndex) < this.limit ? (this.totalLength - this.limit) : this.startIndex;
     } else if (direction == 'Previous') {
       this.startIndex = this.startIndex - this.limit;
       this.startIndex = this.startIndex < 0 ? 0 : this.startIndex;

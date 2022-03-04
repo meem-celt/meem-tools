@@ -9,6 +9,6 @@
     <app-fill-rate-widget *ngSwitchCase="'fill_rate'"></app-fill-rate-widget>
     <app-top-horizontal-chart *ngSwitchCase="'top_horizontal'" (expandDashboardGraph)="expandEmit.emit(true)"></app-top-horizontal-chart>
     <app-inventory-widget *ngSwitchCase="'inventory'"></app-inventory-widget>
-    <app-list-pie-widget *ngSwitchCase="'list_pie'" [config]="cardData.meta" [title]="cardData.title"></app-list-pie-widget>
+    <app-list-pie-widget *ngSwitchCase="'list_pie'" [config]="cardData.metrics"></app-list-pie-widget>
     <app-revenue-daily *ngSwitchCase="'revenue_daily'" (expandDashboardGraph)="expandEmit.emit(true)"></app-revenue-daily>
 </div>
