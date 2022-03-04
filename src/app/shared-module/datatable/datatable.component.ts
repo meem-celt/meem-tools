@@ -1033,10 +1033,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             } else if (this.rowAction.key === DatatableConfig.TICKETS) {
               this.dataShare.toggleTicketsPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             } else if (this.rowAction.key === DatatableConfig.CAMPAIGNRECON) {
-              if (this.hoverIcons.length > 0 && this.hoverIcons[0].hasOwnProperty('metaData') && this.hoverIcons[0]['metaData']) {
-                const configPage = this.getReconType(this.rowAction.key);
-                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'name': '', 'page': configPage });
-              }
+                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'page': this.getReconType(this.rowAction.key) });
             }
 
             break;
