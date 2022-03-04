@@ -83,28 +83,14 @@
             </a>
             <ul *dropdownMenu class="dropdown-menu menu-right bottom">
               <div class="sbh-14 d-color p-3">Tools</div>
-              <div *ngFor="let tool of toolConfig">
-                <li role="menuitem" *appPageComponentAction="tool.key">
-                  <a class="dropdown-item" href="#" [routerLink]="tool.redirectionURL" routerLinkActive="active">
-                    {{tool.name}}
-                  </a>
-                </li>
-              </div>
               <div style="overflow-y: scroll;">
-                <li role="menuitem" *appPageComponentAction="'revenueDrillDown'">
-                  <a class="dropdown-item" href="#" routerLink='/revenueDrilldown' routerLinkActive="active">Revenue
-                    Drill-down</a>
-                </li>
-                <li role="menuitem" *appPageComponentAction="'tickets'">
-                  <a class="dropdown-item" href="#" routerLink='/tickets/ticketSummary'
-                    routerLinkActive="active">Tickets</a>
-                </li>
-                <li role="menuitem" *appPageComponentAction="'packages'">
-                  <a class="dropdown-item" href="#" routerLink='/packages' routerLinkActive="active">Packages</a>
-                </li>
-                <li role="menuitem" *appPageComponentAction="'simulation'">
-                  <a class="dropdown-item" href="#" routerLink='/simulation' routerLinkActive="active">Simulation</a>
-                </li>
+                <ng-container *ngFor="let tool of toolConfig">
+                  <li role="menuitem" *appPageComponentAction="tool.key">
+                    <a class="dropdown-item" href="#" [routerLink]="tool.redirectionURL" routerLinkActive="active">
+                      {{tool.name}}
+                    </a>
+                  </li>
+                </ng-container>
                 <!-- Redirect URLs from Phoenix to Old UI -->
                 <div *ngIf="redirectURLConfig && redirectURLConfig.length > 0">
                   <li role="menuitem" *ngFor="let config of redirectURLConfig">
