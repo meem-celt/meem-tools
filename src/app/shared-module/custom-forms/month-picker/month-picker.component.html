@@ -1,7 +1,7 @@
 <div *ngIf="form" [formGroup]="form" class="has-feedback">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
   <div class="input-group add-on" *ngIf="!fields.disabled">
-    <input class="form-control" [ngStyle]="fields.metaData ? fields.metaData['style'] ? fields.metaData['style'] : '' : '' "
+    <input class="form-control" [ngStyle]="darkTheme ? {width:'120px'} :''"
       [ngClass]="[datepickerOpen ? 'input-focus-blue' : '',darkTheme ? 'sg-color border-0 datePicker' : '']" [placeholder]="fields.placeHolder" type="text"
       [id]="fields.key" bsDatepicker [bsValue]="initialValue" value="{{ inputValue }}" [bsConfig]="bsConfig" (onHidden)="closeable(true)"
       (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)" #singleDatePicker autocomplete="off"
