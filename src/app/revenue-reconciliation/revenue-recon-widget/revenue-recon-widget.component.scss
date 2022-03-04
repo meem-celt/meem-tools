@@ -2,42 +2,15 @@
 .number-widget {
     height: 140px;
     width: 450px;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
     background-color: #36394C;
     border-radius: 6px;
     .options-row {
         height: 35px;
         border-bottom: 1px solid $dashboard-row-border;
-        .dropdown-toggle {
-            margin-left: 4px;
-            padding: 0;
-        }
-        .dropdown-item {
-            color: $mild-gray;
-        }
-        .dropdown-item:hover {
-            color: $dark-gray;
-            cursor: pointer;
-            background-color: $patten-blue;
-        }
-        .expand-btn {
-            margin-left: 1rem;
-            font-size: 16px;
-            &:before {
-                color: $light-gray;
-            }
-        }
     }
     .number-row {
         height: 95px;
-        padding: 16px;
         font-size: 48px;
         flex-grow: 1;
-        color: #ffffff;
-        .revenue-number {
-            align-self: flex-end;
-        }
     }
 }

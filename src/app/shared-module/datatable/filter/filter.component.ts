@@ -43,6 +43,7 @@ export class FilterComponent implements OnChanges {
       this.isCloseable = result;
     })
   }
+  
   ngOnChanges(changes: SimpleChanges) {
     this.form = this.fieldCS.toFormGroup([]);
     if (changes.tableId && changes.tableId.currentValue !== undefined) {
@@ -65,6 +66,7 @@ export class FilterComponent implements OnChanges {
       this.key_mapping[i] = this.fieldCS.toFormFieldObjectsSingle(this.datatable_filters[i].field_config);
       this.form = this.fieldCS.toExistingGroupSingle(this.form, this.key_mapping[i]);
     }
+    this.cdr.detectChanges();
   }
 
   datatable_filters_show_hide(event, datatable_filter, i) {

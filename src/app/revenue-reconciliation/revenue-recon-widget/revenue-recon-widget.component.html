@@ -1,24 +1,24 @@
 <div *ngIf="!loaded" class="ml-5 mr-5 mt-3 d-flex flex-row justify-content-between align-items-center">
-    <app-skelton-loader class="number-widget mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
+    <app-skelton-loader class="number-widget d-flex flex-column mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
         backgroundColor="#2E3146" bottom="0" backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <app-skelton-loader class="number-widget mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
+    <app-skelton-loader class="number-widget d-flex flex-column mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
         backgroundColor="#2E3146" bottom="0" backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <app-skelton-loader class="number-widget mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
+    <app-skelton-loader class="number-widget d-flex flex-column mr-2 " *ngIf="!loaded" mClass='ml-5,my-12,mt-3'
         backgroundColor="#2E3146" bottom="0" backgroundAnimationColor='#22263C'></app-skelton-loader>
 </div>
 <div  *ngIf="loaded && widgets.length>0" class="ml-5 mr-5 mt-3 d-flex flex-row justify-content-between align-items-center">
     <div *ngFor="let data of widgets" class="mt-0">
-        <div class="number-widget mt-0">
+        <div class="number-widget d-flex flex-column mt-0">
             <div class="loadingAnim row options-row m-0">
                 <div class="col-12 d-flex align-items-center text-nowrap">
                     <span class="pw-color sbh-14">{{data.title}}</span>
                 </div>
             </div>
-            <div class="loadingAnim number-row row m-0  d-flex align-items-center">
-                <span [ngStyle]="data.style?data.style:''" class="revenue-number" *ngIf="data.pipe">
+            <div class="loadingAnim number-row p-4 row m-0  d-flex align-items-center">
+                <span [ngStyle]="data.style ? data.style : '' " *ngIf="data.pipe">
                     {{ (data.value > 0) ? (data.value | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2}) : 0 }}
                 </span>
-                <span [ngStyle]="data.style?data.style:''" class="revenue-number" *ngIf="!data.pipe">
+                <span [ngStyle]="data.style ? data.style : '' " *ngIf="!data.pipe">
                     {{data.value | number }}
                 </span>
             </div>
