@@ -267,9 +267,6 @@ export class GoalListingComponent implements OnChanges {
     .subscribe((result) => {
       if (result) {
         let goalMapData;
-        if (result && result['revenue_type']) {
-          goalMapData = this.getCampaignType(result['revenue_type']['id']);
-        }
         let ad_server_defaults = {};
         let ad_server_defaults_processed = {};
         if (result.hasOwnProperty('ad_server_defaults') && result['ad_server_defaults']) {
@@ -278,8 +275,12 @@ export class GoalListingComponent implements OnChanges {
         if (result.hasOwnProperty('ad_server_defaults_processed') && result['ad_server_defaults_processed']) {
           ad_server_defaults_processed = Object.assign({}, result['ad_server_defaults_processed']);
         }
-        let rawData = Object.assign({}, ad_server_defaults, Utility.renameKeyWithNewName(extraFields, result), extraParams, goalMapData, goalTemplateData);
-        let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(Utility.renameKeyWithNewName(extraFields, result)), extraParams, goalMapData, goalTemplateData);
+        result = Utility.renameKeyWithNewName(extraFields, result);
+        if (result && result['revenueType']) {
+          goalMapData = this.getCampaignType(result['revenueType']['id']);
+        }
+        let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
+        let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
         rawData = this.validation.formValidataion(rawData, false);
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
