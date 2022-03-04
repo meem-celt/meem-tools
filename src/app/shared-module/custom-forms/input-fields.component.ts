@@ -17,8 +17,8 @@ export class InputFieldsComponent implements OnInit {
   @Input() isTargeting: boolean;
   @Input() horizontalOrientation = false;
   @Input() darkTheme = false;
-  preselect: any;
   @Input() reset: boolean;
+  preselect: any;
   isHidden = false;
   isRemoved = false;
 

@@ -154,7 +154,6 @@ export class DownloadJSONComponent implements OnChanges {
       this.externalParams['report_parameters']['download'] = true;
       this.service.postBaseURL(this.downloadUrl, this.externalParams)
         .subscribe((result) => {
-          console.log(result)
           this.downloadFile(result);
         }, error => {
           this.createForm();

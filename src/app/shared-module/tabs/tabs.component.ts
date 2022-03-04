@@ -35,9 +35,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() externalTabConfig:any;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
-  isReset = false;
-  isUpdate = false;
-  isAction = true;
   @Input() public loopValue = [];
   @Input() public filters: any;
   @Input() public isSimulationTargeting: Boolean = false;
@@ -54,6 +51,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
 
+  isReset = false;
+  isUpdate = false;
+  isAction = true;
   data: any;
   active: string;
   activeControlType: string;
