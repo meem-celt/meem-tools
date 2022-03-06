@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 /* Dashboard Components */
-import { DashboardComponent } from './dashboard/dashboard.component';
+import { DashboardComponent } from './dashboard.component';
 import { CommonWidgetComponent } from './common-widget/common-widget.component';
 import { CustomChartComponent } from './common-widget/custom-chart/custom-chart.component';
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';

@@ -89,7 +89,9 @@ export class DashboardComponent implements OnInit {
       gridstack['style'].height = (parseInt(gridstack.getAttribute("gs-current-row")) * 108) + "px";
     }
 
-    window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+    }, 50);
     this.cdr.detectChanges();
   }
 
