@@ -1,4 +1,4 @@
-import { Component, NgZone, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit, ChangeDetectorRef } from '@angular/core';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -39,7 +39,8 @@ export class DashboardComponent implements OnInit {
     private router: Router,
     private dataShare: DataShareService,
     private zone: NgZone,
-    private mixpanelService: MixpanelService
+    private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -65,8 +66,6 @@ export class DashboardComponent implements OnInit {
     var gridstack = document.getElementsByClassName("grid-stack")[0];
 
     if (this.expanded[0]["id"] == -1) {
-      var maxHeight = this.newSerializedData.reduce((max, val) => (((max["y_axis"] + max["height"]) > (val["y_axis"] + val["height"])) ? max : val));
-      
       this.expanded[0]["id"] = id;
       this.expanded[0]["x_axis"] = parseInt(el.getAttribute("gs-x"));
       this.expanded[0]["y_axis"] = parseInt(el.getAttribute("gs-y"));
@@ -91,6 +90,7 @@ export class DashboardComponent implements OnInit {
     }
 
     window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+    this.cdr.detectChanges();
   }
 
   getDashboard(id: string) {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
@@ -7,10 +7,10 @@ import { EChartsOption } from 'echarts';
 
 @Component({
   selector: 'dashboard-donut-pie-chart',
-  templateUrl: './donut-pie-chart.component.html'
+  templateUrl: './donut-pie-chart.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DonutPieChartComponent implements OnInit, OnChanges {
-  @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -136,6 +136,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
     this.startTime = new Date().getTime();
     this.chartOption.series[0].data = [];
     this.chartMetrics = [];
+    this.total = 0;
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       let allArray = [];
       if (this.dimensionGraph) {

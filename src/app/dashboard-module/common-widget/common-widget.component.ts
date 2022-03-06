@@ -1,9 +1,10 @@
-import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 
 @Component({
   selector: 'dashboard-common-widget',
   templateUrl: './common-widget.component.html',
-  styleUrls: ['./common-widget.component.scss']
+  styleUrls: ['./common-widget.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CommonWidgetComponent implements OnInit, OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
@@ -33,7 +34,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   paramsChanged = 0;
   globalFilterMixpanel = [];
 
-  constructor() { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.height = (this.cardData.height * 108) - 20;
@@ -60,22 +61,21 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     }
     this.params.report_parameters.metrics = [...metrics];
     this.params.report_parameters.dimensions = [...dimensions];
-    if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
-      Object.assign(this.params.report_parameters, {
-        'time_dimension': 'monthly',
-        'order_by': [
-          {
-            'field_name': 'month'
-          }
-        ]
-      });
-    }
     if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
       Object.assign(this.params.report_parameters, {
         'order_by': [
           {
             'field_name': this.cardData.chart_meta.order_by,
             'sort_order': 'descending'
+          }
+        ]
+      });
+    } else if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
+      Object.assign(this.params.report_parameters, {
+        'time_dimension': 'monthly',
+        'order_by': [
+          {
+            'field_name': 'month'
           }
         ]
       });
@@ -119,17 +119,33 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           }
         });
       }
+      if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
+        Object.assign(this.params.report_parameters, {
+          'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
+          'order_by': [
+            {
+              'field_name': (this.globalFilter['time']['label']).toLowerCase()
+            }
+          ]
+        });
+      }
       this.paramsChanged++;
     }
   }
 
   expand() {
     this.expandEmit.emit(true);
-    this.expanded = !this.expanded;
     if (this.expanded) {
       this.height = (this.cardData.height * 108) - 20;
     } else {
       this.height = (7 * 108) - 20;
     }
+    this.expanded = !this.expanded;
+    this.cdr.detectChanges();
+  }
+
+  emitFunction(name: string, event: boolean) {
+    this[name] = event;
+    this.cdr.detectChanges();
   }
 }

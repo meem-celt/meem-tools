@@ -1,5 +1,6 @@
-<div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-4 align-items-center' : 'form-group flex-column mt-1 mb-3 align-items-start'"
+<div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : 'w-100 form-group flex-column mt-1 mb-3 align-items-start'"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
+    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color mr-3 vertical-line"></div>
     <app-input-label [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
         [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
     <div [ngSwitch]="fields.controlType" [ngClass]="horizontalOrientation ? '' : 'w-100'">
@@ -30,6 +31,7 @@
         <app-date-range-picker-with-timepicker *ngSwitchCase="'datepickerRangeWithTimepicker'" [fields]="fields" [form]="form"></app-date-range-picker-with-timepicker>
         <app-month-picker *ngSwitchCase="'monthPicker'" [fields]="fields" [form]="form"></app-month-picker>
         <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-month-range-picker>
+        <app-year-range-picker *ngSwitchCase="'yearRangePicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-year-range-picker>
         <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
         <app-combo-form-datepicker *ngSwitchCase="'comboFormDatepicker'" [fields]="fields" [form]="form"></app-combo-form-datepicker>
         <app-value-range *ngSwitchCase="'valueRange'" [fields]="fields" [form]="form"></app-value-range>

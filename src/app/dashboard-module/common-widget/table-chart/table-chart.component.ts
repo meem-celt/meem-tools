@@ -1,11 +1,12 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'dashboard-table-chart',
   templateUrl: './table-chart.component.html',
-  styleUrls: ['./table-chart.component.scss']
+  styleUrls: ['./table-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TableChartComponent implements OnChanges {
   @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
@@ -17,11 +18,14 @@ export class TableChartComponent implements OnChanges {
   @Input() params: any;
   @Input() paramsChanged: number;
   @Input() globalFilterMixpanel: any;
+  @Input() expanded: boolean;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
   tableValue: any;
-  offset = 0;
+  height: number;
+  offset: number;
+  limit: number;
 
   // Mixpanel
   startTime: number;
@@ -30,18 +34,26 @@ export class TableChartComponent implements OnChanges {
   constructor(private apiService: ApiService, private mixpanelService: MixpanelService) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.paramsChanged) {
-      this.resultArrived = false;
-      this.resultsArrivedEvent.emit(false);
-      if (this.params.report_parameters.date_range.end_date) {
+    if (changes.expanded) {
+      this.expanded = changes.expanded.currentValue;
+      this.limit = this.expanded ? 30 : 15;
+      this.height = ((this.expanded ? 7 : this.cardData.height) * 108) - 20 - 100;
+      if (!changes.expanded.firstChange) {
         this.tableValue = [];
         this.offset = 0;
         this.getData();
       }
     }
+    if (changes.paramsChanged && this.params.report_parameters.date_range.end_date) {
+      this.tableValue = [];
+      this.offset = 0;
+      this.getData();
+    }
   }
 
   async getData() {
+    this.resultArrived = false;
+    this.resultsArrivedEvent.emit(false);
     this.startTime = new Date().getTime();
     let empty = await this.getTableData();
     this.resultsArrived(empty);
@@ -53,7 +65,7 @@ export class TableChartComponent implements OnChanges {
     Object.assign(params.report_parameters, {
       'meta_in_response': true,
       'pagination': {
-        'limit': 20,
+        'limit': this.limit,
         'offset': this.offset
       }
     });
@@ -79,7 +91,7 @@ export class TableChartComponent implements OnChanges {
     let atBottom = Math.round(element.scrollHeight - element.scrollTop) === element.clientHeight;
 
     if (atBottom && this.offset > -1) {
-      this.offset += 20;
+      this.offset += this.limit;
       this.getTableData();
     }
   }
@@ -96,6 +108,6 @@ export class TableChartComponent implements OnChanges {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
+    this.mixpanelService.widgetUpdated(this.cardData.title, this.expanded, this.startTime, this.endTime, this.globalFilterMixpanel);
   }
 }

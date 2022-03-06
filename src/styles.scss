@@ -2181,7 +2181,7 @@ label {
 	}
 
 	&.dark {
-		color: $cove-gray;
+		color: $slate-gray;
 		border: none;
 	}
 }
@@ -3235,4 +3235,9 @@ td > .btn-default {
 
 .overflow-y-auto {
 	overflow-y: auto;
+}
+
+.vertical-line {
+	width: 1px;
+	height: 30px;
 }

@@ -35,6 +35,7 @@ import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
 import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown-field';
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown-field';
+import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
 import { format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
@@ -221,6 +222,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.dashboardMultiSelectDropdown):
         control = new DashboardMultiSelectDropdownField(field);
+        break;
+      case (InputFieldConfig.yearRangePicker):
+        control = new YearRangePickerField(field);
         break;
       default:
         control = null;

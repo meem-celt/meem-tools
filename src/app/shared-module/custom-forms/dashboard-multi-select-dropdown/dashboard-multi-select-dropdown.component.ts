@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -6,7 +6,8 @@ import { ApiService } from 'src/app/_services/api.service';
 @Component({
   selector: 'app-dashboard-multi-select-dropdown',
   templateUrl: './dashboard-multi-select-dropdown.component.html',
-  styleUrls: ['./dashboard-multi-select-dropdown.component.scss']
+  styleUrls: ['./dashboard-multi-select-dropdown.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardMutliSelectDropdownComponent implements OnInit {
   @Input() fields: any;

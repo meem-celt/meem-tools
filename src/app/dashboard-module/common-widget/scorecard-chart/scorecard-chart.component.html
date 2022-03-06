@@ -3,7 +3,7 @@
         <span class="mt-2">{{ mainValue }}</span>
     </div>
     <div class="footer-row m-0 l-color t-12 p-3 w-100 bdf-color">
-        <span>
+        <span *ngIf="subValue">
             <span [ngClass]="subValue >= 0 ? 'success-color' : 'danger-color'">{{ subValue >= 0 ? '+' + subValue : subValue }}%</span> 
              from last year
         </span>

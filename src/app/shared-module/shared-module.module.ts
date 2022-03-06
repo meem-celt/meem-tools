@@ -146,6 +146,7 @@ import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
 import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
+import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -302,6 +303,7 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     PercentageCalculatorComponent,
     DashboardDropdownComponent,
     DashboardMutliSelectDropdownComponent,
+    YearRangePickerComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,

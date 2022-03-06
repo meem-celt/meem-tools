@@ -4,6 +4,10 @@
     &.A2V {
         bottom: 27.5px;
     }
+
+    &.A1 {
+        bottom: 37.5px;
+    }
 }
 
 .icon2-chevron-left {
@@ -12,6 +16,10 @@
 
 .icon2-chevron-right {
     right: 25px;
+
+    &.A1 {
+        right: 30px;
+    }
 }
 
 .icon2-chevron-up, .icon2-chevron-down {
@@ -24,4 +32,13 @@
 
 .icon2-chevron-down {
     bottom: 20px;
+}
+
+div {
+    &.A2V {
+        padding: 5px 10px 10px 10px;
+    }
+    &.A2H {
+        padding: 15px 15px 20px 20px;
+    }
 }

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
@@ -9,10 +9,10 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-scorecard-chart',
-  templateUrl: './scorecard-chart.component.html'
+  templateUrl: './scorecard-chart.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ScorecardChartComponent implements OnInit, OnChanges {
-  @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -34,7 +34,8 @@ export class ScorecardChartComponent implements OnInit, OnChanges {
 
   constructor(private apiService: ApiService, 
     private preference: PrefrencesService, 
-    private mixpanelService: MixpanelService) { }
+    private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
@@ -78,6 +79,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges {
       let currentYearValue = result[0][this.cardData.metrics[0].key + '__sum'] ? result[0][this.cardData.metrics[0].key + '__sum'] : 0;
       let previousYearValue = result[1][this.cardData.metrics[0].key + '__sum'] ? result[1][this.cardData.metrics[0].key + '__sum'] : 0;
       this.subValue = (previousYearValue == 0 ? 0 : parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2)));
+      this.cdr.detectChanges();
     });
   }
 

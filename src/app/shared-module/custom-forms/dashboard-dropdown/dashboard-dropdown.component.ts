@@ -1,11 +1,12 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-dashboard-dropdown',
   templateUrl: './dashboard-dropdown.component.html',
-  styleUrls: ['./dashboard-dropdown.component.scss']
+  styleUrls: ['./dashboard-dropdown.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardDropdownComponent implements OnInit {
   @Input() fields: any;
@@ -15,7 +16,7 @@ export class DashboardDropdownComponent implements OnInit {
   selectedOption = {};
   labelField = 'name';
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     if (this.fields.metaData && this.fields.metaData['labelField']) {
@@ -39,6 +40,7 @@ export class DashboardDropdownComponent implements OnInit {
       if (defaultValue) {
         this.selectedOption = defaultValue;
         this.form.controls[this.fields.key].setValue(defaultValue);
+        this.cdr.detectChanges();
       }
     }
   }
