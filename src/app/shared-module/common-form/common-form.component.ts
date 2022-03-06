@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounce, debounceTime, startWith } from 'rxjs/operators';
@@ -69,7 +69,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   firstLoad = true;
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
-    private api: ApiService) { }
+    private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
@@ -200,6 +200,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       this.outputFormGroupEmitter();
       this.getEditData(fields['fields'].map(el => el.key), formName, fields['fields']);
     });
+    this.cdr.detectChanges();
     this.dynamicValueChangeListener(formData);
   }
   

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
@@ -9,7 +9,6 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class TableChartComponent implements OnChanges {
-  @Output() expandEmit: EventEmitter<boolean> = new EventEmitter();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -31,7 +30,11 @@ export class TableChartComponent implements OnChanges {
   startTime: number;
   endTime: number;
 
-  constructor(private apiService: ApiService, private mixpanelService: MixpanelService) { }
+  constructor(
+    private apiService: ApiService, 
+    private mixpanelService: MixpanelService, 
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.expanded) {
@@ -81,6 +84,7 @@ export class TableChartComponent implements OnChanges {
       if (this.tableValue.length > 0) {
         empty = false;
       }
+      this.cdr.detectChanges();
     });
 
     return empty;
@@ -104,6 +108,10 @@ export class TableChartComponent implements OnChanges {
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
+  }
+
+  trackByFn(dimension: any, index: number, field: any) {
+    return field[dimension];
   }
 
   // Function for Mixpanel Tracking
