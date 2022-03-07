@@ -43,7 +43,7 @@ export class CreativeRepositoryService {
         type: submissionData?.type.id,
         advertiser: submissionData?.advertiser?.id,
         brand: submissionData?.brand?.id,
-        insertion_point: submissionData.insertion_point,
+        // insertion_point: submissionData.insertion_point,
         size: submissionData?.size,
         vast_uri: submissionData?.vast_uri,
         created_by: JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
@@ -155,7 +155,6 @@ export class CreativeRepositoryService {
   isFormInvalidBasedOnType(controls, file): Boolean {
     switch(controls?.type?.value?.key) {
     case "video":
-        return (!file['file'] || (!controls?.insertion_point?.value))? true : false;
     case "image":
         return (!file['file'])? true : false;
     case "videoVastURL":
