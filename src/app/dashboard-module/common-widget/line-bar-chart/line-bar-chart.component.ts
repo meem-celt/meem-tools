@@ -287,11 +287,13 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.timely = this.params.report_parameters.time_dimension;
     this.startIndex = 0;
     this.endIndex = this.limit;
-    this.getData();
+    if (this.params.report_parameters.date_range.end_date) {
+      this.getData();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.expanded && !changes.expanded.firstChange) {
+    if (changes.expanded && !changes.expanded.firstChange && changes.expanded.previousValue != changes.expanded.currentValue) {
       if (this.expanded) {
         this.limit = this.horizontal ? 9 : 16;
       } else {
