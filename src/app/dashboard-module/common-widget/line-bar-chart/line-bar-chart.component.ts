@@ -361,7 +361,11 @@ export class LineBarChartComponent implements OnInit, OnChanges {
       }
       this.showNavigation = this.totalLength > this.limit;
       this.setChartData();
-      this.resultsArrived(false);
+      if (this.chartOption[this.horizontal ? 'yAxis' : 'xAxis'].data.length > 0 && this.chartOption.series.length > 0) {
+        this.resultsArrived(false);
+      } else {
+        this.resultsArrived(true);
+      }
     }, error => {
       this.resultsArrived(true);
     });

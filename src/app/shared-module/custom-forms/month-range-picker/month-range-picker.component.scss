@@ -91,6 +91,10 @@
     &.dark:focus {
         background-color: transparent;
     }
+
+    &[readonly] {
+        background-color: transparent;
+    }
 }
 
 ::ng-deep .bs-datepicker-head button.current {

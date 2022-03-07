@@ -79,6 +79,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           }
         ]
       });
+    } else {
+      if (this.params.report_parameters['time_dimension']) {
+        delete this.params.report_parameters['time_dimension'];
+      }
+      if (this.params.report_parameters['order_by']) {
+        delete this.params.report_parameters['order_by'];
+      }
     }
   }
 
@@ -118,16 +125,23 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             }
           }
         });
-      }
-      if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
-        Object.assign(this.params.report_parameters, {
-          'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
-          'order_by': [
-            {
-              'field_name': (this.globalFilter['time']['label']).toLowerCase()
-            }
-          ]
-        });
+        if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
+          Object.assign(this.params.report_parameters, {
+            'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
+            'order_by': [
+              {
+                'field_name': (this.globalFilter['time']['label']).toLowerCase()
+              }
+            ]
+          });
+        } else {
+          if (this.params.report_parameters['time_dimension']) {
+            delete this.params.report_parameters['time_dimension'];
+          }
+          if (this.params.report_parameters['order_by']) {
+            delete this.params.report_parameters['order_by'];
+          }
+        }
       }
       this.paramsChanged++;
     }
