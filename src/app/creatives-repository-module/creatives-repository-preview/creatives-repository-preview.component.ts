@@ -17,8 +17,10 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
   @Input() activeFileIndex;
   @Input() files = [];
   @Input() creativeTypes: any;
+  @Input() creativeFileFormats: any;
 
   creativeType: string;
+  acceptedFileFormats: string = '';
 
   constructor(
     private service: ApiService,
@@ -43,6 +45,10 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
       if (typeof(changes?.type?.currentValue) == "object") {
         this.creativeType = changes.type.currentValue?.key
       }
+    }
+    if(changes?.creativeFileFormats?.currentValue) {
+      const format = changes.creativeFileFormats.currentValue;
+      this.acceptedFileFormats = '.' + format.image.replace(/,/g,',.') + '.' + format.video.replace(/,/g,',.')
     }
   }
 
@@ -87,12 +93,15 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
   }
 
   handleFileUpload(file) {
-    if(this.util.checkIfImage(file?.name)) {
+    if(this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats.image)) {
       const type =  this.creativeTypes?.filter(type => type?.key == "image")[0]
       this.form.controls['type'].setValue(type);
-    } else if(this.util.checkIfVideo(file?.name)) {
+    } else if(this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats.video)) {
       const type =  this.creativeTypes?.filter(type => type?.key == "video")[0]
       this.form.controls['type'].setValue(type);
+    } else {
+      this.util.setToast("The uploaded file format is not supported.", 'error');
+      return
     }
     const size = this.fileSizePipe.transform(file?.size);
     this.form.controls['size'].setValue(size);

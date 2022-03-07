@@ -19,6 +19,7 @@
                 (fileIndexChanged)="handleFileIndexChanged($event)"
                 [form]="overallForm.controls[activeFileIndex]"
                 [isCreativeRepository]="true"
+                [creativeFileFormats]="creativeFileFormats"
             ></creatives-list>
             <creatives-links
                 (createNewBlock)="handleCreativeAdd($event)"
@@ -27,6 +28,7 @@
                 [activeFileIndex]="activeFileIndex"
                 [form]="overallForm.controls[activeFileIndex]"
                 [editMode]="editMode"
+                [creativeFileFormats]="creativeFileFormats"
             ></creatives-links>
         </div>
         <!-- Right Pane -->
@@ -40,6 +42,7 @@
                 [activeFileIndex]="activeFileIndex"
                 [form]="overallForm.controls[activeFileIndex]"
                 [creativeTypes]="creativeTypes"
+                [creativeFileFormats]="creativeFileFormats"
             ></app-creatives-repository-wizard-tab>
             <creatives-footer 
                 [form]="overallForm.controls[activeFileIndex]"
@@ -48,6 +51,7 @@
                 (submit)="handleFormSubmit()"
                 (close)="closeModal()"
                 [isCreativeRepository]="true"
+                [isSaveButtonDisabled]="isSaveButtonDisabled"
             ></creatives-footer>
         </div>
     </div>

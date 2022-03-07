@@ -18,6 +18,7 @@ export class CreativesRepositoryWizardTabComponent {
   @Input() resetToMainTab: boolean = false;
   @Input() hide: boolean = false;
   @Input() creativeTypes: any;
+  @Input() creativeFileFormats: any;
 
   tab = "mainTab";
   formArrayName = "trackers";

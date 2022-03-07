@@ -20,5 +20,5 @@
     <button *ngIf="!editMode" (click)="file1.click()" type="button" class="btn btn-link p-0 shadow-none">
         <span class="add sbh-14">Upload Creatives</span>
     </button>
-    <input (change)="handleFileUpload(file1)" [hidden]="true" type="file" multiple accept="*" #file1>
+    <input (change)="handleFileUpload(file1)" [hidden]="true" type="file" multiple accept="*" #file1 [accept]=acceptedFileFormats>
 </div>

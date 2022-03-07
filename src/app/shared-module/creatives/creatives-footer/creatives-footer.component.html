@@ -6,7 +6,7 @@
         (click)="handleSubmit()" class="btn btn-primary btn-md mr-3">
         Save
     </button>
-    <button *ngIf="isCreativeRepository" [disabled]="!form.valid || disabled || creativeRepositoryService.isFormInvalidBasedOnType(form.controls, files[activeFileIndex])"
+    <button *ngIf="isCreativeRepository" [disabled]="!form.valid || disabled || isSaveButtonDisabled || creativeRepositoryService.isFormInvalidBasedOnType(form.controls, files[activeFileIndex])"
         (click)="handleSubmit()" class="btn btn-primary btn-md mr-3">
         Save
 </button>

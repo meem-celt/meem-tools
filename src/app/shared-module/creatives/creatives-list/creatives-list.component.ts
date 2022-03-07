@@ -18,6 +18,7 @@ export class CreativesListComponent {
   @Input() creativeIds = [];
   @Input() form;
   @Input() isCreativeRepository: boolean;
+  @Input() creativeFileFormats: any;
 
   @Output() public fileIndexChanged = new EventEmitter<number>();
 
@@ -34,7 +35,7 @@ export class CreativesListComponent {
       this.files = changes.files.currentValue;
       this.files.forEach((file, index) => {
         if (file.type === 'file') {
-          if (this.utilService.checkIfImage(file.file.name)) {
+          if (this.utilService.isFileExtensionMatching(file.file.name, this.creativeFileFormats.image)) {
             this.getImageDimensions(file.file, index);
           }
         }
@@ -46,7 +47,7 @@ export class CreativesListComponent {
   }
 
   getImageDimensions(file, index) {
-    if (this.utilService.checkIfImage(file.name)) {
+    if (this.utilService.isFileExtensionMatching(file.name, this.creativeFileFormats.image)) {
       let img = new Image();
       img.src = window.URL.createObjectURL(file);
       img.onload = () => {

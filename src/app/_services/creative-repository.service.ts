@@ -147,9 +147,7 @@ export class CreativeRepositoryService {
     if(saved) {
         this.dataShare.setCreativeList(true)
     }
-    if(reloadCreativePage) {
-        this.dataShare.setReloadCreativePage(true);
-    }
+    this.dataShare.setReloadCreativePage(reloadCreativePage);
   }
 
   isFormInvalidBasedOnType(controls, file): Boolean {

@@ -14,6 +14,7 @@ export class CreativesFooterComponent {
   @Input() files;
   @Input() activeFileIndex;
   @Input() isCreativeRepository: boolean = false;
+  @Input() isSaveButtonDisabled: boolean = false;
 
   @Output() public submit = new EventEmitter<boolean>()
   @Output() public close = new EventEmitter<boolean>();

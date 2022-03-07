@@ -442,19 +442,10 @@ export class UtilsService {
     return list;
   }
 
-  checkIfImage(filename) {
+  isFileExtensionMatching(filename, extensions) {
     if(filename) {
-      if (!filename.match(/.(jpg|jpeg|png|gif|svg)$/i)) {
-        return false;
-      } else {
-        return true;
-      }
-    }
-  }
-
-  checkIfVideo(filename) {
-    if(filename) {
-      if (!filename.match(/.(mp4|webm|mpg|mpeg|mpe|mpv|ogg|m4p|m4v|avi|wmv|mov|qt|flv|swf|avchd)$/i)) {
+      const regexString = new RegExp(extensions.replace(/,/g,'|') + "$/i");
+      if (!filename.match(regexString)) {
         return false;
       } else {
         return true;
