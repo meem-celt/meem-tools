@@ -48,7 +48,7 @@ export class CreativesRepositoryPreviewComponent implements OnChanges{
     }
     if(changes?.creativeFileFormats?.currentValue) {
       const format = changes.creativeFileFormats.currentValue;
-      this.acceptedFileFormats = '.' + format.image.replace(/,/g,',.') + '.' + format.video.replace(/,/g,',.')
+      this.acceptedFileFormats = '.' + format.image.replace(/,/g,',.') + ',.' + format.video.replace(/,/g,',.')
     }
   }
 

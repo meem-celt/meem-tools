@@ -1,4 +1,4 @@
-import { Component, ViewChild, Input } from '@angular/core';
+import { Component, ViewChild, Input, ChangeDetectorRef } from '@angular/core';
 import { FormArray, FormGroup } from '@angular/forms';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
@@ -37,8 +37,8 @@ export class CreativesRepositoryModalComponent {
   editMode: boolean = false;
   isSaveButtonDisabled: boolean = false;
   creativeFileFormats: any = {
-    image: 'jpg,jpeg,png,gif,svg',
-    video: 'mp4,webm,mpg,mpeg,mpe,mpv,ogg,m4p,m4v,avi,wmv,mov,qt,flv,swf,avchd'
+    image: '',
+    video: ''
   }
 
   /* Form Variables */
@@ -59,7 +59,8 @@ export class CreativesRepositoryModalComponent {
     private modalService: BsModalService,
     private creativeRepositoryService: CreativeRepositoryService,
     private util: UtilsService,
-    private fileSizePipe: FileSizePipe
+    private fileSizePipe: FileSizePipe,
+    private cdr: ChangeDetectorRef
   ) {
     this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {      
       if (result && !this.initialLoad) {
@@ -103,6 +104,12 @@ export class CreativesRepositoryModalComponent {
       if (Array.isArray(result['results'])) {
         // Set the tabs needed
         this.tabs = result.results[0]['meta']['tabs'];
+
+        const fileFormats = {
+          image: result.results[0]['meta']['creativeFileFormats']['image'],
+          video: result.results[0]['meta']['creativeFileFormats']['video']
+        }
+        this.creativeFileFormats = Object.assign({}, fileFormats);
 
         // Filter out form fields
         if (this.formFields.length == 0) {
