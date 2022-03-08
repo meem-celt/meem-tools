@@ -11,7 +11,6 @@ import { CreativeRepositoryService } from 'src/app/_services/creative-repository
 import { AppConfig } from 'src/app/app.config';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-creatives-repository-modal',
@@ -38,8 +37,8 @@ export class CreativesRepositoryModalComponent {
   editMode: boolean = false;
   isSaveButtonDisabled: boolean = false;
   creativeFileFormats: any = {
-    image: '',
-    video: ''
+    image: 'jpg,jpeg,png,gif,svg',
+    video: 'mp4,webm,mpg,mpeg,mpe,mpv,ogg,m4p,m4v,avi,wmv,mov,qt,flv,swf,avchd'
   }
 
   /* Form Variables */
@@ -60,13 +59,8 @@ export class CreativesRepositoryModalComponent {
     private modalService: BsModalService,
     private creativeRepositoryService: CreativeRepositoryService,
     private util: UtilsService,
-    private fileSizePipe: FileSizePipe,
-    private preference: PrefrencesService
+    private fileSizePipe: FileSizePipe
   ) {
-    this.preference.getPreferences().subscribe(result => {
-      this.creativeFileFormats.image = result.filter(el => el['name'] == 'creative_file_format')[0]['value']['image'];
-      this.creativeFileFormats.video = result.filter(el => el['name'] == 'creative_file_format')[0]['value']['video'];
-    });
     this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {      
       if (result && !this.initialLoad) {
         this.loadForm(this.formGroupName);
