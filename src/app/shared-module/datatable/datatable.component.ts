@@ -996,7 +996,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   getReconType(type: string) {
     switch(type){
       case(DatatableConfig.LEADRECON): return 'leadDetail';
-      case(DatatableConfig.CAMPAIGNRECON): return 'campaignDetail';
+      case(DatatableConfig.CAMPAIGNRECON): 
+      case(DatatableConfig.REVENUEPANE): return 'campaignDetail';
       case(DatatableConfig.GOALRECON): return 'goalDetail';
     }
   }
@@ -1032,7 +1033,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'isPackage': true });
             } else if (this.rowAction.key === DatatableConfig.TICKETS) {
               this.dataShare.toggleTicketsPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.CAMPAIGNRECON) {
+            } else if (this.rowAction.key === DatatableConfig.REVENUEPANE) {
                 this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'page': this.getReconType(this.rowAction.key) });
             }
 
