@@ -166,19 +166,26 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     });
   }
 
+  lookUpValueChanger(value) {
+    if (!value) {
+      this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
+    } else {
+      if (!this.initialLookUp && this.form.controls[this.fields.key].value) {
+        this.initialLookUp = true;
+      } else if (value) {
+        this.initialLookUp = true;
+        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
+      }
+    }
+  }
+
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
+        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value);
+      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if (!value) {
-          this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
-        } else {
-          if (!this.initialLookUp && this.form.controls[this.fields.key].value) {
-            this.initialLookUp = true;
-          } else if (value) {
-            this.initialLookUp = true;
-            this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
-          }
-        }
+        this.lookUpValueChanger(value);
       });
     }
     if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
