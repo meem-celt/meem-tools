@@ -240,6 +240,13 @@ export class WizardMainComponent implements OnInit {
     this.displayData = JSON.parse(sessionStorage.getItem('wizard'));
   }
 
+  getDynamicFormName() {
+    if (this.activeWizardTab.meta.hasOwnProperty('formGroup')) {
+      return eval(this.activeWizardTab.meta.formGroup);
+    }
+    return this.activeWizardTab.formGroup;
+  }
+
   get getFormGroup() {
     if (this.wizardData && this.wizardData.meta && this.wizardData.meta.dynamicFormLoading
       && this.activeWizardTab.formGroup.includes(this.wizardData.meta.dynamicFormLoading.formGroup)) {
@@ -248,12 +255,12 @@ export class WizardMainComponent implements OnInit {
         let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
         let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
         this.activeWizardTab.formGroup = formGroup.split(' ').join('_');
-        return this.activeWizardTab.formGroup;
+        return this.getDynamicFormName();
       } else {
-        return this.activeWizardTab.formGroup;
+        return this.getDynamicFormName();
       }
     } else {
-      return this.activeWizardTab.formGroup;
+      return this.getDynamicFormName();
     }
   }
 
