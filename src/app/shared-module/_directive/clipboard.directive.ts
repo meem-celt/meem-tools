@@ -41,38 +41,28 @@ export class ClipboardDirective {
 
   setClipboardAttributes() {
     this.renderer.addClass(this.clipboard, 'ml-1');
-    this.renderer.addClass(this.clipboard, 'cg-color');
     this.renderer.addClass(this.clipboard, 'cursor');
     this.renderer.addClass(this.clipboard, 'icon3-clipboard');
 
-    this.createHoverListeners();
+    this.tooltip = this.renderer.createElement('span');
+    this.renderer.addClass(this.tooltip, 'ng-tooltip');
+    this.renderer.addClass(this.tooltip, 'ng-tooltip-bottom');
+    this.renderer.appendChild(this.tooltip, this.renderer.createText('Copied to clipboard!'));
+    this.tooltip.setAttribute('container', 'body');
+    this.tooltip.setAttribute('placement', 'bottom');
+    this.renderer.appendChild(this.clipboard, this.tooltip);
     
-    this.clipboard.addEventListener('click', () => {
-      this.createEventListener();
-    });
-  }
-
-  createHoverListeners() {
     this.clipboard.addEventListener('mouseenter', () => {
-      const tooltips = Array.from(document.getElementsByClassName('ng-tooltip'));
-      tooltips.forEach(tooltip => tooltip.classList.remove('ng-tooltip-show'));
-      this.createTooltip();
+      this.renderer.addClass(this.tooltip, 'tooltip');
+      this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
     });
-
     this.clipboard.addEventListener('mouseleave', () => {
       this.renderer.removeClass(this.tooltip, 'tooltip');
       this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
     });
-  }
-
-  createTooltip() {
-    this.tooltip = this.renderer.createElement('span');
-    this.renderer.appendChild(this.clipboard, this.tooltip);
-
-    this.renderer.appendChild(this.tooltip, this.renderer.createText('Copy to Clipboard'));
-    this.renderer.addClass(this.tooltip, 'ng-tooltip');
-    this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
-    this.renderer.addClass(this.tooltip, 'ng-tooltip-bottom');
+    this.clipboard.addEventListener('click', () => {
+      this.createEventListener();
+    });
   }
 
   createEventListener() {
