@@ -10,8 +10,10 @@
     flex: 0 0 50px;
 }
 
-span {
-    padding-left: 16px;
+.table-header-row, .table-row {
+    > div {
+        padding-left: 16px;
+    }
 }
 
 .overflow-y-auto {
