@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { toDate, addYears, startOfYear } from 'date-fns';
+import { toDate, addYears, startOfYear, differenceInMonths } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Subscription } from 'rxjs';
 
@@ -26,6 +26,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges {
   currencyFormat: string;
   mainValue: string;
   subValue: number;
+  showSubValue: boolean;
   dataSubscription: Subscription;
 
   // Mixpanel
@@ -53,8 +54,10 @@ export class ScorecardChartComponent implements OnInit, OnChanges {
     }
   }
 
-  getData() {
+  async getData() {
     this.startTime = new Date().getTime();
+    this.subValue = 0;
+    this.showSubValue = false;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
@@ -67,20 +70,29 @@ export class ScorecardChartComponent implements OnInit, OnChanges {
       this.resultsArrived(true);
     });
     let subParams = Object.assign({}, this.params);
-    subParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfYear(addYears(new Date(), -1)))).split('T')[0];
-    subParams.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(new Date())).split('T')[0];
-    subParams.report_parameters['time_dimension'] = 'year';
-    subParams.report_parameters['order_by'] = [
-      {
-        'field_name': 'year'
-      }
-    ];
-    this.apiService.postBaseURL(this.cardData.dataURL.data.url, subParams).subscribe(result => {
-      let currentYearValue = result[0][this.cardData.metrics[0].key + '__sum'] ? result[0][this.cardData.metrics[0].key + '__sum'] : 0;
-      let previousYearValue = result[1][this.cardData.metrics[0].key + '__sum'] ? result[1][this.cardData.metrics[0].key + '__sum'] : 0;
+    let start_date = new Date(subParams.report_parameters.date_range.start_date);
+    let end_date = new Date(subParams.report_parameters.date_range.end_date);
+    let previousYearValue = 0;
+    let currentYearValue = 0;
+    if (differenceInMonths(end_date, start_date) + 1 <= 12) {
+      subParams.report_parameters['time_dimension'] = 'monthly';
+      await this.apiService.postBaseURL(this.cardData.dataURL.data.url, subParams).toPromise().then(result => {
+        result.forEach((row: any) => {
+          currentYearValue += row[this.cardData.metrics[0].key + '__sum'] ? row[this.cardData.metrics[0].key + '__sum'] : 0;
+        });
+      });
+      let subParams2 = Object.assign({}, this.params);
+      subParams2.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0];
+      subParams2.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0];
+      await this.apiService.postBaseURL(this.cardData.dataURL.data.url, subParams2).toPromise().then(result => {
+        result.forEach((row: any) => {
+          previousYearValue += row[this.cardData.metrics[0].key + '__sum'] ? row[this.cardData.metrics[0].key + '__sum'] : 0;
+        });
+      });
       this.subValue = (previousYearValue == 0 ? 0 : parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2)));
+      this.showSubValue = (this.subValue === 0 || !!this.subValue);
       this.cdr.detectChanges();
-    });
+    }
   }
 
   resultsArrived(empty: boolean) {
@@ -91,6 +103,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges {
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
+    this.cdr.detectChanges();
   }
 
   // Function for Mixpanel Tracking
