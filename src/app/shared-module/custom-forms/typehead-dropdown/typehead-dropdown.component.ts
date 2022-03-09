@@ -129,9 +129,13 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
       && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+      const value = this.form.controls[this.fields.key].value;
       let dropDown = {};
-      dropDown['id'] = this.form.controls[this.fields.key].value["id"];
-      dropDown['name'] = this.form.controls[this.fields.key].value["name"];
+      dropDown['id'] = value["id"];
+      dropDown['name'] = value["name"];
+      if (value.hasOwnProperty(this.fields.metaData.customNameField) && value[this.fields.metaData.customNameField]) {
+        dropDown[this.fields.metaData.customNameField] = value[this.fields.metaData.customNameField];
+      }
       this.valueDropDown = dropDown;
       this.initial_state = false;
     } else {
@@ -563,7 +567,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   getValue() {
-    if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty('this.fields.custome_display_key') && this.valueDropDown[this.fields.custome_display_key]) {
+    if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty(this.fields.custome_display_key) && this.valueDropDown[this.fields.custome_display_key]) {
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
     } else if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
       return this.valueDropDown[this.fields.metaData['customNameField']].charAt(0).toUpperCase() + this.valueDropDown[this.fields.metaData['customNameField']].slice(1);
