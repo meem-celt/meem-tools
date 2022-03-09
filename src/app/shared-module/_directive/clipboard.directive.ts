@@ -1,4 +1,4 @@
-import { Directive, Input, Output, ElementRef, EventEmitter, HostListener, Renderer2 } from "@angular/core";
+import { Directive, Input, ElementRef, HostListener, Renderer2 } from "@angular/core";
 
 @Directive({ selector: '[clipboard]' })
 export class ClipboardDirective {
@@ -7,11 +7,9 @@ export class ClipboardDirective {
 
   clipboard: HTMLElement;
 
-  @Input("clipboard")
-  public payload: string;
+  @Input("clipboard") payload: string;
+  @Input() dark:boolean = false;
 
-  @Output("copied")
-  public copied: EventEmitter<string> = new EventEmitter<string>();
 
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.clipboard) { this.show(); }
@@ -22,37 +20,45 @@ export class ClipboardDirective {
   }
 
   show() {
-    this.create();
-    console.log('abcd');
+    this.createClipboardIcon();
   }
 
   hide() {
     this.renderer.removeChild(document.body, this.clipboard);
+    this.clipboard = null;
   }
 
-  create() {
-    this.clipboard = this.renderer.createElement('span');
-
-    const anchor = this.renderer.createElement('a');
+  createClipboardIcon() {
+    this.clipboard = this.renderer.createElement('a');
+    this.setClipboardAttributes();
 
     this.renderer.appendChild(
-      this.clipboard,
-      this.renderer.createElement('<a tooltip="hello" containerClass="text-nowrap" id="copy-icon" placement="right" container="body" triggers="hover">asasas</a>')
+      this.cell.nativeElement,
+      this.clipboard
     );
   }
 
-  getCopyIcon() {
-    return document.getElementById('copy-icon').matches(':hover') ? './assets/icons/CopyWhite.svg': './assets/icons/Copy.svg'
+  setClipboardAttributes() {
+    this.renderer.addClass(this.clipboard, 'ml-1');
+    this.renderer.addClass(this.clipboard, 'cursor');
+
+    this.renderer.addClass(this.clipboard, 'ng-tooltip');
+    this.renderer.addClass(this.clipboard, 'ng-tooltip-right');
+    this.clipboard.setAttribute('tooltip', 'Copy to Clipboard');
+    this.clipboard.setAttribute('container', 'body');
+    this.clipboard.setAttribute('placement', 'right');
+    
+    const icon = this.renderer.createElement('img');
+    icon.setAttribute('src', './assets/icons/Copy.svg');
+
+    this.clipboard.appendChild(icon);
+
+    this.clipboard.addEventListener('click', () => {
+      this.createEventListener();
+    })
   }
 
-  get tooltipText() {
-    return 'Copy to clipboard'; 
-  }
-
-
-  @HostListener('click') onClick() {
-    this.payload = this.cell.nativeElement.innerText;
-
+  createEventListener() {
     if (!this.payload)
       return;
 
@@ -61,11 +67,12 @@ export class ClipboardDirective {
       clipboard.setData("text", this.payload.toString());
       e.preventDefault();
 
-      this.copied.emit(this.payload);
     };
 
     document.addEventListener("copy", listener, false)
     document.execCommand("copy");
     document.removeEventListener("copy", listener, false);
+    this.clipboard.removeAttribute('tooltip');
+    this.clipboard.setAttribute('tooltip', 'Copied!');
   }
 }
