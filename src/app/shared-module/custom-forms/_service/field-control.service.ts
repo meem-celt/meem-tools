@@ -37,10 +37,12 @@ import { format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/textBoxEditor-field';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 
 @Injectable()
 export class FieldControlService {
-  constructor(private fb: FormBuilder) { }
+  constructor(private fb: FormBuilder,
+    private timePipe: FormatTimePipe) { }
 
   toFormGroupSingle(field: BaseInputField<any>) {
     let group: any = {};
@@ -365,8 +367,8 @@ export class FieldControlService {
                 startTime = field.metaData['range_keys']['start_dateTime'];
                 endKey = field.metaData['range_keys']['end_dateTime'];
                 endTime = field.metaData['range_keys']['end_dateTime'];
-                startDate = new Date(value[startKey]);
-                endDate = new Date(value[endKey]);
+                startDate = this.timePipe.transform(value[startKey]); // new Date(value[startKey]);
+                endDate = this.timePipe.transform(value[endKey]); // new Date(value[endKey]);
                 let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
                 if (!regex.test(value[startKey])) {
                   startDate.setHours('00');
