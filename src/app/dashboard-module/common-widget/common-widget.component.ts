@@ -125,7 +125,16 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             }
           }
         });
-        if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
+        if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
+          Object.assign(this.params.report_parameters, {
+            'order_by': [
+              {
+                'field_name': this.cardData.chart_meta.order_by,
+                'sort_order': 'descending'
+              }
+            ]
+          });
+        } else if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
           Object.assign(this.params.report_parameters, {
             'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
             'order_by': [

@@ -53,7 +53,11 @@ export class LineBarChartComponent implements OnInit, OnChanges {
         if (this.dimensionAxis) {
           title = items[0].name;
         } else {
-          title = format(new Date(items[0].name), "MMM '\''") + format(new Date(items[0].name), "yy");
+          if (this.params.report_parameters.time_dimension == 'monthly') {
+            title = format(new Date(items[0].name), "MMM '\''") + format(new Date(items[0].name), "yy");
+          } else {
+            title = format(new Date(items[0].name), "yyyy");
+          }
         }
         let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
         test += title + '</span></div><div class="d-flex flex-row align-items-center pt-1">';

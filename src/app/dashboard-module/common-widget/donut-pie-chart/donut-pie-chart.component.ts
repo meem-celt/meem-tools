@@ -137,42 +137,47 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
     this.chartOption.series[0].data = [];
     this.chartMetrics = [];
     this.total = 0;
+    this.values = {};
     this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
-      let allArray = [];
-      if (this.dimensionGraph) {
-        result.forEach((row: any) => {
-          if (row[this.cardData.dimension] !== null) {
-            let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
-            this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
-            this.values[row[this.cardData.dimension]] = value;
+      if (result.length > 0) {
+        let allArray = [];
+        if (this.dimensionGraph) {
+          result.forEach((row: any) => {
+            if (row[this.cardData.dimension] !== null) {
+              let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
+              this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
+              this.values[row[this.cardData.dimension]] = value;
+              allArray.push(value);
+              this.total += value;
+            }
+          });
+        } else {
+          result = result[0];
+          this.cardData.metrics.forEach((element: any) => {
+            let value = result[element.key + '__sum'] === null ? 0 : result[element.key + '__sum'];
+            this.chartOption.series[0].data.push({ 'name': element.name, 'value': value });
+            this.values[element.name] = value;
             allArray.push(value);
             this.total += value;
-          }
-        });
-      } else {
-        result = result[0];
-        this.cardData.metrics.forEach((element: any) => {
-          let value = result[element.key + '__sum'] === null ? 0 : result[element.key + '__sum'];
-          this.chartOption.series[0].data.push({ 'name': element.name, 'value': value });
-          this.values[element.name] = value;
-          allArray.push(value);
-          this.total += value;
-        });
-      }
-      allArray.push(this.total);
-      this.maxValue = Math.max.apply(null, allArray);
-      this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, 'en-US');
-      if (this.type == 'Donut' && this.showTotal) {
-        this.chartOption.series[0].label = {
-          color: '#FFF',
-          fontSize: this.cardData.card_type_name == 'A2V' ? '24' : '14',
-          position: 'center',
-          formatter: () => {
-            return this.formatValue(this.total);
+          });
+        }
+        allArray.push(this.total);
+        this.maxValue = Math.max.apply(null, allArray);
+        this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, 'en-US');
+        if (this.type == 'Donut' && this.showTotal) {
+          this.chartOption.series[0].label = {
+            color: '#FFF',
+            fontSize: this.cardData.card_type_name == 'A2V' ? '24' : '14',
+            position: 'center',
+            formatter: () => {
+              return this.formatValue(this.total);
+            }
           }
         }
+        this.resultsArrived(false);
+      } else {
+        this.resultsArrived(true);
       }
-      this.resultsArrived(false);
     }, error => {
       this.resultsArrived(true);
     });
@@ -194,7 +199,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
 
   percentage(value: number) {
     if (this.showPercentage) {
-      return '(' + ((value / this.total) * 100).toFixed(2) + '%)';
+      return '(' + (this.total != 0 ? ((value / this.total) * 100).toFixed(2) : 0) + '%)';
     } else {
       return '';
     }
