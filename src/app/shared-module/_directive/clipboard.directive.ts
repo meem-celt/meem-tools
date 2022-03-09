@@ -47,8 +47,6 @@ export class ClipboardDirective {
     this.tooltip = this.renderer.createElement('span');
     this.renderer.addClass(this.tooltip, 'ng-tooltip');
     this.renderer.addClass(this.tooltip, 'ng-tooltip-right');
-    this.renderer.addClass(this.tooltip, 'tooltip');
-    this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
     this.tooltip.setAttribute('tooltip', 'Copy to Clipboard');
     this.tooltip.setAttribute('container', 'body');
     this.tooltip.setAttribute('placement', 'right');
