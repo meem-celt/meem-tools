@@ -3,7 +3,7 @@
     <div class="input-group add-on" *ngIf="!fields.disabled" [ngClass]="horizontalOrientation ? 'horizontal' : ''">
         <input bsDaterangepicker [id]="fields.key" type="text" [placeholder]="fields.placeHolder" class="form-control"
             [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'dark' : '', horizontalOrientation ? 'horizontal p-0' : '']"
-            [bsConfig]="bsConfig" (onHidden)="closeable(true)" readonly="true"
+            [bsConfig]="bsConfig" (onHidden)="closeable(true)" readonly="true" [minDate]="minDate" [maxDate]="maxDate"
             (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)" #dp="bsDaterangepicker"
             #datePickerRange autocomplete="off" appFieldFocus/>
         <div [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'dark' : '', horizontalOrientation ? 'horizontal' : '']" 

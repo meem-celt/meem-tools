@@ -1,7 +1,7 @@
-import { Component, Input, ViewChild, ElementRef, AfterViewInit } from '@angular/core';
+import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDaterangepickerDirective, BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
-import { endOfMonth } from 'date-fns';
+import { endOfMonth, startOfMonth } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -24,8 +24,10 @@ export class MonthRangePickerComponent implements AfterViewInit {
   minMode: BsDatepickerViewMode = 'month';
 
   disabledValue: string;
+  minDate: Date;
+  maxDate: Date;
 
-  constructor(private dataShare: DataShareService) {
+  constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
     this.bsConfig = Object.assign({},
       {
         containerClass: 'theme-default month-range-picker-text',
@@ -88,6 +90,25 @@ export class MonthRangePickerComponent implements AfterViewInit {
       if (this.fields.metaData.maxDateRange) {
         this.bsConfig.maxDateRange = this.fields.metaData.maxDateRange;
       }
+      if (this.fields.metaData.minDate) {
+        let minDate: Date;
+        if (this.fields.metaData.maxDate === 'today') {
+          minDate = new Date();
+        } else {
+          minDate = new Date(this.fields.metaData.minDate);
+        }
+        this.minDate = startOfMonth(minDate);
+      }
+      if (this.fields.metaData.maxDate) {
+        let maxDate: Date;
+        if (this.fields.metaData.maxDate === 'today') {
+          maxDate = new Date();
+        } else {
+          maxDate = new Date(this.fields.metaData.maxDate);
+        }
+        this.maxDate = endOfMonth(maxDate);
+      }
+      this.cdr.detectChanges();
     }
   }
 

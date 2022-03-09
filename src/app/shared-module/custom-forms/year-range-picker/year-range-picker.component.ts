@@ -28,6 +28,8 @@ export class YearRangePickerComponent implements AfterViewInit {
   };;
   datepickerOpen: boolean = false;
   disabledValue: string;
+  minDate: Date;
+  maxDate: Date;
 
   constructor(private dataShare: DataShareService) { }
 
@@ -56,6 +58,24 @@ export class YearRangePickerComponent implements AfterViewInit {
       }
       if (this.fields.metaData.maxDateRange) {
         this.bsConfig.maxDateRange = this.fields.metaData.maxDateRange;
+      }
+      if (this.fields.metaData.minDate) {
+        let minDate: Date;
+        if (this.fields.metaData.maxDate === 'today') {
+          minDate = new Date();
+        } else {
+          minDate = new Date(this.fields.metaData.minDate);
+        }
+        this.minDate = startOfYear(minDate);
+      }
+      if (this.fields.metaData.maxDate) {
+        let maxDate: Date;
+        if (this.fields.metaData.maxDate === 'today') {
+          maxDate = new Date();
+        } else {
+          maxDate = new Date(this.fields.metaData.maxDate);
+        }
+        this.maxDate = endOfYear(maxDate);
       }
     }
   }
