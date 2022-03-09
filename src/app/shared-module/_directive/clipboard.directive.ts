@@ -70,7 +70,9 @@ export class ClipboardDirective {
     this.tooltip.setAttribute('container', 'body');
     this.renderer.setStyle(this.tooltip, 'position', 'absolute');
 
-    this.renderer.setStyle(this.tooltip, 'left', this.cell.nativeElement.width + 'px');
+    const left = this.cell.nativeElement.getBoundingClientRect().width + this.clipboard.getBoundingClientRect().width + 50;
+
+    this.renderer.setStyle(this.tooltip, 'left',  left + 'px');
     this.renderer.setStyle(this.tooltip, 'width', '150px');
     this.renderer.appendChild(this.clipboard, this.tooltip);
   }
