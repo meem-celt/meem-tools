@@ -6,6 +6,7 @@ export class ClipboardDirective {
   constructor(private cell: ElementRef, private renderer: Renderer2) {}
 
   clipboard: HTMLElement;
+  tooltip: HTMLElement;
 
   @Input("clipboard") payload: string;
   @Input() dark:boolean = false;
@@ -29,7 +30,7 @@ export class ClipboardDirective {
   }
 
   createClipboardIcon() {
-    this.clipboard = this.renderer.createElement('a');
+    this.clipboard = this.renderer.createElement('span');
     this.setClipboardAttributes();
 
     this.renderer.appendChild(
@@ -41,21 +42,28 @@ export class ClipboardDirective {
   setClipboardAttributes() {
     this.renderer.addClass(this.clipboard, 'ml-1');
     this.renderer.addClass(this.clipboard, 'cursor');
+    this.renderer.addClass(this.clipboard, 'icon2-edit');
 
-    this.renderer.addClass(this.clipboard, 'ng-tooltip');
-    this.renderer.addClass(this.clipboard, 'ng-tooltip-right');
-    this.clipboard.setAttribute('tooltip', 'Copy to Clipboard');
-    this.clipboard.setAttribute('container', 'body');
-    this.clipboard.setAttribute('placement', 'right');
+    this.tooltip = this.renderer.createElement('span');
+    this.renderer.addClass(this.tooltip, 'ng-tooltip');
+    this.renderer.addClass(this.tooltip, 'ng-tooltip-right');
+    this.renderer.addClass(this.tooltip, 'tooltip');
+    this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
+    this.tooltip.setAttribute('tooltip', 'Copy to Clipboard');
+    this.tooltip.setAttribute('container', 'body');
+    this.tooltip.setAttribute('placement', 'right');
     
-    const icon = this.renderer.createElement('img');
-    icon.setAttribute('src', './assets/icons/Copy.svg');
-
-    this.clipboard.appendChild(icon);
-
+    this.clipboard.addEventListener('mouseenter', () => {
+      this.renderer.addClass(this.tooltip, 'tooltip');
+      this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
+    });
+    this.clipboard.addEventListener('mouseleave', () => {
+      this.renderer.removeClass(this.tooltip, 'tooltip');
+      this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
+    });
     this.clipboard.addEventListener('click', () => {
       this.createEventListener();
-    })
+    });
   }
 
   createEventListener() {
@@ -72,7 +80,6 @@ export class ClipboardDirective {
     document.addEventListener("copy", listener, false)
     document.execCommand("copy");
     document.removeEventListener("copy", listener, false);
-    this.clipboard.removeAttribute('tooltip');
-    this.clipboard.setAttribute('tooltip', 'Copied!');
+    this.tooltip.setAttribute('tooltip', 'Copied!');
   }
 }
