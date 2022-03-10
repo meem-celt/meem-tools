@@ -111,6 +111,9 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
       this.showTotal = !!this.cardData.chart_meta['showTotal'];
       this.showPercentage = !!this.cardData.chart_meta['showPercentage'];
       this.dimensionGraph = !!this.cardData.chart_meta['dimensionGraph'];
+      if (this.cardData.chart_meta['currencyFormat']) {
+        this.currencyFormat = this.cardData.chart_meta['currencyFormat'];
+      }
     }
     this.colors = [...this.cardData.colors];
     this.chartOption.series[0].color = [...this.cardData.colors];
@@ -163,7 +166,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
         }
         allArray.push(this.total);
         this.maxValue = Math.max.apply(null, allArray);
-        this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, 'en-US');
+        this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, this.currencyFormat);
         if (this.type == 'Donut' && this.showTotal) {
           this.chartOption.series[0].label = {
             color: '#FFF',
@@ -194,6 +197,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
   }
 
   formatValue(value: number) {
+    console.log(this.currencyFormat);
     return Number(NumberFormat.nFormatter(value, 2, this.currencyFormat, this.maxValue.si)) + ' ' + this.maxValue.symbol;
   }
 
