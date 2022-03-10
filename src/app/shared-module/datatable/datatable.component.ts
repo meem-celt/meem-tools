@@ -773,9 +773,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       let offset = this.offset;
       this.isMetrics = true;
 
-      submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
-
-      this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
+      if (this.externalParams) {
+        this.externalParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
+        this.dataAPI = this.service.postBaseURL(this.tableApiURL, this.externalParams)
+        .subscribe((result) => {
+          this.count = result.results.length;
+          this.datas = [...result['results']];
+          this.rows = this.datas.slice(0, this.limit);
+          this.loadingIndicator = false;
+          this.initialLoad = false;
+          this.toggleMinHeight();
+          this.checkCreateFromDataTable();
+          this.endTime = new Date().getTime();
+          this.mixPanelDataTableUpdatedEvent();
+        });
+      } else {
+        submissionParams['report_parameters']['order_by'] = [{ "field_name": this.sortingFilter[0].orderingKey, "sort_order": this.sortingFilter[0].order === '-' ? 'descending' : 'ascending' }]
+        this.dataAPI = this.service.getProgrammaticDeliveryDataMetricsForDataTable(submissionParams, offset, this.filters, this.limit)
         .subscribe((result) => {
           this.count = result['recordsTotal'];
           this.rows = [...result['results']];
@@ -784,6 +798,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.outputRowCount(false);
           this.toggleMinHeight();
         });
+      }
     } else {
       this.isMetrics = false;
       this.sortingFilter.forEach(function (key) {

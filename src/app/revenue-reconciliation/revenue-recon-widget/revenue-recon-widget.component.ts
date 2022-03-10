@@ -54,7 +54,7 @@ export class RevenueReconWidget {
       if (result.length > 0) {
         this.metaData = data.dataDict;
         this.metaData.sort((a, b) => a.pos - b.pos);
-        this.metaData.map(ele => ele['value'] = result[0][ele['key']].toFixed(2));
+        this.metaData.map(ele => ele['value'] = Number(result[0][ele['key']].toFixed(2)));
         this.widgets = this.metaData;
         this.loaded = true;
       } else {

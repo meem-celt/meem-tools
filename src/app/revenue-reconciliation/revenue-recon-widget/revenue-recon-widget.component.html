@@ -19,7 +19,7 @@
                     {{ (data.value > 0) ? (data.value | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2}) : 0 }}
                 </span>
                 <span [ngStyle]="data.style ? data.style : '' " *ngIf="!data.pipe">
-                    {{data.value | number }}
+                    {{ data.currency }} {{data.value.toLocaleString(data.locale)}}
                 </span>
             </div>
         </div>
