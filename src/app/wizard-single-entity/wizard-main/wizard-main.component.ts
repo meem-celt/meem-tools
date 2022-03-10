@@ -241,7 +241,7 @@ export class WizardMainComponent implements OnInit {
   }
 
   getDynamicFormName() {
-    if (this.activeWizardTab.meta.hasOwnProperty('formGroup')) {
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty('formGroup')) {
       return eval(this.activeWizardTab.meta.formGroup);
     }
     return this.activeWizardTab.formGroup;
