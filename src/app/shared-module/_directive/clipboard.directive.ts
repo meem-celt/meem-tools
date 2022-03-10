@@ -68,13 +68,15 @@ export class ClipboardDirective {
       this.renderer.createText('Copy to clipboard')
     );
 
-    // this.tooltip.setAttribute('container', 'body');
+    this.tooltip.setAttribute('container', 'body');
     this.renderer.setStyle(this.tooltip, 'position', 'absolute');
 
-    const left = this.cell.nativeElement.getBoundingClientRect().width + this.clipboard.getBoundingClientRect().width + 50;
+    const childPos = this.clipboard.offsetLeft;
+    const parentPos = this.cell.nativeElement.offsetLeft;
+    const tooltipOffset = childPos - parentPos;
 
-    this.renderer.setStyle(this.tooltip, 'left',  left + 'px');
-    this.renderer.setStyle(this.tooltip, 'width', '150px');
+    this.renderer.setStyle(this.tooltip, 'left',  childPos + 'px');
+    // this.renderer.setStyle(this.tooltip, 'width', '150px');
     this.renderer.appendChild(this.clipboard, this.tooltip);
   }
 
