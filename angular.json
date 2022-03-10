@@ -31,6 +31,7 @@
             ],
             "stylePreprocessorOptions": {
               "includePaths": [
+                "src/environments/scss-prod",
                 "src/assets/css"
               ]
             },
@@ -308,6 +309,11 @@
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
             "browserTarget": "voiro-frontend:build"
+          },
+          "stylePreprocessorOptions": {
+            "includePaths": [
+              "src/environments/scss-dev"
+            ]
           },
           "configurations": {
             "production": {
