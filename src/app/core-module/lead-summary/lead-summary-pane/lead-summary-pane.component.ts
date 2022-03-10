@@ -56,14 +56,6 @@ export class LeadSummaryPaneComponent implements OnInit {
     }
   }
 
-  getCopyIcon() {
-    return document.getElementById('copy').matches(':hover') ? './assets/icons/CopyWhite.svg': './assets/icons/Copy.svg'
-  }
-
-  testCopy(event) {
-    console.log(event, 'copied');
-  }
-
   closeNav() {
     this.dataShare.toggleApprovalPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
   }

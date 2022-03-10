@@ -171,7 +171,6 @@ import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
-import { CopyIconComponent } from './copy-icon/copy-icon.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -320,8 +319,7 @@ import { CopyIconComponent } from './copy-icon/copy-icon.component';
     DatatableChartComponent,
     ChartDetailsComponent,
     StackBarChartComponent,
-    ClipboardDirective,
-    CopyIconComponent
+    ClipboardDirective
   ],
   imports: [
     CommonModule,
@@ -402,8 +400,7 @@ import { CopyIconComponent } from './copy-icon/copy-icon.component';
     IconHtmlPipe,
     WizardBasicDetailsComponent,
     WizardTabComponent,
-    ClipboardDirective,
-    CopyIconComponent
+    ClipboardDirective
   ],
   providers: [
     FormatNumberPipe,

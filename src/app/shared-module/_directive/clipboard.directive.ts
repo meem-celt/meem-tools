@@ -9,8 +9,6 @@ export class ClipboardDirective {
   tooltip: HTMLElement;
 
   @Input("clipboard") payload: string;
-  @Input() dark: boolean = false;
-
 
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.clipboard) { this.show(); }
