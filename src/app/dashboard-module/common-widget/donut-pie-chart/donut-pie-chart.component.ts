@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
@@ -103,7 +103,8 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor(private apiService: ApiService, 
     private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) { }
+    private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
@@ -199,6 +200,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
+    this.cdr.detectChanges();
   }
 
   formatValue(value: number) {

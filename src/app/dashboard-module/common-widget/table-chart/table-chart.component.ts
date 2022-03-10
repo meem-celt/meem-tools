@@ -81,11 +81,12 @@ export class TableChartComponent implements OnChanges, OnDestroy {
         this.offset = -1;
       }
       if (this.tableValue.length > 0) {
-        this.resultsArrived(true);
+        this.resultsArrived(false);
       } else {
         this.resultsArrived(true);
       }
-      this.cdr.detectChanges();
+    }, error => {
+      this.resultsArrived(true);
     });
   }
 
@@ -107,6 +108,7 @@ export class TableChartComponent implements OnChanges, OnDestroy {
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
+    this.cdr.detectChanges();
   }
 
   trackByFn(dimension: any, index: number, field: any) {

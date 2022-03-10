@@ -107,16 +107,15 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                 'operator_string': 'or'
               };
               let dimensionParamValue = '';
-              let values = '';
+              let values = [];
               this.globalFilter[key].forEach((value: any) => {
-                values += value.id + ',';
+                values.push(value.id);
                 dimensionParamValue += value.name + ',';
               });
-              values = values.slice(0, -1);
               dimension_filter.filters.push({
-                'field': (key.replace('__name', '') + '__in'),
+                'field': key.replace('__name', ''),
                 'include': true,
-                'operator_string': '=',
+                'operator_string': 'in',
                 'value': values
               });
               dimensionParamValue = dimensionParamValue.slice(0, -1);
@@ -132,8 +131,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           Object.assign(this.params.report_parameters, {
             'order_by': [
               {
-                'field_name': this.cardData.chart_meta.order_by,
-                'sort_order': 'descending'
+                'field_name': (this.cardData.chart_meta.order_by + '__sum'),
+                'sort_order': (this.cardData.chart_meta && this.cardData.chart_meta['horizontal'] ? 'ascending' : 'descending')
               }
             ]
           });
