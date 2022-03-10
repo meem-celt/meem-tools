@@ -72,11 +72,9 @@ export class ClipboardDirective {
     this.renderer.setStyle(this.tooltip, 'position', 'absolute');
 
     const childPos = this.clipboard.offsetLeft;
-    const parentPos = this.cell.nativeElement.offsetLeft;
-    const tooltipOffset = childPos - parentPos;
 
-    this.renderer.setStyle(this.tooltip, 'left',  childPos + 'px');
-    // this.renderer.setStyle(this.tooltip, 'width', '150px');
+    // Subtracting 40px to center the tooltip.
+    this.renderer.setStyle(this.tooltip, 'left',  childPos - 40 + 'px');
     this.renderer.appendChild(this.clipboard, this.tooltip);
   }
 
