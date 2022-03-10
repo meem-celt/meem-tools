@@ -65,7 +65,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       Object.assign(this.params.report_parameters, {
         'order_by': [
           {
-            'field_name': this.cardData.chart_meta.order_by,
+            'field_name': this.cardData.chart_meta.order_by + '__sum',
             'sort_order': 'descending'
           }
         ]

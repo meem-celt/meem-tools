@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -25,7 +25,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   loader = false;
   selectAll: boolean;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.setSelectAll();
@@ -37,7 +37,8 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.api.getTypeHeadSearch(this.fields.url + 'noPagination=true').subscribe((result) => {
         if (result.length > 0) {
           this.selectAll = true;
-          this.allOptions = result;
+          this.allOptions = [...result];
+          this.cdr.detectChanges();
         }
       });
     }
@@ -56,6 +57,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.options = [...this.options, ...result.results];
       this.start = result.next ? (this.start + 10) : -1;
       this.loader = false;
+      this.cdr.detectChanges();
     });
   }
 
@@ -90,10 +92,12 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       }
     }
     this.selectedOptions = [...data];
+    this.cdr.detectChanges();
   }
 
   setAll(event: any) {
     this.selectedOptions = event.target.checked ? [...this.allOptions] : [];
+    this.cdr.detectChanges();
   }
 
   onScroll(event: any) {
