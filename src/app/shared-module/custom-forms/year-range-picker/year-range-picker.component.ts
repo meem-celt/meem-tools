@@ -61,7 +61,7 @@ export class YearRangePickerComponent implements AfterViewInit {
       }
       if (this.fields.metaData.minDate) {
         let minDate: Date;
-        if (this.fields.metaData.maxDate === 'today') {
+        if (this.fields.metaData.minDate === 'today') {
           minDate = new Date();
         } else {
           minDate = new Date(this.fields.metaData.minDate);

@@ -561,6 +561,12 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       });
     }
     if (this.horizontal) {
+      if (this.dimensionAxis) {
+        this.chartOption.xAxis.data.reverse();
+        this.chartOption.series.forEach((series: any) => {
+          series.data.reverse();
+        });
+      }
       let xAxis = Object.assign({}, this.chartOption.xAxis);
       let yAxis = Object.assign({}, this.chartOption.yAxis);
       delete this.chartOption.xAxis;

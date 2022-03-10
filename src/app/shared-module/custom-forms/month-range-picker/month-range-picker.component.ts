@@ -1,7 +1,7 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDaterangepickerDirective, BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
-import { endOfMonth, startOfMonth } from 'date-fns';
+import { addDays, endOfMonth, startOfMonth, toDate } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -92,7 +92,7 @@ export class MonthRangePickerComponent implements AfterViewInit {
       }
       if (this.fields.metaData.minDate) {
         let minDate: Date;
-        if (this.fields.metaData.maxDate === 'today') {
+        if (this.fields.metaData.minDate === 'today') {
           minDate = new Date();
         } else {
           minDate = new Date(this.fields.metaData.minDate);

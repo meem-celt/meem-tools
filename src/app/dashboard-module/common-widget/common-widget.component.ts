@@ -132,7 +132,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             'order_by': [
               {
                 'field_name': (this.cardData.chart_meta.order_by + '__sum'),
-                'sort_order': (this.cardData.chart_meta && this.cardData.chart_meta['horizontal'] ? 'ascending' : 'descending')
+                'sort_order': 'descending'
               }
             ]
           });
@@ -141,7 +141,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
             'order_by': [
               {
-                'field_name': (this.globalFilter['time']['label']).toLowerCase()
+                'field_name': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year')
               }
             ]
           });

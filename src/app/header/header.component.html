@@ -44,7 +44,7 @@
       <hr>
       <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" (mouseleave)="isScrollabled=false"
         [ngClass]="isScrollabled ? 'scroller': ''">
-        <ul class="main-navigation">
+        <ul class="main-navigation pb-2">
           <li *appPageComponentAction="'createNew'" class="dropdown" dropdown container="body" [isAnimated]="false"
             #dropdownNew="bs-dropdown">
             <a dropdownToggle [tooltip]="dropdownNew.isOpen ? '' : 'Create New'" placement="right"
@@ -109,7 +109,7 @@
           </li>
         </ul>
 
-        <ul class="main-navigation">
+        <ul class="main-navigation pt-1">
           <li *appPageComponentAction="'pinBoard'">
             <a tooltip="Pinboard" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
               [adaptivePosition]="false" delay="500">
