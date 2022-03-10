@@ -255,4 +255,15 @@ export class Utility {
           return isEqual && Utility.deepEqual(x[key], y[key]);
         }, true) : (x === y);
   }
+
+  
+  static checkParamsInObject(list, params) {
+    return list.filter(function(item) {
+      for (var key in params) {
+          if (item[key] === undefined ||  item[key]['id'] != params[key])
+              return false;
+      }
+      return true;
+  });
+  }
 }

@@ -136,17 +136,17 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   setGoalDefaultDFP() {
     let params = {
-      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,lineItemType,companionDeliveryOption,goalLimitType,leadType',
+      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,companionDeliveryOption,goalLimitType,leadType',
       'depth': 1,
       'noPagination': true
     }
     const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';  
     this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
-      this.goalDefaultDFP.forEach(el => {
-        el['campaignType']  = el['lineItemType'];
-        return el;
-      });
+      // this.goalDefaultDFP.forEach(el => {
+      //   el['campaignType']  = el['lineItemType'];
+      //   return el;
+      // });
     });
   }
 
