@@ -63,11 +63,12 @@ export class ClipboardDirective {
     this.renderer.addClass(this.tooltip, 'tooltip');
     this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
     this.renderer.addClass(this.tooltip, 'ng-tooltip');
-    
-    const text = this.renderer.createText('Copy to clipboard')
-    this.renderer.appendChild(this.tooltip, text);
+    this.renderer.appendChild(
+      this.tooltip,
+      this.renderer.createText('Copy to clipboard')
+    );
 
-    this.tooltip.setAttribute('container', 'body');
+    // this.tooltip.setAttribute('container', 'body');
     this.renderer.setStyle(this.tooltip, 'position', 'absolute');
 
     const left = this.cell.nativeElement.getBoundingClientRect().width + this.clipboard.getBoundingClientRect().width + 50;
