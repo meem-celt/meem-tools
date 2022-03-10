@@ -152,7 +152,7 @@ export class DownloadJSONComponent implements OnChanges {
       return;
     } else if (this.externalParams) {
       this.externalParams['report_parameters']['download'] = true;
-      this.service.postBaseURL(this.downloadUrl, this.externalParams)
+      this.service.postBaseUrlCSV(this.downloadUrl, this.externalParams)
         .subscribe((result) => {
           this.downloadFile(result);
         }, error => {
