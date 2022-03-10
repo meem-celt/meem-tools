@@ -67,11 +67,15 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
-      result = result[0];
-      currentYearValue = (result[this.cardData.metrics[0].key + '__sum'] ? result[this.cardData.metrics[0].key + '__sum'] : 0);
-      let value = NumberFormat.nFormatter(currentYearValue, 2, this.currencyFormat);
-      this.mainValue = value['value'] + ' ' + value['symbol'];
-      this.resultsArrived(false);
+      if (result && result[0]) {
+        result = result[0];
+        currentYearValue = (result[this.cardData.metrics[0].key + '__sum'] ? result[this.cardData.metrics[0].key + '__sum'] : 0);
+        let value = NumberFormat.nFormatter(currentYearValue, 2, this.currencyFormat);
+        this.mainValue = value['value'] + ' ' + value['symbol'];
+        this.resultsArrived(false);
+      } else {
+        this.resultsArrived(true);
+      }
     }, error => {
       this.resultsArrived(true);
     });

@@ -377,6 +377,8 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         this.resultsArrived(true);
       }
     }, error => {
+      this.resultArrived = true;
+      this.resultsArrivedEvent.emit(true);
       this.resultsArrived(true);
     });
   }
