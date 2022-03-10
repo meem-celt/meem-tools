@@ -135,6 +135,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       dropDown['name'] = value["name"];
       if (value.hasOwnProperty(this.fields.metaData.customNameField) && value[this.fields.metaData.customNameField]) {
         dropDown[this.fields.metaData.customNameField] = value[this.fields.metaData.customNameField];
+      } else if (this.fields.metaData && this.fields.metaData.hasOwnProperty('customNameField') && !value.hasOwnProperty(this.fields.metaData.customNameField)) {
+        this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
       }
       this.valueDropDown = dropDown;
       this.initial_state = false;
