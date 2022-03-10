@@ -4,6 +4,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { EChartsOption } from 'echarts';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-donut-pie-chart',
@@ -94,6 +95,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
       }
     ]
   };
+  dataSubscription: Subscription;
 
   // Mixpanel
   startTime: number;
@@ -141,7 +143,10 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
     this.chartMetrics = [];
     this.total = 0;
     this.values = {};
-    this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result.length > 0) {
         let allArray = [];
         if (this.dimensionGraph) {
@@ -197,7 +202,6 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
   }
 
   formatValue(value: number) {
-    console.log(this.currencyFormat);
     return Number(NumberFormat.nFormatter(value, 2, this.currencyFormat, this.maxValue.si)) + ' ' + this.maxValue.symbol;
   }
 
@@ -212,5 +216,11 @@ export class DonutPieChartComponent implements OnInit, OnChanges {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
+  }
+
+  ngOnDestroy(): void {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }

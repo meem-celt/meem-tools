@@ -5,6 +5,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { addMonths, addYears, differenceInMonths, differenceInYears, format } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
@@ -188,6 +189,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   };
   lineSeries: any;
   barSeries: any;
+  dataSubscription: Subscription;
 
   // Mixpanel
   startTime: number;
@@ -329,7 +331,10 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.resultsArrivedEvent.emit(false);
     this.startTime = new Date().getTime();
     this.overallData = [];
-    this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       this.overallData = [...result];
       if (this.dimensionAxis) {
         let nullValue = this.overallData.findIndex((el: any) => el[this.cardData.dimension] == null);
@@ -593,5 +598,11 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
+  }
+
+  ngOnDestroy(): void {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }
