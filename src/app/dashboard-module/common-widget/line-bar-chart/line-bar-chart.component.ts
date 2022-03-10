@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
@@ -13,7 +13,7 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./line-bar-chart.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LineBarChartComponent implements OnInit, OnChanges {
+export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();

@@ -17,8 +17,8 @@
             <div *ngIf="options.length > 0" (scroll)="onScroll($event)" class="overflow-auto" style="height: 150px;">
                 <div *ngIf="selectAll" [ngClass]="(!searchText || 'all'.includes(searchText.toLowerCase())) ? 'd-flex' : 'd-none'" 
                     class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setAll($event);">
-                    <input type="checkbox" class="custom-control-input" [id]="selectAll" [checked]="isCheckedAll()">
-                    <label class="custom-control-label t-12 d-color" [for]="selectAll">All</label>
+                    <input type="checkbox" class="custom-control-input" [id]="'selectAll' + fields.key" [checked]="isCheckedAll()">
+                    <label class="custom-control-label t-12 d-color" [for]="'selectAll' + fields.key">All</label>
                 </div>
                 <div *ngFor="let opt of options" class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event);">
                     <input *ngIf="opt !== -1" type="checkbox" class="custom-control-input" [id]="opt.id + fields.key" [checked]="isChecked(opt.id)">
@@ -31,6 +31,7 @@
             <div *ngIf="options.length === 0 && !loader" class="d-flex align-items-center justify-content-center d-color sbh-12">
                 No Results Found</div>
         </div>
-        <button *ngIf="options.length > 0" class="btn btn-primary bottom-right-submit-button btn-block" (click)="applyChanges()">Apply</button>
+        <button *ngIf="options.length > 0" class="btn btn-primary bottom-right-submit-button btn-block" 
+            (click)="applyChanges()" [disabled]="!selectedOptions || selectedOptions.length == 0">Apply</button>
     </ul>
 </div>

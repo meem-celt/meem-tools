@@ -91,7 +91,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.globalFilterChanged) {
-      if (this.globalFilter.hasOwnProperty('time') && this.globalFilter.hasOwnProperty(this.globalFilter['time']['label'] + 'Range')) {
+      if (this.globalFilter && this.globalFilter.hasOwnProperty('time') && this.globalFilter.hasOwnProperty(this.globalFilter['time']['label'] + 'Range')) {
         this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
         this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
         this.globalFilterMixpanel.push({ 'Time': this.globalFilter['time']['label'] });
@@ -107,14 +107,17 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                 'operator_string': 'or'
               };
               let dimensionParamValue = '';
+              let values = '';
               this.globalFilter[key].forEach((value: any) => {
-                dimension_filter.filters.push({
-                  'field': key.replace('__name', ''),
-                  'include': true,
-                  'operator_string': '=',
-                  'value': value.id
-                });
+                values += value.id + ',';
                 dimensionParamValue += value.name + ',';
+              });
+              values = values.slice(0, -1);
+              dimension_filter.filters.push({
+                'field': (key.replace('__name', '') + '__in'),
+                'include': true,
+                'operator_string': '=',
+                'value': values
               });
               dimensionParamValue = dimensionParamValue.slice(0, -1);
               let dimensionKey = key.replace('__name', '').split('__');

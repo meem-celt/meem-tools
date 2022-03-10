@@ -38,6 +38,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
         if (result.length > 0) {
           this.selectAll = true;
           this.allOptions = [...result];
+          this.selectedOptions = [...result];
           this.cdr.detectChanges();
         }
       });

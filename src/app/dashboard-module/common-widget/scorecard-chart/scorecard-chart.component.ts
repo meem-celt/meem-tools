@@ -55,7 +55,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  async getData() {
+  getData() {
     this.startTime = new Date().getTime();
     this.subValue = 0;
     this.showSubValue = false;

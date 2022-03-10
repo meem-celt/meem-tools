@@ -98,6 +98,8 @@ export class DashboardComponent implements OnInit {
   getDashboard(id: string) {
     this.service.getDashboard('fields=display_name,cards&id=' + id).subscribe((result: any) => {
       if (result && result.length === 1) {
+        this.globalFilter = null;
+        this.globalFilterChanged++;
         this.title = result[0]['display_name'];
         this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
         this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
