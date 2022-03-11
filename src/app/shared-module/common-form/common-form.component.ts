@@ -176,9 +176,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
       }
     }
-    setTimeout(() => {
-      this.externalData = null;
-    }, 5000);
+    // setTimeout(() => {
+    //   this.externalData = null;
+    // }, 5000);
     this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     if (data && typeof data === 'object' && Object.keys(data).length > 0) {
       let combineData = {};
