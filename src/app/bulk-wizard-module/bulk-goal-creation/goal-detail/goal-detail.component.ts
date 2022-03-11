@@ -91,7 +91,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       && this.tabConfig.meta['valueChangeListner']
       && this.tabConfig.meta['valueChangeListner'].hasOwnProperty(this.bulkOperationType)
       && Array.isArray(this.tabConfig.meta['valueChangeListner'][this.bulkOperationType])) {
-        console.log(this.tabConfig.meta['valueChangeListner'], this.bulkOperationType)
       const valueChangeKeys = this.tabConfig.meta['valueChangeListner'][this.bulkOperationType];
       let valueChangeMapping;
       if (this.tabConfig.meta.hasOwnProperty('valueChangeMapping')) {
