@@ -113,7 +113,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           if (valueChangeMapping) {
             params = Utility.renameKeyWithNewName(valueChangeKeys, params);
           }
-          const val = Utility.checkParamsInObject(this.defaultDFP, params)
+          const val = Utility.listFilterUsingParams(this.defaultDFP, params)
           if (Array.isArray(val) && val.length > 0) {
             Object.assign(this.getDataAdserver(), val[0]);
             this.goalData = this.getDataAdserver();

@@ -257,7 +257,7 @@ export class Utility {
   }
 
   
-  static checkParamsInObject(list, params) {
+  static listFilterUsingParams(list, params) {
     return list.filter(function(item) {
       for (var key in params) {
           if (item[key] === undefined ||  item[key]['id'] != params[key])
