@@ -57,6 +57,7 @@ export class WizardMainComponent implements OnInit {
   
   // Mixpanel
   activityStartTime = 0;
+  firstTimeRevenueChangeListener = true;
 
   constructor(private modalService: BsModalService,
     private router: Router,
@@ -637,13 +638,16 @@ export class WizardMainComponent implements OnInit {
   }
 
   listenForDeliveryDetailsChange(event) {
-    if (this.activeWizardTab && this.activeWizardTab.meta && this.activeWizardTab.meta['setcampaignAdTargetDefaults']) {
-      const meta = this.activeWizardTab.meta['setcampaignAdTargetDefaults'];
-      this.wizardService.setcampaignAdTargetDefaults(event, meta);
-      setTimeout(() => {
-        this.sessionStorageUpdate += 1;
-      }, 500);
-    }
+    setTimeout(() => {
+      if (this.activeWizardTab && this.activeWizardTab.meta && this.activeWizardTab.meta['setcampaignAdTargetDefaults']) {
+        this.firstTimeRevenueChangeListener = false;
+        const meta = this.activeWizardTab.meta['setcampaignAdTargetDefaults'];
+        this.wizardService.setcampaignAdTargetDefaults(event, meta);
+        setTimeout(() => {
+          this.sessionStorageUpdate += 1;
+        }, 500);
+      }
+    }, this.firstTimeRevenueChangeListener ? 0 : 1000);
   }
 
   // Function for Mixpanel Tracking
