@@ -647,7 +647,7 @@ export class WizardMainComponent implements OnInit {
           this.sessionStorageUpdate += 1;
         }, 500);
       }
-    }, this.firstTimeRevenueChangeListener ? 0 : 1000);
+    }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
   }
 
   // Function for Mixpanel Tracking
