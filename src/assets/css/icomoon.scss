@@ -1,11 +1,22 @@
-@import 'environment';
+/* @font-face {
+  font-family: 'icomoon';
+  src:  url('fonts/icomoon.eot?27m6dd');
+  src:  url('fonts/icomoon.eot?27m6dd#iefix') format('embedded-opentype'),
+    url('fonts/icomoon.ttf?27m6dd') format('truetype'),
+    url('fonts/icomoon.woff?27m6dd') format('woff'),
+    url('fonts/icomoon.svg?27m6dd#icomoon') format('svg');
+  font-weight: normal;
+  font-style: normal;
+  font-display: block;
+} */
+
 @font-face {
   font-family: 'icomoon';
-  src:  url($path + 'assets/fonts/icomoon/icomoon.eot?27m6dd');
-  src:  url($path + 'assets/fonts/icomoon/icomoon.eot?27m6dd#iefix') format('embedded-opentype'),
-      url($path + 'assets/fonts/icomoon/icomoon.ttf?27m6dd') format('truetype'),
-      url($path + 'assets/fonts/icomoon/icomoon.woff?27m6dd') format('woff'),
-      url($path + 'assets/fonts/icomoon/icomoon.svg?27m6dd#icomoon') format('svg');
+  src:  url('./assets/fonts/icomoon/icomoon.eot?27m6dd');
+  src:  url('./assets/fonts/icomoon/icomoon.eot?27m6dd#iefix') format('embedded-opentype'),
+      url('./assets/fonts/icomoon/icomoon.ttf?27m6dd') format('truetype'),
+      url('./assets/fonts/icomoon/icomoon.woff?27m6dd') format('woff'),
+      url('./assets/fonts/icomoon/icomoon.svg?27m6dd#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   /* font-display: block; */
