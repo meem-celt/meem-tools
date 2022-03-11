@@ -367,8 +367,8 @@ export class FieldControlService {
                 startTime = field.metaData['range_keys']['start_dateTime'];
                 endKey = field.metaData['range_keys']['end_dateTime'];
                 endTime = field.metaData['range_keys']['end_dateTime'];
-                startDate = this.timePipe.transform(value[startKey]); // new Date(value[startKey]);
-                endDate = this.timePipe.transform(value[endKey]); // new Date(value[endKey]);
+                startDate = value[startKey].toString().replace("Z", ""); // new Date(value[startKey]);
+                endDate = value[endKey].toString().replace("Z", ""); // new Date(value[endKey]);
                 let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
                 if (!regex.test(value[startKey])) {
                   startDate.setHours('00');
@@ -553,7 +553,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
-            } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined) && field['metaData'] && field['metaData'].hasOwnProperty('emptyReqParam')) {
+            } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined)) {
               values[field['key']] = null;
             }
           break;
