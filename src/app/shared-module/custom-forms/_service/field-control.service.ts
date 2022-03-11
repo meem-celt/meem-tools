@@ -367,8 +367,8 @@ export class FieldControlService {
                 startTime = field.metaData['range_keys']['start_dateTime'];
                 endKey = field.metaData['range_keys']['end_dateTime'];
                 endTime = field.metaData['range_keys']['end_dateTime'];
-                startDate = value[startKey].toString().replace("Z", ""); // new Date(value[startKey]);
-                endDate = value[endKey].toString().replace("Z", ""); // new Date(value[endKey]);
+                startDate = new Date(value[startKey].toString().replace("Z", "")); // new Date(value[startKey]);
+                endDate = new Date(value[endKey].toString().replace("Z", "")); // new Date(value[endKey]);
                 let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
                 if (!regex.test(value[startKey])) {
                   startDate.setHours('00');
