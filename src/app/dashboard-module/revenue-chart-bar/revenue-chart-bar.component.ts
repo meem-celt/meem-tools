@@ -1,5 +1,5 @@
 
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -22,7 +22,8 @@ import { DashboardUtilService } from '../dashboard-util.service';
 @Component({
   selector: 'app-revenue-chart-bar',
   templateUrl: './revenue-chart-bar.component.html',
-  styleUrls: ['./revenue-chart-bar.component.scss']
+  styleUrls: ['./revenue-chart-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueChartBarComponent implements OnInit {
 
@@ -519,10 +520,10 @@ export class RevenueChartBarComponent implements OnInit {
         }
         this.resultArrived = true;
         this.initialLoad = true;
-        this.cdr.detectChanges();
       }
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     })
   }
 

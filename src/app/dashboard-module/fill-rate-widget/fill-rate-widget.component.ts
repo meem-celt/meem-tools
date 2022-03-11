@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
@@ -10,7 +10,8 @@ import { PrefrencesService } from '../../_services/preferences.service';
   selector: 'app-fill-rate-widget',
   templateUrl: './fill-rate-widget.component.html',
   styleUrls: ['./fill-rate-widget.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  animations: [topHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FillRateWidgetComponent implements OnInit {
   resultArrived: boolean = false;
@@ -31,7 +32,8 @@ export class FillRateWidgetComponent implements OnInit {
 
   constructor(private apiService: ApiService,
     private mixpanelService: MixpanelService,
-    private preferences: PrefrencesService) { }
+    private preferences: PrefrencesService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.getMetricOptions();
@@ -41,9 +43,9 @@ export class FillRateWidgetComponent implements OnInit {
     await this.preferences.getPreferences().toPromise().then(result => {
       const fillRate = result.findIndex(x => x['name'] === "dimension_wise_fill_rate_args");
       const ecpm = result.findIndex(x => x['name'] === "dimension_wise_ecpm_args");
-      if (result[fillRate] && result[fillRate]['value']) {
+      if (result[fillRate] && (typeof result[fillRate]['value'] == 'object' ? Object.keys(result[fillRate]['value']).length > 0 : result[fillRate]['value'])) {
         let fillRateValues = result[fillRate]['value'];
-        let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: [...Object.keys(fillRateValues), 'Overall'] };
+        let fillRateOption = { name: 'Fill Rate', value: 'fillRate', dropdown: [...Object.keys(fillRateValues)] };
         this.dropdownOptions.push(fillRateOption);
         Object.keys(fillRateValues).forEach(key => {
           if (fillRateValues[key]['default']) {
@@ -52,9 +54,9 @@ export class FillRateWidgetComponent implements OnInit {
           }
         });
       }
-      if (result[ecpm] && result[ecpm]['value']) {
+      if (result[ecpm] && (typeof result[ecpm]['value'] == 'object' ? Object.keys(result[ecpm]['value']).length > 0 : result[ecpm]['value'])) {
         let ecpmValues = result[ecpm]['value'];
-        let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: [...Object.keys(ecpmValues), 'Overall'] };
+        let ecpmOption = { name: 'eCPM', value: 'ecpm', dropdown: [...Object.keys(ecpmValues)] };
         this.dropdownOptions.push(ecpmOption);
         Object.keys(ecpmValues).forEach(key => {
           if (ecpmValues[key]['default']) {
@@ -113,6 +115,7 @@ export class FillRateWidgetComponent implements OnInit {
       this.resultArrived = true;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     });
   }
 

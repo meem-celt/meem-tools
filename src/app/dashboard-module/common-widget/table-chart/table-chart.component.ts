@@ -1,4 +1,5 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
@@ -8,7 +9,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   styleUrls: ['./table-chart.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class TableChartComponent implements OnChanges {
+export class TableChartComponent implements OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -25,6 +26,7 @@ export class TableChartComponent implements OnChanges {
   height: number;
   offset: number;
   limit: number;
+  dataSubscription: Subscription;
 
   // Mixpanel
   startTime: number;
@@ -54,16 +56,10 @@ export class TableChartComponent implements OnChanges {
     }
   }
 
-  async getData() {
+  getData() {
     this.resultArrived = false;
     this.resultsArrivedEvent.emit(false);
     this.startTime = new Date().getTime();
-    let empty = await this.getTableData();
-    this.resultsArrived(empty);
-  }
-
-  async getTableData(): Promise<boolean> {
-    let empty = true;
     let params = Object.assign({}, this.params);
     Object.assign(params.report_parameters, {
       'meta_in_response': true,
@@ -72,7 +68,10 @@ export class TableChartComponent implements OnChanges {
         'offset': this.offset
       }
     });
-    await this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).toPromise().then(result => {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).subscribe(result => {
       this.tableValue = [...this.tableValue, ...result.results];
       let nullValue = this.tableValue.findIndex((el: any) => el[this.cardData.dimension] == null);
       if (nullValue > -1) {
@@ -82,12 +81,13 @@ export class TableChartComponent implements OnChanges {
         this.offset = -1;
       }
       if (this.tableValue.length > 0) {
-        empty = false;
+        this.resultsArrived(false);
+      } else {
+        this.resultsArrived(true);
       }
-      this.cdr.detectChanges();
+    }, error => {
+      this.resultsArrived(true);
     });
-
-    return empty;
   }
 
   onScroll(event: any) {
@@ -96,7 +96,7 @@ export class TableChartComponent implements OnChanges {
 
     if (atBottom && this.offset > -1) {
       this.offset += this.limit;
-      this.getTableData();
+      this.getData();
     }
   }
 
@@ -108,6 +108,7 @@ export class TableChartComponent implements OnChanges {
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
+    this.cdr.detectChanges();
   }
 
   trackByFn(dimension: any, index: number, field: any) {
@@ -117,5 +118,11 @@ export class TableChartComponent implements OnChanges {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated(this.cardData.title, this.expanded, this.startTime, this.endTime, this.globalFilterMixpanel);
+  }
+
+  ngOnDestroy(): void {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }

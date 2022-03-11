@@ -1,10 +1,11 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 import { addMonths, addYears, differenceInMonths, differenceInYears, format } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
@@ -12,7 +13,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   styleUrls: ['./line-bar-chart.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class LineBarChartComponent implements OnInit, OnChanges {
+export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -188,6 +189,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   };
   lineSeries: any;
   barSeries: any;
+  dataSubscription: Subscription;
 
   // Mixpanel
   startTime: number;
@@ -195,7 +197,8 @@ export class LineBarChartComponent implements OnInit, OnChanges {
 
   constructor(private apiService: ApiService,
     private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) { }
+    private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
@@ -329,7 +332,10 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.resultsArrivedEvent.emit(false);
     this.startTime = new Date().getTime();
     this.overallData = [];
-    this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       this.overallData = [...result];
       if (this.dimensionAxis) {
         let nullValue = this.overallData.findIndex((el: any) => el[this.cardData.dimension] == null);
@@ -371,6 +377,8 @@ export class LineBarChartComponent implements OnInit, OnChanges {
         this.resultsArrived(true);
       }
     }, error => {
+      this.resultArrived = true;
+      this.resultsArrivedEvent.emit(true);
       this.resultsArrived(true);
     });
   }
@@ -553,6 +561,12 @@ export class LineBarChartComponent implements OnInit, OnChanges {
       });
     }
     if (this.horizontal) {
+      if (this.dimensionAxis) {
+        this.chartOption.xAxis.data.reverse();
+        this.chartOption.series.forEach((series: any) => {
+          series.data.reverse();
+        });
+      }
       let xAxis = Object.assign({}, this.chartOption.xAxis);
       let yAxis = Object.assign({}, this.chartOption.yAxis);
       delete this.chartOption.xAxis;
@@ -572,6 +586,7 @@ export class LineBarChartComponent implements OnInit, OnChanges {
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
+    this.cdr.detectChanges();
   }
 
   formatValue(value: number) {
@@ -593,5 +608,11 @@ export class LineBarChartComponent implements OnInit, OnChanges {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
+  }
+
+  ngOnDestroy(): void {
+    if (this.dataSubscription) {
+      this.dataSubscription.unsubscribe();
+    }
   }
 }

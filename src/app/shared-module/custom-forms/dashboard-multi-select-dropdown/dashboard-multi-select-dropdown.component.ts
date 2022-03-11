@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -14,6 +14,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   @Input() form: FormGroup;
   isExpanded = false;
   data: any;
+  allOptions = [];
   options = [];
   firstOption: any;
   searchText = '';
@@ -22,11 +23,26 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   displayText = 'All';
   start = 0;
   loader = false;
+  selectAll: boolean;
 
-  constructor(private api: ApiService) { }
+  constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
+    this.setSelectAll();
     this.getData();
+  }
+
+  setSelectAll() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['selectAll']) {
+      this.api.getTypeHeadSearch(this.fields.url + 'noPagination=true').subscribe((result) => {
+        if (result.length > 0) {
+          this.selectAll = true;
+          this.allOptions = [...result];
+          this.selectedOptions = [...result];
+          this.cdr.detectChanges();
+        }
+      });
+    }
   }
 
   getData() {
@@ -42,6 +58,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.options = [...this.options, ...result.results];
       this.start = result.next ? (this.start + 10) : -1;
       this.loader = false;
+      this.cdr.detectChanges();
     });
   }
 
@@ -61,6 +78,10 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     return output;
   }
 
+  isCheckedAll() {
+    return this.allOptions.length > 0 && this.allOptions.length == this.selectedOptions.length;
+  }
+
   setValue(opt: any, event: any) {
     let data = [...this.selectedOptions];
     if (event.target.checked) {
@@ -72,6 +93,12 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       }
     }
     this.selectedOptions = [...data];
+    this.cdr.detectChanges();
+  }
+
+  setAll(event: any) {
+    this.selectedOptions = event.target.checked ? [...this.allOptions] : [];
+    this.cdr.detectChanges();
   }
 
   onScroll(event: any) {
@@ -84,7 +111,11 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   applyChanges() {
-    this.form.controls[this.fields.key].setValue(this.selectedOptions);
+    if (this.selectAll && this.allOptions.length == this.selectedOptions.length) {
+      this.form.controls[this.fields.key].setValue([]);
+    } else {
+      this.form.controls[this.fields.key].setValue(this.selectedOptions);
+    }
     this.displayText = this.getDisplayText();
   }
 
