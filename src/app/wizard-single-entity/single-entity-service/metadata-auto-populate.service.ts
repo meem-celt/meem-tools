@@ -204,6 +204,11 @@ export class MetaDataAutoPopulateService {
                           event.controls[key].setValue(filterRes[0][key]);
                         }
                       }
+                    } else {
+                      const wizard = Object.assign(JSON.parse(sessionStorage.getItem("wizard")), {[key] : filterRes[0][key]});
+                      // const wizardProcessed = sessionStorage.getItem("wizardProcessed");
+                      sessionStorage.setItem("wizard", JSON.stringify(wizard));
+                      // sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
                     }
                   });
                 }

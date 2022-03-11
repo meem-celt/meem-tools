@@ -48,7 +48,7 @@ export class WizardMainComponent implements OnInit {
   targetingType: string;
   tabChangeFlag = true;
   changeTabFlag = 0;
-  sessionStorageUpdate = false;
+  sessionStorageUpdate = 0;
   modalSubscription;
   responseFromApi;
   navigationId;
@@ -128,7 +128,7 @@ export class WizardMainComponent implements OnInit {
           }
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
-          this.sessionStorageUpdate = true;
+          this.sessionStorageUpdate =+ 1;
         })
       } else {
         this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
@@ -137,7 +137,7 @@ export class WizardMainComponent implements OnInit {
           }
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
-          this.sessionStorageUpdate = true;
+          this.sessionStorageUpdate =+ 1;
         })
       }
       if (this.duplicateData) {
@@ -146,7 +146,7 @@ export class WizardMainComponent implements OnInit {
     } else {
       sessionStorage.setItem("wizard", JSON.stringify({}));
       sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
-      this.sessionStorageUpdate = true;
+      this.sessionStorageUpdate = + 1;
     }
     this.updateDisplayData();
     setTimeout(() => {
@@ -640,6 +640,9 @@ export class WizardMainComponent implements OnInit {
     if (this.activeWizardTab && this.activeWizardTab.meta && this.activeWizardTab.meta['setcampaignAdTargetDefaults']) {
       const meta = this.activeWizardTab.meta['setcampaignAdTargetDefaults'];
       this.wizardService.setcampaignAdTargetDefaults(event, meta);
+      setTimeout(() => {
+        this.sessionStorageUpdate = + 1;
+      }, 500);
     }
   }
 
