@@ -443,7 +443,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               ) || !lineItemData['server'])
           el = Object.assign(lineItemData, el);
         }
-        temp.push(this.validation.formValidataion(el, processed));
+        temp.push(this.validation.formValidataion(el, processed, this.getExtraFields(el)));
       });
       if (this.isAutoCreate) {
         let goalNumber = this.goalMax(entityData, element['name']);
@@ -513,7 +513,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               delete value['name'];
             }
             value = Object.assign(extraData, value);
-            const goal = this.validation.formValidataion(value, processed);
+            const goal = this.validation.formValidataion(value, processed, this.getExtraFields(value));
             if (goal) {
               temp.push(goal);
             }
@@ -524,6 +524,18 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       output.push(element);
     });
     return output;
+  }
+
+  getExtraFields(value) {
+    let overAllExtraFieldsValues = {};
+    if (this.tabConfig['meta'].hasOwnProperty('overAllExtraFields') && this.tabConfig['meta'].overAllExtraFields && Array.isArray(this.tabConfig['meta'].overAllExtraFields)) {
+      this.tabConfig['meta'].overAllExtraFields.forEach(key => {
+        if (value && value.hasOwnProperty(key) && value[key]) {
+          overAllExtraFieldsValues[key] = value[key];
+        }
+      });
+    }
+    return overAllExtraFieldsValues;
   }
 
   goalMax(data: any, name: string) {
