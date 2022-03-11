@@ -81,7 +81,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
           this.documents.push(obj);
         });
       } else if (obj.isChannelsComponent) {
-        return this.service.getBaseURL(url + this.urlId + '/documents/').subscribe(result => {
+        return this.service.getBaseURL(url + this.urlId + '/documents/?depth=1').subscribe(result => {
           obj.docs = [...result['results']];
           this.documents.push(obj);
         });
