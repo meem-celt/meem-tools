@@ -105,20 +105,25 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           return event.controls[el].valueChanges.pipe(startWith(""));
         }
       });
-      this.changeListnerSubscription = combineLatest(lookUpkeysChangeListner)
-        .pipe(debounceTime(500))
-        .subscribe((value) => {
-          let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
-          if (valueChangeMapping) {
-            params = Utility.renameKeyWithNewName(valueChangeKeys, params);
-          }
-          const val = Utility.listFilterUsingParams(this.defaultDFP, params)
-          if (Array.isArray(val) && val.length > 0) {
-            Object.assign(this.getDataAdserver(), val[0]);
-            this.goalData = this.getDataAdserver();
-            this.valueUpdated.emit(false);
-          }
-        });
+      setTimeout(() => {
+        this.changeListnerSubscription = combineLatest(lookUpkeysChangeListner)
+          .pipe(debounceTime(500))
+          .subscribe((value) => {
+            let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
+            this.submit += 1;
+            if (valueChangeMapping) {
+              params = Utility.renameKeyWithNewName(valueChangeKeys, params);
+            }
+            const val = Utility.listFilterUsingParams(this.defaultDFP, params)
+            if (Array.isArray(val) && val.length > 0) {
+              setTimeout(() => {
+                Object.assign(this.getDataAdserver(), val[0]);
+                this.goalData = this.getDataAdserver();
+                this.valueUpdated.emit(false);
+              }, 300);
+            }
+          });
+      }, 1500);
     }
   }
 
