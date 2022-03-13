@@ -43,6 +43,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   goalTemplateSubscription: Subscription;
   currentGoalTemplateSelected = {};
   changeListnerSubscription: Subscription;
+  wizardData = {};
 
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
@@ -50,6 +51,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   ngAfterViewInit() {
     this.goalData = this.getDataAdserver();
+    this.wizardData = JSON.parse(sessionStorage.getItem("wizard"));
   }
 
   listen(event: FormGroup) {
@@ -118,7 +120,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
               params = Utility.renameKeyWithNewName(valueChangeKeys, params);
             }
             if (this.bulkOperationType === "proposal") {
-              Object.assign(params, {'leadType': this.leadType });
+              Object.assign(params, {'leadType': this.wizardData['leadType']['id'] });
             }
             const val = Utility.listFilterUsingParams(this.defaultDFP, params);
             if (Array.isArray(val) && val.length > 0) {
@@ -166,6 +168,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.goalSelection.goalIndex = this.goalIndex;
         this.goalSelection.existing = this.existing;
         this.hide = true;
+        this.changeListnerSubscription = null;
         setTimeout(() => {
           this.tab = 1;
           this.hide = false;
@@ -184,6 +187,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.goalSelection.goalIndex = this.goalIndex;
         this.goalSelection.existing = this.existing;
         this.hide = true;
+        this.changeListnerSubscription = null;
       }, 300);
 
       this.submit += 1;
@@ -378,6 +382,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     if (this.goalTemplateSubscription) {
       this.goalTemplateSubscription.unsubscribe();
     }
+    if (this.changeListnerSubscription) {{
+      this.changeListnerSubscription.unsubscribe();
+    }}
     sessionStorage.removeItem('fixedValue');
   }
 }
