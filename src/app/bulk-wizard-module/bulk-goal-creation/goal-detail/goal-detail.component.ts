@@ -96,25 +96,31 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       if (this.tabConfig.meta.hasOwnProperty('valueChangeMapping')) {
         valueChangeMapping =this.tabConfig.meta.valueChangeMapping;
       }
-      let lookUpkeysChangeListner = [];
-      lookUpkeysChangeListner = valueChangeKeys.map(el => {
-        if (el && event && event.controls && event.controls[el]) {
-          if (event.controls[el].value) {
-            return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
-          }
-          return event.controls[el].valueChanges.pipe(startWith(""));
-        }
-      });
       setTimeout(() => {
+        let lookUpkeysChangeListner = [];
+        lookUpkeysChangeListner = valueChangeKeys.map(el => {
+          if (el && event && event.controls && event.controls[el]) {
+            if (event.controls[el].value) {
+              return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+            }
+            return event.controls[el].valueChanges.pipe(startWith(""));
+          }
+        });
         this.changeListnerSubscription = combineLatest(lookUpkeysChangeListner)
           .pipe(debounceTime(500))
           .subscribe((value) => {
+            if (!value) {
+              return;
+            }
             let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
-            this.submit += 1;
+            // this.submit += 1;
             if (valueChangeMapping) {
               params = Utility.renameKeyWithNewName(valueChangeKeys, params);
             }
-            const val = Utility.listFilterUsingParams(this.defaultDFP, params)
+            if (this.bulkOperationType === "proposal") {
+              Object.assign(params, {'leadType': this.leadType });
+            }
+            const val = Utility.listFilterUsingParams(this.defaultDFP, params);
             if (Array.isArray(val) && val.length > 0) {
               setTimeout(() => {
                 Object.assign(this.getDataAdserver(), val[0]);
