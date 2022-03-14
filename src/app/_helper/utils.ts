@@ -266,4 +266,13 @@ export class Utility {
       return true;
   });
   }
+
+  static getIdFromObject(value) {
+    if (Number.isInteger(value)) {
+      return value;
+    } else if (value && value.hasOwnProperty("id")) {
+      return value["id"]
+    }
+    return null;
+  }
 }

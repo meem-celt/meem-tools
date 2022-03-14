@@ -118,7 +118,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
             this.isFirstTimeChangeForExistingObject = false;
             return;
           }
-          let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
+          let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value && event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
           if (this.bulkOperationType === "proposal") {
             Object.assign(params, {'leadType': this.wizardData['leadType']['id'] });
           }
@@ -134,13 +134,15 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           const val = Utility.listFilterUsingParams(this.defaultDFP, params);
           if (Array.isArray(val) && val.length > 0) {
             setTimeout(() => {
+              let newData = {};
               Object.keys(val[0]).forEach(key => {
                 if (event.controls.hasOwnProperty(key) && val[0][key]) {
-                  Object.assign(this.getDataAdserver(), {[key] : val[0][key]} );
+                  Object.assign(newData, {[key] : val[0][key]} );
                 } else {
-                  Object.assign(this.getDataAdserver(), {[key] : null } );
+                  Object.assign(newData, {[key] : null } );
                 }
               });
+              Object.assign(this.getDataAdserver(), newData);
               this.goalData = this.getDataAdserver();
               this.valueUpdated.emit(false);
             }, 700);

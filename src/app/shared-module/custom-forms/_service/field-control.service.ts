@@ -38,6 +38,7 @@ import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/textBoxEditor-field';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
+import { Utility } from 'src/app/_helper/utils';
 
 @Injectable()
 export class FieldControlService {
@@ -425,7 +426,10 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.typeheadDropdown):
-            if (formGroup.controls[field['key']].value === undefined || formGroup.controls[field['key']].value === null || field.metaData['overwrite']) {
+            if (formGroup.controls[field['key']].value === undefined || formGroup.controls[field['key']].value === null || field.metaData['overwrite'] ||
+              (Utility.getIdFromObject(formGroup.controls[field['key']].value) &&
+                Utility.getIdFromObject(field['value']) &&
+                Utility.getIdFromObject(formGroup.controls[field['key']].value) !== Utility.getIdFromObject(field['value']))) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
