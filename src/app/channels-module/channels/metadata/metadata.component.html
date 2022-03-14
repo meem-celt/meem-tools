@@ -20,7 +20,7 @@
       <div class="d-flex pb-2 m-4"></div>
     </span>
   </div>
-  <div class="row mx-0" *ngIf="metaLoaded" @top-half>
+  <div class="row mx-0" *ngIf="metaLoaded && !hidePerformanceRecordSection" @top-half>
     <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim"
       [style.height.px]="end > 3 ? '65' : '164'">
       <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto"
