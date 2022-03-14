@@ -115,7 +115,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
               return;
             }
             let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
-            // this.submit += 1;
             if (valueChangeMapping) {
               params = Utility.renameKeyWithNewName(valueChangeKeys, params);
             }
@@ -179,6 +178,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           || this.adserverSelection !== this.goalSelection.adserver
           || this.existing !== this.goalSelection.existing)) {
           this.submit += 1;
+          this.changeListnerSubscription = null;
         }
       }
     } else {
@@ -187,10 +187,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.goalSelection.goalIndex = this.goalIndex;
         this.goalSelection.existing = this.existing;
         this.hide = true;
-        this.changeListnerSubscription = null;
       }, 300);
 
       this.submit += 1;
+      this.changeListnerSubscription = null;
       setTimeout(() => {
         this.tab = 1;
         this.selectGoal = true;
