@@ -187,7 +187,7 @@ export class MetaDataAutoPopulateService {
           }
           const res = selectedValue;
         if (res && !this.isSetCampaignAdTargetDefaultsDFP) {
-          let params = meta['lookUpKey'].split(",").reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
+          let params = meta['lookUpKey'].split(",").reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value && event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
           this.isSetCampaignAdTargetDefaultsDFP = true;
           let wizard = JSON.parse(sessionStorage.getItem("wizard"));
           if (wizard && wizard[meta['lookUpServerKey']] && wizard[meta['lookUpServerKey']]['name'] === meta['lookUpServerValue']) {
