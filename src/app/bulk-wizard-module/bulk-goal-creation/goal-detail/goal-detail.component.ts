@@ -99,43 +99,41 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       if (this.tabConfig.meta.hasOwnProperty('valueChangeMapping')) {
         valueChangeMapping =this.tabConfig.meta.valueChangeMapping;
       }
-      setTimeout(() => {
-        let lookUpkeysChangeListner = [];
-        lookUpkeysChangeListner = valueChangeKeys.map(el => {
-          if (el && event && event.controls && event.controls[el]) {
-            if (event.controls[el].value) {
-              return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
-            }
-            return event.controls[el].valueChanges.pipe(startWith(""));
+      let lookUpkeysChangeListner = [];
+      lookUpkeysChangeListner = valueChangeKeys.map(el => {
+        if (el && event && event.controls && event.controls[el]) {
+          if (event.controls[el].value) {
+            return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+          }
+          return event.controls[el].valueChanges.pipe(startWith(""));
+        }
+      });
+      this.changeListnerSubscription = combineLatest(lookUpkeysChangeListner)
+        .pipe(debounceTime(500))
+        .subscribe((value) => {
+          if (!value) {
+            return;
+          }
+          if (this.isFirstTimeChangeForExistingObject) {
+            this.isFirstTimeChangeForExistingObject = false;
+            return;
+          }
+          let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
+          if (valueChangeMapping) {
+            params = Utility.renameKeyWithNewName(valueChangeKeys, params);
+          }
+          if (this.bulkOperationType === "proposal") {
+            Object.assign(params, {'leadType': this.wizardData['leadType']['id'] });
+          }
+          const val = Utility.listFilterUsingParams(this.defaultDFP, params);
+          if (Array.isArray(val) && val.length > 0) {
+            setTimeout(() => {
+              Object.assign(this.getDataAdserver(), val[0]);
+              this.goalData = this.getDataAdserver();
+              this.valueUpdated.emit(false);
+            }, 300);
           }
         });
-        this.changeListnerSubscription = combineLatest(lookUpkeysChangeListner)
-          .pipe(debounceTime(500))
-          .subscribe((value) => {
-            if (!value) {
-              return;
-            }
-            if (this.getDataAdserver().hasOwnProperty("id") && this.getDataAdserver()["id"] && this.isFirstTimeChangeForExistingObject) {
-              this.isFirstTimeChangeForExistingObject = false;
-              return;
-            }
-            let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
-            if (valueChangeMapping) {
-              params = Utility.renameKeyWithNewName(valueChangeKeys, params);
-            }
-            if (this.bulkOperationType === "proposal") {
-              Object.assign(params, {'leadType': this.wizardData['leadType']['id'] });
-            }
-            const val = Utility.listFilterUsingParams(this.defaultDFP, params);
-            if (Array.isArray(val) && val.length > 0) {
-              setTimeout(() => {
-                Object.assign(this.getDataAdserver(), val[0]);
-                this.goalData = this.getDataAdserver();
-                this.valueUpdated.emit(false);
-              }, 300);
-            }
-          });
-      }, this.getDataAdserver().hasOwnProperty("id") && this.getDataAdserver()["id"] ? 0 : 1500);
     }
   }
 
