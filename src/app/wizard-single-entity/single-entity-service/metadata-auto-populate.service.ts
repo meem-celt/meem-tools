@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
 import { combineLatest, Subscription } from 'rxjs';
-import { debounceTime, startWith } from 'rxjs/operators';
+import { pairwise, startWith } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -167,7 +167,7 @@ export class MetaDataAutoPopulateService {
     });
   }
   
-  setcampaignAdTargetDefaults(event, meta) {
+  setcampaignAdTargetDefaults(event, meta, isEdit = false) {
     const valueChangeListner = meta['valueChangeListner'].split(",");
     if (event && event.controls && valueChangeListner) {
       let lookUpkeysChangeListner = [];
@@ -180,8 +180,12 @@ export class MetaDataAutoPopulateService {
         }
       });
       this.changeListnerSubscriber = combineLatest(lookUpkeysChangeListner)
-        .pipe(debounceTime(500))
-        .subscribe((res) => {
+        .pipe(startWith(1), pairwise())
+        .subscribe(([prevValue, selectedValue]) => {
+          if (isEdit && (prevValue === 1 || JSON.stringify(prevValue) === JSON.stringify(selectedValue))) {
+            return;
+          }
+          const res = selectedValue;
         if (res && !this.isSetCampaignAdTargetDefaultsDFP) {
           let params = meta['lookUpKey'].split(",").reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
           this.isSetCampaignAdTargetDefaultsDFP = true;
