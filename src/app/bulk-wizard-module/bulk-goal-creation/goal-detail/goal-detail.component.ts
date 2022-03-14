@@ -128,7 +128,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           const val = Utility.listFilterUsingParams(this.defaultDFP, params);
           if (Array.isArray(val) && val.length > 0) {
             setTimeout(() => {
-              Object.assign(this.getDataAdserver(), val[0]);
+              Object.keys(val[0]).forEach(key => {
+                if (event.controls.hasOwnProperty(key) && val[0][key]) {
+                  Object.assign(this.getDataAdserver(), {[key] : val[0][key]} );
+                } else {
+                  Object.assign(this.getDataAdserver(), {[key] : null } );
+                }
+              });
               this.goalData = this.getDataAdserver();
               this.valueUpdated.emit(false);
             }, 300);
