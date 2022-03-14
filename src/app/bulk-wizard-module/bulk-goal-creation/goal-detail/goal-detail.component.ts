@@ -125,6 +125,15 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           if (this.bulkOperationType === "proposal") {
             Object.assign(params, {'leadType': this.wizardData['leadType']['id'] });
           }
+          let removeKeys = ['environmentType', 'adExchangeEnvironment'];
+          if (this.tabConfig.meta.hasOwnProperty('deleteKeysFromvalueChange')) {
+            removeKeys.concat(this.tabConfig.meta.deleteKeysFromvalueChange);
+          }
+          removeKeys.forEach(key => {
+            if (key in params) {
+              delete params[key];
+            }
+          })
           const val = Utility.listFilterUsingParams(this.defaultDFP, params);
           if (Array.isArray(val) && val.length > 0) {
             setTimeout(() => {
