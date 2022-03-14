@@ -1,4 +1,5 @@
 import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { CreativeRepositoryService } from 'src/app/_services/creative-repository.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -12,6 +13,8 @@ export class CreativesFooterComponent {
   @Input() form;
   @Input() files;
   @Input() activeFileIndex;
+  @Input() isCreativeRepository: boolean = false;
+  @Input() isSaveButtonDisabled: boolean = false;
 
   @Output() public submit = new EventEmitter<boolean>()
   @Output() public close = new EventEmitter<boolean>();
@@ -20,7 +23,8 @@ export class CreativesFooterComponent {
 
   constructor(
     private dataShare: DataShareService,
-    public creativeService: CreativesService
+    public creativeService: CreativesService,
+    public creativeRepositoryService: CreativeRepositoryService
     ) { }
 
   ngOnChanges(changes:SimpleChanges) {

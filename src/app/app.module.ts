@@ -34,7 +34,6 @@ import { ChartistModule } from 'ng-chartist';
 
 // Shared Modules link - (Datatable)
 import { SharedModuleModule } from './shared-module/shared-module.module';
-import { FormatDatePipe } from './_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
@@ -79,7 +78,6 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     TopHeaderComponent,
     NotchComponent,
     LoginComponent,
-    FormatDatePipe,
     TruncatePipe,
     BreadcrumbComponent,
     ChangeProfileModalComponent,
@@ -135,7 +133,6 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     FieldControlService,
-    FormatDatePipe,
     TruncatePipe,
     MessagingService,
     NotificationShare,
