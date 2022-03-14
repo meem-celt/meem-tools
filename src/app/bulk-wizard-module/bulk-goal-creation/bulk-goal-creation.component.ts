@@ -462,7 +462,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             }
             currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
             let goalMapData = {};
-            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
+            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
               let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }

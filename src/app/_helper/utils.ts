@@ -175,7 +175,7 @@ export class Utility {
       Object.keys(keysConfig).forEach(key => {
         if (key.includes("__")) {
           newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
-        } else if (data.hasOwnProperty(key) && keysConfig[key]) {
+        } else if (data && data.hasOwnProperty(key) && keysConfig[key]) {
           newData[keysConfig[key]] = data[key];
         }
       });
