@@ -119,9 +119,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
             return;
           }
           let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
-          if (valueChangeMapping) {
-            params = Utility.renameKeyWithNewName(valueChangeKeys, params);
-          }
           if (this.bulkOperationType === "proposal") {
             Object.assign(params, {'leadType': this.wizardData['leadType']['id'] });
           }
@@ -133,7 +130,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
             if (key in params) {
               delete params[key];
             }
-          })
+          });
           const val = Utility.listFilterUsingParams(this.defaultDFP, params);
           if (Array.isArray(val) && val.length > 0) {
             setTimeout(() => {
@@ -146,7 +143,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
               });
               this.goalData = this.getDataAdserver();
               this.valueUpdated.emit(false);
-            }, 300);
+            }, 700);
           }
         });
     }
