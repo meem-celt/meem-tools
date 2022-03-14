@@ -425,7 +425,7 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.typeheadDropdown):
-            if (formGroup.controls[field['key']].value === undefined || field.metaData['overwrite']) {
+            if (formGroup.controls[field['key']].value === undefined || formGroup.controls[field['key']].value === null || field.metaData['overwrite']) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
