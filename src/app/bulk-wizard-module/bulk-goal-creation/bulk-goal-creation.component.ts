@@ -135,7 +135,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   setGoalDefaultDFP() {
     let params = {
-      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,companionDeliveryOption,goalLimitType,leadType',
+      'fields': 'revenueType,roadBlockingType,roadblockingType,creativeRotationType,deliveryRateType,companionDeliveryOption,goalLimitType,leadType',
       'depth': 1,
       'noPagination': true
     }

@@ -44,6 +44,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   currentGoalTemplateSelected = {};
   changeListnerSubscription: Subscription;
   wizardData = {};
+  isFirstTimeChangeForExistingObject = true;
 
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
@@ -114,6 +115,10 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
             if (!value) {
               return;
             }
+            if (this.getDataAdserver().hasOwnProperty("id") && this.getDataAdserver()["id"] && this.isFirstTimeChangeForExistingObject) {
+              this.isFirstTimeChangeForExistingObject = false;
+              return;
+            }
             let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
             if (valueChangeMapping) {
               params = Utility.renameKeyWithNewName(valueChangeKeys, params);
@@ -130,7 +135,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
               }, 300);
             }
           });
-      }, 1500);
+      }, this.getDataAdserver().hasOwnProperty("id") && this.getDataAdserver()["id"] ? 0 : 1500);
     }
   }
 
@@ -168,6 +173,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.goalSelection.existing = this.existing;
         this.hide = true;
         this.changeListnerSubscription = null;
+        this.isFirstTimeChangeForExistingObject = true;
         setTimeout(() => {
           this.tab = 1;
           this.hide = false;
@@ -179,6 +185,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           || this.existing !== this.goalSelection.existing)) {
           this.submit += 1;
           this.changeListnerSubscription = null;
+          this.isFirstTimeChangeForExistingObject = true;
         }
       }
     } else {
@@ -191,6 +198,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
       this.submit += 1;
       this.changeListnerSubscription = null;
+      this.isFirstTimeChangeForExistingObject = true;
       setTimeout(() => {
         this.tab = 1;
         this.selectGoal = true;
