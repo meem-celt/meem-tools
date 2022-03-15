@@ -115,7 +115,7 @@ export class GoalDetailComponent implements OnInit {
   }
 
   getData() {
-    const params = {"fields": "id,name,goalOptions,widget_data,campaign,object_state", "depth": 3}
+    const params = {"fields": "id,name,goalOptions,widget_data,campaign,object_state,content_type_id,content_type_name", "depth": 3}
     this.service.getGoal(this.goalId, params).subscribe(result => {
       this.leadData = result;
       this.loaded = true;
@@ -125,7 +125,9 @@ export class GoalDetailComponent implements OnInit {
       if (this.leadData) {
         setTimeout(() => {
           this.goalDetails['leadData'] = this.leadData;
-          this.dataShare.setStickyHeaderTitle({
+          this.goalDetails['content_type_id'] = this.leadData['content_type_id'];
+          this.goalDetails['content_type_name'] = this.leadData['content_type_name']
+          this.dataShare.setStickyHeaderTitle({ 
             'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,'widgetStatus' : this.goalDetails.leadData.widget_data,
             'filterKey': 'lineItem__campaignadtarget'
           });

@@ -7,6 +7,7 @@ import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 import { environment } from 'src/environments/environment';
+import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
 
 @Injectable({
   providedIn: 'root'
@@ -440,5 +441,100 @@ export class UtilsService {
     }
 
     return list;
+  }
+
+  setMetricParamsForSimulation(passedParams, externalData) {
+    let report_parameters = {};
+    report_parameters = passedParams['report_parameters'];
+    if (passedParams && report_parameters) {
+      if (report_parameters['date_range']) {
+        report_parameters['date_range']['start_date'] = externalData['startDate'];
+        report_parameters['date_range']['end_date'] = externalData['endDate'];
+      }
+      if (report_parameters['dimension_filters'] && Array.isArray(report_parameters['dimension_filters'])) {
+        report_parameters['dimension_filters'] = [];
+        let filterDict = {'filters' : []};
+        let filter = {
+          'field': 'dimension__name',
+          'value': '',
+          'operator_string': '=',
+          'include': true
+        }
+
+        if(externalData['dimension'] && externalData['dimension']['name']) {
+          filter['value'] = externalData['dimension']['name'];
+        } else {
+          filter['value'] = externalData['dimension'] === 'Inventory' ? 'LineItem' : externalData['dimension'];
+        }
+
+        filterDict['filters'].push(filter);
+        report_parameters['dimension_filters'].push(filterDict);
+      }
+    }
+    return {'report_parameters' : report_parameters};
+  }
+  replaceDictKeys(data, mappingKeys) {
+    let obj = {};
+    Object.keys(data).forEach(key => {
+      if (data.hasOwnProperty(key)
+        && data[key] !== null
+        && data[key] !== undefined
+       ) {
+        if (mappingKeys && mappingKeys.length > 0) {
+          if (mappingKeys.indexOf(key) > -1) {
+            obj[key] = data[key];
+          }
+        } else {
+          obj[key] = data[key];
+        }
+      }
+    });
+    return obj;
+  }
+  
+  setToasterHTML(status, text , closeButtonText) {
+    let spinner = '';
+    switch(status) {
+      case('success'):
+           spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
+       break;
+       case('generating'):
+         spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+       break;
+       case('warning'):
+         spinner = '<div class="icon3-info fs-16 text-primary" role="status"></div>';
+     break;
+       default:
+         break;
+    }
+    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+  }
+
+  setSimulationDataBydate(data, simulationData) {
+    let diffInDateRange = (differenceInCalendarDays(new Date(simulationData['endDate']), new Date(simulationData['startDate'])) + 1);
+    let finalData = [];
+    Object.keys(data).forEach(el => {
+      if (el) {
+        data[el] =  Number(data[el]) % diffInDateRange === 0 ? Number(data[el]) / diffInDateRange  : (Number(data[el]) / diffInDateRange).toFixed(0);
+      }
+    });
+    for (let i = 0; i <= diffInDateRange - 1 ; i++) {
+      let singleRowData = Object.assign({}, data);
+      const nextDate = addDays(toDate(new Date(simulationData['startDate'])), Number(i));
+      singleRowData['day'] = nextDate;
+      finalData.push(singleRowData);
+    }
+    return finalData;
+  }
+  
+  isFileExtensionMatching(filename, extensions) {
+    if(filename) {
+      const regexString = new RegExp(extensions.replace(/,/g,'|') + "$/i");
+      if (!filename.match(regexString)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
   }
 }

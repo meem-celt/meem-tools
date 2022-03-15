@@ -1,0 +1,29 @@
+@import 'voiro-color';
+
+.main {
+    margin-top: 26px;  
+}
+
+.discard-button {
+    right: 0;
+    background-color: $dashboard-row-border;
+    border-color : $primary-blue;
+    top : -40px;
+}
+
+.targeting {
+    position: absolute;
+    z-index: 1000;
+}
+
+.simulation-form {
+    min-height: calc(var(--simulation-height));
+}
+
+.hide-targeting {
+    z-index: 0 !important;
+}
+
+.simulation-tab {
+    margin-top: 1px;
+}

@@ -485,11 +485,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               }
             }
             let value = {};
-            let goalMapData = {};
-            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenue_type') && currentLineItemMeta['revenue_type'].hasOwnProperty('id')) {
-              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
-              goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenue_type']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
-            }
             let ad_server_defaults = {};
             let ad_server_defaults_processed = {};
             if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('ad_server_defaults') && currentLineItemMeta['ad_server_defaults']) {
@@ -498,8 +493,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('ad_server_defaults_processed') && currentLineItemMeta['ad_server_defaults_processed']) {
               ad_server_defaults_processed = Object.assign({}, currentLineItemMeta['ad_server_defaults_processed']);
             }
-            let rawData = Object.assign({}, ad_server_defaults, Utility.renameKeyWithNewName(extraFields, currentLineItemMeta), goalMapData);
-            let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(Utility.renameKeyWithNewName(extraFields, currentLineItemMeta)), goalMapData);
+            currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
+            let goalMapData = {};
+            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
+              goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
+            }
+            let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);
+            let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(currentLineItemMeta), goalMapData);
             if (processed) {
               value = Object.assign({}, processedData);
             } else {

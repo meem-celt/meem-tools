@@ -53,6 +53,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setValueByUrlParams();
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
+    this.addParamsInURlByKey();
     if (this.form && !this.form['isEditForm']) {
       setTimeout(() => {
         const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
@@ -73,6 +74,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (result) {
           this.setSessionValue();
           this.setValueOnChange();
+        } else {
+          this.valueDropDown = {};
+          this.initial_state = true;;
         }
       });
 
@@ -533,6 +537,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         }
       });
+    } else if(this.fields.metaData && this.fields.metaData['checkIfValueSetExistInDropdown']){
+      const dynamicSetValueCheckMeta = this.fields.metaData['checkIfValueSetExistInDropdown'];
+      this.checkIfValueSetExistsInDropodown(dynamicSetValueCheckMeta);
     }
   }
 
@@ -692,7 +699,13 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setSearchFilterByLocalStorageKey() {
     if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
       this.next = 0;
-      this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      if (this.fields.metaData['checkFromSessionStorage'] && this.fields.metaData['wizardLookSessionStorageKey']) {
+        let storageKey = this.fields.metaData['wizardLookSessionStorageKey']
+        let id = JSON.parse(sessionStorage.getItem(storageKey))[this.fields.metaData['localStorageKey']];
+        this.params[this.fields.metaData['localStorageKeyField']] = id;
+      } else {
+        this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      }
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
         this.getData();
       }
@@ -718,6 +731,46 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       return true;
     } else {
       return false;
+    }
+  }
+
+  addParamsInURlByKey() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['addParamInUrlByKey']) {
+      const lookUpKey = this.fields.metaData['addParamInUrlByKey']['lookUpKey'];
+      const url = this.fields.metaData['addParamInUrlByKey']['url'];
+      const valueMappings = this.fields.metaData['addParamInUrlByKey']['valueMappings'];
+      if (lookUpKey && url && valueMappings)  {
+        if (this.form.controls[lookUpKey]) {
+          this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
+            if (value && typeof (value) === 'string') {
+              this.fields.url = url + valueMappings[value] + '&';
+            }
+          });
+        }
+      }
+    }
+  }
+
+  checkIfValueSetExistsInDropodown(meta) {
+    const lookUpParam = meta['lookUpParam'];
+    let url = meta['url'];
+    if (this.form && this.fields.key && this.form.controls && this.form.controls[this.fields.key]) {
+      this.form.controls[this.fields.key].valueChanges.subscribe((value) => {
+        if (value && value.hasOwnProperty(lookUpParam)) {
+          if (url) {
+            this.service.getBaseURL(url + value[lookUpParam]).subscribe(result => {
+              if (typeof (result) === 'number') {
+                if (result === 0) {
+                  if (meta['error']) {
+                    this.form.controls[this.fields.key].markAsPending();
+                    this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+                  }
+                }
+              }
+            });
+          }
+        }
+      });
     }
   }
 }

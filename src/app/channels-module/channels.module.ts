@@ -32,6 +32,9 @@ import { MetadataComponent } from './channels/metadata/metadata.component';
     ChannelsRouting,
     SharedModuleModule,
     CommonPaneModule
+  ],
+  exports: [
+    MetadataComponent
   ]
 })
 export class ChannelsModule { }

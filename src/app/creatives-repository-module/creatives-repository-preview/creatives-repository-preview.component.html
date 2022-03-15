@@ -1,0 +1,121 @@
+<ng-container [ngSwitch]="creativeType">
+    <div *ngSwitchCase="'Placeholder'">
+        <label class="text-uppercase ts6">Add Link or File</label>
+        <div class="row mx-0 mb-1">
+            <button (click)="handleLinkClick('videoVastURL')" type="button" class="btn btn-link p-0 mr-2 shadow-none">
+                <span class="add sbh-12">+ Add Link</span>
+            </button>
+            <button (click)="handleLinkClick('asset')" type="button" class="btn btn-link p-0 mx-2 shadow-none">
+                <span class="add sbh-12">+ Add File</span>
+            </button>
+        </div>
+        <!-- <ng-container *ngFor="let field of formFields">
+            <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'Standard'" [fields]="field"
+                [form]="form">
+            </app-input-fields>
+        </ng-container> -->
+    </div>
+
+    <div *ngSwitchCase="'videoVastURL'" class="section-vast-uri">
+        <ng-container *ngFor="let field of formFields">
+            <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'Video Vast URL'" [fields]="field"
+                [form]="form">
+            </app-input-fields>
+        </ng-container>
+        <button [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" (click)="showPreview(form.controls['vast_uri'].value)" class="sbh-14 btn btn-secondary float-right btn-link">
+            Open Link
+        </button>
+    </div>
+
+    <div *ngSwitchCase="'image'">
+        <div *ngIf="files[activeFileIndex]['file']">
+            <label class="text-uppercase ts6">Creative Preview</label>
+            <!-- Show reset only when creating -->
+            <div class="image-preview-wrapper">
+                <img [src]="files[activeFileIndex]['file']['url'] || files[activeFileIndex]['file']['file']"/>
+                <div class="d-color t-14 mt-2">
+                    {{ form && form.controls['name']['value'] }}
+                </div>
+                <div *ngIf="files[activeFileIndex]['file']" class="d-flex mt-1">
+                    <div *ngIf="files[activeFileIndex]['file'].size" class="cg-color t-10">{{ files[activeFileIndex]['file'].size | fileSize }}</div>
+                    <div *ngIf="!files[activeFileIndex]['file'].size" class="cg-color t-10">{{ files[activeFileIndex].size }}</div>
+                </div>
+            </div>
+            <!-- <div class="mt-2" *ngIf="files[activeFileIndex]['file']">
+                <a (click)="showPreview(files[activeFileIndex]['file'])" class="sbh-14 btn btn-secondary">View File</a>
+            </div> -->
+            <div *ngIf="!form.isEditForm" class="mt-2">
+                <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
+            </div>
+        </div>
+        <div *ngIf="!files[activeFileIndex]['file']">
+            <label class="text-uppercase ts6">Add File</label>
+            <div class="row mx-0 mb-1">
+                <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]=acceptedFileFormats>
+                    <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
+                        <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
+                          <img src="./assets/icons/Upload.svg" />
+                          <div class="ml-3 mt-2 t-12 d-color">
+                              <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
+                              <br>
+                          </div>
+                        </div>
+                    </ng-template>
+                </ngx-file-drop>
+            </div>
+            <ng-container *ngFor="let field of formFields">
+                <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'image'" [fields]="field"
+                    [form]="form">
+                </app-input-fields>
+            </ng-container>
+        </div>
+    </div>
+
+    <div *ngSwitchCase="'video'">
+        <div *ngIf="files[activeFileIndex]['file']">
+            <label class="text-uppercase ts6">Creative Preview</label>
+            <!-- Show reset only when creating -->
+            <div class="image-preview-wrapper">
+                <video [src]="files[activeFileIndex]['file']['url'] || files[activeFileIndex]['file']['file']" controls></video>
+                <div class="d-color t-14 mt-2">
+                    {{ form && form.controls['name']['value'] }}
+                </div>
+                <div *ngIf="files[activeFileIndex]['file']" class="d-flex mt-1">
+                    <div *ngIf="files[activeFileIndex]['file'].size" class="cg-color t-10">{{ files[activeFileIndex]['file'].size | fileSize }}</div>
+                    <div *ngIf="!files[activeFileIndex]['file'].size" class="cg-color t-10">{{ files[activeFileIndex].size }}</div>
+                </div>
+            </div>
+            <!-- <div class="mt-2" *ngIf="files[activeFileIndex]['file']">
+                <a (click)="showPreview(files[activeFileIndex]['file'])" class="sbh-14 btn btn-secondary">View Creative</a>
+            </div> -->
+            <div *ngIf="!form.isEditForm" class="mt-2">
+                <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
+            </div>
+        </div>
+        <div *ngIf="!files[activeFileIndex]['file']">
+            <label class="text-uppercase ts6">Add File</label>
+            <div class="row mx-0 mb-1">
+                <!-- <button (click)="file.click()" type="button" class="btn btn-link p-0 mx-2 shadow-none">
+                    <span class="add sbh-12">+ Add File</span>
+                </button>
+                <input (change)="handleFileUpload(file.files[0])" [hidden]="true" type="file" accept="*" #file> -->
+                <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]=acceptedFileFormats>
+                    <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
+                        <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
+                          <img src="./assets/icons/Upload.svg" />
+                          <div class="ml-3 mt-2 t-12 d-color">
+                              <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
+                              <br>
+                          </div>
+                        </div>
+                    </ng-template>
+                </ngx-file-drop>
+            </div>
+            <ng-container *ngFor="let field of formFields">
+                <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'video'" [fields]="field"
+                    [form]="form">
+                </app-input-fields>
+            </ng-container>
+        </div>
+    </div>
+</ng-container>

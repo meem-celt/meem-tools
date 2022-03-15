@@ -10,6 +10,7 @@ import { NotificationShare } from 'src/app/_services/notitificationShare.service
 })
 export class CommonSidePaneComponent implements OnInit {
   @Input() paneData: any;
+  @Input() expandSidePane: boolean;
   id: string;
   isEdit = false;
   editConfig;

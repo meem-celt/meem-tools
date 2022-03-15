@@ -26,6 +26,7 @@ export class HeaderComponent implements OnInit {
   @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
+  redirectURLConfig = [];
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
     private router: Router,
@@ -52,6 +53,7 @@ export class HeaderComponent implements OnInit {
     })
     this.getUserDetails();
     this.getCreateButtonConfig();
+    this.getRedirectButtonConfig();
   }
 
   getUserDetails() {
@@ -85,6 +87,24 @@ export class HeaderComponent implements OnInit {
         }
       }
     });
+  }
+
+  /* To redirect to old modules from Phoenix */
+  getRedirectButtonConfig() {
+    this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.redirectURLConfig = buttonConfig;
+        } else {
+          this.redirectURLConfig = [];
+        }
+      }
+    });
+  }
+
+  openRedirectURL(url) {
+    window.open(this.config.baseUrl + url, '_blank');
   }
 
   openCreateWizard(config) {

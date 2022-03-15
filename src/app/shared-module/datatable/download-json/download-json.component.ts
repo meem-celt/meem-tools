@@ -20,6 +20,8 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() title: String;
   @Input() filters;
   @Input() urlId;
+  @Input() simulationData;
+  @Input() currentTab;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -135,6 +137,19 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   download() {
+    if (this.simulationData && this.downloadForm.valid && this.currentTab &&
+      this.currentTab['meta'] && this.currentTab['meta']['downloadUrl']) {
+      let params = this.currentTab['meta']['downloadUrl'];
+      this.downloadUrl = params['url'];
+      const value = this.downloadForm.value;
+      this.filters['id'] = this.urlId;
+      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+        value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe(res => {
+          this.downloadFile(res);
+          this.modalRef.hide();
+        });
+      return;
+    }
     if (this.downloadForm.valid) {
       if (!this.isMetrics) {
         if (this.urlId) {

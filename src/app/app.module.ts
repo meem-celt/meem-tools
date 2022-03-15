@@ -34,7 +34,6 @@ import { ChartistModule } from 'ng-chartist';
 
 // Shared Modules link - (Datatable)
 import { SharedModuleModule } from './shared-module/shared-module.module';
-import { FormatDatePipe } from './_pipes/formatDate/format-date.pipe';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
@@ -67,7 +66,9 @@ import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-e
 import { ParentComponent } from './parent/parent.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
+import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
+import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 
 
 @NgModule({
@@ -77,7 +78,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     TopHeaderComponent,
     NotchComponent,
     LoginComponent,
-    FormatDatePipe,
     TruncatePipe,
     BreadcrumbComponent,
     ChangeProfileModalComponent,
@@ -90,7 +90,8 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     FooterComponent,
     SidePaneCommonComponent,
     ParentComponent,
-    ChangeHistoryButtonComponent
+    ChangeHistoryButtonComponent,
+    CommentButtonComponent
   ],
   imports: [
     BrowserModule,
@@ -117,6 +118,7 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     CoreModule,
     WizardSingleEntityModule,
     LoaderModule,
+    SimulationModule,
     CommonSidePaneModule,
     GlobalModule
   ],
@@ -131,7 +133,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
     FieldControlService,
-    FormatDatePipe,
     TruncatePipe,
     MessagingService,
     NotificationShare,
