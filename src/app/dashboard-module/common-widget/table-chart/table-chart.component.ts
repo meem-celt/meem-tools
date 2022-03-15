@@ -19,6 +19,7 @@ export class TableChartComponent implements OnChanges, OnDestroy {
   @Input() paramsChanged: number;
   @Input() globalFilterMixpanel: any;
   @Input() expanded: boolean;
+  newLoad = true;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -44,6 +45,7 @@ export class TableChartComponent implements OnChanges, OnDestroy {
       this.limit = this.expanded ? 30 : 15;
       this.height = ((this.expanded ? 7 : this.cardData.height) * 108) - 20 - 100;
       if (!changes.expanded.firstChange) {
+        this.newLoad = true;
         this.tableValue = [];
         this.offset = 0;
         this.getData();
@@ -101,14 +103,17 @@ export class TableChartComponent implements OnChanges, OnDestroy {
   }
 
   resultsArrived(empty: boolean) {
-    this.resultEmpty = empty;
-    this.emptyEvent.emit(empty);
     this.resultArrived = true;
     this.resultsArrivedEvent.emit(true);
-    this.loadedEvent.emit(true);
-    this.endTime = new Date().getTime();
-    this.mixpanelWidgetEvent();
-    this.cdr.detectChanges();
+    if (this.newLoad) {
+      this.newLoad = false;
+      this.resultEmpty = empty;
+      this.emptyEvent.emit(empty);
+      this.loadedEvent.emit(true);
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
+    }
   }
 
   trackByFn(dimension: any, index: number, field: any) {
