@@ -52,6 +52,11 @@ export class AppConfig {
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly ad = this.gethost() + 'core/ad/';
+    public readonly creatives = this.gethost() + 'creatives/creative/';
+    public readonly creativeTypes = this.gethost() + 'creatives/creative_type/';
+    public readonly creativeAsset = this.gethost() + 'creatives/asset/';
+    public readonly creativeTracker = this.gethost() + 'creatives/ad_tracker/'; 
+
     public readonly dealType = this.gethost() + 'core/dealType/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
@@ -88,5 +93,6 @@ export class AppConfig {
     public readonly vpShare = this.gethost() + 'core/vp_share/';
     public readonly widgetTabConfig = this.gethost() + 'cosmetix/tabConfig/';
     public readonly bigbrother = this.gethost() + 'bigbrother/';
+    public readonly genericComments = this.gethost() + 'core/genericComment/';
     public readonly voodoo = this.gethost() + 'inventory_forecasting/';
 }

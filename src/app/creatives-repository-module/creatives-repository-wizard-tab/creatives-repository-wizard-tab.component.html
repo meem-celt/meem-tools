@@ -1,0 +1,58 @@
+<div class="creatives-wizard-tab-wrapper">
+    <div *ngIf="files.length === 0" class="col-12">
+        <creatives-empty-state></creatives-empty-state>
+    </div>
+    <div *ngIf="files.length > 0 && !hide" class="creatives-wizard-tabs-well">
+        <div class="row m-0 pane-tabs">
+            <div *ngFor="let paneTab of tabs" (click)="tab = paneTab.type"
+                [ngClass]="tab === paneTab.type ? 'active': 'cove-gray-color'" class="pane-tab">{{ paneTab.name }}</div>
+        </div>
+        <div *ngIf="form && formFields" class="row h-100 m-0 creatives-wizard-tab-form-well">
+            <div *ngIf="tab === 'mainTab'" style="overflow-y: auto;" class="col-6 h-100">
+                <ng-container *ngFor="let field of formFields">
+                    <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'mainTab' && field.metaData['type'] !== 'video'" [fields]="field"
+                        [form]="form">
+                    </app-input-fields>
+                    <app-input-fields 
+                        *ngIf="form.controls['type'].value.key === 'video' && field.metaData['tab'] === 'mainTab' && field.metaData['type'] === 'video'" 
+                        [fields]="field"
+                        [form]="form">
+                    </app-input-fields>
+                </ng-container>
+            </div>
+            <div *ngIf="tab === 'trackers'" style="overflow-y: auto;" class="col-6 h-100">
+                <form [formGroup]="form">
+                    <div [formArrayName]="formArrayName"
+                        *ngFor="let a of form.get(formArrayName)['controls']; let i = index">
+                        <div [formGroupName]="i">
+                            <div class="row m-0 d-flex justify-content-between align-items-center">
+                                <ng-container *ngFor="let field of formFields">
+                                    <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'trackers'"
+                                        [fields]="field" [form]="a" [rowForm]="'true'">
+                                    </app-input-fields>
+                                </ng-container>
+                                <div class="hover-options-text ml-2 cursor" (click)="deleteItem(i)">
+                                    <div class="icon2-cross ic-12 cg-color"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button type="button" (click)="addItem()" class="btn btn-link p-0 shadow-none"><span
+                            class="add t-12"> + Add more </span>
+                    </button>
+                </form>
+            </div>
+            <!-- <div *ngIf="tab === 'targeting'" style="overflow-y: auto;" class="col-6 h-100">
+                <ng-container *ngFor="let field of formFields">
+                    <app-input-fields *ngIf="field.metaData && field.metaData['tab'] === 'targeting'" [fields]="field"
+                        [form]="form">
+                    </app-input-fields>
+                </ng-container>
+            </div> -->
+            <div class="col-6">
+                <app-creatives-repository-preview [form]="form" [formFields]="formFields" [files]="files" [activeFileIndex]="activeFileIndex"
+                    [type]="form.controls['type'].value" [creativeTypes]="creativeTypes" [creativeFileFormats]="creativeFileFormats"></app-creatives-repository-preview>
+            </div>
+        </div>
+    </div>
+</div>

@@ -2870,6 +2870,14 @@ ul.dropdown-menu {
 	}	
 }
 
+app-creatives-repository-preview {
+	.upload-component-dropzone-wrapper {
+		.ngx-file-drop__content {
+			height: 250px !important;
+		}	
+	}
+}
+
 .my-12 {
 	margin: 12px 0;
 }
@@ -3141,6 +3149,14 @@ td > .btn-default {
 
 .creatives-modal-width {
 	max-width: 1280px;
+	margin-right: 68px !important;
+	margin-left: 68px !important;
+}
+
+.creatives-repository-modal-width {
+	max-width: 1280px;
+	margin-right: 68px !important;
+	margin-left: 140px !important;
 }
 
 .dashwrap {

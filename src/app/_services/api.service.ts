@@ -100,10 +100,10 @@ export class ApiService {
   }
 
   getLeadCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget,content_type_name,content_type_id', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type', { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type,content_type_name,content_type_id', { headers: this.headers });
   }
 
   getLineItemnCountByLeadId(id): Observable<any> {
@@ -630,7 +630,7 @@ export class ApiService {
   }
 
   getDocumentsArraySupporting(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,document,documentName,created_date', { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,document,documentName,created_date,source__name', { headers: this.headers });
   }
 
   uploadDocuments(url, params) {
@@ -726,7 +726,7 @@ export class ApiService {
   }
 
   getAllGenericDocs(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/', { headers: new HttpHeaders() });
+    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/?depth=1', { headers: new HttpHeaders() });
   }
 
   uploadGenericDocs(url, id, data) {
@@ -890,6 +890,9 @@ export class ApiService {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
   }
 
+  addGenericComment(data: any) {
+    return this.http.post<any>(this.config.genericComments, data, { headers: this.headers });
+  }
   getSimulationData(data) {
     return this.http.get<any>(this.config.voodoo + 'forecasting/?id=' + data + '&depth=2&', { headers: this.headers });
   }
@@ -925,12 +928,61 @@ export class ApiService {
   getAdServer(fields) {
     return this.http.get<any>(this.config.core + '/adServer/?' + fields , { headers: this.headers });
   }
-  
-  getResponseByUrl(url: string){
-    return this.http.get<any>( this.config.baseUrl + url, { headers: this.headers });
-  }
 
+  deleteComment(id: string) {
+    return this.http.delete(this.config.genericComments + id + '/', { headers: this.headers });
+  }
+  
   lineItemMergeAPI(lineItemId, params = {}) {
     return this.http.get<any>(this.config.lineItem + lineItemId.toString() + '/mergeTargeting/?' + this.toQueryParams(params) , { headers: this.headers });
+  }
+  
+  createCreatives(data): Observable<any> {
+    return this.http.post<any>(this.config.creatives, data, { headers: this.headers });
+  }
+
+  deleteCreative(id): Observable<any> {
+    return this.http.delete<any>(this.config.creatives + id + '/',{ headers: this.headers });
+  }
+
+  patchCreatives(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creatives + id + '/', data, { headers: this.headers });
+  }
+
+  getCreative(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.creatives + url + '/?';
+    } else {
+      url = this.config.creatives + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params) + '&depth=2', { headers: this.headers });
+  }
+
+  getCreativesMetaDataById(id, params): Observable<any> {
+    return this.http.get<any>(this.config.creatives + id + '/?' + params, { headers: this.headers });
+  }
+
+  getCreativeTypes(): Observable<any> {
+    return this.http.get<any>(this.config.creativeTypes, { headers: this.headers });
+  }
+
+  createCreativeAsset(data): Observable<any> {
+    return this.http.post<any>(this.config.creativeAsset, data, { headers: new HttpHeaders() })
+  }
+
+  patchCreativeAsset(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creativeAsset + id + '/', data, { headers: new HttpHeaders() })
+  }
+
+  getCreativeAsset(id): Observable<any> {
+    return this.http.get<any>(this.config.creativeAsset + id + '/', { headers: new HttpHeaders() })
+  }
+
+  createCreativeTracker(data): Observable<any> {
+    return this.http.post<any>(this.config.creativeTracker, data, { headers: this.headers });
+  }
+
+  patchCreativeTracker(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
   }
 }

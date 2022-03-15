@@ -30,7 +30,7 @@ export namespace DatatableConfig {
     export const GOALS: string = 'goals';
     export const LINEITEM: string = 'lineItem';
     export const REVENUEPANE = 'RevenueDrillDownPane';
-    export const HISTORYPANE = 'HitoryPane';
+    export const HISTORYPANE = 'HistoryPane';
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
     export const SIMULATION = 'Simulation'
@@ -39,4 +39,6 @@ export namespace DatatableConfig {
     export const UPDATE_INVENTORY_SIMULATION_DATATABLE = 'updateInventorySimulationDatatable'
     export const UPDATE_GOAL_SIMULATION_DATATABLE = 'updateGoalSimulationDatatable'
     export const REPORT: string = 'report';
+    export const CREATIVES_REPOSITORY: string = 'creativesRepository';
+    export const CREATIVES_REPOSITORY_DETAIL: string = 'creativesRepositoryDetail';
 }

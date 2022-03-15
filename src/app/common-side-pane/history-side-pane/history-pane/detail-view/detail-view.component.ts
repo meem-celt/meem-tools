@@ -19,6 +19,7 @@ export class DetailViewComponent {
   @Input() buttonConfig: any;
   @Input() tab: any;
   @Input() associationTab: string;
+  @Input() expandSidePane: any;
   @Output() detailData = new EventEmitter<{}>();
   private subject: Subject<any> = new Subject();
   data: any;
@@ -34,6 +35,7 @@ export class DetailViewComponent {
   customClass = 'd-color sbh-12';
   selectedView: any;
   tempUrl: string;
+  title:string;
   //search
   dataTableSearch = false;
   searchUrl: string;
@@ -61,7 +63,7 @@ export class DetailViewComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
       this.loaded = false;
       if(!this.associationTab){
         this.associationTab = this.tab ? (this.tab['meta'] ? this.tab['meta']['associationTab'] : '') : '';
@@ -96,7 +98,7 @@ export class DetailViewComponent {
   }
 
   getData(url: string) {
-    this.service.getResponseByUrl(url).subscribe(result => {
+    this.service.getBaseURL(url).subscribe(result => {
       this.data = result.changelog;
       this.historyLog = [];
       this.data.map((item: any) => {
@@ -234,7 +236,7 @@ export class DetailViewComponent {
             if (this.detailsData && this.detailsData['type']) {
               urlParam = this.detailsData['type'] ? this.detailsData['type'] : '';
             }
-            element.displayName = element.displayName + ' ' + urlParam;
+            element.displayName = element.displayName + ' ' + urlParam.toLowerCase();
           }
           return element;
         });
@@ -247,7 +249,7 @@ export class DetailViewComponent {
               let entity = parent['entity'];
               if (entity["parent"] == this.detailsData['type']) {
                 tab.countEndPoint = entity["globalUrl"].replace("$id", this.detailsData['id']);
-                let dropDown = { label: tab.displayName, name: tab.name ,url:  tab.countEndPoint};
+                let dropDown = { label: tab.displayName, name: tab.name, url: tab.countEndPoint, tab: tab };
                 this.dropdownOptions.push(dropDown);
                 if (tab.controlType === "datatable") {
                   this.getData(tab.countEndPoint);
@@ -269,6 +271,9 @@ export class DetailViewComponent {
       //meta
       if (result[0].meta) {
         this.metaData = result[0].meta;
+        if(this.metaData.hasOwnProperty('title')){
+          this.title = this.metaData.title;
+        }
       }
       this.selectedOption = this.dropdownOptions[0];
     });
