@@ -197,7 +197,7 @@ export class ApprovalButtonComponent implements OnInit {
           this.checkErrors(res, 200, () => { });
           this.setSubmitForApprovalToaster('success');
           this.mixpanelWidgetEvent('approval', 'Submitted', true, ['NA']);
-
+          this.autoCreateTicket();
           if (this.buttonText == 'Submit For Approval') {
             this.dataShare.setDocumentsTab(true);
           }
@@ -213,6 +213,18 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
+  autoCreateTicket() {
+    let data = { "auto_create_config_action": "EXECUTE_RO", "object_id": this.pageId };
+    this.api.autoCreateTicket(data).subscribe(result => {
+      if (result.status) {
+        this.utilService.setToast(result.message, 'success');
+        this.dataShare.toggleReloadDatatable(true);
+      }
+    }, error => {
+      this.utilService.setToast(error, 'error');
+    })
+  }
+
   submitToOms() {
     this.isSubmit = true;
     if (this.pageId) {
@@ -220,6 +232,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.isSubmit = false;
         this.dataShare.closeDialogBox();
         this.setSubmitForApprovalToaster('success');
+        this.autoCreateTicket();
         this.mixpanelWidgetEvent('approval', 'Submitted to OMS', true, ['NA']);
       }, err => {
         this.isSubmit = false;

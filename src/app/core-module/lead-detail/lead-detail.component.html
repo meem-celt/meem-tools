@@ -65,19 +65,6 @@
     <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle"></app-lead-goal-pane>
   </div>
 
-
-  <!-- Edit Tickets Pane -->
-  <div class="side-pane" [ngClass]="editTicketButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [id]="ticketClickId" [formName]="'editTicket'" *ngIf="editTicketButtonToggle" appPaneClose>
-    </app-side-pane>
-  </div>
-
-  <!--- Tickets Summary Pane -->
-  <div class="side-pane" [ngClass]="ticketPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-ticket-summary-pane [ticketId]="ticketClickId" (openEditPane)="openTicketEditPane()" *ngIf="ticketPaneToggle">
-    </app-ticket-summary-pane>
-  </div>
-
   <div class="side-pane" [ngClass]="leadApprovalToggle ? 'side-pane-open' : 'side-pane-close'">
     <app-lead-summary-pane [name]="leadClickName" [leadId]="leadClickId" [paneTab]="summaryPaneTab"
       *ngIf="leadApprovalToggle"></app-lead-summary-pane>

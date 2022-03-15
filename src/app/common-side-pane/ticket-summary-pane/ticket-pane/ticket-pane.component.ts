@@ -44,7 +44,4 @@ export class TicketPaneComponent implements OnInit {
     return Utility.getTitleCase(string);
   }
 
-  closeNav() {
-    this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-  }
 }

@@ -139,9 +139,9 @@ import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/dat
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
 import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-tooltip.component';
 import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
-import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
-import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';

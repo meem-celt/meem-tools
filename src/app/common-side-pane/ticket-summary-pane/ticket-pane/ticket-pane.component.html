@@ -8,18 +8,7 @@
   <div class="row m-0 mt-1 d-flex justify-content-end">
     <span class="status-badge">{{ status }}</span>
   </div>
-  <div class="grid-container mt-3">
-    <div class="grid-item" *ngFor="let data of data_dict;let i=index"
-      [ngClass]="data.name ? '' : 'p-0'">
-      <div *ngIf="data.name">
-        <div style="max-width: 150px" class="t-12 d-color text-nowrap" *ngIf="data.value && data.formatting !== 'array'" appEllipses>{{ data.value }}</div>
-        <div style="max-width: 150px" class="t-12 d-color text-nowrap" *ngIf="data.value && data.formatting === 'array'" arrayExpand>{{ data.value }}</div>
-        <div class="t-12 d-color" *ngIf="!data.value">-</div>
-        <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
-      </div>
-      <div *ngIf="!data.name && !data.value" class="meta-empty-box-white w-100 h-100"></div>
-    </div>
-  </div>
+  <app-meta-data-grid [data_dict]="data_dict"></app-meta-data-grid>
   <div class="pane-tabs">
     <div *appPageComponentAction="'ticketsTimeline'" class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
       <span class="cursor active " (click)="subTab=0">Timeline</span>
@@ -30,8 +19,7 @@
   </div>
   <footer>
     <a [routerLink]="['/tickets/ticketDetail/', ticketId]">
-      <button type="button" class="btn btn-block btn-link" (click)="closeNav();">View in
-        Detail</button>
+      <button type="button" class="btn btn-block btn-link">View in Detail</button>
     </a>
   </footer>
 </div>

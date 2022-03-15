@@ -30,7 +30,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
   loader = false;
   isFormReset = false;
   formSubmitUrl: string;
-
+  isRestrictToOne: boolean = false;
+  restrictMsg: string;
   fields: any[] = [];
   form: FormGroup;
   isSave = false;
@@ -120,6 +121,20 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
   }
 
+  checkForRestrictions() {
+    if (this.isRestrictToOne && this.form.value.hasOwnProperty('object_id') && this.form.value['object_id'] && this.form.value['object_id']['id']) {
+      this.api.getTicket('count', { object_id: this.form.value['object_id']['id'] }).subscribe(res => {
+        if (res > 0) {
+          this.utilService.setToast(this.restrictMsg + ' ' + this.form.value['content_type']['name'], 'error');
+        } else {
+          this.onSubmit()
+        }
+      })
+    } else {
+      this.onSubmit()
+    }
+  }
+
   loadForm(formData) {
     formData.forEach(fields => {
       if (!this.initialLoad) {
@@ -145,6 +160,11 @@ export class SidePaneComponent implements OnInit, OnChanges {
       // Check if edit
       if (this.formSubmitUrl && this.id && !this.isFormReset) {
         fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
+      }
+
+      if (fields.meta && fields.meta.hasOwnProperty('isRestrictToOne') && fields.meta['isRestrictToOne']) {
+        this.isRestrictToOne = fields.meta['isRestrictToOne'];
+        this.restrictMsg = fields.meta['restrictMsg']
       }
 
       if (fields.meta && fields.meta['isAnotherTab']) {

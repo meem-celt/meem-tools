@@ -56,6 +56,9 @@ export class TicketDetailComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService) {
+      this.routeSub = this.route.params.subscribe(params => {
+        this.id = params['id'];
+      });
       this.page = DatatableConfig.TICKET_DETAILS;
       this.dataShare.toggleEditPencilTopHeaderState(true);
       this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -71,11 +74,7 @@ export class TicketDetailComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.routeSub = this.route.params.subscribe(params => {
-      this.id = params['id'];
-      localStorage.setItem('ticketId', this.id.toString());
-      this.getTicketData();
-    });
+    this.getTicketData();
     document.documentElement.style.setProperty('--cards-columns-count', '4');
     this.getForm();
     this.getEditObject();
@@ -179,6 +178,12 @@ export class TicketDetailComponent implements OnInit {
             'filterKey': 'id'
           });
         })
+      } else {
+        this.getDataDictsForMeta();
+        this.dataShare.setStickyHeaderTitle({
+          'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
+          'filterKey': 'id'
+        });
       }
     });
   }

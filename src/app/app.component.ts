@@ -7,6 +7,8 @@ import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
+import { ApiService } from './_services/api.service';
+import { UtilsService } from './_services/utils.service';
 
 @Component({
   selector: 'app-root',
@@ -77,7 +79,7 @@ export class AppComponent {
         this.modalService.hide(1);
       }
     });
-    this.dataShare.getToggleAddState().subscribe(result => {
+    this.dataShare.getToggleAddState().subscribe((result: any) => {
       if(result) {
         if(result['isActionItemPane']) { 
           this.addActionButtonToggle = result['isOpened'];
@@ -89,7 +91,7 @@ export class AppComponent {
             this.editID = result['id'];
             this.editButtonToggle = result['isOpened'];
           } else {
-            this.addButtonToggle = result['isOpened'];
+              this.addButtonToggle = result['isOpened'];
           }
         }
         this.paneKey = result['key'];
