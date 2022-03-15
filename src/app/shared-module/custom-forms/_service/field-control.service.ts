@@ -426,7 +426,8 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.typeheadDropdown):
-            if (formGroup.controls[field['key']].value === undefined || formGroup.controls[field['key']].value === null || field.metaData['overwrite'] ||
+            if ((formGroup.controls[field['key']].value === undefined && formGroup.controls[field['key']].value !== field['value']) ||
+              (formGroup.controls[field['key']].value === null && formGroup.controls[field['key']].value !== field['value']) ||
               (Utility.getIdFromObject(formGroup.controls[field['key']].value) &&
                 Utility.getIdFromObject(field['value']) &&
                 Utility.getIdFromObject(formGroup.controls[field['key']].value) !== Utility.getIdFromObject(field['value']))) {
