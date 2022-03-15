@@ -279,9 +279,17 @@ export class GoalListingComponent implements OnChanges {
         if (result && result['revenueType']) {
           goalMapData = this.getCampaignType(result['revenueType']['id']);
         }
+        let overAllExtraFieldsValues = {};
+        if (this.tabConfig['meta'].hasOwnProperty('overAllExtraFields') && this.tabConfig['meta']['overAllExtraFields'] && Array.isArray(this.tabConfig['meta']['overAllExtraFields'])) {
+          this.tabConfig['meta']['overAllExtraFields'].forEach(key => {
+            if (result && result.hasOwnProperty(key) && result[key]) {
+              overAllExtraFieldsValues[key] = result[key];
+            }
+          });
+        }
         let rawData = Object.assign({}, ad_server_defaults, result, extraParams, goalMapData, goalTemplateData);
         let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(result), extraParams, goalMapData, goalTemplateData);
-        rawData = this.validation.formValidataion(rawData, false);
+        rawData = this.validation.formValidataion(rawData, false, overAllExtraFieldsValues);
         processedData = this.validation.formValidataion(processedData, true);
         this.addRawPushGoalData(adserver, rawData);
         this.addProcessGoal(adserver, processedData);

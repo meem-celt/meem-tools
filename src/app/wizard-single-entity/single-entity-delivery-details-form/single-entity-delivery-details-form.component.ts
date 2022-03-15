@@ -14,6 +14,7 @@ export class SingleEntityDeliveryDetailsFormComponent implements OnInit {
   
   @Input() id: number;
   @Input() submit: number;
+  @Input() sessionStorageUpdate: number;
   @Input() tabID: number;
   form: FormGroup;
   formName: string;
@@ -30,6 +31,9 @@ export class SingleEntityDeliveryDetailsFormComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.submit && changes.submit.currentValue > 0) {
       this.submit = changes.submit.currentValue;
+    }
+    if (changes.sessionStorageUpdate && changes.sessionStorageUpdate.currentValue) {
+      this.loadForm();
     }
   }
 
