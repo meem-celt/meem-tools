@@ -205,7 +205,7 @@ export class WizardComponent {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(success: boolean, error: string, id: string) {
-    let type = (this.id && !this.isDuplicateData) ? 'Update' : 'Create';
+    let type = (this.isDuplicateData ? 'Duplicate' : (this.id ? 'Update' : 'Create'));
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.wizardEvent('Line Item', type, success, error, id, timeTaken);
   }
