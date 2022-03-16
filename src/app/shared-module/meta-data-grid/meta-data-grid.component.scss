@@ -2,6 +2,7 @@
 
 .grid-container {
     display: grid;
+    grid-auto-flow: row;
     grid-column-gap: 1px;
     grid-row-gap: 1px;
     overflow: hidden;
@@ -21,7 +22,22 @@
         .grid-item {
             background-color: $martinique-color;
         }
+
+        &.detailPage {
+            .grid-item {
+                width: calc((100%/var(--cards-columns-count)) - 2px);
+                height: calc((100%/3));
+                background-color: $valhalla;
+                min-height: 86px;
+            }
+        }
+    }  
+    
+    &.detailPage {
+        grid-auto-flow: column;
+        max-height: 300px;
     }
+
 }
 
 .transform-icon::before {

@@ -40,6 +40,11 @@ export class CampaignDetailComponent implements OnInit {
     campaignTargetingData;
     targetingType = "campaign";
     isTargeting = true;
+    metaDataConfig = {
+        templateRows: 3,
+        isDetailPage: true,
+        mixPanelExpanded: false
+    };
 
     dataSubscription: any;
 
@@ -88,7 +93,6 @@ export class CampaignDetailComponent implements OnInit {
 
             if (this.id) {
                 this.getBaseData();
-                this.getMetaData();
             }
         });
     }
@@ -112,34 +116,12 @@ export class CampaignDetailComponent implements OnInit {
         });
     }
 
-    getMetaData() {
-        this.startTime = new Date().getTime();
-        const url = this.id.toString().concat('/get_meta/');
-        this.service.getCampaign(url).subscribe(result => {
-            this.metaData = result;
-            this.metaDataLoaded = true;
-            this.count = this.metaData.length;
-            this.endTime = new Date().getTime();
-            this.mixpanelWidgetEvent('Metadata');
-        }, (error) => {
-            this.metaData = [];
-            this.metaDataLoaded = true;
-            this.count = 0;
-        });
-    }
-
     setElementCount(count) {
         this.count = count;
     }
 
     reloadPage(event) {
         this.getBaseData();
-        this.getMetaData();
-    }
-
-    // Function for Mixpanel Tracking
-    mixpanelWidgetEvent(title) {
-        this.mixpanelService.widgetUpdated(title, this.expandMetaData, this.startTime, this.endTime);
     }
 
     ngOnDestroy() {
