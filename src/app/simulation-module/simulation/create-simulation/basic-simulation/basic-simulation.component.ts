@@ -52,6 +52,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   isAutopopulatingDataInProcess = false;
   simulationFormDataToBeSaved;
   isSubmittingTargetingDataInProcess = false;
+  isSwitchingTabInProcess = false;
   mixPanelData = {};
 
   @Output() public getActiveFormTab = new EventEmitter<{}>();
@@ -154,6 +155,9 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         'targetingType': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? this.targetingType : '',
         'activeWizardTab': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? this.activeWizardTab : '',
         'isTargetingComponent': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? true : false
+      }
+      if(this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType !== 'targetingComponent') {
+        this.isSwitchingTabInProcess = true;
       }
       this.targetingInfo.emit(targetingInfo);
       this.initialLoad = true;
@@ -258,6 +262,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
 
   checkIfFormValid($event) {
     this.isFormValid = $event;
+    if (this.isSwitchingTabInProcess) { this.isSwitchingTabInProcess = false; }
   }
 
   onSubmit() {
