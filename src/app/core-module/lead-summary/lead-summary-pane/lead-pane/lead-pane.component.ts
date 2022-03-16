@@ -25,7 +25,7 @@ export class LeadPaneComponent implements OnInit {
   leadFormLoaded = false;
   subTab = 0;
   currentTab;
-  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value';
+  fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency';
   constructor(private service: ApiService, private dataShare:DataShareService, 
     private formUtilService: FormUtilService, private router: Router) { }
 
@@ -73,10 +73,11 @@ export class LeadPaneComponent implements OnInit {
              const discount = typeof(lineItem.discount) === 'number' && lineItem.discount !== null  ? lineItem.discount + '%' : '-';
              data['id'] = lineItem.id;
              data['name'] = lineItem.name;
+             data['value'] = lineItem.value;
              data['info'] = [
                { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
                { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})` },
-               { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'] }
+               { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'], 'realValue': lineItem['value'], 'currency': lineItem?.currency?.name }
              ]
              this.lineItemsData.push(data);
              if(res.results.length  == index + 1) {

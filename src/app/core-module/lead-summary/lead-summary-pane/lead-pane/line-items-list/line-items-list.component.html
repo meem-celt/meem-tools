@@ -12,7 +12,10 @@
                 <div class="t-10 pt-1" style="color: #696B7B;">{{ lineItem.id }}</div>
                 <div class="d-flex flex-row pt-3 pb-2 mr-4 justify-content-between">
                     <div class="d-flex flex-column" *ngFor="let data of lineItem.info | dictToArray: end">
-                        <span class="sbh-12 d-color" style="font-weight: 400;">{{ data.value.value }}</span>
+                        <span class="sbh-12 d-color" style="font-weight: 400;"
+                            tooltip="{{ data.value.realValue | formatNumberCommas : {'type':'currency', 'currency': data.value.currency} }}" placement="top">
+                            {{ data.value.value }}
+                        </span>
                         <span class="text-uppercase sbh-10 l-color mt-1">{{ data.value.name }}</span>
                     </div>
                 </div>
