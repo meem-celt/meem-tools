@@ -59,8 +59,7 @@
         </div>
       </div>
       <div class="line"> </div>
-      <app-errors *ngIf="tab=='errors'" [isErrorStateOpen]="isErrorStateOpen" [count]="getFilterCount(errorsData | filter:searchText,'errors')" [searchText]="searchText" [errorTable]="filterErrors('errors')" [errorsData]="filterErrors('errors')"></app-errors>
-      <app-warnings *ngIf="tab=='warnings'" [isErrorStateOpen]="isErrorStateOpen" [count]="getFilterCount(errorsData | filter:searchText,'warnings')" [searchText]="searchText" [errorTable]="filterErrors('warnings')" [errorsData]="filterErrors('warnings')"></app-warnings>
+        <app-errors *ngIf="tab" [tab]="tab" [isErrorStateOpen]="isErrorStateOpen" [count]="getFilterCount(errorsData | filter:searchText, tab)" [searchText]="searchText" [errorTable]="filterErrors(tab)" [errorsData]="filterErrors(tab)"></app-errors>
       </div>
   </div>
 </div>

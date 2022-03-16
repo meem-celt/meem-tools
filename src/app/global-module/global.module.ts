@@ -4,24 +4,34 @@ import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 
 import { SnackbarComponent } from './snackbar/snackbar.component';
 import { AnalyticsComponent } from './analytics/analytics.component';
+import { ErrorsComponent } from './error-handler/errors/errors.component';
+import { ErrorHandlerComponent } from './error-handler/error-handler.component';
 
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+
+import { AccordionModule } from 'ngx-bootstrap/accordion';
 
 @NgModule({
   declarations: [
     AnalyticsComponent,
-    SnackbarComponent
+    SnackbarComponent,
+    ErrorsComponent,
+    ErrorHandlerComponent
   ],
   imports: [
     CommonModule,
-    SharedModuleModule
+    SharedModuleModule,
+    AccordionModule.forRoot()
   ],
   exports: [
     AnalyticsComponent,
-    SnackbarComponent
+    SnackbarComponent,
+    ErrorHandlerComponent
   ],
   providers: [
-    MixpanelService
+    MixpanelService,
+    ErrorHandlingService
   ]
 })
 export class GlobalModule { }

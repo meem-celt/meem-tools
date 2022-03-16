@@ -58,7 +58,6 @@ import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldow
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
-import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
@@ -114,7 +113,6 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     DialogBoxModule,
     CommonPaneModule,
     BulkWizardModule,
-    ErrorsHandlerModule,
     CoreModule,
     WizardSingleEntityModule,
     LoaderModule,

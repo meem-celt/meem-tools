@@ -30,7 +30,8 @@ export class MixpanelService {
       Environment: window.location['hostname'],
       UserName: this.userDetails['username'],
       UserTeam: this.userDetails['user_team'] ? this.userDetails['user_team']['name'] : '',
-      UserType: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : ''
+      UserType: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : '',
+      Designation: this.userDetails['designation']
     };
   }
 
@@ -196,6 +197,62 @@ export class MixpanelService {
       'FailureReason': error
     };
     this.track('PushEvent', obj);
+  }
+  
+  notifyTeamEvent(type: string, success: boolean, error: string, id: string) {
+    let obj = {
+      'NotificationType': type,
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('NotifyTeam', obj);
+  }
+  
+  pushPtpEvent(success: boolean, error: string, id: string) {
+    let obj = {
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('PTP_Push', obj);
+  }
+  
+  initiateVerificationEvent(success: boolean, error: string, id: string) {
+    let obj = {
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('InitiateVerification', obj);
+  }
+  
+  detailPageActionEvent(action: string, id: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'Action': action,
+      'ID': id
+    };
+    this.track('DetailPageAction', obj);
+  }
+
+  /***************** ERROR COMPONENT EVENTS **************/
+  errorComponentEvent(name: string, id: string, type: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'ID': id,
+      'Name': name,
+      'Type': type
+    };
+    this.track('ErrorComponent', obj);
+  }
+
+  errorTabClickedEvent(type: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'Type': type
+    };
+    this.track('ErrorTabClicked', obj);
   }
 
   /***************** MIXPANEL TRACK **************/
