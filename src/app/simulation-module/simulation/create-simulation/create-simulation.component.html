@@ -8,7 +8,7 @@
                     [simulationDetailsData]="simulationDetailsData" (targetingInfo)="getTargetingInfo($event)"
                     (submitTargeting)="isTargetingDataSubmit($event)" [id]="id" class="px-0 rounded h-100"
                     [style.left.px]="setWidthTargetingForm()" [isDisableClickOnTargeting]="isDisableClickOnTargeting"
-                    (enableClickOnTargeting)="isDisableClickOnTargeting=$event">
+                    (enableClickOnTargeting)="isDisableClickOnTargeting=$event" [isOverallTargetingValid]="isOverallTargetingValid">
                 </app-basic-simulation>
             </div>
             <app-simulation-targeting-form *ngIf="isTargetingComponent"
@@ -18,7 +18,8 @@
                 [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit"
                 [style.left.px]="basicFormWidth" [style.height.px]="basicFormHeight"
                 [isDisableClickOnTargeting]="isDisableClickOnTargeting"
-                (isTargetingDisplayDataHidden)="checkIfTargetingHidden($event)" [ngClass]="{'hide-targeting d-none': isTargetingHidden}">
+                (isTargetingDisplayDataHidden)="checkIfTargetingHidden($event)" [ngClass]="{'hide-targeting d-none': isTargetingHidden}"
+                (isOverallTargetingValid)="onTargetingLoad($event)">
             </app-simulation-targeting-form>
             <div class="pr-0 col-9 simulation-tab" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page" id="revenue-drilldown">
                 <div class="d-flex col flex-column pr-0" >

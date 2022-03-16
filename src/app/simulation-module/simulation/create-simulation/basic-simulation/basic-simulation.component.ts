@@ -22,6 +22,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   @Input() simulationDetailsData;
   @Input() id;
   @Input() isDisableClickOnTargeting;
+  @Input() isOverallTargetingValid;
   pageName;
   filterTitle = 'Direct';
   formFields: any[];
@@ -560,14 +561,45 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     this.isAutopopulatingDataInProcess = false;
     this.dataShare.setLoaderState({ loading: false });
   }
- 
+
+  setTargetingAsInvalid(isTargetingInValid) {
+    isTargetingInValid = true;
+    return isTargetingInValid;
+  }
+
   checkIfTargetingValid() {
     let isTargetingInValid = false;
-    if (this.wizardData && this.wizardData[0] && this.wizardData[0]['meta']) {
-      if (this.wizardData[0].meta['checkValidityForTargeting']) {
-        if (this.simulationTargetingData &&  Object.keys(this.simulationTargetingData).length === 0) {
-          isTargetingInValid = true;
-          return isTargetingInValid;
+    if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
+      if (!this.isOverallTargetingValid) {
+        return this.setTargetingAsInvalid(isTargetingInValid);
+      }
+    } else {
+      if (this.wizardData && this.wizardData[0] && this.wizardData[0]['meta']) {
+        if (this.wizardData[0].meta['checkValidityForTargeting']) {
+          if (this.simulationTargetingData && Object.keys(this.simulationTargetingData).length === 0) {
+            return this.setTargetingAsInvalid(isTargetingInValid);
+          } else {
+            if (this.simulationTargetingData.includedTargetingPresets && this.simulationTargetingData.excludedTargetingPresets) {
+              if (this.simulationTargetingData.includedTargetingPresets.length === 0 && this.simulationTargetingData.excludedTargetingPresets.length === 0) {
+                return this.setTargetingAsInvalid(isTargetingInValid);
+              }
+            } else {
+              let isValid = false;
+              Object.keys(this.simulationTargetingData).some(key => {
+                if (key !== 'frequencyCapping' && key !== 'frequencyTargeting')
+                  Object.values(this.simulationTargetingData[key]).some(el => {
+                    if (el && (Array.isArray(el) && el.length > 0) ||
+                      (typeof (el) === 'object') && Object.values(el).length > 0) {
+                      isValid = true;
+                      return isValid;
+                    }
+                  });
+              });
+              if (!isValid) {
+                return this.setTargetingAsInvalid(isTargetingInValid);
+              }
+            }
+          }
         }
       }
     }
@@ -576,18 +608,18 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
 
   checkIfDateRangeValid() {
     let isFormValid = false;
-    if (this.currentFormConfig && this.currentFormConfig && this.currentFormConfig['meta']) {
-      if (this.currentFormConfig.meta['checkValidityForDateRange']) {
-        let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
-        const lookUpkey = this.currentFormConfig.meta['checkValidityForDateRange']['lookUpKey'];
-        if(lookUpkey && wizard && wizard[lookUpkey]) {
-          if (new Date().getTime() - new Date(wizard[lookUpkey]).getTime() >= 0) {
-            isFormValid = true;
-            return isFormValid;
-          }
-        }
-      }
-    }
+    // if (this.currentFormConfig && this.currentFormConfig && this.currentFormConfig['meta']) {
+    //   if (this.currentFormConfig.meta['checkValidityForDateRange']) {
+    //     let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
+    //     const lookUpkey = this.currentFormConfig.meta['checkValidityForDateRange']['lookUpKey'];
+    //     if(lookUpkey && wizard && wizard[lookUpkey]) {
+    //       if (new Date().getTime() - new Date(wizard[lookUpkey]).getTime() >= 0) {
+    //         isFormValid = true;
+    //         return isFormValid;
+    //       }
+    //     }
+    //   }
+  //  }
     return isFormValid;
   }
 
