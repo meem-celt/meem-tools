@@ -608,18 +608,18 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
 
   checkIfDateRangeValid() {
     let isFormValid = false;
-    // if (this.currentFormConfig && this.currentFormConfig && this.currentFormConfig['meta']) {
-    //   if (this.currentFormConfig.meta['checkValidityForDateRange']) {
-    //     let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
-    //     const lookUpkey = this.currentFormConfig.meta['checkValidityForDateRange']['lookUpKey'];
-    //     if(lookUpkey && wizard && wizard[lookUpkey]) {
-    //       if (new Date().getTime() - new Date(wizard[lookUpkey]).getTime() >= 0) {
-    //         isFormValid = true;
-    //         return isFormValid;
-    //       }
-    //     }
-    //   }
-  //  }
+    if (this.currentFormConfig && this.currentFormConfig && this.currentFormConfig['meta']) {
+      if (this.currentFormConfig.meta['checkValidityForDateRange']) {
+        let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
+        const lookUpkey = this.currentFormConfig.meta['checkValidityForDateRange']['lookUpKey'];
+        if (lookUpkey && wizard && wizard[lookUpkey]) {
+          if (new Date().getTime() - new Date(wizard[lookUpkey]).getTime() >= 0) {
+            isFormValid = true;
+            return isFormValid;
+          }
+        }
+      }
+    }
     return isFormValid;
   }
 
