@@ -34,7 +34,7 @@
                         [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="isFormValid=$event;"
                         (outputFormListener)="listenForChange($event);listenForDeliveryDetailsChange($event)"></wizard-basic-details>
-                    <single-entity-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit"
+                    <single-entity-delivery-details-form *ngSwitchCase="'deliveryDetailsComponent'" [id]="id" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (valueUpdated)="changeTab($event)" (isFormValid)="isFormValid=$event;" (outputDeliveryDetailsFormListener)="listenForDeliveryDetailsChange($event)">
                     </single-entity-delivery-details-form>
                     <single-entity-targeting 
