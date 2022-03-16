@@ -237,14 +237,14 @@ export class MixpanelService {
   }
 
   /***************** ERROR COMPONENT EVENTS **************/
-  errorComponentEvent(name: string, id: string, type: string) {
+  errorEvent(name: string, id: string, type: string) {
     let obj = {
       'PageName': this.currentPage,
       'ID': id,
       'Name': name,
       'Type': type
     };
-    this.track('ErrorComponent', obj);
+    this.track('ErrorEvent', obj);
   }
 
   errorTabClickedEvent(type: string) {

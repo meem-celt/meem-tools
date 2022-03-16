@@ -120,7 +120,7 @@ export class ErrorHandlerComponent implements OnInit {
     this.errorTable = JSON.parse(sessionStorage.getItem('errorTable'));
 
     if (this.errorTable && this.errorTable.length > 0 && this.newLoad) {
-      this.mixpanelEvent('Load');
+      this.mixpanelEvent('errorEvent', 'Load');
       this.newLoad = false;
     }
   }
@@ -188,7 +188,7 @@ export class ErrorHandlerComponent implements OnInit {
       ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
     });
     sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
-    this.mixpanelEvent(this.show ? 'Open' : 'Close');
+    this.mixpanelEvent('errorEvent', this.show ? 'Open' : 'Close');
   }
 
   filterErrors(type) {
@@ -234,9 +234,18 @@ export class ErrorHandlerComponent implements OnInit {
     }
   }
 
+  changeTab(tab: string) {
+    this.tab = tab;
+    this.mixpanelEvent('tabClick', tab);
+  }
+
   // Function for Mixpanel Tracking
-  mixpanelEvent(type: string) {
-    let id = this.utilService.getIdFroRoute();
-    this.mixpanelService.errorComponentEvent(this.pageTitle, id, type);
+  mixpanelEvent(event: string, type: string) {
+    if (event == 'tabClick') {
+      this.mixpanelService.errorTabClickedEvent(type);
+    } else {
+      let id = this.utilService.getIdFroRoute();
+      this.mixpanelService.errorEvent(this.pageTitle, id, type);
+    }
   }
 }
