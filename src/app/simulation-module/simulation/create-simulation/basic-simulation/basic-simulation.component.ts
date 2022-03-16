@@ -574,13 +574,13 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
 
   checkIfTargetingValid() {
     let isTargetingInValid = false;
-    if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
-      if (!this.isOverallTargetingValid) {
-        return this.setTargetingAsInvalid(isTargetingInValid);
-      }
-    } else {
-      if (this.wizardData && this.wizardData[0] && this.wizardData[0]['meta']) {
-        if (this.wizardData[0].meta['checkValidityForTargeting']) {
+    if (this.wizardData && this.wizardData[0] && this.wizardData[0]['meta']) {
+      if (this.wizardData[0].meta['checkValidityForTargeting']) {
+        if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
+          if (!this.isOverallTargetingValid) {
+            return this.setTargetingAsInvalid(isTargetingInValid);
+          }
+        } else {
           if (this.simulationTargetingData && Object.keys(this.simulationTargetingData).length === 0) {
             return this.setTargetingAsInvalid(isTargetingInValid);
           } else {
