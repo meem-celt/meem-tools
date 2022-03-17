@@ -526,4 +526,15 @@ export class UtilsService {
     }
     return finalData;
   }
+  
+  isFileExtensionMatching(filename, extensions) {
+    if(filename) {
+      const regexString = new RegExp(extensions.replace(/,/g,'|') + "$/i");
+      if (!filename.match(regexString)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
 }

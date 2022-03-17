@@ -168,6 +168,7 @@ import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
 import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
+import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
 import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.component';
 import { ChartistModule } from 'ng-chartist';
@@ -324,7 +325,8 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     TextBoxEditorComponent,
     DatatableChartComponent,
     ChartDetailsComponent,
-    StackBarChartComponent
+    StackBarChartComponent,
+    FormatDatePipe,
   ],
   imports: [
     CommonModule,
@@ -403,7 +405,15 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     WizardBasicDetailsComponent,
-    WizardTabComponent
+    WizardTabComponent,
+    CreativesSearchComponent,
+    CreativesListComponent,
+    CreativesLinksComponent,
+    CreativesWizardTabComponent,
+    CreativesPreviewComponent,
+    CreativesFooterComponent,
+    CreativesEmptyStateComponent,
+    FormatDatePipe,
   ],
   providers: [
     FormatNumberPipe,
@@ -416,7 +426,9 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     NumberFormatPipe,
     FormatCurrencyPipe,
     FormatTimeDifferencePipe,
-    DateRangeTimePipe
+    DateRangeTimePipe,
+    FileSizePipe,
+    FormatDatePipe
   ],
 })
 export class SharedModuleModule { }

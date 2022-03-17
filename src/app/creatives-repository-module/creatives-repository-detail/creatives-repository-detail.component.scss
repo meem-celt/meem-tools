@@ -1,0 +1,13 @@
+.preview-card {
+    background-color: #2e3146;
+    margin-left: 16px;
+    max-width: calc(50% - 16px);
+
+    img, video {
+        margin-left: calc(50% - 77.5px);
+        padding: 15px;
+        height: 155px;
+        width: 155px;
+        margin-top: 3px;
+    }
+}

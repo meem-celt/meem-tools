@@ -39,6 +39,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() darkTheme = false;
   @Input() reset: number;
   @Input() submitOnChange: boolean;
+  @Input() sessionStorageDelete: boolean = false;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -221,9 +222,16 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
       }
     }
-    setTimeout(() => {
-      this.externalData = null;
-    }, 5000);
+    // setTimeout(() => {
+    //   this.externalData = null;
+    // }, 5000);
+    this.fields.forEach(el => {
+      if (this.externalData && this.externalData.hasOwnProperty(el.key)) {
+        setTimeout(() => {
+          delete this.externalData[el.key];
+        }, 500);
+      }
+    });
     this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     if (data && typeof data === 'object' && Object.keys(data).length > 0) {
       let combineData = {};
@@ -378,7 +386,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
                 this.formFieldOrderingState = this.formFieldOrderingState.filter(el => !this.deleteKeys.includes(el.key));
                 this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, this.deleteKeys);
                 this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, this.deleteKeys);
-                this.removeKeysFromStorage.emit(this.deleteKeys);
+                if (this.sessionStorageDelete) {
+                  this.removeKeysFromSessionStorage(this.deleteKeys);
+                }
                 this.removeDynamicSubscriptions(this.deleteKeys);
                 this.removePreviousValues(this.deleteKeys);
               }
@@ -390,6 +400,23 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
     });
+  }
+  
+  removeKeysFromSessionStorage(deleteKeys) {
+    let wizardProcessedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+    if(deleteKeys && Array.isArray(deleteKeys)) {
+      deleteKeys.forEach(key => {
+        if(wizardProcessedData.hasOwnProperty(key)) {
+          delete wizardProcessedData[key];
+        }
+        if(wizardData.hasOwnProperty(key)) {
+          delete wizardData[key];
+        }
+      });
+      sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessedData));
+      sessionStorage.setItem("wizard", JSON.stringify(wizardData));
+    }
   }
 
   removeDynamicSubscriptions(keys: string[]) {

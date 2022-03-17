@@ -39,4 +39,6 @@ export namespace DatatableConfig {
     export const UPDATE_INVENTORY_SIMULATION_DATATABLE = 'updateInventorySimulationDatatable'
     export const UPDATE_GOAL_SIMULATION_DATATABLE = 'updateGoalSimulationDatatable'
     export const REPORT: string = 'report';
+    export const CREATIVES_REPOSITORY: string = 'creativesRepository';
+    export const CREATIVES_REPOSITORY_DETAIL: string = 'creativesRepositoryDetail';
 }
