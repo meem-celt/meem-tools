@@ -61,6 +61,8 @@ export class ClipboardDirective {
     this.renderer.addClass(this.tooltip, 'tooltip');
     this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
     this.renderer.addClass(this.tooltip, 'ng-tooltip');
+    this.renderer.addClass(this.tooltip, 'ng-tooltip-bottom');
+
     this.renderer.appendChild(
       this.tooltip,
       this.renderer.createText('Copy to clipboard')
@@ -71,8 +73,8 @@ export class ClipboardDirective {
 
     const childPos = this.clipboard.offsetLeft;
 
-    // Subtracting 40px to center the tooltip.
-    this.renderer.setStyle(this.tooltip, 'left',  childPos - 40 + 'px');
+    // Subtracting 50px to center the tooltip.
+    this.renderer.setStyle(this.tooltip, 'left',  childPos - 50 + 'px');
     this.renderer.appendChild(this.clipboard, this.tooltip);
   }
 
