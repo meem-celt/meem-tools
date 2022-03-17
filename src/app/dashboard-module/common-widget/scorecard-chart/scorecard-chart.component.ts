@@ -93,8 +93,10 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
         result.forEach((row: any) => {
           previousYearValue += row[this.cardData.metrics[0].key + '__sum'] ? row[this.cardData.metrics[0].key + '__sum'] : 0;
         });
-        this.subValue = (previousYearValue == 0 ? 0 : parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2)));
-        this.showSubValue = (this.subValue === 0 || !!this.subValue);
+        if (previousYearValue !== 0) {
+          this.subValue = parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2));
+        }
+        this.showSubValue = previousYearValue !== 0 && (this.subValue === 0 || !!this.subValue);
         this.cdr.detectChanges();
       });
     }

@@ -115,8 +115,8 @@ export class TableChartComponent implements OnChanges, OnDestroy {
       this.loadedEvent.emit(true);
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-      this.cdr.detectChanges();
     }
+    this.cdr.detectChanges();
   }
 
   trackByFn(dimension: any, index: number, field: any) {
