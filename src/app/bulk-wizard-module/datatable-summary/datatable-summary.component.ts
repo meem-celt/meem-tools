@@ -46,7 +46,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.componentName = this.bulkOperationType == 'Goal' ? 'BulkGoalWizardSummary' : 'BulkProposalLIWizardSummary';
+    this.componentName = this.meta[this.bulkOperationType == 'Goal' ? 'goals' : 'proposalLineItems']['componentName'];
     this.isValid.emit(true);
     setTimeout(() => {
       if (window.innerHeight) {
