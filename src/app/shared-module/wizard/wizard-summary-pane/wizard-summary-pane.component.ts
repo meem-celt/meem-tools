@@ -178,13 +178,9 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
     this.summaryName = returnData;
   }
 
-  setMetaData() {
-    this.metaData = JSON.parse(sessionStorage.getItem('wizard'));
-  }
-
   setSummaryData() {
     this.setSummaryName();
-    this.setMetaData();
+    this.metaData = JSON.parse(sessionStorage.getItem('wizard'));
     this.setTargetingData();
   }
 

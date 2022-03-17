@@ -37,6 +37,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
   isExpanded: boolean = false;
+  detailPageGridItemWidth: string = 'calc((100%/4) - 2px)'
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -51,14 +52,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.service.getComponentConfig(this.componentName).subscribe(configs => {
         if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
           this.config = configs[0].config;
-          this.startTime = new Date().getTime();
-          this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params).subscribe(res => {
-            this.data = res;
-            [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
-            this.setData()
-            this.endTime = new Date().getTime();
-            this.mixpanelWidgetEvent('Metadata');
-          })
+          this.getMetaData();
         } else if(configs.length>0 && configs[0].config.hasOwnProperty('dataDict')){
           this.config = configs[0].config;
           [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
@@ -72,6 +66,12 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     if (changes.data && changes.data.currentValue && this.config) {
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
       this.setData();
+    }
+    if (changes.entityId && changes.entityId.currentValue && !changes.entityId.firstChange) {
+      this.getMetaData();
+    }
+    if (changes.reloadMeta && changes.reloadMeta.currentValue) {
+      this.getMetaData();
     }
   }
 
@@ -102,6 +102,17 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.metaCountDisplay = (this.metaCountDisplay <= this.maxMetaCount ? this.data_dict.length : this.maxMetaCount)
   }
 
+  getMetaData() {
+    this.startTime = new Date().getTime();
+    this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params).subscribe(res => {
+      this.data = res;
+      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
+      this.setData()
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Metadata');
+    })
+  }
+
   setMetaGridMode() {
     if(this.metaDataConfig?.isDetailPage) {
       this.gridContainerClass = 'dark detailPage d-flex flex-column flex-wrap';
@@ -109,7 +120,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.maxMetaCount = 12 ;
       this.itemsInOneFlow = this.metaDataConfig.templateRows;
       this.renderBy = 'rows';
-      document.documentElement.style.setProperty('--cards-columns-count', '4');
+      this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
+      
     } else {
       this.metaDataConfig.mode = this.metaDataConfig.mode || 'light';
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;

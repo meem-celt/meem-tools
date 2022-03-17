@@ -63,7 +63,7 @@ export class FormatNumberPipe implements PipeTransform {
     if(!locale){
       locale = this.locale;
     }
-    if('style' in options && options['style'] == 'currency' && !('currency' in options)){
+    if('style' in options && options['style'] == 'currency' && (!('currency' in options) || !options['currency'])){
       options['currency'] = this.currency;
     } 
     if ('suffix' in options && options['suffix']) {

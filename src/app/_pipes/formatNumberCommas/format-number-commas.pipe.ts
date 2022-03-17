@@ -28,6 +28,7 @@ export class FormatNumberCommasPipe implements PipeTransform {
     }
 
   transform(value: unknown, options?: any): unknown {
+    value = value || 0;
     const type  = options?.type;
     let formattedValue = value;
     let currencySymbol = '';
