@@ -40,7 +40,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   billableMetric;
   reconOptionsFormLoad = false;
   metaDataConfig = {
-    componentName: "RevenueReconPaneSummary",
     templateColumns: 3
   }
 
