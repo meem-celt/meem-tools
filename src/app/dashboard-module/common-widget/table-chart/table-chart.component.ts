@@ -52,6 +52,7 @@ export class TableChartComponent implements OnChanges, OnDestroy {
       }
     }
     if (changes.paramsChanged && this.params.report_parameters.date_range.end_date) {
+      this.newLoad = true;
       this.tableValue = [];
       this.offset = 0;
       this.getData();
