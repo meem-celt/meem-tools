@@ -59,9 +59,11 @@ export class TableChartComponent implements OnChanges, OnDestroy {
   }
 
   getData() {
-    this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
-    this.startTime = new Date().getTime();
+    if (this.newLoad) {
+      this.resultArrived = false;
+      this.resultsArrivedEvent.emit(false);
+      this.startTime = new Date().getTime();
+    }
     let params = Object.assign({}, this.params);
     Object.assign(params.report_parameters, {
       'meta_in_response': true,
@@ -103,11 +105,11 @@ export class TableChartComponent implements OnChanges, OnDestroy {
   }
 
   resultsArrived(empty: boolean) {
-    this.resultArrived = true;
-    this.resultsArrivedEvent.emit(true);
     if (this.newLoad) {
       this.newLoad = false;
       this.resultEmpty = empty;
+      this.resultArrived = true;
+      this.resultsArrivedEvent.emit(true);
       this.emptyEvent.emit(empty);
       this.loadedEvent.emit(true);
       this.endTime = new Date().getTime();
