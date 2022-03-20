@@ -76,8 +76,9 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   setData() {
-    if (this.data_dict.length % this.itemsInOneFlow != 0) {
-      for (let i = 0; i < this.itemsInOneFlow - (this.data_dict.length % this.itemsInOneFlow); i++) {
+    const dataCopy = [...this.data_dict];
+    if (dataCopy.length % this.itemsInOneFlow != 0) {
+      for (let i = 0; i < this.itemsInOneFlow - (dataCopy.length % this.itemsInOneFlow); i++) {
         this.data_dict.push({});
       }
     }
@@ -97,6 +98,13 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   expandView(event?) {
     this.isExpanded = !this.isExpanded;
+    if(this.metaDataConfig.isDetailPage) {
+      let columnCount = 4;
+      if(this.isExpanded) {
+        columnCount = Math.ceil(this.data_dict.length/this.itemsInOneFlow);
+      }
+      this.detailPageGridItemWidth = 'calc((100%/'+ columnCount +') - 2px)';
+    }
     this.metaDataConfig.mixPanelExpanded = this.isExpanded;
     this.expandEvent.emit(this.isExpanded);
     this.metaCountDisplay = (this.metaCountDisplay <= this.maxMetaCount ? this.data_dict.length : this.maxMetaCount)

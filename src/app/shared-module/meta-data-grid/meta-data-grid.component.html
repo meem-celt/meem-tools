@@ -1,6 +1,6 @@
 <div class="grid-container" [style]="'grid-template-' + renderBy +': repeat(' + itemsInOneFlow + ', minmax(0, 1fr));'" [ngClass]="gridContainerClass">
     <div *ngFor="let data of data_dict | slice: 0: metaCountDisplay; let i = index" class="grid-item" [ngClass]="data.name ? '' : 'p-0'" [ngClass]="metaDataConfig.isDetailPage && !data.name && !isExpanded? 'meta-empty-box': ''" [ngStyle]="{'width': metaDataConfig.isDetailPage? detailPageGridItemWidth: ''}">
-        <span *ngIf="data.name && !(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12)" class="h-100 d-flex flex-column justify-content-between">
+        <span *ngIf="data.name && !(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)" class="h-100 d-flex flex-column justify-content-between">
             <div *ngIf="data.value && !(['array', 'discount', 'dateRange', 'formatDate', 'formatCurrency', 'formatNumber', 'icons'].includes(data.pipe))" class="t-12 text-nowrap" [ngClass]="divItemClass" appEllipses placement="left">{{ data.value }}</div>
             <div *ngIf="data.value && data.pipe === 'discount'" tooltip="{{ data.value | formatNumberCommas : {'type':'percentage'} }}" container="body" class="t-12 w-color text-nowrap d-flex align-items-center" [ngClass]="data.value > 0 ? 'danger-color' : 'success-color'">{{ data.value | number: '.1-2' }} % <span [ngClass]="data.value > 0 ? 'danger-color' : 'success-color transform-icon'" class="icon2-dropdown ic-16"></span></div>
             <div *ngIf="data.value && data.pipe === 'array'" class="t-12 text-nowrap" [ngClass]="divItemClass" arrayExpand>{{ data.value }}</div>
@@ -25,15 +25,16 @@
               <span class="icon2-chevron-right fs-8 align-middle"></span>
             </button>
         </span>
+        <span class="grid-item rectangle pt-4 pl-1" *ngIf="(metaDataConfig.isDetailPage && data_dict.length > 12 && i==data_dict.length-1 && isExpanded)">
+          <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6">
+            View Less
+            <span class="icon2-chevron-left fs-8 align-middle"></span>
+            <span class="icon2-chevron-left fs-8 align-middle"></span>
+          </button>
+        </span>
         <div *ngIf="!data.name && !isExpanded" class="w-100 h-100" [ngClass]="metaDataConfig.isDetailPage? 'meta-empty-box': 'meta-empty-box-white'"></div>
     </div>
-    <span class="grid-item rectangle pt-4 pl-1" *ngIf="(metaDataConfig.isDetailPage && data_dict.length > 12 && isExpanded)">
-        <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6">
-          View Less
-          <span class="icon2-chevron-left fs-8 align-middle"></span>
-          <span class="icon2-chevron-left fs-8 align-middle"></span>
-        </button>
-      </span>
+   
     
 </div>
   
