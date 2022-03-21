@@ -1,9 +1,10 @@
 <div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
+    <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='percentage'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue ? cellValue.toFixed(2) : 0 }}%</span>
     <span *ngIf="cellColumn.columnType==='number'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat }}</span>
     <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''">{{ getArrayCellValue(cellValue) }}</span>
-    <span *ngIf="cellColumn.columnType==='currency'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: '' }}</span>
+    <span *ngIf="cellColumn.columnType==='currency'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue !== '-' ? (cellValue | numberFormat | formatCurrency): '-' }}</span>
     <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: 'USD' }}</span>
     <span *ngIf="cellColumn.columnType==='revenueTrend'" tooltip="{{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days" placement="top" container="body" [ngClass]="{'end-date' : endAction, 'trend-up': cellValue > 0, 'trend-down': cellValue < 0}">
         {{ cellValue ? cellValue.toFixed(2) : 0 }}% vs. previous {{reference_period}} days
@@ -88,9 +89,9 @@
     </span>
     <span *ngIf="cellColumn && cellColumn.columnType ==='revenueInPercentage' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
         <div class="d-flex flex-row align-items-center">
-            <span [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: ''  }}</span>
+            <span [ngClass]="endAction ? 'end-date' : ''">{{ cellValue !== '-' ? (cellValue | numberFormat | formatCurrency) : '-'  }}</span>
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
-            cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{ contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] }}%)</span>
+            cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{ contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) }}%)</span>
         </div>
     </span>
     <span *ngIf="cellColumn.columnType === 'statusWithIcon'" [ngClass]="endAction ? 'end-date' : ''">
