@@ -21,6 +21,7 @@ export class TicketSummaryPaneComponent implements OnChanges {
   ngOnChanges(changes) {
     if (changes && changes.ticketId && changes.ticketId.currentValue !== undefined) {
       this.ticketId = changes.ticketId.currentValue;
+      localStorage.setItem('ticketId', this.ticketId.toString());
       this.getData();
     }
   }
