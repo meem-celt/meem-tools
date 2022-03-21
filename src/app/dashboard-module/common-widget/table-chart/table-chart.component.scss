@@ -3,14 +3,17 @@
 .table-header-row {
     height: 50px;
     border-bottom: 1px solid $dashboard-row-border;
+    padding-right: 8px;
 }
 
 .table-row {
     flex: 0 0 50px;
 }
 
-span {
-    padding-left: 16px;
+.table-header-row, .table-row {
+    > div {
+        padding-left: 16px;
+    }
 }
 
 .overflow-y-auto {

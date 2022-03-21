@@ -114,6 +114,15 @@ export class MixpanelService {
     this.track('DataTableDownload', obj);
   }
 
+  /***************** DASHBOARD EVENT **************/
+  customDashboard(dashboardName: string, cardName: string) {
+    let obj = {
+      'DashboardName': dashboardName,
+      'CardName': cardName
+    };
+    this.track('CustomDashboard', obj);
+  }
+
   /***************** WIDGET EVENTS **************/
   widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any) {
     let obj = {

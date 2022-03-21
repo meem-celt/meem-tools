@@ -9,8 +9,15 @@
         background-color: $patten-blue;
     }
     &.dark {
-        color: $cove-gray;
+        color: $slate-gray;
     }
+    &.horizontal {
+        height: 16px;
+    }
+}
+
+.input-group.horizontal {
+    width: 120px;
 }
 
 ::ng-deep .theme-default .bs-datepicker-head {
@@ -76,14 +83,17 @@
         font-size: 12px;
     }
 
-    &.dark {
+    &.horizontal {
         flex: 0 0 100px;
-        padding-left: 0;
-        padding-right: 0;
+        height: 14px;
+    }
 
-        &:focus {
-            background-color: transparent;
-        }
+    &.dark:focus {
+        background-color: transparent;
+    }
+
+    &[readonly] {
+        background-color: transparent;
     }
 }
 

@@ -5,15 +5,18 @@
             <span class="pw-color sbh-14">{{ cardData.title }}</span>
         </div>
         <div class="d-flex">
-            <div *ngIf="chartMetrics.length > 1 && legend === 'top'" class="px-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end" [ngClass]="legendReverse ? 'flex-row-reverse' : ''">
+            <div *ngIf="chartMetrics.length > 1 && legend === 'top'" class="px-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
                 <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
                     <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
                     <span class="t-10 cg-color">{{ metric.name }}</span>
                 </div>
             </div>
+            <a *ngIf="['Line', 'Bar', 'Combine', 'Table'].includes(chartType)" class="cursor" (click)="expand()">
+                <span class="ic-16 l-color mx-2" [ngClass]="expanded ? 'icon2-collapse' : 'icon2-expand'"></span>
+            </a>
         </div>
     </div>
-    <div *ngIf="chartMetrics.length > 1 && legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color" [ngClass]="legendReverse ? 'flex-row-reverse justify-content-end' : ''">
+    <div *ngIf="chartMetrics.length > 1 && legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
         <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
             <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
             <span class="t-10 cg-color">{{ metric.name }}</span>
@@ -25,15 +28,26 @@
     <div *ngIf="resultArrived && resultEmpty" class="dashboard-chart-wrapper">
         <dashboard-empty></dashboard-empty>
     </div>
-    <div [ngSwitch]="chartType" class="flex-grow-1 flex-shrink-1" 
-        [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'">
-        <dashboard-scorecard-chart *ngSwitchCase="'Scorecard'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" [params]="params" [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-scorecard-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Combine" (metricsEvent)="chartMetrics = $event" [params]="params" [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Bar" (metricsEvent)="chartMetrics = $event" [params]="params" [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Line" (metricsEvent)="chartMetrics = $event" [params]="params" [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-line-bar-chart>
-        <dashboard-donut-pie-chart *ngSwitchCase="'Pie'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Pie" [params]="params" [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-donut-pie-chart>
-        <dashboard-donut-pie-chart *ngSwitchCase="'Donut'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" type="Donut" [params]="params" [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-donut-pie-chart>
-        <dashboard-table-chart *ngSwitchCase="'Table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" (loadedEvent)="initialLoad = $event" (resultsArrivedEvent)="resultArrived = $event" (emptyEvent)="resultEmpty = $event" [params]="params" [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-table-chart>
-        <dashboard-custom-chart *ngSwitchCase="'Custom'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)"></dashboard-custom-chart>
+    <div [ngSwitch]="true" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'"
+        class="flex-grow-1 flex-shrink-1">
+        <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [cardData]="cardData" 
+            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
+            (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
+            [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-scorecard-chart>
+        <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [cardData]="cardData" 
+            (expandEmit)="expandEmit.emit(true)" (loadedEvent)="emitFunction('initialLoad', $event)" 
+            (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
+            [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params" 
+            [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-line-bar-chart>
+        <dashboard-donut-pie-chart *ngSwitchCase="['Donut', 'Pie'].includes(chartType)" [cardData]="cardData" 
+            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
+            (emptyEvent)="emitFunction('resultEmpty', $event)" [type]="chartType" [params]="params" 
+            [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-donut-pie-chart>
+        <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" 
+            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
+            (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" 
+            [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-table-chart>
+        <dashboard-custom-chart *ngSwitchCase="chartType == 'Custom'" [cardData]="cardData" 
+            (expandEmit)="expand()"></dashboard-custom-chart>
     </div>
 </div>

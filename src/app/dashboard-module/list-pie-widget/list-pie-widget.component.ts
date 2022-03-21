@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ElementRef, ViewChild, HostListener } from '@angular/core';
+import { Component, OnInit, Input, ElementRef, ViewChild, HostListener, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
@@ -12,12 +12,13 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-list-pie-widget',
   templateUrl: './list-pie-widget.component.html',
   styleUrls: ['./list-pie-widget.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  animations: [topHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ListPieWidgetComponent implements OnInit {
   @ViewChild('scroller') scroller: ElementRef;
   @Input() config: any;
-  @Input() title: string;
+  title: string;
   type: string;
   user: string;
   data = [];
@@ -66,7 +67,7 @@ export class ListPieWidgetComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private mixpanelService: MixpanelService) { }
+  constructor(private service: ApiService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.type = this.config['type'];
@@ -345,6 +346,7 @@ export class ListPieWidgetComponent implements OnInit {
     }
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
+    this.cdr.detectChanges();
   }
 
   async fetchNextData() {
@@ -405,6 +407,7 @@ export class ListPieWidgetComponent implements OnInit {
       this.data = this.data.concat(newData);
       this.fetchNext = false;
       this.disabled = false;
+      this.cdr.detectChanges();
     }
   }
 

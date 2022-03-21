@@ -1,5 +1,5 @@
  
-import { Component, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -22,7 +22,8 @@ import { DashboardUtilService } from '../dashboard-util.service';
 @Component({
   selector: 'app-revenue-chart-line',
   templateUrl: './revenue-chart-line.component.html',
-  styleUrls: ['./revenue-chart-line.component.scss']
+  styleUrls: ['./revenue-chart-line.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueChartLineComponent {
   type: ChartType = 'Line';
@@ -586,11 +587,11 @@ export class RevenueChartLineComponent {
         this.revenueGraphData.series.sort((a, b) => b.name - a.name);
         this.resultArrived = true;
         this.initialLoad = true;
-        this.cdr.detectChanges();
         setTimeout(res => {
           this.revenueGraphData.series.forEach(series => {
             this.getChartColor(series);
           });
+          this.cdr.detectChanges();
         },100);
       }
       this.endTime = new Date().getTime();

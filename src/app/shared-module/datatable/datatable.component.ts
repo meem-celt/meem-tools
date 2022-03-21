@@ -1050,6 +1050,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataShare.toggleTicketsPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             } else if (this.rowAction.key === DatatableConfig.REVENUEPANE) {
                 this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'page': this.getReconType(this.rowAction.key) });
+            } else if (this.rowAction.key === DatatableConfig.CREATIVES_REPOSITORY) {
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event?.row?.id, 'paneType': DatatableConfig.CREATIVES_REPOSITORY});
             }
 
             break;

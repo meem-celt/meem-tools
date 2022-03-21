@@ -155,6 +155,23 @@ export class Utility {
     }
   }
 
+  static yearFormatting(date: any) {
+    if (date) {
+      let dates = [];
+      date = date.split(',');
+      if (date.length == 2 || date.length == 1) {
+        date.forEach(date => {
+          if (new Date(date)) {
+            dates.push(format(new Date(date), "yyyy"));
+          }
+        });
+        return dates.join(" - ")
+      } else {
+        return null;
+      }
+    }
+  }
+
 
   static dateFormattingToDjangoStyle(date) {
     return new Date(date).toISOString().split('T')[0];
@@ -175,7 +192,7 @@ export class Utility {
       Object.keys(keysConfig).forEach(key => {
         if (key.includes("__")) {
           newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
-        } else if (data.hasOwnProperty(key) && keysConfig[key]) {
+        } else if (data && data.hasOwnProperty(key) && keysConfig[key]) {
           newData[keysConfig[key]] = data[key];
         }
       });
@@ -254,5 +271,25 @@ export class Utility {
         Object.keys(x).reduce(function(isEqual, key) {
           return isEqual && Utility.deepEqual(x[key], y[key]);
         }, true) : (x === y);
+  }
+
+  
+  static listFilterUsingParams(list, params) {
+    return list.filter(function(item) {
+      for (var key in params) {
+          if (item[key] === undefined ||  item[key]['id'] != params[key])
+              return false;
+      }
+      return true;
+  });
+  }
+
+  static getIdFromObject(value) {
+    if (Number.isInteger(value)) {
+      return value;
+    } else if (value && value.hasOwnProperty("id")) {
+      return value["id"]
+    }
+    return null;
   }
 }

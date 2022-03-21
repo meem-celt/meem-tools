@@ -36,6 +36,7 @@ export namespace InputFieldConfig {
     export const percentageCalculator = 'percentageCalculator';
     export const dashboardDropdown = 'dashboardDropdown';
     export const dashboardMultiSelectDropdown = 'dashboardMultiSelectDropdown';
+    export const yearRangePicker = 'yearRangePicker';
     export const weekArray = [
         {
           id: 0,

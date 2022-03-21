@@ -1,4 +1,4 @@
-import { Component, NgZone, OnInit } from '@angular/core';
+import { Component, NgZone, OnInit, ChangeDetectorRef } from '@angular/core';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,6 +7,7 @@ import { GridStack } from 'gridstack';
 import 'gridstack/dist/h5/gridstack-dd-native';
 import { Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -37,7 +38,9 @@ export class DashboardComponent implements OnInit {
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
-    private zone: NgZone
+    private zone: NgZone,
+    private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit() {
@@ -63,8 +66,6 @@ export class DashboardComponent implements OnInit {
     var gridstack = document.getElementsByClassName("grid-stack")[0];
 
     if (this.expanded[0]["id"] == -1) {
-      var maxHeight = this.newSerializedData.reduce((max, val) => (((max["y_axis"] + max["height"]) > (val["y_axis"] + val["height"])) ? max : val));
-      
       this.expanded[0]["id"] = id;
       this.expanded[0]["x_axis"] = parseInt(el.getAttribute("gs-x"));
       this.expanded[0]["y_axis"] = parseInt(el.getAttribute("gs-y"));
@@ -74,7 +75,7 @@ export class DashboardComponent implements OnInit {
       el.setAttribute("gs-x", "0");
       el.setAttribute("gs-y", "0");
       el.setAttribute("gs-w", "12");
-      el.setAttribute("gs-h", ((maxHeight["y_axis"] + maxHeight["height"]) < 7 ? (maxHeight["y_axis"] + maxHeight["height"]) : 7).toString());
+      el.setAttribute("gs-h", "7");
 
       gridstack['style'].height = "756px";
     } else {
@@ -88,12 +89,17 @@ export class DashboardComponent implements OnInit {
       gridstack['style'].height = (parseInt(gridstack.getAttribute("gs-current-row")) * 108) + "px";
     }
 
-    window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+    setTimeout(() => {
+      window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+    }, 50);
+    this.cdr.detectChanges();
   }
 
   getDashboard(id: string) {
     this.service.getDashboard('fields=display_name,cards&id=' + id).subscribe((result: any) => {
       if (result && result.length === 1) {
+        this.globalFilter = null;
+        this.globalFilterChanged++;
         this.title = result[0]['display_name'];
         this.dataShare.setStickyHeaderTitle({ 'page': 'dashboard', 'title': this.title });
         this.breadcrumbService.addBreadcrumb({ type: 'Dashboard', label: this.title, url: this.router.url });
@@ -103,6 +109,11 @@ export class DashboardComponent implements OnInit {
         }
         this.serializedData = result[0]['cards'];
         this.newSerializedData = result[0]['cards'];
+        for (let i = 0; i < this.serializedData.length; i++) {
+          if (this.serializedData[i]['chart_type_name'] != 'Custom') {
+            this.mixpanelService.customDashboard(this.title, this.serializedData[i]['title']);
+          }
+        }
         
         setTimeout(() => {
           this.zone.runOutsideAngular(() => this.gridstackRef = GridStack.init(this.options));

@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
-    <button id="button-basic" dropdownToggle type="button" class="btn t-12 cg-color p-0 ml-1 text-nowrap"
+    <button id="button-basic" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap"
         (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" aria-controls="dropdown-basic">
         {{ displayText }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
@@ -15,6 +15,11 @@
                     (input)="search($event.target.value)" appFieldFocus>
             </div>
             <div *ngIf="options.length > 0" (scroll)="onScroll($event)" class="overflow-auto" style="height: 150px;">
+                <div *ngIf="selectAll" [ngClass]="(!searchText || 'all'.includes(searchText.toLowerCase())) ? 'd-flex' : 'd-none'" 
+                    class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setAll($event);">
+                    <input type="checkbox" class="custom-control-input" [id]="'selectAll' + fields.key" [checked]="isCheckedAll()">
+                    <label class="custom-control-label t-12 d-color" [for]="'selectAll' + fields.key">All</label>
+                </div>
                 <div *ngFor="let opt of options" class="custom-control custom-checkbox dropdown-options my-2 d-flex" (change)="setValue(opt, $event);">
                     <input *ngIf="opt !== -1" type="checkbox" class="custom-control-input" [id]="opt.id + fields.key" [checked]="isChecked(opt.id)">
                     <label *ngIf="opt !== -1" class="custom-control-label t-12 d-color" [for]="opt.id + fields.key">{{opt.name}}</label>
@@ -26,6 +31,7 @@
             <div *ngIf="options.length === 0 && !loader" class="d-flex align-items-center justify-content-center d-color sbh-12">
                 No Results Found</div>
         </div>
-        <button *ngIf="options.length > 0" class="btn btn-primary bottom-right-submit-button btn-block" (click)="applyChanges()">Apply</button>
+        <button *ngIf="options.length > 0" class="btn btn-primary bottom-right-submit-button btn-block" 
+            (click)="applyChanges()" [disabled]="!selectedOptions || selectedOptions.length == 0">Apply</button>
     </ul>
 </div>
