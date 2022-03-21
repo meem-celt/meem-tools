@@ -13,8 +13,8 @@
             [type]="'number'" class="form-control input-field discount-field"
             [disabled]="!fields.metaData['discountMode']" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}"
             (input)="handleDiscountChange($event)" tooltip="{{ tooltipDiscount | formatNumberCommas : {'type':'percentage'} }}"/>
-        <div [ngClass]="!fields.metaData['discountMode'] ? 'pl-0' : ''" class="input-group-append h-40">
-            %
+        <div [ngClass]="!fields.metaData['discountMode'] ? 'pl-0' : ''" class="input-group-append h-40"
+            tooltip="{{ tooltipDiscount | formatNumberCommas : {'type':'percentage'} }}">%
         </div>
     </div>
 </div>

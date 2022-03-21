@@ -13,6 +13,7 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 export class LeadPaneComponent implements OnInit {
   @Input() leadName;
   @Input() leadId;
+  @Input() leadData: any;
   @Input() isPackage = false;
   contextName = 'Lead';
   leadDetails;
