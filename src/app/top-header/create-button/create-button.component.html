@@ -1,6 +1,6 @@
 <span *ngIf="createConfig && createConfig.length === 1">
     <span *ngFor="let config of createConfig">
-        <a [tooltip]="config.name" placement="bottom" class="mr-0 pr-0 cursor" (click)="toggle(config)" 
+        <a [tooltip]="config.name | clientNameConvention | async" placement="bottom" class="mr-0 pr-0 cursor" (click)="toggle(config)" 
                 *appPageComponentAction="config.key">
             <span class="icon2-add pww-color ic-10 bpb-color p-2 rounded-circle"></span>
         </a>
