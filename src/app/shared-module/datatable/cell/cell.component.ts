@@ -38,6 +38,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   reference_period;
   contentTypeValue;
   currency: string = '';
+  rate: number;
+  quantity: number;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
@@ -98,8 +100,16 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.cellColumn.columnType === 'rawTextMultivalues' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
           this.contentTypeValue = this.changedData[this.rowIndex];
     }
-    if(this.cellColumn?.columnType==='currency' && this.cellColumn?.meta?.currencyLookup) {
+    if(this.cellColumn?.meta?.currencyLookup) {
       this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
+    }
+    if(this.cellColumn?.columnType==='rateByQuantity') {
+      if(this.cellColumn?.meta?.quantityLookup) {
+        this.quantity = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.quantityLookup,this.changedData[this.rowIndex]);
+      }
+      if(this.cellColumn?.meta?.rateLookup) {
+        this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup,this.changedData[this.rowIndex]);
+      }
     }
   }
 
