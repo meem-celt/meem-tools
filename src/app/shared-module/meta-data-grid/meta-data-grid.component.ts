@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -25,6 +25,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   };
   @Output() public expandEvent = new EventEmitter<any>();
 
+  @HostBinding('style.min-width') minWidth: any;
+  @HostBinding('style.max-width') maxWidth: any;
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
@@ -102,6 +104,12 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       let columnCount = 4;
       if(this.isExpanded) {
         columnCount = Math.ceil(this.data_dict.length/this.itemsInOneFlow);
+        this.maxWidth = 54 + ((columnCount - 4) * 13.5) +'%';
+        this.minWidth = 54 + ((columnCount - 4) * 13.5) +'%';
+        
+      } else {
+        this.maxWidth = '54%';
+        this.minWidth = '54%';
       }
       this.detailPageGridItemWidth = 'calc((100%/'+ columnCount +') - 2px)';
     }
