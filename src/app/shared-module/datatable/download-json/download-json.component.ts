@@ -17,7 +17,7 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() params: any;
   @Input() isMetrics: boolean;
   @Input() downloadUrl: String;
-  @Input() title: String;
+  @Input() title: string;
   @Input() filters;
   @Input() urlId;
   @Input() simulationData;
