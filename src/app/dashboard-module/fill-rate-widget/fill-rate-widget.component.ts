@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
@@ -46,6 +46,7 @@ export class FillRateWidgetComponent implements OnInit {
 
   constructor(private apiService: ApiService,
     private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef,
     private preferences: PrefrencesService) { }
 
   ngOnInit() {
@@ -182,6 +183,7 @@ export class FillRateWidgetComponent implements OnInit {
     this.resultArrived = true;
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
+    this.cdr.detectChanges();
   }
 
   // Function for Mixpanel Tracking
