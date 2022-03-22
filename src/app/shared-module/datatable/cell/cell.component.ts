@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { DatePipe } from '@angular/common';
-​
+
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
@@ -39,7 +39,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig :PageComponentActionsService,
+    private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
     private datePipe: FormatDatePipe,
     private timePipe: FormatTimePipe) { }
@@ -49,12 +49,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.isUpdated = false;
     }
 
-    if(this.rowIndex>=0){
+    if (this.rowIndex >= 0) {
       this.getLookUpValues();
     }
-    if(changes.rowIndex) {
+
+    if (changes.rowIndex) {
       if (changes.rowIndex.currentValue >= 0 && this.cellColumn && this.cellColumn.columnType &&
-        (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage')) {
+        (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage' || this.cellColumn.columnType === 'currencyWithDependentField' || this.cellColumn.columnType === 'statusWithIcon')) {
         this.contentTypeValue = this.changedData[this.rowIndex];
       }
     }
@@ -66,7 +67,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     });
   }
 
-  
+
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value
       && typeof (this.cellColumn.value) === 'string') {
@@ -87,12 +88,12 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   getLookUpValues() {
-    if(this.cellColumn.columnType && this.cellColumn.columnType === 'rawTextMultivalues' && typeof this.cellColumn.value == 'string'){
+    if (this.cellColumn.columnType && this.cellColumn.columnType === 'rawTextMultivalues' && typeof this.cellColumn.value == 'string') {
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
-    if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
-      this.cellColumn.columnType === 'rawTextMultivalues' &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-          this.contentTypeValue = this.changedData[this.rowIndex];
+    if (this.rowIndex >= 0 && this.cellColumn && this.cellColumn.columnType &&
+      this.cellColumn.columnType === 'rawTextMultivalues' && this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
+      this.contentTypeValue = this.changedData[this.rowIndex];
     }
   }
 
@@ -119,7 +120,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
   }
-​
+
   reCalculateEndAction() {
     this.endAction = false;
     if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
@@ -151,39 +152,39 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     return this.cellColumn.isRightAliged ? 'text-right' : '';
   }
 
-  actionEmitter(event, type, formName?:any) {
+  actionEmitter(event, type, formName?: any) {
     event.stopPropagation();
-    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex, 'formName':formName});
+    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex, 'formName': formName });
   }
 
   updateText() {
     const parentWidth = this.cell.nativeElement.offsetWidth;
     if (this.cellColumn.columnType === 'rawText') {
       this.cell.nativeElement.innerHTML = this.cellValue;
-    } else {  
+    } else {
       this.cell.nativeElement.innerHTML = this.getArrayCellValue(this.cellValue);
     }
     if (parentWidth !== 0) {
       if (this.cellColumn.columnType === 'rawText') {
         this.text = this.cellValue;
-      } else {  
+      } else {
         this.text = this.cellValue.map(el => el.name).join(', ');
       }
-      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
+      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
       let element = document.createElement('canvas');
       let context = element.getContext("2d");
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
       let textLength = this.text.toString().length;
       if (textLength > 10 && parentWidth !== 0 && parentWidth < wordLength) {
-        let length = Math.round((parentWidth)/6 - 10) - 3;
+        let length = Math.round((parentWidth) / 6 - 10) - 3;
         if (this.cellColumn.columnType !== 'array') {
-          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
+          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength - 3, textLength);
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         } else {
           let txt = this.getArrayCellValue(this.cellValue);
           textLength = txt.toString().length;
-          this.truncatedText = txt.toString().substring(0, length) + '...' + txt.toString().substring(textLength -3, textLength);
+          this.truncatedText = txt.toString().substring(0, length) + '...' + txt.toString().substring(textLength - 3, textLength);
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         }
       } else {
@@ -224,7 +225,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   create() {
-    this.tooltip = this.renderer.createElement('span');​
+    this.tooltip = this.renderer.createElement('span');
     this.renderer.appendChild(
       this.tooltip,
       this.renderer.createText(this.text) // textNode
@@ -286,10 +287,10 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   getContentValue(content) {
-    let currentValue: any,truncatedText: string;
+    let currentValue: any, truncatedText: string;
     currentValue = content;
     if (currentValue && currentValue.length > 15) {
-       truncatedText = currentValue.toString().substring(0, 10) + '...' + currentValue.toString().substring(currentValue.length - 3, currentValue.length);
+      truncatedText = currentValue.toString().substring(0, 10) + '...' + currentValue.toString().substring(currentValue.length - 3, currentValue.length);
     } else {
       truncatedText = undefined;
     }
@@ -318,9 +319,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   goToDebugLog(cellValue) {
-    if(this.rowIndex >= 0 && this.changedData) {
+    if (this.rowIndex >= 0 && this.changedData) {
       let data = this.changedData[this.rowIndex];
-      this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data});
+      this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
     }
   }
 }
