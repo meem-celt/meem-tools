@@ -16,7 +16,9 @@
             <span class="sbh-10 ts6 mt-1 l-color text-uppercase">RATE / QTY (Disc.)</span>
         </div>
         <div class="d-flex flex-column justify-content-between mx-1">
-            <span class="t-12 l-color">{{ data.value ? (data.value | numberFormat: 2) : '-' }}</span>
+            <span class="t-12 l-color" tooltip="{{ data.value ? (data.value | formatNumberCommas : {'type':'number'}): '' }}" placement="top">
+                {{ data.value ? (data.value | numberFormat: 2) : '-' }}
+            </span>
             <span class="sbh-10 ts6 mt-1 l-color text-uppercase">Line Item Value</span>
         </div>
         <div class="d-flex flex-column justify-content-between">

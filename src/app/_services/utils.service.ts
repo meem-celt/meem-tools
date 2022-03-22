@@ -576,10 +576,14 @@ export class UtilsService {
   getValueFromInfiniteDepth(key, obj): any {
     let value = '';
     let keyArray = key.split('__');
-    if(keyArray){
+    if(keyArray) {
       keyArray.forEach(key => {
-        value = obj[key]
-        obj = value;
+        if(obj && Object.keys(obj).length) {
+          value = obj[key]
+          obj = value;
+        } else {
+          value = '';
+        }
       });
   }
     return value;

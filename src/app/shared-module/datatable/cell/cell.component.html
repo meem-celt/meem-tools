@@ -92,7 +92,9 @@
         </div>
     </span>
     <span *ngIf="cellColumn && cellColumn.columnType ==='revenueInPercentage' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
-        <div class="d-flex flex-row align-items-center">
+        <div class="d-flex flex-row align-items-center"
+                tooltip="{{ cellValue | formatNumberCommas : {'type':'currency'} }} ({{(cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
+                cellColumn.value['lookUpColumn']['columnType'] === 'rawText')? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']]: ''}}%)" placement="top" container="body">
             <span [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: ''  }}</span>
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
             cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{ contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] }}%)</span>
