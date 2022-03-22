@@ -1,4 +1,6 @@
-<div class="grid-container" [style]="'grid-template-' + renderBy +': repeat(' + itemsInOneFlow + ', minmax(0, 1fr));'" [ngClass]="gridContainerClass">
+<app-skelton-loader class="w-54" *ngIf="!metaDataLoaded && metaDataConfig.isDetailPage" height="253" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
+
+<div *ngIf="metaDataLoaded" class="grid-container" [style]="'grid-template-' + renderBy +': repeat(' + itemsInOneFlow + ', minmax(0, 1fr));'" [ngClass]="gridContainerClass">
     <div *ngFor="let data of data_dict | slice: 0: metaCountDisplay; let i = index" class="grid-item" [ngClass]="data.name ? '' : 'p-0'" [ngClass]="metaDataConfig.isDetailPage && !data.name && !isExpanded? 'meta-empty-box': ''" [ngStyle]="{'width': metaDataConfig.isDetailPage? detailPageGridItemWidth: ''}">
         <span *ngIf="data.name && !(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)" class="h-100 d-flex flex-column justify-content-between">
             <div *ngIf="data.value && !(['array', 'discount', 'dateRange', 'formatDate', 'formatCurrency', 'formatNumber', 'icons'].includes(data.pipe))" class="t-12 text-nowrap" [ngClass]="divItemClass" appEllipses placement="left">{{ data.value }}</div>

@@ -1,5 +1,6 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -39,13 +40,15 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   renderBy: string = 'columns';
   itemsInOneFlow: number = 2;
   isExpanded: boolean = false;
+  metaDataLoaded: boolean = false;
   detailPageGridItemWidth: string = 'calc((100%/4) - 2px)'
 
   constructor(
     private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService
+    private mixpanelService: MixpanelService,
+    private dataShare: DataShareService
     ) { }
 
   ngOnInit() {
@@ -66,13 +69,16 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.data && changes.data.currentValue && this.config) {
+      this.metaDataLoaded = false;
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
       this.setData();
     }
     if (changes.entityId && changes.entityId.currentValue && !changes.entityId.firstChange) {
+      this.metaDataLoaded = false;
       this.getMetaData();
     }
     if (changes.reloadMeta && changes.reloadMeta.currentValue) {
+      this.metaDataLoaded = false;
       this.getMetaData();
     }
   }
@@ -95,6 +101,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
     this.count = this.data_dict.length;
     this.metaCountDisplay =  this.data_dict.length < this.maxMetaCount ? this.data_dict.length : this.maxMetaCount;
+    this.metaDataLoaded = true;
+    this.dataShare.setLoaderState({ loading: false })
     this.cdr.detectChanges();
   }
 
@@ -139,6 +147,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
       
     } else {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85})
       this.metaDataConfig.mode = this.metaDataConfig.mode || 'light';
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
       this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
