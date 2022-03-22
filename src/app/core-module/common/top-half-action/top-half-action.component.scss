@@ -1,6 +1,6 @@
 @import 'voiro-color';
 
-.action a {
+.action a,.btn {
   &:hover {
     color: $white-color !important;
   }

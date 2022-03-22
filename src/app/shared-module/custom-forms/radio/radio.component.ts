@@ -1,4 +1,4 @@
-import { Component, Input, ViewChild, ElementRef, HostListener, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -10,7 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
 export class RadioComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-
+  @Output() public selectedOption = new EventEmitter<any>();
   options: any[];
   disabled: boolean = false;
   vertical = false;
@@ -56,6 +56,7 @@ export class RadioComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(option.id);
     }
+    this.selectedOption.emit(option);
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
   }

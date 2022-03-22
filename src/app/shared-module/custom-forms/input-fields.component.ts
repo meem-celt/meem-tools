@@ -10,6 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
+  @Output() public radioOption = new EventEmitter();
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() formName: string;

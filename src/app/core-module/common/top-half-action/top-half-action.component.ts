@@ -17,7 +17,10 @@ export class TopHalfActionComponent implements OnInit {
   activeUrl: string;
   urlId: string;
   icons: any;
-
+  show: boolean = false;
+  topHalfActionsConfig: any;
+  topHalfActions= [];
+  currentPageDetails: any;
   constructor(
     private router: Router,
     private dataShare: DataShareService,
@@ -55,13 +58,36 @@ export class TopHalfActionComponent implements OnInit {
         }
       }
     });
+
+    this.pageConfig.getButtonConfig('top-half-actions').subscribe((button: any) => {
+      if (button) {
+        let config = button.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
+        if (config.length > 0 && config[0].meta && config[0].meta.hasOwnProperty('values')) {
+          this.topHalfActionsConfig = config[0];
+          this.topHalfActions = config[0].meta['values'];
+        }
+      }
+    });
+    this.getCurrentPageDetails();
   }
+
+  getCurrentPageDetails(){
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.currentPageDetails = result;
+    });
+    
+  }
+  
 
   reconcilePane() {
     //open recon side pane in lead and goal detail page
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
   }
   
+  reattribute() {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId,'formName':this.topHalfActionsConfig.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane':true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '' });
+  }
+
   dynamicFunction(name: string) {
     this[name]();
   }

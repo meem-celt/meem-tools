@@ -985,4 +985,9 @@ export class ApiService {
   patchCreativeTracker(data, id): Observable<any> {
     return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
   }
+
+  getOrgAttributions(url,id): Observable<any> {
+    return this.http.get<any>(this.config.salesx + url + id + '/getAttributionOrgDetails/', { headers: new HttpHeaders() })
+  }
+
 }
