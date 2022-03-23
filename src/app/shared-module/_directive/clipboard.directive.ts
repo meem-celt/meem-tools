@@ -9,6 +9,7 @@ export class ClipboardDirective {
   tooltip: HTMLElement;
 
   @Input("clipboard") payload: string;
+  @Input() darkMode: boolean = true;
 
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.clipboard) { this.show(); }
@@ -41,6 +42,7 @@ export class ClipboardDirective {
     this.renderer.addClass(this.clipboard, 'ml-1');
     this.renderer.addClass(this.clipboard, 'cursor');
     this.renderer.addClass(this.clipboard, 'icon3-clipboard');
+    this.renderer.addClass(this.clipboard, 'cg-color');
 
     this.clipboard.addEventListener('mouseenter', () => {
       const tooltips = Array.from(document.getElementsByClassName('tooltip'));
@@ -91,6 +93,17 @@ export class ClipboardDirective {
     document.addEventListener("copy", listener, false)
     document.execCommand("copy");
     document.removeEventListener("copy", listener, false);
+    this.renderer.removeClass(this.clipboard, 'cg-color');
+
+    // Set post-copy color.
+    if (this.darkMode) {
+      this.renderer.addClass(this.clipboard, 'w-color');
+    } else {
+      this.renderer.addClass(this.clipboard, 'pb-color');
+    }
     this.renderer.setProperty(this.tooltip, 'textContent', 'Copied!');
+
+    const childPos = this.clipboard.offsetLeft;
+    this.renderer.setStyle(this.tooltip, 'left',  childPos - 20 + 'px');
   }
 }
