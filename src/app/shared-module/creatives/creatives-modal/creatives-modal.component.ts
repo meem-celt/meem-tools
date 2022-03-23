@@ -1,6 +1,6 @@
 import { Component, Input } from '@angular/core';
 import { FormArray } from '@angular/forms';
-import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
@@ -18,8 +18,8 @@ export class CreativesModalComponent {
   @Input() id: string;
   @Input() isDatatable = false;
   @Input() hideImport = false;
+  @Input() creativeType: string;
   urlId: string;
-  modalRef: BsModalRef;
   files = [];
   creativeIds = [];
   activeFileIndex: number = 0;
@@ -32,9 +32,7 @@ export class CreativesModalComponent {
   overallForm = new FormArray([]);
   formFields = [];
 
-  /* Subscription */
-  pageReloadSubscribe: Subscription;
-
+  reloadSubscription: Subscription;
   creativeFileFormats: any;
   modalLoaded = false;
   tabConfig: any;
@@ -46,17 +44,15 @@ export class CreativesModalComponent {
     private modalService: BsModalService,
     private route: ActivatedRoute,
     private creativesService: CreativesService
-  ) {
-    // this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {
-    //   if (result && !this.initialLoad) {
-    //     this.loadForm(this.formGroupName);
-    //   }
-    // });
-  }
+  ) { }
 
   ngOnInit(): void {
-    if (!this.isDatatable) {
-      this.dataShare.setLoaderState({ loading: true });
+    if (this.isDatatable) {
+      this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
+        if (result) {
+          this.changeTab('Upload new');
+        }
+      });
     }
     this.route.params.subscribe(params => {
       if ('id' in params) {
@@ -71,15 +67,11 @@ export class CreativesModalComponent {
     }
   }
 
-  resetVariables() {
-    this.files = [];
-    this.creativeIds = [];
-    this.activeFileIndex = 0;
-    this.overallForm = new FormArray([]);
-    this.formFields = [];
-  }
-
   getTabConfig(tab: string) {
+    this.modalLoaded = false;
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: true });
+    }
     this.service.getTabConfiguration(tab).subscribe((result) => {
       if (Array.isArray(result) && result.length > 0) {
         this.tabConfig = result[0];
@@ -87,19 +79,24 @@ export class CreativesModalComponent {
           image: this.tabConfig['meta']['creativeFileFormats']['image'],
           video: this.tabConfig['meta']['creativeFileFormats']['video']
         };
-        this.loadForm();
+        if (this.files.length != 0) {
+          if (this.selectedTab == 'Creatives repository') {
+            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
+              this.service.getBaseURL('creatives/creative/?depth=1&advertiser=' + goalResult.results[0]['lineItem']['lead']['advertiser'] + '&brand=' + goalResult.results[0]['lineItem']['lead']['brand']).subscribe(result => {
+                this.loadExistingCreatives(result.results);
+              });
+            });
+          } else if (this.isDatatable) {
+            this.service.getCreatives(this.urlId).toPromise().then(result => {
+              this.loadExistingCreatives(result.results);
+            });
+          } else if (this.id) {
+            this.service.getCreative(this.id).subscribe(result => {
+              this.loadExistingCreatives([].push(result));
+            });
+          }
+        }
       }
-    });
-  }
-
-  loadForm() {
-    this.resetVariables();
-    this.modalLoaded = false;
-    if (!this.isDatatable) {
-      this.dataShare.setLoaderState({ loading: true });
-    }
-    this.service.getCreatives(this.urlId).toPromise().then(result => {
-      this.loadExistingCreatives(result.results);
     });
   }
 
@@ -288,6 +285,8 @@ export class CreativesModalComponent {
   ngOnDestroy() {
     this.modalService.hide(12);
     this.dataShare.closeDialogBox();
-    // this.pageReloadSubscribe.unsubscribe();
+    if (this.reloadSubscription) {
+      this.reloadSubscription.unsubscribe();
+    }
   }
 }
