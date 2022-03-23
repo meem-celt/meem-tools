@@ -35,10 +35,9 @@ export class FormatNumberCommasPipe implements PipeTransform {
     switch(type) {
       case 'currency':
         const currency = options?.currency || this.currencyPrefix;
-        currencySymbol = getCurrencySymbol(options?.currency,'narrow');
+        currencySymbol = getCurrencySymbol(currency,'narrow');
 
         if(currency == "INR") {
-          currencySymbol = getCurrencySymbol('INR','narrow');
           formattedValue = this.util.getcommaSeparatedNumber(value, 'en-IN');
         } else {
           formattedValue = this.util.getcommaSeparatedNumber(value, this.numberLocale);
