@@ -171,6 +171,7 @@ import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.
 import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
+import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -320,6 +321,7 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     ChartDetailsComponent,
     StackBarChartComponent,
     FormatDatePipe,
+    FormatNumberCommasPipe
   ],
   imports: [
     CommonModule,
@@ -408,6 +410,8 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     CreativesFooterComponent,
     CreativesEmptyStateComponent,
     FormatDatePipe,
+    FormatDatePipe,
+    FormatNumberCommasPipe
   ],
   providers: [
     FormatNumberPipe,

@@ -6,7 +6,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { DatePipe } from '@angular/common';
-
+import { UtilsService } from 'src/app/_services/utils.service';
+​
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
@@ -36,13 +37,18 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   cellRef: ElementRef;
   reference_period;
   contentTypeValue;
+  currency: string = '';
+  rate: number;
+  quantity: number;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
     private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
     private datePipe: FormatDatePipe,
-    private timePipe: FormatTimePipe) { }
+    private timePipe: FormatTimePipe,
+    private util: UtilsService
+    ) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.changedData) {
@@ -94,6 +100,17 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (this.rowIndex >= 0 && this.cellColumn && this.cellColumn.columnType &&
       this.cellColumn.columnType === 'rawTextMultivalues' && this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
       this.contentTypeValue = this.changedData[this.rowIndex];
+    }
+    if(this.cellColumn?.meta?.currencyLookup) {
+      this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
+    }
+    if(this.cellColumn?.columnType==='rateByQuantity') {
+      if(this.cellColumn?.meta?.quantityLookup) {
+        this.quantity = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.quantityLookup,this.changedData[this.rowIndex]);
+      }
+      if(this.cellColumn?.meta?.rateLookup) {
+        this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup,this.changedData[this.rowIndex]);
+      }
     }
   }
 

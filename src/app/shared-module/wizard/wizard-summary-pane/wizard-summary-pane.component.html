@@ -9,7 +9,7 @@
                 <span class="t-14 w-color item-name">{{ summaryName }}</span>
             </div>
         </div>
-        <app-meta-data-grid [data_dict]="metaData" [mode]="'dark'"></app-meta-data-grid>
+        <app-meta-data-grid [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="'LineItemWizardSummary'"></app-meta-data-grid>
         <div *ngIf="lineItemCount" class="pane-tabs">
             <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
                 <span class="cursor active">Targeting ({{ lineItemCount }})</span>
