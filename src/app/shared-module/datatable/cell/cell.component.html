@@ -97,9 +97,7 @@
         <div class="d-flex flex-row align-items-center mt-1 mx-1">
             <span [ngClass]="endAction ? 'end-date' : ''" [innerHTML]="cellValue | iconHtml : 'ic-14 d-color'"
                 *ngIf="cellValue"></span>
-            <span class="ml-1" placement="bottom" container="body"
-            [tooltip]="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
-                cellColumn.value['lookUpColumn']['columnType'] === 'toolTip' ? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] : ''">
+            <span class="ml-1" placement="bottom" container="body" [tooltip]="checkForTooltip(cellColumn)">
             {{ cellValue ? (cellValue.toLowerCase() | titlecase) : '-' }}</span>
         </div>
     </span>
