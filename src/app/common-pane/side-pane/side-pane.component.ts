@@ -414,6 +414,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   closeNav(id = null) {
     this.closed.emit(true);
+    let noRedirection = false;
+    if (this.formMeta && this.formMeta.hasOwnProperty('noRedirectUrlCheck')) {
+      this.formMeta['noRedirectUrlCheck'].forEach(ele => {
+        this.router.url.includes(ele) ? noRedirection = true : '';
+      });
+    }
     if (this.id) {
       if (this.isActionItemPane) {
         this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
@@ -436,8 +442,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
       // If upload component is there, redirection has to happen after documents are uploaded.
       if (this.hasUploadComponent) {
         if (this.isSavePressed && this.saved) {
-          if (this.formMeta && this.formMeta['redirectUrl']) {
-            this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id });
+          if (noRedirection) {
+            this.dataShare.toggleAddState({ 'isOpened': false });
+            this.formMeta['reloadTab'] ? this.dataShare.setTabReload(this.formMeta['reloadTab']) : '';
+            this.dataShare.setLoaderState({ loading: false });
+          } else if (this.formMeta && this.formMeta['redirectUrl']) {
+            this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection });
           } else {
             this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id });
           }
