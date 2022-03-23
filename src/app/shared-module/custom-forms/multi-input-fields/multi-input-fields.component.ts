@@ -30,6 +30,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.array = this.form.get(this.fields.key) as FormArray;
         this.formLoaded = true;
         this.addItem();
+        if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 1) {
+          for (let i = 1; i < this.form.controls[this.fields.key].value.length; i++) {
+            this.addItem();
+          }
+        }
       }
     });
   }

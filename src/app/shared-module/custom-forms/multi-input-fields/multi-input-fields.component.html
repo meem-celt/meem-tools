@@ -1,9 +1,8 @@
 <div *ngIf="formLoaded" [formGroup]="form">
     <div *ngFor="let a of form.get(fields.key)['controls']; let i = index" [formArrayName]="fields.key">
         <div [formGroupName]="i">
-            <div class="row d-flex align-items-center">
-                <app-input-fields class="col-3 mb-0" *ngFor="let field of formFields" [fields]="field" [form]="a">
-                </app-input-fields>
+            <div class="row m-0 d-flex justify-content-between align-items-center">
+                <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
                 <div class="hover-options-text ml-4 cursor" (click)="deleteItem(i)">
                     <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
                 </div>

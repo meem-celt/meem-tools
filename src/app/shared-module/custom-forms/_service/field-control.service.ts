@@ -450,6 +450,11 @@ export class FieldControlService {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
+          case (InputFieldConfig.multiInputFields):
+            if (field['value'] !== undefined) {
+              formGroup.controls[field['key']].setValue(field['value']);
+            }
+            break;
           default:
             formGroup.controls[field['key']].setValue(field['value']);
             break;
@@ -547,6 +552,30 @@ export class FieldControlService {
                 }
               }
             } else {
+              values[field['key']] = formValue[field['key']];
+            }
+          }
+          break;
+        case (InputFieldConfig.multiInputFields):
+          if (formValue[field['key']] !== undefined) {
+            let save = false;
+            let allValues = formValue[field['key']].map(el => {
+              let row = false;
+              for (let i = 0; i < Object.keys(el).length; i++) {
+                if (el[Object.keys(el)[i]]) {
+                  row = true;
+                  break;
+                }
+              }
+              return row;
+            });
+            for (let i = 0; i < allValues.length; i++) {
+              if (allValues[i]) {
+                save = true;
+                break;
+              }
+            }
+            if (save) {
               values[field['key']] = formValue[field['key']];
             }
           }
@@ -665,6 +694,30 @@ export class FieldControlService {
             }
           } else {
             values[field['key']] = formValue[field['key']];
+          }
+          break;
+        case (InputFieldConfig.multiInputFields):
+          if (formValue[field['key']] !== undefined) {
+            let save = false;
+            let allValues = formValue[field['key']].map(el => {
+              let row = false;
+              for (let i = 0; i < Object.keys(el).length; i++) {
+                if (el[Object.keys(el)[i]]) {
+                  row = true;
+                  break;
+                }
+              }
+              return row;
+            });
+            for (let i = 0; i < allValues.length; i++) {
+              if (allValues[i]) {
+                save = true;
+                break;
+              }
+            }
+            if (save) {
+              values[field['key']] = formValue[field['key']];
+            }
           }
           break;
         default:
