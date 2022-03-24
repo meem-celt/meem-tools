@@ -20,17 +20,4 @@
             No results found
         </div>
     </div>
-    <div class="position-absolute d-flex justify-content-end menus">
-        <span *ngIf="cardData.card_type_name != 'A2V' || expanded" class="d-inline-flex mb-2" 
-            (clickOutside)="searchInput = (searchValue.length !== 0)">
-            <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
-                [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
-            <span *ngIf="searchInput" class="pl-1 position-relative">
-                <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor position-absolute" 
-                    (click)="searchValue = ''; onSearchValueChanges('')"></span>
-                <input class="material-text-field w-color" type="text" placeholder="Search"
-                    (ngModelChange)="onSearchValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus />
-            </span>
-        </span>
-    </div>
 </div>

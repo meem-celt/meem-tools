@@ -16,16 +16,6 @@
     }
 }
 
-.menus {
-    top: -33px;
-    right: 97px;
-}
-
-.search-cross {
-    top: 5px;
-    right: 0;
-}
-
 .overflow-y-auto {
     &::-webkit-scrollbar-track {
         background-color: $dashboard-footer-bg;

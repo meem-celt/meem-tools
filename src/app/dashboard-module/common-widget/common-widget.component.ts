@@ -1,4 +1,6 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Subject, Subscription } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 
 @Component({
   selector: 'dashboard-common-widget',
@@ -34,10 +36,17 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   paramsChanged = 0;
   globalFilterMixpanel = [];
   download = 0;
+  searchSubject: Subject<string> = new Subject();
+  searchSubscription: Subscription;
+  searchInput = false;
+  searchValue = '';
 
   constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
+    this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchValue = searchTextValue;
+    });
     this.height = (this.cardData.height * 108) - 20;
     this.chartType = this.cardData.chart_type_name;
     if (this.cardData.colors) {
@@ -159,6 +168,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   expand() {
+    this.searchValue = '';
+    this.searchInput = false;
     this.expandEmit.emit(true);
     if (this.expanded) {
       this.height = (this.cardData.height * 108) - 20;
@@ -172,5 +183,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   emitFunction(name: string, event: boolean) {
     this[name] = event;
     this.cdr.detectChanges();
+  }
+
+  onSearchValueChanges(event: any) {
+    this.searchSubject.next(event);
   }
 }

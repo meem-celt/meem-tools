@@ -721,7 +721,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       link.setAttribute('download', this.cardData.title + '.csv');
       link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
       this.utilService.clearToast();
-      this.utilService.setToast(this.cardData.title + ' downloaded succesfully', 'success');
+      this.utilService.setToast(this.cardData.title + ' downloaded successfully', 'success');
     });
   }
 

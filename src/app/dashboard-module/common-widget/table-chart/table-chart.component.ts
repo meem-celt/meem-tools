@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { Subject, Subscription } from 'rxjs';
-import { debounceTime } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -22,6 +21,7 @@ export class TableChartComponent implements OnChanges, OnDestroy {
   @Input() globalFilterMixpanel: any;
   @Input() expanded: boolean;
   @Input() download: number;
+  @Input() searchValue: string;
   newLoad = true;
   resultArrived = false;
   resultEmpty = false;
@@ -30,12 +30,8 @@ export class TableChartComponent implements OnChanges, OnDestroy {
   height: number;
   offset: number;
   limit: number;
-  searchSubject: Subject<string> = new Subject();
   dataSubscription: Subscription;
   downloadSubscription: Subscription;
-  searchSubscription: Subscription;
-  searchInput = false;
-  searchValue = '';
   dimension_filters: any[];
 
   // Mixpanel
@@ -50,12 +46,6 @@ export class TableChartComponent implements OnChanges, OnDestroy {
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
-    this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchValue = searchTextValue;
-      this.tableValue = [];
-      this.offset = 0;
-      this.getData(true);
-    });
     if (changes.expanded) {
       this.expanded = changes.expanded.currentValue;
       this.limit = this.expanded ? 30 : 15;
@@ -64,8 +54,6 @@ export class TableChartComponent implements OnChanges, OnDestroy {
         this.newLoad = true;
         this.tableValue = [];
         this.offset = 0;
-        this.searchValue = '';
-        this.searchInput = false;
         this.getData();
       }
     }
@@ -82,12 +70,16 @@ export class TableChartComponent implements OnChanges, OnDestroy {
       this.newLoad = true;
       this.tableValue = [];
       this.offset = 0;
-      this.searchValue = '';
-      this.searchInput = false;
       this.getData();
     }
     if (changes.download && !changes.download.firstChange) {
       this.downloadFile();
+    }
+    if (changes.searchValue && !changes.searchValue.firstChange && changes.searchValue.previousValue != changes.searchValue.currentValue && !changes.expanded) {
+      this.searchValue = changes.searchValue.currentValue;
+      this.tableValue = [];
+      this.offset = 0;
+      this.getData(true);
     }
   }
 
@@ -242,7 +234,7 @@ export class TableChartComponent implements OnChanges, OnDestroy {
         ...tableValue.map(item => {
           let output = [];
           output.push(item[this.cardData.dimension]);
-          this.cardData.metrics.forEach((el: any) => output.push(item[el.key + '__sum']));
+          this.cardData.metrics.forEach((el: any) => output.push(item[el.key + '__sum'].toString()));
           return output;
         })
       ].map(e => e.join(",")).join("\n");
@@ -256,10 +248,6 @@ export class TableChartComponent implements OnChanges, OnDestroy {
       this.utilService.clearToast();
       this.utilService.setToast(this.cardData.title + ' downloaded successfully', 'success');
     });
-  }
-
-  onSearchValueChanges(event: any) {
-    this.searchSubject.next(event);
   }
 
   // Function for Mixpanel Tracking
