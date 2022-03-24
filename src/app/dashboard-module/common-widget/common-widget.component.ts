@@ -33,6 +33,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   };
   paramsChanged = 0;
   globalFilterMixpanel = [];
+  download = 0;
 
   constructor(private cdr: ChangeDetectorRef) { }
 
@@ -99,13 +100,12 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         rangeParam[this.globalFilter['time']['label'] + 'Range'] = this.globalFilter[this.globalFilter['time']['label'] + 'Range'];
         this.globalFilterMixpanel.push(rangeParam);
         this.params.report_parameters.dimension_filters = [];
+        let dimension_filter = {
+          'filters': []
+        };
         Object.keys(this.globalFilter).forEach(key => {
           if (key != 'time' && key != (this.globalFilter['time']['label'] + 'Range')) {
             if (this.globalFilter[key] && this.globalFilter[key].length > 0) {
-              let dimension_filter = {
-                'filters': [],
-                'operator_string': 'or'
-              };
               let dimensionParamValue = '';
               let values = [];
               this.globalFilter[key].forEach((value: any) => {
@@ -123,10 +123,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
               let dimensionParam = {};
               dimensionParam[dimensionKey[dimensionKey.length - 1]] = dimensionParamValue;
               this.globalFilterMixpanel.push(dimensionParam);
-              this.params.report_parameters.dimension_filters.push(dimension_filter);
             }
           }
         });
+        this.params.report_parameters.dimension_filters.push(dimension_filter);
         if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
           Object.assign(this.params.report_parameters, {
             'order_by': [

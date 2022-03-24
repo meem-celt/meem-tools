@@ -11,9 +11,10 @@
                     <span class="t-10 cg-color">{{ metric.name }}</span>
                 </div>
             </div>
-            <a *ngIf="['Line', 'Bar', 'Combine', 'Table'].includes(chartType)" class="cursor" (click)="expand()">
-                <span class="ic-16 l-color mx-2" [ngClass]="expanded ? 'icon2-collapse' : 'icon2-expand'"></span>
-            </a>
+            <div *ngIf="['Line', 'Bar', 'Combine', 'Table'].includes(chartType)" class="d-flex">
+                <span class="icon2-download ic-16 l-color mr-3 cursor" (click)="download = download + 1"></span>
+                <span class="ic-16 l-color mx-2 cursor" [ngClass]="expanded ? 'icon2-collapse' : 'icon2-expand'" (click)="expand()"></span>
+            </div>
         </div>
     </div>
     <div *ngIf="chartMetrics.length > 1 && legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
@@ -35,9 +36,9 @@
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-scorecard-chart>
         <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [cardData]="cardData" 
-            (expandEmit)="expandEmit.emit(true)" (loadedEvent)="emitFunction('initialLoad', $event)" 
+            (expandEmit)="expandEmit.emit(true)" (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
-            [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params" 
+            [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-line-bar-chart>
         <dashboard-donut-pie-chart *ngSwitchCase="['Donut', 'Pie'].includes(chartType)" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
@@ -45,7 +46,7 @@
             [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-donut-pie-chart>
         <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
-            (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" 
+            (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
             [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-table-chart>
         <dashboard-custom-chart *ngSwitchCase="chartType == 'Custom'" [cardData]="cardData" 
             (expandEmit)="expand()"></dashboard-custom-chart>
