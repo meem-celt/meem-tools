@@ -705,7 +705,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
           } else {
             output.push(format(new Date(el['year']), "yyyy"));
           }
-          this.cardData.metrics.forEach((el: any) => output.push(el[el.key + '__sum']));
+          this.cardData.metrics.forEach((metric: any) => output.push(el[metric.key + '__sum']));
           responseData.push(output);
         });
       }
