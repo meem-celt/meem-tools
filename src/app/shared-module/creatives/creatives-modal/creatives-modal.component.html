@@ -1,50 +1,56 @@
 <div class="creatives-modal bw-color">
-    <app-skelton-loader *ngIf="isDatatable && !modalLoaded" mClass="h-100" backgroundAnimationColor="#E5E7EF">
-    </app-skelton-loader>
-    <ng-container *ngIf="!isDatatable || modalLoaded">
-        <div *ngIf="!isDatatable" class="header">
-            <h4 class="sbh-14 d-color pull-left">Creatives</h4>
-            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
-                <span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
-            </button>
-        </div>
-        <div *ngIf="tabs.length > 1" class="row m-0 pane-tabs">
-            <div *ngFor="let paneTab of tabs" [ngClass]="paneTab === selectedTab ? 'active': 'cove-gray-color'"
-                (click)="changeTab(paneTab)"
-                class="pane-tab">{{ paneTab }}</div>
-        </div>
-        <div [ngClass]="!isDatatable ? 'has-header' : 'h-100'" class="row m-0">
-            <div class="col-3 h-100 p-0">
-                <creatives-search></creatives-search>
-                <creatives-list
-                    [files]="files"
-                    [overallForm]="overallForm"
-                    [creativeIds]="creativeIds"
-                    [activeFileIndex]="activeFileIndex"
-                    (fileIndexChanged)="handleFileIndexChanged($event)"
-                    [form]="overallForm.controls[activeFileIndex]"
-                ></creatives-list>
-                <creatives-links [hide]="selectedTab == 'Creatives repository' || id" [isDatatable]="isDatatable" 
-                    [creativeFileFormats]="creativeFileFormats" (createNewBlock)="handleCreativeAdd($event)"></creatives-links>
+    <ng-container *ngIf="modalLoaded; else notLoaded">
+        <ng-container *ngIf="!isDatatable || files.length > 0; else empty">
+            <div *ngIf="!isDatatable" class="header">
+                <h4 class="sbh-14 d-color pull-left">Creatives</h4>
+                <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                    <span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
+                </button>
             </div>
-            <div class="col-9 h-100 p-0">
-                <creatives-wizard-tab
-                    [tabConfig]="tabConfig"
-                    [hide]="hide"
-                    [resetToMainTab]="resetToMainTab"
-                    [formFields]="formFields"
-                    [files]="files"
-                    [activeFileIndex]="activeFileIndex"
-                    [form]="overallForm.controls[activeFileIndex]"
-                ></creatives-wizard-tab>
-                <creatives-footer 
-                    [form]="overallForm.controls[activeFileIndex]"
-                    [files]="files"
-                    [activeFileIndex]="activeFileIndex"
-                    (submit)="handleFormSubmit()"
-                    (close)="closeModal()"
-                ></creatives-footer>
+            <div *ngIf="tabs.length > 1" class="row m-0 pane-tabs">
+                <div *ngFor="let paneTab of tabs" [ngClass]="paneTab === selectedTab ? 'active': 'cove-gray-color'"
+                    (click)="changeTab(paneTab)"
+                    class="pane-tab">{{ paneTab }}</div>
             </div>
-        </div>
+            <div [ngClass]="!isDatatable ? 'has-header' : 'h-100'" class="row m-0">
+                <div class="col-3 h-100 p-0">
+                    <creatives-search></creatives-search>
+                    <creatives-list
+                        [files]="files"
+                        [overallForm]="overallForm"
+                        [creativeIds]="creativeIds"
+                        [activeFileIndex]="activeFileIndex"
+                        (fileIndexChanged)="handleFileIndexChanged($event)"
+                        [form]="overallForm.controls[activeFileIndex]"
+                    ></creatives-list>
+                    <creatives-links [hide]="selectedTab == 'Creatives repository' || id" [isDatatable]="isDatatable" 
+                        [creativeFileFormats]="creativeFileFormats" (createNewBlock)="handleCreativeAdd($event)"></creatives-links>
+                </div>
+                <div class="col-9 h-100 p-0">
+                    <creatives-wizard-tab
+                        [tabConfig]="tabConfig"
+                        [hide]="hide"
+                        [resetToMainTab]="resetToMainTab"
+                        [formFields]="formFields"
+                        [files]="files"
+                        [activeFileIndex]="activeFileIndex"
+                        [form]="overallForm.controls[activeFileIndex]"
+                    ></creatives-wizard-tab>
+                    <creatives-footer 
+                        [form]="overallForm.controls[activeFileIndex]"
+                        [files]="files"
+                        [activeFileIndex]="activeFileIndex"
+                        (submit)="handleFormSubmit()"
+                        (close)="closeModal()"
+                    ></creatives-footer>
+                </div>
+            </div>
+        </ng-container>
     </ng-container>
+    <ng-template #notLoaded>
+        <app-skelton-loader mClass="h-100" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+    </ng-template>
+    <ng-template #empty>
+        <creatives-empty-state [overall]="true"></creatives-empty-state>
+    </ng-template>
 </div>
