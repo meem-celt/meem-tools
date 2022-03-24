@@ -1,14 +1,8 @@
-<div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!ticketFormLoaded">
-  <div class="d-flex text-center align-items-center flex-column">
-    <span class="spinner-border text-primary align-middle"></span>
-    <span class="p-3 t-12 ts6 d-color ">Fetching Ticket Details</span>
-  </div>
-</div>
-<div class="mx-4" *ngIf="ticketFormLoaded">
+<div class="mx-4">
   <div class="row m-0 mt-1 d-flex justify-content-end">
     <span class="status-badge">{{ status }}</span>
   </div>
-  <app-meta-data-grid [data_dict]="data_dict"></app-meta-data-grid>
+  <app-meta-data-grid [entityId]="ticketId" [componentName]="'TicketPaneSummary'"></app-meta-data-grid>
   <div class="pane-tabs">
     <div *appPageComponentAction="'ticketsTimeline'" class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
       <span class="cursor active " (click)="subTab=0">Timeline</span>

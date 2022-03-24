@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -9,36 +9,17 @@ import { Router } from '@angular/router';
   templateUrl: './ticket-pane.component.html',
   styleUrls: ['./ticket-pane.component.scss']
 })
-export class TicketPaneComponent implements OnInit {
+export class TicketPaneComponent{
 
   @Input() ticketName;
   @Input() ticketId;
   @Input() status;
   
-  data_dict = [];
   count = 0;
   metaCountDisplay = 6;
-
-  ticketFormLoaded = false;
   subTab = 0;
 
   constructor(private service: ApiService, private dataShare:DataShareService, private router: Router) { }
-
-  ngOnInit(): void {
-    this.getData();
-  }
-
-  getData() {
-    this.service.getTicketMetadata(this.ticketId).subscribe(result => {
-      this.ticketFormLoaded = true;
-      this.data_dict = result.filter(el => el.name !== 'Associations');
-      this.data_dict.push({});
-      this.count = Object.keys(this.data_dict).length;
-      this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
-    },
-    error => {this.data_dict = [];
-    });
-  }
 
   getTitleCase(string) {
     return Utility.getTitleCase(string);
