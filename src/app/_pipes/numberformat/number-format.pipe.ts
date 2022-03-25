@@ -25,7 +25,7 @@ export class NumberFormatPipe implements PipeTransform {
 
 
   transform(number: number, digits= 0): any {
-    const formattedNumber = NumberFormat.nFormatter(number, digits, this.locale);
+    const formattedNumber = NumberFormat.nFormatter(Number.isNaN(Number(number)) ? 0 : number , digits, this.locale);
     return formattedNumber['value'] + ' ' + formattedNumber['symbol'];
   }
 

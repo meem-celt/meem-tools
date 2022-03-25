@@ -17,7 +17,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   @Output() public cancelTrigger = new EventEmitter<any>();
   isGoalStateOpen = true;
   isReconOptionsStateOpen = true;
-  metaData = [];
+  metaData: any;
   @Input() pageId;
   @Input() goalReconData;
   form_name = 'Goal Details Recon Revenue';
@@ -39,6 +39,9 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   subCampaignData;
   billableMetric;
   reconOptionsFormLoad = false;
+  metaDataConfig = {
+    templateColumns: 3
+  }
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
     private cdr: ChangeDetectorRef, private utilService: UtilsService) {
@@ -51,9 +54,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.pageId && changes.pageId.currentValue) {
-      this.getMetaData(this.pageId);
-    }
     if (changes.goalReconData && changes.goalReconData.currentValue) {
       this.locked = changes.goalReconData.currentValue.isRORevenueValueLocked;
       this.subCampaignLength = changes.goalReconData.currentValue.subCampaign.length;
@@ -154,31 +154,6 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
 
   toggleChevronForRecon($event) {
     this.isReconOptionsStateOpen = $event;
-  }
-
-  getMetaData(id) {
-    this.service.getgoalMetadata(id).subscribe(result => {
-      result.forEach(element => {
-        if (element.name === 'Quantity Type' || element.name === 'Cost Type' ||
-          element.name === 'Metric' || element.name === 'Goal Type' || element.name === 'Rate') {
-          this.metaData.push(element);
-        }
-        if (element.name === 'START-END') {
-          this.metaData.push(element);
-          this.monthRange = element.value;
-          if (this.monthRange) {
-            let startDate = new Date(this.monthRange.split('-')[0]);
-            let endDate = new Date(this.monthRange.split('-')[1]);
-            let differenceBtwMonths = (startDate.getTime() - endDate.getTime()) / 1000;
-            differenceBtwMonths /= (60 * 60 * 24 * 7 * 4);
-          }
-        }
-      });
-    },
-      error => {
-        this.metaData = [];
-        // this.count = 0;
-      });
   }
 
   onSubmit() {

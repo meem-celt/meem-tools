@@ -990,4 +990,8 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/ticket/autocreate/', data, { headers: this.headers });
   }
 
+  getMetaData(entityUrl, id, params): Observable<any> {
+    return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
+  }
+
 }
