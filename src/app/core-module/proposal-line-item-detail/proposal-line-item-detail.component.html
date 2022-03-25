@@ -16,10 +16,9 @@
   
       
       <div class="d-flex w-100 meta-delivery-comp">
-        <app-skelton-loader class="w-54" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-        <metadata [data_dict]="data_dict" *ngIf="!expandDeliveryStatus && metaDataLoaded" (elementCount)=setElementCount($event) (expandEvent)="onExpandMetadata($event)"
-            [ngClass]="expandMetaData? Utility.calculateMetadataTableWidth(count): 'w-54 mr-2'"></metadata>
-        <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal__proposalLineItem'" (expandEvent)="onExpandDeliveryStatus($event)"
+            <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'ProposalLIDetailComponent'" [metaDataConfig]="metaDataConfig"
+            (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? Utility.calculateMetadataTableWidth(count): 'w-54 mr-2'"></app-meta-data-grid>
+            <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal__proposalLineItem'" (expandEvent)="onExpandDeliveryStatus($event)"
           [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
       </div>
     </div>

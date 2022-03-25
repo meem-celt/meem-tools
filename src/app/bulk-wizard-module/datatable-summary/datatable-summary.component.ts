@@ -14,7 +14,6 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   @Input() submit: any;
   @Input() meta: any;
 
-  summaryKeys: [];
   data: any = [];
   overallData: any;
   height = '600px';
@@ -23,6 +22,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   activeDTTabData: any;
   bulkOperationType: string;
   initialLoad = true;
+  componentName: string = '';
 
   constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
     this.setBulkOperationType();
@@ -46,7 +46,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.summaryKeys = this.meta[this.bulkOperationType == 'Goal' ? 'goals' : 'proposalLineItems']['summaryKeys'];
+    this.componentName = this.meta[this.bulkOperationType == 'Goal' ? 'goals' : 'proposalLineItems']['componentName'];
     this.isValid.emit(true);
     setTimeout(() => {
       if (window.innerHeight) {
