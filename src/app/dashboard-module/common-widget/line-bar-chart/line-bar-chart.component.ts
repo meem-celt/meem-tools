@@ -659,6 +659,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         ...responseHeader,
         ...this.chartMetrics.map((el: any) => el.name)
       ];
+      if (!this.dimensionAxis) {
+        overallData.reverse();
+      }
       let responseData = [];
       if (this.dimensionGraph) {
         let dataTitle = [];
