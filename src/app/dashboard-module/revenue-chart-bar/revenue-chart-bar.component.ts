@@ -17,7 +17,7 @@ import { toDate, startOfYear, isSameYear } from 'date-fns';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
-import { DashboardUtilService } from '../dashboard-util.service';
+import { DashboardUtilService } from '../../_services/dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-chart-bar',

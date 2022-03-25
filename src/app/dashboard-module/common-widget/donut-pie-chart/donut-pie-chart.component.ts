@@ -148,17 +148,18 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+      if (this.dimensionGraph) {
+        result = result.filter((row: any) => row[this.cardData.dimension] !== null);
+      }
       if (result.length > 0) {
         let allArray = [];
         if (this.dimensionGraph) {
           result.forEach((row: any) => {
-            if (row[this.cardData.dimension] !== null) {
-              let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
-              this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
-              this.values[row[this.cardData.dimension]] = value;
-              allArray.push(value);
-              this.total += value;
-            }
+            let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
+            this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
+            this.values[row[this.cardData.dimension]] = value;
+            allArray.push(value);
+            this.total += value;
           });
         } else {
           result = result[0];
