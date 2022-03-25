@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -21,7 +21,8 @@ import { DashboardUtilService } from '../../dashboard-util.service';
   selector: 'app-revenue-bar-daily',
   templateUrl: './revenue-bar-daily.component.html',
   styleUrls: ['./revenue-bar-daily.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  animations: [topHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueBarDailyComponent {
 
@@ -986,10 +987,10 @@ export class RevenueBarDailyComponent {
         this.resultArrived = true;
         this.initialLoad = true;
         this.isResultArrived.emit(selectedParams);
-        this.cdr.detectChanges();
       }
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     });
   }
 

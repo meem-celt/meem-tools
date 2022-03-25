@@ -29,14 +29,8 @@
       </div>
     </div>
 
-    <div class="ml-2 grid-container">
-      <div class="grid-item" *ngFor="let data of meta" [ngClass]="data.name ? '': 'p-0'">
-        <div class="t-12 d-color" *ngIf="!data.value">-</div>
-        <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
-        <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
-      <div *ngIf="!data.name && !data.value" class="meta-empty-box-white w-100 h-100"></div>
-      </div>
-    </div>
+    <app-meta-data-grid [entityId]="id" [componentName]="'GoalPaneSummary'"></app-meta-data-grid>
+
     <div class="pane-tabs">
       <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
         <span class="cursor active">Targeting ({{ goalSummaryCount }})</span>

@@ -1,45 +1,42 @@
-import { Component, ViewChild, Input } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
-import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
+import { Component, Input } from '@angular/core';
+import { FormArray } from '@angular/forms';
+import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
-import { ActivatedRoute, Router } from '@angular/router';
-import { Utility } from 'src/app/_helper/utils';
+import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
+
 @Component({
   selector: 'creatives-modal',
   templateUrl: './creatives-modal.component.html',
   styleUrls: ['./creatives-modal.component.scss']
 })
 export class CreativesModalComponent {
-
-  @Input() showHeader: boolean = false;
-  @Input() urlId: string = '';
-
-  modalRef: BsModalRef;
-
-  /* Creatives Modal Variables */
-  dataTableHeight: string;
+  @Input() name: string;
+  @Input() id: string;
+  @Input() isDatatable = false;
+  @Input() hideImport = false;
+  @Input() creativeType: string;
+  urlId: string;
   files = [];
   creativeIds = [];
   activeFileIndex: number = 0;
   hide: boolean = false;
-  tabs = [];
+  tabs = ['Upload new'];
+  selectedTab: string;
   resetToMainTab: boolean = false;
 
   /* Form Variables */
   overallForm = new FormArray([]);
   formFields = [];
-  formGroupName = "createAd";
 
-  /* Subscription */
-  pageReloadSubscribe: Subscription;
-  initialLoad: boolean = true;
-
-
-  @ViewChild('creativesModal', { static: true }) creativesModal;
+  reloadSubscription: Subscription;
+  creativeFileFormats: any;
+  modalLoaded = false;
+  tabConfig: any;
+  dataLoadedTabs: string[] = [];
 
   constructor(
     private service: ApiService,
@@ -47,114 +44,129 @@ export class CreativesModalComponent {
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private route: ActivatedRoute,
-    private router: Router, 
     private creativesService: CreativesService
-  ) {
-    this.pageReloadSubscribe = this.dataShare.getPageReload().subscribe(result => {
-      if (result && !this.initialLoad) {
-        this.loadForm(this.formGroupName);
-      }
-    });
-  }
+  ) { }
 
   ngOnInit(): void {
-    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    if (this.isDatatable) {
+      this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
+        if (result) {
+          this.dataLoadedTabs = [];
+          this.changeTab('Upload new');
+        }
+      });
+    }
     this.route.params.subscribe(params => {
       if ('id' in params) {
         this.urlId = params["id"];
       }
     });
-
-    this.loadForm(this.formGroupName);
-    this.initialLoad = false;
+    if (!this.isDatatable && !this.hideImport) {
+      this.tabs.unshift('Creatives repository');
+      this.changeTab('Creatives repository');
+    } else {
+      this.changeTab('Upload new');
+    }
   }
 
-  resetVariables() {
-    this.files = [];
-    this.creativeIds = [];
-    this.activeFileIndex = 0;
-    this.tabs = [];
-    this.overallForm = new FormArray([]);
-    this.formFields = [];
-  }
-
-  loadForm(formGroupName) {
-    this.resetVariables();
-    this.dataShare.setLoaderState({ loading: true });
-    this.service.getFormGroupConfiguration(formGroupName).toPromise().then(result => {
-      if (Array.isArray(result['results'])) {
-        // Set the tabs needed
-        this.tabs = result.results[0]['meta']['tabs'];
-
-        // Filter out form fields
-        if (this.formFields.length == 0) {
-          this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result.results[0]['fields']);
+  getTabConfig(tab: string) {
+    this.modalLoaded = false;
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: true });
+    }
+    this.service.getTabConfiguration(tab).subscribe((result) => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.tabConfig = result[0];
+        this.creativeFileFormats = {
+          image: this.tabConfig['meta']['creativeFileFormats']['image'],
+          video: this.tabConfig['meta']['creativeFileFormats']['video']
+        };
+        if (!this.dataLoadedTabs.includes(this.selectedTab)) {
+          if (this.selectedTab == 'Creatives repository') {
+            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
+              this.service.getBaseURL('creatives/creative/?depth=1&advertiser=' + goalResult.results[0]['lineItem']['lead']['advertiser'] + '&brand=' + goalResult.results[0]['lineItem']['lead']['brand']).subscribe(result => {
+                this.loadExistingCreatives(result.results);
+              });
+            });
+          } else if (this.isDatatable) {
+            this.service.getCreatives(this.urlId).toPromise().then(result => {
+              this.loadExistingCreatives(result.results);
+            });
+          } else if (this.id) {
+            this.service.getCreative(this.id).subscribe(result => {
+              this.loadExistingCreatives([].push(result));
+            });
+          }
         }
-        this.urlId = Utility.getIdAndUrl(this.router.url.split("?")[0])[1];
-        this.service.getCreatives(this.urlId).toPromise().then(result => {
-          this.loadExistingCreatives(result.results);
-        })
       }
     });
   }
 
-  handleCreativeAdd(event) {
-    this.hide = true;
-    this.dataShare.setLoaderState({ loading: true });
+  handleCreativeAdd(event: any) {
+    // this.hide = true;
+    // if (this.modalType != 'datatable') {
+    //   this.dataShare.setLoaderState({ loading: true });
+    // }
 
-    let obj = {
-      'type': null,
-      'file': null,
-      'isSubmitted': false,
-      'isSaved': false,
-      'url': null
-    }
+    // let obj = {
+    //   'type': null,
+    //   'file': null,
+    //   'isSubmitted': false,
+    //   'isSaved': false,
+    //   'url': null
+    // }
 
-    obj.type = event;
-    obj.file = null;
-    this.files.push(obj);
+    // obj.type = event;
+    // obj.file = null;
+    // this.files.push(obj);
 
-    setTimeout(() => {
-      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+    // setTimeout(() => {
+    //   let newForm: FormGroup = this.fieldCS.toFormGroup([]);
 
-      // Reset form field values
-      this.formFields.forEach(form => {
-        form.value = '';
-      })
+    //   // Reset form field values
+    //   this.formFields.forEach(form => {
+    //     form.value = '';
+    //   })
 
-      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+    //   newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
 
-      // Set default ad status 
-      newForm.controls['enabled'].setValue(true);
+    //   // Set default ad status 
+    //   newForm.controls['enabled'].setValue(true);
 
-      newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
-      switch (event) {
-        case 'link':
-          newForm.controls['type'].setValue('Third-Party Ad');
-          break;
-        case 'placeholder':
-          newForm.controls['type'].setValue('Placeholder');
-          break;
-        case 'standard':
-          newForm.controls['type'].setValue('Standard');
-          break;
-      }
+    //   newForm.controls['name'].setValue(`Creative${this.files.length - 1}`);
+    //   switch (event) {
+    //     case 'link':
+    //       newForm.controls['type'].setValue('Third-Party Ad');
+    //       break;
+    //     case 'placeholder':
+    //       newForm.controls['type'].setValue('Placeholder');
+    //       break;
+    //     case 'standard':
+    //       newForm.controls['type'].setValue('Standard');
+    //       break;
+    //   }
 
-      this.overallForm.push(newForm);
-      this.activeFileIndex = this.overallForm.length - 1;
-      this.resetToMainTab = !this.resetToMainTab;
-      this.dataShare.setLoaderState({ loading: false });
-      this.hide = false;
-    }, 1000);
+    //   this.overallForm.push(newForm);
+    //   this.activeFileIndex = this.overallForm.length - 1;
+    //   this.resetToMainTab = !this.resetToMainTab;
+    //   if (this.modalType != 'datatable') {
+    //     this.dataShare.setLoaderState({ loading: false });
+    //   }
+    //   this.hide = false;
+    // }, 1000);
   }
 
   handleFileIndexChanged(event) {
     this.hide = true;
-    this.dataShare.setLoaderState({ loading: true });
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: true });
+    }
     setTimeout(() => {
       this.activeFileIndex = event;
       this.resetToMainTab = !this.resetToMainTab;
-      this.dataShare.setLoaderState({ loading: false });
+      if (!this.isDatatable) {
+        this.dataShare.setLoaderState({ loading: false });
+      }
       this.hide = false;
     }, 500);
   }
@@ -183,9 +195,7 @@ export class CreativesModalComponent {
   }
 
   handleFormSubmit() {
-    let urlId = Utility.getIdAndUrl(location.href)[1];
-
-    let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
+    let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, this.urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
     this.files[this.activeFileIndex]['isSubmitted'] = true;
     if (!data) {
       this.files[this.activeFileIndex]['isSaved'] = false;
@@ -194,30 +204,32 @@ export class CreativesModalComponent {
     };
   }
 
-  /* Load Existing Creatives for Edit Flow */
-  async loadExistingCreatives(ads) {
+  async loadExistingCreatives(ads: any) {
+    this.dataLoadedTabs.push(this.selectedTab);
     for (let [index, ad] of ads.entries()) {
-      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
-      newForm['isEditForm'] = true;
-      newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
+      console.log(ad);
+      // let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+      // newForm['isEditForm'] = true;
+      // newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
 
-      let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
-      formFields = this.fieldCS.toFormFieldObjects(formFields);
-      this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
+      // let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, ad);
+      // formFields = this.fieldCS.toFormFieldObjects(formFields);
+      // this.fieldCS.setValueToFormControl(newForm, this.formFields, ad);
 
       // Get the creative details
       await this.service.getVPCreativesForAd(ad.id).toPromise().then(result => {
         let creative = result.results[0];
+        console.log(creative);
 
         if (creative) {
-          let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, creative);
-          formFields = this.fieldCS.toFormFieldObjects(formFields);
-          this.fieldCS.setValueToFormControl(newForm, this.formFields, creative);
+          // let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, creative);
+          // formFields = this.fieldCS.toFormFieldObjects(formFields);
+          // this.fieldCS.setValueToFormControl(newForm, this.formFields, creative);
 
           // Set Creative Type
           switch (creative.type) {
             case 'standard':
-              newForm.controls['type'].setValue('Standard');
+              // newForm.controls['type'].setValue('Standard');
               if (creative.asset) {
                 this.service.getVPAsset(creative.asset['id']).toPromise().then(result => {
                   ad['creativeFile'] = result['creativeFile'];
@@ -225,10 +237,10 @@ export class CreativesModalComponent {
               }
               break;
             case 'thirdparty':
-              newForm.controls['type'].setValue('Third-Party Ad');
+              // newForm.controls['type'].setValue('Third-Party Ad');
               break;
             case 'spotPlaceholder':
-              newForm.controls['type'].setValue('Placeholder');
+              // newForm.controls['type'].setValue('Placeholder');
               break;
           }
           this.creativeIds[index] = creative.id;
@@ -237,15 +249,15 @@ export class CreativesModalComponent {
         }
 
         // Set a value for delete purposes.
-        newForm.controls['adID'].setValue(ad.id);
-        newForm.controls['name'].setValue(ad.name);
+        // newForm.controls['adID'].setValue(ad.id);
+        // newForm.controls['name'].setValue(ad.name);
 
         // Get the trackers details
         this.service.getVPTracker(ad.id).toPromise().then(result => {
           let events = result.results;
 
           let array = new FormArray([]);
-          newForm.addControl('trackers', array);
+          // newForm.addControl('trackers', array);
 
           for (let event of events) {
             let formFields = this.formFields.filter(field => field.metaData['tab'] === "trackers");
@@ -259,17 +271,26 @@ export class CreativesModalComponent {
           }
 
           this.files.push(ad);
-          this.overallForm.push(newForm);
+          // this.overallForm.push(newForm);
         })
       })
     }
-    this.dataShare.setLoaderState({ loading: false });
+    this.modalLoaded = true;
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: false });
+    }
+  }
+
+  changeTab(tab: string) {
+    this.selectedTab = tab;
+    this.getTabConfig(this.name + (tab == 'Upload new' ? 'New' : 'Import'));
   }
 
   ngOnDestroy() {
-    document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.modalService.hide(12);
     this.dataShare.closeDialogBox();
-    this.pageReloadSubscribe.unsubscribe();
+    if (this.reloadSubscription) {
+      this.reloadSubscription.unsubscribe();
+    }
   }
 }

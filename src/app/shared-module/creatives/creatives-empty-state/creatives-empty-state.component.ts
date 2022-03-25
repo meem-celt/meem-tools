@@ -1,15 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'creatives-empty-state',
-  templateUrl: './creatives-empty-state.component.html',
-  styleUrls: ['./creatives-empty-state.component.scss']
+  templateUrl: './creatives-empty-state.component.html'
 })
-export class CreativesEmptyStateComponent implements OnInit {
-
-  constructor() { }
-
-  ngOnInit(): void {
-  }
-
+export class CreativesEmptyStateComponent {
+  overall: boolean;
 }

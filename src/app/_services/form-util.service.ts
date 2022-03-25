@@ -41,10 +41,15 @@ export class FormUtilService {
             id = editData['id'];
         }
 
-        if (config.meta && config.meta['checkFormType']) {
-            await this.setFormType(config).then(res => {
-                config = res;
-            });
+        if (config.meta) {
+            if (config.meta['checkFormType']) {
+                await this.setFormType(config).then(res => {
+                    config = res;
+                });
+            }
+            if (config.meta['extraOptions']) {
+                Object.assign(extraOptions, config.meta['extraOptions']);
+            }
         }
         
         if (checkDisabled) {
@@ -83,7 +88,7 @@ export class FormUtilService {
             case 'creativesModal':
                 this.modalService.show(CreativesModalComponent, {
                   id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
-                  ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, id }
+                  ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
             case 'creativesRepositoryModal':
