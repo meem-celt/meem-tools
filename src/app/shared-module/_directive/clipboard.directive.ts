@@ -16,7 +16,10 @@ export class ClipboardDirective {
   }
 
   @HostListener('mouseleave') onMouseLeave() {
-    if (this.clipboard) { this.hide(); }
+    if (this.clipboard) {
+      this.hide();
+      this.setWidth('remove');
+    }
   }
 
   show() {
@@ -43,6 +46,7 @@ export class ClipboardDirective {
     this.renderer.addClass(this.clipboard, 'cursor');
     this.renderer.addClass(this.clipboard, 'icon3-clipboard');
     this.renderer.addClass(this.clipboard, 'cg-color');
+    this.setWidth('add');
 
     this.clipboard.addEventListener('mouseenter', () => {
       const tooltips = Array.from(document.getElementsByClassName('tooltip'));
@@ -105,5 +109,14 @@ export class ClipboardDirective {
 
     const childPos = this.clipboard.offsetLeft;
     this.renderer.setStyle(this.tooltip, 'left',  childPos - 20 + 'px');
+  }
+
+  setWidth(mode) {
+    // add or remove 24px of extra width for clipboard icon
+    let targetStyle = window.getComputedStyle(this.cell.nativeElement, null);
+    const targetWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]);
+    if (!isNaN(targetWidth)) {
+      this.cell.nativeElement.setAttribute('style', 'min-width:' + (mode === 'add' ? targetWidth + 24 : targetWidth - 24) + 'px');
+    }
   }
 }
