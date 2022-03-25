@@ -41,7 +41,6 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   adServerList = [];
   fixedAdServerID: number;
   goalTemplateSubscription: Subscription;
-  currentGoalTemplateSelected = {};
   changeListnerSubscription: Subscription;
   wizardData = {};
   isFirstTimeChangeForExistingObject = true;
@@ -57,39 +56,37 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   listen(event: FormGroup) {
     this.form = event;
-    if (event.controls.hasOwnProperty('goalTemplate')) {
-      this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges
-        .pipe(startWith(1), pairwise()).subscribe(
-          ([prevValue, selectedValue]) => {
-            if (!Number.isInteger(prevValue) && selectedValue !== this.currentGoalTemplateSelected && prevValue !== selectedValue) {
-              let values = Object.assign({}, event.value);
-              this.currentGoalTemplateSelected = selectedValue;
-              this.dataShare.showDialogBox({
-                icon: "icon2-warning",
-                title: "Alert",
-                irreversible: true,
-                isBackdropDisabled: true,
-                message: "Are you sure you want to the merge targeting?",
-                actions: [
-                  {
-                    text: "No",
-                    class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                    onClick: () => {
-                      this.savePresetDataToCurrentGoal(selectedValue, values);
+    setTimeout(() => {
+      if (event.controls.hasOwnProperty('goalTemplate') && !this.goalTemplateSubscription) {
+        this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges.subscribe(
+            (selectedValue) => {
+                let values = Object.assign({}, event.value);
+                this.dataShare.showDialogBox({
+                  icon: "icon2-warning",
+                  title: "Alert",
+                  irreversible: true,
+                  isBackdropDisabled: true,
+                  message: "Are you sure you want to the merge targeting?",
+                  actions: [
+                    {
+                      text: "No",
+                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                      onClick: () => {
+                        this.savePresetDataToCurrentGoal(selectedValue, values);
+                      }
+                    }, {
+                      text: "Yes",
+                      class: "btn btn-primary sbh-14 btn-lg",
+                      onClick: () => {
+                        this.savePresetDataToCurrentGoal(selectedValue, values, true);
+                      }
                     }
-                  }, {
-                    text: "Yes",
-                    class: "btn btn-primary sbh-14 btn-lg",
-                    onClick: () => {
-                      this.savePresetDataToCurrentGoal(selectedValue, values, true);
-                    }
-                  }
-                ]
-              });
-            }
-          }
-        );
-    }
+                  ]
+                });
+              }
+          );
+      }
+    }, 500);
     if (!this.changeListnerSubscription && this.tabConfig.meta.hasOwnProperty('valueChangeListner')
       && this.tabConfig.meta['valueChangeListner']
       && this.tabConfig.meta['valueChangeListner'].hasOwnProperty(this.bulkOperationType)
@@ -185,6 +182,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.goalSelection.existing = this.existing;
         this.hide = true;
         this.changeListnerSubscription = null;
+        this.goalTemplateSubscription = null;
         this.isFirstTimeChangeForExistingObject = true;
         setTimeout(() => {
           this.tab = 1;
@@ -197,6 +195,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           || this.existing !== this.goalSelection.existing)) {
           this.submit += 1;
           this.changeListnerSubscription = null;
+          this.goalTemplateSubscription = null;
           this.isFirstTimeChangeForExistingObject = true;
         }
       }

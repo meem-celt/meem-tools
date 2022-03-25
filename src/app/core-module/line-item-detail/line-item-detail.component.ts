@@ -51,6 +51,11 @@ export class LineItemDetailComponent implements OnInit {
   goalPaneToggle: boolean;
   goalClickId: number;
   Utility = Utility;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true,
+    mixPanelExpanded: false
+  };
 
   // Mixpanel
   startTime: number;
@@ -122,14 +127,12 @@ export class LineItemDetailComponent implements OnInit {
 
       if (this.id) {
         this.getData();
-        this.getMetaData();
         this.getLineItemDetails();
       }
     });
     this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result && this.id) {
         this.getData();
-        this.getMetaData();
         this.getLineItemDetails();
         this.counter++;
       }
@@ -184,23 +187,10 @@ export class LineItemDetailComponent implements OnInit {
     });
   }
 
-  getMetaData() {
-    this.startTime = new Date().getTime();
-    this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
-      this.data_dict = result;
-      this.metaDataLoaded = true;
-      this.count = Object.keys(this.data_dict).length;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('MetaData');
-    },
-      error => { this.data_dict = []; }
-    );
-  }
-
   onExpandMetadata(event) {
     this.expandMetaData = event;
-
   }
+
   onExpandDeliveryStatus(event) {
     this.expandDeliveryStatus = event;
   }
@@ -225,14 +215,8 @@ export class LineItemDetailComponent implements OnInit {
   reloadPage(event) {
     if(event) {
       this.getData();
-      this.getMetaData();
       this.getLineItemDetails();
     }
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(title: string) {
-    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

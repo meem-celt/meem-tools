@@ -985,4 +985,8 @@ export class ApiService {
   patchCreativeTracker(data, id): Observable<any> {
     return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
   }
+
+  getMetaData(entityUrl, id, params): Observable<any> {
+    return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
+  }
 }

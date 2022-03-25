@@ -6,6 +6,7 @@ import { addMonths, addYears, differenceInMonths, differenceInYears, format } fr
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'dashboard-line-bar-chart',
@@ -24,6 +25,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   @Input() paramsChanged: number;
   @Input() globalFilterMixpanel: any;
   @Input() expanded: boolean;
+  @Input() download: number;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -196,6 +198,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   endTime: number;
 
   constructor(private apiService: ApiService,
+    private utilService: UtilsService,
     private preference: PrefrencesService,
     private mixpanelService: MixpanelService,
     private cdr: ChangeDetectorRef) { }
@@ -325,6 +328,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       this.endIndex = this.limit;
       this.getData();
     }
+    if (changes.download && !changes.download.firstChange) {
+      this.downloadFile();
+    }
   }
 
   getData() {
@@ -337,11 +343,24 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       this.overallData = [...result];
-      if (this.dimensionAxis) {
-        let nullValue = this.overallData.findIndex((el: any) => el[this.cardData.dimension] == null);
-        if (nullValue > -1) {
-          this.overallData.splice(nullValue, 1);
-        }
+      if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
+        let deleteIndex = [];
+        this.overallData.forEach((el, index) => {
+          if (el[this.cardData.dimension] == null) {
+            let emptyNull = true;
+            this.cardData.metrics.forEach((element: any) => {
+              if (el[element.key + '__sum']) {
+                emptyNull = false;
+              }
+            });
+            if (!emptyNull) {
+              el[this.cardData.dimension] = 'Others';
+            } else {
+              deleteIndex.push(index);
+            }
+          }
+        });
+        this.overallData = this.overallData.filter((el, index) => !deleteIndex.includes(index));
       }
       if (this.dimensionGraph) {
         this.chartMetrics = [];
@@ -603,6 +622,110 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       this.startIndex = this.startIndex < 0 ? 0 : this.startIndex;
     }
     this.setChartData();
+  }
+
+  downloadFile() {
+    this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
+    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+      let overallData = [...result];
+      if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
+        let deleteIndex = [];
+        overallData.forEach((el, index) => {
+          if (el[this.cardData.dimension] == null) {
+            let emptyNull = true;
+            this.cardData.metrics.forEach((element: any) => {
+              if (el[element.key + '__sum']) {
+                emptyNull = false;
+              }
+            });
+            if (!emptyNull) {
+              el[this.cardData.dimension] = 'Others';
+            } else {
+              deleteIndex.push(index);
+            }
+          }
+        });
+        overallData = overallData.filter((el, index) => !deleteIndex.includes(index));
+      }
+      let responseHeader = [];
+      if (this.dimensionAxis) {
+        responseHeader.push(this.cardData.chart_meta['dimensionHeader']);
+      } else if (this.params.report_parameters.time_dimension == 'monthly') {
+        responseHeader.push('Month');
+      } else {
+        responseHeader.push('Year');
+      }
+      responseHeader = [
+        ...responseHeader,
+        ...this.chartMetrics.map((el: any) => el.name)
+      ];
+      if (!this.dimensionAxis) {
+        overallData.reverse();
+      }
+      let responseData = [];
+      if (this.dimensionGraph) {
+        let dataTitle = [];
+        if (this.params.report_parameters.time_dimension == 'monthly') {
+          dataTitle = overallData.map(el => el['monthly']);
+        } else {
+          dataTitle = overallData.map(el => el['year']);
+        }
+        dataTitle = [...new Set(dataTitle)];
+        dataTitle.forEach(el => {
+          let output = [];
+          if (this.params.report_parameters.time_dimension == 'monthly') {
+            output.push(format(new Date(el), "MMM '\''") + format(new Date(el), "yy"));
+          } else {
+            output.push(format(new Date(el), "yyyy"));
+          }
+          responseData.push(output);
+        });
+        responseData.forEach(response => {
+          this.chartMetrics.forEach(metric => {
+            let output = overallData.filter(overall => {
+              let value: string;
+              if (this.params.report_parameters.time_dimension == 'monthly') {
+                value = format(new Date(overall['monthly']), "MMM '\''") + format(new Date(overall['monthly']), "yy");
+              } else {
+                value = format(new Date(overall['year']), "yyyy");
+              }
+              return value == response[0] && overall[this.cardData.dimension] == metric.key;
+            });
+            if (output.length > 0) {
+              response.push(output[0][this.cardData.metrics[0]['key'] + '__sum']);
+            } else {
+              response.push(0);
+            }
+          });
+        });
+      } else {
+        overallData.forEach(el => {
+          let output = [];
+          if (this.dimensionAxis) {
+            output.push(el[this.cardData.dimension]);
+          } else if (this.params.report_parameters.time_dimension == 'monthly') {
+            output.push(format(new Date(el['monthly']), "MMM '\''") + format(new Date(el['monthly']), "yy"));
+          } else {
+            output.push(format(new Date(el['year']), "yyyy"));
+          }
+          this.cardData.metrics.forEach((metric: any) => output.push(el[metric.key + '__sum']));
+          responseData.push(output);
+        });
+      }
+      let response = [
+        [...responseHeader],
+        ...responseData
+      ].map(e => e.join(",")).join("\n");
+      let csvContent = "data:text/csv;charset=utf-8,";
+      csvContent += response;
+      let encodedUri = encodeURI(csvContent);
+      let link = document.createElement('a');
+      link.setAttribute('href', encodedUri);
+      link.setAttribute('download', this.cardData.title + '.csv');
+      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      this.utilService.clearToast();
+      this.utilService.setToast(this.cardData.title + ' downloaded successfully', 'success');
+    });
   }
 
   // Function for Mixpanel Tracking
