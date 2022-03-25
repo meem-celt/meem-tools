@@ -234,7 +234,7 @@ export class TableChartComponent implements OnChanges, OnDestroy {
         ...tableValue.map(item => {
           let output = [];
           output.push(item[this.cardData.dimension]);
-          this.cardData.metrics.forEach((el: any) => output.push(item[el.key + '__sum'].toString()));
+          this.cardData.metrics.forEach((el: any) => output.push(item[el.key + '__sum']));
           return output;
         })
       ].map(e => e.join(",")).join("\n");
