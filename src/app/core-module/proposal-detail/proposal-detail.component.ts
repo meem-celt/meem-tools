@@ -41,6 +41,11 @@ export class ProposalDetailComponent implements OnInit {
 
     dataSubscription: any;
     Utility = Utility;
+    metaDataConfig = {
+        templateRows: 3,
+        isDetailPage: true,
+        mixPanelExpanded: false
+    };
 
     constructor(private route: ActivatedRoute,
         private service: ApiService,
@@ -79,7 +84,6 @@ export class ProposalDetailComponent implements OnInit {
 
             if (this.id) {
                 this.getBaseData();
-                this.getMetaData();
             }
         });
     }
@@ -102,26 +106,12 @@ export class ProposalDetailComponent implements OnInit {
         });
     }
 
-    getMetaData() {
-        const url = this.id.toString().concat('/get_meta/');
-        this.service.getProposal(url, {}).subscribe(result => {
-            this.metaData = result;
-            this.metaDataLoaded = true;
-            this.count = this.metaData.length;
-        }, (error) => {
-            this.metaData = [];
-            this.metaDataLoaded = true;
-            this.count = 0;
-        });
-    }
-
     setElementCount(count) {
         this.count = count;
     }
 
     reloadPage(event) {
         this.getBaseData();
-        this.getMetaData();
     }
 
     ngOnDestroy() {

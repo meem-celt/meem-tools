@@ -16,6 +16,7 @@ export class RevenueReconciledComponent implements OnChanges {
   @Input() pipelineData;
 
   deliveredRevenue = '';
+  nonFormattedDeliveredRevenue = '';
   initialLoad = false;
   lastUpdatedValue;
   currencyFormat: string;
@@ -30,6 +31,7 @@ export class RevenueReconciledComponent implements OnChanges {
     if (changes.pipelineData && changes.pipelineData.currentValue && changes.pipelineData.currentValue !== undefined) {
       let max_currency = Math.max.apply(null, [changes.pipelineData.currentValue]);
       max_currency = NumberFormat.nFormatter(changes.pipelineData.currentValue, 0, this.currencyFormat);
+      this.nonFormattedDeliveredRevenue = changes.pipelineData.currentValue;
       this.deliveredRevenue = Number(NumberFormat.nFormatter(changes.pipelineData.currentValue, 2, 'en-US', max_currency.si)) + ' ' + max_currency.symbol;
       this.getSalesPersonMetric();
     } else {

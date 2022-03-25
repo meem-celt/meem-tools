@@ -13,7 +13,6 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 export class LeadGoalPaneComponent {
   @Input() id: number;
   goal: any;
-  meta: any;
   goalSummaryCount;
   goalSummary;
   goalLoaded = false;
@@ -32,7 +31,6 @@ export class LeadGoalPaneComponent {
 
     ngOnChanges(changes: SimpleChanges) {
       if (changes.id && changes.id.currentValue !== undefined) {
-        this.getMeta();
         this.getBaseData();
         this.getTargetingData();
         this.checkIfEditEnabled();
@@ -49,16 +47,8 @@ export class LeadGoalPaneComponent {
         this.goal = result;
         this.adServer = this.goal?.server?.name;
         this.goalLoaded = true;
-      });
-  }
-
-  getMeta() {
-    if(this.id) {
-      this.service.getGoal(this.id.toString().concat('/get_pane_meta')).subscribe(result => {
-        this.meta = result;
         this.metaLoaded = true;
       });
-    }
   }
  
   getTargetingData() {

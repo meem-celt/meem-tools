@@ -63,15 +63,17 @@ export class FormatNumberPipe implements PipeTransform {
     if(!locale){
       locale = this.locale;
     }
-    if('style' in options && options['style'] == 'currency' && !('currency' in options)){
+    if('style' in options && options['style'] == 'currency' && (!('currency' in options) || !options['currency'])){
       options['currency'] = this.currency;
-    } else {
-      options['currency'] = 'INR';
-    }
+    } 
     if ('suffix' in options && options['suffix']) {
         var absNumber = Math.abs(number)
         if (!(locale in this.locales)) {
             locale = 'en-IN';
+        }
+         
+        if((options['currency'] && options['currency'] != 'INR')) {
+          locale = 'en-US';
         }
         let localeDict = this.locales[locale]
         if ('suffixType' in options && options['suffixType'] in localeDict) {

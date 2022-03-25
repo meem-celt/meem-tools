@@ -30,7 +30,6 @@ export class ProposalLineItemDetailComponent implements OnInit {
   editButtonToggle: boolean;
   isSubmitted: boolean = false;
   expandTableView = false;
-  data_dict: {};
   header = "Proposal Line Item Targeting Summary";
   formData: any;
   targetingData: any = {};
@@ -38,12 +37,15 @@ export class ProposalLineItemDetailComponent implements OnInit {
   counter = 1;
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
-  metaDataLoaded = false;
   preset = 'proposalLineItemTargetingPreset';
   dataSubscription: any;
   Utility = Utility;
   summaryData;
   adServer: string;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -72,7 +74,6 @@ export class ProposalLineItemDetailComponent implements OnInit {
 
       if (this.id) {
         this.getData();
-        this.getMetaData();
         this.getTargetingDetail();
       }
     });
@@ -113,16 +114,6 @@ export class ProposalLineItemDetailComponent implements OnInit {
 
     });
   }
-  getMetaData() {
-    this.service.getProposalLineItem(this.id.toString().concat('/get_meta/'), {}).subscribe(result => {
-      this.data_dict = result;
-      this.metaDataLoaded = true;
-      this.count = Object.keys(this.data_dict).length;
-    },
-      error => { this.data_dict = []; }
-    );
-  }
-
 
   onExpandMetadata(event) {
     this.expandMetaData = event;
