@@ -36,6 +36,7 @@ export class CreativesModalComponent {
   creativeFileFormats: any;
   modalLoaded = false;
   tabConfig: any;
+  dataLoadedTabs: string[] = [];
 
   constructor(
     private service: ApiService,
@@ -50,6 +51,7 @@ export class CreativesModalComponent {
     if (this.isDatatable) {
       this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
         if (result) {
+          this.dataLoadedTabs = [];
           this.changeTab('Upload new');
         }
       });
@@ -79,7 +81,7 @@ export class CreativesModalComponent {
           image: this.tabConfig['meta']['creativeFileFormats']['image'],
           video: this.tabConfig['meta']['creativeFileFormats']['video']
         };
-        if (this.files.length != 0) {
+        if (!this.dataLoadedTabs.includes(this.selectedTab)) {
           if (this.selectedTab == 'Creatives repository') {
             this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
               this.service.getBaseURL('creatives/creative/?depth=1&advertiser=' + goalResult.results[0]['lineItem']['lead']['advertiser'] + '&brand=' + goalResult.results[0]['lineItem']['lead']['brand']).subscribe(result => {
@@ -202,9 +204,10 @@ export class CreativesModalComponent {
     };
   }
 
-  /* Load Existing Creatives for Edit Flow */
-  async loadExistingCreatives(ads) {
+  async loadExistingCreatives(ads: any) {
+    this.dataLoadedTabs.push(this.selectedTab);
     for (let [index, ad] of ads.entries()) {
+      console.log(ad);
       // let newForm: FormGroup = this.fieldCS.toFormGroup([]);
       // newForm['isEditForm'] = true;
       // newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
@@ -216,6 +219,7 @@ export class CreativesModalComponent {
       // Get the creative details
       await this.service.getVPCreativesForAd(ad.id).toPromise().then(result => {
         let creative = result.results[0];
+        console.log(creative);
 
         if (creative) {
           // let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, creative);
