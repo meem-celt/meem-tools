@@ -39,7 +39,7 @@ export class ClipboardDirective {
   }
 
   setClipboardAttributes() {
-    this.renderer.addClass(this.clipboard, 'ml-1');
+    this.renderer.addClass(this.clipboard, 'ml-2');
     this.renderer.addClass(this.clipboard, 'cursor');
     this.renderer.addClass(this.clipboard, 'icon3-clipboard');
     this.renderer.addClass(this.clipboard, 'cg-color');
