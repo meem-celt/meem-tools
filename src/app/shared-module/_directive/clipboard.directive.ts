@@ -112,11 +112,11 @@ export class ClipboardDirective {
   }
 
   setWidth(mode) {
-    // add or remove 24px of extra width for clipboard icon
+    // add or remove 26px of extra width for clipboard icon
     let targetStyle = window.getComputedStyle(this.cell.nativeElement, null);
     const targetWidth = parseInt(targetStyle.getPropertyValue("width").split('p')[0]);
     if (!isNaN(targetWidth)) {
-      this.cell.nativeElement.setAttribute('style', 'min-width:' + (mode === 'add' ? targetWidth + 24 : targetWidth - 24) + 'px');
+      this.cell.nativeElement.setAttribute('style', 'min-width:' + (mode === 'add' ? targetWidth + 26 : targetWidth - 26) + 'px');
     }
   }
 }
