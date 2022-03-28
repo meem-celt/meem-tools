@@ -44,7 +44,7 @@ export class EllipsesDirective implements AfterViewInit {
         if (targetMaxWidth) {
           // add extra width, if wordlength is equal or 10px lesser than max width
           if (wordLength <= (targetMaxWidth + 5) && wordLength >= (targetMaxWidth - 10)) {
-            this.cell.nativeElement.setAttribute('style', 'min-width:' + (wordLength + 10) + 'px');
+            this.cell.nativeElement.setAttribute('style', 'min-width:' + (wordLength + 15) + 'px');
           }
         }
       }
