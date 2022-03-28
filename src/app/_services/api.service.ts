@@ -800,6 +800,10 @@ export class ApiService {
   createAd(data): Observable<any> {
     return this.http.post<any>(this.config.ad, data, { headers: this.headers });
   }
+  
+  deleteBaseUrl(url: string, id: string): Observable<any> {
+    return this.http.delete<any>(url + id + '/',{ headers: this.headers });
+  }
 
   deleteAd(id): Observable<any> {
     return this.http.delete<any>(this.config.ad + id + '/',{ headers: this.headers });
