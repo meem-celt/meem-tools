@@ -39,6 +39,14 @@ export class EllipsesDirective implements AfterViewInit {
         this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
+      } else {
+        let targetMaxWidth = parseInt((window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue("max-width")).split('p')[0]);
+        if (targetMaxWidth) {
+          // add extra width, if wordlength is equal or 10px lesser than max width
+          if (wordLength <= (targetMaxWidth + 5) && wordLength >= (targetMaxWidth - 10)) {
+            this.cell.nativeElement.setAttribute('style', 'min-width:' + (wordLength + 10) + 'px');
+          }
+        }
       }
     }
   }
