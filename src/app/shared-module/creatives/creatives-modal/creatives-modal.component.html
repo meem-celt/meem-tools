@@ -15,34 +15,16 @@
             <div [ngClass]="!isDatatable ? 'has-header' : 'h-100'" class="row m-0">
                 <div class="col-3 h-100 p-0">
                     <creatives-search></creatives-search>
-                    <creatives-list
-                        [files]="files"
-                        [overallForm]="overallForm"
-                        [creativeIds]="creativeIds"
-                        [activeFileIndex]="activeFileIndex"
-                        (fileIndexChanged)="handleFileIndexChanged($event)"
-                        [form]="overallForm.controls[activeFileIndex]"
-                    ></creatives-list>
+                    <creatives-list [files]="filteredFiles" [activeFileIndex]="activeFileIndex" 
+                        (fileIndexChanged)="handleFileIndexChanged($event)" (deleteEvent)="delete($event)"></creatives-list>
                     <creatives-links [hide]="selectedTab == 'Creatives repository' || id" [isDatatable]="isDatatable" 
-                        [creativeFileFormats]="creativeFileFormats" (createNewBlock)="handleCreativeAdd($event)"></creatives-links>
+                        [creativeFileFormats]="creativeFileFormats" (createNewBlock)="handleCreativeAdd($event)"
+                        [name]="name"></creatives-links>
                 </div>
                 <div class="col-9 h-100 p-0">
-                    <creatives-wizard-tab
-                        [tabConfig]="tabConfig"
-                        [hide]="hide"
-                        [resetToMainTab]="resetToMainTab"
-                        [formFields]="formFields"
-                        [files]="files"
-                        [activeFileIndex]="activeFileIndex"
-                        [form]="overallForm.controls[activeFileIndex]"
-                    ></creatives-wizard-tab>
-                    <creatives-footer 
-                        [form]="overallForm.controls[activeFileIndex]"
-                        [files]="files"
-                        [activeFileIndex]="activeFileIndex"
-                        (submit)="handleFormSubmit()"
-                        (close)="closeModal()"
-                    ></creatives-footer>
+                    <creatives-wizard-tab [tabConfig]="tabConfig" [files]="filteredFiles" [creativeTypes]="creativeTypes"
+                        [activeFileIndex]="activeFileIndex" (setData)="setData($event)"></creatives-wizard-tab>
+                    <creatives-footer [isDatatable]="isDatatable" [disabled]="saveDisabled"></creatives-footer>
                 </div>
             </div>
         </ng-container>

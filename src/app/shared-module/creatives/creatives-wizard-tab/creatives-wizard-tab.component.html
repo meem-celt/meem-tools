@@ -1,23 +1,23 @@
 <div class="creatives-wizard-tab-wrapper">
-    <div *ngIf="files.length === 0" class="col-12">
+    <div *ngIf="files.length === 0" class="col-12 d-flex flex-column justify-content-center h-100">
         <creatives-empty-state></creatives-empty-state>
     </div>
-    <div *ngIf="files.length > 0 && !hide" class="creatives-wizard-tabs-well">
+    <div *ngIf="files.length > 0" class="creatives-wizard-tabs-well">
         <div class="row m-0 pane-tabs">
             <div *ngFor="let paneTab of wizardTabs" [ngClass]="paneTab.orderingNumber === activeTabIndex ? 'active': 'cove-gray-color'"
                 (click)="activeTabIndex = paneTab.orderingNumber; activeTab = wizardTabs[activeTabIndex]; submit = submit + 1"
                 class="pane-tab">{{ paneTab.displayName ? paneTab.displayName : paneTab.name }}</div>
         </div>
-        <div class="row h-100 m-0">
+        <div *ngIf="!hide" class="row h-100 m-0">
             <div [ngSwitch]="activeTab['controlType']" style="overflow-y: auto;" class="col-6 h-100 py-2 ml-1">
                 <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="activeTab['formGroup']" 
-                    [externalData]="externalData" [submit]="submit" (processedValues)="saveProcessedData($event)"
+                    [externalData]="externalData" [submit]="submit" (values)="saveData($event)"
                     (isFormValid)="setValidation($event)" (outputFormGroup)="outputFormListener($event)"
                     [acceptExternalData]="true" [showLoader]="false"></app-common-form>
             </div>
-            <div class="col-6 py-2">
-                <!-- <creatives-preview [form]="form" [formFields]="formFields" [files]="files" [activeFileIndex]="activeFileIndex"
-                    [type]="form.controls['type'].value"></creatives-preview> -->
+            <div *ngIf="type" class="col-6 py-2">
+                <creatives-preview [file]="files[activeFileIndex]" [creativeFileFormats]="creativeFileFormats" 
+                    [creativeTypes]="creativeTypes" (setData)="saveData($event)" [externalData]="externalData"></creatives-preview>
             </div>
         </div>
     </div>

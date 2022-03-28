@@ -1,27 +1,28 @@
-import { Component, Input, SimpleChanges } from '@angular/core';
-import { FormArray } from '@angular/forms'
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { FormGroup } from '@angular/forms'
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'creatives-wizard-tab',
   templateUrl: './creatives-wizard-tab.component.html',
   styleUrls: ['./creatives-wizard-tab.component.scss']
 })
-export class CreativesWizardTabComponent {
-  @Input() form;
-  @Input() activeFileIndex = 0;
-  @Input() formFields;
+export class CreativesWizardTabComponent implements OnChanges {
+  @Output() setData = new EventEmitter<any>();
+  @Input() activeFileIndex: number;
   @Input() files = [];
-  @Input() resetToMainTab = false;
-  @Input() hide = false;
   @Input() tabConfig: any;
+  @Input() creativeFileFormats: any;
+  @Input() creativeTypes: any[];
   wizardTabs = [];
   activeTab = {};
   activeTabIndex: number;
   submit = 0;
   externalData = {};
-  array: FormArray;
+  hide = false;
+  type: string;
 
-  constructor() { }
+  constructor(private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes?.tabConfig?.currentValue) {
@@ -29,6 +30,20 @@ export class CreativesWizardTabComponent {
       this.activeTabIndex = 0;
       this.wizardTabs = this.tabConfig.tab;
       this.activeTab = this.wizardTabs[this.activeTabIndex];
+      this.externalData = {};
+    }
+    if (changes?.activeFileIndex?.currentValue !== undefined && this.files.length > 0) {
+      this.hide = true;
+      this.dataShare.setLoaderState({ loading: true });
+      this.activeFileIndex = changes.activeFileIndex.currentValue;
+      this.externalData = Object.assign(this.externalData, this.files[this.activeFileIndex]);
+      this.activeTabIndex = 0;
+      this.activeTab = this.wizardTabs[this.activeTabIndex];
+
+      setTimeout(() => {
+        this.hide = false;
+        this.dataShare.setLoaderState({ loading: false });
+      }, 250);
     }
   }
 
@@ -36,11 +51,12 @@ export class CreativesWizardTabComponent {
 
   }
 
-  saveProcessedData(event: any) {
-    Object.assign(this.externalData, event);
+  saveData(event: any) {
+    this.externalData = Object.assign(this.externalData, event);
+    this.setData.emit(event);
   }
 
-  outputFormListener(event: any) {
+  outputFormListener(event: FormGroup) {
 
   }
 }

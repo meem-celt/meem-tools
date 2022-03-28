@@ -1,13 +1,8 @@
-<div *ngIf="form" class="creatives-footer d-flex justify-content-end">
-    <button (click)="close.emit(true)" class="btn btn-link btn-md pr-3">
+<div class="creatives-footer d-flex justify-content-end">
+    <button *ngIf="!isDatatable" class="btn btn-link btn-md pr-3" (click)="close()">
         Cancel
     </button>
-    <button *ngIf="!isCreativeRepository" [disabled]="!form.valid || disabled || creativeService.isFormInvalidBasedOnType(form.controls.type.value, files[activeFileIndex])"
-        (click)="handleSubmit()" class="btn btn-primary btn-md mr-3">
-        Save
+    <button class="btn btn-primary btn-md mr-3" [disabled]="disabled" (click)="submit()">
+        {{ isDatatable ? 'Save' : 'Add' }}
     </button>
-    <button *ngIf="isCreativeRepository" [disabled]="!form.valid || disabled || isSaveButtonDisabled || creativeRepositoryService.isFormInvalidBasedOnType(form.controls, files[activeFileIndex])"
-        (click)="handleSubmit()" class="btn btn-primary btn-md mr-3">
-        Save
-</button>
 </div>

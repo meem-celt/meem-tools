@@ -1,6 +1,4 @@
-import { Component, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
-import { CreativeRepositoryService } from 'src/app/_services/creative-repository.service';
-import { CreativesService } from 'src/app/_services/creatives.service';
+import { Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -9,37 +7,26 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./creatives-footer.component.scss']
 })
 export class CreativesFooterComponent {
+  @Input() isDatatable: boolean;
+  @Input() disabled = false;
 
-  @Input() form;
-  @Input() files;
-  @Input() activeFileIndex;
-  @Input() isCreativeRepository: boolean = false;
-  @Input() isSaveButtonDisabled: boolean = false;
-
-  @Output() public submit = new EventEmitter<boolean>()
-  @Output() public close = new EventEmitter<boolean>();
-
-  disabled: boolean = false;
-
-  constructor(
-    private dataShare: DataShareService,
-    public creativeService: CreativesService,
-    public creativeRepositoryService: CreativeRepositoryService
-    ) { }
-
-  ngOnChanges(changes:SimpleChanges) {
-    if (changes.form && changes.form.currentValue !== undefined) {
-      this.form = changes.form.currentValue;
-    }
-  }
+  constructor(private dataShare: DataShareService) { }
 
   handleSubmit() {
-    this.submit.emit(true);
     this.disabled = true;
+    this.dataShare.setLoaderState({ loading: true });
 
-    // To prevent multiple API calls
     setTimeout(() => {
       this.disabled = false;
+      this.dataShare.setLoaderState({ loading: false });
     }, 2000);
+  }
+
+  close() {
+
+  }
+
+  submit() {
+    
   }
 }

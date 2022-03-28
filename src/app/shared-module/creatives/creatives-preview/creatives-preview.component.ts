@@ -1,71 +1,92 @@
-import { Component, OnInit, Input, SimpleChanges } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
-  selector: 'creatives-preview',
+  selector: 'app-creatives-preview',
   templateUrl: './creatives-preview.component.html',
   styleUrls: ['./creatives-preview.component.scss']
 })
-export class CreativesPreviewComponent {
+export class CreativesPreviewComponent implements OnChanges {
+  @Output() setData = new EventEmitter<any>();
+  @Input() externalData: any;
+  @Input() creativeTypes: any;
+  @Input() creativeFileFormats: any;
+  creativeType: string;
+  acceptedFileFormats: string = '';
+  form: FormGroup;
 
-  @Input() type = '';
-  @Input() formFields = [];
-  @Input() form;
-  @Input() activeFileIndex;
-  @Input() files = [];
+  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe) { }
 
-  constructor(private service: ApiService) {
-  }
-
-  ngOnInit() {
-    if (this.form) {
-      this.form.get('asset').valueChanges.subscribe(val => {
-        if (val) {
-          this.handleAssetSelect(val['id']);
-        }
-      });
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.creativeFileFormats?.currentValue) {
+      const format = changes.creativeFileFormats.currentValue;
+      this.acceptedFileFormats = '.' + format.image.replace(/,/g,',.') + ',.' + format.video.replace(/,/g,',.');
     }
   }
 
   resetPreview() {
-    this.files[this.activeFileIndex] = {
-      'type': null,
-      'file': null,
-      'isSubmitted': false,
-      'isSaved': false,
-      'url': null
-    };
-    this.form.controls['asset'].setValue('');
+    this.saveData({
+      'file': null
+    });
   }
 
-  showPreview(url) {
+  showPreview(url: string) {
     window.open(url, '_blank');
   }
 
-  handleAssetSelect(assetId) {
-    this.service.getVPAsset(assetId).subscribe(result => {
-      this.form.controls['type'].setValue('Standard');
-      this.files[this.activeFileIndex] = {'creativeFile': result['creativeFile'], 'type': 'standard', 'id': result['id']};
-    })
+  dropped(files: NgxFileDropEntry[]) {
+    let droppedFile = files[0];
+    if (droppedFile?.fileEntry?.isFile) {
+      const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
+      fileEntry.file((file: File) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onloadend = () => {
+          file['url'] = reader.result;
+        }
+        this.handleFileUpload(file);
+      });
+    }
   }
 
-  handleFileUpload(file) {
-    // Add the file to the existing files array
-    this.form.controls['type'].setValue('Standard');
-    this.files[this.activeFileIndex] = {'file': file, 'type': 'file'};
-    
+  handleFileUpload(file: any) {
+    let type: any;
+    if (this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats.image)) {
+      type = this.creativeTypes?.filter((type: any) => type?.key == "image")[0];
+    } else if (this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats.video)) {
+      type = this.creativeTypes?.filter((type: any) => type?.key == "video")[0];
+    } else {
+      this.util.setToast('The uploaded file format is not supported.', 'error');
+      return;
+    }
+    const size = this.fileSizePipe.transform(file?.size);
+    this.saveData({
+      'type': type,
+      'size': size,
+      'file': file
+    });
   }
 
-  handleLinkClick(type) {
+  handleLinkClick(type: any) {
+    let creativeType: any;
     switch (type) {
-      case 'link':
-        this.form.controls['type'].setValue('Third-Party Ad');
-        this.files[this.activeFileIndex]['type'] = 'link';
+      case 'videoVastURL':
+        creativeType =  this.creativeTypes?.filter((type: any) => type?.key == "videoVastURL")[0];
         break;
-      case 'standard':
-        this.form.controls['type'].setValue('Standard');
-        this.files[this.activeFileIndex]['type'] = 'standard';
+      case 'asset':
+        creativeType =  this.creativeTypes?.filter((type: any) => type?.key == "image")[0];
         break;
     }
+    this.saveData({
+      'type': creativeType
+    });
+  }
+
+  saveData(event: any) {
+    this.externalData = Object.assign(this.externalData, event);
+    this.setData.emit(event);
   }
 }

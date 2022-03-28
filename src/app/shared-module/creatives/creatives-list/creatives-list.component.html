@@ -4,46 +4,36 @@
             [ngClass]="i === activeFileIndex ? 'active-file' : ''">
             <div class="left-file-preview-inner">
                 <div class="file-icon-wrapper">
-                    <!-- <img *ngIf="isCreativeRepository" [src]="file && file[file] || file[file]['url']"/> -->
-                    <span *ngIf="isCreativeRepository"
+                    <span
                         [ngClass]="{
-                            'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'videoVastURL',
-                            'icon2-image': ((overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'image') || (overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'video')),
-                            'icon2-creatives': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value']['key'] === 'Placeholder'
-                        }"
-                        class="file-icon">
-                    </span>
-                    <span *ngIf="!isCreativeRepository"
-                        [ngClass]="{
-                            'icon2-link': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Third-Party Ad', 
-                            'icon2-creatives': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Placeholder', 
-                            'icon2-image': overallForm && overallForm.controls[i] && overallForm.controls[i].controls['type']['value'] === 'Standard'
+                            'icon2-link': file['type'] === 'videoVastURL',
+                            'icon2-image': file['type'] === 'video',
+                            'icon2-creatives': file['type'] === 'Placeholder'
                         }"
                         class="file-icon">
                     </span>
                 </div>
                 <div class="file-details-wrapper">
                     <div style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>
-                        {{ overallForm && overallForm.controls[i] && overallForm.controls[i].controls['name']['value']}}
+                        {{ file['name'] }}
                     </div>
-                    <div *ngIf="overallForm && overallForm.controls[i] && overallForm.controls[i].controls['name']['value'] === 'Standard'" class="row m-0">
-                        <div class="cg-color t-10 mr-2">{{ file['imgDimensions'] ? file['imgDimensions'] + ' | ': ''}}
+                    <div *ngIf="file['type'] === 'Standard'" class="row m-0">
+                        <div class="cg-color t-10 mr-2">{{ file['imgDimensions'] ? file['imgDimensions'] + ' | ' : '' }}
                         </div>
                         <div class="cg-color t-10">{{ file.file.size | fileSize }}</div>
                     </div>
-                    <div *ngIf="overallForm && overallForm['controls'][i]" class="mt-3 t-10 cg-color">
+                    <!-- <div *ngIf="overallForm && overallForm['controls'][i]" class="mt-3 t-10 cg-color">
                         <span *ngIf="overallForm['controls'][i]['valid'] && !overallForm['controls'][i]['pristine'] && !creativesService.isFormInvalidBasedOnType(overallForm['controls'][i].controls.type.value, files[i])"><span
                                 class="ic-10 icon2-check mr-1 badge-incomplete-pending"></span>Details Complete. Pending Save.</span>
                         <span *ngIf="!overallForm['controls'][i]['valid'] || creativesService.isFormInvalidBasedOnType(overallForm['controls'][i].controls.type.value, files[i])"><span
                                 class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
                         <span *ngIf="overallForm['controls'][i]['valid'] && overallForm['controls'][i]['pristine']"><span
                                 class="ic-10 icon2-check mr-1 badge-complete"></span>Saved</span>
-                    </div>
+                    </div> -->
                 </div>
             </div>
             <span (click)="handleFileRemoved(i, $event)" class="remove-oval">---</span>
-            <span *ngIf="i === activeFileIndex"
-                class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
+            <span *ngIf="i === activeFileIndex" class="icon2-chevron-right t-10 align-self-center ml-2 active-icon"></span>
         </div>
     </div>
 </div>
