@@ -64,7 +64,8 @@ export class DataShareService {
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
-    
+    private readonly = new BehaviorSubject<boolean>(false);
+
     toggleWizardState(state) {
         this.toggleWizard.next(state);
     }
@@ -583,5 +584,13 @@ export class DataShareService {
 
     getReloadCreativePage() {
         return this.reloadCreativePage.asObservable();
+    }
+
+    setReadOnly(state) {
+        return this.readonly.next(state);
+    }
+
+    getReadOnly() {
+        return this.readonly.asObservable();
     }
 }

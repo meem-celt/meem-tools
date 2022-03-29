@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -15,16 +16,22 @@ export class ReattributionComponent {
   @Input() expandSidePane: boolean;
   @Output() public closePane = new EventEmitter<boolean>();
 
+  pageName: string;
   fields: any[] = [];
   form: FormGroup;
   loaded: boolean = false;
   isSave: boolean = true;
   orgOption = "default";
   formName: string;
+  activeTab: string;
+  accordianLoaded = {};
+  isAccordianStateOpen = {};
+  lineItemAttribution = []
   constructor(public utilService: UtilsService,
     private fieldCS: FieldControlService,
     private api: ApiService,
-    public dataShare: DataShareService) { 
+    public dataShare: DataShareService,
+    private router: Router) { 
       this.form = this.fieldCS.toFormGroup([]);
     }
 
@@ -32,6 +39,7 @@ export class ReattributionComponent {
     if (changes.hasOwnProperty('data') && changes.data.currentValue) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
       this.formName = changes.data.currentValue.formName;
+      this.pageName = 'attributions_' + this.router.url.split('/')[2]
       this.getFormConfigurations(this.formName);
     }
   }
@@ -47,6 +55,14 @@ export class ReattributionComponent {
   onSubmit() {
   }
 
+  getFormattedString(text){
+    return text.replaceAll('|',', ');
+  }
+
+  setTab(event) {
+    this.activeTab = event.name ? event.name : '';
+  }
+
   loadForm(formData) {
     formData.forEach(fields => {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
@@ -56,6 +72,18 @@ export class ReattributionComponent {
     });
   }
 
+  toggleChevron(isOpen: boolean, i: number) {
+    this.isAccordianStateOpen[i] = isOpen;
+    if (isOpen) {
+      this.accordianLoaded[i] = true;
+      setTimeout(() => {
+        this.accordianLoaded[i] = false;
+      }, 500);
+    } else {
+      // this.filterSearchTextData('', i);
+    }
+  }
+
   reset() {
     this.form = this.fieldCS.toFormGroup([]);
     this.fields = [];
@@ -63,10 +91,6 @@ export class ReattributionComponent {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
     this.loaded = false;
     this.getFormConfigurations(this.formName);
-  }
-
-  radioChange(event) {
-    this.orgOption =  event.name.includes('Default') ? 'default' : event.name.includes('Custom') ? 'custom' :'';
   }
 
   closeNav() {

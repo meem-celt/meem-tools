@@ -62,9 +62,11 @@ export class TopHalfActionComponent implements OnInit {
     this.pageConfig.getButtonConfig('top-half-actions').subscribe((button: any) => {
       if (button) {
         let config = button.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
-        if (config.length > 0 && config[0].meta && config[0].meta.hasOwnProperty('values')) {
-          this.topHalfActionsConfig = config[0];
-          this.topHalfActions = config[0].meta['values'];
+        if (config.length > 0 && config[0].meta && config[0].meta.hasOwnProperty('dropDownFields')) {
+          this.api.getDropdownOptions(config[0].meta['dropDownFields'],config[0].key).subscribe(ele=>{
+            this.topHalfActionsConfig = config[0];
+            this.topHalfActions = ele;
+          })
         }
       }
     });

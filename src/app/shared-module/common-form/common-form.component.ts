@@ -40,6 +40,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() reset: number;
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
+  @Input() column: boolean = false;
   title: string = "";
   subTitle;
   initialLoad = false;

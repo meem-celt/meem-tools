@@ -22,7 +22,7 @@ export class CreateButtonFormFieldComponent implements AfterViewInit {
 
   getConfig() {
     const keys = ['name', 'key', 'paramsName'];
-    if (this.fields.metaData.hasOwnProperty("createRightPane") 
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty("createRightPane") 
           && keys.every(key => this.fields.metaData["createRightPane"].hasOwnProperty(key))) {
       this.showButton = true;
       this.config = this.fields.metaData["createRightPane"];

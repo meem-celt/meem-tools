@@ -11,14 +11,14 @@
         <ng-container *ngIf="topHalfActionsConfig">
             <div class="top-half-button ml-3 align-right px-0" *appPageComponentAction="topHalfActionsConfig.key">
                 <button *ngIf="topHalfActions.length > 0" (click)="show = !show" (clickOutside)="show = false"
-                    class="btn btn-md t-12 align-middle cg-color pt-0 border-0" style="display: block !important">
+                    class="btn btn-md t-12 align-middle cg-color pt-2 border-0" style="display: block !important">
                     <div class="d-flex flex-row align-items-center">
                         <span class="text-nowrap">{{topHalfActionsConfig.name}}</span>
                         <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>
                     </div>
                 </button>
-                <div class="positon-absolute dropdown-content mt-2" *ngIf="topHalfActions.length > 0 && show">
-                    <div class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of topHalfActions" (click)="dynamicFunction(opt.key)">{{ opt.name }}</div>
+                <div class="positon-absolute dropDown-right dropdown-content mt-2" *ngIf="topHalfActions.length > 0 && show">
+                    <div class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of topHalfActions" (click)="dynamicFunction(opt.name)">{{ opt.display_name }}</div>
                 </div>
             </div>
         </ng-container>

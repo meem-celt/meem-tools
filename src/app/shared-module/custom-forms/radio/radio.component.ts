@@ -1,6 +1,7 @@
 import { Component, Input, AfterViewInit, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-radio',
@@ -10,12 +11,12 @@ import { ApiService } from 'src/app/_services/api.service';
 export class RadioComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  @Output() public selectedOption = new EventEmitter<any>();
   options: any[];
   disabled: boolean = false;
   vertical = false;
 
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService,
+    private dataShare: DataShareService) {
   }
 
   ngAfterViewInit() {
@@ -56,7 +57,10 @@ export class RadioComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(option.id);
     }
-    this.selectedOption.emit(option);
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty('readOnly')) {
+      option.name == this.fields.metaData['readOnly'] ? this.dataShare.setReadOnly(true) : this.dataShare.setReadOnly(false);
+    }
+    
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
   }

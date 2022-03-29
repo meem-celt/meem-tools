@@ -10,7 +10,7 @@
         <app-percentage-calculator *ngSwitchCase="'percentageCalculator'" [fields]="fields" [form]="form"></app-percentage-calculator>
         <app-text-area *ngSwitchCase="'textArea'" [fields]="fields" [form]="form"></app-text-area>
         <app-text-box-editor *ngSwitchCase="'textboxEditor'" [reset]="reset" [fields]="fields" [form]="form"></app-text-box-editor>
-        <app-radio *ngSwitchCase="'radio'" (selectedOption)="radioOption.emit($event)" [fields]="fields" [form]="form"></app-radio>
+        <app-radio *ngSwitchCase="'radio'" [fields]="fields" [form]="form"></app-radio>
         <app-checkbox *ngSwitchCase="'checkbox'" [fields]="fields" [form]="form"></app-checkbox>
         <app-boolean-checkbox *ngSwitchCase="'booleanCheckbox'" [fields]="fields" [form]="form"></app-boolean-checkbox>
         <app-toggle-field *ngSwitchCase="'toggle'" [isTargeting]="isTargeting" [fields]="fields" [form]="form"></app-toggle-field>
