@@ -10,7 +10,6 @@ import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
-import { CreativesRepositoryModalComponent } from '../creatives-repository-module/creatives-repository-modal/creatives-repository-modal.component';
 
 @Injectable({
     providedIn: 'root'
@@ -89,12 +88,6 @@ export class FormUtilService {
                 this.modalService.show(CreativesModalComponent, {
                   id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
                   ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
-                });
-                break;
-            case 'creativesRepositoryModal':
-                this.modalService.show(CreativesRepositoryModalComponent, {
-                    id: 12, class: 'modal-dialog-centered modal-md creatives-repository-modal-width',
-                    ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: config?.meta?.creativeType,  creativeId: id || ''}
                 });
                 break;
             case 'sidePane':
