@@ -160,14 +160,14 @@ import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe'
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 /* Creatives Components */ 
-import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
-import { CreativesEmptyStateComponent } from '../shared-module/creatives/creatives-empty-state/creatives-empty-state.component';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesEmptyStateComponent } from './creatives/creatives-wizard-tab/creatives-empty-state/creatives-empty-state.component';
 import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
 import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
 import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
-import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
+import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
-import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+import { CreativesSearchComponent } from './creatives/creatives-list/creatives-search/creatives-search.component';
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
