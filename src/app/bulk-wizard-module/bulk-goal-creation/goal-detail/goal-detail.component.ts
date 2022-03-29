@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { Subscription } from 'rxjs';
-import { pairwise, startWith } from 'rxjs/operators';
+import { combineLatest, Subscription } from 'rxjs';
+import { debounceTime, pairwise, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -25,6 +25,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   @Input() overrideTitle: string;
   @Input() bulkOperationType: string;
   @Input() existingEntityBulkOperationType: string;
+  @Input() defaultDFP: [];
 
   bulkNode = 'goals';
   goalSelection: { adserver: any, goalIndex: number, existing: boolean } = { adserver: null, goalIndex: null, existing: null };
@@ -40,7 +41,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   adServerList = [];
   fixedAdServerID: number;
   goalTemplateSubscription: Subscription;
-  currentGoalTemplateSelected = {};
+  changeListnerSubscription: Subscription;
+  wizardData = {};
+  isFirstTimeChangeForExistingObject = true;
 
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
@@ -48,44 +51,102 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   ngAfterViewInit() {
     this.goalData = this.getDataAdserver();
+    this.wizardData = JSON.parse(sessionStorage.getItem("wizard"));
   }
 
-  listen(event) {
-	this.form = event;
-	if (event.controls.hasOwnProperty('goalTemplate')) {
-		this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges
-			.pipe(startWith(1), pairwise()).subscribe(
-				([prevValue, selectedValue]) => {
-					if (!Number.isInteger(prevValue) && selectedValue !== this.currentGoalTemplateSelected && prevValue !== selectedValue) {
-						let values = Object.assign({}, event.value);
-						this.currentGoalTemplateSelected = selectedValue;
-						this.dataShare.showDialogBox({
-							icon: "icon2-warning",
-							title: "Alert",
-							irreversible: true,
-							isBackdropDisabled: true,
-							message: "Are you sure you want to the merge targeting?",
-							actions: [
-								{
-									text: "No",
-									class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-									onClick: () => {
-										this.savePresetDataToCurrentGoal(selectedValue, values);
-									}
-								}, {
-									text: "Yes",
-									class: "btn btn-primary sbh-14 btn-lg",
-									onClick: () => {
-										this.savePresetDataToCurrentGoal(selectedValue, values, true);
-									}
-								}
-							]
-						});
-					}
-				}
-			);
-	}
-}
+  listen(event: FormGroup) {
+    this.form = event;
+    setTimeout(() => {
+      if (event.controls.hasOwnProperty('goalTemplate') && !this.goalTemplateSubscription) {
+        this.goalTemplateSubscription = event.controls['goalTemplate'].valueChanges.subscribe(
+            (selectedValue) => {
+                let values = Object.assign({}, event.value);
+                this.dataShare.showDialogBox({
+                  icon: "icon2-warning",
+                  title: "Alert",
+                  irreversible: true,
+                  isBackdropDisabled: true,
+                  message: "Are you sure you want to the merge targeting?",
+                  actions: [
+                    {
+                      text: "No",
+                      class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                      onClick: () => {
+                        this.savePresetDataToCurrentGoal(selectedValue, values);
+                      }
+                    }, {
+                      text: "Yes",
+                      class: "btn btn-primary sbh-14 btn-lg",
+                      onClick: () => {
+                        this.savePresetDataToCurrentGoal(selectedValue, values, true);
+                      }
+                    }
+                  ]
+                });
+              }
+          );
+      }
+    }, 500);
+    if (!this.changeListnerSubscription && this.tabConfig.meta.hasOwnProperty('valueChangeListner')
+      && this.tabConfig.meta['valueChangeListner']
+      && this.tabConfig.meta['valueChangeListner'].hasOwnProperty(this.bulkOperationType)
+      && Array.isArray(this.tabConfig.meta['valueChangeListner'][this.bulkOperationType])) {
+      const valueChangeKeys = this.tabConfig.meta['valueChangeListner'][this.bulkOperationType];
+      let valueChangeMapping;
+      if (this.tabConfig.meta.hasOwnProperty('valueChangeMapping')) {
+        valueChangeMapping =this.tabConfig.meta.valueChangeMapping;
+      }
+      let lookUpkeysChangeListner = [];
+      lookUpkeysChangeListner = valueChangeKeys.map(el => {
+        if (el && event && event.controls && event.controls[el]) {
+          if (event.controls[el].value) {
+            return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+          }
+          return event.controls[el].valueChanges.pipe(startWith(""));
+        }
+      });
+      this.changeListnerSubscription = combineLatest(lookUpkeysChangeListner)
+        .pipe(debounceTime(500))
+        .subscribe((value) => {
+          if (!value) {
+            return;
+          }
+          if (this.isFirstTimeChangeForExistingObject) {
+            this.isFirstTimeChangeForExistingObject = false;
+            return;
+          }
+          let params = valueChangeKeys.reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value && event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
+          if (this.bulkOperationType === "proposal") {
+            Object.assign(params, {'leadType': this.wizardData['leadType']['id'] });
+          }
+          let removeKeys = ['environmentType', 'adExchangeEnvironment'];
+          if (this.tabConfig.meta.hasOwnProperty('deleteKeysFromvalueChange')) {
+            removeKeys.concat(this.tabConfig.meta.deleteKeysFromvalueChange);
+          }
+          removeKeys.forEach(key => {
+            if (key in params) {
+              delete params[key];
+            }
+          });
+          const val = Utility.listFilterUsingParams(this.defaultDFP, params);
+          if (Array.isArray(val) && val.length > 0) {
+            setTimeout(() => {
+              let newData = {};
+              Object.keys(val[0]).forEach(key => {
+                if (event.controls.hasOwnProperty(key) && val[0][key]) {
+                  Object.assign(newData, {[key] : val[0][key]} );
+                } else {
+                  Object.assign(newData, {[key] : null } );
+                }
+              });
+              Object.assign(this.getDataAdserver(), newData);
+              this.goalData = this.getDataAdserver();
+              this.valueUpdated.emit(false);
+            }, 700);
+          }
+        });
+    }
+  }
 
   getAdServerList() {
     this.api.getBaseURL('core/adServer/?fields=id,name&ordering=id').subscribe(result => {
@@ -120,6 +181,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         this.goalSelection.goalIndex = this.goalIndex;
         this.goalSelection.existing = this.existing;
         this.hide = true;
+        this.changeListnerSubscription = null;
+        this.goalTemplateSubscription = null;
+        this.isFirstTimeChangeForExistingObject = true;
         setTimeout(() => {
           this.tab = 1;
           this.hide = false;
@@ -130,6 +194,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           || this.adserverSelection !== this.goalSelection.adserver
           || this.existing !== this.goalSelection.existing)) {
           this.submit += 1;
+          this.changeListnerSubscription = null;
+          this.goalTemplateSubscription = null;
+          this.isFirstTimeChangeForExistingObject = true;
         }
       }
     } else {
@@ -141,6 +208,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
       }, 300);
 
       this.submit += 1;
+      this.changeListnerSubscription = null;
+      this.isFirstTimeChangeForExistingObject = true;
       setTimeout(() => {
         this.tab = 1;
         this.selectGoal = true;
@@ -208,7 +277,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     if (data && data.hasOwnProperty('id')) {
       // mergetargeting api
       this.api.getBaseURL('core/goalTemplate/'.concat(data['id'], '/?', this.api.toQueryParams(params))).subscribe(result => {
-        Object.assign(result, {'goalTemplate': data});
+        Object.assign(result, { 'goalTemplate': data });
         let goalTemplateData = {};
         if (this.tabConfig && this.tabConfig['meta']) {
           if (this.bulkOperationType === "proposal") {
@@ -236,13 +305,13 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
           get_raw_processed: true
         };
         if (this.getDataAdserver() && this.getDataAdserver().hasOwnProperty('id') && this.existingEntityBulkOperationType.toString().toLowerCase() !== 'replace') {
-          Object.assign(mergeParams, {"goal_id": this.getDataAdserver()['id']});
+          Object.assign(mergeParams, { "goal_id": this.getDataAdserver()['id'] });
         }
         if (mergeTargeting) {
           this.api.lineItemMergeAPI(this.data.id, mergeParams).subscribe(targetingMerge => {
             Object.assign(this.getDataAdserver(), goalTemplateData);
-            Object.assign(this.getDataAdserver(), {'targetingJSON': targetingMerge['raw']});
-            Object.assign(this.getDataAdserver(true), {'targetingJSON': targetingMerge['processed']});
+            Object.assign(this.getDataAdserver(), { 'targetingJSON': targetingMerge['raw'] });
+            Object.assign(this.getDataAdserver(true), { 'targetingJSON': targetingMerge['processed'] });
             this.goalData = this.getDataAdserver();
             this.valueUpdated.emit(false);
           });
@@ -332,6 +401,9 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     if (this.goalTemplateSubscription) {
       this.goalTemplateSubscription.unsubscribe();
     }
+    if (this.changeListnerSubscription) {{
+      this.changeListnerSubscription.unsubscribe();
+    }}
     sessionStorage.removeItem('fixedValue');
   }
 }

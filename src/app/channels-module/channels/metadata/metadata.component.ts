@@ -15,6 +15,7 @@ export class MetadataComponent implements OnInit {
   @Input() metaLoaded: any;
   @Input() count: number;
   @Input() end: number;
+  @Input() hidePerformanceRecordSection: Boolean = false;
   constructor(private datePipe: FormatDatePipe,
     private numberPipe: FormatNumberPipe,
     private truncatePipe: TruncatePipe

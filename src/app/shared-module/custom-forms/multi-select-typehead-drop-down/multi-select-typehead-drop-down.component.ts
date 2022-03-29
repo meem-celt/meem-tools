@@ -7,13 +7,14 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
+import { ParentComponent } from 'src/app/parent/parent.component';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
   styleUrls: ['./multi-select-typehead-drop-down.component.scss']
 })
-export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewInit {
+export class MultiSelectTypeheadDropDownComponent extends ParentComponent implements OnInit, AfterViewInit {
   @ViewChild('dropDown') dropDown: ElementRef;
   @ViewChild('textArea') textArea: ElementRef;
   @ViewChild('scrollBottom') scrollBottom: ElementRef;
@@ -45,6 +46,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
     private cdr: ChangeDetectorRef,
     private route: Router,
     private utilsService: UtilsService) {
+      super();
   }
 
   ngOnInit(): void {
@@ -353,6 +355,11 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
+          if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+            if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
+              result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
+            }
+          }
           var index = this.options.findIndex(ele => ele.name === result.results[0].name);
           if (index == -1) {
             this.options = this.options.concat(result.results);

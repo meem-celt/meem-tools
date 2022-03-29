@@ -37,10 +37,13 @@ import { format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/textBoxEditor-field';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
+import { Utility } from 'src/app/_helper/utils';
 
 @Injectable()
 export class FieldControlService {
-  constructor(private fb: FormBuilder) { }
+  constructor(private fb: FormBuilder,
+    private timePipe: FormatTimePipe) { }
 
   toFormGroupSingle(field: BaseInputField<any>) {
     let group: any = {};
@@ -365,8 +368,8 @@ export class FieldControlService {
                 startTime = field.metaData['range_keys']['start_dateTime'];
                 endKey = field.metaData['range_keys']['end_dateTime'];
                 endTime = field.metaData['range_keys']['end_dateTime'];
-                startDate = new Date(value[startKey]);
-                endDate = new Date(value[endKey]);
+                startDate = new Date(value[startKey].toString().replace("Z", "")); // new Date(value[startKey]);
+                endDate = new Date(value[endKey].toString().replace("Z", "")); // new Date(value[endKey]);
                 let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
                 if (!regex.test(value[startKey])) {
                   startDate.setHours('00');
@@ -423,7 +426,11 @@ export class FieldControlService {
             }
             break;
           case (InputFieldConfig.typeheadDropdown):
-            if (formGroup.controls[field['key']].value === undefined || field.metaData['overwrite']) {
+            if ((formGroup.controls[field['key']].value === undefined && formGroup.controls[field['key']].value !== field['value']) ||
+              (formGroup.controls[field['key']].value === null && formGroup.controls[field['key']].value !== field['value']) ||
+              (Utility.getIdFromObject(formGroup.controls[field['key']].value) &&
+                Utility.getIdFromObject(field['value']) &&
+                Utility.getIdFromObject(formGroup.controls[field['key']].value) !== Utility.getIdFromObject(field['value']))) {
               formGroup.controls[field['key']].setValue(field['value']);
             }
             break;
@@ -551,7 +558,7 @@ export class FieldControlService {
               values[field['key']] = formValue[field['key']]['id'];
             } else if (formValue[field['key']] && (typeof formValue[field['key']] === 'string' || typeof formValue[field['key']] === 'number' )) {
               values[field['key']] = formValue[field['key']];
-            } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined) && field['metaData'] && field['metaData'].hasOwnProperty('emptyReqParam')) {
+            } else if ((formValue[field['key']] === null || formValue[field['key']] === undefined)) {
               values[field['key']] = null;
             }
           break;

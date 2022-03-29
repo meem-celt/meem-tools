@@ -129,9 +129,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value
       && this.form.controls[this.fields.key].value.hasOwnProperty("id")
       && this.form.controls[this.fields.key].value.hasOwnProperty("name")) {
+      const value = this.form.controls[this.fields.key].value;
       let dropDown = {};
-      dropDown['id'] = this.form.controls[this.fields.key].value["id"];
-      dropDown['name'] = this.form.controls[this.fields.key].value["name"];
+      dropDown['id'] = value["id"];
+      dropDown['name'] = value["name"];
+      if (value.hasOwnProperty(this.fields.metaData.customNameField) && value[this.fields.metaData.customNameField]) {
+        dropDown[this.fields.metaData.customNameField] = value[this.fields.metaData.customNameField];
+      } else if (this.fields.metaData && this.fields.metaData.hasOwnProperty('customNameField') && !value.hasOwnProperty(this.fields.metaData.customNameField)) {
+        this.setIDName({ "id": this.form.controls[this.fields.key].value["id"] });
+      }
       this.valueDropDown = dropDown;
       this.initial_state = false;
     } else {
@@ -166,19 +172,26 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     });
   }
 
+  lookUpValueChanger(value) {
+    if (!value) {
+      this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
+    } else {
+      if (!this.initialLookUp && this.form.controls[this.fields.key].value) {
+        this.initialLookUp = true;
+      } else if (value) {
+        this.initialLookUp = true;
+        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
+      }
+    }
+  }
+
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
+        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value);
+      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        if (!value) {
-          this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
-        } else {
-          if (!this.initialLookUp && this.form.controls[this.fields.key].value) {
-            this.initialLookUp = true;
-          } else if (value) {
-            this.initialLookUp = true;
-            this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
-          }
-        }
+        this.lookUpValueChanger(value);
       });
     }
     if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
@@ -439,7 +452,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.fields.url = url;
       this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
         if (result.results && result.results.length > 0) {
-          this.form.controls[this.fields.key].setValue(result.results[0]);
+          this.setValue(result.results[0]);
         }
       });
     }
@@ -556,7 +569,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   getValue() {
-    if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty('this.fields.custome_display_key') && this.valueDropDown[this.fields.custome_display_key]) {
+    if (this.valueDropDown && this.fields.custome_display_key && this.valueDropDown.hasOwnProperty(this.fields.custome_display_key) && this.valueDropDown[this.fields.custome_display_key]) {
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
     } else if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
       return this.valueDropDown[this.fields.metaData['customNameField']].charAt(0).toUpperCase() + this.valueDropDown[this.fields.metaData['customNameField']].slice(1);
@@ -699,7 +712,13 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setSearchFilterByLocalStorageKey() {
     if (this.fields.metaData && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
       this.next = 0;
-      this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      if (this.fields.metaData['checkFromSessionStorage'] && this.fields.metaData['wizardLookSessionStorageKey']) {
+        let storageKey = this.fields.metaData['wizardLookSessionStorageKey']
+        let id = JSON.parse(sessionStorage.getItem(storageKey))[this.fields.metaData['localStorageKey']];
+        this.params[this.fields.metaData['localStorageKeyField']] = id;
+      } else {
+        this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
+      }
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
         this.getData();
       }
