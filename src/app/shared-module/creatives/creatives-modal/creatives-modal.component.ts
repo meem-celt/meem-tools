@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectorRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -37,6 +37,7 @@ export class CreativesModalComponent {
   saveDisabled = false;
   adserver: string
   creativeTypes: any[];
+  advertiserBrand: any;
 
   constructor(
     private service: ApiService,
@@ -44,6 +45,8 @@ export class CreativesModalComponent {
     private utilService: UtilsService,
     private modalService: BsModalService,
     private fileSizePipe: FileSizePipe,
+    private creativesService: CreativesService,
+    private cdr: ChangeDetectorRef,
     private route: ActivatedRoute
   ) { }
 
@@ -95,12 +98,15 @@ export class CreativesModalComponent {
         if (this.files.length == 0) {
           if (this.selectedTab == 'Creatives repository') {
             this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
+              this.advertiserBrand = {
+                advertiser: goalResult.results[0]['lineItem']['lead']['advertiser'],
+                brand: goalResult.results[0]['lineItem']['lead']['brand']
+              };
               this.service.getBaseURL('creatives/creative/?depth=1&ordering=id&advertiser=' + goalResult.results[0]['lineItem']['lead']['advertiser'] + '&brand=' + goalResult.results[0]['lineItem']['lead']['brand']).subscribe(result => {
                 this.loadRepositoryCreatives(result.results);
               });
             });
           } else if (this.isDatatable) {
-            this.adserver = this.name.replace('creatives', '');
             this.service.getBaseURL(this.url + '?ordering=id&campaignAdTarget=' + this.urlId).toPromise().then(result => {
               this['load' + this.adserver + 'Creatives'](result.results);
             });
@@ -135,10 +141,10 @@ export class CreativesModalComponent {
       'enabled': true,
       'name': `Creative${this.files.length}`,
       'isImport': false,
-      'isValid': false
+      'isValid': (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false])
     };
     let creativeType = '';
-    
+
     if (event?.file) {
       const file = event.file;
       const size = this.fileSizePipe.transform(file?.size);
@@ -156,13 +162,7 @@ export class CreativesModalComponent {
     obj['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
     this.files.push(obj);
     this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
-
-    setTimeout(() => {
-      if (!this.isDatatable) {
-        this.dataShare.setLoaderState({ loading: false });
-      }
-      this.hide = false;
-    }, 250);
+    this.handleFileIndexChanged(this.filteredFiles.length - 1);
   }
 
   handleFileIndexChanged(event: number) {
@@ -203,6 +203,19 @@ export class CreativesModalComponent {
   }
 
   handleFormSubmit() {
+    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files, this.advertiserBrand, this.isDatatable, this.adserver);
+    submitObservable.subscribe(result => {
+      this.modalService.hide(12);
+      let successFiles = this.files.length - errorFiles;
+      if (successFiles) {
+        this.utilService.setToast(successFiles + ' Creatives successfully', 'success');
+      }
+      if (errorFiles) {
+        this.utilService.setToast(errorFiles + ' Creative failed', 'error');
+      }
+      errorFiles = 0;
+    });
+
     // let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, this.urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
     // this.files[this.activeFileIndex]['isSubmitted'] = true;
     // if (!data) {
@@ -217,7 +230,7 @@ export class CreativesModalComponent {
       let file = {};
       file['id'] = ad.id;
       file['name'] = ad.name;
-      file['isValid'] = (this.id ? true : false);
+      file['isValid'] = [(this.id ? true : false), true];
       file['isImport'] = true;
       file['trackers'] = ad.trackers;
 
@@ -250,7 +263,7 @@ export class CreativesModalComponent {
         file['id'] = ad.id;
         file['name'] = ad.name;
         file['is_pushed_to_adserver'] = ad.is_pushed_to_adserver;
-        file['isValid'] = true;
+        file['isValid'] = [true, true, true];
 
         if (creative) {
           file['creativeId'] = creative.id;
@@ -325,7 +338,7 @@ export class CreativesModalComponent {
     this.dataShare.closeDialogBox();
   }
 
-  deleteUnSavedCreative(index) {
+  deleteUnSavedCreative(index: number) {
     this.filteredFiles.splice(index, 1);
 
     if (index > 0 && index <= this.activeFileIndex) {
@@ -342,7 +355,7 @@ export class CreativesModalComponent {
 
   setData(event: any) {
     Object.assign(this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
-    console.log(this.files);
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy() {

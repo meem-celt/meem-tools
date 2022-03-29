@@ -6,9 +6,9 @@
                 <div class="file-icon-wrapper">
                     <span
                         [ngClass]="{
-                            'icon2-link': file['type'] === 'videoVastURL',
-                            'icon2-image': file['type'] === 'video',
-                            'icon2-creatives': file['type'] === 'Placeholder'
+                            'icon2-link': file['type']['key'] === 'videoVastURL',
+                            'icon2-image': ['video', 'image'].includes(file['type']['key']),
+                            'icon2-creatives': file['type']['key'] === 'Placeholder'
                         }"
                         class="file-icon">
                     </span>
@@ -18,18 +18,19 @@
                         {{ file['name'] }}
                     </div>
                     <div *ngIf="file['type'] === 'Standard'" class="row m-0">
-                        <div class="cg-color t-10 mr-2">{{ file['imgDimensions'] ? file['imgDimensions'] + ' | ' : '' }}
-                        </div>
+                        <div class="cg-color t-10 mr-2">{{ file['imgDimensions'] ? file['imgDimensions'] + ' | ' : '' }}</div>
                         <div class="cg-color t-10">{{ file.file.size | fileSize }}</div>
                     </div>
-                    <!-- <div *ngIf="overallForm && overallForm['controls'][i]" class="mt-3 t-10 cg-color">
-                        <span *ngIf="overallForm['controls'][i]['valid'] && !overallForm['controls'][i]['pristine'] && !creativesService.isFormInvalidBasedOnType(overallForm['controls'][i].controls.type.value, files[i])"><span
-                                class="ic-10 icon2-check mr-1 badge-incomplete-pending"></span>Details Complete. Pending Save.</span>
-                        <span *ngIf="!overallForm['controls'][i]['valid'] || creativesService.isFormInvalidBasedOnType(overallForm['controls'][i].controls.type.value, files[i])"><span
-                                class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
-                        <span *ngIf="overallForm['controls'][i]['valid'] && overallForm['controls'][i]['pristine']"><span
-                                class="ic-10 icon2-check mr-1 badge-complete"></span>Saved</span>
-                    </div> -->
+                    <div class="mt-3 t-10 cg-color">
+                        <span *ngIf="file['isValid'].includes(false)">
+                            <span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>
+                            Details Incomplete
+                        </span>
+                        <span *ngIf="!file['isValid'].includes(false)">
+                            <span class="ic-10 icon2-check mr-1 badge-complete"></span>
+                            Details Complete
+                        </span>
+                    </div>
                 </div>
             </div>
             <span (click)="handleFileRemoved(i, $event)" class="remove-oval">---</span>

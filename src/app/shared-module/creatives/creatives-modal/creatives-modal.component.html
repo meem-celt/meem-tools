@@ -23,8 +23,10 @@
                 </div>
                 <div class="col-9 h-100 p-0">
                     <creatives-wizard-tab [tabConfig]="tabConfig" [files]="filteredFiles" [creativeTypes]="creativeTypes"
-                        [activeFileIndex]="activeFileIndex" (setData)="setData($event)"></creatives-wizard-tab>
-                    <creatives-footer [isDatatable]="isDatatable" [disabled]="saveDisabled"></creatives-footer>
+                        [activeFileIndex]="activeFileIndex" [creativeFileFormats]="creativeFileFormats"
+                        (setData)="setData($event)"></creatives-wizard-tab>
+                    <creatives-footer [isDatatable]="isDatatable" [disabled]="saveDisabled" (close)="closeModal()"
+                        (submit)="handleFormSubmit()"></creatives-footer>
                 </div>
             </div>
         </ng-container>

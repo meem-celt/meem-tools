@@ -1,8 +1,8 @@
 <div class="creatives-footer d-flex justify-content-end">
-    <button *ngIf="!isDatatable" class="btn btn-link btn-md pr-3" (click)="close()">
+    <button *ngIf="!isDatatable" class="btn btn-link btn-md pr-3" (click)="close.emit()">
         Cancel
     </button>
-    <button class="btn btn-primary btn-md mr-3" [disabled]="disabled" (click)="submit()">
+    <button class="btn btn-primary btn-md mr-3" [disabled]="disabled" (click)="submit.emit()">
         {{ isDatatable ? 'Save' : 'Add' }}
     </button>
 </div>

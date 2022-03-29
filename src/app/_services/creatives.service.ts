@@ -2,16 +2,92 @@ import { Injectable } from '@angular/core';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
+import { forkJoin, Observable, of } from 'rxjs';
+import { defaultIfEmpty, switchMap, catchError } from 'rxjs/operators';
 
 @Injectable({
     providedIn: 'root'
 })
 export class CreativesService {
+    errorFiles = 0;
+
     constructor(
         private dataShare: DataShareService,
         private utilService: UtilsService,
         private service: ApiService
     ) { }
+
+    submitCreatives(files: any[], advertiserBrand: any, isDatatable: boolean, adserver: string): [Observable<any>, number] {
+        let observableBatch: Observable<any>[] = [];
+
+        if (adserver == 'Repository') {
+            for (let file of files) {
+                let creativeData = {
+                    name: file['name'],
+                    type: file?.type.id,
+                    advertiser: file?.advertiser?.id,
+                    brand: file?.brand?.id,
+                    size: file?.size,
+                    vast_uri: file?.vast_uri,
+                    created_by: JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
+                    trackers: [],
+                };
+
+                let trackerObservableBatch: Observable<any>[] = [];
+
+                if (file?.trackers?.length) {
+                    for (let tracker of file.trackers) {
+                        let obj = {
+                            event: tracker['event']['id'],
+                            url: tracker['url']
+                        };
+                        if (tracker['id']) {
+                            trackerObservableBatch.push(this.service.patchCreativeTracker(obj, tracker['id']));
+                        } else {
+                            trackerObservableBatch.push(this.service.createCreativeTracker(obj));
+                        }
+                    }
+                }
+
+                observableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([]), switchMap(result => {
+                    if (result) {
+                        creativeData['trackers'] = result.filter((tracker: any) => tracker.id).map((tracker: any) => tracker.id);
+                    }
+
+                    if (file['id']) {
+                        if (file?.type?.key === 'image' || file?.type?.key === 'video') {
+                            let form = new FormData();
+                            form.append('file', file.file);
+                            return this.service.patchCreativeAsset(form, file.file.id).pipe(catchError(error => this.error(error)), switchMap(result => {
+                                creativeData['file'] = result['id'];
+                                return this.service.patchCreatives(creativeData, file['id']).pipe(catchError(error => this.error(error)));
+                            }));
+                        } else {
+                            return this.service.patchCreatives(creativeData, file['id']).pipe(catchError(error => this.error(error)));
+                        }
+                    } else {
+                        if (file?.type?.key === 'image' || file?.type?.key === 'video') {
+                            let form = new FormData();
+                            form.append('file', file.file);
+                            return this.service.createCreativeAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
+                                creativeData['file'] = result['id'];
+                                return this.service.createCreatives(creativeData).pipe(catchError(error => this.error(error)));
+                            }));
+                        } else {
+                            return this.service.createCreatives(creativeData).pipe(catchError(error => this.error(error)));
+                        }
+                    }
+                })));
+            }
+        }
+
+        return [forkJoin(observableBatch), this.errorFiles];
+    }
+
+    error(error: any) {
+        this.errorFiles++;
+        return of(error);
+    }
 
     // Submission data for creatives
     handleSubmissionForCreatives(formData, urlId, file, creativeId) {

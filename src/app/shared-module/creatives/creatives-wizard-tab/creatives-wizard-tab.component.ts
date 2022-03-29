@@ -1,5 +1,6 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms'
+import { Subscription } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -7,7 +8,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './creatives-wizard-tab.component.html',
   styleUrls: ['./creatives-wizard-tab.component.scss']
 })
-export class CreativesWizardTabComponent implements OnChanges {
+export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   @Output() setData = new EventEmitter<any>();
   @Input() activeFileIndex: number;
   @Input() files = [];
@@ -21,6 +22,8 @@ export class CreativesWizardTabComponent implements OnChanges {
   externalData = {};
   hide = false;
   type: string;
+  formSubscription: Subscription;
+  form: FormGroup;
 
   constructor(private dataShare: DataShareService) { }
 
@@ -36,7 +39,7 @@ export class CreativesWizardTabComponent implements OnChanges {
       this.hide = true;
       this.dataShare.setLoaderState({ loading: true });
       this.activeFileIndex = changes.activeFileIndex.currentValue;
-      this.externalData = Object.assign(this.externalData, this.files[this.activeFileIndex]);
+      this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
       this.activeTabIndex = 0;
       this.activeTab = this.wizardTabs[this.activeTabIndex];
 
@@ -51,12 +54,40 @@ export class CreativesWizardTabComponent implements OnChanges {
 
   }
 
-  saveData(event: any) {
-    this.externalData = Object.assign(this.externalData, event);
+  saveData(event: any, change?: boolean) {
     this.setData.emit(event);
+
+    if (change) {
+      for (let key of Object.keys(event)) {
+        if (this.form.contains(key)) {
+          this.form.controls[key].setValue(event[key]);
+        }
+      }
+    } else {
+      this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
+    }
   }
 
   outputFormListener(event: FormGroup) {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
+    this.form = event;
+    if (!this.form.contains('type')) {
+      return;
+    }
+    this.formSubscription = this.form.controls['type'].valueChanges.subscribe(result => {
+      if (result) {
+        this.type = result.key;
+      } else {
+        this.type = '';
+      }
+    });
+  }
 
+  ngOnDestroy(): void {
+    if (this.formSubscription) {
+      this.formSubscription.unsubscribe();
+    }
   }
 }

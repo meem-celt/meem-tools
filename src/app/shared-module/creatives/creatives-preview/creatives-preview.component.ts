@@ -5,7 +5,7 @@ import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
-  selector: 'app-creatives-preview',
+  selector: 'creatives-preview',
   templateUrl: './creatives-preview.component.html',
   styleUrls: ['./creatives-preview.component.scss']
 })
@@ -14,7 +14,7 @@ export class CreativesPreviewComponent implements OnChanges {
   @Input() externalData: any;
   @Input() creativeTypes: any;
   @Input() creativeFileFormats: any;
-  creativeType: string;
+  @Input() creativeType: string;
   acceptedFileFormats: string = '';
   form: FormGroup;
 

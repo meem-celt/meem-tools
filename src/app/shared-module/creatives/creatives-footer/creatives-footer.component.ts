@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -7,6 +7,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./creatives-footer.component.scss']
 })
 export class CreativesFooterComponent {
+  @Output() close = new EventEmitter<null>();
+  @Output() submit = new EventEmitter<null>();
   @Input() isDatatable: boolean;
   @Input() disabled = false;
 
@@ -20,13 +22,5 @@ export class CreativesFooterComponent {
       this.disabled = false;
       this.dataShare.setLoaderState({ loading: false });
     }, 2000);
-  }
-
-  close() {
-
-  }
-
-  submit() {
-    
   }
 }
