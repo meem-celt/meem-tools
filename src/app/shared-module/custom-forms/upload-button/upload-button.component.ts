@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -31,7 +31,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
 
   constructor(private dataShare: DataShareService,
     private service: ApiService,
-    private route: ActivatedRoute,) {
+    private route: ActivatedRoute,private cdr: ChangeDetectorRef) {
     this.dataShare.getUploadDocsInfo().subscribe(result => {
       if (result['type']) {
         switch (result['type']) {
@@ -103,6 +103,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
     } else {
       this.loaded = true;
     }
+    this.cdr.detectChanges();
   }
 
   openUploadModal() {

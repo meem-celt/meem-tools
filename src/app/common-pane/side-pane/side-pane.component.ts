@@ -30,7 +30,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
   loader = false;
   isFormReset = false;
   formSubmitUrl: string;
-
+  isRestrictToOne: boolean = false;
+  restrictMsg: string;
   fields: any[] = [];
   form: FormGroup;
   isSave = false;
@@ -120,6 +121,20 @@ export class SidePaneComponent implements OnInit, OnChanges {
     });
   }
 
+  checkForRestrictions() {
+    if (this.isRestrictToOne && this.form.value.hasOwnProperty('object_id') && this.form.value['object_id'] && this.form.value['object_id']['id']) {
+      this.api.getTicket('count', { object_id: this.form.value['object_id']['id'] }).subscribe(res => {
+        if (res > 0) {
+          this.utilService.setToast(this.restrictMsg + ' ' + this.form.value['content_type']['name'], 'error');
+        } else {
+          this.onSubmit()
+        }
+      })
+    } else {
+      this.onSubmit()
+    }
+  }
+
   loadForm(formData) {
     formData.forEach(fields => {
       if (!this.initialLoad) {
@@ -145,6 +160,11 @@ export class SidePaneComponent implements OnInit, OnChanges {
       // Check if edit
       if (this.formSubmitUrl && this.id && !this.isFormReset) {
         fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
+      }
+
+      if (fields.meta && fields.meta.hasOwnProperty('isRestrictToOne') && fields.meta['isRestrictToOne']) {
+        this.isRestrictToOne = fields.meta['isRestrictToOne'];
+        this.restrictMsg = fields.meta['restrictMsg']
       }
 
       if (fields.meta && fields.meta['isAnotherTab']) {
@@ -394,6 +414,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   closeNav(id = null) {
     this.closed.emit(true);
+    let noRedirection = false;
+    if (this.formMeta && this.formMeta.hasOwnProperty('noRedirectUrlCheck')) {
+      this.formMeta['noRedirectUrlCheck'].forEach(ele => {
+        this.router.url.includes(ele) ? noRedirection = true : '';
+      });
+    }
     if (this.id) {
       if (this.isActionItemPane) {
         this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
@@ -416,8 +442,12 @@ export class SidePaneComponent implements OnInit, OnChanges {
       // If upload component is there, redirection has to happen after documents are uploaded.
       if (this.hasUploadComponent) {
         if (this.isSavePressed && this.saved) {
-          if (this.formMeta && this.formMeta['redirectUrl']) {
-            this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id });
+          if (noRedirection) {
+            this.dataShare.toggleAddState({ 'isOpened': false });
+            this.formMeta['reloadTab'] ? this.dataShare.setTabReload(this.formMeta['reloadTab']) : '';
+            this.dataShare.setLoaderState({ loading: false });
+          } else if (this.formMeta && this.formMeta['redirectUrl']) {
+            this.dataShare.setUploadDocsAfterCreate({ 'navigationUrl': this.formMeta['redirectUrl'], 'navigateId': id, 'noRedirection': noRedirection });
           } else {
             this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id });
           }
