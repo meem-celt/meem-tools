@@ -63,7 +63,6 @@ export class DataShareService {
     private simulationTargetingData = new BehaviorSubject<{}>({});
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
-    private reloadCreativePage = new Subject<boolean>();
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -575,13 +574,5 @@ export class DataShareService {
 
     getCreativeList() {
         return this.creativeList.asObservable();
-    }
-
-    setReloadCreativePage(state) {
-        this.reloadCreativePage.next(state);
-    }
-
-    getReloadCreativePage() {
-        return this.reloadCreativePage.asObservable();
     }
 }
