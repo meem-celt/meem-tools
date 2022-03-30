@@ -7,9 +7,9 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./ticket-summary-pane.component.scss']
 })
 export class TicketSummaryPaneComponent implements OnChanges {
+  @Output() openEditPane = new EventEmitter<any>();
+  @Output() closePane = new EventEmitter<boolean>();
   @Input() ticketId;
-  @Output() public openEditPane = new EventEmitter<any>();
-  @Output() public closePane = new EventEmitter<boolean>();
   contextName = '';
   loaded = false;
   name: string = '';
@@ -41,7 +41,7 @@ export class TicketSummaryPaneComponent implements OnChanges {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit({ id: this.ticketId, key: 'editTicket', type:'sidePane' });
+    this.openEditPane.emit();
   }
 
   closeNav() {
