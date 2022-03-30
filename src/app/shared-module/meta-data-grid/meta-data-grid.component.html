@@ -40,7 +40,7 @@
             <span class="icon2-chevron-left fs-8 align-middle"></span>
           </button>
         </span>
-        <div *ngIf="!data.name || data.pipe === 'hidden'" class="w-100 h-100" [ngClass]="metaDataConfig.isDetailPage? 'meta-empty-box': 'meta-empty-box-white'"></div>
+        <div *ngIf="!data.name && !isExpanded" class="w-100 h-100" [ngClass]="metaDataConfig.isDetailPage? 'meta-empty-box': 'meta-empty-box-white'"></div>
     </div>
    
     
