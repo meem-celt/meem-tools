@@ -118,7 +118,6 @@ export class TicketsComponent implements OnInit {
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
     localStorage.removeItem('ticketId');
-    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
     this.getDataForWidgets();
   }
 
@@ -226,9 +225,5 @@ export class TicketsComponent implements OnInit {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
-  }
-
-  ngOnDestroy() {
-    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
   }
 }

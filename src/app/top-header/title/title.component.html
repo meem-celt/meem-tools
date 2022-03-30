@@ -98,14 +98,17 @@
     <div class="d-flex flex-row align-items-center">
         <div *ngIf="pageDetails.icon" [ngClass]="pageDetails.icon" class="mr-2 ic-24"></div>
         <div class="h-24 pw-color">
-            {{ pageDetails.title }}
+            {{ pageDetails.title + (pageDetails.page == 'dashboard' ? ' Dashboard' : '') }}
         </div>
-        <div class="ml-3 " *ngIf="pageDetails.page === 'revenueDrillDown'">
+        <div class="ml-3" *ngIf="pageDetails.page === 'revenueDrillDown'">
             <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [dropdownOptions]="drilldownOptions" [defaultOption]="selectedDrilldown"
             (optionChanged)="changeDrilldown($event)"></app-drilldown-toggle>
         </div>
-        <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'" [hidden]="sticky">
+        <div class="t-12 l-color ml-3 font-italic" *ngIf="pageDetails.page === 'dashboard'">
             All revenue in {{ " " | formatCurrency }}
+        </div>
+        <div *ngIf="showGlobalFilter" class="ml-3 flex-basis-0 flex-grow-1">
+            <app-global-filter [pageName]="pageDetails.title"></app-global-filter>
         </div>
     </div>
 </ng-template>

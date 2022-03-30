@@ -1,12 +1,5 @@
-<div [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" class="text-uppercase ts6"  [id]="fields.key+'label'">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
+<div [formGroup]="form">
     <div class="input-group mb-3">
-        <!-- <div class="input-group-prepend">
-            <span class="input-group-text" [id]="fields.key"> {{ prefix }}</span>
-        </div> -->
         <input type="tel" class="form-control input-field" [placeholder]="fields.placeHolder" 
             autocomplete="off" [formControlName]="fields.key" (input)="onInput($event)" appFieldFocus>
     </div>

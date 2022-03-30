@@ -4,9 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-input-fields',
-  templateUrl: './input-fields.component.html',
-  styleUrls: ['./input-fields.component.scss'],
-  host: { class: 'mb-4'} 
+  templateUrl: './input-fields.component.html'
 })
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
@@ -16,6 +14,8 @@ export class InputFieldsComponent implements OnInit {
   @Input() rowForm: any;
   @Input() uploadFormGroup: string;
   @Input() isTargeting: boolean;
+  @Input() horizontalOrientation = false;
+  @Input() darkTheme = false;
   @Input() reset: boolean;
   isHidden = false;
   isRemoved = false;
@@ -24,6 +24,13 @@ export class InputFieldsComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.fields.metaData) {
+      if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
+        if (localStorage.getItem(this.fields.metaData['localStorageKey'])) {
+          this.isHidden = false;
+        } else {
+          this.isHidden = true;
+        }
+      }
       if (this.fields.metaData.isHidden || this.fields.metaData.hidden) {
         this.isHidden = true;
       }

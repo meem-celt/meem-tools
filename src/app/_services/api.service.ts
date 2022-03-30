@@ -781,8 +781,8 @@ export class ApiService {
     return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
   }
   
-  getDashboard(name: string) {
-    return this.http.get(this.config.dashboard + '?name=' + name, { headers: this.headers });
+  getDashboard(params: string) {
+    return this.http.get(this.config.dashboard + '?noPagination=true&' + params, { headers: this.headers });
   }
   
   getLeadApprovalStatus(id,fields) {

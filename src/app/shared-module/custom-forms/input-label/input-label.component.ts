@@ -1,26 +1,41 @@
-import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
-  selector: 'app-label-tooltip',
-  templateUrl: './label-tooltip.component.html',
-  styleUrls: ['./label-tooltip.component.scss']
+  selector: 'app-input-label',
+  templateUrl: './input-label.component.html',
+  styleUrls: ['./input-label.component.scss']
 })
-export class LabelTooltipComponent implements AfterViewInit {
+export class InputLabelComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @Input() horizontalOrientation: boolean;
+  @Input() darkTheme: boolean;
   data = {};
+  showLabel = true;
 
-  constructor(private service: ApiService) { }
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
-    this.appendText();
+    this.setLabel();
+    this.cdr.detectChanges();
+  }
+
+  setLabel() {
+    if (this.fields.label && !['toggle', 'uploadButton', 'imageUpload'].includes(this.fields.controlType)) {
+      this.showLabel = true;
+      this.appendText();
+      this.changeLabelBasedOnLeadCurrency();
+    } else {
+      this.showLabel = false;
+    }
   }
 
   appendText() {
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty('appendText')) {
-      let value;
+      let value: any;
       switch (this.fields.metaData['appendText']['type']) {
         case "localStorage":
           value = JSON.parse(localStorage.getItem(this.fields.metaData['appendText']['storageKey']));
@@ -29,7 +44,7 @@ export class LabelTooltipComponent implements AfterViewInit {
           value = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendText']['storageKey']));
           break;
         case "form":
-          value =this.form.controls[this.fields.metaData['appendText']['key']].value;
+          value = this.form.controls[this.fields.metaData['appendText']['key']].value;
           break;
       }
       
@@ -57,10 +72,20 @@ export class LabelTooltipComponent implements AfterViewInit {
     }
   }
 
+  changeLabelBasedOnLeadCurrency() {
+    const lead = Utility.getLeadFromMetaFieldForCurrencyExchange(this.fields, this.form);
+    if (lead) {
+      this.service.getLead(lead.toString(), { 'fields': 'display_currency_exchange' }).subscribe(result => {
+        if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
+          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
+        }
+      });
+    }
+  }
 
   get tooltipText() {
     if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip') 
-            && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
+      && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
       return eval(this.fields.metaData.labelTooltip);
     } else if(!this.fields.metaData.hasOwnProperty('appendText')) {
       return this.fields.metaData.labelTooltip;

@@ -3,7 +3,13 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 /* Dashboard Components */
-import { DashboardComponent } from './dashboard/dashboard.component';
+import { DashboardComponent } from './dashboard.component';
+import { CommonWidgetComponent } from './common-widget/common-widget.component';
+import { CustomChartComponent } from './common-widget/custom-chart/custom-chart.component';
+import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
+import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
+import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
+import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
 import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
@@ -34,6 +40,7 @@ import { RevenueChartBarComponent } from './revenue-chart-bar/revenue-chart-bar.
 import { RevenueDailyComponent } from './revenue-daily/revenue-daily.component';
 import { RevenueLineDailyComponent } from './revenue-daily/revenue-line-daily/revenue-line-daily.component';
 import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/revenue-bar-daily.component';
+import { NgxEchartsModule } from 'ngx-echarts';
 
 @NgModule({
   declarations: [
@@ -61,7 +68,13 @@ import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/reve
     RevenueLineDailyComponent,
     RevenueBarDailyComponent,
     ListPieWidgetComponent,
-    DashboardMultiDropdownComponent
+    DashboardMultiDropdownComponent,
+    CommonWidgetComponent,
+    CustomChartComponent,
+    TableChartComponent,
+    DonutPieChartComponent,
+    LineBarChartComponent,
+    ScorecardChartComponent
   ],
   imports: [
     SharedModuleModule,
@@ -72,6 +85,9 @@ import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/reve
     ReactiveFormsModule,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
+    NgxEchartsModule.forRoot({
+      echarts: () => import('echarts')
+    })
   ],
   exports: [
     FormsModule,
