@@ -50,7 +50,7 @@
           <app-input-fields [fields]="field" [form]="form" *ngIf="field.key === 'metric'"></app-input-fields>
         </div>
       </div>
-      <app-meta-data-grid [data_dict]="metaData" [templateColumns]="3"></app-meta-data-grid>
+      <app-meta-data-grid [entityId]="pageId" [componentName]="'RevenueReconPaneSummary'" [metaDataConfig]="metaDataConfig"></app-meta-data-grid>
     </form>
   </ng-template>
 

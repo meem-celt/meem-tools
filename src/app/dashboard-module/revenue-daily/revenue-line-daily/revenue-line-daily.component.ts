@@ -15,7 +15,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { toDate, startOfYear, add, format, addMonths, isSameYear} from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { MixpanelService } from '../../../_services/mixpanel.service';
-import { DashboardUtilService } from '../../dashboard-util.service';
+import { DashboardUtilService } from '../../../_services/dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-line-daily',

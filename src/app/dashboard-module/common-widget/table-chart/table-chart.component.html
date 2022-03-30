@@ -1,4 +1,4 @@
-<div *ngIf="resultArrived && !resultEmpty && cardData" class="loadingAnim d-flex flex-column h-100 w-100 w-color bdr-color t-12">
+<div *ngIf="resultArrived && !resultEmpty && cardData" class="loadingAnim d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
     <div class="table-header-row d-flex align-items-center sb-color bdw-color">
         <div class="pr-4" [style.width.%]="100 / (cardData.metrics.length + 1)">
             <span class="d-inline-block w-100">{{ cardData.chart_meta['dimensionHeader'] }}</span>
@@ -15,6 +15,9 @@
             <div *ngFor="let metric of cardData.metrics" [style.width.%]="100 / (cardData.metrics.length + 1)">
                 <span class="d-inline-block w-100">{{ row[metric.key + '__sum'] | numberFormat }}</span>
             </div>
+        </div>
+        <div *ngIf="tableValue.length == 0" class="text-center mt-5 pt-5 t-14">
+            No results found
         </div>
     </div>
 </div>

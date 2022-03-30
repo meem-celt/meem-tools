@@ -757,6 +757,10 @@ export class ApiService {
     return this.http.get<any>(this.config.proposal + url + (url && !url.endsWith('/') ? "/?" : '?') + this.toQueryParams(params), { headers: this.headers });   
   }
 
+  getConstants() {
+    return this.http.get<any>(this.config.core + '/constants/', { headers: this.headers });
+  }
+
   getProposalLineItem(url, params) {
     return this.http.get<any>(this.config.proposalLineItem + url +  (url && !url.endsWith('/') ? "/?" : '?') + this.toQueryParams(params), { headers: this.headers });   
   }
@@ -992,5 +996,9 @@ export class ApiService {
 
   patchCreativeTracker(data, id): Observable<any> {
     return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
+  }
+
+  getMetaData(entityUrl, id, params): Observable<any> {
+    return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
   }
 }
