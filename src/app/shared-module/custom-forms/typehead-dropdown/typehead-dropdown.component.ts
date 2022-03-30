@@ -16,7 +16,7 @@ import { Utility } from 'src/app/_helper/utils';
 export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-
+  @Input() darkTheme: boolean;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
@@ -27,7 +27,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   params = {};
   urlId: any;
   activeUrl: any;
-  
   initialLookUp = false;
   constructor(private service: ApiService,
     private route: Router,

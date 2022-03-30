@@ -13,7 +13,7 @@ export class GlobalFilterComponent implements OnInit {
   formLoaded = false;
   formName: string;
   reset = 0;
-
+  
   constructor(private dataShare: DataShareService) { }
 
   ngOnInit(): void {

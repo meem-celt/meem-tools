@@ -236,7 +236,7 @@ export class ApiService {
   }
 
   postBaseURL(url, data) {
-    return this.http.post<any>(this.config.baseUrl + url, data, { headers: this.headers });
+    return this.http.post<any>(this.config.baseUrl + url , data, { headers: this.headers });
   }
 
   postFormDataBaseURL(url, data) {
@@ -463,8 +463,8 @@ export class ApiService {
     return this.http.get(this.config.notifications + url, { headers: this.headers });
   }
 
-  getDashboardMetrics(params): Observable<any> {
-    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', params, { headers: this.headers })
+  getDashboardMetrics(params, filters?: any): Observable<any> {
+    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?' +this.toQueryParams(filters), params, { headers: this.headers })
   }
 
   getFillRateMetrics(params: string): Observable<any> {
@@ -603,6 +603,14 @@ export class ApiService {
       'Accept': '*/*'
     });
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: headers, responseType: 'blob' as 'json' });
+  }
+
+  postBaseUrlCSV(url, data): Observable<any> {
+    let headers = new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Accept': '*/*'
+    });
+    return this.http.post<any>(this.config.baseUrl + url , data, { headers: headers, responseType: 'blob' as 'json' });
   }
 
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {

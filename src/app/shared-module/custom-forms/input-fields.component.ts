@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { startOfMonth } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -17,12 +18,14 @@ export class InputFieldsComponent implements OnInit {
   @Input() horizontalOrientation = false;
   @Input() darkTheme = false;
   @Input() reset: boolean;
+  preselect: any;
   isHidden = false;
   isRemoved = false;
 
   constructor(private api: ApiService) { }
 
   ngOnInit(): void {
+    this.preselect = startOfMonth(new Date());
     if (this.fields.metaData) {
       if (this.fields.controlType == 'multiSelectDropDown' && this.fields.metaData['localStorageKey'] && this.fields.metaData['localStorageKeyField']) {
         if (localStorage.getItem(this.fields.metaData['localStorageKey'])) {
