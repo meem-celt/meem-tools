@@ -49,16 +49,16 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     private utilService: UtilsService,
     private mixpanelService: MixpanelService,
     private dataShare: DataShareService
-    ) { }
+  ) { }
 
   ngOnInit() {
     this.setMetaGridMode();
     if (this.componentName) {
       this.service.getComponentConfig(this.componentName).subscribe(configs => {
-        if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
+        if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
           this.config = configs[0].config;
           this.getMetaData();
-        } else if(configs.length>0 && configs[0].config.hasOwnProperty('dataDict')){
+        } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
           this.config = configs[0].config;
           [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
           this.setData()
@@ -91,8 +91,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       }
     }
 
-    if(this.metaDataConfig.isDetailPage) {
-      if(this.data_dict.length < 12) {
+    if (this.metaDataConfig.isDetailPage) {
+      if (this.data_dict.length < 12) {
         for (let j = this.data_dict.length; j < 12; j++) {
           this.data_dict.push({});
         }
@@ -100,26 +100,69 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     }
 
     this.count = this.data_dict.length;
-    this.metaCountDisplay =  this.data_dict.length < this.maxMetaCount ? this.data_dict.length : this.maxMetaCount;
+    this.metaCountDisplay = this.data_dict.length < this.maxMetaCount ? this.data_dict.length : this.maxMetaCount;
     this.metaDataLoaded = true;
     this.dataShare.setLoaderState({ loading: false })
     this.cdr.detectChanges();
   }
 
+  handleButtonClick(data) {
+    if (data.config.showDialog) {
+      if (data.config.showDialogCheck) {
+        if (this.data_dict[data.config.showDialogCheck.pos - 1].value === data.config.showDialogCheck.value) {
+          this.dataShare.showDialogBox({
+            icon: "icon2-warning",
+            title: "Warning",
+            message: data.config.showDialog,
+            actions: [
+              {
+                text: "No",
+                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                onClick: () => {
+                  this.dataShare.closeDialogBox();
+                }
+              }, {
+                text: "Yes",
+                class: "btn btn-primary sbh-14 btn-lg",
+                onClick: () => {
+                  this.handleButtonAPI(data.config.buttonFunc);
+                }
+              }
+            ]
+          });
+        }
+      } else {
+        this.utilService.setToast("The Lead has to be closed for the IO Number to be generated.", "error");
+      }
+    }
+  }
+
+  handleButtonAPI(buttonFunc) {
+    this.service[buttonFunc](this.entityId).subscribe(result => {
+      if (result) {
+        this.metaDataLoaded = false;
+        this.getMetaData();
+      } else {
+        this.utilService.setToast("IO Number could not be generated.", "error");
+      }
+      this.dataShare.closeDialogBox();
+    })
+  }
+
   expandView(event?) {
     this.isExpanded = !this.isExpanded;
-    if(this.metaDataConfig.isDetailPage) {
+    if (this.metaDataConfig.isDetailPage) {
       let columnCount = 4;
-      if(this.isExpanded) {
-        columnCount = Math.ceil(this.data_dict.length/this.itemsInOneFlow);
-        this.maxWidth = 54 + ((columnCount - 4) * 13.5) +'%';
-        this.minWidth = 54 + ((columnCount - 4) * 13.5) +'%';
-        
+      if (this.isExpanded) {
+        columnCount = Math.ceil(this.data_dict.length / this.itemsInOneFlow);
+        this.maxWidth = 54 + ((columnCount - 4) * 13.5) + '%';
+        this.minWidth = 54 + ((columnCount - 4) * 13.5) + '%';
+
       } else {
         this.maxWidth = '54%';
         this.minWidth = '54%';
       }
-      this.detailPageGridItemWidth = 'calc((100%/'+ columnCount +') - 2px)';
+      this.detailPageGridItemWidth = 'calc((100%/' + columnCount + ') - 2px)';
     }
     this.metaDataConfig.mixPanelExpanded = this.isExpanded;
     this.expandEvent.emit(this.isExpanded);
@@ -138,16 +181,16 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   setMetaGridMode() {
-    if(this.metaDataConfig?.isDetailPage) {
+    if (this.metaDataConfig?.isDetailPage) {
       this.gridContainerClass = 'dark detailPage d-flex flex-column flex-wrap';
       this.divItemClass = 'w-color';
-      this.maxMetaCount = 12 ;
+      this.maxMetaCount = 12;
       this.itemsInOneFlow = this.metaDataConfig.templateRows;
       this.renderBy = 'rows';
       this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
-      
+
     } else {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85})
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 })
       this.metaDataConfig.mode = this.metaDataConfig.mode || 'light';
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
       this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
