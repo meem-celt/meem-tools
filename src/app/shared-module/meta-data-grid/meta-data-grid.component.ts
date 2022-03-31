@@ -138,15 +138,19 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   handleButtonAPI(buttonFunc) {
-    this.service[buttonFunc](this.entityId).subscribe(result => {
-      if (result) {
-        this.metaDataLoaded = false;
-        this.getMetaData();
-      } else {
-        this.utilService.setToast("IO Number could not be generated.", "error");
-      }
-      this.dataShare.closeDialogBox();
-    })
+    this.service[buttonFunc](this.entityId)
+      .subscribe(
+        result => {
+          this.metaDataLoaded = false;
+          this.getMetaData();
+        },
+        (error: any) => {
+          this.utilService.setToast(error.error, "error");
+        },
+        () => {
+          this.dataShare.closeDialogBox();
+        }
+      )
   }
 
   expandView(event?) {
