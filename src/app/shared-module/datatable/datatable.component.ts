@@ -123,6 +123,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   // Mixpanel
   startTime: number;
   endTime: number;
+  dataTableMeta: number;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -422,7 +423,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dTMeta = result.metaFilters;
           this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
           this.rowAction = result.rowAction;
-
+          this.dataTableMeta = result.meta;
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
             if (column.override_search_key && column.override_search_key.includes(',')) {
@@ -813,6 +814,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.dataTableHeightClass = 'regularDatatable';
       document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
     }
+    this.setCustomHeight();
   }
 
   getEndActionUrl(): string {
@@ -1287,6 +1289,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   mixpanelTabExpansion() {
     this.mixpanelService.tabExpanded(this.expand);
+  }
+
+  setCustomHeight() {
+    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
+      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+    }
+    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
+      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
+    }
   }
 
   ngOnDestroy() {
