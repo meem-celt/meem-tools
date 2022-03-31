@@ -108,7 +108,7 @@ export class TicketDetailComponent implements OnInit {
 
     // Status 
     this.ticketDetailForm.controls['status-page-dropdown'].valueChanges.subscribe(value => {
-      if (value.id !== this.editObject['status'].id) {
+      if ((this.editObject['status'] && value.id !== this.editObject['status'].id) || (value.id && !this.editObject['status'])) {
         let newObject = {...this.editObject, status: value};
         this.editObject = Object.assign({}, newObject);
         this.patchTicket(this.getValuesForSubmission(newObject));
