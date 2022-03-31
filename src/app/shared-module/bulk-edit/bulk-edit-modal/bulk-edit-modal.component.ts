@@ -4,10 +4,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { forkJoin } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 
 @Component({
-  selector: 'app-bulk-edit-modal',
+  selector: 'bulk-edit-modal',
   templateUrl: './bulk-edit-modal.component.html',
   styleUrls: ['./bulk-edit-modal.component.scss']
 })

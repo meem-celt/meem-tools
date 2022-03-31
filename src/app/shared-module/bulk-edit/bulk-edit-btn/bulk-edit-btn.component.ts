@@ -3,7 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkEditModalComponent } from '../bulk-edit-modal/bulk-edit-modal.component';
 
 @Component({
-  selector: 'app-bulk-edit-btn',
+  selector: 'bulk-edit-btn',
   templateUrl: './bulk-edit-btn.component.html',
 })
 export class BulkEditBtnComponent {

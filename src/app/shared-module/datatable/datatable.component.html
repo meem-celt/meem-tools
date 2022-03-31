@@ -3,7 +3,7 @@
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
     <span class="dropdown" *ngIf="(selected.length > 0 && isBulkEditable)">
-        <app-bulk-edit-btn [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></app-bulk-edit-btn>
+        <bulk-edit-btn [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
     </span>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
