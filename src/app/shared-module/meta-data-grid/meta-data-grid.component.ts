@@ -1,4 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -42,6 +43,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   isExpanded: boolean = false;
   metaDataLoaded: boolean = false;
   detailPageGridItemWidth: string = 'calc((100%/4) - 2px)'
+  metaReloadSubscription: Subscription;
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -49,7 +51,15 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     private utilService: UtilsService,
     private mixpanelService: MixpanelService,
     private dataShare: DataShareService
-  ) { }
+  ) { 
+    this.metaReloadSubscription = this.dataShare.getCommonMetaReload().subscribe(result => {
+      if (result) {
+        this.metaDataLoaded = false;
+        this.expandView({}, true);
+        this.getMetaData();
+      }
+    });
+  }
 
   ngOnInit() {
     this.setMetaGridMode();
@@ -60,7 +70,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
           this.getMetaData();
         } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
           this.config = configs[0].config;
-          [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
+          [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
           this.setData()
         }
       });
@@ -70,14 +80,10 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.data && changes.data.currentValue && this.config) {
       this.metaDataLoaded = false;
-      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
+      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
       this.setData();
     }
     if (changes.entityId && changes.entityId.currentValue && !changes.entityId.firstChange) {
-      this.metaDataLoaded = false;
-      this.getMetaData();
-    }
-    if (changes.reloadMeta && changes.reloadMeta.currentValue) {
       this.metaDataLoaded = false;
       this.getMetaData();
     }
@@ -141,8 +147,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.service[buttonFunc](this.entityId)
       .subscribe(
         result => {
-          this.metaDataLoaded = false;
-          this.getMetaData();
+         this.dataShare.setCommonMetaReload(true);
         },
         (error: any) => {
           this.utilService.setToast(error.error, "error");
@@ -153,8 +158,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       )
   }
 
-  expandView(event?) {
-    this.isExpanded = !this.isExpanded;
+  expandView(event?: any, onReload: boolean = false) {
+    this.isExpanded = onReload? false: !this.isExpanded;
     if (this.metaDataConfig.isDetailPage) {
       let columnCount = 4;
       if (this.isExpanded) {
@@ -177,7 +182,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.startTime = new Date().getTime();
     this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params).subscribe(res => {
       this.data = res;
-      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(this.config, this.data);
+      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
       this.setData()
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Metadata');
@@ -207,5 +212,9 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, this.metaDataConfig.mixPanelExpanded, this.startTime, this.endTime);
+  }
+
+  ngOnDestroy() {
+    this.metaReloadSubscription.unsubscribe();
   }
 }
