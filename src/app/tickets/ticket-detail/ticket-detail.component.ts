@@ -101,6 +101,7 @@ export class TicketDetailComponent implements OnInit {
     this.ticketDetailForm.controls['assignees-page-dropdown'].valueChanges.subscribe(value => {
       if (value && value.length) {
         let newObject = {...this.editObject, assignees: value};
+        this.editObject = Object.assign({}, newObject);
         this.patchTicket(this.getValuesForSubmission(newObject));
       }
     })
@@ -109,6 +110,7 @@ export class TicketDetailComponent implements OnInit {
     this.ticketDetailForm.controls['status-page-dropdown'].valueChanges.subscribe(value => {
       if (value.id !== this.editObject['status'].id) {
         let newObject = {...this.editObject, status: value};
+        this.editObject = Object.assign({}, newObject);
         this.patchTicket(this.getValuesForSubmission(newObject));
       }
     })
