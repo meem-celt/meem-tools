@@ -2,6 +2,9 @@
     <app-skelton-loader *ngIf="!loaded && darkBackground" width='100' height="30" backgroundColor='#2E3146' bottom='0'
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
+    <span class="dropdown" *ngIf="(selected.length > 0 && isBulkEditable)">
+        <app-bulk-edit-btn [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></app-bulk-edit-btn>
+    </span>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event);"></app-filter>

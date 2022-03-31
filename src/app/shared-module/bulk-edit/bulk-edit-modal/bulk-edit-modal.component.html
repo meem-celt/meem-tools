@@ -1,0 +1,47 @@
+<div class="bulk-edit-modal bw-color">
+    <div class="header">
+        <h4 class="sbh-14 d-color pull-left">Bulk Edit</h4>
+        <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+            <img src="./assets/icons/ModalCross.svg" />
+        </button>
+    </div>
+
+    <div class="h-100 row m-0">
+        <!-- Left Pane -->
+        <div class="col-4 h-100 p-0 border-right">
+
+            <div class="row m-0 pane-tabs">
+                <div *ngFor="let paneTab of tabs"
+                    [ngClass]="paneTab.orderingNumber === activeTabIndex ? 'active': 'cove-gray-color'"
+                    (click)="activeTabIndex = paneTab.orderingNumber; activeTab = tabs[activeTabIndex];"
+                    class="pane-tab">
+                    {{ paneTab.displayName ? paneTab.displayName : paneTab.name }}
+                </div>
+            </div>
+            <div class="row h-100 m-0">
+                <div [ngSwitch]="activeTab['controlType']" style="overflow-y: auto;" class="col-12 h-100 py-2 m-1">
+                    <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="activeTab['formGroup']"
+                        [showLoader]="false" [submit]="submit" (isFormValid)="setValidation($event)"
+                        (processedValues)="saveProcessedData($event)" (formConfig)="getFormConfig($event)">
+                    </app-common-form>
+                </div>
+            </div>
+
+            <footer class="footer mx-4 py-3">
+                <div class="d-flex justify-content-end">
+                    <button type="submit" [disabled]="!isFormValid" (click)="submit = submit+1;"
+                        class="btn btn-primary btn-lg btn-block">Update</button>
+                </div>
+            </footer>
+        </div>
+
+        <!-- Right Pane -->
+        <div class="col-8 h-100 p-0">
+            <div class="m-4">
+                <app-tabs [pageName]="bulkEditConfig.datatableUIElement" [darkBackground]="false" [minHeight]="'320px'"
+                    [datatableFilterParams]="datatableFilterParams" (selectedRows)="onRowSelection($event)">
+                </app-tabs>
+            </div>
+        </div>
+    </div>
+</div>

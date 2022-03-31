@@ -32,6 +32,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
+  @Output() public selectedRows = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -82,12 +83,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   lastColumnFieldType: string;
   isCheckable: boolean = true;
   isBulkArchivable: boolean = false;
+  isBulkEditable: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
   maxColumnsShowable: number = 0;
   hiddenFields: string;
   dataTableTitle: string;
+  dataTableMeta: any = {};
 
   searchShowable: boolean = false;
   downloadAble: boolean = false;
@@ -414,6 +417,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.isCheckable = result.isCheckBox;
           this.isExpandable = result.isExpandable;
           this.isBulkArchivable = result.isBulkArchivable;
+          this.isBulkEditable = result.isBulkEditable;
           this.columnDraggable = result.isDraggable;
           this.minColumnsShowable = result.minColumnsShowable;
           this.maxColumnsShowable = result.maxColumnsShowable;
@@ -422,6 +426,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dTMeta = result.metaFilters;
           this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
           this.rowAction = result.rowAction;
+          this.dataTableMeta = result.meta;
 
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
@@ -1097,6 +1102,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.selectAllOnPage[this.page] = false;
     }
     this.rows = [...this.rows];
+    this.selectedRows.emit(this.selected);
   }
 
   getId(row) {
@@ -1134,6 +1140,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       const diff = this.getIds(this.rows).filter(e => this.getIds(this.selected).indexOf(e) !== -1);
       this.selectAllOnPage[this.page] = diff.length === this.rows.length ? true : false;
     }
+    this.selectedRows.emit(this.selected);
   }
 
   get emptyMessage() {

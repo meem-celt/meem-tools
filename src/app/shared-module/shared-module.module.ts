@@ -172,6 +172,8 @@ import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
+import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
+import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -321,7 +323,9 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     ChartDetailsComponent,
     StackBarChartComponent,
     FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    BulkEditBtnComponent,
+    BulkEditModalComponent
   ],
   imports: [
     CommonModule,
