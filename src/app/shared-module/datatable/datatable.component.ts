@@ -45,6 +45,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() darkBackground = true;
   @Input() currentTab;
   @Input() simulationData;
+  @Input() tableUniqueId: string = '0';
+  @Input() defaultSelectAll: boolean = false;
 
   @Input() downloadUrl: string;
   @Input() isTabInSidePane: Boolean;
@@ -139,7 +141,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ) {
     this.dataTableHeight = this.minHeight ? document.documentElement.style.getPropertyValue('--minHeight') : document.documentElement.style.getPropertyValue('--height');
     this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
-      if (result) {
+      if (result === true || (result && result['reload'] && result['tableUniqueId'] == this.tableUniqueId)) {
         this.tableConfig();
         this.resetTable();
         this.cdr.detectChanges();
@@ -659,6 +661,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.getExpandSwapData();
             this.toggleMinHeight();
             this.checkCreateFromDataTable();
+            if (this.defaultSelectAll) {
+              this.selectAll()
+            }
             this.endTime = new Date().getTime();
             this.mixPanelDataTableUpdatedEvent();
           });
@@ -1073,7 +1078,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return Object.keys(dict).length;
   }
 
-  selectAll(event) {
+  selectAll(event?) {
     if (this.isIndeterminate) {
       this.rows.map(user => {
         this.selected = this.selected.filter((selected) => selected.id !== user.id);

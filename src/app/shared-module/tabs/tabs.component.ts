@@ -40,6 +40,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public isSimulationTargeting: Boolean = false;
   @Input() public simulationData;
   @Input() public currentTabOnLoad;
+  @Input() tableUniqueId: number = 0;
+  @Input() defaultSelectAll: boolean = false;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkEditModalComponent } from '../bulk-edit-modal/bulk-edit-modal.component';
 
@@ -8,7 +8,7 @@ import { BulkEditModalComponent } from '../bulk-edit-modal/bulk-edit-modal.compo
 })
 export class BulkEditBtnComponent {
 
-  @Input() selectedRows: any[];
+  @Input() selectedRows: any[] = [];
   @Input() bulkEditConfig: any = {};
 
   constructor(

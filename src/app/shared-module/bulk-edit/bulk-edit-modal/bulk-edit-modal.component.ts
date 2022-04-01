@@ -12,7 +12,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class BulkEditModalComponent implements OnInit, AfterViewInit {
 
-  @Input() selectedRows: any[];
+  @Input() selectedRows: any[] = [];
   @Input() bulkEditConfig: any = {};
 
   tabs: any = [];
@@ -23,6 +23,9 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   formConfig: any;
   appendingFieldsIds: any = {};
   datatableFilterParams: any = {};
+  defaultSelectAll: boolean = true;
+  tableUniqueId: string = '1';
+  formTabLoaded: boolean = false;
 
 
   constructor(
@@ -47,6 +50,7 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
       if (Array.isArray(result) && result.length > 0) {
         this.tabs = result[0].tab;
         this.activeTab = this.tabs[this.activeTabIndex];
+        this.formTabLoaded = true;
       }
     });
   }
@@ -65,7 +69,8 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
 
     forkJoin(observableArray).subscribe(res => {
       this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
-      this.dataShare.toggleReloadDatatable(true);
+      this.defaultSelectAll = false;
+      this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: this.tableUniqueId });
     },
       (error: any) => {
         this.utilService.setToast(this.formConfig.error_snackbar.message, "error");
@@ -135,6 +140,7 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
 
   ngOnDestroy() {
     this.modalService.hide(15);
+    this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: '0' });
   }
 
 }

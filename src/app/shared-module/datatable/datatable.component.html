@@ -61,14 +61,14 @@
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
                         <div class="md-checkbox" *ngIf="isHeaderChecked || !isIndeterminate">
-                            <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked"
+                            <input id="{{ 'check_box_th' + tableUniqueId }}" type="checkbox" [checked]="isHeaderChecked"
                                 (change)="selectAll($event)">
-                            <label for="check_box_th"></label>
+                            <label for="{{ 'check_box_th' + tableUniqueId }}"></label>
                         </div>
                         <div class="custom-control custom-checkbox" *ngIf="isIndeterminate">
-                            <input type="checkbox" class="custom-control-input" id="check_box_th" [checked]="isHeaderChecked"
+                            <input type="checkbox" class="custom-control-input" id="{{ 'check_box_th' + tableUniqueId }}" [checked]="isHeaderChecked"
                                     (change)="selectAll($event)" [indeterminate]="isIndeterminate" >
-                            <label class="custom-control-label" for="check_box_th"></label>
+                            <label class="custom-control-label" for="{{ 'check_box_th' + tableUniqueId }}"></label>
                         </div>
                         <!-- <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked"
                                 (change)="selectAll($event)" [indeterminate]="isIndeterminate" *ngIf="isIndeterminate"> -->
@@ -77,9 +77,9 @@
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <div class="md-checkbox">
-                            <input id="all_table_new_check_box_td_{{getRowIndex(row)}}" type="checkbox"
+                            <input id="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}" type="checkbox"
                                 [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
-                            <label for="all_table_new_check_box_td_{{getRowIndex(row)}}"></label>
+                            <label for="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}"></label>
                         </div>
                     </ng-template>
                 </ngx-datatable-column>

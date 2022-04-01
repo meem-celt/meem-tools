@@ -34,7 +34,8 @@
         [darkBackground]="darkBackground" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
         (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)" 
         (searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
-        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane"> 
+        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" 
+        [tableUniqueId]="tableUniqueId" [defaultSelectAll]="defaultSelectAll"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
