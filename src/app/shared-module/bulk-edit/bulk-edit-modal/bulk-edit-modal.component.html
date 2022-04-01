@@ -20,7 +20,7 @@
             </div>
 
             <div class="row m-0 control-type" *ngIf="formTabLoaded">
-                <div [ngSwitch]="activeTab['controlType']"  class="col-12 py-2 m-1">
+                <div [ngSwitch]="activeTab['controlType']"  class="col-12 py-2 m-1 pt-3">
                     <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="activeTab['formGroup']"
                         [showLoader]="false" [submit]="submit" (isFormValid)="setValidation($event)"
                         (processedValues)="saveProcessedData($event)" (formConfig)="getFormConfig($event)">
@@ -39,7 +39,7 @@
         <!-- Right Pane -->
         <div class="col-9 p-0 h-100">
             <div class="m-4">
-                <app-tabs [pageName]="bulkEditConfig.datatableUIElement" [darkBackground]="false" [defaultSelectAll]="defaultSelectAll"
+                <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false" [defaultSelectAll]="defaultSelectAll"
                     [datatableFilterParams]="datatableFilterParams" [tableUniqueId]="tableUniqueId" (selectedRows)="onRowSelection($event)">
                 </app-tabs>
             </div>

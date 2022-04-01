@@ -46,7 +46,7 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   }
 
   getTabs() {
-    this.service.getTabConfiguration(this.bulkEditConfig?.formUIElement).subscribe(result => {
+    this.service.getTabConfiguration(this.bulkEditConfig?.formTabUIElement).subscribe(result => {
       if (Array.isArray(result) && result.length > 0) {
         this.tabs = result[0].tab;
         this.activeTab = this.tabs[this.activeTabIndex];
