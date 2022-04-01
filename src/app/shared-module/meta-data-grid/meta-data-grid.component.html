@@ -7,7 +7,7 @@
             <div *ngIf="data.value && data.formatting === 'dateRange'" class="t-12" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'">{{ data.value }}</div>
             <div *ngIf="data.value && data.formatting === 'formatDate'" class="t-12" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'">{{data.value | formatDate}}</div>
             <div *ngIf="!data.value" class="t-12 text-nowrap" [ngClass]="mode == 'light' ? 'd-color' : 'w-color'">-</div>
-            <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
+            <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name | clientNameConvention | async }}</div>
         </span>
         <div *ngIf="!data.name" class="meta-empty-box-white w-100 h-100"></div>
     </div>
