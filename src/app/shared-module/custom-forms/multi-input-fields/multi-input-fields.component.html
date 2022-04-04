@@ -1,7 +1,7 @@
-<div *ngIf="formLoaded" [formGroup]="form">
+<div *ngIf="formLoaded" [formGroup]="form" [ngStyle]="style">
     <div *ngFor="let a of form.get(fields.key)['controls']; let i = index" [formArrayName]="fields.key">
         <div [formGroupName]="i">
-            <div class="row m-0 d-flex justify-content-between align-items-center">
+            <div class="row m-0 d-flex justify-content-between" [ngClass]="noLabel?'':'align-items-center'">
                 <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
                 <div class="hover-options-text ml-4 cursor" (click)="deleteItem(i)">
                     <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
@@ -21,10 +21,12 @@
     <div style="overflow-y: auto;max-height: calc(100vh - 415px);" *ngIf="attributes.length>0">
         <div class="d-flex flex-row pb-3" *ngFor="let data of attributes">
             <div class="col-3 pl-0 t-10 l-color">
-                {{ data.designation | uppercase }}
+                {{ data[meta['lParam']] | uppercase }}
             </div>
             <div class="col pl-0 t-12 d-color text-justify">
-                {{getFormattedString(data.users)}}
+                <span *ngFor="let ele of data[meta['rParam']];let l=last;">
+                {{ele.name}}<span *ngIf="data[meta['rParam']].length>1 && !l">,</span>
+                </span>
             </div>
         </div>
     </div>

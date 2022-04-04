@@ -20,45 +20,49 @@
         <app-tabs [pageName]="pageName" (changeActiveTab)="setTab($event)" [darkBackground]="false"></app-tabs>
         <hr class="mt-auto">
     </div>
-    
+
     <!-- Top header form -->
     <div class="d-flex flex-column" *ngIf="activeTab=='attributionDetail' && loaded">
         <div class="d-flex align-items-center justify-content-between px-0 mx-4" *ngIf="isSave">
             <span class="t-12">Salesperson attribution</span>
             <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset to default</button>
         </div>
-        <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
+        <form [formGroup]="form" autocomplete="off">
             <div class="row ml-4 mr-4 p-0">
-                <app-common-form [formName]="data.formName" [loaderPosition]="expandSidePane ? 80 : 85" [column]="true"></app-common-form>
+                <app-common-form [formName]="data.formName" [submit]="submit" (processedValues)="onSubmit($event)"
+                    [loaderPosition]="expandSidePane ? 80 : 85" [column]="true"></app-common-form>
             </div>
         </form>
         <hr class="my-0">
         <footer class="footer mx-4 py-3 d-flex flex-row">
             <div class="d-flex justify-content-start">
-                <button type="button" class="btn btn-primary btn-md sbh-14" style="min-height:40px;min-width: 65px;"> Save</button>
+                <button type="submit" (click)="submit=submit+1" class="btn btn-primary btn-md sbh-14"
+                    style="min-height:40px;min-width: 65px;"> Save</button>
             </div>
             <div class="d-flex justify-content-start">
-                <button type="button" class="btn btn-md sbh-14" style="min-height:40px;min-width: 65px;"> Cancel</button>
+                <button type="button" class="btn btn-md sbh-14" style="min-height:40px;min-width: 65px;">
+                    Cancel</button>
             </div>
         </footer>
     </div>
 
-    <div *ngIf="activeTab=='lineItemAttribution'" class="pl-4 pr-4" style="overflow-y: auto;height: calc(100% - 108px);">
+    <div *ngIf="activeTab=='lineItemAttribution'" class="pl-4 pr-4"
+        style="overflow-y: auto;height: calc(100% - 108px);">
         <ng-container *ngIf="lineItemAttribution.length>0">
             <span class="sbh-16">Line item ({{lineItemAttribution.length}})</span>
             <accordion *ngFor="let data of lineItemAttribution; let i = index;">
                 <accordion-group [isOpen]="isAccordianStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
                     <div accordion-heading>
                         <div class="row d-flex justify-content-between mx-0">
-                            <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.name }}
+                            <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.line_item_name }}
                             </div>
                             <span class="float-right pull-right mx-0">
-                                {{ data.user }} <span
+                                {{ data.sales_person }} <span
                                     [ngClass]="isAccordianStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
                             </span>
                         </div>
                         <div class="row d-flex justify-content-between mx-0">
-                            <div class="text-nowrap px-0 sg-color t-10 mb-1">{{ data.id }}
+                            <div class="text-nowrap px-0 sg-color t-10 mb-1">{{ data.line_item_id }}
                             </div>
                             <span class="float-right pull-right t-10 mx-0 mr-3 sg-color">
                                 {{ data.orgType }}
@@ -73,11 +77,6 @@
                 <hr>
             </accordion>
             <ng-template #attrubutionDetails let-data="data" let-isStateOpen="isStateOpen" let-index="index">
-                <!-- <div *ngIf="accordianLoaded[index]" class="text-center shb-14 text-uppercase blue-haze-color">
-                        <div class="spinner-border text-primary position-absolute" role="status"
-                            style="width: 2rem; height: 2rem;z-index: 10000;top: 140px;">
-                        </div>
-                    </div> -->
                 <div class="pt-3" style="overflow-y: auto;max-height: calc(100vh - 250px);" *ngIf="data.org">
                     <div class="d-flex flex-row pb-3" *ngFor="let org of data.org">
                         <div class="col-3 pl-0 t-10 l-color">

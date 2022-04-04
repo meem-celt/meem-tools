@@ -986,8 +986,16 @@ export class ApiService {
     return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
   }
 
-  getOrgAttributions(url,id): Observable<any> {
-    return this.http.get<any>(this.config.salesx + url + id + '/getAttributionOrgDetails/', { headers: new HttpHeaders() })
+  getLineItemAttributions(id): Observable<any> {
+    return this.http.get<any>(this.config.salesx + '/lead/' + id + '/getLineItemAttributionOrgDetails/', { headers: new HttpHeaders() })
+  }
+  
+  setDefaultOrg(data): Observable<any> { 
+    return this.http.post<any>(this.config.core +'/org_user/update_default_org_for_attribution/', data, { headers: this.headers });
+  }
+  
+  setCustomOrg(data): Observable<any> { 
+    return this.http.post<any>(this.config.core +'/org_user/update_custom_org_for_attribution/', data, { headers: this.headers });
   }
 
   getMetaData(entityUrl, id, params): Observable<any> {
