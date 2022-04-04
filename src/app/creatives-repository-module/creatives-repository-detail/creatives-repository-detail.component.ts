@@ -47,23 +47,22 @@ export class CreativesRepositoryDetailComponent implements OnInit {
     private router: Router,
     private mixpanelService: MixpanelService,
     private utilsService: UtilsService
-    ) {
-      this.reloadPageSubscription = this.dataShare.getReloadCreativePage().subscribe(result => {
-        this.getCreative( this.configs);
-      })
-  }
+    ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
       if (this.componentName) {
         this.service.getComponentConfig(this.componentName).subscribe(configs => {
-          if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
+          if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
             this.configs = configs[0].config;
             this.getCreative(configs[0].config);
           }
         });
       }
+    });
+    this.reloadPageSubscription = this.dataShare.getPageReload().subscribe(result => {
+      this.getCreative(this.configs);
     });
   }
 

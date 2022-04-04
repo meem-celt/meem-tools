@@ -32,6 +32,7 @@ export namespace DatatableConfig {
     export const REVENUEPANE = 'RevenueDrillDownPane';
     export const REATTRIBUTE = 'Reattribute';
     export const HISTORYPANE = 'HistoryPane';
+    export const TICKETPANE = 'TicketPane';
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
     export const SIMULATION = 'Simulation'

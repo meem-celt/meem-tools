@@ -800,6 +800,10 @@ export class ApiService {
   createAd(data): Observable<any> {
     return this.http.post<any>(this.config.ad, data, { headers: this.headers });
   }
+  
+  deleteBaseUrl(url: string, id: string): Observable<any> {
+    return this.http.delete<any>(url + id + '/',{ headers: this.headers });
+  }
 
   deleteAd(id): Observable<any> {
     return this.http.delete<any>(this.config.ad + id + '/',{ headers: this.headers });
@@ -997,8 +1001,13 @@ export class ApiService {
   setCustomOrg(data): Observable<any> { 
     return this.http.post<any>(this.config.core +'/org_user/update_custom_org_for_attribution/', data, { headers: this.headers });
   }
+  
+  autoCreateTicket(data): Observable<any> {
+    return this.http.post<any>(this.config.core + '/ticket/autocreate/', data, { headers: this.headers });
+  }
 
   getMetaData(entityUrl, id, params): Observable<any> {
     return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
   }
+
 }

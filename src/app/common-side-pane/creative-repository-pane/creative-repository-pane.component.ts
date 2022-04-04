@@ -1,9 +1,7 @@
-import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { CreativesRepositoryModalComponent } from 'src/app/creatives-repository-module/creatives-repository-modal/creatives-repository-modal.component';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Subscription } from 'rxjs';
 @Component({
@@ -11,11 +9,10 @@ import { Subscription } from 'rxjs';
   templateUrl: './creative-repository-pane.component.html',
   styleUrls: ['./creative-repository-pane.component.scss']
 })
-export class CreativeRepositoryPaneComponent {
-  @Input() creativeId;
-  @Output() public openEditPane = new EventEmitter<boolean>();
-  @Output() public closePane = new EventEmitter<boolean>();
-
+export class CreativeRepositoryPaneComponent implements OnChanges {
+  @Output() openEditPane = new EventEmitter<any>();
+  @Output() closePane = new EventEmitter<boolean>();
+  @Input() creativeId: string;
   contextName = '';
   loaded = false;
   name: string = '';
@@ -34,15 +31,10 @@ export class CreativeRepositoryPaneComponent {
     private dataShare:DataShareService, 
     private router: Router, 
     private service:ApiService,
-    private modalService: BsModalService,
     private util: UtilsService
-  ) {
-    this.reloadPageSubscription = this.dataShare.getReloadCreativePage().subscribe(result => {
-      this.getData();
-    })
-  }
+  ) { }
 
-  ngOnChanges(changes) {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes && changes.creativeId && changes.creativeId.currentValue !== undefined) {
       this.creativeId = changes.creativeId.currentValue;
       this.getData();
@@ -71,10 +63,7 @@ export class CreativeRepositoryPaneComponent {
   }
 
   openEditPaneTrigger() {
-    this.modalService.show(CreativesRepositoryModalComponent, {
-      id: 12, class: 'modal-dialog-centered modal-md creatives-repository-modal-width',
-      ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: "", creativeId: this.creativeId}
-  });
+    this.openEditPane.emit();
   }
 
   navigateToDetailPage() {

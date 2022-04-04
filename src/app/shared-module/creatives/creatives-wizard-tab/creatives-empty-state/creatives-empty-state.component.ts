@@ -5,5 +5,5 @@ import { Component, Input } from '@angular/core';
   templateUrl: './creatives-empty-state.component.html'
 })
 export class CreativesEmptyStateComponent {
- @Input() overall: boolean;
+  @Input() overall: boolean;
 }

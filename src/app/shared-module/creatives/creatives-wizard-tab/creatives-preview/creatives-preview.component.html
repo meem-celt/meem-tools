@@ -1,0 +1,99 @@
+<ng-container [ngSwitch]="creativeType">
+    <div *ngSwitchCase="'Placeholder'">
+        <label class="text-uppercase ts6">Add Link or File</label>
+        <div class="row mx-0 mb-1">
+            <button (click)="handleLinkClick('videoVastURL')" type="button" class="btn btn-link p-0 mr-2 shadow-none">
+                <span class="add sbh-12">+ Add Link</span>
+            </button>
+            <button (click)="handleLinkClick('asset')" type="button" class="btn btn-link p-0 mx-2 shadow-none">
+                <span class="add sbh-12">+ Add File</span>
+            </button>
+        </div>
+    </div>
+
+    <div *ngSwitchCase="'videoVastURL'" class="section-vast-uri">
+        <div class="col-10">
+            <app-common-form [formName]="'creatives_videoVastURL'" [externalData]="externalData" (values)="saveData($event)"
+                [acceptExternalData]="true" [showLoader]="false" (outputFormGroup)="form = $event"></app-common-form>
+        </div>
+        <div class="col-2">
+            <button [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" (click)="showPreview(form.controls['vast_uri'].value)" class="sbh-14 btn btn-secondary float-right btn-link">
+                Open Link
+            </button>
+        </div>
+    </div>
+
+    <div *ngSwitchCase="'image'">
+        <div *ngIf="externalData['file']">
+            <label class="text-uppercase ts6">Creative Preview</label>
+            <div class="image-preview-wrapper">
+                <img [src]="externalData['file']['url'] || externalData['file']['file']"/>
+                <div class="d-color t-14 mt-2">
+                    {{ form && form.controls['name']['value'] }}
+                </div>
+                <div *ngIf="externalData['file']" class="d-flex mt-1">
+                    <div *ngIf="externalData['file'].size" class="cg-color t-10">{{ externalData['file'].size | fileSize }}</div>
+                    <div *ngIf="!externalData['file'].size" class="cg-color t-10">{{ externalData.size }}</div>
+                </div>
+            </div>
+            <div *ngIf="!externalData['id']" class="mt-2">
+                <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
+            </div>
+        </div>
+        <div *ngIf="!externalData['file']">
+            <label class="text-uppercase ts6">Add File</label>
+            <div class="row mx-0 mb-1">
+                <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]=acceptedFileFormats>
+                    <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
+                        <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
+                          <img src="./assets/icons/Upload.svg" />
+                          <div class="ml-3 mt-2 t-12 d-color">
+                              <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
+                              <br>
+                          </div>
+                        </div>
+                    </ng-template>
+                </ngx-file-drop>
+            </div>
+            <app-common-form [formName]="'creatives_image'" [externalData]="externalData" (values)="saveData($event)"
+                [acceptExternalData]="true" [showLoader]="false"></app-common-form>
+        </div>
+    </div>
+
+    <div *ngSwitchCase="'video'">
+        <div *ngIf="externalData['file']">
+            <label class="text-uppercase ts6">Creative Preview</label>
+            <div class="image-preview-wrapper">
+                <video [src]="externalData['file']['url'] || externalData['file']['file']" controls></video>
+                <div class="d-color t-14 mt-2">
+                    {{ form && form.controls['name']['value'] }}
+                </div>
+                <div *ngIf="externalData['file']" class="d-flex mt-1">
+                    <div *ngIf="externalData['file'].size" class="cg-color t-10">{{ externalData['file'].size | fileSize }}</div>
+                    <div *ngIf="!externalData['file'].size" class="cg-color t-10">{{ externalData.size }}</div>
+                </div>
+            </div>
+            <div *ngIf="!externalData['id']" class="mt-2">
+                <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
+            </div>
+        </div>
+        <div *ngIf="!externalData['file']">
+            <label class="text-uppercase ts6">Add File</label>
+            <div class="row mx-0 mb-1">
+                <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]=acceptedFileFormats>
+                    <ng-template ngx-file-drop-content-tmp let-openFileSelector="openFileSelector">
+                        <div class="row mt-4 mb-4 cursor upload-file justify-content-center align-items-center" (click)="openFileSelector()">
+                          <img src="./assets/icons/Upload.svg" />
+                          <div class="ml-3 mt-2 t-12 d-color">
+                              <span class="pb-color"><a>Upload files </a></span>or just drag and drop.
+                              <br>
+                          </div>
+                        </div>
+                    </ng-template>
+                </ngx-file-drop>
+            </div>
+            <app-common-form [formName]="'creatives_video'" [externalData]="externalData" (values)="saveData($event)"
+                [acceptExternalData]="true" [showLoader]="false"></app-common-form>
+        </div>
+    </div>
+</ng-container>

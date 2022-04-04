@@ -39,7 +39,7 @@ export class CreativesLinksComponent implements OnInit, OnChanges {
       reader.onloadend = () => {
         file['url'] = reader.result;
       }
-      this.createNewBlock.emit({event: "asset", file: file});
+      this.createNewBlock.emit({ event: "asset", file: file });
     }
   }
 

@@ -12,8 +12,10 @@
                 <div class="top-half">
                     <div class="row mx-0">
                         <div class="col-6 p-0" *ngIf="creativeMetaData && !expandRevenue">
-                            <app-metadata [metaData]="creativeMetaData" [expandRevenue]="expandRevenue" [count]="count" [end]="end"
-                            [metaLoaded]="creativeLoaded" [hidePerformanceRecordSection]="true"></app-metadata>
+                            <!-- Replace with app-metadata-grid -->
+
+                            <!-- <app-metadata [metaData]="creativeMetaData" [expandRevenue]="expandRevenue" [count]="count" [end]="end"
+                            [metaLoaded]="creativeLoaded" [hidePerformanceRecordSection]="true"></app-metadata> -->
                         </div>
                         <div *ngIf="creative.type.key == 'image' || creative.type.key == 'video'" class="col-6 p-0 card rounded preview-card">
                             <img *ngIf="creative.type.key == 'image'" [src]="creative.file.file" alt="" class="bordered-image">

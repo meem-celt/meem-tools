@@ -64,6 +64,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage' || this.cellColumn.columnType === 'currencyWithDependentField' || this.cellColumn.columnType === 'statusWithIcon')) {
         this.contentTypeValue = this.changedData[this.rowIndex];
       }
+      if (this.hoverIcons.length > 0) {
+        this.contentTypeValue = this.changedData[this.rowIndex];
+      }
     }
   }
 

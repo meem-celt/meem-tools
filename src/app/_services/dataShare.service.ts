@@ -168,12 +168,6 @@ export class DataShareService {
     getToggleEditPaneState() {
         return this.toggleEditPane.asObservable();
     }
-    toggleEditTicketPaneState(state) {
-        this.toggleEditTicketPane.next(state);
-    }
-    getToggleEditTicketPaneState() {
-        return this.toggleEditTicketPane.asObservable();
-    }
     toggleEditPaneFromDTState(state) {
         this.toggleEditFromDTPane.next(state);
     }
@@ -426,14 +420,6 @@ export class DataShareService {
 
     getApprovalPane() {
         return this.approvalPane.asObservable();
-    }
-
-    toggleTicketsPane(state) {
-        this.ticketsPane.next(state);
-    }
-
-    getTicketsPane() {
-        return this.ticketsPane.asObservable();
     }
 
     toggleErrorHandlingVisible(state) {

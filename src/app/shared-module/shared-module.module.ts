@@ -139,9 +139,9 @@ import { TopHalfButtonComponent } from '../core-module/common/top-half-action/to
 import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
 import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
 import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
-import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
-import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
@@ -160,14 +160,14 @@ import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe'
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 /* Creatives Components */ 
-import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
-import { CreativesEmptyStateComponent } from '../shared-module/creatives/creatives-empty-state/creatives-empty-state.component';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesEmptyStateComponent } from './creatives/creatives-wizard-tab/creatives-empty-state/creatives-empty-state.component';
 import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
 import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
 import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
-import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
+import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
-import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+import { CreativesSearchComponent } from './creatives/creatives-list/creatives-search/creatives-search.component';
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 

@@ -1,0 +1,368 @@
+import { Component, Input, ChangeDetectorRef } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { CreativesService } from 'src/app/_services/creatives.service';
+import { ActivatedRoute } from '@angular/router';
+import { Subscription, forkJoin, Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+
+@Component({
+  selector: 'creatives-modal',
+  templateUrl: './creatives-modal.component.html',
+  styleUrls: ['./creatives-modal.component.scss']
+})
+export class CreativesModalComponent {
+  @Input() name: string;
+  @Input() id: string;
+  @Input() isDatatable = false;
+  @Input() hideImport = false;
+  @Input() creativeType: string;
+  url: string;
+  urlId: string;
+  files = [];
+  filteredFiles = [];
+  creativeIds = [];
+  activeFileIndex: number = 0;
+  hide: boolean = false;
+  tabs = ['Upload new'];
+  selectedTab: string;
+  resetToMainTab: boolean = false;
+  reloadSubscription: Subscription;
+  creativeFileFormats: any;
+  modalLoaded = false;
+  tabConfig: any;
+  saveDisabled = false;
+  adserver: string
+  creativeTypes: any[];
+  advertiserBrand: any;
+
+  constructor(
+    private service: ApiService,
+    private dataShare: DataShareService,
+    private utilService: UtilsService,
+    private modalService: BsModalService,
+    private fileSizePipe: FileSizePipe,
+    private creativesService: CreativesService,
+    private cdr: ChangeDetectorRef,
+    private route: ActivatedRoute
+  ) { }
+
+  ngOnInit(): void {
+    this.adserver = this.name.replace('creatives', '');
+    if (this.adserver == 'Invidi') {
+      this.url = 'core/ad/';
+    } else if (this.adserver == 'Repository') {
+      this.url = 'creatives/creative/';
+    } else if (this.adserver == 'DFP') {
+
+    }
+    if (this.isDatatable) {
+      this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
+        if (result) {
+          this.changeTab('Upload new');
+        }
+      });
+    }
+    this.route.params.subscribe(params => {
+      if ('id' in params) {
+        this.urlId = params["id"];
+      }
+    });
+    this.service.getCreativeTypes().subscribe(types => {
+      this.creativeTypes = types?.results;
+      if (!this.isDatatable && !this.hideImport) {
+        this.tabs.unshift('Creatives repository');
+        this.changeTab('Creatives repository');
+      } else {
+        this.changeTab('Upload new');
+      }
+    });
+  }
+
+  getTabConfig(tab: string) {
+    this.modalLoaded = false;
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: true });
+    }
+    this.service.getTabConfiguration(tab).subscribe((result) => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.activeFileIndex = 0;
+        this.tabConfig = result[0];
+        this.creativeFileFormats = {
+          image: this.tabConfig['meta']['creativeFileFormats']['image'],
+          video: this.tabConfig['meta']['creativeFileFormats']['video']
+        };
+        if (this.files.length == 0) {
+          if (this.selectedTab == 'Creatives repository') {
+            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
+              this.advertiserBrand = {
+                advertiser: goalResult.results[0]['lineItem']['lead']['advertiser'],
+                brand: goalResult.results[0]['lineItem']['lead']['brand']
+              };
+              this.service.getBaseURL('creatives/creative/?depth=1&ordering=id&advertiser=' + goalResult.results[0]['lineItem']['lead']['advertiser'] + '&brand=' + goalResult.results[0]['lineItem']['lead']['brand']).subscribe(result => {
+                this.loadRepositoryCreatives(result.results);
+              });
+            });
+          } else if (this.isDatatable) {
+            this.service.getBaseURL(this.url + '?ordering=id&campaignAdTarget=' + this.urlId).toPromise().then(result => {
+              this['load' + this.adserver + 'Creatives'](result.results);
+            });
+          } else if (this.id) {
+            this.service.getBaseURL('creatives/creative/?depth=1&id=' + this.id).subscribe(result => {
+              this.loadRepositoryCreatives(result.results);
+            });
+          } else if (this.creativeType) {
+            this.handleCreativeAdd(this.creativeType);
+            this.modalLoaded = true;
+            if (!this.isDatatable) {
+              this.dataShare.setLoaderState({ loading: false });
+            }
+          }
+        } else {
+          this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
+        }
+      }
+    });
+  }
+
+  handleCreativeAdd(event: any) {
+    this.hide = true;
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: true });
+    }
+
+    let obj = {
+      'file': null,
+      'isSubmitted': false,
+      'isSaved': false,
+      'enabled': true,
+      'name': `Creative${this.files.length}`,
+      'isImport': false,
+      'isValid': (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false])
+    };
+    let creativeType = '';
+
+    if (event?.file) {
+      const file = event.file;
+      const size = this.fileSizePipe.transform(file?.size);
+      obj['file'] = file;
+      obj['size'] = size;
+      if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats.image)) {
+        creativeType = 'image';
+      } else if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats.video)) {
+        creativeType = 'video';
+      }
+    } else {
+      creativeType = event;
+    }
+
+    obj['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
+    this.files.push(obj);
+    this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
+    this.handleFileIndexChanged(this.filteredFiles.length - 1);
+  }
+
+  handleFileIndexChanged(event: number) {
+    this.hide = true;
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: true });
+    }
+    this.activeFileIndex = event;
+    setTimeout(() => {
+      if (!this.isDatatable) {
+        this.dataShare.setLoaderState({ loading: false });
+      }
+      this.hide = false;
+    }, 250);
+  }
+
+  closeModal() {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {
+            this.dataShare.closeDialogBox();
+          }
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.ngOnDestroy();
+          }
+        }
+      ]
+    });
+  }
+
+  handleFormSubmit() {
+    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files, this.advertiserBrand, this.isDatatable, this.adserver);
+    submitObservable.subscribe(result => {
+      this.modalService.hide(12);
+      let successFiles = this.files.length - errorFiles;
+      if (successFiles) {
+        this.utilService.setToast(successFiles + ' Creatives successfully', 'success');
+      }
+      if (errorFiles) {
+        this.utilService.setToast(errorFiles + ' Creative failed', 'error');
+      }
+      errorFiles = 0;
+    });
+
+    // let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, this.urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
+    // this.files[this.activeFileIndex]['isSubmitted'] = true;
+    // if (!data) {
+    //   this.files[this.activeFileIndex]['isSaved'] = false;
+    // } else {
+    //   this.files[this.activeFileIndex]['isSaved'] = true;
+    // };
+  }
+
+  async loadRepositoryCreatives(ads: any[]) {
+    for (let ad of ads) {
+      let file = {};
+      file['id'] = ad.id;
+      file['name'] = ad.name;
+      file['isValid'] = [(this.id ? true : false), true];
+      file['isImport'] = true;
+      file['trackers'] = ad.trackers;
+
+      if (ad?.file?.id) {
+        await this.service.getCreativeAsset(ad.file.id).toPromise().then(asset=> {
+          ad['file'] = asset;
+        });
+      }
+      
+      this.files.push(file);
+    }
+    this.filteredFiles = this.files.filter(el => el['isImport']);
+    this.modalLoaded = true;
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: false });
+    }
+  }
+
+  loadInvidiCreatives(ads: any[]) {
+    let observableBatch: Observable<any>[] = [];
+    for (let ad of ads) {
+      let individualBatch = [this.service.getVPCreativesForAd(ad.id), this.service.getVPTracker(ad.id)];
+      observableBatch.push(forkJoin(individualBatch).pipe(tap(async ([creativeResult, trackersResult]) => {
+        let creative = creativeResult.results[0];
+        let trackers = trackersResult.results;
+        let fileTrackers = [];
+        let file = {};
+
+        file['enabled'] = ad.enabled;
+        file['id'] = ad.id;
+        file['name'] = ad.name;
+        file['is_pushed_to_adserver'] = ad.is_pushed_to_adserver;
+        file['isValid'] = [true, true, true];
+
+        if (creative) {
+          file['creativeId'] = creative.id;
+          switch (creative.type) {
+            case 'standard':
+              file['type'] = 'Standard';
+              break;
+            case 'thirdparty':
+              file['type'] = 'Third-Party Ad';
+              break;
+            case 'spotPlaceholder':
+              file['type'] = 'Placeholder';
+              break;
+          }
+        }
+
+        for (let tracker of trackers) {
+          let newTracker = {};
+          newTracker['event'] = tracker.event;
+          newTracker['url'] = tracker.url;
+          newTracker['id'] = tracker.id;
+          fileTrackers.push(newTracker);
+        }
+        
+        file['trackers'] = fileTrackers;
+
+        if (file['type']) {
+          if (file['type'] === 'standard') {
+            await this.service.getVPAsset(creative.asset['id']).toPromise().then(result => {
+              file['creativeFile'] = result['creativeFile'];
+            });
+          }
+        } else {
+          file['type'] = 'Placeholder';
+        }
+        
+        this.files.push(file);
+      })));
+    }
+    forkJoin(observableBatch).subscribe(() => {
+      this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
+      this.filteredFiles = this.files.filter(el => !el['isImport']);
+      this.modalLoaded = true;
+      if (!this.isDatatable) {
+        this.dataShare.setLoaderState({ loading: false });
+      }
+    });
+  }
+
+  changeTab(tab: string) {
+    this.selectedTab = tab;
+    this.getTabConfig(this.name + (tab == 'Upload new' ? 'New' : 'Import'));
+  }
+
+  async delete(index: number) {
+    if (this.files[index]['is_pushed_to_adserver']) {
+      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted as it has been pushed.', 'error');
+      return;
+    }
+    if (!this.files[index]['id']) {
+      this.deleteUnSavedCreative(index);
+      return;
+    }
+
+    await this.service.deleteBaseUrl(this.url, this.files[index]['id']).toPromise().then(result => {
+      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' deleted successfully.', 'success');
+      this.deleteUnSavedCreative(index);
+    }, error => {
+      this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted.', 'error');
+    });
+
+    this.dataShare.closeDialogBox();
+  }
+
+  deleteUnSavedCreative(index: number) {
+    this.filteredFiles.splice(index, 1);
+
+    if (index > 0 && index <= this.activeFileIndex) {
+      this.setActiveFileIndex(index - 1);
+    } else {
+      this.setActiveFileIndex(0);
+    }
+    this.dataShare.closeDialogBox();
+  }
+
+  setActiveFileIndex(index: number) {
+    this.activeFileIndex = index;
+  }
+
+  setData(event: any) {
+    Object.assign(this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
+    this.cdr.detectChanges();
+  }
+
+  ngOnDestroy() {
+    this.modalService.hide(12);
+    this.dataShare.closeDialogBox();
+    if (this.reloadSubscription) {
+      this.reloadSubscription.unsubscribe();
+    }
+  }
+}

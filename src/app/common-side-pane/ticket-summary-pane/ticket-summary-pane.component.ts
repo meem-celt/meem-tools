@@ -1,6 +1,4 @@
 import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -9,38 +7,33 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./ticket-summary-pane.component.scss']
 })
 export class TicketSummaryPaneComponent implements OnChanges {
+  @Output() openEditPane = new EventEmitter<any>();
+  @Output() closePane = new EventEmitter<boolean>();
   @Input() ticketId;
-  @Output() public openEditPane = new EventEmitter<boolean>();
-
   contextName = '';
   loaded = false;
   name: string = '';
   status: string = '';
 
-  constructor(
-    private dataShare:DataShareService, 
-    private router: Router, 
-    private service:ApiService
-  ) {
+  constructor(private service:ApiService) {
   }
 
   ngOnChanges(changes) {
     if (changes && changes.ticketId && changes.ticketId.currentValue !== undefined) {
       this.ticketId = changes.ticketId.currentValue;
+      localStorage.setItem('ticketId', this.ticketId.toString());
       this.getData();
     }
   }
 
   getData() {
-    this.service.getTicket(this.ticketId, { fields:'content_type__model,object_id,status__name' }).subscribe(res => {
-      if (res) {
-        if (res.content_type.model === 'lineitem') {
-          res.content_type.model = 'lineItem'
-        }
+    this.service.getTicket(this.ticketId, { fields: 'content_type__model,object_id,status__name' }).subscribe(res => {
+      if (res && res.content_type.hasOwnProperty('model')) {
+        res.content_type.model === 'lineitem' ? res.content_type.model = 'lineItem' : '';
         this.service.getBaseURL(`core/${res.content_type.model}/${res.object_id}/?fields=name`).subscribe(rslt => {
           this.name = rslt.name;
-          this.status = res.status.name;
-          this.contextName = res.content_type.name;
+          this.status = res.status ? res.status.name : 'To do';
+          this.contextName = res.content_type ? res.content_type.model : '';
           this.loaded = true;
         })
       }
@@ -48,10 +41,10 @@ export class TicketSummaryPaneComponent implements OnChanges {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit(true);
+    this.openEditPane.emit();
   }
 
   closeNav() {
-    this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
+    this.closePane.emit(true);
   }
 }
