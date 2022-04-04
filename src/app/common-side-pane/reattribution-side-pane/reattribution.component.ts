@@ -64,14 +64,13 @@ export class ReattributionComponent {
   }
 
   onSubmit(form) {
-    console.log(form)
     if (form.structure.includes('Default')) {
       delete form['structure'];
       delete form['customOrg'];
       let data = { ...form, ...this.urlParams }
       this.api.setDefaultOrg(data).subscribe(result => {
         this.utilService.setToast(result.message, 'success');
-      }, error => {
+      }, (error) => {
         this.utilService.setToast(error.message, 'error');
       })
     } else if (form.structure.includes('Custom')) {
@@ -82,7 +81,7 @@ export class ReattributionComponent {
       processedData = { data: data, ...form, ...this.urlParams };
       this.api.setCustomOrg(processedData).subscribe(result => {
         this.utilService.setToast(result.message, 'success');
-      }, error => {
+      }, (error) => {
         this.utilService.setToast(error.message, 'error');
       })
     }
@@ -127,8 +126,6 @@ export class ReattributionComponent {
       setTimeout(() => {
         this.accordianLoaded[i] = false;
       }, 500);
-    } else {
-      // this.filterSearchTextData('', i);
     }
   }
 
