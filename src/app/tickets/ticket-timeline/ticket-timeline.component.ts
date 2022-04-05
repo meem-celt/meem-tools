@@ -78,14 +78,9 @@ export class TicketTimelineComponent {
             let ind = this.keyReplace.findIndex(ele => ele.key == node.field);
             obj.leadText = ind >= 0 ? this.keyReplace[ind].name + ' changed to ' : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' ') + ' changed to ';           
             if (node.new && typeof node.new == 'object' && node.new.hasOwnProperty('name')) {
-              if(node && node.new && node.new.name) {
-                obj.valueText = node.new.name;
-              } else {
-                // if the new value of field is null i.e. values of field is removed 
-                obj.leadText = 'Removed '.concat(ind >= 0 ? this.keyReplace[ind].name : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' '));
-                const oldValues = node && node.old && node.old.name ? ' - ' + node.old.name : '';
-                obj.valueText = oldValues; 
-              }
+              // check if node.new.name is empty or not 
+              obj.leadText = node.new.name ? obj.leadText : 'Removed '.concat(ind >= 0 ? this.keyReplace[ind].name : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' '));
+              obj.valueText = node.new.name ? node.new.name : node && node.old && node.old.name ? ' - ' + node.old.name : '';
             } else if(Array.isArray(node.new)) {
               switch (node.new.length) {
                 case (0):
