@@ -1,14 +1,5 @@
-<div [formGroup]="form" class="form-group has-feedback">
+<div [formGroup]="form" class="has-feedback">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
-  <label *ngIf="fields.showLabel && isSameComponent" [id]="fields.key+'label'"
-    [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''"
-    class="text-uppercase ts6 " [attr.for]="fields.key">
-    <div class="d-flex align-items-center">{{ fields.label }}
-      <app-label-tooltip [fields]="fields" [form]="form"></app-label-tooltip>
-      <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span>
-    </div>
-    <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-  </label>
   <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">
     <input class="form-control h-100"
       [ngClass]="{'input-focus-blue' : datepickerOpen, 'error': form.get(fields.key).errors?.customError}"

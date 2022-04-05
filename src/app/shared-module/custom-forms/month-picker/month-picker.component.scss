@@ -3,11 +3,13 @@
 .input-group-btn {
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
-    border: solid 1px $light-gray;
     border-left: none !important;
-    background-color: $patten-blue;
 }
 
+.btn-light {
+    border: solid 1px $light-gray;
+    background-color: $patten-blue;
+}
 // ::ng-deep .bs-datepicker-container{
 //     padding: 0;
 //     box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
@@ -109,6 +111,12 @@
     &::placeholder {
         color: $slate-gray !important;
         font-size: 12px;
+    }
+}
+
+.datePicker {
+    &:focus {
+        background-color: transparent !important;
     }
 }
 
