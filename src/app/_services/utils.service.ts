@@ -64,6 +64,10 @@ export class UtilsService {
     return isPageComponentAction;
   }
 
+  appendURLEntity(name: string) {
+    return name + this.router.url.split('/')[2];
+  }
+
   getToasterTimeout(msgType) {
     let timeout = 2000;
     let pageComponentActions = this.getPageComponentActions();

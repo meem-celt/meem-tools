@@ -995,11 +995,11 @@ export class ApiService {
   }
   
   setDefaultOrg(data): Observable<any> { 
-    return this.http.post<any>(this.config.core +'/org_user/update_default_org_for_attribution/', data, { headers: this.headers });
+    return this.http.post<any>(this.config.core +'/org_user/update_default_org_for_attribution/', data, { headers: new HttpHeaders() });
   }
   
   setCustomOrg(data): Observable<any> { 
-    return this.http.post<any>(this.config.core +'/org_user/update_custom_org_for_attribution/', data, { headers: this.headers });
+    return this.http.post<any>(this.config.core +'/org_user/update_custom_org_for_attribution/', data, { headers: new HttpHeaders() });
   }
   
   autoCreateTicket(data): Observable<any> {

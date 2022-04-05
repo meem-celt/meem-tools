@@ -3,7 +3,7 @@
         <div [formGroupName]="i">
             <div class="row m-0 d-flex justify-content-between" [ngClass]="noLabel?'':'align-items-center'">
                 <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-4 cursor" (click)="deleteItem(i)">
+                <div class="hover-options-text ml-0 cursor" (click)="deleteItem(i)">
                     <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
                 </div>
             </div>
@@ -20,8 +20,8 @@
     </div>
     <div style="overflow-y: auto;max-height: calc(100vh - 415px);" *ngIf="attributes.length>0">
         <div class="d-flex flex-row pb-3" *ngFor="let data of attributes">
-            <div class="col-3 pl-0 t-10 l-color">
-                {{ data[meta['lParam']] | uppercase }}
+            <div class="col-3 pl-0 t-10 l-color text-uppercase">
+                {{ data[meta['lParam']] }}
             </div>
             <div class="col pl-0 t-12 d-color text-justify">
                 <span *ngFor="let ele of data[meta['rParam']];let l=last;">

@@ -79,8 +79,8 @@
             <ng-template #attrubutionDetails let-data="data" let-isStateOpen="isStateOpen" let-index="index">
                 <div class="pt-3" style="overflow-y: auto;max-height: calc(100vh - 250px);" *ngIf="data.org">
                     <div class="d-flex flex-row pb-3" *ngFor="let org of data.org">
-                        <div class="col-3 pl-0 t-10 l-color">
-                            {{ org.designation | uppercase }}
+                        <div class="col-3 pl-0 t-10 l-color text-uppercase">
+                            {{ org.designation }}
                         </div>
                         <div class="col pl-0 t-12 d-color text-justify">
                             {{getFormattedString(org.users)}}

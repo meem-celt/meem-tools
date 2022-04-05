@@ -12,7 +12,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class ReattributionComponent {
   @Input() data: any;
-  @Input() expandSidePane: boolean;
+  @Input() expandSidePane: boolean = false;
   @Output() public closePane = new EventEmitter<boolean>();
   pageDetails: any;
   pageName: string;
@@ -41,7 +41,7 @@ export class ReattributionComponent {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
       this.formName = changes.data.currentValue.formName;
       this.pageDetails = changes.data.currentValue;
-      this.pageName = 'attributions_' + this.router.url.split('/')[2];
+      this.pageName = this.utilService.appendURLEntity('attributions_');
       this.setRouterConfig(changes.data.currentValue.page);
       this.getFormConfigurations(this.formName);
     }
@@ -64,28 +64,27 @@ export class ReattributionComponent {
   }
 
   onSubmit(form) {
-    if (form.structure.includes('Default')) {
-      delete form['structure'];
-      delete form['customOrg'];
-      let data = { ...form, ...this.urlParams }
-      this.api.setDefaultOrg(data).subscribe(result => {
+    let values = {}, structure, customOrg;
+    structure =  form['structure'];
+    customOrg = form['customOrg'];
+    delete form['customOrg'];
+    delete form['structure'];
+    values = { ...this.urlParams, ...form };
+    let patchData = this.fieldCS.toFormDataFromJSON(values);
+    if (structure.includes('Default')) {
+      this.api.setDefaultOrg(patchData).subscribe(result => {
         this.utilService.setToast(result.message, 'success');
       }, (error) => {
         this.utilService.setToast(error.message, 'error');
       })
-    } else if (form.structure.includes('Custom')) {
-      let processedData = {};
-      let data = this.formatStructure(form.customOrg);
-      delete form['structure'];
-      delete form['customOrg'];
-      processedData = { data: data, ...form, ...this.urlParams };
-      this.api.setCustomOrg(processedData).subscribe(result => {
+    } else if (structure.includes('Custom')) {
+      patchData.append('data', JSON.stringify(this.formatStructure(customOrg)));
+      this.api.setCustomOrg(patchData).subscribe(result => {
         this.utilService.setToast(result.message, 'success');
       }, (error) => {
         this.utilService.setToast(error.message, 'error');
       })
     }
-    
   }
 
   getFormattedString(text){
@@ -95,7 +94,7 @@ export class ReattributionComponent {
   formatStructure(data: any) {
     let structure = [];
     data.map(ele => {
-      let newEle = { designation: ele.id ? ele.designation.designation : ele.designation, users: ele.users.map(x => x.id).join(',').split(',') };
+      let newEle = { designation: ele.designation.id ? ele.designation.designation : ele.designation, org_user: ele.users.map(user => parseInt(user.id)).join(',').split(',').map(Number) };
       structure.push(newEle);
     })
     return structure;

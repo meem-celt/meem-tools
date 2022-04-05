@@ -411,6 +411,15 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  getBsClasses(field) {
+    let css: string = '';
+    if (this.horizontalOrientation || this.column) {
+      css += this.horizontalOrientation ? '' : 'w-100 ';
+      css += this.column ? field.metaData ? field.metaData.col ? field.metaData.col : '' : '' : '';
+    }
+    return css;
+  }
+
   removePreviousValues(keys: string[]) {
     keys.forEach(key => {
       if (this.previousValues && this.previousValues[key]) {
