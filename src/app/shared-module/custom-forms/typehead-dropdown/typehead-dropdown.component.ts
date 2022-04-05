@@ -172,11 +172,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     });
   }
 
-  lookUpValueChanger(value) {
+  lookUpValueChanger(value, initialLoad = false) {
     if (!value) {
       this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
     } else {
-      if (!this.initialLookUp && this.form.controls[this.fields.key].value) {
+      if (!this.initialLookUp && this.form.controls[this.fields.key].value && initialLoad) {
         this.initialLookUp = true;
       } else if (value) {
         this.initialLookUp = true;
@@ -188,7 +188,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
       if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
-        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value);
+        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         this.lookUpValueChanger(value);
