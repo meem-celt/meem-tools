@@ -412,6 +412,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   getBsClasses(field) {
+    // Add Bootstrap class here
     let css: string = '';
     if (this.horizontalOrientation || this.column) {
       css += this.horizontalOrientation ? '' : 'w-100 ';
