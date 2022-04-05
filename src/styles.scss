@@ -3173,6 +3173,27 @@ td > .btn-default {
 	overflow-y: hidden;
 }
 
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+
+        &::after {
+            content: "";
+            position: relative;
+            left: -4%;
+            bottom: -7px;
+            height: 2px;
+            width: 110%;
+            border-radius: 1px;
+            background-color: $primary-blue;
+        }
+    }
+}
+
 .w-slider-dot {
     width: 25px;
     height: 25px;

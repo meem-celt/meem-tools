@@ -19,17 +19,9 @@
         bottom: 0;
     }
     .pane-tabs {
-        display: flex;
-        height: 48px;
-        border-bottom: 1px solid $section-border;
         .pane-tab {
             cursor: pointer;
-            padding: 16px 24px 8px 24px;
-        }
-        .active {
-            border-bottom: 2px solid $primary-blue;
-            color: $primary-blue;
-            font-weight: 500;
+            padding: 6px;
         }
     }
     .control-type {

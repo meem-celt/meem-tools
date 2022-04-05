@@ -10,11 +10,11 @@
 
         <!-- Left Pane -->
         <div class="col-3 p-0 h-100 border-right">
-            <div class="row m-0 pane-tabs" *ngIf="formTabLoaded">
+            <div class="row m-0 pane-tabs mt-3 px-4" *ngIf="formTabLoaded">
                 <div *ngFor="let paneTab of tabs"
                     [ngClass]="paneTab.orderingNumber === activeTabIndex ? 'active': 'cove-gray-color'"
                     (click)="activeTabIndex = paneTab.orderingNumber; activeTab = tabs[activeTabIndex];"
-                    class="pane-tab">
+                    class="pane-tab t-14">
                     {{ paneTab.displayName ? paneTab.displayName : paneTab.name }}
                 </div>
             </div>
@@ -39,6 +39,7 @@
         <!-- Right Pane -->
         <div class="col-9 p-0 h-100">
             <div class="m-4">
+                <h6 class="mb-n4">{{selectedRows.length + " " +  bulkEditConfig.entityName + (selectedRows.length > 1? "s Selected": " Selected")}}</h6>
                 <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false" [defaultSelectAll]="defaultSelectAll"
                     [datatableFilterParams]="datatableFilterParams" [tableUniqueId]="tableUniqueId" (selectedRows)="onRowSelection($event)">
                 </app-tabs>
