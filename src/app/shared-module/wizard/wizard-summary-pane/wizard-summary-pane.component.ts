@@ -36,6 +36,9 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
   metaData = [];
   lineItemCount = 0;
   targetingData: any;
+  metaDataConfig: any = {
+    mode: 'dark'
+  }
   
   // Mixpanel
   activityStartTime = 0;
@@ -59,10 +62,6 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
         this.lineItemOptions = result.results;
         this.setSummaryData();
       }
-    });
-    this.preference.getPreferences().subscribe(result => {
-      this.currencyFormat = result.filter(el => el['name'] == 'currency')[0]['value'];
-      this.setSummaryData();
     });
   }
 
@@ -179,68 +178,9 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
     this.summaryName = returnData;
   }
 
-  setMetaData() {
-    let data = JSON.parse(sessionStorage.getItem('wizard'));
-    let returnData = [
-      { name: 'Start - End', formatting: 'dateRange' },
-      { name: 'Type', formatting: '' },
-      { name: 'Rate Card', formatting: '' },
-      { name: 'Rate (' + this.currencyFormat + ') / Qty', formatting: '' },
-      { name: 'Discount', formatting: 'discount' },
-      { name: 'Value (' + this.currencyFormat + ')', formatting: '' },
-    ];
-    if (data) {
-      let date: any;
-      if (data['startDate'] && data['endDate']) {
-        let startDate = parse(data['startDate'], 'yyyy-MM-dd', new Date());
-        let startTime = parse(data['startTime'] ? data['startTime'] : '00:00:00', 'HH:mm:ss', new Date());
-        startDate.setHours(startTime.getHours());
-        startDate.setMinutes(startTime.getMinutes());
-
-        let endDate = parse(data['endDate'], 'yyyy-MM-dd', new Date());
-        let endTime = parse(data['endTime'] ? data['endTime'] : '00:00:00', 'HH:mm:ss', new Date());
-        endDate.setHours(endTime.getHours());
-        endDate.setMinutes(endTime.getMinutes());    
-
-        date = new Date(startDate.getTime()).toISOString() + ',' + new Date(endDate.getTime()).toISOString();
-      } else if (data['lineItemDateRange']) {
-        date = data['lineItemDateRange'];
-      }
-      if (date) {
-        let dateValue = this.dateRangeTimePipe.transform(date);
-        returnData[0]['value'] = dateValue === null ? '-' : dateValue;
-      }
-      if (data['lineitem_type']) {
-        returnData[1]['value'] = data['lineitem_type'];
-      } else if (data['type'] && this.lineItemOptions) {
-        let item = this.lineItemOptions.find(item => item.id === data['lineItemOption']);
-        if (item) {
-          returnData[1]['value'] = item.name;
-        }
-      }
-      if (data['rateDetails']) {
-        returnData[2]['value'] = data['rateDetails'].split('/')[1];
-      }
-      if (data['rateCardJourney'] && data['rateCardJourney'][0]) {
-        returnData[2]['value'] = data['rateCardJourney'][0]['name'];
-      }
-      if (data['rate'] || data['quantity']) {
-        returnData[3]['value'] = (data['rate'] ? data['rate'] : '-') + ' / ' + (data['quantity'] ? data['quantity'] : '-');
-      }
-      if (data['rate'] && data['originalRate']) {
-        returnData[4]['value'] = (((data['originalRate'] - Number(data['rate'])) / (data['originalRate'])) * 100).toString();
-      }
-      if (data['value']) {
-        returnData[5]['value'] = data['value'];
-      }
-    }
-
-    this.metaData = returnData;
-  }
-
   setSummaryData() {
     this.setSummaryName();
-    this.setMetaData();
+    this.metaData = JSON.parse(sessionStorage.getItem('wizard'));
     this.setTargetingData();
   }
 

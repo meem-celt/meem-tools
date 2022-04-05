@@ -22,6 +22,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	loaded = false;
 	initialCall: boolean = true;
 	deliveryData = {};
+	nonFormattedDeliveryData = {};
 	stateData = { "On Track": 0, "Over Performing": 0, "At Risk": 0 };
 	originalOrder = (): number => { return 0; }
 	expandDeliveryStatus = false;
@@ -140,6 +141,14 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 									this.stateData[obj[key]] += 1;
 								}
 							})
+						});
+					}
+					if(result.goals && Array.isArray(result.goals)) {
+						this.nonFormattedDeliveryData['total_delivered'] = 0;
+						this.nonFormattedDeliveryData['total_booked'] = 0;
+						result.goals.forEach(goal => {
+							this.nonFormattedDeliveryData['total_delivered'] += goal.deliveredRevenue;
+							this.nonFormattedDeliveryData['total_booked'] += goal.bookedRevenue							
 						});
 					}
 					this.deliveryData = result;
