@@ -81,22 +81,29 @@ export class TicketTimelineComponent {
               if(node && node.new && node.new.name) {
                 obj.valueText = node.new.name;
               } else {
+                // if the new value of field is null i.e. values of field is removed 
                 obj.leadText = 'Removed '.concat(ind >= 0 ? this.keyReplace[ind].name : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' '));
                 const oldValues = node && node.old && node.old.name ? ' - ' + node.old.name : '';
                 obj.valueText = oldValues; 
               }
-            } else if (node.new.length > 0) {
-              if (node.new.length > 2) {
-                obj.valueText = `${node.new[0].name} + ${node.new.length - 1} others`;
-              } else if (node.new.length === 2) {
-                obj.valueText = `${node.new[0].name} + 1 other`;
-              } else {
-                obj.valueText = `${node.new[0].name}`;
+            } else if(Array.isArray(node.new)) {
+              switch (node.new.length) {
+                case (0):
+                  // if the new value of field is empty i.e. values of field is removed 
+                  obj.leadText = 'Removed '.concat(ind >= 0 ? this.keyReplace[ind].name : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' '));
+                  const oldValues = node && node.old && Array.isArray(node.old) && node.old.length > 0 ? ' - ' + ((node.old.filter(el => el && el.name)).map(el => el && el.name)) : '';
+                  obj.valueText = oldValues;
+                  break;
+                case (1):
+                  obj.valueText = `${node.new[0].name}`;
+                  break;
+                case (2):
+                  obj.valueText = `${node.new[0].name} + 1 other`;
+                  break;
+                default:
+                  obj.valueText = `${node.new[0].name} + ${node.new.length - 1} others`;
+                  break;
               }
-            } else if(node.new.length === 0) {
-              obj.leadText = 'Removed '.concat(ind >= 0 ? this.keyReplace[ind].name : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' '));
-              const oldValues = node && node.old && Array.isArray(node.old) && node.old.length > 0 ? ' - ' + ((node.old.filter(el => el && el.name)).map(el => el && el.name)) : '';
-              obj.valueText = oldValues;
             }
             timeline.push(obj);
             break;
