@@ -133,7 +133,7 @@ export class MixpanelService {
       'LoadTime': endTime - startTime
     };
     if (globalFilter) {
-      Object.assign(obj, globalFilter);
+      Object.assign(obj, { 'globalFilter': globalFilter });
     }
     this.track('WidgetUpdated', obj);
   }
