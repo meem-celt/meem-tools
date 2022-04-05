@@ -34,11 +34,19 @@ export class EllipsesDirective implements AfterViewInit {
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
 
-      if (wordLength > (parentWidth + 5)) {
+      if (wordLength >= (parentWidth + 5)) {
         let finallength = Math.round((this.cell.nativeElement.innerText.length / wordLength) * parentWidth);
         this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
+      } else {
+        let targetMaxWidth = parseInt((window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue("max-width")).split('p')[0]);
+        if (targetMaxWidth) {
+          // add extra width, if wordlength is equal or 10px lesser than max width
+          if (wordLength <= (targetMaxWidth + 5) && wordLength >= (targetMaxWidth - 10)) {
+            this.cell.nativeElement.setAttribute('style', 'min-width:' + (wordLength + 15) + 'px');
+          }
+        }
       }
     }
   }

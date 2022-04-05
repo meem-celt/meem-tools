@@ -17,19 +17,23 @@ import { FormUtilService } from '../_services/form-util.service';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent implements OnInit {
-
+  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
+  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   displayPicture: string = '';
   logo: string = '';
   name: string = '';
   ovalBgColor: string = '';
-  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
-  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
+  dashboardConfig = [];
+  currentUrl = '';
+  toolsPages = [];
+  toolConfig = [];
   redirectURLConfig = [];
+  
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
-    private router: Router,
+    public router: Router,
     private config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
@@ -50,7 +54,8 @@ export class HeaderComponent implements OnInit {
         this.getUserDetails();
         this.dataShare.toggleNewOrgLogo(false);
       }
-    })
+    });
+    this.getDashboardConfig();
     this.getUserDetails();
     this.getCreateButtonConfig();
     this.getRedirectButtonConfig();
@@ -87,8 +92,31 @@ export class HeaderComponent implements OnInit {
         }
       }
     });
+    this.pageConfig.getButtonConfig('toolsSideHeader').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.toolConfig = buttonConfig;
+          this.toolConfig.forEach(ele => {
+            this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
+          })
+        } else {
+          this.toolConfig = [];
+        }
+      }
+    });
   }
 
+  getDashboardConfig() {
+    this.apiService.getDashboard('fields=id,display_name').subscribe((result: any) => {
+      if (result && result.length > 0) {
+        this.dashboardConfig = result.reverse();
+      } else {
+        this.dashboardConfig = [];
+      }
+    });
+  }
+  
   /* To redirect to old modules from Phoenix */
   getRedirectButtonConfig() {
     this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
@@ -103,6 +131,10 @@ export class HeaderComponent implements OnInit {
     });
   }
 
+  openDashboard(dashboardID: string) {
+    this.router.navigateByUrl('/dashboard/' + dashboardID);
+  }
+  
   openRedirectURL(url) {
     window.open(this.config.baseUrl + url, '_blank');
   }
@@ -144,5 +176,9 @@ export class HeaderComponent implements OnInit {
     if (errorsTable) {
       this.errorsHandling.clear();
     }
+  }
+
+  get toolsActive() {
+    return this.toolsPages.findIndex(el => this.router.url.includes(el)) > -1;
   }
 }

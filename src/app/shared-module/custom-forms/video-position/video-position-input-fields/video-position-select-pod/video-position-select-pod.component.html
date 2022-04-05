@@ -1,5 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group has-feedback">
-  <label class="text-uppercase" [attr.for]="fields.key" *ngIf="form['showLabel']">{{ fields.label }}</label>
+<div [formGroup]="form" class="dropdown has-feedback">
   <div (clickOutside)="show = false;">
     <div class="input-group add-on input-field" (click)="show = !show; search('')">
       <input [type]="fields.type" class="form-control cursor" [id]="fields.key" [value]="getValue()"

@@ -1,5 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <label class="text-uppercase" [attr.for]="fields.key">{{ fields.label }} |</label>
+<div [formGroup]="form" class="dropdown" #dropDown>
     <div (clickOutside)="show = false;">
         <div id="textarea" (click)="show = !show; search('')"
             class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #dayArea>
