@@ -24,7 +24,7 @@
     <!-- Top header form -->
     <div class="d-flex flex-column" *ngIf="activeTab=='attributionDetail' && loaded">
         <div class="d-flex align-items-center justify-content-between px-0 mx-4" *ngIf="isSave">
-            <span class="t-12">Salesperson attribution</span>
+            <span class="t-12 text-uppercase">Salesperson attribution</span>
             <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset to default</button>
         </div>
         <form [formGroup]="form" autocomplete="off">
