@@ -20,7 +20,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
-    if (this.fields.metaData && this.fields.metaData.buttonText) {
+    if (this.fields?.metaData?.buttonText) {
       this.buttonText = this.fields.metaData.buttonText;
     }
     this.api.getFormGroupConfiguration(this.formName + '_' + this.fields.key).subscribe((result: any) => {
@@ -30,13 +30,17 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.array = this.form.get(this.fields.key) as FormArray;
         this.formLoaded = true;
         this.addItem();
-        if (this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.length > 1) {
-          for (let i = 1; i < this.form.controls[this.fields.key].value.length; i++) {
-            this.addItem();
-          }
-        }
+        this.setValues();
       }
     });
+  }
+
+  setValues() {
+    if (this.form.controls[this.fields.key]?.value?.length > 1) {
+      for (let i = 1; i < this.form.controls[this.fields.key].value.length; i++) {
+        this.addItem();
+      }
+    }
   }
 
   addItem() {
