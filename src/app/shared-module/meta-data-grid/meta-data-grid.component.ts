@@ -118,7 +118,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         if (this.data_dict[data.config.showDialogCheck.pos - 1].value === data.config.showDialogCheck.value) {
           this.dataShare.showDialogBox({
             icon: "icon2-warning",
-            title: "Warning",
+            title: "Generate IO Number",
             message: data.config.showDialog,
             actions: [
               {
@@ -147,7 +147,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.service[buttonFunc](this.entityId)
       .subscribe(
         result => {
-         this.dataShare.setCommonMetaReload(true);
+          this.expandView({}, false);
+          this.getMetaData();
         },
         (error: any) => {
           this.utilService.setToast(error.error, "error");
