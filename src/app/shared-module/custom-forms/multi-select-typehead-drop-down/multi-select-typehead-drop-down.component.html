@@ -1,10 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group" #dropDown dropdownDirection [hidden]="hidden">
-    <label
-        [ngClass]="(fields.showIsOptional || fields.showIsRequired) ? 'd-flex justify-content-between align-items-center': ''"
-        class="ts6 text-uppercase d-flex justify-content-between" [attr.for]="fields.key">
-        <span>{{ fields.label | clientNameConvention | async }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
+<div [formGroup]="form" class="dropdown" #dropDown dropdownDirection>
     <div (clickOutside)="show = false;">
         <div id="textarea" (click)="show = !show; search('')" [style]="width"
             class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea
@@ -84,7 +78,4 @@
             </div>
         </div>
     </div>
-    <div class="d-flex justify-content-between">
-        <app-error-state [fields]="fields" [form]="form"></app-error-state>
-        <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field></div>
 </div>

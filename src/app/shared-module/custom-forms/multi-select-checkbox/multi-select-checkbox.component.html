@@ -1,13 +1,9 @@
 <div [formGroup]="form" class="dropdown form-group" #dropDown >
-  <label class="text-uppercase d-flex justify-content-between" [attr.for]="fields.key">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
   <div class="custom-control custom-checkbox my-2 d-flex"  *ngFor="let option of data; let i = index;">
     <input class="custom-control-input cursor" type="checkbox" id="item{{option.id}}"
     (change)="setValue(option)" [checked]="isSelect(option.id)">
     <label class="align-items-center d-flex cursor custom-control-label t-12 dropdown-options" for="item{{option.id}}">
         {{option.name}}
     </label>
-</div>
+  </div>
 </div>

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -19,9 +19,10 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 @Component({
   selector: 'app-programmatic-bar-chart',
   templateUrl: './programmatic-bar-chart.component.html',
-  styleUrls: ['./programmatic-bar-chart.component.scss']
+  styleUrls: ['./programmatic-bar-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ProgrammaticBarChartComponent implements OnInit {
+export class ProgrammaticBarChartComponent {
   type: ChartType = 'Bar';
   max_currency: any;
   initialLoad: boolean = false;
@@ -207,10 +208,6 @@ export class ProgrammaticBarChartComponent implements OnInit {
     });
   }
 
-  ngOnInit(): void {
-
-  }
-
   ngOnChanges(changes: SimpleChanges) {
     if (changes.selectedDateRange && changes.selectedDateRange.currentValue !== undefined) {
       if (changes.overallParams && changes.overallParams.currentValue) {
@@ -312,6 +309,7 @@ export class ProgrammaticBarChartComponent implements OnInit {
             ]
             this.getData(params, this.selecteProgPartnerArr, res.results.length);
           }
+          this.cdr.detectChanges();
         });
       } else {
         let params = Object.assign({}, this.defaultParams);

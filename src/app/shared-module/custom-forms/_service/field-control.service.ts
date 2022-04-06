@@ -33,6 +33,9 @@ import { TextAreaField } from '../text-area/text-area';
 import { ContactField } from '../contact-field/contact-field';
 import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
+import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown-field';
+import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown-field';
+import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
 import { format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
 import { ApiService } from 'src/app/_services/api.service';
@@ -216,6 +219,15 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.percentageCalculator):
         control = new PercentageCalculatorField(field);
+        break;
+      case (InputFieldConfig.dashboardDropdown):
+        control = new DashboardDropdownField(field);
+        break;
+      case (InputFieldConfig.dashboardMultiSelectDropdown):
+        control = new DashboardMultiSelectDropdownField(field);
+        break;
+      case (InputFieldConfig.yearRangePicker):
+        control = new YearRangePickerField(field);
         break;
       default:
         control = null;
@@ -786,12 +798,15 @@ export class FieldControlService {
     if (field.hasOwnProperty('dynamicFieldPrefix') && field['dynamicFieldPrefix'] && field['dynamicFieldPrefix'].length > 0) {
       additionalFormName = field['dynamicFieldPrefix'].toString().concat('_');
     }
+    additionalFormName += field['key'].toString().concat('_');
     if (value.hasOwnProperty('name')) {
-      additionalFormName += field['key'].toString().concat('_', value['name'].toString());
+      additionalFormName += value['name'].toString();
     } else if (field['controlType'] === InputFieldConfig.radio) {
-      additionalFormName += field['key'].toString().concat('_', value.toString().replaceAll(' ', ''));
+      additionalFormName += value.toString().replaceAll(' ', '');
+    } else if (field['controlType'] === InputFieldConfig.dashboardDropdown) {
+      additionalFormName += value[field['metaData']['labelField']].toString();
     } else {
-      additionalFormName += field['key'].toString().concat('_', value.toString());
+      additionalFormName += value.toString();
     }
     return additionalFormName;
   }

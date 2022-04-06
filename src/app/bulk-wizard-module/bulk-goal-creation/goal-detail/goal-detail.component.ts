@@ -86,7 +86,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
               }
           );
       }
-    }, 500);
+    }, 1000);
     if (!this.changeListnerSubscription && this.tabConfig.meta.hasOwnProperty('valueChangeListner')
       && this.tabConfig.meta['valueChangeListner']
       && this.tabConfig.meta['valueChangeListner'].hasOwnProperty(this.bulkOperationType)

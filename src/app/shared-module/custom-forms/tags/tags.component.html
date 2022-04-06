@@ -1,8 +1,4 @@
-<div [formGroup]="form" class="form-group mb-5">
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
+<div [formGroup]="form" class="mb-5">
     <div>
         <span class="tag badge badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of badges">
             <span class="text">{{ val.name }}</span>
