@@ -26,6 +26,7 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   defaultSelectAll: boolean = true;
   tableUniqueId: string = '1';
   formTabLoaded: boolean = false;
+  resetCommonForm: number = 1;
 
 
   constructor(
@@ -71,6 +72,7 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
       this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
       this.defaultSelectAll = false;
       this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: this.tableUniqueId });
+      this.resetCommonForm++;
     },
       (error: any) => {
         this.utilService.setToast(this.formConfig.error_snackbar.message, "error");

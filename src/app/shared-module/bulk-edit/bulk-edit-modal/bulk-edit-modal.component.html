@@ -20,9 +20,9 @@
             </div>
 
             <div class="row m-0 control-type" *ngIf="formTabLoaded">
-                <div [ngSwitch]="activeTab['controlType']"  class="col-12 py-2 m-1 pt-3">
+                <div [ngSwitch]="activeTab['controlType']" class="col-12 py-2 m-1 pt-3">
                     <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="activeTab['formGroup']"
-                        [showLoader]="false" [submit]="submit" (isFormValid)="setValidation($event)"
+                        [showLoader]="false" [submit]="submit" (isFormValid)="setValidation($event)" [reset]="resetCommonForm"
                         (processedValues)="saveProcessedData($event)" (formConfig)="getFormConfig($event)">
                     </app-common-form>
                 </div>
@@ -39,9 +39,11 @@
         <!-- Right Pane -->
         <div class="col-9 p-0 h-100">
             <div class="m-4">
-                <h6 class="mb-n4">{{selectedRows.length + " " +  bulkEditConfig.entityName + (selectedRows.length > 1? "s Selected": " Selected")}}</h6>
-                <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false" [defaultSelectAll]="defaultSelectAll"
-                    [datatableFilterParams]="datatableFilterParams" [tableUniqueId]="tableUniqueId" (selectedRows)="onRowSelection($event)">
+                <h6 class="mb-n4">{{selectedRows.length + " " + bulkEditConfig.entityName + (selectedRows.length > 1? "s
+                    Selected": " Selected")}}</h6>
+                <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false"
+                    [defaultSelectAll]="defaultSelectAll" [datatableFilterParams]="datatableFilterParams"
+                    [tableUniqueId]="tableUniqueId" (selectedRows)="onRowSelection($event)">
                 </app-tabs>
             </div>
         </div>

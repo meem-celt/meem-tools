@@ -588,4 +588,18 @@ export class UtilsService {
   }
     return value;
   }
+
+  isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
+  }
+
+
+
 }
