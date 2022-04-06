@@ -248,6 +248,15 @@ export class MixpanelService {
     };
     this.track('DetailPageAction', obj);
   }
+  
+  hoverActionEvent(action: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'DataTableName': this.tabName,
+      'Action': action
+    };
+    this.track('HoverAction', obj);
+  }
 
   /***************** ERROR COMPONENT EVENTS **************/
   errorEvent(name: string, id: string, type: string) {
