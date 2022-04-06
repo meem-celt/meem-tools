@@ -125,7 +125,7 @@ export class MixpanelService {
   }
 
   /***************** WIDGET EVENTS **************/
-  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any) {
+  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any[]) {
     let obj = {
       'PageName': this.currentPage,
       'WidgetName': name,
@@ -133,7 +133,8 @@ export class MixpanelService {
       'LoadTime': endTime - startTime
     };
     if (globalFilter) {
-      Object.assign(obj, { 'globalFilter': globalFilter });
+      globalFilter = globalFilter.map(filter => JSON.stringify(filter));
+      Object.assign(obj, { 'GlobalFilter': globalFilter });
     }
     this.track('WidgetUpdated', obj);
   }
