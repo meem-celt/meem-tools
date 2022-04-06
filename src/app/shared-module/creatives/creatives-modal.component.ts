@@ -255,7 +255,6 @@ export class CreativesModalComponent {
         file['id'] = ad.id;
         file['name'] = ad.name;
         file['is_pushed_to_adserver'] = ad.is_pushed_to_adserver;
-        file['is_pushed_to_adserver'] = ad.is_pushed_to_adserver;
         file['isValid'] = [true, true, true];
 
         if (creative) {
