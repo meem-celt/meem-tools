@@ -27,6 +27,7 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   tableUniqueId: string = '1';
   formTabLoaded: boolean = false;
   resetCommonForm: number = 1;
+  submitBtnDisabled: boolean = false;
 
 
   constructor(
@@ -61,6 +62,8 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   }
 
   saveProcessedData(data: any) {
+    this.submitBtnDisabled = true;
+    this.dataShare.setLoaderState({ loading: true });
     data = this.removeEmptyKeys(data);
     const observableArray = [];
     this.selectedRows.forEach(row => {
@@ -69,13 +72,17 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
     })
 
     forkJoin(observableArray).subscribe(res => {
+      this.dataShare.setLoaderState({ loading: false });
       this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
       this.defaultSelectAll = false;
       this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: this.tableUniqueId });
       this.resetCommonForm++;
+      this.submitBtnDisabled = false;
     },
       (error: any) => {
+        this.dataShare.setLoaderState({ loading: false });
         this.utilService.setToast(this.formConfig.error_snackbar.message, "error");
+        this.submitBtnDisabled = false;
       })
   }
 

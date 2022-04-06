@@ -30,7 +30,7 @@
 
             <footer class="row m-0 footer border-top w-100">
                 <div class="d-flex justify-content-end py-3 mx-4 w-100">
-                    <button type="submit" [disabled]="!isFormValid || !selectedRows.length" (click)="submit = submit+1;"
+                    <button type="submit" [disabled]="!isFormValid || !selectedRows.length || submitBtnDisabled" (click)="submit = submit+1;"
                         class="btn btn-primary btn-lg btn-block">Update</button>
                 </div>
             </footer>
