@@ -354,10 +354,10 @@ export class UtilsService {
         if(configs.dataDict[key].hasOwnProperty('currency')) {
           let metaKey = configs.dataDict[key]['currency'].split('__');
           let metaData = data;
-          if(metaKey){
+          if(metaKey && metaData){
             let value
             metaKey.forEach(key => {
-              value = metaData[key]
+              value = metaData && metaData[key] ? metaData[key] : '';
               metaData = value;
             });
             configs.dataDict[key]['currency'] = value;
@@ -370,15 +370,17 @@ export class UtilsService {
           configs.dataDict[key].key.forEach(key => {
             let metaKey = key.split('__');
             let metaData = data;
-            if(metaKey){
+            if(metaKey && metaData){
               let value
               metaKey.forEach(key => {
-                value = metaData[key]
+                value = metaData && metaData[key] ? metaData[key] : '';
                 metaData = value;
               });
               metaValue.push(value)
             } else {
-              metaValue.push(metaData[key]);
+              if(metaData && metaData[key]) {
+                metaValue.push(metaData[key]);
+              }
             }
           })
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
@@ -387,9 +389,9 @@ export class UtilsService {
         } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
           let metaKey = configs.dataDict[key].key.split('__');
           let metaData = data;
-          if(metaKey){
+          if(metaKey && metaData){
             metaKey.forEach(key => {
-              metaValue = metaData[key]
+              metaValue = metaData && metaData[key] ? metaData[key] : '';
               metaData = metaValue;
             });
           }
