@@ -208,21 +208,13 @@ export class CreativesModalComponent {
       this.modalService.hide(12);
       let successFiles = this.files.length - errorFiles;
       if (successFiles) {
-        this.utilService.setToast(successFiles + ' Creatives successfully', 'success');
+        this.utilService.setToast(successFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updated' : 'created') + ' successfully', 'success');
       }
       if (errorFiles) {
-        this.utilService.setToast(errorFiles + ' Creative failed', 'error');
+        this.utilService.setToast(errorFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updation' : 'creation') + ' failed', 'error');
       }
       errorFiles = 0;
     });
-
-    // let data = this.creativesService.handleSubmissionForCreatives(this.overallForm.controls[this.activeFileIndex].value, this.urlId, this.files[this.activeFileIndex], this.creativeIds[this.activeFileIndex]);
-    // this.files[this.activeFileIndex]['isSubmitted'] = true;
-    // if (!data) {
-    //   this.files[this.activeFileIndex]['isSaved'] = false;
-    // } else {
-    //   this.files[this.activeFileIndex]['isSaved'] = true;
-    // };
   }
 
   async loadRepositoryCreatives(ads: any[]) {
@@ -262,6 +254,7 @@ export class CreativesModalComponent {
         file['enabled'] = ad.enabled;
         file['id'] = ad.id;
         file['name'] = ad.name;
+        file['is_pushed_to_adserver'] = ad.is_pushed_to_adserver;
         file['is_pushed_to_adserver'] = ad.is_pushed_to_adserver;
         file['isValid'] = [true, true, true];
 

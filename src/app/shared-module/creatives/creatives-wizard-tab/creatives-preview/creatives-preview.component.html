@@ -73,7 +73,7 @@
                     <div *ngIf="!externalData['file'].size" class="cg-color t-10">{{ externalData.size }}</div>
                 </div>
             </div>
-            <div *ngIf="!externalData['id']" class="mt-2">
+            <div *ngIf="!externalData?.id || !externalData?.file?.id" class="mt-2">
                 <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
             </div>
         </div>
