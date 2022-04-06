@@ -14,11 +14,11 @@
     </button>
 </div>
 <div *ngIf="readOnlyFormLoaded">
-    <div class="pb-2 pt-2 d-flex justify-content-between">
+    <div class="pb-3 pt-2 d-flex justify-content-between">
         <span class="sbh-12 text-uppercase">{{title}}</span>
         <span *ngIf="!readOnly" class="icon2-edit p-0 btn btn-link btn-sm" (click)="formLoaded=true;readOnlyFormLoaded=false">{{editButton}}</span>
     </div>
-    <div style="overflow-y: auto;max-height: calc(100vh - 415px);" *ngIf="attributes.length>0">
+    <div [ngStyle]="style" *ngIf="attributes.length>0">
         <div class="d-flex flex-row pb-3" *ngFor="let data of attributes">
             <div class="col-3 pl-0 t-10 l-color text-uppercase">
                 {{ data[meta['lParam']] }}

@@ -57,9 +57,6 @@ export class RadioComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(option.id);
     }
-    if (this.fields.metaData && this.fields.metaData.hasOwnProperty('readOnly')) {
-      option.name == this.fields.metaData['readOnly'] ? this.dataShare.setReadOnly(true) : this.dataShare.setReadOnly(false);
-    }
     
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();

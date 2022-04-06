@@ -991,7 +991,7 @@ export class ApiService {
   }
 
   getLineItemAttributions(id): Observable<any> {
-    return this.http.get<any>(this.config.salesx + '/lead/' + id + '/getLineItemAttributionOrgDetails/', { headers: new HttpHeaders() })
+    return this.http.get<any>(this.config.core + '/lead/get_line_item_attribution_org_details/?'+ id, { headers: new HttpHeaders() })
   }
   
   setDefaultOrg(data): Observable<any> { 

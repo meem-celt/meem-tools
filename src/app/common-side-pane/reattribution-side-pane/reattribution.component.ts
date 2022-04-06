@@ -2,13 +2,15 @@ import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/
 import { FormGroup } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-reattribution',
-  templateUrl: './reattribution.component.html'
+  templateUrl: './reattribution.component.html',
+  styleUrls: ['./reattribution.component.scss']
 })
 export class ReattributionComponent {
   @Input() data: any;
@@ -16,8 +18,6 @@ export class ReattributionComponent {
   @Output() public closePane = new EventEmitter<boolean>();
   pageDetails: any;
   pageName: string;
-  fields: any[] = [];
-  form: FormGroup;
   loaded: boolean = false;
   isSave: boolean = true;
   orgOption = "default";
@@ -27,39 +27,34 @@ export class ReattributionComponent {
   isAccordianStateOpen = {};
   lineItemAttribution = []
   submit = 0;
+  resetVal = 0;
   urlParams: any;
   constructor(public utilService: UtilsService,
     private fieldCS: FieldControlService,
     private api: ApiService,
     public dataShare: DataShareService,
-    private router: Router) { 
-      this.form = this.fieldCS.toFormGroup([]);
-    }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes.hasOwnProperty('data') && changes.data.currentValue) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
-      this.formName = changes.data.currentValue.formName;
-      this.pageDetails = changes.data.currentValue;
+    private router: Router) { }
+  
+  ngOnInit() {
+    if (this.data) {
+      this.formName = this.data.formName;
+      this.pageDetails = this.data;
       this.pageName = this.utilService.appendURLEntity('attributions_');
-      this.setRouterConfig(changes.data.currentValue.page);
-      this.getFormConfigurations(this.formName);
+      this.setRouterConfig(this.data.page);
+      this.loaded = true;
     }
   }
 
-  getFormConfigurations(formName): void {
-    this.api.getFormGroupConfiguration(formName).subscribe(result => {
-      this.loadForm(result.results);
-    }, (error) => {
-      this.utilService.setErrors(error);
-    });
-  }
-
-  getLineItemAttributions(id) {
-    this.api.getLineItemAttributions(id).subscribe(attributes => {
+  getLineItemAttributions() {
+    let data = {};
+    this.urlParams.hasOwnProperty('lead') ? data['lead_id'] = this.urlParams.lead : (this.urlParams.hasOwnProperty('lineItem') ? data['lineitem_id'] = this.urlParams.lineItem : '');
+    this.api.getLineItemAttributions(this.api.toQueryParams(data)).subscribe(attributes => {
       this.lineItemAttribution = attributes;
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
+    },(error)=>{
+      this.utilService.setToast(error.statusText,'error')
+      this.dataShare.setLoaderState({ loading: false });
     })
   }
 
@@ -94,7 +89,7 @@ export class ReattributionComponent {
   formatStructure(data: any) {
     let structure = [];
     data.map(ele => {
-      let newEle = { designation: ele.designation.id ? ele.designation.designation : ele.designation, org_user: ele.users.map(user => parseInt(user.id)).join(',').split(',').map(Number) };
+      let newEle = { designation: ele.designation.id ? ele.designation.designation : ele.designation, user: ele.users.map(user => parseInt(user.id)).join(',').split(',').map(Number) };
       structure.push(newEle);
     })
     return structure;
@@ -105,17 +100,10 @@ export class ReattributionComponent {
     if (this.activeTab == 'lineItemAttribution') {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
       this.loaded = false;
-      this.getLineItemAttributions(this.pageDetails.id);
-    }
-  }
-
-  loadForm(formData) {
-    formData.forEach(fields => {
-      this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
-      this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
+      this.getLineItemAttributions();
+    } else {
       this.loaded = true;
-      this.dataShare.setLoaderState({ loading: false });
-    });
+    }
   }
 
   toggleChevron(isOpen: boolean, i: number) {
@@ -129,12 +117,8 @@ export class ReattributionComponent {
   }
 
   reset() {
-    this.form = this.fieldCS.toFormGroup([]);
-    this.fields = [];
     this.orgOption = "default";
-    this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane ? 80 : 85 });
-    this.loaded = false;
-    this.getFormConfigurations(this.formName);
+    this.resetVal +=1;
   } 
 
   setRouterConfig(url) {
