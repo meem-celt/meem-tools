@@ -282,6 +282,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (dynamicTab) {
       this.selectedTabOption = activeTab;
     }
+    
+    if(activeTab && activeTab['meta'] && activeTab['meta']['limit']) {
+      this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
+    }
 
     this.dataShare.setTabChanged(true);
     this.mixPanelTabClickedEvent(activeTab);
