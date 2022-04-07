@@ -85,13 +85,13 @@
                     {{ columnValue.appendText }}
                 </span>
                 <span container="body"
-                    [tooltip]="contentTypeValue[columnValue.key].length > 15 ? contentTypeValue[columnValue.key] : false"
+                    [tooltip]="contentTypeValue[columnValue.key] && contentTypeValue[columnValue.key].length > 15 ? contentTypeValue[columnValue.key] : false"
                     class="sbh-12 fw-400 " [ngStyle]="cellColumn.value['lookUpColumn']['valueStyles']"
                     *ngIf="columnValue && columnValue.type ==='rawText'" style="max-width: 125px;">
                     {{ getContentValue(contentTypeValue[columnValue.key]) }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
-                    {{ contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa" }}</span>
+                    {{ contentTypeValue[columnValue.key] ? (contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa") : '-' }}</span>
             </div>
         </div>
     </span>
@@ -123,7 +123,7 @@
                 formatCurrency) : '-' }}</span>
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
             cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{
-                contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) }}%)</span>
+                contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] ? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) : '-' }}%)</span>
         </div>
     </span>
     <span *ngIf="cellColumn.columnType === 'statusWithIcon'" [ngClass]="endAction ? 'end-date' : ''">
