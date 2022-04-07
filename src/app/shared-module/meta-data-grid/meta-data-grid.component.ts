@@ -118,7 +118,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         if (data.config.dependantKey.value === data.config.dependantKey.checkValue) {
           this.dataShare.showDialogBox({
             icon: "icon2-warning",
-            title: "Generate IO Number",
+            title: data.config.buttonText,
             message: data.config.showDialog,
             actions: [
               {
@@ -136,9 +136,9 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
               }
             ]
           });
+        } else {
+          this.utilService.setToast("The Lead has to be closed for the IO Number to be generated.", "error");
         }
-      } else {
-        this.utilService.setToast("The Lead has to be closed for the IO Number to be generated.", "error");
       }
     }
   }
