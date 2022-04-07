@@ -289,7 +289,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       this.limit = this.cardData.chart_meta.limit;
     } else {
       if (this.dimensionAxis) {
-        this.limit = (this.cardData.card_type_name == 'A2V' && !this.horizontal) ? 3 : 6;
+        this.limit = (this.cardData.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
       } else {
         this.limit = this.cardData.card_type_name == 'A2V' ? 4 : 12;
       }
@@ -311,7 +311,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
           this.limit = this.cardData.chart_meta.limit;
         } else {
           if (this.dimensionAxis) {
-            this.limit = (this.cardData.card_type_name == 'A2V' && !this.horizontal) ? 3 : 6;
+            this.limit = (this.cardData.card_type_name == 'A2V' && !this.horizontal) ? 3 : 5;
           } else {
             this.limit = this.cardData.card_type_name == 'A2V' ? 6 : 12;
           }

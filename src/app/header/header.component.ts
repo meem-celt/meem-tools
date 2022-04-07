@@ -27,7 +27,8 @@ export class HeaderComponent implements OnInit {
   createConfig = [];
   dashboardConfig = [];
   currentUrl = '';
-  toolsPages = ['/revenueDrilldown', '/tickets', '/packages', '/simulation', '/creativeRepository'];
+  toolsPages = [];
+  toolConfig = [];
   redirectURLConfig = [];
   
   constructor(private authService: AuthenticationService,
@@ -88,6 +89,19 @@ export class HeaderComponent implements OnInit {
           this.createConfig = buttonConfig;
         } else {
           this.createConfig = [];
+        }
+      }
+    });
+    this.pageConfig.getButtonConfig('toolsSideHeader').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.toolConfig = buttonConfig;
+          this.toolConfig.forEach(ele => {
+            this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
+          })
+        } else {
+          this.toolConfig = [];
         }
       }
     });

@@ -16,7 +16,7 @@ import { toDate, startOfYear, add, format, isSameYear } from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
-import { DashboardUtilService } from '../../dashboard-util.service';
+import { DashboardUtilService } from '../../../_services/dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-line-chart',

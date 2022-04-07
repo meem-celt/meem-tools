@@ -175,6 +175,7 @@ import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.
 import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
+import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 @NgModule({
   declarations: [
@@ -329,6 +330,7 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     DatatableChartComponent,
     ChartDetailsComponent,
     StackBarChartComponent,
+    ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe
   ],
@@ -410,6 +412,7 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     IconHtmlPipe,
     WizardBasicDetailsComponent,
     WizardTabComponent,
+    ClipboardDirective,
     CreativesSearchComponent,
     CreativesListComponent,
     CreativesLinksComponent,
