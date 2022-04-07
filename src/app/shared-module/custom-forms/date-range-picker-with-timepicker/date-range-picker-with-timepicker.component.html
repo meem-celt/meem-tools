@@ -1,12 +1,5 @@
-<div [formGroup]="form" class="form-group has-feedback" (clickOutside)="showDropDown = false;">
+<div [formGroup]="form" class="has-feedback" (clickOutside)="showDropDown = false;">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
-    <label class="control-label text-uppercase ts6" [attr.for]="fields.key"  [id]="fields.key+'label'"
-        *ngIf="fields.showLabel && isSameComponent">
-        <div class="d-flex align-items-center">{{ fields.label }}
-            <app-label-tooltip [fields]="fields" [form]="form"></app-label-tooltip>
-            <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span>
-        </div>
-    </label>
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled"
         (click)="showDropDown = !showDropDown">
         <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"  [ngClass]="{'error':form.get(fields.key).errors?.customError }"

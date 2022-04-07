@@ -109,7 +109,6 @@ import { SingleDatePickerWithTimePickerComponent } from './custom-forms/single-d
 import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-item-documents.component';
 import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
-import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { UploadModalComponent } from './upload-modal/upload-modal.component';
 import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatable-documents.component';
 import { UploadComponent } from './upload-component/upload-component.component';
@@ -137,13 +136,17 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
-import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-tooltip.component';
+import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
+import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
 import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
 import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
+import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
+import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
+import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -171,6 +174,7 @@ import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.
 import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
+import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 @NgModule({
   declarations: [
@@ -292,13 +296,17 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
     ClientNameConventionPipe,
-    LabelTooltipComponent,
+    InputLabelComponent,
+    ErrorStateComponent,
     ApprovalButtonComponent,
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     CheckboxComponent,
     PercentageCalculatorComponent,
+    DashboardDropdownComponent,
+    DashboardMutliSelectDropdownComponent,
+    YearRangePickerComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,
@@ -320,6 +328,7 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     DatatableChartComponent,
     ChartDetailsComponent,
     StackBarChartComponent,
+    ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe
   ],
@@ -339,7 +348,6 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    CommonFormsModule,
     ChartistModule
   ],
   exports: [
@@ -402,6 +410,7 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     IconHtmlPipe,
     WizardBasicDetailsComponent,
     WizardTabComponent,
+    ClipboardDirective,
     CreativesSearchComponent,
     CreativesListComponent,
     CreativesLinksComponent,
