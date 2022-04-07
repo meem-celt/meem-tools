@@ -12,11 +12,11 @@
     </div>
 
     <div *ngSwitchCase="'videoVastURL'" class="section-vast-uri">
-        <div class="col-9">
+        <div class="col-8">
             <app-common-form [formName]="'creatives_videoVastURL'" [externalData]="externalData" (values)="saveData($event)"
                 [acceptExternalData]="true" [showLoader]="false" (outputFormGroup)="form = $event"></app-common-form>
         </div>
-        <div class="col-3">
+        <div class="col-4">
             <button [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" 
                 (click)="showPreview(form.controls['vast_uri'].value)" class="sbh-14 btn btn-secondary float-right btn-link">
                 Open Link

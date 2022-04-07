@@ -51,6 +51,9 @@ export class CreativesModalComponent {
   ) { }
 
   ngOnInit(): void {
+    if (!this.isDatatable) {
+      document.querySelector("body").style.overflow = "hidden";
+    }
     document.querySelector("body").style.overflow = "hidden";
     this.adserver = this.name.replace('creatives', '');
     if (this.adserver == 'Invidi') {
@@ -383,7 +386,9 @@ export class CreativesModalComponent {
   }
 
   ngOnDestroy() {
-    document.querySelector("body").style.overflow = "auto";
+    if (!this.isDatatable) {
+      document.querySelector("body").style.overflow = "auto";
+    }
     this.modalService.hide(12);
     this.dataShare.closeDialogBox();
     if (this.reloadSubscription) {
