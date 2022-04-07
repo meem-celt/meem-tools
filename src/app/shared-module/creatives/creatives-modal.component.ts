@@ -37,6 +37,8 @@ export class CreativesModalComponent {
   creativeTypes: any[];
   advertiserBrand: any;
   submit = 0;
+  functionName: string;
+  functionParam: any;
 
   constructor(
     private service: ApiService,
@@ -49,6 +51,7 @@ export class CreativesModalComponent {
   ) { }
 
   ngOnInit(): void {
+    document.querySelector("body").style.overflow = "hidden";
     this.adserver = this.name.replace('creatives', '');
     if (this.adserver == 'Invidi') {
       this.url = 'core/ad/';
@@ -149,6 +152,7 @@ export class CreativesModalComponent {
       const size = this.fileSizePipe.transform(file?.size);
       obj['file'] = file;
       obj['size'] = size;
+      obj['name'] = (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : '')
       if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats.image)) {
         creativeType = 'image';
       } else if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats.video)) {
@@ -202,6 +206,9 @@ export class CreativesModalComponent {
   }
 
   handleFormSubmit() {
+    if (!this.isDatatable) {
+      this.dataShare.setLoaderState({ loading: true });
+    }
     let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files, this.advertiserBrand, this.isDatatable, this.adserver);
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
@@ -214,6 +221,9 @@ export class CreativesModalComponent {
       }
       errorFiles = 0;
       this.dataShare.setPageReload(true);
+      if (!this.isDatatable) {
+        this.dataShare.setLoaderState({ loading: false });
+      }
     });
   }
 
@@ -225,6 +235,7 @@ export class CreativesModalComponent {
       file['isImport'] = true;
       file['isSelected'] = (this.id ? true : false);
       Object.assign(file, ad);
+      file['trackers'] = file['trackers'].map((el: any) => { return { event: el.event, id: el.id, url: el.url } });
       this.files.push(file);
     }
     this.filteredFiles = this.files.filter(el => el['isImport']);
@@ -339,11 +350,26 @@ export class CreativesModalComponent {
   }
 
   setData(event: any) {
-    Object.assign(this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
+    Object.assign(this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
+    if (this.functionName) {
+      if (this.functionParam !== undefined) {
+        this[this.functionName](this.functionParam);
+      } else {
+        this[this.functionName]();
+      }
+      this.functionName = null;
+      this.functionParam = null;
+    }
     this.cdr.detectChanges();
   }
 
-  submitEmitter() {
+  submitEmitter(functionName?: string, functionParam?: any) {
+    if (functionName) {
+      this.functionName = functionName;
+    }
+    if (functionParam !== undefined) {
+      this.functionParam = functionParam;
+    }
     this.submit++;
   }
 
@@ -357,6 +383,7 @@ export class CreativesModalComponent {
   }
 
   ngOnDestroy() {
+    document.querySelector("body").style.overflow = "auto";
     this.modalService.hide(12);
     this.dataShare.closeDialogBox();
     if (this.reloadSubscription) {

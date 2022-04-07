@@ -1,4 +1,6 @@
-import { Component, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, OnChanges, SimpleChanges, Input, Output, EventEmitter } from '@angular/core';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -8,19 +10,55 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./creatives-list.component.scss']
 })
 
-export class CreativesListComponent {
+export class CreativesListComponent implements OnInit, OnChanges {
   @Output() fileIndexChanged = new EventEmitter<number>();
   @Output() deleteEvent = new EventEmitter<number>();
   @Input() name: string;
   @Input() activeFileIndex: number;
   @Input() files = [];
   @Input() creativeFileFormats: any;
+  @Input() edit: boolean;
+  subject = new Subject<string>();
+  searchValue: string;
+  isExpanded = false;
+  creativeTypes = [
+    {
+      label: 'All',
+      key: ''
+    },
+    {
+      label: 'VAST Url',
+      key: 'videoVastURL'
+    },
+    {
+      label: 'Image',
+      key: 'image'
+    },
+    {
+      label: 'Video',
+      key: 'video'
+    },
+    {
+      label: 'Placeholder',
+      key: 'Placeholder'
+    }
+  ];
+  selectedType = {
+    label: 'All',
+    key: ''
+  };
 
   constructor(
     public creativesService: CreativesService,
     private dataShare: DataShareService,
     private utilService: UtilsService
   ) { }
+
+  ngOnInit(): void {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchValue = searchTextValue;
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.files && changes.files.currentValue !== undefined) {
@@ -32,9 +70,6 @@ export class CreativesListComponent {
           }
         }
       })
-    }
-    if (changes.activeFileIndex && changes.activeFileIndex.currentValue !== undefined) {
-      this.setActiveFileIndex(changes.activeFileIndex.currentValue);
     }
   }
 
@@ -48,7 +83,7 @@ export class CreativesListComponent {
     }
   }
 
-  setActiveFileIndex(index) {
+  setActiveFileIndex(index: number) {
     this.fileIndexChanged.emit(index);
   }
 
@@ -74,5 +109,15 @@ export class CreativesListComponent {
         }
       ]
     });
+  }
+
+  onValueChanges(e: string) {
+    this.subject.next(e);
+  }
+
+  get searchEmpty(): boolean {
+    return this.files.length == 0 || this.files.filter(file => {
+      return (!this.searchValue || file['name'].includes(this.searchValue)) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
+    }).length == 0;
   }
 }

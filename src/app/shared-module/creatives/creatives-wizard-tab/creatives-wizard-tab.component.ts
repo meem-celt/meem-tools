@@ -26,8 +26,8 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   formSubscription: Subscription;
   form: FormGroup;
   nextTab = -1;
-  formValid: boolean;
-  previewValid: boolean;
+  formValid = false;
+  previewValid = false;
 
   constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 
@@ -44,6 +44,9 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       this.dataShare.setLoaderState({ loading: true });
       this.activeFileIndex = changes.activeFileIndex.currentValue;
       this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
+      if (this.externalData['file'] || this.externalData['vast_uri'] || this.externalData['type']['key'] == 'Placeholder') {
+        this.previewValid = true;
+      }
       this.activeTabIndex = 0;
       this.activeTab = this.wizardTabs[this.activeTabIndex];
 
@@ -55,7 +58,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   }
 
   setValidation(formValid: boolean, type: string) {
-    let valid = this.files[this.activeFileIndex]['isValid'];
+    let valid = this.externalData['isValid'];
     if (type == 'form') {
       if (this.activeTabIndex == 0) {
         this.formValid = formValid;
@@ -67,6 +70,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       this.previewValid = formValid;
       valid[0] = (this.formValid && this.previewValid);
     }
+    this.externalData['isValid'] = valid;
     this.setData.emit({ 'isValid': valid });
   }
 

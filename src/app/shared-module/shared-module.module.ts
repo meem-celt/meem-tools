@@ -167,7 +167,7 @@ import { CreativesLinksComponent } from '../shared-module/creatives/creatives-li
 import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
 import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
-import { CreativesSearchComponent } from './creatives/creatives-list/creatives-search/creatives-search.component';
+
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
@@ -316,7 +316,6 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     CreativesListComponent,
     CreativesPreviewComponent,
     CreativesModalComponent,
-    CreativesSearchComponent,
     CreativesWizardTabComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
@@ -413,13 +412,6 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     WizardBasicDetailsComponent,
     WizardTabComponent,
     ClipboardDirective,
-    CreativesSearchComponent,
-    CreativesListComponent,
-    CreativesLinksComponent,
-    CreativesWizardTabComponent,
-    CreativesPreviewComponent,
-    CreativesFooterComponent,
-    CreativesEmptyStateComponent,
     FormatDatePipe,
     FormatDatePipe,
     FormatNumberCommasPipe
