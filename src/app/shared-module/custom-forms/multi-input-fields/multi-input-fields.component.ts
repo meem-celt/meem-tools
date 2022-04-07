@@ -25,10 +25,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (this.fields.metaData?.buttonText) {
         this.buttonText = this.fields.metaData.buttonText;
       }
-      if (this.fields.metaData?.disabled) {
-        this.disabled = this.fields.metaData.disabled;
+      if (this.fields.metaData?.disableByDefault) {
+        this.disabled = this.fields.metaData.disableByDefault;
       }
     }
+    this.getFormGroup();
   }
 
   getFormGroup() {

@@ -13,15 +13,21 @@
                         class="file-icon">
                     </span>
                 </div>
-                <div class="file-details-wrapper">
-                    <div style="max-width: 150px;" class="d-color t-14 mb-2" appEllipses>
-                        {{ file['name'] }}
+                <div class="file-details-wrapper d-flex flex-column justify-content-between pb-1">
+                    <div class="d-flex flex-column justify-content-start">
+                        <div style="max-width: 150px;" class="d-color t-14 mb-1" appEllipses>
+                            {{ file['name'] }}
+                        </div>
+                        <div class="row m-0 cg-color t-10">
+                            <ng-container *ngIf="['video', 'image'].includes(file['type']['key'])">
+                                <div>{{ (file['imgDimensions'] ? file['imgDimensions'] + ' | ' : '') + (file.size ? file.size : '') }}</div>
+                            </ng-container>
+                            <ng-container *ngIf="file['type']['key'] === 'videoVastURL'">
+                                <div>{{ file?.vast_uri }}</div>
+                            </ng-container>
+                        </div>
                     </div>
-                    <div *ngIf="file['type'] === 'Standard'" class="row m-0">
-                        <div class="cg-color t-10 mr-2">{{ file['imgDimensions'] ? file['imgDimensions'] + ' | ' : '' }}</div>
-                        <div class="cg-color t-10">{{ file.file.size | fileSize }}</div>
-                    </div>
-                    <div class="mt-3 t-10 cg-color">
+                    <div class="t-10 cg-color">
                         <span *ngIf="file['isValid'].includes(false)">
                             <span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>
                             Details Incomplete

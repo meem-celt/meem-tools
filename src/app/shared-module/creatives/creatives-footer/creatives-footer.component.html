@@ -3,6 +3,6 @@
         Cancel
     </button>
     <button class="btn btn-primary btn-md mr-3" [disabled]="disabled" (click)="submit.emit()">
-        {{ isDatatable ? 'Save' : 'Add' }}
+        {{ (isDatatable || isEdit) ? 'Save' : 'Add' }}
     </button>
 </div>

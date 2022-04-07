@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms'
 import { Subscription } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -10,22 +10,26 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   @Output() setData = new EventEmitter<any>();
+  @Output() submitEmitter = new EventEmitter<any>();
   @Input() activeFileIndex: number;
   @Input() files = [];
   @Input() tabConfig: any;
   @Input() creativeFileFormats: any;
   @Input() creativeTypes: any[];
+  @Input() submit: number;
   wizardTabs = [];
   activeTab = {};
   activeTabIndex: number;
-  submit = 0;
   externalData = {};
   hide = false;
   type: string;
   formSubscription: Subscription;
   form: FormGroup;
+  nextTab = -1;
+  formValid: boolean;
+  previewValid: boolean;
 
-  constructor(private dataShare: DataShareService) { }
+  constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes?.tabConfig?.currentValue) {
@@ -50,8 +54,20 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
     }
   }
 
-  setValidation(formValid: boolean) {
-
+  setValidation(formValid: boolean, type: string) {
+    let valid = this.files[this.activeFileIndex]['isValid'];
+    if (type == 'form') {
+      if (this.activeTabIndex == 0) {
+        this.formValid = formValid;
+        valid[0] = (this.formValid && this.previewValid);
+      } else {
+        valid[this.activeTabIndex] = formValid;
+      }
+    } else {
+      this.previewValid = formValid;
+      valid[0] = (this.formValid && this.previewValid);
+    }
+    this.setData.emit({ 'isValid': valid });
   }
 
   saveData(event: any, change?: boolean) {
@@ -59,12 +75,18 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
 
     if (change) {
       for (let key of Object.keys(event)) {
-        if (this.form.contains(key)) {
+        if (this.form.contains(key) && event[key]) {
           this.form.controls[key].setValue(event[key]);
         }
       }
     } else {
       this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
+    }
+
+    if (this.nextTab > -1) {
+      this.activeTabIndex = this.nextTab;
+      this.activeTab = this.wizardTabs[this.activeTabIndex];
+      this.nextTab = -1;
     }
   }
 
@@ -83,6 +105,12 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
         this.type = '';
       }
     });
+  }
+
+  changeTab(index: number) {
+    this.nextTab = index;
+    this.submitEmitter.emit();
+    this.cdr.detectChanges();
   }
 
   ngOnDestroy(): void {

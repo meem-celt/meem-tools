@@ -11,6 +11,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class CreativesPreviewComponent implements OnChanges {
   @Output() setData = new EventEmitter<any>();
+  @Output() isFormValid = new EventEmitter<boolean>();
   @Input() externalData: any;
   @Input() creativeTypes: any;
   @Input() creativeFileFormats: any;
@@ -31,6 +32,7 @@ export class CreativesPreviewComponent implements OnChanges {
     this.saveData({
       'file': null
     });
+    this.isFormValid.emit(false);
   }
 
   showPreview(url: string) {
@@ -65,9 +67,11 @@ export class CreativesPreviewComponent implements OnChanges {
     const size = this.fileSizePipe.transform(file?.size);
     this.saveData({
       'type': type,
+      'name': (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : ''),
       'size': size,
       'file': file
     });
+    this.isFormValid.emit(true);
   }
 
   handleLinkClick(type: any) {

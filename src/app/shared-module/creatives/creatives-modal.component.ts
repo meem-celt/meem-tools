@@ -3,7 +3,6 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
-import { ActivatedRoute } from '@angular/router';
 import { Subscription, forkJoin, Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -22,7 +21,7 @@ export class CreativesModalComponent {
   @Input() creativeType: string;
   url: string;
   urlId: string;
-  files = [];
+  files: any[];
   filteredFiles = [];
   creativeIds = [];
   activeFileIndex: number = 0;
@@ -34,10 +33,10 @@ export class CreativesModalComponent {
   creativeFileFormats: any;
   modalLoaded = false;
   tabConfig: any;
-  saveDisabled = false;
   adserver: string
   creativeTypes: any[];
   advertiserBrand: any;
+  submit = 0;
 
   constructor(
     private service: ApiService,
@@ -46,8 +45,7 @@ export class CreativesModalComponent {
     private modalService: BsModalService,
     private fileSizePipe: FileSizePipe,
     private creativesService: CreativesService,
-    private cdr: ChangeDetectorRef,
-    private route: ActivatedRoute
+    private cdr: ChangeDetectorRef
   ) { }
 
   ngOnInit(): void {
@@ -66,11 +64,7 @@ export class CreativesModalComponent {
         }
       });
     }
-    this.route.params.subscribe(params => {
-      if ('id' in params) {
-        this.urlId = params["id"];
-      }
-    });
+    this.urlId = this.utilService.getIdFroRoute();
     this.service.getCreativeTypes().subscribe(types => {
       this.creativeTypes = types?.results;
       if (!this.isDatatable && !this.hideImport) {
@@ -95,7 +89,7 @@ export class CreativesModalComponent {
           image: this.tabConfig['meta']['creativeFileFormats']['image'],
           video: this.tabConfig['meta']['creativeFileFormats']['video']
         };
-        if (this.files.length == 0) {
+        if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
             this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
               this.advertiserBrand = {
@@ -115,6 +109,7 @@ export class CreativesModalComponent {
               this.loadRepositoryCreatives(result.results);
             });
           } else if (this.creativeType) {
+            this.files = [];
             this.handleCreativeAdd(this.creativeType);
             this.modalLoaded = true;
             if (!this.isDatatable) {
@@ -123,6 +118,10 @@ export class CreativesModalComponent {
           }
         } else {
           this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
+          this.modalLoaded = true;
+          if (!this.isDatatable) {
+            this.dataShare.setLoaderState({ loading: false });
+          }
         }
       }
     });
@@ -208,30 +207,24 @@ export class CreativesModalComponent {
       this.modalService.hide(12);
       let successFiles = this.files.length - errorFiles;
       if (successFiles) {
-        this.utilService.setToast(successFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updated' : 'created') + ' successfully', 'success');
+        this.utilService.setToast(successFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updated' : 'added') + ' successfully', 'success');
       }
       if (errorFiles) {
-        this.utilService.setToast(errorFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updation' : 'creation') + ' failed', 'error');
+        this.utilService.setToast(errorFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updation' : 'addition') + ' failed', 'error');
       }
       errorFiles = 0;
+      this.dataShare.setPageReload(true);
     });
   }
 
   async loadRepositoryCreatives(ads: any[]) {
+    this.files = [];
     for (let ad of ads) {
       let file = {};
-      file['id'] = ad.id;
-      file['name'] = ad.name;
-      file['isValid'] = [(this.id ? true : false), true];
+      file['isValid'] = (this.tabConfig.tab.length == 2 ? [(this.id ? true : false), true] : [(this.id ? true : false), true, false]);
       file['isImport'] = true;
-      file['trackers'] = ad.trackers;
-
-      if (ad?.file?.id) {
-        await this.service.getCreativeAsset(ad.file.id).toPromise().then(asset=> {
-          ad['file'] = asset;
-        });
-      }
-      
+      file['isSelected'] = (this.id ? true : false);
+      Object.assign(file, ad);
       this.files.push(file);
     }
     this.filteredFiles = this.files.filter(el => el['isImport']);
@@ -311,16 +304,16 @@ export class CreativesModalComponent {
   }
 
   async delete(index: number) {
-    if (this.files[index]['is_pushed_to_adserver']) {
+    if (this.filteredFiles[index]['is_pushed_to_adserver']) {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted as it has been pushed.', 'error');
       return;
     }
-    if (!this.files[index]['id']) {
+    if (!this.filteredFiles[index]['id']) {
       this.deleteUnSavedCreative(index);
       return;
     }
 
-    await this.service.deleteBaseUrl(this.url, this.files[index]['id']).toPromise().then(result => {
+    await this.service.deleteBaseUrl(this.url, this.filteredFiles[index]['id']).toPromise().then(result => {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' deleted successfully.', 'success');
       this.deleteUnSavedCreative(index);
     }, error => {
@@ -348,6 +341,19 @@ export class CreativesModalComponent {
   setData(event: any) {
     Object.assign(this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']))[this.activeFileIndex], event);
     this.cdr.detectChanges();
+  }
+
+  submitEmitter() {
+    this.submit++;
+  }
+
+  get saveDisabled(): boolean {
+    if (this.files?.length) {
+      let submitFiles = this.files.filter(el => !el['isImport'] || el['isSelected']).map(el => !el['isValid'].includes(false));
+      return submitFiles.includes(false);
+    } else {
+      return true;
+    }
   }
 
   ngOnDestroy() {

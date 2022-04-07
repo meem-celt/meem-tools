@@ -10,6 +10,7 @@ export class CreativesFooterComponent {
   @Output() close = new EventEmitter<null>();
   @Output() submit = new EventEmitter<null>();
   @Input() isDatatable: boolean;
+  @Input() isEdit: boolean;
   @Input() disabled = false;
 
   constructor(private dataShare: DataShareService) { }
