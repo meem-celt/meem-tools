@@ -2,7 +2,7 @@
   <div class="w-100 bw-color sticky-top" [ngClass]="goalSummaryCount || goalSummaryCount == 0 ? 'd-block': 'd-none'">
     <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2" *ngIf="goal">
       <div class="d-flex flex-column w-75">
-        <span class="sbh-20 d-color cursor" appEllipses style="max-width: calc(100vw*0.28);">
+        <span class="sbh-20 d-color cursor" clipboard="{{goal.name}}" [darkMode]="false" appEllipses style="max-width: calc(100vw*0.28);">
           {{ goal.name }}
         </span>
         <span class="sbh-10 l-color mt-2 text-uppercase ts6">

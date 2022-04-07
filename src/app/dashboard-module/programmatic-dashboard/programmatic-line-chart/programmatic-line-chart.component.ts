@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
+import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -21,7 +21,8 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 @Component({
   selector: 'app-programmatic-line-chart',
   templateUrl: './programmatic-line-chart.component.html',
-  styleUrls: ['./programmatic-line-chart.component.scss']
+  styleUrls: ['./programmatic-line-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProgrammaticLineChartComponent {
   type: ChartType = 'Line';
@@ -353,6 +354,7 @@ export class ProgrammaticLineChartComponent {
               }
             });
           }
+          this.cdr.detectChanges();
         });
       } else {
         let params = Object.assign({}, this.defaultParams);
@@ -425,6 +427,7 @@ export class ProgrammaticLineChartComponent {
             }
           });
         }
+        this.cdr.detectChanges();
       });
     }
   }
@@ -636,8 +639,8 @@ export class ProgrammaticLineChartComponent {
             this.revenueGraphData.series.forEach(series => {
               this.getChartColor(series);
             });
+            this.cdr.detectChanges();
           },100);
-          this.cdr.detectChanges();
         }
       });
       this.endTime = new Date().getTime();
