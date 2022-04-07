@@ -133,8 +133,8 @@ export class MixpanelService {
       'LoadTime': endTime - startTime
     };
     if (globalFilter) {
-      globalFilter = globalFilter.map(filter => JSON.stringify(filter));
-      Object.assign(obj, { 'GlobalFilter': globalFilter });
+      globalFilter = globalFilter.map(filter => JSON.stringify(filter).replace(/"/g, "'"));
+      Object.assign(obj, { 'GlobalFilter': JSON.stringify(globalFilter).replace(/"{/g, "{").replace(/}"/g, "}") });
     }
     this.track('WidgetUpdated', obj);
   }
