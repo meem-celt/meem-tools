@@ -363,7 +363,9 @@ export class UtilsService {
           metaValue = [];
           configs.dataDict[key].key.forEach(key => {
             let value = this.getValueFromInfiniteDepth(key, data);
-            metaValue.push(value);
+            if(value) {
+              metaValue.push(value);
+            }
           })
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
