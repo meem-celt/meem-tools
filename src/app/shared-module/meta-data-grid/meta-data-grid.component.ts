@@ -114,8 +114,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   handleButtonClick(data) {
     if (data.config.showDialog) {
-      if (data.config.showDialogCheck) {
-        if (this.data_dict[data.config.showDialogCheck.pos - 1].value === data.config.showDialogCheck.value) {
+      if (data.config.dependantKey) {
+        if (data.config.dependantKey.value === data.config.dependantKey.checkValue) {
           this.dataShare.showDialogBox({
             icon: "icon2-warning",
             title: "Generate IO Number",

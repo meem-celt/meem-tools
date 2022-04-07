@@ -355,6 +355,10 @@ export class UtilsService {
           configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
         }
 
+        if(configs.dataDict[key].hasOwnProperty('dependantKey')) {
+          configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
+        }
+
         if(Array.isArray(configs.dataDict[key].key)) {
           metaValue = [];
           configs.dataDict[key].key.forEach(key => {
