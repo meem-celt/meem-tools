@@ -10,7 +10,6 @@ export class DataShareService {
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
-    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
@@ -32,7 +31,6 @@ export class DataShareService {
     private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
-    private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
@@ -65,23 +63,11 @@ export class DataShareService {
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
     
-    toggleWizardState(state) {
-        this.toggleWizard.next(state);
-    }
-    getWizardState() {
-        return this.toggleWizard.asObservable();
-    }
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
     setFilePreviewModalState(state) {
         this.toggleFilePreviewModal.next(state);
-    }
-    setWizardId(state) {
-        this.wizardId.next(state)
-    }
-    getWizardId() {
-        return this.wizardId.asObservable();
     }
     getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();

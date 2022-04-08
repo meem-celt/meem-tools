@@ -83,7 +83,6 @@ export class FormUtilService {
                     id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
                     ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
-                this.dataShare.toggleWizardState({ 'open': true, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, ...editData, ...configDisabled, ...extraOptions });
                 break;
             case 'creativesModal':
                 this.modalService.show(CreativesModalComponent, {

@@ -139,7 +139,7 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
         this.close.emit(true);
 
         if (createAnother) {
-          this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': true, 'customDisplayData': false });
+          // this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': true, 'customDisplayData': false });
         } else {
           let activeUrl: string, urlId: string;
           [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
