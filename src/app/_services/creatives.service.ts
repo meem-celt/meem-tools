@@ -55,7 +55,7 @@ export class CreativesService {
                     }
 
                     let form = new FormData();
-                    form.append('file', file.file, file.file.name);
+                    form.append('file', file.file);
                     return this.service.createCreativeAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
                         creativeData['file'] = result['id'];
                         return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
@@ -121,7 +121,7 @@ export class CreativesService {
                     }
 
                     let form = new FormData();
-                    form.append('file', file.file, file.file.name);
+                    form.append('file', file.file);
                     nextObservableBatch.push(this.service.createVPAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
                         creativeData['asset'] = result['id'];
                         return (file['id'] ? this.service.patchVPCreative(creativeData, file['id']) : this.service.createVPCreative(creativeData)).pipe(catchError(error => this.error(error)));
@@ -130,7 +130,7 @@ export class CreativesService {
                     return forkJoin(nextObservableBatch);
                 })));
 
-                if (!file['isImport']) {
+                if (!file['isImport'] && !file['id']) {
                     let creativeData = {
                         name: file?.name,
                         type: file?.type.id,
@@ -169,7 +169,7 @@ export class CreativesService {
                         }
     
                         let form = new FormData();
-                        form.append('file', file.file, file.file.name);
+                        form.append('file', file.file);
                         return this.service.createCreativeAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
                             creativeData['file'] = result['id'];
                             return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
@@ -232,7 +232,7 @@ export class CreativesService {
                     return (file['id'] ? this.service.patchBaseURL('/creatives/goal_creative_association/', file['id'], associationData) : this.service.postBaseURL('/creatives/goal_creative_association/', associationData));
                 })));
 
-                if (!file['isImport']) {
+                if (!file['isImport'] && !file['id']) {
                     let creativeData = {
                         name: file?.name,
                         type: file?.type.id,
@@ -271,7 +271,7 @@ export class CreativesService {
                         }
     
                         let form = new FormData();
-                        form.append('file', file.file, file.file.name);
+                        form.append('file', file.file);
                         return this.service.createCreativeAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
                             creativeData['file'] = result['id'];
                             return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
