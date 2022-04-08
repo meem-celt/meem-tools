@@ -142,7 +142,7 @@
     border: 6px solid ;
     border-color: transparent transparent $black-russian transparent;
     margin-left: 30px;
-    margin-top: -5px;
+    margin-top: -4px;
     z-index: 1;
 }
 
@@ -150,6 +150,7 @@
     width: 200px;
     margin-left: -160px;
     background-color: $black-russian;
+    z-index: 999;
 }
 
 .w-21 {

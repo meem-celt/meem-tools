@@ -3,7 +3,7 @@
         <span class="sr-only">Loading...</span>
     </div>
 </div>
-<div [formGroup]="form" class="form-group has-feedback cursor" *ngIf="loaded">
+<div [formGroup]="form" class="has-feedback cursor" *ngIf="loaded">
     <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex">
         <span>{{ fields.label + ' (' + (uploadDocsInfo && uploadDocsInfo.length) + ')'}}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>

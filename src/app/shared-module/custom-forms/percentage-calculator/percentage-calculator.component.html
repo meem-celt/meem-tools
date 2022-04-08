@@ -1,20 +1,13 @@
-<div [formGroup]="form" class="form-group">
-    <label [attr.for]="fields.key" class="text-uppercase ts6 d-flex justify-content-between">
-        <div class="d-flex align-items-center">{{ fields.label }}<app-label-tooltip [fields]="fields" [form]="form">
-            </app-label-tooltip><span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></div>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        <span *ngIf="fields.metaData && fields.metaData.secondLabel">{{ fields.metaData.secondLabel }}</span>
-    </label>
+<div [formGroup]="form">
     <div class="input-group">
         <input [id]="fields.key" [formControlName]="fields.key" [type]="'number'"
             class="form-control input-field discount-field text-left fixed-value"
             (input)="handlePercentageChange($event)" autocomplete="off"
-            [ngClass]="{'error':form.get(fields.key).errors?.customError }" />
+            [ngClass]="{ 'error' : form.get(fields.key).errors?.customError }" />
         <div class="input-group-append h-40 fixed-value">
             %
         </div>
         <input class="form-control input-field text-right" [type]="'number'" [placeholder]="fields.placeHolder" 
             [(ngModel)]="fixedValue" [ngModelOptions]="{'standalone': true}" disabled="true" />
     </div>
-    <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>
