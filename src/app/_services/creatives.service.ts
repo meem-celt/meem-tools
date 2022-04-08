@@ -17,7 +17,7 @@ export class CreativesService {
         private service: ApiService
     ) { }
 
-    submitCreatives(files: any[], advertiserBrand: any, isDatatable: boolean, adserver: string): [Observable<any>, number] {
+    submitCreatives(files: any[], advertiser: string, brand: string, isDatatable: boolean, adserver: string): [Observable<any>, number] {
         let observableBatch: Observable<any>[] = [];
 
         if (adserver == 'Repository') {

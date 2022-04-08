@@ -24,7 +24,7 @@ export class CreativesModalComponent {
   files: any[];
   filteredFiles = [];
   creativeIds = [];
-  activeFileIndex: number = 0;
+  activeFileIndex: number;
   hide: boolean = false;
   tabs = ['Upload new'];
   selectedTab: string;
@@ -35,7 +35,8 @@ export class CreativesModalComponent {
   tabConfig: any;
   adserver: string
   creativeTypes: any[];
-  advertiserBrand: any;
+  advertiser: string;
+  brand: string;
   submit = 0;
   functionName: string;
   functionParam: any;
@@ -61,16 +62,17 @@ export class CreativesModalComponent {
     } else if (this.adserver == 'Repository') {
       this.url = 'creatives/creative/';
     } else if (this.adserver == 'DFP') {
-
+      this.url = 'creatives/creative/';
     }
     if (this.isDatatable) {
       this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
         if (result) {
+          this.files = null;
           this.changeTab('Upload new');
         }
       });
     }
-    this.urlId = this.utilService.getIdFroRoute();
+    this.urlId = this.utilService.getIdFromRoute();
     this.service.getCreativeTypes().subscribe(types => {
       this.creativeTypes = types?.results;
       if (!this.isDatatable && !this.hideImport) {
@@ -89,7 +91,7 @@ export class CreativesModalComponent {
     }
     this.service.getTabConfiguration(tab).subscribe((result) => {
       if (Array.isArray(result) && result.length > 0) {
-        this.activeFileIndex = 0;
+        this.activeFileIndex = -1;
         this.tabConfig = result[0];
         this.creativeFileFormats = {
           image: this.tabConfig['meta']['creativeFileFormats']['image'],
@@ -98,11 +100,9 @@ export class CreativesModalComponent {
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
             this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
-              this.advertiserBrand = {
-                advertiser: goalResult.results[0]['lineItem']['lead']['advertiser'],
-                brand: goalResult.results[0]['lineItem']['lead']['brand']
-              };
-              this.service.getBaseURL('creatives/creative/?depth=1&ordering=id&advertiser=' + goalResult.results[0]['lineItem']['lead']['advertiser'] + '&brand=' + goalResult.results[0]['lineItem']['lead']['brand']).subscribe(result => {
+              this.advertiser = goalResult.results[0]['lineItem']['lead']['advertiser'];
+              this.brand = goalResult.results[0]['lineItem']['lead']['brand'];
+              this.service.getBaseURL('creatives/creative/?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand).subscribe(result => {
                 this.loadRepositoryCreatives(result.results);
               });
             });
@@ -141,10 +141,8 @@ export class CreativesModalComponent {
 
     let obj = {
       'file': null,
-      'isSubmitted': false,
-      'isSaved': false,
       'enabled': true,
-      'name': `Creative${this.files.length}`,
+      'name': `Creative${this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport'])).length}`,
       'isImport': false,
       'isValid': (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false])
     };
@@ -212,7 +210,7 @@ export class CreativesModalComponent {
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: true });
     }
-    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files, this.advertiserBrand, this.isDatatable, this.adserver);
+    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files, this.advertiser, this.brand, this.isDatatable, this.adserver);
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
       let successFiles = this.files.length - errorFiles;
@@ -241,6 +239,7 @@ export class CreativesModalComponent {
       file['trackers'] = file['trackers'].map((el: any) => { return { event: el.event, id: el.id, url: el.url } });
       this.files.push(file);
     }
+    this.activeFileIndex = 0;
     this.filteredFiles = this.files.filter(el => el['isImport']);
     this.modalLoaded = true;
     if (!this.isDatatable) {
@@ -304,6 +303,7 @@ export class CreativesModalComponent {
     }
     forkJoin(observableBatch).subscribe(() => {
       this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
+      this.activeFileIndex = 0;
       this.filteredFiles = this.files.filter(el => !el['isImport']);
       this.modalLoaded = true;
       if (!this.isDatatable) {
@@ -339,17 +339,15 @@ export class CreativesModalComponent {
 
   deleteUnSavedCreative(index: number) {
     this.filteredFiles.splice(index, 1);
+    this.files.splice(this.files.indexOf(this.filteredFiles[index]), 1);
 
     if (index > 0 && index <= this.activeFileIndex) {
-      this.setActiveFileIndex(index - 1);
-    } else {
-      this.setActiveFileIndex(0);
+      this.activeFileIndex--;
+    }
+    if (index == 0 && this.filteredFiles.length == 0) {
+      this.activeFileIndex = -1;
     }
     this.dataShare.closeDialogBox();
-  }
-
-  setActiveFileIndex(index: number) {
-    this.activeFileIndex = index;
   }
 
   setData(event: any) {
@@ -373,11 +371,28 @@ export class CreativesModalComponent {
     if (functionParam !== undefined) {
       this.functionParam = functionParam;
     }
-    this.submit++;
+    if (this.files.length && this.files.filter(file => !file['isImport']).length) {
+      this.submit++;
+    } else {
+      if (this.functionName) {
+        if (this.functionParam !== undefined) {
+          this[this.functionName](this.functionParam);
+        } else {
+          this[this.functionName]();
+        }
+        this.functionName = null;
+        this.functionParam = null;
+      }
+    }
+    this.cdr.detectChanges();
+  }
+
+  count(tab: string): number {
+    return this.files.filter(el => tab == 'Creatives repository' ? (el['isImport'] && el['isSelected']) : !el['isImport']).length;
   }
 
   get saveDisabled(): boolean {
-    if (this.files?.length) {
+    if (this.files?.length && this.files.filter(el => !el['isImport'] || el['isSelected'])?.length) {
       let submitFiles = this.files.filter(el => !el['isImport'] || el['isSelected']).map(el => !el['isValid'].includes(false));
       return submitFiles.includes(false);
     } else {

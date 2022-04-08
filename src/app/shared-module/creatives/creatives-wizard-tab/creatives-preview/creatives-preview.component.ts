@@ -18,6 +18,7 @@ export class CreativesPreviewComponent implements OnChanges {
   @Input() creativeType: string;
   acceptedFileFormats: string = '';
   form: FormGroup;
+  fileSize: string;
 
   constructor(private util: UtilsService, private fileSizePipe: FileSizePipe) { }
 
@@ -64,11 +65,11 @@ export class CreativesPreviewComponent implements OnChanges {
       this.util.setToast('The uploaded file format is not supported.', 'error');
       return;
     }
-    const size = this.fileSizePipe.transform(file?.size);
+    this.fileSize = this.fileSizePipe.transform(file?.size);
     this.saveData({
       'type': type,
       'name': (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : ''),
-      'size': size,
+      'size': this.fileSize,
       'file': file
     });
     this.isFormValid.emit(true);

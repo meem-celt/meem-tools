@@ -9,7 +9,8 @@
             </div>
             <div *ngIf="tabs.length > 1" class="row m-0 pane-tabs">
                 <div *ngFor="let paneTab of tabs" [ngClass]="paneTab === selectedTab ? 'active': 'cove-gray-color'"
-                    (click)="submitEmitter('changeTab', paneTab)" class="pane-tab">{{ paneTab }}</div>
+                    (click)="submitEmitter('changeTab', paneTab)" class="pane-tab">
+                    {{ paneTab + ' (' + count(paneTab) + ')' }}</div>
             </div>
             <div [ngClass]="!isDatatable ? (tabs.length > 1 ? 'has-header-2' : 'has-header') : 'h-100'" class="row m-0">
                 <div class="col-3 h-100 p-0">

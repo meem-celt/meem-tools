@@ -49,7 +49,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       for (let i = 0; i < this.form.controls[this.fields.key].value.length; i++) {
         this.addItem();
       }
-    } else if (!this.disabled) {
+    } else {
       this.addItem();
     }
   }

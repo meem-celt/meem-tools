@@ -39,7 +39,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       this.activeTab = this.wizardTabs[this.activeTabIndex];
       this.externalData = {};
     }
-    if (changes?.activeFileIndex?.currentValue !== undefined && this.files.length > 0) {
+    if (changes?.activeFileIndex?.currentValue !== undefined && changes?.activeFileIndex?.currentValue !== -1 && this.files.length > 0) {
       this.hide = true;
       this.dataShare.setLoaderState({ loading: true });
       this.activeFileIndex = changes.activeFileIndex.currentValue;
@@ -79,7 +79,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
 
     if (change) {
       for (let key of Object.keys(event)) {
-        if (this.form.contains(key) && event[key]) {
+        if (this.form.contains(key) && this.form.controls[key] && event[key]) {
           this.form.controls[key].setValue(event[key]);
         }
       }

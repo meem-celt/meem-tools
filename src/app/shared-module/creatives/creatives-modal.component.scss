@@ -19,17 +19,17 @@
     }
     
     .has-header-2 {
-        height: calc(100% - 92px);
+        height: calc(100% - 100px);
     }
 }
 
 .pane-tabs {
     display: flex;
-    height: 28px;
+    height: 36px;
     border-bottom: 1px solid $section-border;
     .pane-tab {
         cursor: pointer;
-        padding: 16px 14px 8px 14px;
+        padding: 8px 20px 4px 20px;
     }
     .active {
         border-bottom: 2px solid $primary-blue;

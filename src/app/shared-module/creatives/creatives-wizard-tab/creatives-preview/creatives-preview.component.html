@@ -29,9 +29,6 @@
             <label class="text-uppercase ts6">Creative Preview</label>
             <div class="image-preview-wrapper">
                 <img [src]="externalData['file']['url'] || externalData['file']['file']"/>
-                <div class="d-color t-14 mt-2">
-                    {{ form && form.controls['name']['value'] }}
-                </div>
                 <div *ngIf="externalData['file']" class="d-flex mt-1">
                     <div *ngIf="externalData['file'].size" class="cg-color t-10">{{ externalData['file'].size | fileSize }}</div>
                     <div *ngIf="!externalData['file'].size" class="cg-color t-10">{{ externalData.size }}</div>
@@ -64,9 +61,6 @@
             <label class="text-uppercase ts6">Creative Preview</label>
             <div class="image-preview-wrapper">
                 <video [src]="externalData['file']['url'] || externalData['file']['file']" controls></video>
-                <div class="d-color t-14 mt-2">
-                    {{ form && form.controls['name']['value'] }}
-                </div>
                 <div *ngIf="externalData['file']" class="d-flex mt-1">
                     <div *ngIf="externalData['file'].size" class="cg-color t-10">{{ externalData['file'].size | fileSize }}</div>
                     <div *ngIf="!externalData['file'].size" class="cg-color t-10">{{ externalData.size }}</div>
