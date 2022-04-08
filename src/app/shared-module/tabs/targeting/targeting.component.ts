@@ -21,6 +21,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Output() public processedTargetingDataChange = new EventEmitter<{}>();
   @Output() public formLoad = new EventEmitter<boolean>();
   @Output() public disableUpdate = new EventEmitter<boolean>();
+  @Output() public isFormDisplayDataHidden = new EventEmitter<boolean>();
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -43,6 +44,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() targetingType;
   @Input() adServer;
   @Input() loaderPosition: number = 50;
+  @Input() isSimulationTargeting: Boolean;
+  @Input() isDisableClickOnTargeting = false;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -70,6 +73,14 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private utilService: UtilsService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
+
+    this.dataShare.getTargetingTabSelected().subscribe(res => {
+      if(res) {
+        this.isFormDisplayDataHidden.emit(false);
+        this.onTabSelect(res['code'],res['name']);
+        this.getSubmissionData();
+      }
+    });
 
     this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
       if (result && this.router && this.router.url && (this.router.url.split('/').includes('goalDetail')
@@ -133,9 +144,15 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
     if (changes.submitTrigger &&
       changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
+        this.getSubmissionData();
+    }
+  }
+
+  getSubmissionData() {
       switch (this.targetingType || this.preset) {
         case 'goal':
         case 'proposalLineItemTargetingPreset':
+        case 'goal_simulation':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForGoalTargeting(
               this.targetingId, this.activePresetType, this.allFormConfigurations,
@@ -163,10 +180,13 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           this.processedTargetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
+        case 'lineItem_simulation':
+          this.targetingDataChange.emit(
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
+          break;
         default:
           break;
       }
-    }
   }
 
   setActiveTabOnload() {
@@ -407,6 +427,17 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       this.tabName = name;
       if (form_name === this.activeTabName) {
         this.loadForm(form_name);
+      }
+      if(this.isSimulationTargeting) {
+        let simulationTargetingData = {
+          'targetingId' : this.targetingId,
+          'activePresetType' : this.activePresetType,
+          'allFormConfigurations' : this.allFormConfigurations,
+          'form' : this.form,
+          'formValues' : this.formValues,
+          'activeTabName': this.activeTabName
+        }
+         this.dataShare.toggleSimulationTargetingData(simulationTargetingData);
       }
     }
   }
@@ -686,17 +717,26 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
+  resetFormData(data) {
+    this.targetingData = data;
+    this.form = this.fieldCS.toFormGroup([]);
+    this.keyValuesTargeting = '';
+    this.dayPartTargetingValues = '';
+    this.formValues = {};
+    this.getActivePreset();
+  }
+
   resetForm() {
     this.formReloaded = false;
-    if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset") {
-      this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
-        this.targetingData = result;
-        this.form = this.fieldCS.toFormGroup([]);
-        this.keyValuesTargeting = '';
-        this.dayPartTargetingValues = '';
-        this.formValues = {};
-        this.getActivePreset();
-      });
+    if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset" || this.targetingType === 'goal_simulation') {
+      if (this.targetingId) {
+        this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
+          this.resetFormData(result);
+        });
+      } else if (this.isSimulationTargeting) {
+        this.resetFormData({});
+        this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
+      }
     } else if (this.targetingType === 'campaign') {
       let params = {};
       params['show_all_fields'] = 'true';
@@ -708,6 +748,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.formValues = {};
         this.setActiveTabOnload();
       });
+    } else if(this.preset === 'lineItem_simulation') {
+      this.targetingData = {};
+      this.form = this.fieldCS.toFormGroup([]);
+      this.formValues = {};
+      this.getActivePreset();
+      this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
     } else {
       this.service.getTargetingTabLineItemDetails(this.targetingData.lineItem.id).subscribe(results => {
         if (results && results.lineItemDetails) {

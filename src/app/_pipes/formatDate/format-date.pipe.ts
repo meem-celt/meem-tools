@@ -26,7 +26,7 @@ export class FormatDatePipe implements PipeTransform {
     }
     let dateString = "";
     if (start_date){
-      dateString = start_date.getDate() + " "
+      dateString = this.pad(start_date.getDate()) + " "
                    + month_names[start_date.getMonth()] + " '"
                    + start_date.getFullYear() % 100;
     }
@@ -37,7 +37,7 @@ export class FormatDatePipe implements PipeTransform {
       if(end_date){
         end_date = new Date(end_date);
         let endDateString = "";
-        endDateString = end_date.getDate() + " "
+        endDateString = this.pad(start_date.getDate()) + " "
                      + month_names[end_date.getMonth()] + " '"
                      + end_date.getFullYear() % 100;
         dateString += ' - ' + endDateString;
@@ -47,6 +47,10 @@ export class FormatDatePipe implements PipeTransform {
       }
     }
     return dateString;
+  }
+
+  pad(n) {
+    return (n < 10) ? ("0" + n) : n;
   }
 
 }

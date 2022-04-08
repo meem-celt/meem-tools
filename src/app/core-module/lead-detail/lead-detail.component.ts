@@ -47,6 +47,10 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   goalClickName: String;
   reconEditTab;
   reconTab;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
 
   /* Variables for Tickets Pane */
   ticketPaneToggle: boolean = false;
@@ -83,7 +87,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     
     this.dataShare.getLeadMetaDataState().subscribe(result=>{
       if(result){
-        this.getMetaData();
         this.dataShare.setLeadMetaDataState(false);
       }
     })
@@ -185,20 +188,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     this.dataShare.toggleEditTicketPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
   }
 
-  getMetaData() {
-    this.startTime = new Date().getTime();
-    this.service.getLeadMetadata(this.id).subscribe(result => {
-      this.metaDataLoaded = true;
-      this.data_dict = result;
-      this.count = Object.keys(this.data_dict).length;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Metadata');
-    },
-    error => {
-      this.data_dict = [];
-    });
-  }
-
   getData() {
     this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
       this.data = result;
@@ -224,7 +213,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
 
   getLeadData() {
     this.getData();
-    this.getMetaData();
   }
 
   onExpandMetadata(event) {
@@ -260,13 +248,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
 
   reloadComponent(event) {
     if(event) {
-      this.metaDataLoaded = false;
-      this.getMetaData();
+      this.getLeadData();
     }
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(title) {
-    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 }

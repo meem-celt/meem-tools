@@ -8,7 +8,9 @@
         [style.border]="getStateBorder(data)" *ngFor="let data of topData" (click)="navigateGoalDetail($event, data)">
 
         <ng-template [ngIf]="context === 'campaign'">
-          <span class="pw-color sbh-14" *ngIf="!goalPushComponent">{{ data.progress | number: '1.2-2'}} %</span>
+          <span class="pw-color sbh-14" *ngIf="!goalPushComponent" tooltip="{{ data.progress | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body">
+          {{ data.progress | number: '1.2-2'}} %
+          </span>
           <span *ngIf="data.name"
             [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
             appEllipses>{{ data.name }}</span>
@@ -42,7 +44,9 @@
         (click)="navigateGoalDetail($event, data)">
 
         <ng-template [ngIf]="context === 'campaign'">
-          <span class="pw-color sbh-14" *ngIf="!goalPushComponent">{{ data.progress | number: '1.2-2'}} %</span>
+          <span class="pw-color sbh-14" *ngIf="!goalPushComponent" tooltip="{{ data.progress | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body">
+            {{ data.progress | number: '1.2-2'}} %
+          </span>
           <span *ngIf="data.name"
             [ngClass]="goalPushComponent ? 'sbh-12 white-color mt-1 fw-400 mb-2' : 't-10 cg-color overflow-hidden mt-1'"
             appEllipses>{{ data.name }}</span>

@@ -64,7 +64,7 @@ export class BulkWizardValidationService {
         }
     }
 
-    formValidataion(value, processed) {
+    formValidataion(value, processed, extraFields = {}) {
         if (value && value.hasOwnProperty('server') && value['server']) {
             let current_adserver;
             if (Number.isInteger(value['server'])) {
@@ -94,7 +94,7 @@ export class BulkWizardValidationService {
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],
                         'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem']
-                    });
+                    }, extraFields);
             }
         }
     }

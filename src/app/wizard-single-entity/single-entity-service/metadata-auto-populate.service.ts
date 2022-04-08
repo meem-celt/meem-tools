@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Utility } from 'src/app/_helper/utils';
-import { Subscription } from 'rxjs';
+import { combineLatest, Subscription } from 'rxjs';
+import { pairwise, startWith } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -166,15 +167,31 @@ export class MetaDataAutoPopulateService {
     });
   }
   
-  setcampaignAdTargetDefaults(event, meta) {
-    const lookUpKey = meta['lookUpKey'];
-    if (event && event.controls && lookUpKey && event.controls.hasOwnProperty(lookUpKey)) {
-      this.changeListnerSubscriber = event.controls[lookUpKey].valueChanges.subscribe(res => {
-        if (res && res.hasOwnProperty('id') && !this.isSetCampaignAdTargetDefaultsDFP) {
+  setcampaignAdTargetDefaults(event, meta, isEdit = false) {
+    const valueChangeListner = meta['valueChangeListner'].split(",");
+    if (event && event.controls && valueChangeListner) {
+      let lookUpkeysChangeListner = [];
+      lookUpkeysChangeListner = valueChangeListner.map(el => {
+        if (el && event && event.controls && event.controls[el]) {
+          if (event.controls[el].value) {
+            return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+          }
+          return event.controls[el].valueChanges.pipe(startWith(""));
+        }
+      });
+      this.changeListnerSubscriber = combineLatest(lookUpkeysChangeListner)
+        .pipe(startWith(1), pairwise())
+        .subscribe(([prevValue, selectedValue]) => {
+          if (isEdit && (prevValue === 1 || JSON.stringify(prevValue) === JSON.stringify(selectedValue))) {
+            return;
+          }
+          const res = selectedValue;
+        if (res && !this.isSetCampaignAdTargetDefaultsDFP) {
+          let params = meta['lookUpKey'].split(",").reduce((o, key) => Object.assign(o, { [key]: event.controls[key].value && event.controls[key].value.hasOwnProperty("id") ? event.controls[key].value.id : event.controls[key].value }), {});
           this.isSetCampaignAdTargetDefaultsDFP = true;
           let wizard = JSON.parse(sessionStorage.getItem("wizard"));
           if (wizard && wizard[meta['lookUpServerKey']] && wizard[meta['lookUpServerKey']]['name'] === meta['lookUpServerValue']) {
-            let params = {};
+            // let params = {};
             if (wizard && meta['lookUpForExtarparams']) {
               meta['lookUpForExtarparams'].forEach(param => {
                   if(wizard && wizard[param['key']] && wizard[param['key']].hasOwnProperty("id")) {
@@ -184,7 +201,7 @@ export class MetaDataAutoPopulateService {
             }
             this.service.getBaseURL(meta['url'] + res['id'] + '&' + this.service.toQueryParams(params)).subscribe(data => {
               if (data && data.results && data.results.length > 0) {
-                let filterRes = data.results.filter(el => { if (el && el[lookUpKey]) { delete el[lookUpKey] } return el });
+                let filterRes = data.results;
                 let mappingObj = meta['mappingObj'];
                 if (mappingObj && typeof (mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
                   let newMappingObj = Utility.renameKeyWithNewName(mappingObj, filterRes[0]);
@@ -192,7 +209,7 @@ export class MetaDataAutoPopulateService {
                 }
                 if (filterRes && filterRes.length > 0) {
                   Object.keys(filterRes[0]).forEach(key => {
-                    if (event.controls[key] && key !== lookUpKey) {
+                    if (event.controls[key]) {
                       if ((filterRes && filterRes[0] && filterRes[0][key])) {
                         if (filterRes[0][key].hasOwnProperty("id") && filterRes[0][key].hasOwnProperty("name")) {
                           const value = {

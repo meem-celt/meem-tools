@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
+import { CreativesRepositoryModalComponent } from '../creatives-repository-module/creatives-repository-modal/creatives-repository-modal.component';
 
 @Injectable({
     providedIn: 'root'
@@ -85,6 +86,12 @@ export class FormUtilService {
                   ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, id }
                 });
                 break;
+            case 'creativesRepositoryModal':
+                this.modalService.show(CreativesRepositoryModalComponent, {
+                    id: 12, class: 'modal-dialog-centered modal-md creatives-repository-modal-width',
+                    ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: config?.meta?.creativeType,  creativeId: id || ''}
+                });
+                break;
             case 'sidePane':
                 if (!editData || Object.keys(editData).length === 0) {
                     this.dataShare.toggleAddState({ 'isOpened': true, 'key': config.key, 'navigationUrl': config.redirectionURL, ...configDisabled, ...extraOptions });
@@ -122,6 +129,8 @@ export class FormUtilService {
             case 'routeLink':
                 this.router.navigateByUrl(config.redirectionURL);
                 break;
+            case 'simulationModal':
+                this.router.navigate(['/simulation/createSimulation'], { state: { formGroupConfig: config } });    
             default:
                 break;
         }

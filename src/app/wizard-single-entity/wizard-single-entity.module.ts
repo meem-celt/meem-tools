@@ -21,6 +21,6 @@ import { SingleEntityTargetingComponent } from './single-entity-targeting/single
     NgxFileDropModule,
     CoreModule
   ],
-  exports: [],
+  exports: [SingleEntityTargetingComponent],
 })
 export class WizardSingleEntityModule { }
