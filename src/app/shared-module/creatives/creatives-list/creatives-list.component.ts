@@ -63,25 +63,25 @@ export class CreativesListComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.files && changes.files.currentValue !== undefined) {
       this.files = changes.files.currentValue;
-      this.files.forEach((file, index) => {
-        if (file.type === 'file') {
-          if (this.utilService.isFileExtensionMatching(file.file.name, this.creativeFileFormats.image)) {
-            this.getImageDimensions(file.file, index);
-          }
-        }
-      })
+      // this.files.forEach((file, index) => {
+      //   if (file.type === 'file') {
+      //     if (this.utilService.isFileExtensionMatching(file.file.name, this.creativeFileFormats.image)) {
+      //       this.getImageDimensions(file.file, index);
+      //     }
+      //   }
+      // })
     }
   }
 
-  getImageDimensions(file, index) {
-    if (this.utilService.isFileExtensionMatching(file.name, this.creativeFileFormats.image)) {
-      let img = new Image();
-      img.src = window.URL.createObjectURL(file);
-      img.onload = () => {
-        this.files[index]['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
-      }
-    }
-  }
+  // getImageDimensions(file, index) {
+  //   if (this.utilService.isFileExtensionMatching(file.name, this.creativeFileFormats.image)) {
+  //     let img = new Image();
+  //     img.src = window.URL.createObjectURL(file);
+  //     img.onload = () => {
+  //       this.files[index]['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
+  //     }
+  //   }
+  // }
 
   setActiveFileIndex(index: number) {
     this.fileIndexChanged.emit(index);
@@ -113,6 +113,15 @@ export class CreativesListComponent implements OnInit, OnChanges {
 
   onValueChanges(e: string) {
     this.subject.next(e);
+  }
+
+  fileLoaded(file: any, event: any) {
+    if (file['type']['key'] == 'image') {
+      file['dimensions'] = event.target.naturalWidth + ' x ' + event.target.naturalHeight;
+    } else if (file['type']['key'] == 'video') {
+      file['dimensions'] = event.target.videoWidth + ' x ' + event.target.videoHeight;
+    }
+    file['fileFormat'] = file.file?.name ? file.file.name.slice(file.file.name.lastIndexOf('.') + 1, file.file.name.length) : '';
   }
 
   get searchEmpty(): boolean {

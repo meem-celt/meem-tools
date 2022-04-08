@@ -26,15 +26,16 @@
                 class="left-file-preview" [ngClass]="i === activeFileIndex ? 'active-file' : ''" (click)="setActiveFileIndex(i)">
                 <input *ngIf="file['isImport']" type="checkbox" [(ngModel)]="file['isSelected']" class="mr-2 t-10 align-self-center" />
                 <div class="left-file-preview-inner">
-                    <div class="file-icon-wrapper">
-                        <span
-                            [ngClass]="{
-                                'icon2-link': file['type']['key'] === 'videoVastURL',
+                    <div class="file-icon-wrapper overflow-hidden">
+                        <ng-container *ngIf="file['file'] && ['image', 'video'].includes(file['type']['key']); else icon">
+                            <img *ngIf="file['type']['key'] === 'image'" [src]="file['file']['url'] || file['file']['file']" (load)="fileLoaded(file, $event)" />
+                            <video *ngIf="file['type']['key'] === 'video'" [src]="file['file']['url'] || file['file']['file']" (loadeddata)="fileLoaded(file, $event)"></video>
+                        </ng-container>
+                        <ng-template #icon>
+                            <span class="file-icon" [ngClass]="{ 'icon2-link': file['type']['key'] === 'videoVastURL', 
                                 'icon2-image': ['video', 'image'].includes(file['type']['key']),
-                                'icon2-creatives': file['type']['key'] === 'Placeholder'
-                            }"
-                            class="file-icon">
-                        </span>
+                                'icon2-creatives': file['type']['key'] === 'Placeholder' }"></span>
+                        </ng-template>
                     </div>
                     <div class="file-details-wrapper d-flex flex-column justify-content-between pb-1">
                         <div class="d-flex flex-column justify-content-start">
@@ -43,7 +44,7 @@
                             </div>
                             <div class="row m-0 cg-color t-10">
                                 <ng-container *ngIf="['video', 'image'].includes(file['type']['key'])">
-                                    <div>{{ (file['imgDimensions'] ? file['imgDimensions'] + ' | ' : '') + (file.size ? file.size : '') }}</div>
+                                    <div>{{ (file['fileFormat'] ? file['fileFormat'] + ' | ' : '') + (file['dimensions'] ? file['dimensions'] + ' | ' : '') + (file['fileSize'] ? file['fileSize'] : '') }}</div>
                                 </ng-container>
                                 <ng-container *ngIf="file['type']['key'] === 'videoVastURL'">
                                     <div>{{ file?.vast_uri }}</div>

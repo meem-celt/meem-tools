@@ -19,6 +19,7 @@ export class CreativesPreviewComponent implements OnChanges {
   acceptedFileFormats: string = '';
   form: FormGroup;
   fileSize: string;
+  submit = 0;
 
   constructor(private util: UtilsService, private fileSizePipe: FileSizePipe) { }
 
@@ -69,7 +70,7 @@ export class CreativesPreviewComponent implements OnChanges {
     this.saveData({
       'type': type,
       'name': (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : ''),
-      'size': this.fileSize,
+      'fileSize': this.fileSize,
       'file': file
     });
     this.isFormValid.emit(true);
@@ -79,10 +80,10 @@ export class CreativesPreviewComponent implements OnChanges {
     let creativeType: any;
     switch (type) {
       case 'videoVastURL':
-        creativeType =  this.creativeTypes?.filter((type: any) => type?.key == "videoVastURL")[0];
+        creativeType = this.creativeTypes?.filter((type: any) => type?.key == "videoVastURL")[0];
         break;
       case 'asset':
-        creativeType =  this.creativeTypes?.filter((type: any) => type?.key == "image")[0];
+        creativeType = this.creativeTypes?.filter((type: any) => type?.key == "image")[0];
         break;
     }
     this.saveData({
@@ -93,5 +94,10 @@ export class CreativesPreviewComponent implements OnChanges {
   saveData(event: any) {
     this.externalData = Object.assign(this.externalData, event);
     this.setData.emit(event);
+  }
+
+  setValidation(valid: boolean) {
+    this.isFormValid.emit(valid);
+    this.submit++;
   }
 }

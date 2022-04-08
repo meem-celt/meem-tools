@@ -152,7 +152,7 @@ export class CreativesModalComponent {
       const file = event.file;
       const size = this.fileSizePipe.transform(file?.size);
       obj['file'] = file;
-      obj['size'] = size;
+      obj['fileSize'] = size;
       obj['name'] = (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : '')
       if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats.image)) {
         creativeType = 'image';
