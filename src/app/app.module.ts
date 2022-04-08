@@ -64,7 +64,6 @@ import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
-import { ParentComponent } from './parent/parent.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
@@ -90,7 +89,6 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
-    ParentComponent,
     ChangeHistoryButtonComponent,
     CommentButtonComponent
   ],
@@ -141,10 +139,6 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
   ],
   bootstrap: [
     AppComponent
-  ],
-  exports: [
-    SharedModuleModule,
-    ReactiveFormsModule,
   ]
 })
 export class AppModule { }

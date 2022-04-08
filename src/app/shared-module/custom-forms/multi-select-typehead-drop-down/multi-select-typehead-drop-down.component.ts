@@ -7,7 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
-import { ParentComponent } from 'src/app/parent/parent.component';
+import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
