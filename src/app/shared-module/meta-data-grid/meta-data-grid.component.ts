@@ -55,7 +55,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.metaReloadSubscription = this.dataShare.getCommonMetaReload().subscribe(result => {
       if (result) {
         this.metaDataLoaded = false;
-        this.expandView({}, true);
         this.getMetaData();
       }
     });
@@ -106,7 +105,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     }
 
     this.count = this.data_dict.length;
-    this.metaCountDisplay = this.data_dict.length < this.maxMetaCount ? this.data_dict.length : this.maxMetaCount;
+    this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
     this.metaDataLoaded = true;
     this.dataShare.setLoaderState({ loading: false })
     this.cdr.detectChanges();
@@ -147,8 +146,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.service[buttonFunc](this.entityId)
       .subscribe(
         result => {
-          this.expandView({}, false);
-          this.getMetaData();
+          this.dataShare.setCommonMetaReload(true);
         },
         (error: any) => {
           this.utilService.setToast(error.error, "error");
@@ -159,8 +157,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       )
   }
 
-  expandView(event?: any, onReload: boolean = false) {
-    this.isExpanded = onReload? false: !this.isExpanded;
+  expandView(event?: any) {
+    this.isExpanded = !this.isExpanded;
     if (this.metaDataConfig.isDetailPage) {
       let columnCount = 4;
       if (this.isExpanded) {
@@ -176,7 +174,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     }
     this.metaDataConfig.mixPanelExpanded = this.isExpanded;
     this.expandEvent.emit(this.isExpanded);
-    this.metaCountDisplay = (this.metaCountDisplay <= this.maxMetaCount ? this.data_dict.length : this.maxMetaCount)
+    this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
   }
 
   getMetaData() {
