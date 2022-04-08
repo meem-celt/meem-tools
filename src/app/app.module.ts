@@ -43,8 +43,8 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { AngularFireMessagingModule } from '@angular/fire/messaging';
-import { AngularFireModule } from '@angular/fire';
+import { AngularFireModule } from '@angular/fire/compat';
+import { AngularFireMessagingModule } from '@angular/fire/compat/messaging';
 import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
@@ -70,6 +70,7 @@ import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
+
 
 @NgModule({
   declarations: [
@@ -110,8 +111,8 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
-    AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
+    // AngularFireMessagingModule,
     DialogBoxModule,
     CommonPaneModule,
     BulkWizardModule,

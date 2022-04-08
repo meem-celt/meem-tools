@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AngularFireMessaging } from '@angular/fire/messaging';
+// import { AngularFireMessaging } from '@angular/fire/compat/messaging';
 import { BehaviorSubject } from 'rxjs';
 import { NotificationShare } from './notitificationShare.service';
 import { ApiService } from './api.service';
@@ -10,30 +10,25 @@ export class MessagingService {
   hasPermission: boolean = false;
 
   currentMessage = new BehaviorSubject(null);
-  constructor(private angularFireMessaging: AngularFireMessaging,
+  constructor(
+    // private angularFireMessaging: AngularFireMessaging,
     private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private api: ApiService) {
-    this.angularFireMessaging.messages.subscribe(
-      (_messaging: AngularFireMessaging) => {
-        _messaging.onMessage = _messaging.onMessage.bind(_messaging);
-        _messaging.onTokenRefresh = _messaging.onTokenRefresh.bind(_messaging);
-      }
-    )
   }
   
   requestPermission() {
-    this.angularFireMessaging.requestToken.subscribe(
-      (token) => {
-        this.dataShare.setNotificationPermission(true);
-        this.currentToken = token;
-        this.registerDeviceWithPhoenix();
-      },
-      (err) => {
-        this.dataShare.setNotificationPermission(false);
-        console.error('Unable to get permission to notify.', err);
-      }
-    );
+    // this.angularFireMessaging.requestToken.subscribe(
+    //   (token) => {
+    //     this.dataShare.setNotificationPermission(true);
+    //     this.currentToken = token;
+    //     this.registerDeviceWithPhoenix();
+    //   },
+    //   (err) => {
+    //     this.dataShare.setNotificationPermission(false);
+    //     console.error('Unable to get permission to notify.', err);
+    //   }
+    // );
   }
 
   registerDeviceWithPhoenix() {
@@ -74,12 +69,12 @@ export class MessagingService {
   }
 
   receiveMessage() {
-    this.angularFireMessaging.messages.subscribe(
-      (payload) => {
-        // console.log("new message received. ", payload);
-        // this.currentMessage.next(payload);
-        this.notification(payload['data']);
-      })
+    // this.angularFireMessaging.messages.subscribe(
+    //   (payload) => {
+    //     // console.log("new message received. ", payload);
+    //     // this.currentMessage.next(payload);
+    //     this.notification(payload['data']);
+    //   })
   }
 
   notification(data) {
