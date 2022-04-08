@@ -210,7 +210,7 @@ export class CreativesModalComponent {
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: true });
     }
-    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files, this.advertiser, this.brand, this.isDatatable, this.adserver);
+    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files, this.advertiser, this.brand, this.adserver);
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
       let successFiles = this.files.length - errorFiles;
