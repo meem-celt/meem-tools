@@ -760,7 +760,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             if (value && typeof (value) === 'string' && valueMappings) {
               this.fields.url = url + valueMappings[value] + '&';
             }
-            if (checkIfParentValueEmpty && this.form && this.form.controls && this.form.controls[parentKey] && !this.form.controls[this.fields.key].value) {
+            if (checkIfParentValueEmpty && this.form && this.form.controls && this.form.controls[parentKey]) {
               if (this.form && this.form['isEditForm']) {
                 this.setUrlByOtherField(this.fields.metaData['lookUp'], value && value['id'] ? value['id'] : '');
               }
