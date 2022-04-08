@@ -72,7 +72,9 @@
                                     {{ org.designation }}
                                 </div>
                                 <div class="col pl-0 t-12 d-color text-justify">
-                                    {{getFormattedString(org.users)}}
+                                    <span *ngFor="let ele of org.users;let l=last;">
+                                    {{ele.name}}<span *ngIf="org.users.length>1 && !l">,</span>
+                                    </span>
                                 </div>
                             </div>
                         </div>

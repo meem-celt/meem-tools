@@ -82,10 +82,6 @@ export class ReattributionComponent {
     }
   }
 
-  getFormattedString(text){
-    return text.replaceAll('|',', ');
-  }
-
   formatStructure(data: any) {
     let structure = [];
     data.map(ele => {
