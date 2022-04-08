@@ -122,13 +122,13 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
             message: data.config.showDialog,
             actions: [
               {
-                text: "No",
+                text: "Cancel",
                 class: "btn btn-light btn-lg sbh-14 d-color mr-2",
                 onClick: () => {
                   this.dataShare.closeDialogBox();
                 }
               }, {
-                text: "Yes",
+                text: data.config.buttonActionText,
                 class: "btn btn-primary sbh-14 btn-lg",
                 onClick: () => {
                   this.handleButtonAPI(data.config.buttonFunc);
