@@ -1,7 +1,7 @@
 import { Component, ViewChild, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { ApiService } from '../../../_services/api.service';
+import { ApiService } from '../../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
-import { RateMatrixModalComponent } from '../rate-matrix-modal/rate-matrix-modal.component';
+import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.component';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 @Component({

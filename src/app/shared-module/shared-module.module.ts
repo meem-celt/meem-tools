@@ -99,14 +99,13 @@ import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-
 import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
 import { WizardBasicDetailsComponent } from './wizard/wizard-basic-details/wizard-basic-details.component';
 import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
-import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
-import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
+import { RateCardTreeComponent } from './wizard/rate-details/rate-card-tree/rate-card-tree.component';
+import { RateMatrixModalComponent } from './wizard/rate-details/rate-card-tree/rate-matrix-modal/rate-matrix-modal.component';
 import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
 import { SingleDatePickerWithTimePickerComponent } from './custom-forms/single-date-picker-with-timepicker/single-date-picker-with-timepicker.component';
-import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-item-documents.component';
 import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
 import { UploadModalComponent } from './upload-modal/upload-modal.component';
@@ -270,7 +269,6 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     DiscountCalculatorComponent,
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
-    LineItemDocumentsComponent,
     UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
