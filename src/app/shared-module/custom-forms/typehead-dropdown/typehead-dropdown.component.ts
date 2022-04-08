@@ -752,11 +752,18 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       const lookUpKey = this.fields.metaData['addParamInUrlByKey']['lookUpKey'];
       const url = this.fields.metaData['addParamInUrlByKey']['url'];
       const valueMappings = this.fields.metaData['addParamInUrlByKey']['valueMappings'];
-      if (lookUpKey && url && valueMappings)  {
+      const checkIfParentValueEmpty = this.fields.metaData['addParamInUrlByKey']['checkIfParentValueEmpty'];
+      const parentKey = this.fields.metaData['addParamInUrlByKey']['parentKey'];
+      if (lookUpKey && url)  {
         if (this.form.controls[lookUpKey]) {
           this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
-            if (value && typeof (value) === 'string') {
+            if (value && typeof (value) === 'string' && valueMappings) {
               this.fields.url = url + valueMappings[value] + '&';
+            }
+            if (checkIfParentValueEmpty && this.form && this.form.controls && this.form.controls[parentKey] && !this.form.controls[this.fields.key].value) {
+              if (this.form && this.form['isEditForm']) {
+                this.setUrlByOtherField(this.fields.metaData['lookUp'], value && value['id'] ? value['id'] : '');
+              }
             }
           });
         }
