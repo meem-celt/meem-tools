@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
-import { WizardService } from '../_service/wizard.service';
+import { WizardService } from '../../_service/wizard.service';
 import { Subscription, combineLatest } from 'rxjs';
 
 @Component({

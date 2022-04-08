@@ -5,8 +5,8 @@ import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { BulkService } from '../_service/bulkprocess.service';
-import { BulkWizardValidationService } from '../_service/validation.service';
+import { BulkService } from '../../_service/bulkprocess.service';
+import { BulkWizardValidationService } from '../../_service/validation.service';
 
 @Component({
   selector: 'bulk-wizard-goal-creation',

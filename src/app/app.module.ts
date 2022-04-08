@@ -14,7 +14,7 @@ import { HttpClientService } from './_services/http-client.service';
 import { CacheService } from './_services/cache.service';
 import { DataShareService } from './_services/dataShare.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
-import { WizardService } from './wizard-module/wizard/_service/wizard.service';
+import { WizardService } from './wizard-module/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';

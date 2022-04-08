@@ -4,7 +4,7 @@ import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-fi
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
-import { BulkWizardValidationService } from '../../_service/validation.service';
+import { BulkWizardValidationService } from '../../../_service/validation.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({

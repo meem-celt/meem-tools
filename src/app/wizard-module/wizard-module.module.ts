@@ -29,7 +29,7 @@ import { CardComponent } from './bulk-wizard/bulk-goal-creation/line-items/card/
 import { DatatableSummaryComponent } from './bulk-wizard/datatable-summary/datatable-summary.component';
 import { SummaryComponent } from './bulk-wizard/datatable-summary/summary/summary.component';
 import { OverallLoaderComponent } from './bulk-wizard/datatable-summary/overall-loader/overall-loader.component';
-import { BulkWizardService } from './bulk-wizard/_service/bulk-wizard.service';
+import { BulkWizardService } from './_service/bulk-wizard.service';
 
 @NgModule({
   declarations: [
