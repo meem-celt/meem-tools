@@ -1,7 +1,7 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
-import { debounce, debounceTime, startWith } from 'rxjs/operators';
+import { debounceTime, startWith } from 'rxjs/operators';
 import { OrderingState } from 'src/app/_models/orderingState';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
@@ -14,19 +14,18 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   styleUrls: ['./common-form.component.scss']
 })
 export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
-  @Output() public values = new EventEmitter<any>();
-  @Output() public processedValues = new EventEmitter<any>();
-  @Output() public closed = new EventEmitter<boolean>();
-  @Output() public outputFormGroup = new EventEmitter<FormGroup>();
-  @Output() public successSnackbarMessage = new EventEmitter<boolean>();
-  @Output() public errorSnackbarMessage = new EventEmitter<boolean>();
-  @Output() public isFormValid = new EventEmitter<boolean>();
-  @Output() public removeKeysFromStorage = new EventEmitter<Object>();
-  @Output() public formConfig = new EventEmitter<any>();
+  @Output() values = new EventEmitter<any>();
+  @Output() processedValues = new EventEmitter<any>();
+  @Output() closed = new EventEmitter<boolean>();
+  @Output() outputFormGroup = new EventEmitter<FormGroup>();
+  @Output() isFormValid = new EventEmitter<boolean>();
+  @Output() removeKeysFromStorage = new EventEmitter<Object>();
+  @Output() formConfig = new EventEmitter<any>();
   @Output() formLoaded = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
+  @Input() fields: any[] = [];
   @Input() submit: number;
   @Input() duplicateData?: boolean;
   @Input() externalData: any;
@@ -40,28 +39,14 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() reset: number;
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
-  title: string = "";
-  subTitle;
-  initialLoad = false;
   loader = false;
   formConfigurationsLoaded = false;
-  isFormReset = false;
   formSubmitUrl: string;
-
-  fields: any[] = [];
-  isSave = false;
-  isUpdate = false;
-
-  addMore: string = "";
-  isSavePressed: boolean;
   previousValues: {} = {};
   currentValues: {} = {};
-  count = 0;
   metaValues: any = {};
-
   formFieldOrderingState: OrderingState[] = [];
   deleteKeys: string[] = [];
-
   formAPI: any;
   formValidSubscription: Subscription;
   formValueSubscription: Subscription;
@@ -91,7 +76,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
     if (changes.reset && !changes.reset.firstChange && changes.reset.currentValue !== changes.reset.previousValue) {
-      this.initialLoad = false;
       this.loader = true;
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
@@ -129,7 +113,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     if (changes.formName && changes.formName.currentValue) {
-      this.initialLoad = false;
       this.loader = true;
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
@@ -180,20 +163,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   loadForm(formData: any, formName: string) {
     formData.forEach(fields => {
       this.formConfig.emit(fields);
-      if(!this.initialLoad) {
-        this.initialLoad = true;
-        this.title = fields.title;
-      }
       if (fields.isMainForm) {
         this.formSubmitUrl = fields.url;
-        this.isSave = fields.isSave;
-        this.isUpdate = fields.isUpdate;
-        this.successSnackbarMessage.emit(fields.success_snackbar);
-        this.errorSnackbarMessage.emit(fields.error_snackbar);
         this.metaValues = fields.meta;
-      }
-      if (fields.showAddMore) {
-        this.addMore = fields.showAddMore;
       }
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
@@ -279,7 +251,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
       this.setDataToExistingForm(this.externalData, formName, fields);
-    } else if (this.formSubmitUrl && this.id && !this.isFormReset && !this.acceptExternalData) {
+    } else if (this.formSubmitUrl && this.id && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
       for (let i = 0; i < keys.length; i++) {
         if (this.previousValues.hasOwnProperty(keys[i])) {
@@ -392,7 +364,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
                 this.removeDynamicSubscriptions(this.deleteKeys);
                 this.removePreviousValues(this.deleteKeys);
               }
-              this.addMore = "";
               this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, value), field['key']);
             }
           });
