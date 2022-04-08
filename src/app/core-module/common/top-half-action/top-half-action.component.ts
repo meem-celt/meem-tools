@@ -59,14 +59,23 @@ export class TopHalfActionComponent implements OnInit {
       }
     });
 
+    //Add dropdown option with the UI element name of addbutton_config_key_addbutton_config_name, addbutton_config_key will be common for all top-half-actions.
     this.pageConfig.getButtonConfig('top-half-actions').subscribe((button: any) => {
       if (button) {
         let config = button.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
-        if (config.length > 0 && config[0].meta && config[0].meta.hasOwnProperty('dropDownFields')) {
-          this.api.getDropdownOptions(config[0].meta['dropDownFields'],config[0].key).subscribe(ele=>{
-            this.topHalfActionsConfig = config[0];
-            this.topHalfActions = ele;
-          })
+        if (config.length > 0) {
+          this.topHalfActionsConfig = config[0];
+          config.forEach(action => {
+            if (action?.meta?.dropDownFields) {
+              this.api.getDropdownOptions(action.meta['dropDownFields'], action.key + '_' + action.name).subscribe(ele => {
+                if (ele.length > 0) {
+                  ele[0]['formName'] = action.formName;
+                  this.topHalfActions.push(ele[0]);
+                  this.topHalfActions.sort((a, b) => a.orderingNumber - b.orderingNumber);
+                }
+              })
+            }
+          });
         }
       }
     });
@@ -86,12 +95,12 @@ export class TopHalfActionComponent implements OnInit {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
   }
   
-  reattribute() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId,'formName':this.topHalfActionsConfig.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane':true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '' });
+  reattribute(options) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '' });
   }
 
-  dynamicFunction(name: string) {
-    this[name]();
+  dynamicFunction(name: string, options?: any) {
+    options ? this[name](options) : this[name]();
   }
 
   duplicateEntity() {
