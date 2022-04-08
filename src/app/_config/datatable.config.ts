@@ -31,6 +31,7 @@ export namespace DatatableConfig {
     export const LINEITEM: string = 'lineItem';
     export const REVENUEPANE = 'RevenueDrillDownPane';
     export const HISTORYPANE = 'HistoryPane';
+    export const PERMISSIONS = 'Permissions';
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
     export const SIMULATION = 'Simulation'

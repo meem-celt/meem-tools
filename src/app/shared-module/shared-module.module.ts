@@ -176,6 +176,7 @@ import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/char
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
+import { DrilldownToggleComponent } from './custom-forms/drilldown-toggle/drilldown-toggle.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -330,7 +331,8 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     StackBarChartComponent,
     ClipboardDirective,
     FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    DrilldownToggleComponent,
   ],
   imports: [
     CommonModule,
@@ -420,7 +422,8 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     CreativesEmptyStateComponent,
     FormatDatePipe,
     FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    DrilldownToggleComponent
   ],
   providers: [
     FormatNumberPipe,

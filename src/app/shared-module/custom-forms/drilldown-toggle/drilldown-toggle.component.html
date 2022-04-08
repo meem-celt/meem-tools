@@ -1,4 +1,4 @@
-<div class="btn-group drilldown-toggle" dropdown>
+<div class="btn-group drilldown-toggle" [ngClass]="pane ?'p-3':' p-2'" dropdown>
     <button
         clickOutside
         (clickOutside)="isExpanded = false"
@@ -8,7 +8,11 @@
     </button>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
         <ng-container *ngFor="let option of dropdownOptions">
-            <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)">{{ option.label }}</a></li>
+            <li role="menuitem">
+                <a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)">{{ option.label }}
+                    <span class="t-8 text-wrap" *ngIf="option.subText"> <br>{{ option.subText }}</span>
+                </a>
+            </li>
         </ng-container>
     </ul>
 </div>

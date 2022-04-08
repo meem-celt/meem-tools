@@ -359,6 +359,14 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
               result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
             }
           }
+          if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('customField')) {
+            let obj = [];
+             result['results'].map(x => { 
+               let data = { id: x[this.fields['metaData']['customField']].id, name: x[this.fields['metaData']['customField']].name };
+               obj.push(data);
+              });
+             result['results'] = obj;
+          }
           var index = this.options.findIndex(ele => ele.name === result.results[0].name);
           if (index == -1) {
             this.options = this.options.concat(result.results);

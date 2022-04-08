@@ -2,4 +2,5 @@
     <app-revenue-reconcilation-pane *ngSwitchCase="DatatableConfig.REVENUEPANE" [parameters]="paneData" (closePane)="close()"></app-revenue-reconcilation-pane>
     <app-history-pane [expandSidePane]="expandSidePane"  *ngSwitchCase="DatatableConfig.HISTORYPANE" (closePane)="close()"></app-history-pane>
     <app-creative-repository-pane *ngSwitchCase="DatatableConfig.CREATIVES_REPOSITORY" [creativeId]="id" (closePane)="close()"></app-creative-repository-pane>
+    <app-permissions *ngSwitchCase="DatatableConfig.PERMISSIONS" [data]="paneData" (closePane)="close()"></app-permissions>
 </div>

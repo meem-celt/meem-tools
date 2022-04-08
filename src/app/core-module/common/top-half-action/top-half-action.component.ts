@@ -68,8 +68,11 @@ export class TopHalfActionComponent implements OnInit {
           config.forEach(action => {
             if (action?.meta?.dropDownFields) {
               this.api.getDropdownOptions(action.meta['dropDownFields'], action.key + '_' + action.name).subscribe(ele => {
-                ele.length > 0 ? this.topHalfActions.push(ele[0]) : '';
-                this.topHalfActions.sort((a, b) => a.orderingNumber - b.orderingNumber);
+                if (ele.length > 0) {
+                  ele[0]['formName'] = action.formName;
+                  this.topHalfActions.push(ele[0]);
+                  this.topHalfActions.sort((a, b) => a.orderingNumber - b.orderingNumber);
+                }
               })
             }
           });
@@ -91,12 +94,12 @@ export class TopHalfActionComponent implements OnInit {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
   }
 
-  permissions() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': this.topHalfActionsConfig.formName, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '' });
+  permissions(options) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '' });
   }
 
-  dynamicFunction(name: string) {
-    this[name]();
+  dynamicFunction(name: string,options?:any) {
+    options ? this[name](options) : this[name]();
   }
 
   duplicateEntity() {
