@@ -8,7 +8,7 @@ import { WizardService } from '../_service/wizard.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
-import { DateRangeTimePipe } from '../../_pipes/dateRangeTimePipe/dateRangeTime.pipe';
+import { DateRangeTimePipe } from '../../../shared-module/_pipes/dateRangeTimePipe/dateRangeTime.pipe';
 
 @Component({
   selector: 'app-wizard-summary-pane',

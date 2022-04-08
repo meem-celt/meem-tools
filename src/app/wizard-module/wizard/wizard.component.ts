@@ -1,9 +1,8 @@
-import { Component, ViewChild } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from '../../_services/dataShare.service';
-import { WizardService } from './_service/wizard.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
@@ -11,7 +10,13 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   templateUrl: './wizard.component.html',
   styleUrls: ['./wizard.component.scss']
 })
-export class WizardComponent {
+export class WizardComponent implements OnInit {
+  @Input() name: string;
+  @Input() id: string;
+  @Input() duplicateData: boolean;
+  @Input() isConfigDisabled: boolean;
+  @Input() errorMessage: string;
+
   wizardStateSubscription: Subscription;
 
   // Created Line Item Object
@@ -19,9 +24,6 @@ export class WizardComponent {
 
   // Caption
   caption: string = '';
-
-  // Edit Id
-  id = null;
 
   // Wizard Tabs
   wizardTabs = [];
@@ -31,11 +33,7 @@ export class WizardComponent {
   activeTab = {};
   activeTabIndex = 0;
   activeTabFormName: string = '';
-  pageName;
   createAnother: Boolean = false;
-  isConfigDisabled:Boolean;
-  isDuplicateData:Boolean;
-  errorMessage;
   disable = false;
   submit = 0;
   update = 0;
@@ -45,64 +43,37 @@ export class WizardComponent {
   // Mixpanel
   activityStartTime = 0;
 
-  @ViewChild('wizardModal', { static: true }) wizardModal;
-
   constructor(
     private modalService: BsModalService,
     private service: ApiService,
     private dataShare: DataShareService,
-    private mixpanelService: MixpanelService,
-    private wizardService: WizardService
-  ) {
-    this.wizardStateSubscription = this.dataShare.getWizardState().subscribe(state => {
-      if (state['open']) {
-        if (state['id']) {
-          this.id = state['id'];
-          this.getCaptionDetails(state['type']);
-          this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
-            this.dataObj = result.lineItemDetails;
-          });
-        } else {
-          this.id = null;
-        }
-        this.openModal();
-        this.getTabs(state['type'])
-        this.wizardTitle = state['title'];
-        this.pageName = state['type'];
-        this.createAnother = state['createAnother'];
-        this.isConfigDisabled = state['isConfigDisabled'];
-        this.errorMessage = state['errorMessage'];
-        this.isDuplicateData = state['duplicateData'];
-        document.querySelector("body").style.overflow = "hidden";
-      } else {
-        document.querySelector("body").style.overflow = "auto";
-        this.close();
-      }
-    })
+    private mixpanelService: MixpanelService
+  ) { }
 
-    this.wizardService.getClearDisplayData().subscribe(result => {
-      if (result) {
-        this.dataObj = {};
-      }
-    })
+  ngOnInit(): void {
+    document.querySelector("body").style.overflow = "hidden";
+    this.getTabs(this.name)
+    if (this.id) {
+      this.getCaptionDetails();
+      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
+        this.dataObj = result.lineItemDetails;
+      });
+    }
     this.activityStartTime = new Date().getTime();
   }
 
-
-  getCaptionDetails(type) {
-    if (type === 'lineItemWizard') {
-      this.service.getLineItemCaptionData(this.id).subscribe(result => {
-        if (result.lead && result.lead.advertiser) {
-          this.caption = result.lead.advertiser.name;
-        }
-        if (result.lead && result.lead.brand) {
-          this.caption += ` | ${result.lead.brand.name}`
-        }
-        if (result.lineItemOption) {
-          this.caption += ` | ${result.lineItemOption.name}`;
-        }
-      })
-    }
+  getCaptionDetails() {
+    this.service.getLineItemCaptionData(this.id).subscribe(result => {
+      if (result.lead && result.lead.advertiser) {
+        this.caption = result.lead.advertiser.name;
+      }
+      if (result.lead && result.lead.brand) {
+        this.caption += ` | ${result.lead.brand.name}`
+      }
+      if (result.lineItemOption) {
+        this.caption += ` | ${result.lineItemOption.name}`;
+      }
+    });
   }
 
   getTabs(pageName) {
@@ -110,7 +81,8 @@ export class WizardComponent {
       if (Array.isArray(result) && result.length > 0) {
         this.tabConfig = result[0];
         this.wizardTabs = result[0].tab;
-        this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
+        this.wizardTitle = result[0]['title'];
+        this.createAnother = result[0]?.meta?.createAnother;
         this.activeTab = this.wizardTabs[this.activeTabIndex];
         this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
         this.setWizardData();
@@ -125,7 +97,7 @@ export class WizardComponent {
         url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`;
       }
       this.service.getBaseURL(url).subscribe(result => {
-        if (this.isDuplicateData && result && result['name']) {
+        if (this.duplicateData && result && result['name']) {
           result['name'] = result['name'].concat('_copy');
         }
         sessionStorage.setItem("wizard", JSON.stringify(result));
@@ -180,43 +152,30 @@ export class WizardComponent {
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
             this.mixpanelWidgetEvent(false, 'WizardClosed', this.id ? this.id.toString() : '');
-            this.close();
+            this.ngOnDestroy();
           }
         }
       ]
     });
   }
 
-  openModal() {
-    this.resetData();
-    this.dataObj = {};
-    this.dataShare.setWizardRightClick({ right: false, index: 0 });
-    this.modalService.show(this.wizardModal, { id: 12, class: 'modal-lg m-0', ignoreBackdropClick: true, keyboard: false });
-  }
-
-  close() {
-    this.wizardService.setEditModesTabVisited(new Array(this.wizardTabs.length).fill(false));
-    this.modalService.hide(12);
-    sessionStorage.removeItem('wizard');
-    sessionStorage.removeItem('wizardProcessed');
-    sessionStorage.removeItem("fieldsProcessed");
-    document.querySelector("body").style.overflow = "auto";
+  formSubmitted(event: boolean) {
+    this.disable = event;
+    this.submit++;
   }
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(success: boolean, error: string, id: string) {
-    let type = (this.id && !this.isDuplicateData) ? 'Update' : 'Create';
+    let type = (this.id && !this.duplicateData) ? 'Update' : 'Create';
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.wizardEvent('Line Item', type, success, error, id, timeTaken);
   }
 
   ngOnDestroy() {
+    this.modalService.hide(12);
+    sessionStorage.removeItem('wizard');
+    sessionStorage.removeItem('wizardProcessed');
+    sessionStorage.removeItem("fieldsProcessed");
     document.querySelector("body").style.overflow = "auto";
-    this.wizardStateSubscription.unsubscribe();
-  }
-
-  formSubmitted(event: boolean) {
-    this.disable = event;
-    this.submit++;
   }
 }

@@ -14,7 +14,7 @@ import { HttpClientService } from './_services/http-client.service';
 import { CacheService } from './_services/cache.service';
 import { DataShareService } from './_services/dataShare.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
-import { WizardService } from './shared-module/wizard/_service/wizard.service';
+import { WizardService } from './wizard-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';
@@ -28,6 +28,7 @@ import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
 import { GlobalModule } from './global-module/global.module';
+import { WizardModuleModule } from './wizard-module/wizard-module.module';
 
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
@@ -101,6 +102,7 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
+    WizardModuleModule,
     SearchModule,
     BsDatepickerModule.forRoot(),
     TimepickerModule.forRoot(),
