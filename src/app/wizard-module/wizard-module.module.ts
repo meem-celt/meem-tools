@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 import { TreeModule } from '@circlon/angular-tree-component';
+import { NgxFileDropModule } from 'ngx-file-drop';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { SharedModuleModule } from './../shared-module/shared-module.module';
 
@@ -16,6 +18,19 @@ import { RateCardTreeComponent } from './wizard/rate-details/rate-card-tree/rate
 import { RateMatrixModalComponent } from './wizard/rate-details/rate-card-tree/rate-matrix-modal/rate-matrix-modal.component';
 import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
 
+import { BulkWizardComponent } from './bulk-wizard/bulk-wizard.component';
+import { BulkGoalCreationComponent } from './bulk-wizard/bulk-goal-creation/bulk-goal-creation.component';
+import { GoalDetailComponent } from './bulk-wizard/bulk-goal-creation/goal-detail/goal-detail.component';
+import { GoalListingComponent } from './bulk-wizard/bulk-goal-creation/goal-listing/goal-listing.component';
+import { GoalNameComponent } from './bulk-wizard/bulk-goal-creation/goal-listing/goal-name/goal-name.component';
+import { GoalStatusComponent } from './bulk-wizard/bulk-goal-creation/goal-listing/goal-status/goal-status.component';
+import { LineItemsComponent } from './bulk-wizard/bulk-goal-creation/line-items/line-items.component';
+import { CardComponent } from './bulk-wizard/bulk-goal-creation/line-items/card/card.component';
+import { DatatableSummaryComponent } from './bulk-wizard/datatable-summary/datatable-summary.component';
+import { SummaryComponent } from './bulk-wizard/datatable-summary/summary/summary.component';
+import { OverallLoaderComponent } from './bulk-wizard/datatable-summary/overall-loader/overall-loader.component';
+import { BulkWizardService } from './bulk-wizard/_service/bulk-wizard.service';
+
 @NgModule({
   declarations: [
     WizardComponent,
@@ -26,7 +41,18 @@ import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targe
     RateDetailsComponent,
     RateCardTreeComponent,
     RateMatrixModalComponent,
-    WizardTargetingComponent
+    WizardTargetingComponent,
+    BulkWizardComponent,
+    BulkGoalCreationComponent,
+    GoalDetailComponent,
+    GoalListingComponent,
+    GoalNameComponent,
+    GoalStatusComponent,
+    LineItemsComponent,
+    CardComponent,
+    DatatableSummaryComponent,
+    SummaryComponent,
+    OverallLoaderComponent
   ],
   imports: [
     CommonModule,
@@ -34,10 +60,13 @@ import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targe
     ReactiveFormsModule,
     SharedModuleModule,
     ModalModule.forRoot(),
-    TreeModule
+    TreeModule,
+    NgxFileDropModule,
+    TooltipModule.forRoot()
   ],
   providers: [
-    BsModalRef
+    BsModalRef,
+    BulkWizardService
   ],
 })
 export class WizardModuleModule { }
