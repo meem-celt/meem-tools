@@ -234,7 +234,7 @@ export class HistoryTabsComponent {
           break;
         case (route.includes('campaignDetail')):
           if (titleData) {
-            if (!this.fromHistoryGlobal) {
+            if (!this.fromHistoryGlobal && titleData && titleData['lead']) {
               this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead'] });
               this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/lead/' : '';
             }
