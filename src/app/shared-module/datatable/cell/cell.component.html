@@ -8,14 +8,14 @@
     <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''">{{
         getArrayCellValue(cellValue) }}</span>
     <span *ngIf="cellColumn.columnType==='currency'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}" placement="top" container="body"
-        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style': 'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': 0} | formatCurrency: currency }}</span>
+        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style': 'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': maximumFractionDigits} | formatCurrency: currency }}</span>
     <span
         *ngIf="cellColumn.columnType==='currencyWithDependentField' && contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['showValueColumn']"
         [ngClass]="endAction ? 'end-date' : ''"
         tooltip="{{ contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | formatNumberCommas : {'type':'currency', 'currency': currency}): '-' }}"
         placement="top" container="body">
         {{ contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | formatNumber: "":{'style':
-        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': 0} |
+        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': maximumFractionDigits} |
         formatCurrency: currency): '-' }}
     </span> <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue |
         numberFormat | formatCurrency: 'USD' }}</span>
@@ -28,7 +28,7 @@
     <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM
         '''yy" }}</span>
     <span *ngIf="cellColumn.columnType==='rateByQuantity'" tooltip="{{ rate | formatNumberCommas : {'type':'currency', 'currency': currency} }} / {{ quantity | formatNumberCommas : {'type':'number'} }}" placement="top" container="body"
-        [ngClass]="endAction ? 'end-date' : ''">{{ rate | formatNumber: "":{'style': 'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': 0} | formatCurrency: currency }} / {{ quantity | numberFormat }}</span>
+        [ngClass]="endAction ? 'end-date' : ''">{{ rate | formatNumber: "":{'style': 'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': maximumFractionDigits} | formatCurrency: currency }} / {{ quantity | numberFormat }}</span>
     <span *ngIf="cellColumn.columnType==='datetime'" [ngClass]="endAction ? 'end-date' : ''">
         <div>{{ cellValue | timeFormat | date: "dd MMM '''yy"}}</div>
         <div class="t-10 l-color">{{ cellValue | timeFormat | date: "hh:mm:aa" }}</div>
