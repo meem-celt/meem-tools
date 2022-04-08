@@ -5,7 +5,6 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -65,7 +64,6 @@ export class LineItemDetailComponent implements OnInit {
     private router: Router,
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
-    private wizardService: WizardService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
     private pageConfig: PageComponentActionsService,
@@ -107,16 +105,6 @@ export class LineItemDetailComponent implements OnInit {
         this.getLineItemDetails();
       }
     });
-    this.wizardService.getSubmitted().subscribe(result => {
-      this.isSubmitted = result;
-    })
-    this.dataShare.getWizardState().subscribe(result => {
-      if (result['open'] === false && result['type'] === 'lineItemWizard' && result['id'] !== null && this.isSubmitted) {
-        setTimeout(() => {
-          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': true, 'customDisplayData': false });
-        }, 500);
-      }
-    })
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
