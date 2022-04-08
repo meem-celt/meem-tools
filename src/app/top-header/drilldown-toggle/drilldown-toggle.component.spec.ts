@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DrilldownToggleComponent } from './drilldown-toggle.component';
 
@@ -6,7 +6,7 @@ describe('DrilldownToggleComponent', () => {
   let component: DrilldownToggleComponent;
   let fixture: ComponentFixture<DrilldownToggleComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DrilldownToggleComponent ]
     })

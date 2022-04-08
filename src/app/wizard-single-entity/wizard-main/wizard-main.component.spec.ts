@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { WizardMainComponent } from './wizard-main.component';
 
@@ -6,7 +6,7 @@ describe('WizardMainComponent', () => {
   let component: WizardMainComponent;
   let fixture: ComponentFixture<WizardMainComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ WizardMainComponent ]
     })

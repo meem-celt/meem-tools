@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { UploadComponentComponent } from './upload-component.component';
 
@@ -6,7 +6,7 @@ describe('UploadComponentComponent', () => {
   let component: UploadComponentComponent;
   let fixture: ComponentFixture<UploadComponentComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ UploadComponentComponent ]
     })

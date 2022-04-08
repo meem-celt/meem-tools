@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { WizardSummaryPaneComponent } from './wizard-summary-pane.component';
 
@@ -6,7 +6,7 @@ describe('WizardSummaryPaneComponent', () => {
   let component: WizardSummaryPaneComponent;
   let fixture: ComponentFixture<WizardSummaryPaneComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ WizardSummaryPaneComponent ]
     })

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { LabelTooltipComponent } from './label-tooltip.component';
 
@@ -6,7 +6,7 @@ describe('LabelTooltipComponent', () => {
   let component: LabelTooltipComponent;
   let fixture: ComponentFixture<LabelTooltipComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ LabelTooltipComponent ]
     })

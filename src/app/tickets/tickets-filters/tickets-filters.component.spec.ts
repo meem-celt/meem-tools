@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { TicketsFiltersComponent } from './tickets-filters.component';
 
@@ -6,7 +6,7 @@ describe('TicketsFiltersComponent', () => {
   let component: TicketsFiltersComponent;
   let fixture: ComponentFixture<TicketsFiltersComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ TicketsFiltersComponent ]
     })

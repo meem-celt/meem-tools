@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { LineItemTargetingSummaryComponent } from './line-item-targeting-summary.component';
 
@@ -6,7 +6,7 @@ describe('LineItemTargetingSummaryComponent', () => {
   let component: LineItemTargetingSummaryComponent;
   let fixture: ComponentFixture<LineItemTargetingSummaryComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ LineItemTargetingSummaryComponent ]
     })
