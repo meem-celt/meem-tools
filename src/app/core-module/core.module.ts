@@ -19,7 +19,6 @@ import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { GoalDetailComponent } from './goal-detail/goal-detail.component';
-import { GoalMetadataComponent } from './goal-detail/goal-metadata/goal-metadata.component';
 import { GoalDeliveryStatusComponent } from './goal-detail/goal-delivery-status/goal-delivery-status.component';
 import { GoalSummaryComponent } from './goal-detail/goal-summary/goal-summary.component';
 import { OverallComponent } from './lead-summary/revenue/overall/overall.component';
@@ -37,6 +36,9 @@ import { AdDeliveryStatusComponent } from './ad-detail/ad-delivery-status/ad-del
 import { AdSummaryComponent } from './ad-detail/ad-summary/ad-summary.component';
 import { ProposalDetailComponent } from './proposal-detail/proposal-detail.component';
 import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
+import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
+import { TopHalfButtonComponent } from './common/top-half-action/top-half-button/top-half-button.component';
+import { ApprovalButtonComponent } from './common/top-half-action/approval-button/approval-button.component';
 
 @NgModule({
   declarations: [
@@ -52,7 +54,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     LeadLIPaneComponent,
     LineItemDetailComponent,
     GoalDetailComponent,
-    GoalMetadataComponent,
     GoalDeliveryStatusComponent,
     GoalSummaryComponent,
     OverallComponent,
@@ -70,7 +71,10 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     AdSummaryComponent,
     ProposalDetailComponent,
     ProposalLineItemDetailComponent,
-    ApprovalTabComponent
+    ApprovalTabComponent,
+    TopHalfActionComponent,
+    TopHalfButtonComponent,
+    ApprovalButtonComponent
   ],
   imports: [
     CommonModule,
@@ -91,7 +95,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     LeadPaneComponent,
     LineItemsListComponent,
     ApprovalTabComponent,
-  ],
-  providers: []
+  ]
 })
 export class CoreModule { }
