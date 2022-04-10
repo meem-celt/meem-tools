@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
@@ -10,7 +10,8 @@ import { PrefrencesService } from '../../_services/preferences.service';
   selector: 'app-fill-rate-widget',
   templateUrl: './fill-rate-widget.component.html',
   styleUrls: ['./fill-rate-widget.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  animations: [topHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class FillRateWidgetComponent implements OnInit {
   resultArrived: boolean = false;
@@ -31,7 +32,8 @@ export class FillRateWidgetComponent implements OnInit {
 
   constructor(private apiService: ApiService,
     private mixpanelService: MixpanelService,
-    private preferences: PrefrencesService) { }
+    private preferences: PrefrencesService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
     this.getMetricOptions();
@@ -113,6 +115,7 @@ export class FillRateWidgetComponent implements OnInit {
       this.resultArrived = true;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     });
   }
 

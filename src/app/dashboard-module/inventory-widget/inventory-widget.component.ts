@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { IChartistData, IPieChartOptions } from 'chartist';
@@ -14,7 +14,8 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-inventory-widget',
   templateUrl: './inventory-widget.component.html',
   styleUrls: ['./inventory-widget.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  animations: [topHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class InventoryWidgetComponent {
   type: ChartType = 'Pie';
@@ -59,7 +60,7 @@ export class InventoryWidgetComponent {
   endTime: number;
 
   constructor(private apiService: ApiService, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) {
     this.changeDateRange(false);
     this.getData();
     this.preference.getPreferences().subscribe(result => {
@@ -130,6 +131,7 @@ export class InventoryWidgetComponent {
       }
       this.resultArrived = true;
       this.initialLoad = true;
+      this.cdr.detectChanges();
       }, 500);
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();

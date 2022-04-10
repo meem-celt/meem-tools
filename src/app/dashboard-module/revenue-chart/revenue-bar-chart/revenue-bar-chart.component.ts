@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -15,13 +15,14 @@ import { NumberFormat } from '../../../_utility/NumberFormat';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { addMonths, isSameYear } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
-import { DashboardUtilService } from '../../dashboard-util.service';
+import { DashboardUtilService } from '../../../_services/dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-bar-chart',
   templateUrl: './revenue-bar-chart.component.html',
   styleUrls: ['./revenue-bar-chart.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  animations: [topHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueBarChartComponent {
   type: ChartType = 'Bar';
@@ -655,10 +656,10 @@ export class RevenueBarChartComponent {
         this.resultArrived = true;
         this.initialLoad = true;
         this.isResultArrived.emit(selecteParamas);
-        this.cdr.detectChanges();
       }
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     });
   }
 

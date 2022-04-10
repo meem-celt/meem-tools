@@ -1,4 +1,5 @@
-<div [formGroup]="form" *ngIf="fields">
+<div [formGroup]="form" *ngIf="fields" class="form-group mt-1">
+    <app-input-label [fields]="fields" [form]="form"></app-input-label>
     <div [ngSwitch]="fields.controlType">
         <app-video-position-select-pod *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-video-position-select-pod>
         <app-multiselect-dropdown-position *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form"

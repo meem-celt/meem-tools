@@ -48,7 +48,7 @@ export class WizardMainComponent implements OnInit {
   targetingType: string;
   tabChangeFlag = true;
   changeTabFlag = 0;
-  sessionStorageUpdate = false;
+  sessionStorageUpdate = 0;
   modalSubscription;
   responseFromApi;
   navigationId;
@@ -57,6 +57,7 @@ export class WizardMainComponent implements OnInit {
   
   // Mixpanel
   activityStartTime = 0;
+  firstTimeRevenueChangeListener = true;
 
   constructor(private modalService: BsModalService,
     private router: Router,
@@ -128,7 +129,7 @@ export class WizardMainComponent implements OnInit {
           }
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
-          this.sessionStorageUpdate = true;
+          this.sessionStorageUpdate += 1;
         })
       } else {
         this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
@@ -137,7 +138,7 @@ export class WizardMainComponent implements OnInit {
           }
           sessionStorage.setItem("wizard", JSON.stringify(result));
           sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
-          this.sessionStorageUpdate = true;
+          this.sessionStorageUpdate += 1;
         })
       }
       if (this.duplicateData) {
@@ -146,7 +147,7 @@ export class WizardMainComponent implements OnInit {
     } else {
       sessionStorage.setItem("wizard", JSON.stringify({}));
       sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
-      this.sessionStorageUpdate = true;
+      this.sessionStorageUpdate += 1;
     }
     this.updateDisplayData();
     setTimeout(() => {
@@ -240,6 +241,13 @@ export class WizardMainComponent implements OnInit {
     this.displayData = JSON.parse(sessionStorage.getItem('wizard'));
   }
 
+  getDynamicFormName() {
+    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty('formGroup')) {
+      return eval(this.activeWizardTab.meta.formGroup);
+    }
+    return this.activeWizardTab.formGroup;
+  }
+
   get getFormGroup() {
     if (this.wizardData && this.wizardData.meta && this.wizardData.meta.dynamicFormLoading
       && this.activeWizardTab.formGroup.includes(this.wizardData.meta.dynamicFormLoading.formGroup)) {
@@ -248,12 +256,12 @@ export class WizardMainComponent implements OnInit {
         let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
         let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
         this.activeWizardTab.formGroup = formGroup.split(' ').join('_');
-        return this.activeWizardTab.formGroup;
+        return this.getDynamicFormName();
       } else {
-        return this.activeWizardTab.formGroup;
+        return this.getDynamicFormName();
       }
     } else {
-      return this.activeWizardTab.formGroup;
+      return this.getDynamicFormName();
     }
   }
 
@@ -630,10 +638,16 @@ export class WizardMainComponent implements OnInit {
   }
 
   listenForDeliveryDetailsChange(event) {
-    if (this.activeWizardTab && this.activeWizardTab.meta && this.activeWizardTab.meta['setcampaignAdTargetDefaults']) {
-      const meta = this.activeWizardTab.meta['setcampaignAdTargetDefaults'];
-      this.wizardService.setcampaignAdTargetDefaults(event, meta);
-    }
+    setTimeout(() => {
+      if (this.activeWizardTab && this.activeWizardTab.meta && this.activeWizardTab.meta['setcampaignAdTargetDefaults']) {
+        this.firstTimeRevenueChangeListener = false;
+        const meta = this.activeWizardTab.meta['setcampaignAdTargetDefaults'];
+        this.wizardService.setcampaignAdTargetDefaults(event, meta, this.id ? true : false);
+        setTimeout(() => {
+          this.sessionStorageUpdate += 1;
+        }, 500);
+      }
+    }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
   }
 
   // Function for Mixpanel Tracking

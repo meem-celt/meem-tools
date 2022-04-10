@@ -5,7 +5,6 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -51,6 +50,11 @@ export class LineItemDetailComponent implements OnInit {
   goalPaneToggle: boolean;
   goalClickId: number;
   Utility = Utility;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true,
+    mixPanelExpanded: false
+  };
 
   // Mixpanel
   startTime: number;
@@ -60,7 +64,6 @@ export class LineItemDetailComponent implements OnInit {
     private router: Router,
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
-    private wizardService: WizardService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
     private pageConfig: PageComponentActionsService,
@@ -102,16 +105,6 @@ export class LineItemDetailComponent implements OnInit {
         this.getLineItemDetails();
       }
     });
-    this.wizardService.getSubmitted().subscribe(result => {
-      this.isSubmitted = result;
-    })
-    this.dataShare.getWizardState().subscribe(result => {
-      if (result['open'] === false && result['type'] === 'lineItemWizard' && result['id'] !== null && this.isSubmitted) {
-        setTimeout(() => {
-          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': true, 'customDisplayData': false });
-        }, 500);
-      }
-    })
     this.page = DatatableConfig.LINE_ITEM_DETAIL;
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
@@ -122,14 +115,12 @@ export class LineItemDetailComponent implements OnInit {
 
       if (this.id) {
         this.getData();
-        this.getMetaData();
         this.getLineItemDetails();
       }
     });
     this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result && this.id) {
         this.getData();
-        this.getMetaData();
         this.getLineItemDetails();
         this.counter++;
       }
@@ -184,23 +175,10 @@ export class LineItemDetailComponent implements OnInit {
     });
   }
 
-  getMetaData() {
-    this.startTime = new Date().getTime();
-    this.service.getLeadLineItemPaneMetadataDetail(this.id).subscribe(result => {
-      this.data_dict = result;
-      this.metaDataLoaded = true;
-      this.count = Object.keys(this.data_dict).length;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('MetaData');
-    },
-      error => { this.data_dict = []; }
-    );
-  }
-
   onExpandMetadata(event) {
     this.expandMetaData = event;
-
   }
+
   onExpandDeliveryStatus(event) {
     this.expandDeliveryStatus = event;
   }
@@ -225,14 +203,8 @@ export class LineItemDetailComponent implements OnInit {
   reloadPage(event) {
     if(event) {
       this.getData();
-      this.getMetaData();
       this.getLineItemDetails();
     }
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(title: string) {
-    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {

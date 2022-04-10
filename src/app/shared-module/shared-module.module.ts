@@ -92,24 +92,22 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
-import { WizardComponent } from './wizard/wizard.component';
+import { WizardComponent } from '../wizard-module/wizard/wizard.component';
 import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
-import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
-import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
-import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
-import { WizardBasicDetailsComponent } from './wizard/wizard-basic-details/wizard-basic-details.component';
-import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
-import { RateCardTreeComponent } from './wizard/rate-card-tree/rate-card-tree.component';
-import { RateMatrixModalComponent } from './wizard/rate-matrix-modal/rate-matrix-modal.component';
-import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
+import { WizardTabComponent } from '../wizard-module/wizard/wizard-tab/wizard-tab.component';
+import { WizardSummaryPaneComponent } from '../wizard-module/wizard/wizard-summary-pane/wizard-summary-pane.component';
+import { WizardFormPaneComponent } from '../wizard-module/wizard/wizard-form-pane/wizard-form-pane.component';
+import { WizardBasicDetailsComponent } from '../wizard-module/wizard/wizard-basic-details/wizard-basic-details.component';
+import { RateDetailsComponent } from '../wizard-module/wizard/rate-details/rate-details.component';
+import { RateCardTreeComponent } from '../wizard-module/wizard/rate-details/rate-card-tree/rate-card-tree.component';
+import { RateMatrixModalComponent } from '../wizard-module/wizard/rate-details/rate-card-tree/rate-matrix-modal/rate-matrix-modal.component';
+import { WizardTargetingComponent } from '../wizard-module/wizard/wizard-targeting/wizard-targeting.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
 import { SingleDatePickerWithTimePickerComponent } from './custom-forms/single-date-picker-with-timepicker/single-date-picker-with-timepicker.component';
-import { LineItemDocumentsComponent } from './wizard/line-item-documents/line-item-documents.component';
 import { UploadButtonComponent } from './custom-forms/upload-button/upload-button.component';
 import { PageComponentActionDirective } from './_directive/pageComponentAction/page-component-action.directive';
-import { CommonFormsModule } from '../common-forms/common-forms.module';
 import { UploadModalComponent } from './upload-modal/upload-modal.component';
 import { DatatableDocumentsComponent } from './tabs/datatable-documents/datatable-documents.component';
 import { UploadComponent } from './upload-component/upload-component.component';
@@ -137,13 +135,17 @@ import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-n
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
-import { LabelTooltipComponent } from './custom-forms/label-tooltip/label-tooltip.component';
+import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
+import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
 import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
+import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
+import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
+import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -171,6 +173,10 @@ import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.
 import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
+import { ClipboardDirective } from './_directive/clipboard.directive';
+import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
+import { ParentComponent } from './parent/parent.component';
+
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -265,7 +271,6 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     DiscountCalculatorComponent,
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
-    LineItemDocumentsComponent,
     UploadButtonComponent,
     PageComponentActionDirective,
     FieldFocusDirective,
@@ -291,13 +296,17 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     DatatableGenericFormComponent,
     TopHalfButtonComponent,
     ClientNameConventionPipe,
-    LabelTooltipComponent,
+    InputLabelComponent,
+    ErrorStateComponent,
     ApprovalButtonComponent,
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
     CheckboxComponent,
     PercentageCalculatorComponent,
+    DashboardDropdownComponent,
+    DashboardMutliSelectDropdownComponent,
+    YearRangePickerComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,
@@ -319,7 +328,10 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     DatatableChartComponent,
     ChartDetailsComponent,
     StackBarChartComponent,
+    ClipboardDirective,
     FormatDatePipe,
+    FormatNumberCommasPipe,
+    ParentComponent
   ],
   imports: [
     CommonModule,
@@ -337,7 +349,6 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     RouterModule,
     TooltipModule.forRoot(),
     AccordionModule.forRoot(),
-    CommonFormsModule,
     ChartistModule
   ],
   exports: [
@@ -371,7 +382,6 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     FieldFocusDirective,
     SearchFocusDirective,
     LineItemTargetingSummaryComponent,
-    WizardComponent,
     UploadModalComponent,
     RevenueBreakdownWidgetComponent,
     ToggleComponent,
@@ -400,6 +410,7 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     IconHtmlPipe,
     WizardBasicDetailsComponent,
     WizardTabComponent,
+    ClipboardDirective,
     CreativesSearchComponent,
     CreativesListComponent,
     CreativesLinksComponent,
@@ -408,6 +419,8 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
     CreativesFooterComponent,
     CreativesEmptyStateComponent,
     FormatDatePipe,
+    FormatDatePipe,
+    FormatNumberCommasPipe
   ],
   providers: [
     FormatNumberPipe,

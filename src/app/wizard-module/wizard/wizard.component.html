@@ -1,0 +1,62 @@
+<div class="wizard-modal bw-color">
+    <div class="header" *ngIf="loaded">
+        <div class="row m-0">
+            <div class="col-11 p-0 h-24 d-flex">
+                <span>{{ wizardTitle }}</span>
+                <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
+                    {{ errorMessage }}
+                </span>
+            </div>
+            <div class="col-1 p-0">
+                <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                    <span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
+                </button>
+            </div>
+        </div>
+        <div *ngIf="caption" class="row m-0 mt-1">
+            <span class="icon2-leads ic-5 cg-color"></span>
+            <span class="sbh-12 cg-color ml-1">{{ caption }}</span>
+        </div>
+        <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
+            <div class="col" *ngFor="let wizardTab of wizardTabs">
+                <wizard-tab 
+                    [activeTabIndex]="activeTabIndex"
+                    [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name" 
+                    [order]="wizardTab.orderingNumber">
+                </wizard-tab>
+            </div>
+        </div>
+    </div>
+    <div class="modal-body" *ngIf="loaded">
+        <div class="row h-100 m-0 pr-2">
+            <div class="col-9 p-0 pr-2 flex-grow-1">
+                <app-wizard-form-pane
+                    [id]="id"
+                    [displayData]="dataObj"
+                    (tabChanged)="handleTabChanged($event)"
+                    [first]="activeTabIndex === 0 ? true : false"
+                    [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
+                    [name]="activeTabFormName"
+                    [activeTab]="activeTab"
+                    [duplicateData]="duplicateData"
+                    [submit]="submit">
+                </app-wizard-form-pane>
+            </div>
+            <div class="col-3 p-0 pl-2 flex-grow-1">
+                <app-wizard-summary-pane
+                    [id]="id"
+                    (close)="ngOnDestroy()"
+                    (formSubmitted)="formSubmitted($event)"
+                    [last]="activeTabIndex === wizardTabs.length - 1 ? true : false"
+                    [wizardTitle]="wizardTitle"
+                    [createAnother]="createAnother"
+                    [isConfigDisabled]="isConfigDisabled"
+                    [duplicateData]="duplicateData"
+                    [pageName]="pageName"
+                    [tabConfig]="tabConfig"
+                    [update]="update">
+                </app-wizard-summary-pane>
+            </div>
+        </div>
+    </div>
+</div>

@@ -7,7 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
-import { ParentComponent } from 'src/app/parent/parent.component';
+import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -22,7 +22,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   @Input() fields: any;
   @Input() form: FormGroup;
   show = false;
-  hidden = false;
   options = [];
   searchText = '';
   valueDropDown = [];
@@ -445,10 +444,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       this.next = 0;
       this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
-        this.hidden = false;
         this.getData();
-      } else {
-        this.hidden = true;
       }
     }
 

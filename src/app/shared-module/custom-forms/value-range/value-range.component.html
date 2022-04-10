@@ -1,6 +1,5 @@
-<div [formGroup]="form" class="form-group">
+<div [formGroup]="form">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel">{{fields.label}}</label>
     <div class="form-row">
         <div class="col material-text-field-group">
             <input type="input" class="form__field" (input)="setValue($event.target.value, 0)" [id]="fields.key + '_start'" [placeholder]="getPlaceHolder(0)" #start />

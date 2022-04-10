@@ -168,7 +168,7 @@
     top: 2px;
 }
 
-::ng-deep .datatable-body-row.active:after {
+::ng-deep .ngx-datatable.bootstrap.arrow .datatable-body-row.active:after {
     content: '';
     position: absolute;
     right: 10px;

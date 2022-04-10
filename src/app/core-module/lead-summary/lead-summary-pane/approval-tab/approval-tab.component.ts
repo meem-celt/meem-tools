@@ -193,10 +193,12 @@ export class ApprovalTabComponent implements OnInit {
         break;
     }
     this.approverGroup = group;
-    let index = this.buttonConfig['enableCommentBox'].findIndex(ele => ele == buttonName);
-    if(index>=0){
-      enableComments = true;
-      form = this.buttonConfig['formName'][buttonName];
+    if (this.buttonConfig && this.buttonConfig.hasOwnProperty('enableCommentBox')) {
+      let index = this.buttonConfig['enableCommentBox'].findIndex(ele => ele == buttonName);
+      if (index >= 0) {
+        enableComments = true;
+        form = this.buttonConfig['formName'][buttonName];
+      }
     }
     this.dataShare.showDialogBox({
       icon: 'icon2-warning',

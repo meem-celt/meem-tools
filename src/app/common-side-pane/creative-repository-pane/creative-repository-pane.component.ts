@@ -28,6 +28,7 @@ export class CreativeRepositoryPaneComponent {
   isVideo: boolean = false;
   isImage: boolean = false
   reloadPageSubscription: Subscription;
+  creative: any;
 
   constructor(
     private dataShare:DataShareService, 
@@ -51,6 +52,7 @@ export class CreativeRepositoryPaneComponent {
   getData() {
     this.service.getCreative(this.creativeId, {}).subscribe(res => {
       if (res) {
+        this.creative = res;
         this.name = res.name;
         this.isVideo = res.type?.key == "video"? true: false;
         this.isImage = res.type?.key == "image"? true: false;
@@ -58,24 +60,10 @@ export class CreativeRepositoryPaneComponent {
           this.fileUrl = res.file?.file
           this.showPreview = true;
         }
-        this.setMetaData(res);
         this.loaded = true;
       }
     });
    
-  }
-
-  setMetaData(data) {
-    let returnData = [
-      { name: 'Type', formatting: '', value: data?.type?.name },
-      { name: 'Size', formatting: '', value: data?.size },
-      { name: 'Advertiser', formatting: '', value: data?.advertiser?.name },
-      { name: 'Brand', formatting: '', value: data?.brand?.name },
-      { name: 'Created On', formatting: 'formatDate', value: data?.created_date },
-      { name: 'Created By', formatting: '', value: data?.created_by?.name },
-    ];
-
-    this.metaData = returnData;
   }
 
   assignTab(tab: any) {

@@ -1,0 +1,53 @@
+@import 'voiro-color';
+
+.wizard-summary-pane {
+    background-color: $wizard-summary-pane-bg-color;
+    .header {
+        height: 56px;
+        padding: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #4a5070;
+    }
+    .pane-body {
+        padding: 24px;
+        .item-name {
+            margin-top: 2px;
+        }
+        .pane-tabs {
+            border-bottom: 1px solid #4a5070;
+            .disabled-state {
+                opacity: 0.3;
+            }
+            .active {
+                display: grid;
+                color: $primary-blue;
+                font-weight: 500;
+                &::after {
+                    width: 140%;
+                    height: 2px;
+                    border-radius: 1px;
+                    background-color: $primary-blue;
+                    content: "";
+                    position: relative;
+                    bottom: -8px;
+                    left: -8px;
+                }
+            }
+        }
+    }
+    .footer {
+        height: 56px;
+        padding: 12px 24px;
+        align-self: flex-end;
+    }
+}
+
+.transform-icon::before {
+        content: "";
+        display: inline-block;
+        transform: rotate(180deg);       
+}
+
+button:disabled, button[disabled]{
+    cursor:not-allowed !important;
+}
