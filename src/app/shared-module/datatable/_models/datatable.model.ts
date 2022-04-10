@@ -67,6 +67,7 @@ export class DataTableConfirgurations {
     metaFilters: DTMeta[];
     meta: any;
     rowAction: RowAction;
+    displayName: string;
 }
 
 // export class DataTableConfirgurations {

@@ -2,10 +2,27 @@
     <app-skelton-loader *ngIf="!loaded && darkBackground" width='100' height="30" backgroundColor='#2E3146' bottom='0'
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
+    <span class="align-right px-0">
+        <button *ngIf="dropDownOptions.length > 0" (click)="show = !show" (clickOutside)="show = false"
+            class="btn btn-md t-12 align-middle cg-color p-0 border-0 d-block">
+            <div class="d-flex flex-row align-items-center">
+                <span class="text-nowrap" [ngClass]="!darkBackground?'text-primary':''">{{ dataTableDisplayName }}</span>
+                <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>
+            </div>
+        </button>
+        <div class="positon-absolute dropDown-right dropdown-content mt-2" *ngIf="dropDownOptions.length > 0 && show">
+            <ng-container *ngFor="let option of dropDownOptions">
+                    <div class="dropdown-options px-3 py-2 cursor" [ngClass]="option.display_name?'dropdown-with-subtext':''">{{ option.label }}
+                        <span class="t-8 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
+                    </div>
+            </ng-container>
+        </div>
+    </span>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);"></app-filter>
         </span>
+
         <span *ngIf="downloadAble">
             <app-download-json [externalParams]="externalParams" [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
             [urlId] = "urlId" [simulationData]="simulationData" [currentTab]="currentTab"  >
@@ -28,7 +45,6 @@
             </span>
         </span>
     </span>
-
     <span *ngIf="(selected.length > 0 && isBulkArchivable && loaded)" class="mr-2">
         <a class="table-archive-btn" (click)="bulkAction('archive')">
             <span class="icon2-archive ic-16 sg-color cursor"></span>

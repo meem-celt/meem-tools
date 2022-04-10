@@ -184,7 +184,7 @@ export class ApiService {
   }
 
   getDropdownOptions(fields, element) : Observable<any> {
-    return this.http.get<any>(`${this.config.dropdownOptions}?fields=${fields}&uiElement__name=${element}&noPagination=true&ordering=orderingNumber`, { headers: this.headers })
+    return this.http.get<any>(`${this.config.dropdownOptions}?fields=${fields}&${element}&noPagination=true&ordering=orderingNumber`, { headers: this.headers })
   }
 
   getTabConfiguration(pageName): Observable<Tabs> {

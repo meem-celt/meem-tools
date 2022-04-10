@@ -89,7 +89,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   maxColumnsShowable: number = 0;
   hiddenFields: string;
   dataTableTitle: string;
-
+  dataTableDisplayName: string;
   searchShowable: boolean = false;
   downloadAble: boolean = false;
   filterAble: boolean = false;
@@ -104,6 +104,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   userId: number;
   teamId: number;
 
+  //DT dropDownActions
+  dropDown: boolean = false;
+  dropDownOptions = [];
+  show: boolean= false;
   // temp1: any;
   private subject: Subject<any> = new Subject();
   
@@ -148,15 +152,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      if(this.externalData || this.externalParams) {
+      if (this.externalData || this.externalParams) {
         this.searchText.emit(searchTextValue);
       }
-      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
+      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) ||
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
-          this.searchFilter(searchTextValue);
+        this.searchFilter(searchTextValue);
       }
-    }); 
+    });
     this.getButtonConfigForDatatable();
+    this.getDataTableDropDown();
     this.loadingIndicator = true;
     this.pageComponent();
     this.cdr.detectChanges();
@@ -245,6 +250,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.table.recalculate();
       this.table.recalculateColumns();
     }
+  }
+
+  getDataTableDropDown() {
+    let fields = "id,name,display_name,value,label,orderingNumber";
+    this.service.getDropdownOptions(fields, 'dataTables__id=' + this.dataTableId).subscribe((result) => {
+      if (result.length > 0) {
+        this.dropDown = true;
+        this.dropDownOptions = result.sort((a, b) => a.orderingNumber - b.orderingNumber);
+      }
+    });
   }
 
   reloadDataTable(event) {
@@ -433,6 +448,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             }
           } 
           this.dataTableTitle = result.name;
+          this.dataTableDisplayName = result.displayName;
           this.columns = result.columns;
           this.hoverIcons = result.hoverIcons;
           this.isCheckable = result.isCheckBox;

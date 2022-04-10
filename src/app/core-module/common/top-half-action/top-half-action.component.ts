@@ -67,7 +67,7 @@ export class TopHalfActionComponent implements OnInit {
           this.topHalfActionsConfig = config[0];
           config.forEach(action => {
             if (action?.meta?.dropDownFields) {
-              this.api.getDropdownOptions(action.meta['dropDownFields'], action.key + '_' + action.name).subscribe(ele => {
+              this.api.getDropdownOptions(action.meta['dropDownFields'], 'uiElement__name='+ action.key + '_' + action.name).subscribe(ele => {
                 if (ele.length > 0) {
                   ele[0]['formName'] = action.formName;
                   this.topHalfActions.push(ele[0]);
