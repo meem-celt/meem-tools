@@ -20,7 +20,6 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { GoalDetailComponent } from './goal-detail/goal-detail.component';
 import { GoalDeliveryStatusComponent } from './goal-detail/goal-delivery-status/goal-delivery-status.component';
-import { GoalSummaryComponent } from './goal-detail/goal-summary/goal-summary.component';
 import { OverallComponent } from './lead-summary/revenue/overall/overall.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
 import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
@@ -55,7 +54,6 @@ import { ApprovalButtonComponent } from './common/top-half-action/approval-butto
     LineItemDetailComponent,
     GoalDetailComponent,
     GoalDeliveryStatusComponent,
-    GoalSummaryComponent,
     OverallComponent,
     CampaignDetailComponent,
     LeadGoalPaneComponent,
@@ -90,7 +88,6 @@ import { ApprovalButtonComponent } from './common/top-half-action/approval-butto
   exports: [
     LeadGoalPaneComponent,
     LeadLIPaneComponent,
-    GoalSummaryComponent,
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
