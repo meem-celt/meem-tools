@@ -24,7 +24,6 @@ export class ErrorsComponent implements OnInit {
   }
 
   toggleChevron(i: number, event: boolean) {
-    console.log(event);
     this.isErrorStateOpen[i] = event;
   }
 }

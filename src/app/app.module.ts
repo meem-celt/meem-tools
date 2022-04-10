@@ -49,7 +49,6 @@ import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
-import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
@@ -111,7 +110,6 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     ModalModule.forRoot(),
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
-    DialogBoxModule,
     CommonPaneModule,
     BulkWizardModule,
     CoreModule,
