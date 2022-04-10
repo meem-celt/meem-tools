@@ -343,24 +343,22 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getData(page_name) {
-    if (page_name) {
-      this.service.getTabConfiguration(page_name).subscribe((result: any) => {
-        if (result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
-          this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
+    this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+      if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
+        this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
+      }
+      if (this.leadType) {
+        let customConfigTypes = (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
+        if (customConfigTypes.includes(this.leadType)) {
+          this.getData(result[0]['meta']['customTabConfigName']);
+          return;
         }
-        if (this.leadType) {
-          let customConfigTypes = (result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
-          if (customConfigTypes.includes(this.leadType)) {
-            this.getData(result[0]['meta']['customTabConfigName']);
-            return;
-          }
-        }
-        this.rowCount = {};
-        this.dynamicTabData = [];
-        this.result = result;
-        this.getTabContainerWidth();
-      });
-    }
+      }
+      this.rowCount = {};
+      this.dynamicTabData = [];
+      this.result = result;
+      this.getTabContainerWidth();
+    });
   }
 
   toggleView(event) {
