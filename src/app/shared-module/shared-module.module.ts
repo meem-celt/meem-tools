@@ -1,6 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule } from '@angular/forms';
+import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
 import { TreeModule } from '@circlon/angular-tree-component';
@@ -34,7 +34,6 @@ import { ColumnSelectionComponent } from './datatable/column-selection/column-se
 import { DownloadJSONComponent } from './datatable/download-json/download-json.component';
 
 import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
-import { FormsModule } from '@angular/forms';
 import { TabsComponent } from './tabs/tabs.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
@@ -93,7 +92,6 @@ import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
 import { WizardComponent } from '../wizard-module/wizard/wizard.component';
-import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
 import { WizardTabComponent } from '../wizard-module/wizard/wizard-tab/wizard-tab.component';
 import { WizardSummaryPaneComponent } from '../wizard-module/wizard/wizard-summary-pane/wizard-summary-pane.component';
 import { WizardFormPaneComponent } from '../wizard-module/wizard/wizard-form-pane/wizard-form-pane.component';
@@ -134,10 +132,8 @@ import { ClientNameConventionService } from '../_services/clientNameConvention.s
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
 import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
-import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
 import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
 import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
-import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
 import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
@@ -176,6 +172,7 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 import { ParentComponent } from './parent/parent.component';
+import { TargetingSummaryComponent } from './targeting-summary/targeting-summary.component';
 
 @NgModule({
   declarations: [
@@ -213,7 +210,6 @@ import { ParentComponent } from './parent/parent.component';
     KeyValueComponent,
     RadioComponent,
     DayPartComponent,
-    TopHalfActionComponent,
     BreadcrumbCollapseDirective,
     MultiSelectCheckboxOptionsComponent,
     D3RevenueGraphComponent,
@@ -294,11 +290,9 @@ import { ParentComponent } from './parent/parent.component';
     ClientNameConventionPipe,
     DummyTabComponent,
     DatatableGenericFormComponent,
-    TopHalfButtonComponent,
     ClientNameConventionPipe,
     InputLabelComponent,
     ErrorStateComponent,
-    ApprovalButtonComponent,
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
@@ -331,7 +325,8 @@ import { ParentComponent } from './parent/parent.component';
     ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe,
-    ParentComponent
+    ParentComponent,
+    TargetingSummaryComponent
   ],
   imports: [
     CommonModule,
@@ -392,13 +387,10 @@ import { ParentComponent } from './parent/parent.component';
     TypeIconPipe,
     CommonTextFormatComponent,
     RevenueReconciledComponent,
-    TypeIconPipe,
     DictToArrayPipe,
     LeadMetadataComponent,
-    TopHalfActionComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
-    ApprovalButtonComponent,
     TicketPaneComponent,
     TicketTimelineComponent,
     TicketSummaryPaneComponent,
@@ -419,8 +411,8 @@ import { ParentComponent } from './parent/parent.component';
     CreativesFooterComponent,
     CreativesEmptyStateComponent,
     FormatDatePipe,
-    FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    TargetingSummaryComponent
   ],
   providers: [
     FormatNumberPipe,
