@@ -1,10 +1,11 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, AfterViewChecked } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, AfterViewChecked, ChangeDetectionStrategy } from '@angular/core';
 import { ChartType } from 'ng-chartist';
 
 @Component({
   selector: 'app-programmatic-dashboard',
   templateUrl: './programmatic-dashboard.component.html',
-  styleUrls: ['./programmatic-dashboard.component.scss']
+  styleUrls: ['./programmatic-dashboard.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class ProgrammaticDashboardComponent implements OnInit,AfterViewChecked {
   lineGraph = true;

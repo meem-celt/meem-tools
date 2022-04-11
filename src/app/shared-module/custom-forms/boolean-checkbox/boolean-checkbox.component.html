@@ -1,9 +1,4 @@
-<div [formGroup]="form" class="form-group">
-  <label [attr.for]="fields.key" class="text-uppercase ts6">
-    <div class="d-flex align-items-center">{{ fields.label }}<span class="px-1 danger-color"
-        *ngIf="fields.showIsRequired">*</span></div>
-    <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-  </label>
+<div [formGroup]="form">
   <div class="custom-control custom-checkbox mb-2 d-flex">
     <input [formControlName]="fields.key" class="custom-control-input cursor" type="checkbox" [id]="fields.key"
       (change)="setValue()" [checked]="selected">
@@ -12,5 +7,4 @@
       {{fields.label}}
     </label>
   </div>
-  <app-error-state [fields]="fields" [form]="form"></app-error-state>
 </div>

@@ -1,0 +1,15 @@
+@import "voiro-color";
+
+::ng-deep .bs-tooltip-top {
+  max-width: 50%;
+}
+
+label {
+  &.light {
+    color: $slate-gray-title;
+  }
+
+  &.dark {
+    color: $pale-white-background-color;
+  }
+}

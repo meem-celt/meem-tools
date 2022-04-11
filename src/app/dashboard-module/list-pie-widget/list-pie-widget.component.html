@@ -38,7 +38,7 @@
     </div>
     <!-- Transitional Loader -->
     <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
-        <app-dashboard-loader></app-dashboard-loader>
+        <dashboard-loader></dashboard-loader>
     </div>
     <div class="loadingAnim" *ngIf="(config['view'] != 'both' || !PieGraph) && resultArrived">
         <div #scroller class="scroller" *ngIf="data && data.length !== 0" (scroll)="scroll()">
