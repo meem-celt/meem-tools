@@ -11,275 +11,15 @@ export class CreativesService {
 
     constructor(private service: ApiService) { }
 
-    submitCreatives(files: any[], advertiser: string, brand: string, adserver: string): [Observable<any>, number] {
+    submitCreatives(files: any[], config: any): [Observable<any>, number] {
         let observableBatch: Observable<any>[] = [];
-        files = files.filter(file => (files['isImport'] && file['isSelected']) || !files['isImport']);
 
-        if (adserver == 'Repository') {
-            for (let file of files) {
-                let creativeData = {
-                    name: file?.name,
-                    type: file?.type.id,
-                    advertiser: file?.advertiser?.id,
-                    brand: file?.brand?.id,
-                    size: file?.fileSize,
-                    clickThroughUrl: file?.clickThroughUrl,
-                    vast_uri: file?.vast_uri,
-                    created_by: JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
-                    trackers: [],
-                };
+        for (let file of files) {
+            let importCreateObservableBatch: Observable<any>[] = [];
+            importCreateObservableBatch.push(this.importCreateSwitch(config['submit']['add'], file));
 
-                let trackerObservableBatch: Observable<any>[] = [];
-
-                if (file?.trackers?.length) {
-                    for (let tracker of file.trackers) {
-                        let obj = {
-                            event: tracker['event']['id'],
-                            url: tracker['url']
-                        };
-                        if (tracker['id']) {
-                            trackerObservableBatch.push(this.service.patchCreativeTracker(obj, tracker['id']));
-                        } else {
-                            trackerObservableBatch.push(this.service.createCreativeTracker(obj));
-                        }
-                    }
-                }
-
-                observableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([]), switchMap(result => {
-                    if (result) {
-                        creativeData['trackers'] = result.filter((tracker: any) => tracker.id).map((tracker: any) => tracker.id);
-                    }
-
-                    if (!(file?.type?.key === 'image' || file?.type?.key === 'video') || file.file?.id) {
-                        return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
-                    }
-
-                    let form = new FormData();
-                    form.append('file', file.file);
-                    return this.service.createCreativeAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
-                        creativeData['file'] = result['id'];
-                        return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
-                    }));
-                })));
-            }
-        } else if (adserver == 'Invidi') {
-            for (let file of files) {
-                let importCreateObservableBatch: Observable<any>[] = [];
-                let adData = {
-                    name: file?.name,
-                    enabled: file?.enabled,
-                    vpDevices: file?.vpDevices ? file.vpDevices : [],
-                    campaignAdTarget: file?.campaignAdTarget,
-                    adOptions: file?.adOptions ? file.adOptions : [],
-                    adFormat: file?.adFormat ? file.adFormat.id : [],
-                };
-                importCreateObservableBatch.push((file['id'] ? this.service.patchAd(adData, file['id']) : this.service.createAd(adData)).pipe(catchError(error => this.error(error)), switchMap(result => {
-                    let trackerObservableBatch: Observable<any>[] = [];
-                    if (file?.trackers?.length) {
-                        for (let tracker of file.trackers) {
-                            let obj = {
-                                event: tracker['event']['id'],
-                                url: tracker['url'],
-                                omsAd: result['id']
-                            };
-                            if (tracker['id']) {
-                                trackerObservableBatch.push(this.service.patchVPOMSAdTracker(obj, tracker['id']));
-                            } else {
-                                trackerObservableBatch.push(this.service.createVPOMSAdTracker(obj));
-                            }
-                        }
-                    }
-                    let nextObservableBatch: Observable<any>[] = [];
-                    nextObservableBatch.push(forkJoin(trackerObservableBatch));
-
-                    let creativeData = {
-                        omsAd: result['id'],
-                        clickDestinationUri: (file['isImport'] ? file['clickThroughUrl'] : file['clickDestinationUri']),
-                        insertionPoint: file['insertionPoint']
-                    };
-
-                    if (file?.type?.key === 'image' || file?.type?.key === 'video') {
-                        Object.assign(creativeData, {
-                            type: 'standard',
-                            asset: file['asset'] ? file['asset']['id'] : null
-                        });
-                    } else if (file?.type?.key === 'Placeholder') {
-                        Object.assign(creativeData, {
-                            type: 'spotPlaceholder'
-                        });
-                    } else if (file?.type?.key === 'videoVastURL') {
-                        Object.assign(creativeData, {
-                            type: 'thirdparty',
-                            vastUri: file['vast_uri'],
-                            vpaidStrict: file['vpaidStrict'],
-                            vpaidCountdown: file['vpaidCountdown']
-                        });
-                    }
-
-                    if (!(file?.type?.key === 'image' || file?.type?.key === 'video') || file.file?.id) {
-                        nextObservableBatch.push((file['id'] ? this.service.patchVPCreative(creativeData, file['id']) : this.service.createVPCreative(creativeData)).pipe(catchError(error => this.error(error))));
-                    }
-
-                    let form = new FormData();
-                    form.append('file', file.file);
-                    nextObservableBatch.push(this.service.createVPAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
-                        creativeData['asset'] = result['id'];
-                        return (file['id'] ? this.service.patchVPCreative(creativeData, file['id']) : this.service.createVPCreative(creativeData)).pipe(catchError(error => this.error(error)));
-                    })));
-
-                    return forkJoin(nextObservableBatch);
-                })));
-
-                if (!file['isImport'] && !file['id']) {
-                    let creativeData = {
-                        name: file?.name,
-                        type: file?.type.id,
-                        advertiser: advertiser,
-                        brand: brand,
-                        size: file?.fileSize,
-                        clickThroughUrl: file?.clickDestinationUri,
-                        vast_uri: file?.vast_uri,
-                        created_by: JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
-                        trackers: [],
-                    };
-    
-                    let trackerObservableBatch: Observable<any>[] = [];
-    
-                    if (file?.trackers?.length) {
-                        for (let tracker of file.trackers) {
-                            let obj = {
-                                event: tracker['event']['id'],
-                                url: tracker['url']
-                            };
-                            if (tracker['id']) {
-                                trackerObservableBatch.push(this.service.patchCreativeTracker(obj, tracker['id']));
-                            } else {
-                                trackerObservableBatch.push(this.service.createCreativeTracker(obj));
-                            }
-                        }
-                    }
-    
-                    importCreateObservableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([]), switchMap(result => {
-                        if (result) {
-                            creativeData['trackers'] = result.filter((tracker: any) => tracker.id).map((tracker: any) => tracker.id);
-                        }
-    
-                        if (!(file?.type?.key === 'image' || file?.type?.key === 'video') || file.file?.id) {
-                            return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
-                        }
-    
-                        let form = new FormData();
-                        form.append('file', file.file);
-                        return this.service.createCreativeAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
-                            creativeData['file'] = result['id'];
-                            return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
-                        }));
-                    })));
-                }
-
-                observableBatch.push(forkJoin(importCreateObservableBatch));
-            }
-        } else if (adserver == 'DFP') {
-            for (let file of files) {
-                let importCreateObservableBatch: Observable<any>[] = [];
-                let creativeData = {
-                    name: file?.name,
-                    advertiser: advertiser,
-                    size: file?.size,
-                    appliedLabels: file?.appliedLabels,
-                    creativeType: file?.type.id,
-                    previewUrl: file?.previewUrl
-                };
-                let url: string;
-                let id: string;
-
-                if (file?.type?.key === 'image') {
-                    Object.assign(creativeData, {
-                        destinationUrl: file?.destinationUrl,
-                        destinationUrlType: file?.destinationUrlType,
-                        creativeFile: file?.file,
-                        thirdPartyImpressionUrl: file?.trackers
-                    });
-                    url = '/creatives/dfp_image_creative/';
-                    id = file?.imageCreative;
-                } else if (file?.type?.key === 'videoVastURL') {
-                    Object.assign(creativeData, {
-                        vastXmlUrl: file?.vast_uri,
-                        vastPreviewUrl: file?.vastPreviewUrl,
-                        vastRedirectType: file?.vastRedirectType,
-                        duration: file?.duration,
-                        trackingUrls: file?.trackers
-                    });
-                    url = '/creatives/dfp_vast_creative/';
-                    id = file?.vastRedirectCreative;
-                }
-
-                importCreateObservableBatch.push((id ? this.service.patchBaseURL(url, id, creativeData) : this.service.postBaseURL(url, creativeData)).pipe(catchError(error => this.error(error))).pipe(switchMap(result => {
-                    let associationData = {
-                        campaignAdTarget: file['campaignAdTarget'],
-                        sizes: file['sizes'],
-                        manualCreativeRotationWeight: file['manualCreativeRotationWeight']
-                    };
-                    if (file?.type?.key === 'image') {
-                        Object.assign(associationData, {
-                            imageCreative: result['id']
-                        });
-                    } else if (file?.type?.key === 'videoVastURL') {
-                        Object.assign(associationData, {
-                            vastRedirectCreative: result['id']
-                        });
-                    }
-                    return (file['id'] ? this.service.patchBaseURL('/creatives/goal_creative_association/', file['id'], associationData) : this.service.postBaseURL('/creatives/goal_creative_association/', associationData));
-                })));
-
-                if (!file['isImport'] && !file['id']) {
-                    let creativeData = {
-                        name: file?.name,
-                        type: file?.type.id,
-                        advertiser: advertiser,
-                        brand: brand,
-                        size: file?.fileSize,
-                        clickThroughUrl: file?.destinationUrl,
-                        vast_uri: file?.vast_uri,
-                        created_by: JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
-                        trackers: [],
-                    };
-    
-                    let trackerObservableBatch: Observable<any>[] = [];
-    
-                    if (file?.trackers?.length) {
-                        for (let tracker of file.trackers) {
-                            let obj = {
-                                event: tracker['event']['id'],
-                                url: tracker['url']
-                            };
-                            if (tracker['id']) {
-                                trackerObservableBatch.push(this.service.patchCreativeTracker(obj, tracker['id']));
-                            } else {
-                                trackerObservableBatch.push(this.service.createCreativeTracker(obj));
-                            }
-                        }
-                    }
-    
-                    importCreateObservableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([]), switchMap(result => {
-                        if (result) {
-                            creativeData['trackers'] = result.filter((tracker: any) => tracker.id).map((tracker: any) => tracker.id);
-                        }
-    
-                        if (!(file?.type?.key === 'image' || file?.type?.key === 'video') || file.file?.id) {
-                            return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
-                        }
-    
-                        let form = new FormData();
-                        form.append('file', file.file);
-                        return this.service.createCreativeAsset(form).pipe(catchError(error => this.error(error)), switchMap(result => {
-                            creativeData['file'] = result['id'];
-                            return (file['id'] ? this.service.patchCreatives(creativeData, file['id']) : this.service.createCreatives(creativeData)).pipe(catchError(error => this.error(error)));
-                        }));
-                    })));
-                }
-
-                observableBatch.push(forkJoin(importCreateObservableBatch));
+            if (config['submit']['import'] && !file['isImport'] && !file['id']) {
+                importCreateObservableBatch.push(this.importCreateSwitch(config['submit']['import'], file));
             }
         }
 
@@ -289,5 +29,94 @@ export class CreativesService {
     error(error: any) {
         this.errorFiles++;
         return of(error);
+    }
+
+    setData(data: any, format: any, response?: any) {
+        let returnData = {};
+
+        if (format) {
+            let keys = Object.keys(format['data']);
+
+            for (let i = 0; i < keys.length; i++) {
+                this.setEachValue(returnData, data, format['data'][keys[i]], keys[i]);
+            }
+
+            if (response && format['includeTrackers']) {
+                returnData['trackers'] = response.filter((tracker: any) => tracker.id).map((tracker: any) => tracker.id);
+            }
+        }
+
+        return returnData;
+    }
+
+    setEachValue(returnData: any, data: any, key: string, newKey: string) {
+        if (key.includes('_')) {
+            let keys = key.split('_');
+            keys.forEach(element => {
+                returnData[newKey] = returnData[newKey] ? (returnData[newKey][element] ? returnData[newKey][element] : returnData[newKey]) : data[element];
+            });
+        } else {
+            returnData[newKey] = data[key];
+        }
+    }
+
+    apiSwitch(id: string, config: any, data: any) {
+        let url = config['url'];
+
+        if (config) {
+            return (id ? this.service.patchBaseURL(url, id, data) : this.service.postBaseURL(url, data));
+        } else {
+            return of();
+        }
+    }
+
+    importCreateSwitch(config: any, file: any) {
+        let adData = this.setData(file, config['ad']);
+        let adApi = this.apiSwitch(file['id'], config['ad'], adData);
+        
+        return adApi.pipe(catchError(error => this.error(error)), switchMap(result => {
+            let trackerObservableBatch: Observable<any>[] = [];
+
+            if (file?.trackers?.length) {
+                for (let tracker of file.trackers) {
+                    let trackerData = this.setData(tracker, config['tracker']['data'], result);
+                    trackerObservableBatch.push(this.apiSwitch(file['id'], config['tracker'], trackerData));
+                }
+            }
+
+            if (config['creative']['parallel']) {
+                let nextObservableBatch: Observable<any>[] = [];
+                nextObservableBatch.push(forkJoin(trackerObservableBatch));
+                let creativeData = this.setData(file, config['creative'], result);
+                let creativeApi = this.apiSwitch(file['id'], config['creative'], creativeData);
+
+                if (!config['file']['types'].includes(file.type.key) || file.file?.id) {
+                    nextObservableBatch.push(creativeApi.pipe(catchError(error => this.error(error))));
+                }
+
+                let form = new FormData();
+                form.append('file', file.file);
+                nextObservableBatch.push(this.apiSwitch('', config['file'], form).pipe(catchError(error => this.error(error)), switchMap(result => {
+                    creativeData[config['file']['key']] = result['id'];
+                    return creativeApi.pipe(catchError(error => this.error(error)));
+                })));
+            } else {
+                return forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([]), switchMap(result => {
+                    let creativeData = this.setData(file, config['creative'], result);
+                    let creativeApi = this.apiSwitch(file['id'], config['creative'], creativeData);
+
+                    if (!config['file']['types'].includes(file.type.key) || file.file?.id) {
+                        return creativeApi.pipe(catchError(error => this.error(error)));
+                    }
+
+                    let form = new FormData();
+                    form.append('file', file.file);
+                    return this.apiSwitch('', config['file'], form).pipe(catchError(error => this.error(error)), switchMap(result => {
+                        creativeData[config['file']['key']] = result['id'];
+                        return creativeApi.pipe(catchError(error => this.error(error)));
+                    }));
+                }));
+            }
+        }));
     }
 }

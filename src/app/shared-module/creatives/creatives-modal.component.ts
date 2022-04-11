@@ -40,6 +40,7 @@ export class CreativesModalComponent {
   submit = 0;
   functionName: string;
   functionParam: any;
+  config: any;
 
   constructor(
     private service: ApiService,
@@ -55,7 +56,6 @@ export class CreativesModalComponent {
     if (!this.isDatatable) {
       document.querySelector("body").style.overflow = "hidden";
     }
-    document.querySelector("body").style.overflow = "hidden";
     this.adserver = this.name.replace('creatives', '');
     if (this.adserver == 'Invidi') {
       this.url = 'core/ad/';
@@ -97,6 +97,7 @@ export class CreativesModalComponent {
           image: this.tabConfig['meta']['creativeFileFormats']['image'],
           video: this.tabConfig['meta']['creativeFileFormats']['video']
         };
+        this.config = this.tabConfig['meta'];
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
             this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
@@ -144,7 +145,11 @@ export class CreativesModalComponent {
       'enabled': true,
       'name': `Creative${this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport'])).length}`,
       'isImport': false,
-      'isValid': (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false])
+      'isValid': (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false]),
+      'campaignAdTarget': this.urlId,
+      'created_by': JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
+      'advertiser': this.advertiser,
+      'brand': this.brand
     };
     let creativeType = '';
 
@@ -210,7 +215,7 @@ export class CreativesModalComponent {
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: true });
     }
-    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files, this.advertiser, this.brand, this.adserver);
+    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files.filter(el => !el['isImport'] || el['isSelected']), this.config);
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
       let successFiles = this.files.length - errorFiles;
@@ -237,6 +242,13 @@ export class CreativesModalComponent {
       file['isSelected'] = (this.id ? true : false);
       Object.assign(file, ad);
       file['trackers'] = file['trackers'].map((el: any) => { return { event: el.event, id: el.id, url: el.url } });
+      file['campaignAdTarget'] = this.urlId ? this.urlId : '';
+      if (!file['advertiser']) {
+        file['advertiser'] = this.advertiser;
+      }
+      if (!file['brand']) {
+        file['brand'] = this.brand;
+      }
       this.files.push(file);
     }
     this.activeFileIndex = 0;
@@ -262,6 +274,8 @@ export class CreativesModalComponent {
         file['name'] = ad.name;
         file['is_pushed_to_adserver'] = ad.is_pushed_to_adserver;
         file['isValid'] = [true, true, true];
+        file['advertiser'] = this.advertiser;
+        file['brand'] = this.brand;
 
         if (creative) {
           file['creativeId'] = creative.id;
