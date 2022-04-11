@@ -136,7 +136,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
             ]
           });
         } else {
-          this.utilService.setToast("The Lead has to be closed for the IO Number to be generated.", "error");
+          this.utilService.setToast("The Lead has to be closed for the I/O Number to be generated.", "error");
         }
       }
     }
