@@ -54,17 +54,21 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
     this.addParamsInURlByKey();
-    if (this.form && !this.form['isEditForm']) {
+    if (this.form) {
       setTimeout(() => {
-        const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
-        value().then(data => {
-          if(data) {
-            if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
-              this.form.controls[this.fields.key].setValue(data);
-              this.setValueOnChange();
+        if(!this.form['isEditForm']) {
+          const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+          value().then(data => {
+            if(data) {
+              if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+                this.form.controls[this.fields.key].setValue(data);
+                this.setValueOnChange();
+              }
             }
-          }
-        });
+          });
+        } else {
+          this.setMandatoryBasedOnFieldData();
+        }
       }, 1000);
     }
     this.form.controls[this.fields.key]
@@ -791,6 +795,20 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         }
       });
+    }
+  }
+
+  setMandatoryBasedOnFieldData() {
+    if (this.fields.metaData && this.fields.metaData['setMandatoryBasedOnFieldData']) {
+      const lookUpKey = this.fields.metaData['setMandatoryBasedOnFieldData']['lookUpKey'];
+      if(lookUpKey && this.form && this.form.controls && this.form.controls[lookUpKey] && this.form['isEditForm']) {
+        const val = this.form.controls[lookUpKey].value;
+        if (val) {
+          this.form.controls[this.fields.key].setErrors({ 'required': true });
+          this.fields['showIsRequired'] = true;
+          this.fields['required'] = true;
+        }
+      }
     }
   }
 }
