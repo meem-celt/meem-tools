@@ -3,7 +3,6 @@ import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 @Component({
   selector: 'creatives-list',
   templateUrl: './creatives-list.component.html',
@@ -50,8 +49,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
 
   constructor(
     public creativesService: CreativesService,
-    private dataShare: DataShareService,
-    private utilService: UtilsService
+    private dataShare: DataShareService
   ) { }
 
   ngOnInit(): void {
@@ -63,25 +61,8 @@ export class CreativesListComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.files && changes.files.currentValue !== undefined) {
       this.files = changes.files.currentValue;
-      // this.files.forEach((file, index) => {
-      //   if (file.type === 'file') {
-      //     if (this.utilService.isFileExtensionMatching(file.file.name, this.creativeFileFormats.image)) {
-      //       this.getImageDimensions(file.file, index);
-      //     }
-      //   }
-      // })
     }
   }
-
-  // getImageDimensions(file, index) {
-  //   if (this.utilService.isFileExtensionMatching(file.name, this.creativeFileFormats.image)) {
-  //     let img = new Image();
-  //     img.src = window.URL.createObjectURL(file);
-  //     img.onload = () => {
-  //       this.files[index]['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
-  //     }
-  //   }
-  // }
 
   setActiveFileIndex(index: number) {
     this.fileIndexChanged.emit(index);
@@ -121,7 +102,15 @@ export class CreativesListComponent implements OnInit, OnChanges {
     } else if (file['type']['key'] == 'video') {
       file['dimensions'] = event.target.videoWidth + ' x ' + event.target.videoHeight;
     }
-    file['fileFormat'] = file.file?.name ? file.file.name.slice(file.file.name.lastIndexOf('.') + 1, file.file.name.length) : '';
+    let file_name = '';
+    if (file.file?.name) {
+      file_name = file.file.name;
+    } else if (file.file_name) {
+      file_name = file.file_name;
+    }
+    if (file_name) {
+      file['fileFormat'] = file_name.slice(file_name.lastIndexOf('.') + 1, file_name.length);
+    }
   }
 
   get searchEmpty(): boolean {

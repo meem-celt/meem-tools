@@ -215,7 +215,7 @@ export class CreativesModalComponent {
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: true });
     }
-    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files.filter(el => !el['isImport'] || el['isSelected']), this.config);
+    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files.filter(el => !el['isImport'] || el['isSelected']), this.adserver, this.config);
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
       let successFiles = this.files.length - errorFiles;
@@ -233,7 +233,7 @@ export class CreativesModalComponent {
     });
   }
 
-  async loadRepositoryCreatives(ads: any[]) {
+  loadRepositoryCreatives(ads: any[]) {
     this.files = [];
     for (let ad of ads) {
       let file = {};
@@ -242,7 +242,7 @@ export class CreativesModalComponent {
       file['isSelected'] = (this.id ? true : false);
       Object.assign(file, ad);
       file['trackers'] = file['trackers'].map((el: any) => { return { event: el.event, id: el.id, url: el.url } });
-      file['campaignAdTarget'] = this.urlId ? this.urlId : '';
+      file['campaignAdTarget'] = this.urlId;
       if (!file['advertiser']) {
         file['advertiser'] = this.advertiser;
       }
@@ -267,50 +267,18 @@ export class CreativesModalComponent {
         let creative = creativeResult.results[0];
         let trackers = trackersResult.results;
         let fileTrackers = [];
-        let file = {};
-
-        file['enabled'] = ad.enabled;
-        file['id'] = ad.id;
-        file['name'] = ad.name;
-        file['is_pushed_to_adserver'] = ad.is_pushed_to_adserver;
-        file['isValid'] = [true, true, true];
-        file['advertiser'] = this.advertiser;
-        file['brand'] = this.brand;
-
-        if (creative) {
-          file['creativeId'] = creative.id;
-          switch (creative.type) {
-            case 'standard':
-              file['type'] = 'Standard';
-              break;
-            case 'thirdparty':
-              file['type'] = 'Third-Party Ad';
-              break;
-            case 'spotPlaceholder':
-              file['type'] = 'Placeholder';
-              break;
-          }
-        }
+        let file = this.creativesService.setData(ad, this.config['ad'], creativeResult);
 
         for (let tracker of trackers) {
-          let newTracker = {};
-          newTracker['event'] = tracker.event;
-          newTracker['url'] = tracker.url;
-          newTracker['id'] = tracker.id;
+          let newTracker = this.creativesService.setData(tracker, this.config['tracker']);
           fileTrackers.push(newTracker);
         }
         
         file['trackers'] = fileTrackers;
-
-        if (file['type']) {
-          if (file['type'] === 'standard') {
-            await this.service.getVPAsset(creative.asset['id']).toPromise().then(result => {
-              file['creativeFile'] = result['creativeFile'];
-            });
-          }
-        } else {
-          file['type'] = 'Placeholder';
-        }
+        file['advertiser'] = this.advertiser;
+        file['brand'] = this.brand;
+        file['campaignAdTarget'] = this.urlId;
+        Object.assign(file, this.creativesService.setData(ad, this.config['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder']));
         
         this.files.push(file);
       })));

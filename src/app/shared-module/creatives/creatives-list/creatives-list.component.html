@@ -52,11 +52,11 @@
                             </div>
                         </div>
                         <div class="t-10 cg-color">
-                            <span *ngIf="file['isValid'].includes(false)">
+                            <span *ngIf="file['isValid'].includes(false) && (file['isSelected'] || !file['isImport'])">
                                 <span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>
                                 Details Incomplete
                             </span>
-                            <span *ngIf="!file['isValid'].includes(false)">
+                            <span *ngIf="!file['isValid'].includes(false) && (file['isSelected'] || !file['isImport'])">
                                 <span class="ic-10 icon2-check mr-1 badge-complete"></span>
                                 Details Complete
                             </span>

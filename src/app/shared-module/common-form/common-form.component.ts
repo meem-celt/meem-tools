@@ -490,6 +490,10 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
+  subTitlePosition(key: string) {
+    return this.formFieldOrderingState.find(el => el.key == key)?.orderingNumber === this.subTitle.position;
+  }
+
   ngOnDestroy() {
     if (this.formValidSubscription) {
       this.formValidSubscription.unsubscribe();
