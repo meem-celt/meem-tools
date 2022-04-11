@@ -10,10 +10,11 @@ export class DashboardDropdownComponent implements OnInit {
   @Input() public dropdownOptions = [];
   @Input() public dashboardLarge: boolean = false;
   @Input() public defaultOption = {'label': ''};
+  @Input() public customClass: any;
   @Output() public optionChanged = new EventEmitter<{}>();
   @Input() public disabled: boolean = false;
   @Input() public count: number;
-  
+  @Input() public lightBackground: boolean;
   public isExpanded: boolean = false;
 
   selectedOption = {};

@@ -1,5 +1,5 @@
 
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -17,12 +17,13 @@ import { toDate, startOfYear, isSameYear } from 'date-fns';
 import * as ChartistHTMLLabels from 'chartist-plugin-htmllabels';
 import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../_services/mixpanel.service';
-import { DashboardUtilService } from '../dashboard-util.service';
+import { DashboardUtilService } from '../../_services/dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-chart-bar',
   templateUrl: './revenue-chart-bar.component.html',
-  styleUrls: ['./revenue-chart-bar.component.scss']
+  styleUrls: ['./revenue-chart-bar.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueChartBarComponent implements OnInit {
 
@@ -35,7 +36,7 @@ export class RevenueChartBarComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'booked_revenue' },
+    { label: 'In-System Booked', value: 'booked_revenue' },
     { label: 'Net Delivered', value: 'delivered_revenue' },
     { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
@@ -519,10 +520,10 @@ export class RevenueChartBarComponent implements OnInit {
         }
         this.resultArrived = true;
         this.initialLoad = true;
-        this.cdr.detectChanges();
       }
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
+      this.cdr.detectChanges();
     })
   }
 

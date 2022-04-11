@@ -32,10 +32,8 @@ export class AppComponent {
   errorMessage;
   historyButtonToggle = false;
   commonSidePaneToggle = false;
-  paneType: string;
-  paneID: string;
-  paneData;
-  paneClass: boolean;
+  paneData: any;
+  expandSidePane: boolean;
   
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -53,9 +51,6 @@ export class AppComponent {
         if (this.commonSidePaneToggle) {
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
         }
-        if(this.historyButtonToggle) {
-          this.dataShare.toggleHistoryPane({ 'isOpened': false, 'activeURL': this.router.url });
-        }
       }
       if (event instanceof NavigationEnd) {
         if (event.id === 1 && event.url === event.urlAfterRedirects) {
@@ -70,6 +65,13 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.callFCMService();
+        }
+        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (event['url'].includes('/dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
 
         setTimeout(() => {
@@ -133,23 +135,19 @@ export class AppComponent {
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
         document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
-        this.paneClass = result['paneType'] == DatatableConfig.REVENUEPANE;
+        this.expandSidePane = result.hasOwnProperty('expandSidePane')? result['expandSidePane'] :this.getPaneClass(result['paneType']);
         
         if (result['isOpened']) {
-          this.paneType = result['paneType'];
-          this.paneID = result['id'];
           this.paneData = result;
         }
         this.commonSidePaneToggle = result['isOpened'];
       }
     });
-    this.dataShare.getHistoryPane().subscribe(result => {
-      if (result) {
-        this.historyButtonToggle = result['isOpened'];
-      }
-      this.setOverflowStyle(result);
-    });
     this.openTabUsingQueryParams();
+  }
+
+  getPaneClass(paneType) {
+    return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
   }
 
   setOverflowStyle(result) {

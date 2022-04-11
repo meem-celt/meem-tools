@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Http, URLSearchParams } from '@angular/http'
 import { AppConfig } from '../app.config';
 
 import { TodaySummary } from '../core-module/lead-summary/today/todaySummary';
@@ -101,10 +100,10 @@ export class ApiService {
   }
 
   getLeadCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget,content_type_name,content_type_id', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type', { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type,content_type_name,content_type_id', { headers: this.headers });
   }
 
   getLineItemnCountByLeadId(id): Observable<any> {
@@ -237,7 +236,7 @@ export class ApiService {
   }
 
   postBaseURL(url, data) {
-    return this.http.post<any>(this.config.baseUrl + url, data, { headers: this.headers });
+    return this.http.post<any>(this.config.baseUrl + url , data, { headers: this.headers });
   }
 
   postFormDataBaseURL(url, data) {
@@ -261,7 +260,7 @@ export class ApiService {
     for (let key in options) {
       params.set(key, options[key])
     }
-    return Utility.getUrlasciiEnoded(params.toString());
+    return params.toString();
   }
 
   getChannelsAdvertiser(): Observable<any> {
@@ -464,8 +463,8 @@ export class ApiService {
     return this.http.get(this.config.notifications + url, { headers: this.headers });
   }
 
-  getDashboardMetrics(params): Observable<any> {
-    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/', params, { headers: this.headers })
+  getDashboardMetrics(params, filters?: any): Observable<any> {
+    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?' +this.toQueryParams(filters), params, { headers: this.headers })
   }
 
   getFillRateMetrics(params): Observable<any> {
@@ -610,6 +609,14 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/' + '?' + this.toQueryParams(filters), params, { headers: headers, responseType: 'blob' as 'json' });
   }
 
+  postBaseUrlCSV(url, data): Observable<any> {
+    let headers = new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Accept': '*/*'
+    });
+    return this.http.post<any>(this.config.baseUrl + url , data, { headers: headers, responseType: 'blob' as 'json' });
+  }
+
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=true&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
@@ -635,7 +642,7 @@ export class ApiService {
   }
 
   getDocumentsArraySupporting(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,document,documentName,created_date', { headers: this.headers });
+    return this.http.get<any>(this.config.baseUrl + url + id + '&fields=id,name,document,documentName,created_date,source__name', { headers: this.headers });
   }
 
   uploadDocuments(url, params) {
@@ -731,7 +738,7 @@ export class ApiService {
   }
 
   getAllGenericDocs(url, id) {
-    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/', { headers: new HttpHeaders() });
+    return this.http.get<any>(this.config.baseUrl + url + id + '/documents/?depth=1', { headers: new HttpHeaders() });
   }
 
   uploadGenericDocs(url, id, data) {
@@ -790,8 +797,8 @@ export class ApiService {
     return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
   }
   
-  getDashboard(name: string) {
-    return this.http.get(this.config.dashboard + '?name=' + name, { headers: this.headers });
+  getDashboard(params: string) {
+    return this.http.get(this.config.dashboard + '?noPagination=true&' + params, { headers: this.headers });
   }
   
   getLeadApprovalStatus(id,fields) {
@@ -897,5 +904,105 @@ export class ApiService {
 
   getContextualPushHistory(fields) {
     return this.http.get<any>(this.config.bigbrother + 'jobTracker/contextual_push_history/?' + fields , { headers: this.headers });
+  }
+
+  addGenericComment(data: any) {
+    return this.http.post<any>(this.config.genericComments, data, { headers: this.headers });
+  }
+  getSimulationData(data) {
+    return this.http.get<any>(this.config.voodoo + 'forecasting/?id=' + data + '&depth=2&', { headers: this.headers });
+  }
+
+  createSimulation(data) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/', data, { headers: this.headers });
+  }
+
+  getSimulationMetricData(params) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/metrics/', params, { headers: this.headers });
+  }
+
+  getSimulationMetricDataForDownload(params) {
+    let headers = new HttpHeaders({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Accept': '*/*'
+    });
+    return this.http.post<any>(this.config.baseUrl + 'inventory_forecasting/forecasting/metrics/', params, { headers, responseType: 'blob' as 'json' });
+  }
+
+  setSimulationForecastTargeting(id, params) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecast/', params, { headers: this.headers });
+  }
+
+  getSimulationForecastTargeting(id) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/get_forecasts/', { headers: this.headers });
+  }
+
+  getForecastingDimension(fields) {
+    return this.http.get<any>(this.config.voodoo + 'forecastingDimensions/?' + fields , { headers: this.headers });
+  }
+  
+  getAdServer(fields) {
+    return this.http.get<any>(this.config.core + '/adServer/?' + fields , { headers: this.headers });
+  }
+
+  deleteComment(id: string) {
+    return this.http.delete(this.config.genericComments + id + '/', { headers: this.headers });
+  }
+  
+  lineItemMergeAPI(lineItemId, params = {}) {
+    return this.http.get<any>(this.config.lineItem + lineItemId.toString() + '/mergeTargeting/?' + this.toQueryParams(params) , { headers: this.headers });
+  }
+  
+  createCreatives(data): Observable<any> {
+    return this.http.post<any>(this.config.creatives, data, { headers: this.headers });
+  }
+
+  deleteCreative(id): Observable<any> {
+    return this.http.delete<any>(this.config.creatives + id + '/',{ headers: this.headers });
+  }
+
+  patchCreatives(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creatives + id + '/', data, { headers: this.headers });
+  }
+
+  getCreative(url, params = {}): Observable<any> {
+    if (url != '') {
+      url = this.config.creatives + url + '/?';
+    } else {
+      url = this.config.creatives + '?';
+    }
+    return this.http.get<any>(url + this.toQueryParams(params) + '&depth=2', { headers: this.headers });
+  }
+
+  getCreativesMetaDataById(id, params): Observable<any> {
+    return this.http.get<any>(this.config.creatives + id + '/?' + params, { headers: this.headers });
+  }
+
+  getCreativeTypes(): Observable<any> {
+    return this.http.get<any>(this.config.creativeTypes, { headers: this.headers });
+  }
+
+  createCreativeAsset(data): Observable<any> {
+    return this.http.post<any>(this.config.creativeAsset, data, { headers: new HttpHeaders() })
+  }
+
+  patchCreativeAsset(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creativeAsset + id + '/', data, { headers: new HttpHeaders() })
+  }
+
+  getCreativeAsset(id): Observable<any> {
+    return this.http.get<any>(this.config.creativeAsset + id + '/', { headers: new HttpHeaders() })
+  }
+
+  createCreativeTracker(data): Observable<any> {
+    return this.http.post<any>(this.config.creativeTracker, data, { headers: this.headers });
+  }
+
+  patchCreativeTracker(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
+  }
+
+  getMetaData(entityUrl, id, params): Observable<any> {
+    return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
   }
 }

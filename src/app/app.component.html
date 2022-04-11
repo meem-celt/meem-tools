@@ -37,10 +37,6 @@
 
 <app-analytics></app-analytics>
 
-<div class="side-pane" [ngClass]="{ 'side-pane-open': commonSidePaneToggle, 'side-pane-close': !commonSidePaneToggle, 'revenue-pane': paneClass }">
-    <app-common-side-pane *ngIf="commonSidePaneToggle" [paneType]="paneType" [id]="paneID" [data]="paneData"></app-common-side-pane>
-</div>
-
-<div class="side-pane" *ngIf="historyButtonToggle" [ngClass]="historyButtonToggle ? 'revenue-recon-side-pane-open side-pane-open' : 'side-pane-close'">
-    <app-history-pane  *ngIf="historyButtonToggle" appPaneClose></app-history-pane>
+<div class="side-pane" [ngClass]="{ 'side-pane-open': commonSidePaneToggle, 'side-pane-close': !commonSidePaneToggle, 'revenue-pane': expandSidePane }">
+    <app-common-side-pane [expandSidePane]="expandSidePane" *ngIf="commonSidePaneToggle" [paneData]="paneData"></app-common-side-pane>
 </div>

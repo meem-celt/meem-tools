@@ -1,14 +1,14 @@
 <div *ngIf="!data" class="d-flex w-100 align-items-center justify-content-center">Select an {{ name }}</div>
 
-<div *ngIf="data && metaData" class="ml-4" #metaElement>
+<div *ngIf="data && metaData" class="mx-4" #metaElement>
     <div class="d-flex justify-content-start align-items-center my-4" *ngIf="data.server && data.server.name">
         <div class="server-tag sbh-10 d-color bpw-color px-2 py-1">
             {{ data.server.name }} 
         </div>
     </div>
-    <app-meta-data-grid [data_dict]="metaData"></app-meta-data-grid>
+    <app-meta-data-grid *ngIf="componentName && data" [data]="data" [componentName]="componentName"></app-meta-data-grid>
 </div>
-<div class="ml-3" *ngIf="data" [ngStyle]="{'height': 'calc(100% - ' + metaHeight + 'px)'}" >
+<div class="mx-3" *ngIf="data" [ngStyle]="{'height': 'calc(100% - ' + metaHeight + 'px)'}" >
     <div class="pane-tabs">
         <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
           <span class="cursor active">Targeting ({{ targetingCount }})</span>

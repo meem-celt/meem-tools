@@ -96,7 +96,7 @@
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">-</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['source'] && docs[currentDoc]['source']['name'] ? docs[currentDoc]['source']['name'] : '-'}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
                                 </span>
                             </div>
@@ -113,7 +113,7 @@
                         <div *ngIf="docFormGroup !== 'uploadROLeadForm'" class="ml-2 grid-container">
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">-</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['source'] && docs[currentDoc]['source']['name'] ? docs[currentDoc]['source']['name'] : '-'}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
                                 </span>
                             </div>

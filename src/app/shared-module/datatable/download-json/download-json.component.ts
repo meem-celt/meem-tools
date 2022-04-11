@@ -20,6 +20,9 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() title: String;
   @Input() filters;
   @Input() urlId;
+  @Input() simulationData;
+  @Input() currentTab;
+  @Input() externalParams: any;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -135,7 +138,28 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   download() {
-    if (this.downloadForm.valid) {
+    if (this.simulationData && this.downloadForm.valid && this.currentTab &&
+      this.currentTab['meta'] && this.currentTab['meta']['downloadUrl']) {
+      let params = this.currentTab['meta']['downloadUrl'];
+      this.downloadUrl = params['url'];
+      const value = this.downloadForm.value;
+      this.filters['id'] = this.urlId;
+      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+        value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe(res => {
+          this.downloadFile(res);
+          this.modalRef.hide();
+        });
+      return;
+    } else if (this.externalParams) {
+      this.externalParams['report_parameters']['download'] = true;
+      this.service.postBaseUrlCSV(this.downloadUrl, this.externalParams)
+        .subscribe((result) => {
+          this.downloadFile(result);
+        }, error => {
+          this.createForm();
+        })
+      this.cancel();
+    } else if (this.downloadForm.valid) {
       if (!this.isMetrics) {
         if (this.urlId) {
           // get param from url 
@@ -144,27 +168,27 @@ export class DownloadJSONComponent implements OnChanges {
           this.downloadUrl = downloadUrlArr.join('&');
           if (paramString && paramString[0]) {
             let param = paramString[0].split('=')[0];
-            if(param.includes('?')) {
-              param = param.slice(param.indexOf('?')+1, param.length);
+            if (param.includes('?')) {
+              param = param.slice(param.indexOf('?') + 1, param.length);
             }
             this.filters[param] = this.urlId;
           }
         }
-        if (this.downloadUrl.split('?')[1]){
+        if (this.downloadUrl.split('?')[1]) {
           this.datatableURLFilters = "&" + this.downloadUrl.split('?')[1];
         }
         this.downloadUrl = this.downloadUrl.split('?')[0];
-        
+
         const value = this.downloadForm.value;
         this.showSnackBar(value.file_name);
-          this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)+ this.datatableURLFilters).subscribe((result) => {
-              this.downloadFile(result);
-              this.mixPanelDataTableDownloadEvent(true);
-            }, error => {
-              this.mixPanelDataTableDownloadEvent(false);
-              this.createForm();
-            });
+        this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+          value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe((result) => {
+            this.downloadFile(result);
+            this.mixPanelDataTableDownloadEvent(true);
+          }, error => {
+            this.mixPanelDataTableDownloadEvent(false);
+            this.createForm();
+          });
         this.modalRef.hide();
       } else {
         this.downloadUrl = this.downloadUrl.split('?')[0];

@@ -37,7 +37,7 @@ export class TicketDetailComponent implements OnInit {
   metaData: any;
   entityData: any;
   editObject: any;
-  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type&depth=1';
+  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type&depth=1';
 
   /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
@@ -173,6 +173,7 @@ export class TicketDetailComponent implements OnInit {
           }
           this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
           this.ticketDetails['name'] = this.entityData['name'];
+          this.ticketDetails['id'] = this.id;
           this.dataShare.setStickyHeaderTitle({
             'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
             'filterKey': 'id'

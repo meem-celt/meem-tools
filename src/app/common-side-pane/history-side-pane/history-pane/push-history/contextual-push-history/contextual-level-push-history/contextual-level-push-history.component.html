@@ -1,0 +1,47 @@
+<div *ngIf="contextualLevelHistoryData && loaded">
+    <div class="mr-4" *ngIf="contextualLevelHistoryData.tracker_data && contextualLevelHistoryData.tracker_data.length > 0">
+        <app-grid-container [data_dict]="contextualLevelHistoryData.tracker_data"
+            [metaCountDisplay]="contextualLevelHistoryData.tracker_data.length % 2 === 0 ? contextualLevelHistoryData.tracker_data.length : contextualLevelHistoryData.tracker_data.length + 1"></app-grid-container>
+    </div>
+    <div class="contextual-history-scroll pr-4" id="contextual-history-scroll" (scroll)="scroll()">
+        <accordion *ngFor="let data of contextualLevelHistoryData.push_history_data; let i = index;">
+            <accordion-group [isOpen]="isHistoryStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
+                <div accordion-heading>
+                    <div class="row d-flex justify-content-between mx-0">
+                        <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.modified_date | formatTimeDifference }}
+                        </div>
+                        <span class="float-right pull-right mx-0">
+                            <span [ngClass]="isHistoryStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                        </span>
+                    </div>
+                </div>
+                <span *ngIf="data.entity_data && isHistoryStateOpen[i]">
+                    <span
+                        *ngTemplateOutlet="contextualHistory;context:{contextualData: data.entity_data, isStateOpen : isHistoryStateOpen[i], index : i}"></span>
+                </span>
+            </accordion-group>
+            <hr>
+        </accordion>
+        <div *ngIf="contextualLevelHistoryData.push_history_data && contextualLevelHistoryData.push_history_data.length > 0"
+            class="text-center shb-14 text-uppercase blue-haze-color my-4">
+            <span *ngIf="!scrollLoader">End of the List</span>
+            <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;"
+                *ngIf="scrollLoader">
+            </div>
+        </div>
+    </div>
+</div>
+<div *ngIf="!contextualLevelHistoryData && loaded" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
+    History To Be Displayed</div>
+
+<ng-template #contextualHistory let-contextualData="contextualData" let-isStateOpen="isStateOpen" let-index="index">
+    <div *ngIf="accordianLoaded[index]" class="text-center shb-14 text-uppercase blue-haze-color">
+        <div class="spinner-border text-primary position-absolute" role="status"
+            style="width: 2rem; height: 2rem;z-index: 10000;top: 170px;">
+        </div>
+    </div>
+    <span [ngStyle]="{'visibility': !accordianLoaded[index] ? 'visible' : 'hidden'}" id="tabs">
+        <app-tabs [pageName]="'contextualHistory'" [darkBackground]="false" [externalData]="contextualData" [minHeight]="'100px'" [limit]="5"
+            (searchText)="filterSearchTextData($event, index)" (filterParams)="getFilterData($event, index)" [isTabInSidePane]="true"></app-tabs>
+    </span>
+</ng-template>

@@ -4,11 +4,11 @@
     </app-skelton-loader>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
-            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event);"></app-filter>
+            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);"></app-filter>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
-            [urlId] = "urlId">
+            <app-download-json [externalParams]="externalParams" [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
+            [urlId] = "urlId" [simulationData]="simulationData" [currentTab]="currentTab"  >
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
@@ -40,15 +40,17 @@
     <div class="loadingAnim" *ngIf="!loaded">
         <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
     </div>
-    <div class="row" *ngIf='loaded'>
+    <div class="row h-100" *ngIf='loaded'>
         <div class="col loadingAnim">
+            <app-chart-details [currentTab]="currentTab" [externalData]="simulationData" *ngIf="currentTab && currentTab.meta && currentTab.meta['isLegendComponent']"></app-chart-details>
             <ngx-datatable #table 
-            class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
+            [rowClass]="getRowClass" class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
             [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
-            [messages]="{ emptyMessage: emptyMessage }"
-            (select)="onSelect($event)" (click)="createEntity($event)">
+            [messages]="{ emptyMessage: emptyMessage }" [ngClass]="darkBackground ? '' : 'arrow'"
+            (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
+            class="{{ dataTableHeightClass }}">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">

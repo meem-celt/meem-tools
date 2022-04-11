@@ -78,7 +78,7 @@ export class RevenueDrillDownComponent implements OnInit {
       value: 'total_delivered_revenue'
     },
     {
-      label: 'Booked',
+      label: 'In-System Booked',
       isMain: false,
       isBar: false,
       value: 'total_booked_revenue'
@@ -137,7 +137,6 @@ export class RevenueDrillDownComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
   showProgrammaticTables(status) {
@@ -282,9 +281,5 @@ export class RevenueDrillDownComponent implements OnInit {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated('Revenue Drilldown', false, this.startTime, this.endTime);
-  }
-
-  ngOnDestroy() {
-    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
   }
 }

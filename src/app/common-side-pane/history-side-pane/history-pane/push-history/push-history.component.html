@@ -1,0 +1,11 @@
+<app-global-push-history [id]="historyData['id']" [historyData]="historyData" *ngIf="currentHistoryTab === 'globalHistoryTab'"
+    (contextualHistoryEvent)="goToContextualHistoryTab($event)">
+</app-global-push-history>
+<!-- <app-global-view *ngIf="currentHistoryTab === 'globalHistoryTab'" (detailData)="goToContextualHistoryTab($event)"></app-global-view> -->
+<app-contextual-push-history *ngIf="currentHistoryTab === 'contextualHistoryTab'" [historyData]="historyData"
+     (switchToDebulgLogEvent)="goToDebugLogTab($event)">
+</app-contextual-push-history>
+<app-debug-log-message *ngIf="currentHistoryTab === 'debugLogTab'" [debugLogData]="debugLogData" [detailsData]="detailsData"
+    [historyID]="historyData['id']" [data] = "historyData['data']" [historyName]="historyData['name']" [historyType]="historyData['type']"
+    (contextualHistoryEvent)="stepBack.emit($event)">
+</app-debug-log-message>

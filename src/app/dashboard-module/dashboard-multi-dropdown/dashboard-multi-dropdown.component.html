@@ -1,11 +1,11 @@
-<div class="btn-group dashboard-dropdown" dropdown (clickOutside)="!disabled && isExpanded = false;">
+<div class="btn-group dashboard-dropdown align-items-center" dropdown (clickOutside)="!disabled && isExpanded = false;">
     <button
         (click)="!disabled && isExpanded = !isExpanded;" [style]="disabled ? 'cursor: text' : ''"
         id="button-basic" dropdownToggle type="button" class="btn pw-color sbh-14 p-0 mr-1 text-nowrap d-flex align-items-center" aria-controls="dropdown-basic">
         {{ selectedOption && selectedOption['option'] && selectedOption['option']['name'] }} 
         <span *ngIf="!disabled" [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
-    <span class="sbh-14 cg-color text-nowrap"> | {{ selectedOption && selectedOption['subOption'] }}</span>
+    <span class="sbh-12 cg-color text-nowrap" appEllipses> | {{ selectedOption && selectedOption['subOption'] }}</span>
     <ng-container *ngIf="!disabled">
         <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
             <ng-container *ngFor="let option of dropdownOptions; let index = index">

@@ -6,13 +6,15 @@ import { startWith, pairwise, debounceTime } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
+import { Utility } from 'src/app/_helper/utils';
+import { ParentComponent } from 'src/app/parent/parent.component';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
   templateUrl: './multi-select-typehead-drop-down.component.html',
   styleUrls: ['./multi-select-typehead-drop-down.component.scss']
 })
-export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewInit {
+export class MultiSelectTypeheadDropDownComponent extends ParentComponent implements OnInit, AfterViewInit {
   @ViewChild('dropDown') dropDown: ElementRef;
   @ViewChild('textArea') textArea: ElementRef;
   @ViewChild('scrollBottom') scrollBottom: ElementRef;
@@ -20,7 +22,6 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   @Input() fields: any;
   @Input() form: FormGroup;
   show = false;
-  hidden = false;
   options = [];
   searchText = '';
   valueDropDown = [];
@@ -30,18 +31,21 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   isMetaDataId = false;
   metaData = [];
   next = 0;
-  width = "max-width: 80%; left: 10%;";
+
+  width = "max-width: 80%;";
   subject: Subject<any> = new Subject();
   dropDownOpen = false;
   fetchDropdOwnData = false;
   fetchSearchData = false;
   selectAllOption: boolean;
   allOptions = [];
+  searchParam = 'search';
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private route: Router,
     private utilsService: UtilsService) {
+      super();
   }
 
   ngOnInit(): void {
@@ -49,6 +53,9 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
       this.searchText = searchTextValue.target.value;
       this.search(this.searchText);
     });
+    if(this.fields && this.fields.metaData && this.fields.metaData['searchParam']) {
+      this.searchParam = this.fields.metaData['searchParam'];
+    }
   }
 
   ngAfterViewInit() {
@@ -122,7 +129,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   }
 
   clearFilterFromParams() {
-    this.params = Object.keys(this.params).filter(el => el === 'start' || el === 'search').reduce((obj, key) => {
+    this.params = Object.keys(this.params).filter(el => el === 'start' || el === this.searchParam).reduce((obj, key) => {
       obj[key] = this.params[key];
       return obj;
     }, {});
@@ -162,9 +169,11 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   checkIfUrlChangedByOtherFields() {
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']
       && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']])
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe(value => {
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.pipe(startWith(1), pairwise()).subscribe(([prevValue, value]) => {
         if (value && value.hasOwnProperty('id') && value.id) {
-          this.form.controls[this.fields.key].setValue('');
+          if (prevValue != 1 && prevValue.id != value.id) {
+            this.form.controls[this.fields.key].setValue('');
+          }
           this.clearFilterFromParams();
           if (this.fields.metaData['lookUp']['includeValueFromOtherField'] && value.name) {
             if (this.form.controls[(value.name).toLowerCase()] && this.form.controls[(value.name).toLowerCase()].value) {
@@ -260,7 +269,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   }
 
   setValuesForLookUp(value, lookUp) {
-    if (value && value.hasOwnProperty('id') && value.id) {
+    if (value && value.hasOwnProperty('id') && value.id && lookUp['url']) {
       this.next = 0;
       let param = {};
       param[lookUp['param']] = value.id;
@@ -338,13 +347,18 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
 
   getData() {
     if (this.searchText) {
-      this.params['search'] = this.searchText;
+      this.params[this.searchParam] = this.searchText;
     }
     this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
       this.params['start'] = this.next;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
+          if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+            if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
+              result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
+            }
+          }
           var index = this.options.findIndex(ele => ele.name === result.results[0].name);
           if (index == -1) {
             this.options = this.options.concat(result.results);
@@ -430,10 +444,7 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
       this.next = 0;
       this.params[this.fields.metaData['localStorageKeyField']] = localStorage.getItem(this.fields.metaData['localStorageKey']);
       if (this.params[this.fields.metaData['localStorageKeyField']] !== null) {
-        this.hidden = false;
         this.getData();
-      } else {
-        this.hidden = true;
       }
     }
 
@@ -447,9 +458,9 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
   }
 
   search(search) {
-    this.searchText = search;
+    this.searchText = Utility.getUrlasciiEnoded(search);
     if (!this.searchText) {
-      this.params['search'] = '';
+      this.params[this.searchParam] = '';
     }
     this.options = [];
     this.next = 0;
@@ -583,4 +594,5 @@ export class MultiSelectTypeheadDropDownComponent implements OnInit, AfterViewIn
       this.getData();
     }
   }
+
 }

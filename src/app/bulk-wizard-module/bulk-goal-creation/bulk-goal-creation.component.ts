@@ -52,7 +52,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   isAutoCreate = false;
   leadType: any;
   resetGoal = 0;
-  lineItemMeta = {};
+  existingEntityBulkOperationType = "";
 
   constructor(private api: ApiService,
     private utilService: UtilsService,
@@ -135,17 +135,17 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   setGoalDefaultDFP() {
     let params = {
-      'fields': 'revenueType,roadBlockingType,creativeRotationType,deliveryRateType,lineItemType,companionDeliveryOption,goalLimitType,leadType',
+      'fields': 'revenueType,roadBlockingType,roadblockingType,creativeRotationType,deliveryRateType,companionDeliveryOption,goalLimitType,leadType',
       'depth': 1,
       'noPagination': true
     }
     const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';  
     this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
-      this.goalDefaultDFP.forEach(el => {
-        el['campaignType']  = el['lineItemType'];
-        return el;
-      });
+      // this.goalDefaultDFP.forEach(el => {
+      //   el['campaignType']  = el['lineItemType'];
+      //   return el;
+      // });
     });
   }
 
@@ -156,7 +156,18 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     this.overridePageTitle(data['leadType']['name']);
     this.overrideType(data['leadType']['name']);
     this.overrideURL(data['leadType']['name']);
-    this.api.getBaseURL(eval(this.existingBulkOperationURL)).subscribe(result => {
+    // for existing goal merge params
+    let extraParams = {};
+    if (data && data.hasOwnProperty('existingEntityBulkOperation')) {
+      if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'merge') {
+        extraParams['merge_targeting'] = true; 
+        this.existingEntityBulkOperationType = "merge";
+      } else if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'replace') {
+        extraParams['replace_targeting'] = true;
+        this.existingEntityBulkOperationType = "replace";
+      }
+    }
+    this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe(result => {
       if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
             && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
             this.firstLoad(result, data['leadType']['name'], data, processedData);
@@ -347,74 +358,26 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     let checkTypeMetaValues;
     let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
     for (let j = 0; j < data.length; j++) {
-      this.lineItemMeta[data[j]['id']] = {};
-      for (let i = 0; i < wizardData['server'].length; i ++) {
-        let params = {
-          'server_id': wizardData['server'][i].id,
-          'fields': 'ad_server_defaults,ad_server_defaults_processed',
-          'depth': 1,
-          'get_raw_processed': true
-        }
-        let extraFields;
-        if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(wizardData['server'][i].name)) {
-          extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][wizardData['server'][i].name]
-          params['fields'] = params.fields + "," + Object.keys(extraFields);
-        }
-        let extraParams = {'lineItem': data[j]['id'], 'server': wizardData['server'][i] };
-        if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig['meta'].hasOwnProperty('checkForLeadType')) {
-          let checkTypeMeta = this.tabConfig['meta']['checkForLeadType'];
-          if (checkTypeMeta && checkTypeMeta['key']) {
-            if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
-              switch (checkTypeMeta['values'].hasOwnProperty(wizardData[checkTypeMeta['key']]['name'])) {
-                case (true):
-                  if (wizardData && wizardData.hasOwnProperty("proposals") && "id" in wizardData["proposals"]) {
-                    Object.assign(extraParams, { "proposal": wizardData["proposals"]["id"] });
-                    const extraLineItemMappingForProposal = this.tabConfig['meta']['extraLineItemMappingForProposal'];
-                    if (extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemDetailsExtraParams']) {
-                      let fields = extraLineItemMappingForProposal['lineItemDetailsExtraParams'][wizardData['server'][i].name];
-                      if (fields) {
-                        Object.assign(extraFields, fields);
-                      }
-                    }
-                  }
-                  break;
-                default:
-                  if (wizardData && wizardData.hasOwnProperty("campaigns") && "id" in wizardData["campaigns"]) {
-                    Object.assign(extraParams, { "campaign": wizardData["campaigns"]["id"] });
-                  }
-                  break;
-              }
-            }
-          }
-        }
-        await this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params)).toPromise().then((result) => {
-          if (result) {
-            this.lineItemMeta[data[j]['id']][wizardData['server'][i].id] = result;
-          }
-        });
-      }
-    }
-    data.forEach(async element => {
       let lineItemData;
       let temp = [];
       let entityData;
-      if(this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('checkForLeadType')) {
+      if (this.tabConfig && this.tabConfig.hasOwnProperty('meta') && this.tabConfig.meta.hasOwnProperty('checkForLeadType')) {
         checkTypeMeta = this.tabConfig['meta']['checkForLeadType'];
         checkTypeMetaKey = this.tabConfig['meta']['checkForLeadType']['key'];
         checkTypeMetaValues = this.tabConfig['meta']['checkForLeadType']['values'];
         if(checkTypeMetaKey) {
           if(wizardData &&  wizardData[checkTypeMetaKey] && wizardData[checkTypeMetaKey]['name']) {
-            entityData = checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']] ? element[checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']]] : element[checkTypeMetaValues['default']];
+            entityData = checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']] ? data[j][checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']]] : data[j][checkTypeMetaValues['default']];
           }
         }
       }
       if (this.allLineItemMeta) {
-        lineItemData = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);    
-        if(checkTypeMeta && checkTypeMeta['key'] && wizardData &&  wizardData[checkTypeMeta['key']] && wizardData[checkTypeMeta['key']]['name']) {
+        lineItemData = Utility.renameKeyWithNewName(this.mappingConfigForLineItemMetaGoalTemplate, this.allLineItemMeta.filter(el => el['id'] === data[j]['id'])[0]);    
+        if (checkTypeMeta && checkTypeMeta['key'] && wizardData &&  wizardData[checkTypeMeta['key']] && wizardData[checkTypeMeta['key']]['name']) {
           if (checkTypeMetaValues[wizardData[checkTypeMetaKey]['name']]) {
             const extraLineItemMappingForProposal =  this.tabConfig.meta['extraLineItemMappingForProposal'];
-            if(extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemMetaMapping']) {
-              let extraMappingData =  Utility.renameKeyWithNewName(extraLineItemMappingForProposal['lineItemMetaMapping'], this.allLineItemMeta.filter(el => el['id'] === element['id'])[0]);
+            if (extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemMetaMapping']) {
+              let extraMappingData =  Utility.renameKeyWithNewName(extraLineItemMappingForProposal['lineItemMetaMapping'], this.allLineItemMeta.filter(el => el['id'] === data[j]['id'])[0]);
               Object.assign(lineItemData, extraMappingData);
             }
           }   
@@ -422,7 +385,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         delete lineItemData['id'];
       }
       await entityData.forEach(el => {
-        Object.assign(el, {'lineItem': element['id']} );
+        Object.assign(el, {'lineItem': data[j]['id']} );
         if (entityData.length === 1 && !el['is_pushed_to_adserver']) {
           if (el && el.hasOwnProperty('server') && Number.isInteger(el['server']['id']) && 
               lineItemData && lineItemData.hasOwnProperty('server') && 
@@ -431,23 +394,39 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               ) || !lineItemData['server'])
           el = Object.assign(lineItemData, el);
         }
-        temp.push(this.validation.formValidataion(el, processed));
+        temp.push(this.validation.formValidataion(el, processed, this.getExtraFields(el)));
       });
       if (this.isAutoCreate) {
-        let goalNumber = this.goalMax(entityData, element['name']);
+        let goalNumber = this.goalMax(entityData, data[j]['name']);
         let serverNumber = 0;
-        wizardData['server'].forEach((adserver: any) => {
-          if (Array.isArray(entityData) && entityData.filter(el => el['server'] === adserver['id'] || el['server']['id'] === adserver['id']).length === 0) {
-            let currentLineItemMeta = this.lineItemMeta[element.id][adserver['id']];
+        for (let i = 0; i < wizardData['server'].length; i ++) {
+          if (Array.isArray(entityData) && entityData.filter(el => el['server'] === wizardData['server'][i]['id'] || el['server']['id'] === wizardData['server'][i]['id']).length === 0) {
+            let params = {
+              'server_id': wizardData['server'][i].id,
+              'fields': 'ad_server_defaults,ad_server_defaults_processed',
+              'depth': 1,
+              'get_raw_processed': true
+            }
+            let extraParamsFields: any;
+            if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(wizardData['server'][i].name)) {
+              extraParamsFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][wizardData['server'][i].name]
+              params['fields'] = params.fields + "," + Object.keys(extraParamsFields);
+            }
+            let currentLineItemMeta: any;
+            await this.api.getLineItem(data[j]['id'], "?" + this.api.toQueryParams(params)).toPromise().then((result) => {
+              if (result) {
+                currentLineItemMeta = result;
+              }
+            });
             let extraData = {
-              'lineItem': element['id'],
-              'name': element['name'] + ((goalNumber + serverNumber) === 1 ? '' : ('_' + (goalNumber + serverNumber))),
-              'server': (processed ? adserver.id : adserver)
+              'lineItem': data[j]['id'],
+              'name': data[j]['name'] + ((goalNumber + serverNumber) === 1 ? '' : ('_' + (goalNumber + serverNumber))),
+              'server': (processed ? wizardData['server'][i].id : wizardData['server'][i])
             }
             serverNumber++;
             let extraFields = {};
-            if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(adserver.name)) {
-              extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][adserver.name]
+            if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(wizardData['server'][i].name)) {
+              extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][wizardData['server'][i].name]
             }
             if (checkTypeMeta && checkTypeMeta['key']) {
               if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
@@ -457,7 +436,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
                       extraData['proposal'] = this.proposal();
                       const extraLineItemMappingForProposal = this.tabConfig['meta']['extraLineItemMappingForProposal'];
                       if (extraLineItemMappingForProposal && extraLineItemMappingForProposal['lineItemDetailsExtraParams']) {
-                        let fields = extraLineItemMappingForProposal['lineItemDetailsExtraParams'][adserver.name];
+                        let fields = extraLineItemMappingForProposal['lineItemDetailsExtraParams'][wizardData['server'][i].name];
                         if (fields) {
                           Object.assign(extraFields, fields);
                         }
@@ -473,13 +452,22 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               }
             }
             let value = {};
-            let goalMapData = {};
-            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenue_type') && currentLineItemMeta['revenue_type'].hasOwnProperty('id')) {
-              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
-              goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenue_type']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
+            let ad_server_defaults = {};
+            let ad_server_defaults_processed = {};
+            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('ad_server_defaults') && currentLineItemMeta['ad_server_defaults']) {
+              ad_server_defaults = Object.assign({}, currentLineItemMeta['ad_server_defaults']);
             }
-            let rawData = Object.assign({}, currentLineItemMeta['ad_server_defaults'], Utility.renameKeyWithNewName(extraFields, currentLineItemMeta), goalMapData);
-            let processedData = Object.assign({}, currentLineItemMeta['ad_server_defaults_processed'], this.getProcessedData(Utility.renameKeyWithNewName(extraFields, currentLineItemMeta)), goalMapData);
+            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('ad_server_defaults_processed') && currentLineItemMeta['ad_server_defaults_processed']) {
+              ad_server_defaults_processed = Object.assign({}, currentLineItemMeta['ad_server_defaults_processed']);
+            }
+            currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
+            let goalMapData = {};
+            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
+              goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
+            }
+            let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);
+            let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(currentLineItemMeta), goalMapData);
             if (processed) {
               value = Object.assign({}, processedData);
             } else {
@@ -492,17 +480,29 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               delete value['name'];
             }
             value = Object.assign(extraData, value);
-            const goal = this.validation.formValidataion(value, processed);
+            const goal = this.validation.formValidataion(value, processed, this.getExtraFields(value));
             if (goal) {
               temp.push(goal);
             }
           }
-        });
+        }
       }
-      Object.assign(element, { 'goals': temp });
-      output.push(element);
-    });
+      Object.assign(data[j], { 'goals': temp });
+      output.push(data[j]);
+    }
     return output;
+  }
+
+  getExtraFields(value) {
+    let overAllExtraFieldsValues = {};
+    if (this.tabConfig['meta'].hasOwnProperty('overAllExtraFields') && this.tabConfig['meta'].overAllExtraFields && Array.isArray(this.tabConfig['meta'].overAllExtraFields)) {
+      this.tabConfig['meta'].overAllExtraFields.forEach(key => {
+        if (value && value.hasOwnProperty(key) && value[key]) {
+          overAllExtraFieldsValues[key] = value[key];
+        }
+      });
+    }
+    return overAllExtraFieldsValues;
   }
 
   goalMax(data: any, name: string) {

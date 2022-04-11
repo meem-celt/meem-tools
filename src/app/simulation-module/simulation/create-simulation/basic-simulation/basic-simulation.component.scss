@@ -1,0 +1,60 @@
+@import 'voiro-color';
+
+.revenue {
+    background-color: $white-color;
+}
+
+.divider-line {
+    height: 1px;
+    background-color: #E9E9EB;
+    margin: 0 -20px 0 -20px;
+}
+
+.spinner-loader {
+    min-height: 650px;
+    color: $primary-blue;
+}
+
+.reset-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+        &::after {
+            width: 110%;
+            left: -4%;
+            height: 2px;
+            border-radius: 1px;
+            background-color: $primary-blue;
+            content: "";
+            position: relative;
+            bottom: -7px;
+        }
+    }
+}
+
+.wizard {
+    overflow-y: auto; 
+    max-height: 600px;
+    min-height: 600px;
+}
+
+.footer {
+    height: 64px;
+    padding: 14px;
+}
+
+.footer-top-border {
+    border-top: 1px solid #e2e4ec;
+}
+
+.warning {
+    color: $olivetone-color;
+    background-color: $barley-white;
+}
