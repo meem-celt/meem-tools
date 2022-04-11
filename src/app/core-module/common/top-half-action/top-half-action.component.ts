@@ -21,6 +21,7 @@ export class TopHalfActionComponent implements OnInit {
   topHalfActionsConfig: any;
   topHalfActions= [];
   currentPageDetails: any;
+  user_allowed_to_reattribute: boolean = false;
   constructor(
     private router: Router,
     private dataShare: DataShareService,
@@ -59,6 +60,18 @@ export class TopHalfActionComponent implements OnInit {
       }
     });
 
+    this.getCurrentPageDetails();
+    this.getTopHalfActions();
+  }
+
+  getCurrentPageDetails() {
+    this.dataShare.getStickyHeaderTitle().subscribe((result: any) => {
+      this.currentPageDetails = result;
+      this.user_allowed_to_reattribute = result?.data?.is_user_allowed_to_reattribute;
+    });
+  }
+  
+  getTopHalfActions() {
     //Add dropdown option with the UI element name of addbutton_config_key_addbutton_config_name, addbutton_config_key will be common for all top-half-actions.
     this.pageConfig.getButtonConfig('top-half-actions').subscribe((button: any) => {
       if (button) {
@@ -69,8 +82,11 @@ export class TopHalfActionComponent implements OnInit {
             if (action?.meta?.dropDownFields) {
               this.api.getDropdownOptions(action.meta['dropDownFields'], action.key + '_' + action.name).subscribe(ele => {
                 if (ele.length > 0) {
+                  let allowed_feature = ele[0].name == 'reattribute' ? this.user_allowed_to_reattribute : true;
                   ele[0]['formName'] = action.formName;
-                  this.topHalfActions.push(ele[0]);
+                  if (allowed_feature) {
+                    this.topHalfActions.push(ele[0]);
+                  }
                   this.topHalfActions.sort((a, b) => a.orderingNumber - b.orderingNumber);
                 }
               })
@@ -79,16 +95,7 @@ export class TopHalfActionComponent implements OnInit {
         }
       }
     });
-    this.getCurrentPageDetails();
   }
-
-  getCurrentPageDetails(){
-    this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      this.currentPageDetails = result;
-    });
-    
-  }
-  
 
   reconcilePane() {
     //open recon side pane in lead and goal detail page

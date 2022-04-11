@@ -8,7 +8,7 @@
                 </a>
             </div>
         </div>
-        <ng-container *ngIf="topHalfActionsConfig">
+        <ng-container *ngIf="topHalfActionsConfig && topHalfActions.length > 0">
             <div class="top-half-button ml-3 align-right px-0" *appPageComponentAction="topHalfActionsConfig.key">
                 <button *ngIf="topHalfActions.length > 0" (click)="show = !show" (clickOutside)="show = false"
                     class="btn btn-md t-12 align-middle cg-color pt-2 border-0 d-block">
@@ -18,8 +18,11 @@
                     </div>
                 </button>
                 <div class="positon-absolute dropDown-right dropdown-content mt-2" *ngIf="topHalfActions.length > 0 && show">
-                    <div class="dropdown-options px-3 py-2 cursor" *ngFor="let opt of topHalfActions"
-                        (click)="dynamicFunction(opt.name,opt)">{{ opt.display_name }}</div>
+                    <ng-container *ngFor="let opt of topHalfActions;">
+                        <div class="dropdown-options px-3 py-2 cursor" (click)="dynamicFunction(opt.name,opt)">
+                            <span>{{ opt.display_name }}</span>
+                        </div>
+                    </ng-container>
                 </div>
             </div>
         </ng-container>

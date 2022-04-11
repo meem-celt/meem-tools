@@ -82,7 +82,6 @@ export class ReattributionComponent {
   onChange(data) {
     if (data) {
       this.readOnly = data?.structure.includes('Default') ? true : false;
-      this.dataShare.setReadOnlyMultiInput({ url: this.currentUrl, readOnly: this.readOnly });
       this.urlParams['sales_person'] = data['sales_person'];
       if (this.initialChange) {
         delete data['structure'];
@@ -95,9 +94,9 @@ export class ReattributionComponent {
         let index = this.lookUpUrl ? this.lookUpUrl.findIndex(url => this.data.page.includes(url.path)) : -1;
         if (index > -1) {
           this.currentUrl = this.lookUpUrl[index].lookupUrl.replace('$lookUpId', data['sales_person']);
-          this.dataShare.setReadOnlyMultiInput({ url: this.currentUrl });
         }
       }
+      this.dataShare.setReadOnlyMultiInput({ url: this.currentUrl, readOnly: this.readOnly });
     }
   }
 
@@ -155,12 +154,14 @@ export class ReattributionComponent {
   reset() {
     this.orgOption = "default";
     this.resetVal +=1;
+    this.initialChange = true;
+    this.prevChange = {};
   } 
 
   setRouterConfig(url) {
     switch(url){
       case 'leadDetail': this.urlParams = { lead: parseInt(this.data.id) };break;
-      case 'lineItemDetail': this.urlParams = { lineItem: this.data.id };break;
+      case 'lineItemDetail': this.urlParams = { line_item: this.data.id };break;
     }
   }
 

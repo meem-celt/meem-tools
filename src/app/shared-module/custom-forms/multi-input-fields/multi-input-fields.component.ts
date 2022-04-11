@@ -14,7 +14,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() form: FormGroup;
   @Input() fields: any;
   @Input() formName: string;
-  @Input() expandSidePane: boolean;
 
   checkUrl: boolean = true;
   formFields = [];
@@ -48,19 +47,15 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       this.checkUrl = result.url === this.currentURL ? false : true; 
       if (result.hasOwnProperty('readOnly')) {
         this.readOnly = result.readOnly;
-        if (this.readOnly) {
-          this.formLoaded = false;
-          this.currentURL = result.url;
-          this.externalCall = true;
-          if (this.initialLoad) {
-            this.initialLoad = false;
-          } else {
-            this.checkExternalCall();
-          }
-        }
-      } else if (result.hasOwnProperty('url')) {
+        this.formLoaded = false;
+        this.readOnlyFormLoaded = true;
         this.currentURL = result.url;
-        this.checkExternalCall();
+        this.externalCall = true;
+        if (this.initialLoad) {
+          this.initialLoad = false;
+        } else {
+          this.checkExternalCall();
+        }
       }
     })
 
@@ -128,11 +123,11 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if(url){
       this.api.getBaseURL(url).subscribe(result => {
         let param = this.meta ? this.meta['urlParam'] : 'results';
-        if(result.hasOwnProperty(param)){
+        if(result.hasOwnProperty(param) || (result.length>0 && result[0].hasOwnProperty(param))){
           this.attributes = result.hasOwnProperty(param) ? result[param] : result[0][param];
           this.dataShare.setLoaderState({ loading: false });
-          this.readOnlyFormLoaded = true;
           this.form.setControl(this.fields.key, this.setExistingValues(this.attributes));
+          this.initialLoad ? this.readOnlyFormLoaded = true: '';
         }
       })
     }
