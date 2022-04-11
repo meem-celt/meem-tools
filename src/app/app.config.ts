@@ -4,17 +4,10 @@ import { Injectable } from "@angular/core";
 
 @Injectable()
 export class AppConfig {
-
     gethost() {
         return environment.host;
-        // let host = '';
-        // if (environment.production) {
-        //     host = window.location.hostname;
-        // } else {
-        //     host = environment.host;
-        // }
-        // return host;
     }
+    
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
 

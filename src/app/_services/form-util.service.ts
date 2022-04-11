@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
+import { BulkWizardComponent } from './../wizard-module/bulk-wizard/bulk-wizard.component';
 import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
 import { WizardComponent } from './../wizard-module/wizard/wizard.component';
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';

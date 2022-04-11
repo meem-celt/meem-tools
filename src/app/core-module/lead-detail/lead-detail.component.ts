@@ -80,16 +80,9 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     private service: ApiService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService,
-    private mixpanelService: MixpanelService) {
+    private breadcrumbService: BreadcrumbService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.toggleCampaignPushAdServerStatus(false);
-    
-    this.dataShare.getLeadMetaDataState().subscribe(result=>{
-      if(result){
-        this.dataShare.setLeadMetaDataState(false);
-      }
-    })
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];

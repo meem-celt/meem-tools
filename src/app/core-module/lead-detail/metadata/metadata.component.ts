@@ -89,13 +89,6 @@ export class LeadMetadataComponent implements OnChanges{
     this.mixpanelWidgetEvent();
   }
 
-  getData() {
-    this.service.getLeadMetadata(this.id).subscribe(result => {
-      this.data_dict = result;
-      this.count = Object.keys(this.data_dict).length;
-    });
-  }
-
   getValue(dict) {
       let value = ''
       switch (dict["pipe"]) {

@@ -13,9 +13,7 @@ public readonly baseUrl = environment.host;
     ) { }
 
     getPreferences(): Observable<Prefrences[]> {
-        const pref = this._http.get<Prefrences[]>({ url: environment.host + 'cosmetix/global/',
-                                                    cacheMins: 5 });
-        return pref;
+        return this._http.get<Prefrences[]>({ url: environment.host + 'cosmetix/global/', cache: true });
     }
 }
 

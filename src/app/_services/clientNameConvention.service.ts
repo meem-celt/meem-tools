@@ -12,8 +12,8 @@ export class ClientNameConventionService {
         private config: AppConfig
     ) { }
 
-    getClientNameConventions(cached: number = 180): Observable<ClientNameConvention[]> {
-        return this._http.get<ClientNameConvention[]>({ url: this.config.clientNameConventions.concat("&fields=id,identifiers,value"), cacheMins: cached });
+    getClientNameConventions(): Observable<ClientNameConvention[]> {
+        return this._http.get<ClientNameConvention[]>({ url: this.config.clientNameConventions.concat("&fields=id,identifiers,value"), cache: true });
     }
 }
 

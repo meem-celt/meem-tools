@@ -38,24 +38,12 @@ export class LeadPaneComponent implements OnInit {
   getData() {
     if (this.isPackage) {
       this.contextName = 'Package';
-      this.service.getPackageMetadata(this.leadId).subscribe(result => {
-        this.leadFormLoaded = true;
-        this.data_dict = result;
-        this.count = Object.keys(this.data_dict).length;
-        this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
-      }, error => {this.data_dict = [];});
     } else {
       this.service.getLeadCaptionData(this.leadId).subscribe(result => {
         if(result) {
           this.leadDetails = result;
         }
       });
-      this.service.getLeadMetadata(this.leadId).subscribe(result => {
-        this.leadFormLoaded = true;
-        this.data_dict = result;
-        this.count = Object.keys(this.data_dict).length;
-        this.metaCountDisplay = Object.keys(this.data_dict).length < 6 ? Object.keys(this.data_dict).length : 6;
-      }, error => {this.data_dict = [];});
     }
   }
 

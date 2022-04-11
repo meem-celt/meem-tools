@@ -502,14 +502,6 @@ export class DataShareService {
     getLoaderState() {
         return this.loader.asObservable();
     }
-
-    setLeadMetaDataState(state) {
-        this.leadMetaData.next(state);
-    }
-
-    getLeadMetaDataState() {
-        return this.leadMetaData.asObservable();
-    }
     
     setBulkUploadValidationReady(state) {
         this.bulkUploadValidationReady.next(state);

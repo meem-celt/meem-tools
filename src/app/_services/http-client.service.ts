@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core'
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { CacheService } from './cache.service'
 import { Observable, of } from 'rxjs'
 import { switchMap } from 'rxjs/operators'
@@ -36,12 +36,10 @@ export class HttpClientService {
     }
 
     private httpCall<T>(verb: Verbs, options: HttpOptions): Observable<T> {
+        options.body = options.body || null;
+        options.cache = options.cache || false;
 
-        // Setup default values
-        options.body = options.body || null
-        options.cacheMins = options.cacheMins || 0
-
-        if (options.cacheMins > 0) {
+        if (options.cache) {
             // Get data from cache
             const data = this._cacheService.load(options.url)
             // Return data from cache
@@ -50,27 +48,29 @@ export class HttpClientService {
             }
         }
 
-        return this.http.request<T>(verb, options.url, {
+        let apiBody = {
             body: options.body
-        })
-            .pipe(
-                switchMap(response => {
-                    if (options.cacheMins > 0) {
-                        // Data will be cached
-                        this._cacheService.save({
-                            key: options.url,
-                            data: response,
-                            expirationMins: options.cacheMins
-                        })
-                    }
-                    return of<T>(response)
+        };
+
+        if (options.headers) {
+            apiBody['headers'] = options.headers;
+        }
+
+        return this.http.request<T>(verb, options.url, apiBody).pipe(switchMap(response => {
+            if (options.cache) {
+                this._cacheService.save({
+                    key: options.url,
+                    data: response
                 })
-            )
+            }
+            return of<T>(response)
+        }));
     }
 }
 
 export class HttpOptions {
-    url: string
-    body?: any
-    cacheMins?: number
+    url: string;
+    body?: any;
+    cache?: boolean;
+    headers?: HttpHeaders;
 }

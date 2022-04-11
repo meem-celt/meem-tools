@@ -16,7 +16,6 @@ declare var hotjar: any;
   styleUrls: ['./analytics.component.scss']
 })
 export class AnalyticsComponent {
-  mixPanelProjectToken;
   previousPage = '';
   currentPage = '';
   timeSpentOnPageStart1 = 0;
@@ -54,6 +53,14 @@ export class AnalyticsComponent {
           this.initialLoad = true;
         } else {
           if (this.initialLoad) {
+            // this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
+            //   if (!localStorage.getItem('configUpdated') || new Date(localStorage.getItem('configUpdated')) < new Date(result[0])) {
+            //     Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+            //       localStorage.removeItem(key);
+            //     });
+            //     localStorage.setItem('configUpdated', new Date().getTime().toString());
+            //   }
+            // });
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
