@@ -3,7 +3,7 @@
         <div [formGroupName]="i">
             <div class="row m-0 d-flex justify-content-between" [ngClass]="noLabel?'':'align-items-center'">
                 <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-0 cursor" (click)="deleteItem(i)">
+                <div class="hover-options-text ml-4 cursor" (click)="deleteItem(i)">
                     <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
                 </div>
             </div>
@@ -13,10 +13,11 @@
         <span class="pb-color t-12"> + {{ buttonText }} </span>
     </button>
 </div>
-<div *ngIf="readOnlyFormLoaded">
-    <div class="pb-3 pt-2 d-flex justify-content-between">
+<div *ngIf="readOnlyFormLoaded && meta && attributes">
+    <div class="pb-3 pt-2  d-flex align-items-center justify-content-between" >
         <span class="sbh-12 text-uppercase">{{title}}</span>
-        <span *ngIf="!readOnly" class="icon2-edit p-0 btn btn-link btn-sm" (click)="formLoaded=true;readOnlyFormLoaded=false">{{editButton}}</span>
+        <button type="button" class="icon2-edit p-0 btn btn-link btn-sm" *ngIf="!readOnly" (click)="formLoaded=true;readOnlyFormLoaded=false">
+            {{editButton}}</button>
     </div>
     <div [ngStyle]="style" *ngIf="attributes.length>0">
         <div class="d-flex flex-row pb-3" *ngFor="let data of attributes">

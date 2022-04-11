@@ -1,8 +1,5 @@
 import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
-import { FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -21,7 +18,7 @@ export class ReattributionComponent {
   loaded: boolean = false;
   isSave: boolean = true;
   orgOption = "default";
-  formName: string;
+  formName: string = 'reattributeOrgStructure';
   activeTab: string;
   accordianLoaded = {};
   isAccordianStateOpen = {};
@@ -29,19 +26,22 @@ export class ReattributionComponent {
   submit = 0;
   resetVal = 0;
   urlParams: any;
+  lookUpUrl: any;
+  externalData: any = {};
+  currentUrl: string;
+  initialChange: boolean = true;
+  prevChange: any = {};
+  readOnly: boolean = true;
   constructor(public utilService: UtilsService,
-    private fieldCS: FieldControlService,
     private api: ApiService,
     public dataShare: DataShareService,
-    private router: Router) { }
+    private fieldCS: FieldControlService) { }
   
   ngOnInit() {
     if (this.data) {
-      this.formName = this.data.formName;
       this.pageDetails = this.data;
       this.pageName = this.utilService.appendURLEntity('attributions_');
       this.setRouterConfig(this.data.page);
-      this.loaded = true;
     }
   }
 
@@ -58,21 +58,61 @@ export class ReattributionComponent {
     })
   }
 
+  formConfig(event) {
+    this.lookUpUrl = event?.meta?.lookupUrls;
+    let index = this.lookUpUrl ? this.lookUpUrl.findIndex(url => this.data.page.includes(url.path)) : -1;
+    if (index > -1) {
+      this.currentUrl = this.lookUpUrl[index].url.replace('$lookUpId', this.data.id);
+      this.dataShare.setReadOnlyMultiInput({ url: this.currentUrl, readOnly: true });
+    }
+  }
+
+  getAttributesDetails(url: any) {
+    if(url){
+      this.api.getBaseURL(url).subscribe(result => {
+        this.externalData['customOrg'] = result.org;
+      })
+    }
+  }
+
+  formLoaded(event) {
+    this.loaded = event;
+  }
+
+  onChange(data) {
+    if (data) {
+      this.readOnly = data?.structure.includes('Default') ? true : false;
+      this.dataShare.setReadOnlyMultiInput({ url: this.currentUrl, readOnly: this.readOnly });
+      this.urlParams['sales_person'] = data['sales_person'];
+      if (this.initialChange) {
+        delete data['structure'];
+        if (JSON.stringify(this.prevChange) !== JSON.stringify(data)) {
+          Object.keys(this.prevChange).length > 0 ? this.initialChange = false : '';
+          this.prevChange = Object.assign({}, data);
+        }
+      }
+      if (!this.initialChange) {
+        let index = this.lookUpUrl ? this.lookUpUrl.findIndex(url => this.data.page.includes(url.path)) : -1;
+        if (index > -1) {
+          this.currentUrl = this.lookUpUrl[index].lookupUrl.replace('$lookUpId', data['sales_person']);
+          this.dataShare.setReadOnlyMultiInput({ url: this.currentUrl });
+        }
+      }
+    }
+  }
+
   onSubmit(form) {
-    let values = {}, structure, customOrg;
-    structure =  form['structure'];
+    let values = {}, customOrg;
     customOrg = form['customOrg'];
-    delete form['customOrg'];
-    delete form['structure'];
-    values = { ...this.urlParams, ...form };
+    values = { ...this.urlParams };
     let patchData = this.fieldCS.toFormDataFromJSON(values);
-    if (structure.includes('Default')) {
+    if (this.readOnly) {
       this.api.setDefaultOrg(patchData).subscribe(result => {
         this.utilService.setToast(result.message, 'success');
       }, (error) => {
         this.utilService.setToast(error.message, 'error');
       })
-    } else if (structure.includes('Custom')) {
+    } else {
       patchData.append('data', JSON.stringify(this.formatStructure(customOrg)));
       this.api.setCustomOrg(patchData).subscribe(result => {
         this.utilService.setToast(result.message, 'success');

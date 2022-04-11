@@ -64,6 +64,7 @@ export class DataShareService {
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
+    private multiInputAttributes = new BehaviorSubject<{}>({});
 
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -571,4 +572,11 @@ export class DataShareService {
         return this.reloadCreativePage.asObservable();
     }
     
+    setReadOnlyMultiInput(state) {
+        this.multiInputAttributes.next(state);
+    }
+
+    getReadOnlyMultiInput() {
+        return this.multiInputAttributes.asObservable();
+    }
 }

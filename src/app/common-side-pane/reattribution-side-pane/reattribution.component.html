@@ -24,21 +24,23 @@
 <div class="d-flex flex-column" *ngIf="activeTab=='attributionDetail' && loaded && data">
     <div class="d-flex align-items-center justify-content-between px-0 mx-4" *ngIf="isSave">
         <span class="t-12 text-uppercase">Salesperson attribution</span>
-        <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset to default</button>
+        <!-- <button type="button" class="btn btn-link btn-sm" (click)="reset()">Reset to default</button> -->
     </div>
 
     <div class="row ml-4 mr-4 p-0">
-        <app-common-form [formName]="data.formName" [reset]="resetVal" [submit]="submit" (processedValues)="onSubmit($event)"
+        <app-common-form [formName]="data.formName" [reset]="resetVal" [submitOnChange]="true"  (processedValues)="onChange($event)"
             [loaderPosition]="expandSidePane ? 80 : 85" [column]="true"></app-common-form>
+        <app-common-form [formName]="formName" (formLoaded)="formLoaded($event)" (formConfig)="formConfig($event)" [showLoader]="false"
+        [reset]="resetVal" (processedValues)="onSubmit($event)" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
     </div>
 
     <hr class="my-0">
-    <footer class="footer mx-4 py-0 d-flex flex-row">
+    <footer class="footer mx-4 py-0 d-flex flex-row" *ngIf="loaded">
         <div class="d-flex justify-content-start">
             <button type="button" (click)="submit=submit+1" class="btn btn-primary btn-md sbh-14"> Save</button>
         </div>
         <div class="d-flex justify-content-start">
-            <button type="button" class="btn btn-md sbh-14"> Cancel</button>
+            <button type="button" class="btn btn-md sbh-14"  (click)="reset()"> Cancel</button>
         </div>
     </footer>
 </div>

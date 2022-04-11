@@ -1,4 +1,4 @@
-import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -15,77 +15,61 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() formName: string;
   @Input() expandSidePane: boolean;
+
+  checkUrl: boolean = true;
   formFields = [];
   array: FormArray;
   formLoaded: boolean = false;
   buttonText = 'Add more';
-  readOnly: boolean = false;
+  externalCall: boolean = false;
   activeUrl: any;
   id: any;
   attributes: any[] = [];
   title: string;
   editButton: string;
   readOnlyFormLoaded: boolean = false;
+  readOnly: boolean = false;
   meta: any;
   noLabel: boolean = false;
   lookUp: any ={id:''}; 
   currentURL: string;
   style: any;
   initialLoad: boolean = true;
-  initialLookUp: boolean = true;
+
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router,
     private dataShare: DataShareService,
     private fb: FormBuilder) { }
 
   ngAfterViewInit() {
-    [this.activeUrl, this.id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-    if (this.fields?.metaData?.readOnly) {
-      this.readOnly = this.fields.metaData.readOnly;
-    }
-    this.formLoaded = !this.readOnly;
-    this.readOnlyFormLoaded = this.readOnly;
     this.getFormGroup();
+    this.dataShare.getReadOnlyMultiInput().subscribe((result: any) => {
+      this.checkUrl = result.url === this.currentURL ? false : true; 
+      if (result.hasOwnProperty('readOnly')) {
+        this.readOnly = result.readOnly;
+        if (this.readOnly) {
+          this.formLoaded = false;
+          this.currentURL = result.url;
+          this.externalCall = true;
+          if (this.initialLoad) {
+            this.initialLoad = false;
+          } else {
+            this.checkExternalCall();
+          }
+        }
+      } else if (result.hasOwnProperty('url')) {
+        this.currentURL = result.url;
+        this.checkExternalCall();
+      }
+    })
+
     if (this.fields.metaData && this.fields.metaData.buttonText) {
       this.buttonText = this.fields.metaData.buttonText;
     }
   }
 
-  setValueIfFieldHasLookUp() {
-    if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
-      if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
-        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value);
-      }
-      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        this.lookUpValueChanger(value);
-      });
-    }
-  }
-
-  lookUpValueChanger(value) {
-    if (this.meta && this.lookUp.id != value.id) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
-      this.readOnlyFormLoaded = false;
-      this.formLoaded = false;
-      this.lookUp = Object.assign({}, value);
-      this.initialLookUp ? this.initialLookUp = false : this.setUrl() 
-    }
-  }
-
-  setUrl() {
-    if (this.meta?.lookupUrls) {
-      let url: any;
-      let index = this.meta.lookupUrls.findIndex(url => this.activeUrl.includes(url.path));
-      if (index > -1) {
-        url = this.initialLoad ? this.meta.lookupUrls[index].url.replace('$lookUpId', this.id) : this.lookUp.id ? this.meta.lookupUrls[index].lookupUrl.replace('$lookUpId', this.lookUp.id) : undefined;
-        url ? this.getAttributesDetails(url) : '';
-      }
-      this.initialLoad = false;
-    }
-  }
-
   getFormGroup() {
-    let formName  = this.formName + '_' + (this.fields.metaData.hasOwnProperty('prefix') ? this.fields.metaData.prefix + '_' :'')  +this.fields.key;
+    let formName  = this.formName + '_'  + this.fields.key;
     this.api.getFormGroupConfiguration(formName).subscribe((result: any) => {
       if (result && result['results'] && result['results'][0] && result['results'][0]['fields']) {
         this.meta = result['results'][0].meta;
@@ -95,15 +79,21 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new FormArray([]));
         this.array = this.form.get(this.fields.key) as FormArray;
-        this.setUrl();
         if (this.meta && this.meta.noLabel) {
           this.noLabel = this.meta.noLabel;
         }
+        this.formLoaded = this.externalCall ? false : true;
         this.addItem();
         this.setValues();
-        this.setValueIfFieldHasLookUp();
+        this.checkExternalCall();
       }
     });
+  }
+
+  checkExternalCall() {
+    if (this.externalCall && this.currentURL && this.checkUrl) {
+      this.getAttributesDetails(this.currentURL);
+    }
   }
 
   setValues() {
@@ -120,21 +110,22 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   getAttributesDetails(url: any) {
-    this.currentURL = url;
     if(url){
       this.api.getBaseURL(url).subscribe(result => {
         let param = this.meta ? this.meta['urlParam'] : 'results';
-        this.attributes = result.hasOwnProperty(param) ? result[param] : result[0][param];
-        this.dataShare.setLoaderState({ loading: false });
-        this.readOnlyFormLoaded = true;
-        this.form.setControl(this.fields.key, this.setExistingValues( this.attributes));
+        if(result.hasOwnProperty(param)){
+          this.attributes = result.hasOwnProperty(param) ? result[param] : result[0][param];
+          this.dataShare.setLoaderState({ loading: false });
+          this.readOnlyFormLoaded = true;
+          this.form.setControl(this.fields.key, this.setExistingValues(this.attributes));
+        }
       })
     }
   }
 
-  setExistingValues(attributes:any[]): FormArray {
+  setExistingValues(attributes: any[]): FormArray {
     this.array = new FormArray([]);
-    attributes.forEach(ele=>{
+    attributes.forEach(ele => {
       let obj = {};
       obj[this.meta['lParam']] = ele[this.meta['lParam']];
       obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
@@ -143,7 +134,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       })
       )
     })
-
     return this.array;
   }
 
