@@ -303,6 +303,16 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         if (activeTab['meta']) {
           this.documentsGenericMeta = activeTab['meta'];
         }
+        break;
+      case 'datatableGenericFormComponent':
+        if (activeTab['metaFilters'] && activeTab['metaFilters']['type'] && activeTab['metaFilters']['type'].includes('sales-brief')) {
+          if (activeTab['metaFilters']['customConfigTypes'].includes(this.leadType)) {
+            if (activeTab['metaFilters']['tabsAdditionalCheck']) {
+              this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
+            }
+          }
+        }
+        break;
     }
 
     if (this.activeControlType === 'datatableDocuments' || this.activeControlType === 'creativesModal') {      
@@ -330,15 +340,39 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     return true;
   }
 
+  getNewTabConfigsBasedOnCount(url, name, tabMode = true) {
+    this.service.getTabCount(url).subscribe(result => {
+      if (result > 0) {
+        this.initialLoaded = false;
+        if (tabMode) {
+          this.getData(name);
+        } else {
+          this.formGroup = name;
+          this.cdr.detectChanges();
+        }
+      }
+    })
+  }
+
   getUpdatedTabConfigAfterChecks(url_checks) {
     url_checks.forEach(el => {
-        let url = DatatableUrlReform.urlReform(el.url + this.urlId);
-        this.service.getTabCount(url).subscribe(result => {
-          if (result > 0) {
-            this.initialLoaded = false;
-            this.getData(el.tabConfigName);
+        let url = '';
+        let tabMode = true;
+        if (el['appendUserId']) {
+          tabMode = false;
+          if (this.userId) {
+            url = el.url + this.userId + '&';
+          } else {
+            this.getUserId().then(result => {
+              this.userId = result;
+              url = el.url + this.userId + '&';
+              this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode);
+            });
           }
-        })
+        } else {
+          url = DatatableUrlReform.urlReform(el.url + this.urlId);
+        }
+        this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode)
     })
   }
 
@@ -413,6 +447,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           }
         } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('tickets-lead')) {
           element.countEndPoint = element.countEndPoint;
+        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('sales-brief')) {
+          this.loaded = true;
         } else {
           element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
         }
