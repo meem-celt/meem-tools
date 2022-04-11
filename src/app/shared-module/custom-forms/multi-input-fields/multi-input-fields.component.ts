@@ -35,6 +35,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   currentURL: string;
   style: any;
   initialLoad: boolean = true;
+  disabled = false;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router,
@@ -63,8 +64,13 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       }
     })
 
-    if (this.fields.metaData && this.fields.metaData.buttonText) {
-      this.buttonText = this.fields.metaData.buttonText;
+    if (this.fields?.metaData) {
+      if (this.fields.metaData?.buttonText) {
+        this.buttonText = this.fields.metaData.buttonText;
+      }
+      if (this.fields.metaData?.disableByDefault) {
+        this.disabled = this.fields.metaData.disableByDefault;
+      }
     }
   }
 
@@ -105,6 +111,15 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   addItem() {
+    if (this.disabled) {
+      this.formFields.forEach(field => {
+        if (field.metaData) {
+          field.metaData = Object.assign(field.metaData, { disableByDefault: true });
+        } else {
+          field.metaData = { disableByDefault: true };
+        }
+      });
+    }
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
     this.cdr.detectChanges();
   }

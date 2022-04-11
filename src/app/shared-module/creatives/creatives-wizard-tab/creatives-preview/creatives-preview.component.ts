@@ -11,12 +11,15 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class CreativesPreviewComponent implements OnChanges {
   @Output() setData = new EventEmitter<any>();
+  @Output() isFormValid = new EventEmitter<boolean>();
   @Input() externalData: any;
   @Input() creativeTypes: any;
   @Input() creativeFileFormats: any;
   @Input() creativeType: string;
   acceptedFileFormats: string = '';
   form: FormGroup;
+  fileSize: string;
+  submit = 0;
 
   constructor(private util: UtilsService, private fileSizePipe: FileSizePipe) { }
 
@@ -31,6 +34,7 @@ export class CreativesPreviewComponent implements OnChanges {
     this.saveData({
       'file': null
     });
+    this.isFormValid.emit(false);
   }
 
   showPreview(url: string) {
@@ -62,22 +66,24 @@ export class CreativesPreviewComponent implements OnChanges {
       this.util.setToast('The uploaded file format is not supported.', 'error');
       return;
     }
-    const size = this.fileSizePipe.transform(file?.size);
+    this.fileSize = this.fileSizePipe.transform(file?.size);
     this.saveData({
       'type': type,
-      'size': size,
+      'name': (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : ''),
+      'fileSize': this.fileSize,
       'file': file
     });
+    this.isFormValid.emit(true);
   }
 
   handleLinkClick(type: any) {
     let creativeType: any;
     switch (type) {
       case 'videoVastURL':
-        creativeType =  this.creativeTypes?.filter((type: any) => type?.key == "videoVastURL")[0];
+        creativeType = this.creativeTypes?.filter((type: any) => type?.key == "videoVastURL")[0];
         break;
       case 'asset':
-        creativeType =  this.creativeTypes?.filter((type: any) => type?.key == "image")[0];
+        creativeType = this.creativeTypes?.filter((type: any) => type?.key == "image")[0];
         break;
     }
     this.saveData({
@@ -88,5 +94,10 @@ export class CreativesPreviewComponent implements OnChanges {
   saveData(event: any) {
     this.externalData = Object.assign(this.externalData, event);
     this.setData.emit(event);
+  }
+
+  setValidation(valid: boolean) {
+    this.isFormValid.emit(valid);
+    this.submit++;
   }
 }

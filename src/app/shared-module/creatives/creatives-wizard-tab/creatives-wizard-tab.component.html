@@ -5,20 +5,19 @@
     <div *ngIf="files.length > 0" class="creatives-wizard-tabs-well">
         <div class="row m-0 pane-tabs">
             <div *ngFor="let paneTab of wizardTabs" [ngClass]="paneTab.orderingNumber === activeTabIndex ? 'active': 'cove-gray-color'"
-                (click)="activeTabIndex = paneTab.orderingNumber; activeTab = wizardTabs[activeTabIndex]; submit = submit + 1"
-                class="pane-tab">{{ paneTab.displayName ? paneTab.displayName : paneTab.name }}</div>
+                (click)="changeTab(paneTab.orderingNumber)" class="pane-tab">{{ paneTab.displayName ? paneTab.displayName : paneTab.name }}</div>
         </div>
         <div *ngIf="!hide" class="row h-100 m-0 pl-1">
             <div [ngSwitch]="activeTab['controlType']" style="overflow-y: auto;" class="col-6 h-100 py-2">
                 <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="activeTab['formGroup']" 
                     [externalData]="externalData" [submit]="submit" (values)="saveData($event)"
-                    (isFormValid)="setValidation($event)" (outputFormGroup)="outputFormListener($event)"
+                    (isFormValid)="setValidation($event, 'form')" (outputFormGroup)="outputFormListener($event)"
                     [acceptExternalData]="true" [showLoader]="false"></app-common-form>
             </div>
             <div class="col-6 py-2">
                 <creatives-preview *ngIf="type" [creativeFileFormats]="creativeFileFormats" 
                     [creativeTypes]="creativeTypes" [creativeType]="type" [externalData]="externalData"
-                    (setData)="saveData($event, true)"></creatives-preview>
+                    (setData)="saveData($event, true)" (isFormValid)="setValidation($event, 'preview')"></creatives-preview>
             </div>
         </div>
     </div>

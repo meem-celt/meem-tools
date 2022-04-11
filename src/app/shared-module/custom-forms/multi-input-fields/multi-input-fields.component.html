@@ -3,13 +3,13 @@
         <div [formGroupName]="i">
             <div class="row m-0 d-flex justify-content-between" [ngClass]="noLabel?'':'align-items-center'">
                 <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
-                <div class="hover-options-text ml-4 cursor" (click)="deleteItem(i)">
+                <div *ngIf="!disabled" class="hover-options-text ml-4 cursor" (click)="deleteItem(i)">
                     <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
                 </div>
             </div>
         </div>
     </div>
-    <button type="button" (click)="addItem()" class="btn btn-link p-0 shadow-none">
+    <button *ngIf="!disabled" type="button" (click)="addItem()" class="btn btn-link p-0 shadow-none">
         <span class="pb-color t-12"> + {{ buttonText }} </span>
     </button>
 </div>

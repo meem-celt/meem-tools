@@ -167,7 +167,7 @@ import { CreativesLinksComponent } from '../shared-module/creatives/creatives-li
 import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
 import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
-import { CreativesSearchComponent } from './creatives/creatives-list/creatives-search/creatives-search.component';
+
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
@@ -175,6 +175,7 @@ import { DatatableChartComponent } from './tabs/datatable-chart/datatable-chart.
 import { ChartistModule } from 'ng-chartist';
 import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/chart-details.component';
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
+import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 @NgModule({
   declarations: [
@@ -315,7 +316,6 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     CreativesListComponent,
     CreativesPreviewComponent,
     CreativesModalComponent,
-    CreativesSearchComponent,
     CreativesWizardTabComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
@@ -329,6 +329,7 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     DatatableChartComponent,
     ChartDetailsComponent,
     StackBarChartComponent,
+    ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe
   ],
@@ -410,13 +411,7 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     IconHtmlPipe,
     WizardBasicDetailsComponent,
     WizardTabComponent,
-    CreativesSearchComponent,
-    CreativesListComponent,
-    CreativesLinksComponent,
-    CreativesWizardTabComponent,
-    CreativesPreviewComponent,
-    CreativesFooterComponent,
-    CreativesEmptyStateComponent,
+    ClipboardDirective,
     FormatDatePipe,
     FormatDatePipe,
     FormatNumberCommasPipe

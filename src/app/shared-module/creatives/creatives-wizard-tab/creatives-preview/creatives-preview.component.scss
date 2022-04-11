@@ -3,7 +3,7 @@
 .image-preview-wrapper {
     border: 1px solid $section-border;
     border-radius: 6px;
-    height: 300px;
+    height: 250px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -15,6 +15,7 @@
 
     image, video {
         max-width: 85%;
+        max-height: 85%;
     }
 }
 

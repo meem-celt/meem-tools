@@ -3,7 +3,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Subscription } from 'rxjs';
+
 @Component({
   selector: 'app-creative-repository-pane',
   templateUrl: './creative-repository-pane.component.html',
@@ -24,11 +24,10 @@ export class CreativeRepositoryPaneComponent implements OnChanges {
   showPreview: boolean = false;
   isVideo: boolean = false;
   isImage: boolean = false
-  reloadPageSubscription: Subscription;
   creative: any;
 
   constructor(
-    private dataShare:DataShareService, 
+    private dataShare: DataShareService, 
     private router: Router, 
     private service:ApiService,
     private util: UtilsService
@@ -96,24 +95,17 @@ export class CreativeRepositoryPaneComponent implements OnChanges {
 
   deleteCreative() {
     this.service.deleteCreative(this.creativeId).subscribe(result => {
-        this.dataShare.closeDialogBox();
-        this.closeNav();
-        this.dataShare.toggleReloadDatatable(true);
-        this.util.setToast('Creative deleted successfully.', 'success');
-        }, error => {
-          this.dataShare.closeDialogBox();
-          this.closeNav();
-          if (error) {
-            this.util.setToast('Creative could not be deleted.', 'error');
-          }
-        });
+      this.dataShare.closeDialogBox();
+      this.closeNav();
+      this.dataShare.toggleReloadDatatable(true);
+      this.util.setToast('Creative deleted successfully.', 'success');
+    }, error => {
+      this.dataShare.closeDialogBox();
+      this.util.setToast('Creative could not be deleted.', 'error');
+    });
   }
 
   closeNav() {
     this.closePane.emit(false);
-  }
-
-  ngOnDestroy() {
-    this.reloadPageSubscription.unsubscribe();
   }
 }

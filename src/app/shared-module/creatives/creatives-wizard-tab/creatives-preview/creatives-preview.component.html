@@ -11,13 +11,15 @@
         </div>
     </div>
 
-    <div *ngSwitchCase="'videoVastURL'" class="section-vast-uri">
-        <div class="col-10">
+    <div *ngSwitchCase="'videoVastURL'" class="section-vast-uri row">
+        <div class="col-8">
             <app-common-form [formName]="'creatives_videoVastURL'" [externalData]="externalData" (values)="saveData($event)"
-                [acceptExternalData]="true" [showLoader]="false" (outputFormGroup)="form = $event"></app-common-form>
+                [acceptExternalData]="true" [showLoader]="false" (outputFormGroup)="form = $event"
+                (isFormValid)="setValidation($event)" [submit]="submit"></app-common-form>
         </div>
-        <div class="col-2">
-            <button [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" (click)="showPreview(form.controls['vast_uri'].value)" class="sbh-14 btn btn-secondary float-right btn-link">
+        <div class="col-4 align-self-center">
+            <button [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" 
+                (click)="showPreview(form.controls['vast_uri'].value)" class="sbh-14 btn btn-secondary btn-link">
                 Open Link
             </button>
         </div>
@@ -28,13 +30,6 @@
             <label class="text-uppercase ts6">Creative Preview</label>
             <div class="image-preview-wrapper">
                 <img [src]="externalData['file']['url'] || externalData['file']['file']"/>
-                <div class="d-color t-14 mt-2">
-                    {{ form && form.controls['name']['value'] }}
-                </div>
-                <div *ngIf="externalData['file']" class="d-flex mt-1">
-                    <div *ngIf="externalData['file'].size" class="cg-color t-10">{{ externalData['file'].size | fileSize }}</div>
-                    <div *ngIf="!externalData['file'].size" class="cg-color t-10">{{ externalData.size }}</div>
-                </div>
             </div>
             <div *ngIf="!externalData['id']" class="mt-2">
                 <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
@@ -55,8 +50,6 @@
                     </ng-template>
                 </ngx-file-drop>
             </div>
-            <app-common-form [formName]="'creatives_image'" [externalData]="externalData" (values)="saveData($event)"
-                [acceptExternalData]="true" [showLoader]="false"></app-common-form>
         </div>
     </div>
 
@@ -65,15 +58,8 @@
             <label class="text-uppercase ts6">Creative Preview</label>
             <div class="image-preview-wrapper">
                 <video [src]="externalData['file']['url'] || externalData['file']['file']" controls></video>
-                <div class="d-color t-14 mt-2">
-                    {{ form && form.controls['name']['value'] }}
-                </div>
-                <div *ngIf="externalData['file']" class="d-flex mt-1">
-                    <div *ngIf="externalData['file'].size" class="cg-color t-10">{{ externalData['file'].size | fileSize }}</div>
-                    <div *ngIf="!externalData['file'].size" class="cg-color t-10">{{ externalData.size }}</div>
-                </div>
             </div>
-            <div *ngIf="!externalData['id']" class="mt-2">
+            <div *ngIf="!externalData?.id || !externalData?.file?.id" class="mt-2">
                 <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
             </div>
         </div>
@@ -92,8 +78,6 @@
                     </ng-template>
                 </ngx-file-drop>
             </div>
-            <app-common-form [formName]="'creatives_video'" [externalData]="externalData" (values)="saveData($event)"
-                [acceptExternalData]="true" [showLoader]="false"></app-common-form>
         </div>
     </div>
 </ng-container>
