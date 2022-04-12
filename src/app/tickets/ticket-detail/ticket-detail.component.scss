@@ -1,6 +1,7 @@
 @import 'voiro-color';
 
 .ticket-form {
+    min-width: 625px;
     input {
         color: $white-color !important;
     }
