@@ -99,14 +99,14 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
             const preset = presets[i];
             const presetMeta = this.activePresetType.filter(f => f.form__name === preset)[0].meta;
             if (preset) {
-              if (presetMeta) {
+              if (presetMeta && presetMeta['type']) {
                 switch (presetMeta['type']) {
                   case 'datatable':
                     this.datatableId = presetMeta['datatableId'];
-                    this.isDatatable = true;
                     this.formLoaderCounter += 1;
                     break;
                   default:
+                    this.getFormConfiguration(preset);
                     break;
                 }
               } else {
@@ -120,7 +120,20 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   onTabSelect(form_name, name) {
+    const presetMeta = this.activePresetType.filter(f => f.form__name === form_name)[0].meta;
+    if (presetMeta && presetMeta['type']) {
+      switch (presetMeta['type']) {
+        case 'datatable':
+          this.isDatatable = true;
+          this.isFormArray = false;
+          break;
+        default:
+          break;
+      }
+      return;
+    }
     if (form_name) {
+      this.isDatatable = false;
       this.formFields = null;
       this.activeTabName = form_name;
       this.tabName = name;
@@ -296,7 +309,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     return formName.includes(this.activeTabName);
   }
 
-  isFormEmpty(formFields) {
+  isFormEmpty(formFields = []) {
     let isFormValid = false;
     formFields.some(el => {
       if (this.form.value[el.key]) {
@@ -310,7 +323,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   showFormMarker(formName) {
     let isFormValid = false;
     if (this.allFormConfigurations[formName] && this.allFormConfigurations[formName][0].isArray) {
-      let length;
       if (this.allFormConfigurations[formName][0].view_name === 'isArrayTargeting') {
         let array_name = this.allFormConfigurations[formName][0].array_name
         let isFormControlValid = false;
@@ -335,7 +347,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       }
       return isFormValid;
     } else {
-      return this.isFormEmpty(this.allFormConfigurations[formName][0].fields);
+      return this.isFormEmpty(this.allFormConfigurations[formName]?.[0]?.fields);
     }
   }
 
