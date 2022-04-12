@@ -111,6 +111,9 @@ export class CreativesListComponent implements OnInit, OnChanges {
     if (file_name) {
       file['fileFormat'] = file_name.slice(file_name.lastIndexOf('.') + 1, file_name.length);
     }
+    if (!file.fileSize && file.file_size) {
+      file['fileSize'] = file.file_size;
+    }
   }
 
   get searchEmpty(): boolean {
