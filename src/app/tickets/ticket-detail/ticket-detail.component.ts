@@ -83,8 +83,8 @@ export class TicketDetailComponent implements OnInit {
   getEditObject() {
     this.service.getTicket(this.id).subscribe(result => {
       this.editObject = result;
-      this.ticketDetailForm.controls['assignees-page-dropdown'].setValue(this.editObject['assignees']);
-      this.ticketDetailForm.controls['status-page-dropdown'].setValue(this.editObject['status']);
+      this.ticketDetailForm.controls['assignees'].setValue(this.editObject['assignees']);
+      this.ticketDetailForm.controls['status'].setValue(this.editObject['status']);
       this.formChangeListener();
     })
   }
@@ -98,7 +98,7 @@ export class TicketDetailComponent implements OnInit {
 
   formChangeListener() {
     // Assigned To
-    this.ticketDetailForm.controls['assignees-page-dropdown'].valueChanges.subscribe(value => {
+    this.ticketDetailForm.controls['assignees'].valueChanges.subscribe(value => {
       if (value && value.length > 0) {
         this.isFormValid = true;
       } else {
@@ -107,7 +107,7 @@ export class TicketDetailComponent implements OnInit {
     })
 
     // Status 
-    this.ticketDetailForm.controls['status-page-dropdown'].valueChanges.subscribe(value => {
+    this.ticketDetailForm.controls['status'].valueChanges.subscribe(value => {
       if ((this.editObject['status'] && value && value.id !== this.editObject['status'].id) || (value && value.id && !this.editObject['status'])) {
         this.isFormValid = true;
       } else {
@@ -123,6 +123,8 @@ export class TicketDetailComponent implements OnInit {
       }
       this.isFormValid = false;
       this.getTicketData();
+    },err => {
+      this.utilService.setToast('Ticket has not been updated.','failure');
     })
   }
 
@@ -211,11 +213,9 @@ export class TicketDetailComponent implements OnInit {
       }
     });
     let values = this.fieldCS.toValues(changedFields, this.ticketDetailForm.getRawValue());
-    let valuesss = {
-      'assignees': values['assignees-page-dropdown'],
-      'status': values['status-page-dropdown']
+    if(values && Object.keys(values).length > 0) {
+      this.patchTicket(values);
     }
-    this.patchTicket(valuesss);
   }
 
 

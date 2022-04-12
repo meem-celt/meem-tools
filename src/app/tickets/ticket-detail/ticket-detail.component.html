@@ -24,7 +24,7 @@
                 <div class="d-flex col flex-column p-0" id="ticket-detail">
                     <div class="top-half">
                         <div class="d-flex row mx-0 align-items-center">
-                            <form [formGroup]="ticketDetailForm" class="mt-4 d-inline-flex ticket-form">
+                            <form [formGroup]="ticketDetailForm" class="mt-4 d-inline-flex ticket-form" style="min-width: 625px;">
                                 <app-input-fields *ngFor="let field of dropdownField" class="mr-4" [fields]="field"
                                     [form]="ticketDetailForm"></app-input-fields>
                             </form>
