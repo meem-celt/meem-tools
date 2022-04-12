@@ -1,5 +1,5 @@
 import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
+import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
@@ -38,7 +38,7 @@ export class TicketDetailComponent implements OnInit {
   entityData: any;
   editObject: any;
   fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type&depth=1';
-
+  isFormValid = false;
   /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
@@ -99,19 +99,19 @@ export class TicketDetailComponent implements OnInit {
   formChangeListener() {
     // Assigned To
     this.ticketDetailForm.controls['assignees-page-dropdown'].valueChanges.subscribe(value => {
-      if (value && value.length) {
-        let newObject = {...this.editObject, assignees: value};
-        this.editObject = Object.assign({}, newObject);
-        this.patchTicket(this.getValuesForSubmission(newObject));
+      if (value && value.length > 0) {
+        this.isFormValid = true;
+      } else {
+        this.isFormValid = false;
       }
     })
 
     // Status 
     this.ticketDetailForm.controls['status-page-dropdown'].valueChanges.subscribe(value => {
-      if ((this.editObject['status'] && value.id !== this.editObject['status'].id) || (value.id && !this.editObject['status'])) {
-        let newObject = {...this.editObject, status: value};
-        this.editObject = Object.assign({}, newObject);
-        this.patchTicket(this.getValuesForSubmission(newObject));
+      if ((this.editObject['status'] && value && value.id !== this.editObject['status'].id) || (value && value.id && !this.editObject['status'])) {
+        this.isFormValid = true;
+      } else {
+        this.isFormValid = false;
       }
     })
   }
@@ -121,6 +121,7 @@ export class TicketDetailComponent implements OnInit {
       if (result) {
         this.utilService.setToast('Ticket has been updated.','success');
       }
+      this.isFormValid = false;
       this.getTicketData();
     })
   }
@@ -199,6 +200,24 @@ export class TicketDetailComponent implements OnInit {
       this.mixpanelWidgetEvent();
     })
   }
+
+  submit() {    
+    let changedFields = [];
+    Object.keys(this.ticketDetailForm.getRawValue()).forEach(element => {
+      if (this.ticketDetailForm.controls[element].touched || this.ticketDetailForm.controls[element].dirty) {
+        changedFields.push(this.dropdownField.find(el => el.key === element));
+      } else if (this.ticketDetailForm.controls[element].disabled) {
+        changedFields.push(this.dropdownField.find(el => el.key === element));
+      }
+    });
+    let values = this.fieldCS.toValues(changedFields, this.ticketDetailForm.getRawValue());
+    let valuesss = {
+      'assignees': values['assignees-page-dropdown'],
+      'status': values['status-page-dropdown']
+    }
+    this.patchTicket(valuesss);
+  }
+
 
   getTitleCase(string) {
     return Utility.getTitleCase(string);

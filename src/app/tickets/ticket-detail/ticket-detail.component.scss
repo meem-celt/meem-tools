@@ -5,3 +5,9 @@
         color: $white-color !important;
     }
 }
+
+.discard-button {
+    background-color: $dashboard-row-border;
+    border-color : $primary-blue;
+    height: 40px;
+}
