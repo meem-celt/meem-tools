@@ -11,6 +11,7 @@ import { MessagingService } from '../_services/messaging.service';
 import { ApiService } from '../_services/api.service';
 import { MixpanelService } from '../_services/mixpanel.service';
 import { DataShareService } from './../_services/dataShare.service';
+import { NgxOtpField } from '../shared-module/custom-forms/ngx-otp-input/ngx-otp-field';
 
 @Component({
   selector: 'app-login',
@@ -172,9 +173,9 @@ export class LoginComponent implements OnInit {
     this.mfaOTPPage = true;
     this.buttonText = 'Verify';
     let otp: BaseInputField<any>[] = [
-      new TextboxField({
+      new NgxOtpField({
         key: 'code',
-        label: 'OTP',
+        label: '',
         required: true,
         order: 1,
       }),
