@@ -210,6 +210,17 @@ export class MixpanelService {
     this.track('PushEvent', obj);
   }
 
+  /***************** SIMULATION EVENTS **************/
+  simulationEvent(entity: string, server: string, success: boolean, id: string) {
+    let obj = {
+      'Entity': entity,
+      'AdServer': server,
+      'Success': success,
+      'SimulationID': id
+    };
+    this.track('SimulationEvent', obj);
+  }
+
   /***************** MIXPANEL TRACK **************/
   track(name: string, obj: {}) {
     mixpanel.track(name, { ...this.superProperties, ...obj });

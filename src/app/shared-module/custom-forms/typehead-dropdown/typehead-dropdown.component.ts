@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
+import { addDays, toDate } from 'date-fns';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -53,6 +54,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
     this.addParamsInURlByKey();
+    this.addDateRangeParamsInUrl();
     if (this.form && !this.form['isEditForm']) {
       setTimeout(() => {
         const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
@@ -756,6 +758,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
             if (value && typeof (value) === 'string') {
               this.fields.url = url + valueMappings[value] + '&';
+              this.addDateRangeParamsInUrl();
             }
           });
         }
@@ -774,8 +777,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (typeof (result) === 'number') {
                 if (result === 0) {
                   if (meta['error']) {
-                    this.form.controls[this.fields.key].markAsPending();
-                    this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+                     this.form.controls[this.fields.key].markAsPending();
+                     this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
                   }
                 }
               }
@@ -783,6 +786,23 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         }
       });
+    }
+  }
+
+  addDateRangeParamsInUrl() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['addExtraParamInUrl']) {
+      const lookUp = this.fields.metaData['addExtraParamInUrl']
+      if (Array.isArray(lookUp['customParamKey'])) {
+        lookUp['customParamKey'].forEach(el => {
+          if (el && el['type'] === 'Date' && el["minDate"]) {
+            let date = addDays(toDate(new Date()), Number(el["minDate"]));
+            let dateString = date.toISOString().split('T')[0];
+            if (dateString && !this.fields.url.includes(el['key'])) {
+              this.fields.url = this.fields.url + el['key'] + '=' + dateString + '&';
+            }
+          }
+        });
+      }
     }
   }
 }
