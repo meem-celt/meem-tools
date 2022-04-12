@@ -61,13 +61,15 @@ export class TopHalfActionComponent implements OnInit {
     });
 
     this.getCurrentPageDetails();
-    this.getTopHalfActions();
   }
 
   getCurrentPageDetails() {
     this.dataShare.getStickyHeaderTitle().subscribe((result: any) => {
-      this.currentPageDetails = result;
-      this.user_allowed_to_reattribute = result?.data?.is_user_allowed_to_reattribute;
+      if (Object.keys(result).length > 0) {
+        this.currentPageDetails = result;
+        this.user_allowed_to_reattribute = result?.data?.is_user_allowed_to_reattribute;
+        this.getTopHalfActions();
+      }
     });
   }
   
@@ -77,6 +79,7 @@ export class TopHalfActionComponent implements OnInit {
       if (button) {
         let config = button.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
         if (config.length > 0) {
+          this.topHalfActions = [];
           this.topHalfActionsConfig = config[0];
           config.forEach(action => {
             if (action?.meta?.dropDownFields) {
