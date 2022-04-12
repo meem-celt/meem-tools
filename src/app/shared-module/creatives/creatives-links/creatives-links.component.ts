@@ -20,6 +20,7 @@ export class CreativesLinksComponent implements OnInit {
 
   ngOnInit(): void {
     this.handleLinkClick = _.debounce(this.handleLinkClick, 500);
+    this.acceptedFileFormats = '.';
     for (let key in this.creativeFileFormats) {
       this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g,',.') + ',.'
     }
@@ -35,7 +36,7 @@ export class CreativesLinksComponent implements OnInit {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onloadend = () => {
-        file['url'] = reader.result;
+        file['file'] = reader.result;
       }
       this.createNewBlock.emit({ event: "asset", file: file });
     }

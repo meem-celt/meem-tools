@@ -156,9 +156,8 @@ export class CreativesModalComponent {
 
     if (event?.file) {
       const file = event.file;
-      const size = this.fileSizePipe.transform(file?.size);
       obj['file'] = file;
-      obj['fileSize'] = size;
+      obj['size'] = this.fileSizePipe.transform(file?.size);
       obj['name'] = (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : '');
       for (let key in this.creativeFileFormats) {
         if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {

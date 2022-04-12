@@ -3,12 +3,12 @@ import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+
 @Component({
   selector: 'creatives-list',
   templateUrl: './creatives-list.component.html',
   styleUrls: ['./creatives-list.component.scss']
 })
-
 export class CreativesListComponent implements OnInit, OnChanges {
   @Output() fileIndexChanged = new EventEmitter<number>();
   @Output() deleteEvent = new EventEmitter<number>();
@@ -111,8 +111,8 @@ export class CreativesListComponent implements OnInit, OnChanges {
     if (file_name) {
       file['fileFormat'] = file_name.slice(file_name.lastIndexOf('.') + 1, file_name.length);
     }
-    if (!file.fileSize && file.file_size) {
-      file['fileSize'] = file.file_size;
+    if (!file.size && file.file_size) {
+      file['size'] = file.file_size;
     }
   }
 

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
@@ -9,7 +9,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './creatives-preview.component.html',
   styleUrls: ['./creatives-preview.component.scss']
 })
-export class CreativesPreviewComponent implements OnChanges {
+export class CreativesPreviewComponent implements OnInit {
   @Output() setData = new EventEmitter<any>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Input() externalData: any;
@@ -18,16 +18,16 @@ export class CreativesPreviewComponent implements OnChanges {
   @Input() creativeType: string;
   acceptedFileFormats: string = '';
   form: FormGroup;
-  fileSize: string;
   submit = 0;
 
   constructor(private util: UtilsService, private fileSizePipe: FileSizePipe) { }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes?.creativeFileFormats?.currentValue) {
-      const format = changes.creativeFileFormats.currentValue;
-      this.acceptedFileFormats = '.' + format.image.replace(/,/g,',.') + ',.' + format.video.replace(/,/g,',.');
+  ngOnInit(): void {
+    this.acceptedFileFormats = '.';
+    for (let key in this.creativeFileFormats) {
+      this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g,',.') + ',.';
     }
+    this.acceptedFileFormats.slice(0, -2);
   }
 
   resetPreview() {
@@ -49,7 +49,7 @@ export class CreativesPreviewComponent implements OnChanges {
         const reader = new FileReader();
         reader.readAsDataURL(file);
         reader.onloadend = () => {
-          file['url'] = reader.result;
+          file['file'] = reader.result;
         }
         this.handleFileUpload(file);
       });
@@ -66,11 +66,10 @@ export class CreativesPreviewComponent implements OnChanges {
       this.util.setToast('The uploaded file format is not supported.', 'error');
       return;
     }
-    this.fileSize = this.fileSizePipe.transform(file?.size);
     this.saveData({
       'type': type,
       'name': (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : ''),
-      'fileSize': this.fileSize,
+      'size': this.fileSizePipe.transform(file?.size),
       'file': file
     });
     this.isFormValid.emit(true);
