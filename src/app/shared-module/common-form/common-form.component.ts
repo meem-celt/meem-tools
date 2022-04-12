@@ -414,10 +414,8 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   getBsClasses(field) {
     // If you need Input boxes to be displayed in one row use column, add col attribute in meta of inputField. 
     let css: string = '';
-    if (this.horizontalOrientation || this.column) {
       css += this.horizontalOrientation ? '' : 'w-100 ';
       css += this.column ? field.metaData ? field.metaData.col ? field.metaData.col : '' : '' : '';
-    }
     return css;
   }
 
