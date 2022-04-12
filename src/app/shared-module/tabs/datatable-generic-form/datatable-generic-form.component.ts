@@ -42,6 +42,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   orignalCustomTabDataLength = 0;
   dynamicFormLoading = false;
   dynamicFormData: any;
+  datatableId: number = 0;
+  isDatatable: boolean = false;
   private routeSub: Subscription;
 
   addMore: string = "";
@@ -93,12 +95,23 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
           this.firstTabToLoadInfo['preset'] = this.activePresetType[0].form__name;
           this.firstTabToLoadInfo['name'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
           this.firstTabToLoadInfo['displayName'] = this.activePresetType[0].displayName ? this.activePresetType[0].displayName : this.activePresetType[0].name;
-          let lastItem = presets.length;
           for (let i = 0; i < presets.length; i++) {
             const preset = presets[i];
-            const presetFormId = this.activePresetType.filter(f => f.form__name === preset)[0].form;
+            const presetMeta = this.activePresetType.filter(f => f.form__name === preset)[0].meta;
             if (preset) {
-              this.getFormConfiguration(preset, presetFormId, i == lastItem - 1 ? true : false);
+              if (presetMeta) {
+                switch (presetMeta['type']) {
+                  case 'datatable':
+                    this.datatableId = presetMeta['datatableId'];
+                    this.isDatatable = true;
+                    this.formLoaderCounter += 1;
+                    break;
+                  default:
+                    break;
+                }
+              } else {
+                this.getFormConfiguration(preset);
+              }
             }
           }
         }
@@ -184,7 +197,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     }
   }
 
-  getFormConfiguration(form_name, form__id, isLastForm) {
+  getFormConfiguration(form_name) {
     if (form_name && form_name != '') {
       this.service.getFormGroupConfiguration(form_name).subscribe(result => {
         this.formLoaderCounter += 1;
@@ -236,13 +249,13 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   loadForm(formName) {
     let formConfig = this.allFormConfigurations[formName];
-    if(formConfig[0].meta && formConfig[0].meta.hasOwnProperty('dynamicFormLoading')){
+    if (formConfig && formConfig[0].meta && formConfig[0].meta.hasOwnProperty('dynamicFormLoading')) {
       let dynamicFormLoading = formConfig[0].meta.dynamicFormLoading;
-      if(dynamicFormLoading.storageType && dynamicFormLoading.storageType=="sessionStorage" && sessionStorage.hasOwnProperty(dynamicFormLoading.storageKey)){
+      if (dynamicFormLoading.storageType && dynamicFormLoading.storageType == "sessionStorage" && sessionStorage.hasOwnProperty(dynamicFormLoading.storageKey)) {
         let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
-        formName = formName +'_'+storageKey[dynamicFormLoading.key];
-        if(!this.allFormConfigurations.hasOwnProperty(formName)){
-          this.getFormConfiguration(formName, 1, true);
+        formName = formName + '_' + storageKey[dynamicFormLoading.key];
+        if (!this.allFormConfigurations.hasOwnProperty(formName)) {
+          this.getFormConfiguration(formName);
         }
         formConfig = this.allFormConfigurations[formName];
       }
@@ -296,7 +309,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   showFormMarker(formName) {
     let isFormValid = false;
-    if (this.allFormConfigurations[formName][0].isArray) {
+    if (this.allFormConfigurations[formName] && this.allFormConfigurations[formName][0].isArray) {
       let length;
       if (this.allFormConfigurations[formName][0].view_name === 'isArrayTargeting') {
         let array_name = this.allFormConfigurations[formName][0].array_name

@@ -40,16 +40,19 @@
             <br>
             <div class="form-elements">
                 <div class="p-3">
-                    <div class="" *ngIf="isFormArray">
+                    <div *ngIf="isFormArray">
                         <div *ngIf="formFields">
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
                                 [arrayGroup]="arrayGroup">
                             </app-form-array>
                         </div>
                     </div>
-                    <div class="" *ngIf="!isFormArray">
+                    <div *ngIf="!isFormArray">
                         <app-input-fields *ngFor="let field of formFields" [fields]="field" [form]="form"
                             ></app-input-fields>
+                    </div>
+                    <div *ngIf="isDatatable">
+                        <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="datatableId"></app-datatable>
                     </div>
                 </div>
             </div>
