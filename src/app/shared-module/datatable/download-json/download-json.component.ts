@@ -17,10 +17,11 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() params: any;
   @Input() isMetrics: boolean;
   @Input() downloadUrl: String;
-  @Input() title: String;
+  @Input() title: string;
   @Input() filters;
   @Input() urlId;
   @Input() currentTab;
+  @Input() externalParams: any;
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -145,27 +146,27 @@ export class DownloadJSONComponent implements OnChanges {
           this.downloadUrl = downloadUrlArr.join('&');
           if (paramString && paramString[0]) {
             let param = paramString[0].split('=')[0];
-            if(param.includes('?')) {
-              param = param.slice(param.indexOf('?')+1, param.length);
+            if (param.includes('?')) {
+              param = param.slice(param.indexOf('?') + 1, param.length);
             }
             this.filters[param] = this.urlId;
           }
         }
-        if (this.downloadUrl.split('?')[1]){
+        if (this.downloadUrl.split('?')[1]) {
           this.datatableURLFilters = "&" + this.downloadUrl.split('?')[1];
         }
         this.downloadUrl = this.downloadUrl.split('?')[0];
-        
+
         const value = this.downloadForm.value;
         this.showSnackBar(value.file_name);
-          this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)+ this.datatableURLFilters).subscribe((result) => {
-              this.downloadFile(result);
-              this.mixPanelDataTableDownloadEvent(true);
-            }, error => {
-              this.mixPanelDataTableDownloadEvent(false);
-              this.createForm();
-            });
+        this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
+          value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe((result) => {
+            this.downloadFile(result);
+            this.mixPanelDataTableDownloadEvent(true);
+          }, error => {
+            this.mixPanelDataTableDownloadEvent(false);
+            this.createForm();
+          });
         this.modalRef.hide();
       } else {
         this.downloadUrl = this.downloadUrl.split('?')[0];

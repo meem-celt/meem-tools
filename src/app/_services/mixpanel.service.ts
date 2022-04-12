@@ -114,14 +114,26 @@ export class MixpanelService {
     this.track('DataTableDownload', obj);
   }
 
+  /***************** DASHBOARD EVENT **************/
+  customDashboard(dashboardName: string, cardName: string) {
+    let obj = {
+      'DashboardName': dashboardName,
+      'CardName': cardName
+    };
+    this.track('CustomDashboard', obj);
+  }
+
   /***************** WIDGET EVENTS **************/
-  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number) {
+  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any) {
     let obj = {
       'PageName': this.currentPage,
       'WidgetName': name,
       'Expanded': expanded,
       'LoadTime': endTime - startTime
     };
+    if (globalFilter) {
+      Object.assign(obj, globalFilter);
+    }
     this.track('WidgetUpdated', obj);
   }
 
@@ -196,6 +208,17 @@ export class MixpanelService {
       'FailureReason': error
     };
     this.track('PushEvent', obj);
+  }
+
+  /***************** SIMULATION EVENTS **************/
+  simulationEvent(entity: string, server: string, success: boolean, id: string) {
+    let obj = {
+      'Entity': entity,
+      'AdServer': server,
+      'Success': success,
+      'SimulationID': id
+    };
+    this.track('SimulationEvent', obj);
   }
 
   /***************** MIXPANEL TRACK **************/

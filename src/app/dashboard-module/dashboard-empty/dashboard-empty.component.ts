@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 
 @Component({
-  selector: 'app-dashboard-empty',
+  selector: 'dashboard-empty',
   templateUrl: './dashboard-empty.component.html',
   styleUrls: ['./dashboard-empty.component.scss']
 })

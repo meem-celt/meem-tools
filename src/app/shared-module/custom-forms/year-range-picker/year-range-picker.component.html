@@ -1,0 +1,26 @@
+<div [formGroup]="form" class="has-feedback" [ngClass]="horizontalOrientation ? 'mt-1' : ''">
+    <input class="form-control" type="hidden" [formControlName]="fields.key" />
+    <div class="input-group add-on" *ngIf="!fields.disabled" [ngClass]="horizontalOrientation ? 'horizontal' : ''">
+        <input bsDaterangepicker [id]="fields.key" type="text" [placeholder]="fields.placeHolder" class="form-control"
+            [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'dark' : '', horizontalOrientation ? 'horizontal p-0' : '']"
+            [bsConfig]="bsConfig" (onHidden)="closeable(true)" readonly="true" [minDate]="minDate" [maxDate]="maxDate"
+            (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)"
+            #datePickerRange autocomplete="off" appFieldFocus/>
+        <div [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'dark' : '', horizontalOrientation ? 'horizontal' : '']" 
+            class="input-group-btn d-flex align-items-center">
+            <button type="button" class="btn btn-default" (click)="datePickerRange.click()" [ngClass]="horizontalOrientation ? 'px-0' : ''">
+                <span class="icon2-calendar icon-size-16" [ngClass]="darkTheme ? 'sg-color' : 'd-color'"></span>
+            </button>
+        </div>
+    </div>
+
+    <div class="input-group add-on" *ngIf="fields.disabled">
+        <input type="text" class="form-control" [id]="fields.key" [value]="disabledValue"
+            [placeholder]="fields.placeHolder" [formControlName]="fields.key">
+        <div class="input-group-btn d-flex align-items-center">
+            <button type="button" class="btn btn-default">
+                <span class="icon2-calendar icon-size-16 d-color"></span>
+            </button>
+        </div>
+    </div>
+</div>

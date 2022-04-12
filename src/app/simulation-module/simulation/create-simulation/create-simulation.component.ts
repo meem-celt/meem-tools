@@ -38,6 +38,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   isDisableClickOnTargeting = false;
   goalClickId: number;
   goalPaneToggle = false;
+  isOverallTargetingValid = false;
 
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -230,5 +231,9 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
 
   checkIfTargetingHidden(event) {
     this.isTargetingHidden = event;
+  }
+
+  onTargetingLoad($event) {
+    this.isOverallTargetingValid = $event;
   }
 }
