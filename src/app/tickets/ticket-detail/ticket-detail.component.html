@@ -4,10 +4,10 @@
             <div class="p-0" id="ticket-detail">
                 <div class="caption d-flex w-100" @title>
                     <div class="col-6 pl-0 h-100">
-                        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
+                        <app-skelton-loader *ngIf="!loaded" width="300" height="35" backgroundColor="#2E3146" bottom="0"
                             backgroundAnimationColor="#22263C">
                         </app-skelton-loader>
-                        <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim"
+                        <div class="d-flex align-items-center text-nowrap pb-0 loadingAnim"
                             *ngIf="entityData && ticketDetails && loaded">
                             <div class="t-14 ship-clove-color" *ngIf="entityData.advertiser ">
                                 {{ entityData.advertiser.name }}
@@ -15,7 +15,7 @@
                             <div class="t-14 ship-clove-color pl-1" *ngIf="entityData.brand && entityData.brand.name"> -
                                 {{ entityData.brand.name }}</div>
                             <div class="d-flex align-items-center" *ngIf="entityData.leadOptions">
-                                <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
+                                <div class="py-1 px-2 ml-2 lead-options-2 m-1 align-items-center"
                                     *ngFor="let option of entityData.leadOptions | slice:0:end">{{ option.name }}</div>
                             </div>
                         </div>
@@ -23,12 +23,12 @@
                 </div>
                 <div class="d-flex col flex-column p-0" id="ticket-detail">
                     <div class="top-half">
-                        <div class="d-flex row mx-0 align-items-center">
+                        <div class="d-flex row mx-0 align-items-center form">
                             <form [formGroup]="ticketDetailForm" class="mt-4 d-inline-flex ticket-form">
                                 <app-input-fields *ngFor="let field of dropdownField" class="mr-4" [fields]="field"
                                     [form]="ticketDetailForm"></app-input-fields>
                             </form>
-                            <button type="button" [disabled]="!isFormValid" class="btn btn-lg sbh-14 pb-color discard-button" (click)="submit()">Update</button>
+                            <button type="button" [disabled]="!isFormValid" class="btn btn-lg sbh-14 pb-color update-button" (click)="submit()">Update</button>
                         </div>
                         <div class="d-flex row mx-0">
                             <app-skelton-loader *ngIf="!metaDataLoaded" width="701" height="240" backgroundColor="#2E3146" bottom="0"

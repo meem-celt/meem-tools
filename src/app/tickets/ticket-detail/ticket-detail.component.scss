@@ -1,5 +1,12 @@
 @import 'voiro-color';
 
+.caption {
+    min-height: 35px;
+}
+.form {
+    min-height: 122px;
+}
+
 .ticket-form {
     min-width: 625px;
     input {
@@ -7,8 +14,19 @@
     }
 }
 
-.discard-button {
+.update-button {
     background-color: $dashboard-row-border;
     border-color : $primary-blue;
     height: 40px;
+    margin-top: 26px;
+}
+
+.lead-options-2 {
+    height: 19px;
+    border-radius: 2px;
+    background-color: $licorice;
+    color: $light-gray;
+    font-size: 10px;
+    height: fit-content;
+    color: $logan;
 }
