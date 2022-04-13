@@ -17,7 +17,7 @@ export class AppConfig {
     }
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
-    public readonly mfaLoginStep1 = this.gethost() + 'auth/login/';
+    public readonly mfaLoginStep1 = this.gethost() + 'accounts/login_with_mfa/'
     public readonly mfaLoginStep2 = this.gethost() + 'accounts/generate_token/'
 
     public readonly core = this.gethost() + 'core';

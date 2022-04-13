@@ -332,7 +332,7 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     StackBarChartComponent,
     ClipboardDirective,
     FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
     NgxOtpInputComponent,
     PatternDirective
   ],
