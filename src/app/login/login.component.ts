@@ -215,12 +215,14 @@ export class LoginComponent implements OnInit {
         this.service.postRestPassword(data).subscribe(result => {
           this.dataShare.setLoaderState({ loading: false });
             if (result) {
+              this.submitButtonDisabled = false;
               this.forgotPasswordSuccess = true;
               this.successMessage = result['message'];
               this.errorMessage = "";
               this.resetPasswordSuccess = true;
             }
         }, (error) => {
+          this.submitButtonDisabled = false;
           this.dataShare.setLoaderState({ loading: false });
           if (error.hasOwnProperty('error')) {
             if (typeof error.error === "object") {
@@ -233,6 +235,7 @@ export class LoginComponent implements OnInit {
           }
         });
       } else {
+        this.submitButtonDisabled = false;
         this.dataShare.setLoaderState({ loading: false });
         this.loginForm.controls['re_password'].setErrors({"customError": "Password doesn't match"});
       }
@@ -243,9 +246,11 @@ export class LoginComponent implements OnInit {
     if (this.loginForm.valid) {
       let data = this.loginForm.value;
       this.service.postRequestRestPassword(data).subscribe(result => {
+        this.submitButtonDisabled = false;
         this.forgotPasswordSuccess = true;
         this.dataShare.setLoaderState({ loading: false });
       }, error => {
+        this.submitButtonDisabled = false;
         this.dataShare.setLoaderState({ loading: false });
         this.errorMessage = error.toString();
       })
