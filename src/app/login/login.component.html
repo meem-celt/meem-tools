@@ -5,7 +5,8 @@
         </div>
         <div class="col-4 bw-color p-5 rounded">
             <div class="d-flex links mb-5" *ngIf="mfaOTPPage">
-                <button class="btn btn-link p-0" (click)="createLoginForm()">&#x2190; Go back</button>
+                <span class="icon3-Back pr-1 d-flex align-items-center"></span>
+                <button class="btn btn-link p-0" (click)="createLoginForm()">Go back</button>
             </div>
             <div *ngIf="client" class="d-flex align-items-center justify-content-between">
                 <span class="d-color t-28" *ngIf="!resetPassword && !mfaOTPPage"> {{ forgotPassword || forgotPasswordSuccess ? 'Forgot password' :  'Login to ' + client.client_id }}</span>
