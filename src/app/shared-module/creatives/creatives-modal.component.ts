@@ -267,16 +267,17 @@ export class CreativesModalComponent {
   loadInvidiCreatives(ads: any[]) {
     this.files = [];
     let observableBatch: Observable<any>[] = [];
+    let loadConfig = this.config['load'];
     for (let ad of ads) {
       let individualBatch = [this.service.getVPCreativesForAd(ad.id), this.service.getVPTracker(ad.id)];
       observableBatch.push(forkJoin(individualBatch).pipe(tap(async ([creativeResult, trackersResult]) => {
         let creative = creativeResult.results[0];
         let trackers = trackersResult.results;
         let fileTrackers = [];
-        let file = this.creativesService.setData(ad, this.config['ad'], creativeResult);
+        let file = this.creativesService.setData(ad, loadConfig['ad'], creativeResult);
 
         for (let tracker of trackers) {
-          let newTracker = this.creativesService.setData(tracker, this.config['tracker']);
+          let newTracker = this.creativesService.setData(tracker, loadConfig['tracker']);
           fileTrackers.push(newTracker);
         }
         
@@ -284,7 +285,7 @@ export class CreativesModalComponent {
         file['advertiser'] = this.advertiser;
         file['brand'] = this.brand;
         file['campaignAdTarget'] = this.urlId;
-        Object.assign(file, this.creativesService.setData(ad, this.config['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder']));
+        Object.assign(file, this.creativesService.setData(ad, loadConfig['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder']));
         
         if (file['type'] == 'image') {
           await this.service.getVPAsset(creative.asset['id']).toPromise().then(result => {
@@ -316,13 +317,14 @@ export class CreativesModalComponent {
   loadDFPCreatives(ads: any[]) {
     this.files = [];
     let observableBatch: Observable<any>[] = [];
+    let loadConfig = this.config['load'];
     for (let ad of ads) {
-      let file = this.creativesService.setData(ad, this.config['ad']);
-      let url = this.config['ad']['typeData'][file['type']]['url'];
-      let id = file[this.config['ad']['typeData'][file['type']]['id']];
+      let file = this.creativesService.setData(ad, loadConfig['ad']);
+      let url = loadConfig['ad']['typeData'][file['type']]['url'];
+      let id = file[loadConfig['ad']['typeData'][file['type']]['id']];
       observableBatch.push(forkJoin([of(file), this.service.getBaseURL(url + id)]).pipe(tap(([fileResult, creativeResult]) => {
         let newFile = fileResult;
-        Object.assign(newFile, this.creativesService.setData(creativeResult, this.config['creative']['typeData'][file['type']]));
+        Object.assign(newFile, this.creativesService.setData(creativeResult, loadConfig['creative']['typeData'][file['type']]));
         newFile['advertiser'] = this.advertiser;
         newFile['brand'] = this.brand;
         newFile['campaignAdTarget'] = this.urlId;
