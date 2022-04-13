@@ -55,7 +55,7 @@ export class CreativesService {
                         }
                     }
                     let nextObservableBatch: Observable<any>[] = [];
-                    nextObservableBatch.push(forkJoin(trackerObservableBatch));
+                    nextObservableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([])));
                     let creativeData = this.setData(file, submitConfig['creative']);
                     Object.assign(creativeData, this.setData(file, submitConfig['creative']['typeData'][file.type.key]));
 

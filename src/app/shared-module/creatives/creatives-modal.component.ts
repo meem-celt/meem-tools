@@ -14,7 +14,7 @@ import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
   styleUrls: ['./creatives-modal.component.scss']
 })
 export class CreativesModalComponent {
-  @Output() rowCount: EventEmitter<number>;
+  @Output() rowCount = new EventEmitter<number>();
   @Input() name: string;
   @Input() id: string;
   @Input() isDatatable = false;
@@ -223,7 +223,7 @@ export class CreativesModalComponent {
     let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files.filter(el => !el['isImport'] || el['isSelected']), this.adserver, this.config);
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
-      let successFiles = this.files.length - errorFiles;
+      let successFiles = this.files.filter(el => !el['isImport'] || el['isSelected']).length - errorFiles;
       if (successFiles) {
         this.utilService.setToast(successFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updated' : 'added') + ' successfully', 'success');
       }
