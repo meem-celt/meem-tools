@@ -40,6 +40,7 @@
         <app-upload-button *ngSwitchCase="'uploadButton'" [fields]="fields" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup"></app-upload-button>
         <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form"></app-image-upload>
         <ngx-otp-input *ngSwitchCase="'otp'" [fields]="fields" [form]="form"></ngx-otp-input>
+    </div>
     <div *ngIf="!horizontalOrientation" class="d-flex flex-column justify-content-between align-items-center mt-2">
         <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
         <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
