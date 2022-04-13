@@ -88,14 +88,14 @@ export class CreativesService {
                         let creativeData = this.setData(file, flowBackConfig['creative'], result);
     
                         if (!flowBackConfig['file']['types'].includes(file.type.key)) {
-                            return this.setApi('', submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                            return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                         }
     
                         let form = new FormData();
                         form.append('file', file.file);
-                        return this.setApi('', submitConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
+                        return this.setApi('', flowBackConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
                             creativeData[flowBackConfig['file']['key']] = result['id'];
-                            return this.setApi('', submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                            return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                         }));
                     })));
                 }
@@ -141,14 +141,14 @@ export class CreativesService {
                         let creativeData = this.setData(file, flowBackConfig['creative'], result);
     
                         if (!flowBackConfig['file']['types'].includes(file.type.key)) {
-                            return this.setApi('', submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                            return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                         }
     
                         let form = new FormData();
                         form.append('file', file.file);
-                        return this.setApi('', submitConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
+                        return this.setApi('', flowBackConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
                             creativeData[flowBackConfig['file']['key']] = result['id'];
-                            return this.setApi('', submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                            return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                         }));
                     })));
                 }

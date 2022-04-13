@@ -126,8 +126,10 @@ export class CreativesModalComponent {
             }
           }
         } else {
-          this.activeFileIndex = 0;
           this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
+          if (this.filteredFiles.length > 0) {
+            this.activeFileIndex = 0;
+          }
           this.modalLoaded = true;
           if (!this.isDatatable) {
             this.dataShare.setLoaderState({ loading: false });
@@ -406,7 +408,7 @@ export class CreativesModalComponent {
     if (functionParam !== undefined) {
       this.functionParam = functionParam;
     }
-    if (this.files.length && this.files.filter(file => !file['isImport']).length) {
+    if (this.files.length && this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport'])).length) {
       this.submit++;
     } else {
       if (this.functionName) {
