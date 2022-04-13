@@ -220,7 +220,7 @@ export class LoginComponent implements OnInit {
       let data = this.loginForm.value;
         data = Object.assign({}, data, environment.test_user);
         this.authService.login(data).subscribe((result) => {
-          this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name').subscribe(result => {            
+          this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
             localStorage.setItem('userProfileDetails', JSON.stringify(result));
             this.mixpanelService.addSuperProperties();
             this.mixpanelService.loggedIn();
