@@ -30,3 +30,7 @@
     height: fit-content;
     color: $logan;
 }
+
+button:disabled, button[disabled]{
+    cursor:not-allowed !important;
+}

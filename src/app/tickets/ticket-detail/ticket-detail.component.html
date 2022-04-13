@@ -31,11 +31,11 @@
                             <button type="button" [disabled]="!isFormValid" class="btn btn-lg sbh-14 pb-color update-button" (click)="submit()">Update</button>
                         </div>
                         <div class="d-flex row mx-0">
-                            <app-skelton-loader *ngIf="!metaDataLoaded" width="701" height="240" backgroundColor="#2E3146" bottom="0"
+                            <app-skelton-loader *ngIf="!metaDataLoaded" width="870" height="240" backgroundColor="#2E3146" bottom="0"
                             backgroundAnimationColor="#22263C">
                             </app-skelton-loader>
                             <!-- metadata -->
-                            <metadata [data_dict]="metaData" class="w-80 mr-2" *ngIf="metaDataLoaded && metaData">
+                            <metadata [data_dict]="metaData" class="w-100 mr-2" *ngIf="metaDataLoaded && metaData">
                             </metadata>
                         </div>
                     </div>

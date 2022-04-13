@@ -99,21 +99,18 @@ export class TicketDetailComponent implements OnInit {
   formChangeListener() {
     // Assigned To
     this.ticketDetailForm.controls['assignees'].valueChanges.subscribe(value => {
-      if (value && value.length > 0) {
-        this.isFormValid = true;
-      } else {
-        this.isFormValid = false;
-      }
-    })
+      this.isFormValid = value && value.length > 0 && this.ticketDetailForm && this.ticketDetailForm.status === 'VALID' ? true : false;
+    });
 
     // Status 
     this.ticketDetailForm.controls['status'].valueChanges.subscribe(value => {
-      if ((this.editObject['status'] && value && value.id !== this.editObject['status'].id) || (value && value.id && !this.editObject['status'])) {
+      if ((this.editObject['status'] && value && value.id !== this.editObject['status'].id) || (value && value.id && !this.editObject['status'])
+        && this.ticketDetailForm && this.ticketDetailForm.status) {
         this.isFormValid = true;
       } else {
         this.isFormValid = false;
       }
-    })
+    });
   }
 
   patchTicket(data) {
