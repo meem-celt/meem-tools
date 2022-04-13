@@ -23,7 +23,7 @@
     <div *ngIf="files.length > 0">
         <ng-container *ngFor="let file of files; let i = index">
             <div *ngIf="(!searchValue || file['name'].includes(searchValue)) && (!selectedType.key || file['type']['key'] == selectedType.key)" 
-                class="left-file-preview" [ngClass]="i === activeFileIndex ? 'active-file' : ''" (click)="setActiveFileIndex(i)">
+                class="left-file-preview position-relative" [ngClass]="i === activeFileIndex ? 'active-file' : ''" (click)="setActiveFileIndex(i)">
                 <input *ngIf="file['isImport']" type="checkbox" [(ngModel)]="file['isSelected']" class="mr-2 t-10 align-self-center" />
                 <div class="left-file-preview-inner">
                     <div class="file-icon-wrapper overflow-hidden">
