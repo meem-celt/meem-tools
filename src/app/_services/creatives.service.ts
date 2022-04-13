@@ -50,13 +50,13 @@ export class CreativesService {
                     let trackerObservableBatch: Observable<any>[] = [];
                     if (file?.trackers?.length) {
                         for (let tracker of file.trackers) {
-                            let trackerData = this.setData(tracker, submitConfig['tracker']);
+                            let trackerData = this.setData(tracker, submitConfig['tracker'], result);
                             trackerObservableBatch.push(this.setApi(tracker['id'], submitConfig['tracker']['url'], trackerData));
                         }
                     }
                     let nextObservableBatch: Observable<any>[] = [];
                     nextObservableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([])));
-                    let creativeData = this.setData(file, submitConfig['creative']);
+                    let creativeData = this.setData(file, submitConfig['creative'], result);
                     Object.assign(creativeData, this.setData(file, submitConfig['creative']['typeData'][file.type.key]));
 
                     if (!submitConfig['file']['types'].includes(file.type.key) || file.file?.id) {
