@@ -3,6 +3,7 @@ import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 
 @Component({
   selector: 'creatives-list',
@@ -49,7 +50,8 @@ export class CreativesListComponent implements OnInit, OnChanges {
 
   constructor(
     public creativesService: CreativesService,
-    private dataShare: DataShareService
+    private dataShare: DataShareService,
+    private fileSizePipe: FileSizePipe
   ) { }
 
   ngOnInit(): void {
@@ -112,7 +114,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
       file['fileFormat'] = file_name.slice(file_name.lastIndexOf('.') + 1, file_name.length);
     }
     if (!file.size && file.file_size) {
-      file['size'] = file.file_size;
+      file['size'] = this.fileSizePipe.transform(file.file_size);
     }
   }
 

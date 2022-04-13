@@ -75,7 +75,6 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   }
 
   saveData(event: any, change?: boolean) {
-    console.log(event);
     this.setData.emit(event);
 
     if (change) {
