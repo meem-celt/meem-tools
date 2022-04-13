@@ -227,7 +227,7 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title: string, type: string, success: boolean, error: string) {
     let event = (title == 'isNotifyTeam' ? 'notifyTeamEvent' : (title == 'pushToPTP' ? 'pushPtpEvent' : 'initiateVerificationEvent'));
-    if (title == 'notifyTeamEvent') {
+    if (title == 'isNotifyTeam') {
       this.mixpanelService[event](type, success, error, this.pageId.toString());
     } else {
       this.mixpanelService[event](success, error, this.pageId.toString());
