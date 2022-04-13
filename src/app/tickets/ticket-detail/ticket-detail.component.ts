@@ -100,7 +100,6 @@ export class TicketDetailComponent implements OnInit {
   formChangeListener() {
     if (this.ticketDetailForm) {
       this.ticketDetailForm.statusChanges.subscribe(res => {
-        console.log(this.ticketDetailForm)
         if (res === 'VALID' && !this.ticketDetailForm.errors) {
           this.isFormValid = true;
         } else {
