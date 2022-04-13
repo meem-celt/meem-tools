@@ -1,4 +1,4 @@
-import { Component, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, ChangeDetectorRef, EventEmitter } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -14,6 +14,7 @@ import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
   styleUrls: ['./creatives-modal.component.scss']
 })
 export class CreativesModalComponent {
+  @Output() rowCount: EventEmitter<number>;
   @Input() name: string;
   @Input() id: string;
   @Input() isDatatable = false;
@@ -227,9 +228,10 @@ export class CreativesModalComponent {
       if (errorFiles) {
         this.utilService.setToast(errorFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updation' : 'addition') + ' failed', 'error');
       }
-      errorFiles = 0;
-      this.dataShare.setPageReload(true);
-      if (!this.isDatatable) {
+      if (this.isDatatable) {
+        this.rowCount.emit(this.filteredFiles.length);
+      } else {
+        this.dataShare.setPageReload(true);
         this.dataShare.setLoaderState({ loading: false });
       }
     });
@@ -363,9 +365,8 @@ export class CreativesModalComponent {
       this.deleteUnSavedCreative(index);
     }, error => {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted.', 'error');
+      this.dataShare.closeDialogBox();
     });
-
-    this.dataShare.closeDialogBox();
   }
 
   deleteUnSavedCreative(index: number) {
@@ -379,6 +380,9 @@ export class CreativesModalComponent {
       this.activeFileIndex = -1;
     }
     this.dataShare.closeDialogBox();
+    if (this.isDatatable) {
+      this.rowCount.emit(this.filteredFiles.length);
+    }
   }
 
   setData(event: any) {
