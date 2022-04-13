@@ -137,13 +137,13 @@ export class ApprovalTabComponent implements OnInit {
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
-            this.mixpanelWidgetEvent('Approved', true, ['NA']);
+            this.mixpanelWidgetEvent(true, ['NA']);
           }
         }, err => {
           this.isLeadApproving = false;
           this.dataShare.closeDialogBox();
           this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'),'error');
-          this.mixpanelWidgetEvent('Approved', false, this.utilService.errorToList(err['error']));
+          this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
         });
       } else {
         this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
@@ -161,14 +161,14 @@ export class ApprovalTabComponent implements OnInit {
             this.dataShare.toggleReloadDatatable(true);
             this.getApprovalStatus(this.leadId);
             this.dataShare.setApprovalRequiredStatus(true);
-            this.mixpanelWidgetEvent('Revoked', true, ['NA']);
+            this.mixpanelWidgetEvent(true, ['NA']);
           }
         }, err => {
           if(err) {
             this.isLeadApproving = false;
             this.dataShare.closeDialogBox();
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
-            this.mixpanelWidgetEvent('Revoked', false, this.utilService.errorToList(err['error']));
+            this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
           }
         });
       }
@@ -227,7 +227,7 @@ export class ApprovalTabComponent implements OnInit {
   }
 
   // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(type: string, success: boolean, error: string[]) {
-    this.mixpanelService.approvalEvent(type, success, error, this.leadId.toString());
+  mixpanelWidgetEvent(success: boolean, error: string[]) {
+    this.mixpanelService.approvalEvent(this.approverAction, success, error, this.leadId.toString());
   }
 }
