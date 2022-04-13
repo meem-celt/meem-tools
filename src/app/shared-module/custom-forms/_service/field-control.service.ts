@@ -559,7 +559,7 @@ export class FieldControlService {
         case (InputFieldConfig.multiInputFields):
           if (formValue[field['key']] !== undefined) {
             let save = false;
-            let allValues = formValue[field['key']].map(el => {
+            let allValues = formValue[field['key']].map((el: any) => {
               let row = false;
               for (let i = 0; i < Object.keys(el).length; i++) {
                 if (el[Object.keys(el)[i]]) {
@@ -576,6 +576,15 @@ export class FieldControlService {
               }
             }
             if (save) {
+              formValue[field['key']] = formValue[field['key']].map((el: any) => {
+                let newObj = Object.assign({}, el);
+                for (let key in newObj) {
+                  if (newObj[key] === undefined) {
+                    newObj[key] = null;
+                  }
+                }
+                return newObj;
+              });
               values[field['key']] = formValue[field['key']];
             }
           }
@@ -699,7 +708,7 @@ export class FieldControlService {
         case (InputFieldConfig.multiInputFields):
           if (formValue[field['key']] !== undefined) {
             let save = false;
-            let allValues = formValue[field['key']].map(el => {
+            let allValues = formValue[field['key']].map((el: any) => {
               let row = false;
               for (let i = 0; i < Object.keys(el).length; i++) {
                 if (el[Object.keys(el)[i]]) {
@@ -716,6 +725,15 @@ export class FieldControlService {
               }
             }
             if (save) {
+              formValue[field['key']] = formValue[field['key']].map((el: any) => {
+                let newObj = Object.assign({}, el);
+                for (let key in newObj) {
+                  if (newObj[key] === undefined) {
+                    newObj[key] = null;
+                  }
+                }
+                return newObj;
+              });
               values[field['key']] = formValue[field['key']];
             }
           }

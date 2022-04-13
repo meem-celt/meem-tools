@@ -125,6 +125,7 @@ export class CreativesModalComponent {
             }
           }
         } else {
+          this.activeFileIndex = 0;
           this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
           this.modalLoaded = true;
           if (!this.isDatatable) {

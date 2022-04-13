@@ -35,5 +35,9 @@
         border-bottom: 2px solid $primary-blue;
         color: $primary-blue;
         font-weight: 500;
+
+        &:after { 
+            display: none;
+        }
     }
 }
