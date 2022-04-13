@@ -46,6 +46,7 @@ export class TicketDetailComponent implements OnInit {
   //Mixpanel
 	startTime: number;
 	endTime: number;
+  reloadTimelineSummary: Boolean = false;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -104,7 +105,7 @@ export class TicketDetailComponent implements OnInit {
 
     // Status 
     this.ticketDetailForm.controls['status'].valueChanges.subscribe(value => {
-      if ((this.editObject['status'] && value && value.id !== this.editObject['status'].id) || (value && value.id && !this.editObject['status'])
+      if ((value && value.id)
         && this.ticketDetailForm && this.ticketDetailForm.status) {
         this.isFormValid = true;
       } else {
@@ -114,14 +115,18 @@ export class TicketDetailComponent implements OnInit {
   }
 
   patchTicket(data) {
+    this.dataShare.setLoaderState({ loading: true });
     this.service.patchBaseURL('core/ticket/', this.id, data).subscribe(result => {
       if (result) {
         this.utilService.setToast('Ticket has been updated.','success');
       }
       this.isFormValid = false;
       this.getTicketData();
+      this.reloadTimelineSummary = true;
+      this.dataShare.setLoaderState({ loading: false });
     },err => {
       this.utilService.setToast('Ticket has not been updated.','failure');
+      this.dataShare.setLoaderState({ loading: false });
     })
   }
 
@@ -158,6 +163,7 @@ export class TicketDetailComponent implements OnInit {
     this.dataSubscription = this.service.getBaseURL(`core/ticket/${this.id}/?fields=${this.fields}`).subscribe(result => {
       this.ticketDetails = result;
       this.loaded = true;
+      this.reloadTimelineSummary = false;
       this.changeDetector.detectChanges();
       if (this.ticketDetails) {
         this.getDataDictsForMeta();

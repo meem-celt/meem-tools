@@ -11,6 +11,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 export class TicketTimelineComponent {
   @Input() showHeader = true;
   @Input() id;
+  @Input() reloadTimelineSummary = false;
 
   // Variables
   timeline;
@@ -34,6 +35,12 @@ export class TicketTimelineComponent {
   ngOnChanges(changes) {
     if (changes && changes.id && changes.id.currentValue !== undefined) {
       this.getTicketTimeline();
+    }
+    if(changes && changes.reloadTimelineSummary && changes.reloadTimelineSummary.currentValue !== undefined) {
+      if(changes.reloadTimelineSummary.currentValue) {
+        this.loaded = false;
+        this.getTicketTimeline();
+      }
     }
   }
 
