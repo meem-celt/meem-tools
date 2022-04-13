@@ -814,7 +814,7 @@ export class ApiService {
   }
   
   deleteBaseUrl(url: string, id: string): Observable<any> {
-    return this.http.delete<any>(url + id + '/',{ headers: this.headers });
+    return this.http.delete<any>(this.config.baseUrl + url + id + '/',{ headers: this.headers });
   }
 
   deleteAd(id): Observable<any> {
