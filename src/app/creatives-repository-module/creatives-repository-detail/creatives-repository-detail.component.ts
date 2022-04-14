@@ -7,7 +7,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Subscription } from 'rxjs';
-
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-creatives-repository-detail',
@@ -38,6 +38,7 @@ export class CreativesRepositoryDetailComponent implements OnInit {
   };
   editButtonToggle = false;
   reloadPageSubscription: Subscription;
+  Utility = Utility;
 
   // Mixpanel
   startTime: number;
