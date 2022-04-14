@@ -357,7 +357,7 @@ export class CreativesModalComponent {
     this.filteredFiles.splice(index, 1);
     this.files.splice(this.files.indexOf(this.filteredFiles[index]), 1);
 
-    if (index > 0 && index <= this.activeFileIndex) {
+    if (index <= this.activeFileIndex && this.filteredFiles.length > 0) {
       this.activeFileIndex--;
     }
     if (index == 0 && this.filteredFiles.length == 0) {
