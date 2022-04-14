@@ -133,6 +133,18 @@ export class IconHtmlPipe implements PipeTransform {
             <span class="icon2-campaign  ${customClasses ? customClasses : ''}"></span>
             `
         break;
+
+      case 'Vast Redirect Creative':
+        html = `
+            <span class="icon2-link  ${customClasses ? customClasses : ''}"></span>
+            `;
+        break;
+  
+      case 'Image Creative':
+        html = `
+            <span class="icon2-image  ${customClasses ? customClasses : ''}"></span>
+            `;
+        break;
         
       default:
         html = `
