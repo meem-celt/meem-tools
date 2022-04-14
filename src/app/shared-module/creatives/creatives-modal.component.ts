@@ -106,7 +106,15 @@ export class CreativesModalComponent {
             });
           } else if (this.isDatatable) {
             this.service.getBaseURL(this.url + '?ordering=id&campaignAdTarget=' + this.urlId).toPromise().then(result => {
-              this['load' + this.adserver + 'Creatives'](result.results);
+              this['load' + this.adserver + 'Creatives'](result.results).pipe(defaultIfEmpty([])).subscribe(() => {
+                this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
+                this.activeFileIndex = 0;
+                this.filteredFiles = this.files.filter(el => !el['isImport']);
+                this.modalLoaded = true;
+                if (!this.isDatatable) {
+                  this.dataShare.setLoaderState({ loading: false });
+                }
+              });
             });
           } else if (this.id) {
             this.service.getBaseURL(this.url + '?depth=1&id=' + this.id).subscribe(result => {
@@ -142,15 +150,13 @@ export class CreativesModalComponent {
 
     let obj = {
       'file': null,
-      'enabled': true,
       'name': `Creative${this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport'])).length}`,
-      'isImport': false,
-      'isValid': (this.tabConfig.tab.length == 1 ? [false] : (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false])),
       'campaignAdTarget': this.urlId,
       'created_by': JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
       'advertiser': this.advertiser,
       'brand': this.brand
     };
+    Object.assign(obj, this.creativesService.setData({}, this.config['new']));
     let creativeType = '';
 
     if (event?.file) {
@@ -240,17 +246,8 @@ export class CreativesModalComponent {
     for (let ad of ads) {
       let file = this.creativesService.setData(ad, loadConfig['ad']);
       if (loadConfig['tracker']) {
-        file['trackers'] = ad['trackers'].map((el: any) => { return this.creativesService.setData(el, loadConfig['tracker']) });
+        file['trackers'] = ad['trackers'].map((tracker: any) => this.creativesService.setData(tracker, loadConfig['tracker']));
       }
-      // let file = {};
-      // file['isValid'] = (this.tabConfig.tab.length == 1 ? [false] : (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false]));
-      // if (this.id) {
-      //   file['isValid'] = file['isValid'].map((el: boolean) => true);
-      // }
-      // file['isImport'] = true;
-      // file['isSelected'] = (this.id ? true : false);
-      // Object.assign(file, ad);
-      // file['trackers'] = file['trackers'].map((el: any) => { return { event: el.event, id: el.id, url: el.url } });
       file['campaignAdTarget'] = this.urlId;
       this.files.push(file);
     }
@@ -267,27 +264,22 @@ export class CreativesModalComponent {
     let observableBatch: Observable<any>[] = [];
     let loadConfig = this.config['load'];
     for (let ad of ads) {
-      let individualBatch = [this.service.getVPCreativesForAd(ad.id), this.service.getVPTracker(ad.id)];
+      let individualBatch = [this.setApi(loadConfig['creative'], ad.id), this.setApi(loadConfig['tracker'], ad.id)];
       observableBatch.push(forkJoin(individualBatch).pipe(tap(async ([creativeResult, trackersResult]) => {
         let creative = creativeResult.results[0];
         let trackers = trackersResult.results;
-        let fileTrackers = [];
         let file = this.creativesService.setData(ad, loadConfig['ad'], creativeResult);
-
-        for (let tracker of trackers) {
-          let newTracker = this.creativesService.setData(tracker, loadConfig['tracker']);
-          fileTrackers.push(newTracker);
+        if (loadConfig['tracker']) {
+          file['trackers'] = trackers.map((tracker: any) => this.creativesService.setData(tracker, loadConfig['tracker']));
         }
-        
-        file['trackers'] = fileTrackers;
         file['advertiser'] = this.advertiser;
         file['brand'] = this.brand;
         file['campaignAdTarget'] = this.urlId;
         Object.assign(file, this.creativesService.setData(ad, loadConfig['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder']));
         
         if (file['type'] == 'image') {
-          await this.service.getVPAsset(creative.asset['id']).toPromise().then(result => {
-            file['file'] = result['creativeFile'];
+          await this.setApi(loadConfig['file'], creative.asset['id']).toPromise().then(result => {
+            file['file'] = result[loadConfig['file']['key']];
             for (let key in this.creativeFileFormats) {
               if (this.utilService.isFileExtensionMatching(result['file_name'], this.creativeFileFormats[key])) {
                 file['type'] = key;
@@ -301,15 +293,7 @@ export class CreativesModalComponent {
         this.files.push(file);
       })));
     }
-    forkJoin(observableBatch).pipe(defaultIfEmpty([])).subscribe(() => {
-      this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
-      this.activeFileIndex = 0;
-      this.filteredFiles = this.files.filter(el => !el['isImport']);
-      this.modalLoaded = true;
-      if (!this.isDatatable) {
-        this.dataShare.setLoaderState({ loading: false });
-      }
-    });
+    return forkJoin(observableBatch);
   }
 
   loadDFPCreatives(ads: any[]) {
@@ -318,8 +302,15 @@ export class CreativesModalComponent {
     let loadConfig = this.config['load'];
     for (let ad of ads) {
       let file = this.creativesService.setData(ad, loadConfig['ad']);
-      let url = loadConfig['ad']['typeData'][file['type']]['url'];
-      let id = file[loadConfig['ad']['typeData'][file['type']]['id']];
+      let url: string;
+      let id: string;
+      for (let key in loadConfig['ad']['typeData']) {
+        if (file[key]) {
+          url = loadConfig['ad']['typeData'][file['type']]['url'];
+          id = file[key];
+          break;
+        }
+      }
       observableBatch.push(forkJoin([of(file), this.service.getBaseURL(url + id)]).pipe(tap(([fileResult, creativeResult]) => {
         let newFile = fileResult;
         Object.assign(newFile, this.creativesService.setData(creativeResult, loadConfig['creative']['typeData'][file['type']]));
@@ -330,15 +321,11 @@ export class CreativesModalComponent {
         this.files.push(file);
       })));
     }
-    forkJoin(observableBatch).pipe(defaultIfEmpty([])).subscribe(() => {
-      this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
-      this.activeFileIndex = 0;
-      this.filteredFiles = this.files.filter(el => !el['isImport']);
-      this.modalLoaded = true;
-      if (!this.isDatatable) {
-        this.dataShare.setLoaderState({ loading: false });
-      }
-    });
+    return forkJoin(observableBatch);
+  }
+
+  setApi(config: any, id: string) {
+    return this.service.getBaseURL(config['url'] + id);
   }
 
   changeTab(tab: string) {
