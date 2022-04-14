@@ -226,10 +226,10 @@ export class CreativesModalComponent {
       this.modalService.hide(12);
       let successFiles = this.files.filter(el => !el['isImport'] || el['isSelected']).length - errorFiles;
       if (successFiles) {
-        this.utilService.setToast(successFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updated' : 'added') + ' successfully', 'success');
+        this.utilService.setToast(successFiles + (successFiles > 1 ? ' Creatives ' : ' Creative ') + (this.id || this.isDatatable ? 'updated' : 'added') + ' successfully', 'success');
       }
       if (errorFiles) {
-        this.utilService.setToast(errorFiles + ' Creatives ' + (this.id || this.isDatatable ? 'updation' : 'addition') + ' failed', 'error');
+        this.utilService.setToast(errorFiles + (errorFiles > 1 ? ' Creatives ' : ' Creative ') + (this.id || this.isDatatable ? 'updation' : 'addition') + ' failed', 'error');
       }
       if (this.isDatatable) {
         this.rowCount.emit(this.filteredFiles.length);
