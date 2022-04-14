@@ -4,7 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { Subscription, forkJoin, Observable, of } from 'rxjs';
-import { defaultIfEmpty, tap } from 'rxjs/operators';
+import { defaultIfEmpty, tap, switchMap } from 'rxjs/operators';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 
@@ -113,6 +113,7 @@ export class CreativesModalComponent {
                 if (!this.isDatatable) {
                   this.dataShare.setLoaderState({ loading: false });
                 }
+                console.log(this.files);
               });
             });
           } else if (this.id) {
@@ -264,7 +265,7 @@ export class CreativesModalComponent {
     let loadConfig = this.config['load'];
     for (let ad of ads) {
       let individualBatch = [this.setApi(loadConfig['creative']['url'], ad.id), this.setApi(loadConfig['tracker']['url'], ad.id)];
-      observableBatch.push(forkJoin(individualBatch).pipe(tap(async ([creativeResult, trackersResult]) => {
+      observableBatch.push(forkJoin(individualBatch).pipe(switchMap(([creativeResult, trackersResult]) => {
         let creative = creativeResult.results[0];
         let trackers = trackersResult.results;
         let file = this.creativesService.setData(ad, loadConfig['ad'], creativeResult);
@@ -277,7 +278,7 @@ export class CreativesModalComponent {
         Object.assign(file, this.creativesService.setData(ad, loadConfig['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder']));
         
         if (file['type'] == 'image') {
-          await this.setApi(loadConfig['file']['url'], creative.asset['id']).toPromise().then(result => {
+          return this.setApi(loadConfig['file']['url'], creative.asset['id']).pipe(tap(result => {
             file['file'] = result[loadConfig['file']['key']];
             for (let key in this.creativeFileFormats) {
               if (this.utilService.isFileExtensionMatching(result['file_name'], this.creativeFileFormats[key])) {
@@ -285,11 +286,15 @@ export class CreativesModalComponent {
                 break;
               }
             }
-          });
+            file['type'] = this.creativeTypes.filter((type: any) => type?.key == file['type'])[0];
+            this.files.push(file);
+          }));
+        } else {
+          return of('').pipe(tap(result => {
+            file['type'] = this.creativeTypes.filter((type: any) => type?.key == file['type'])[0];
+            this.files.push(file);
+          }));
         }
-        
-        file['type'] = this.creativeTypes.filter((type: any) => type?.key == file['type'])[0];
-        this.files.push(file);
       })));
     }
     return forkJoin(observableBatch);
