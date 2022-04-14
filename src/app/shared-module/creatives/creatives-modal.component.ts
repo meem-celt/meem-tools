@@ -263,7 +263,7 @@ export class CreativesModalComponent {
     let observableBatch: Observable<any>[] = [];
     let loadConfig = this.config['load'];
     for (let ad of ads) {
-      let individualBatch = [this.setApi(loadConfig['creative'], ad.id), this.setApi(loadConfig['tracker'], ad.id)];
+      let individualBatch = [this.setApi(loadConfig['creative']['url'], ad.id), this.setApi(loadConfig['tracker']['url'], ad.id)];
       observableBatch.push(forkJoin(individualBatch).pipe(tap(async ([creativeResult, trackersResult]) => {
         let creative = creativeResult.results[0];
         let trackers = trackersResult.results;
@@ -277,7 +277,7 @@ export class CreativesModalComponent {
         Object.assign(file, this.creativesService.setData(ad, loadConfig['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder']));
         
         if (file['type'] == 'image') {
-          await this.setApi(loadConfig['file'], creative.asset['id']).toPromise().then(result => {
+          await this.setApi(loadConfig['file']['url'], creative.asset['id']).toPromise().then(result => {
             file['file'] = result[loadConfig['file']['key']];
             for (let key in this.creativeFileFormats) {
               if (this.utilService.isFileExtensionMatching(result['file_name'], this.creativeFileFormats[key])) {
@@ -303,16 +303,18 @@ export class CreativesModalComponent {
       let file = this.creativesService.setData(ad, loadConfig['ad']);
       let url: string;
       let id: string;
+      let fileType: string;
       for (let key in loadConfig['ad']['typeData']) {
-        if (file[key]) {
-          url = loadConfig['ad']['typeData'][file['type']]['url'];
-          id = file[key];
+        if (ad[key]) {
+          fileType = key;
+          url = loadConfig['ad']['typeData'][key]['url'];
+          id = ad[key];
           break;
         }
       }
-      observableBatch.push(forkJoin([of(file), this.service.getBaseURL(url + id)]).pipe(tap(([fileResult, creativeResult]) => {
+      observableBatch.push(forkJoin([of(file), this.setApi(url, id)]).pipe(tap(([fileResult, creativeResult]) => {
         let newFile = fileResult;
-        Object.assign(newFile, this.creativesService.setData(creativeResult, loadConfig['creative']['typeData'][file['type']]));
+        Object.assign(newFile, this.creativesService.setData(creativeResult, loadConfig['ad']['typeData'][fileType]));
         newFile['advertiser'] = this.advertiser;
         newFile['brand'] = this.brand;
         newFile['campaignAdTarget'] = this.urlId;
@@ -323,8 +325,8 @@ export class CreativesModalComponent {
     return forkJoin(observableBatch);
   }
 
-  setApi(config: any, id: string) {
-    return this.service.getBaseURL(config['url'] + id);
+  setApi(url: string, id: string) {
+    return this.service.getBaseURL(url + id + (url.includes('depth') ? '' : '/?depth=1'));
   }
 
   changeTab(tab: string) {
