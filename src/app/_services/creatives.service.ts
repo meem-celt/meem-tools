@@ -194,7 +194,7 @@ export class CreativesService {
         let valueKeys: Array<string> = format['valueKeys'];
         let idFromArray: Array<string> = format['idFromArray'];
 
-        if (key.includes('__')) {
+        if (typeof key == 'string' && key.includes('__')) {
             let keys = key.split('__');
             if (data[keys[0]]) {
                 keys.forEach(element => {

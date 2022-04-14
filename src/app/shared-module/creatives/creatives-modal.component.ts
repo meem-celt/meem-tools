@@ -58,7 +58,6 @@ export class CreativesModalComponent {
       document.querySelector("body").style.overflow = "hidden";
     }
     this.adserver = this.name.replace('creatives', '');
-    this.url = this.config['ad']['url'];
     if (this.isDatatable) {
       this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
         if (result) {
@@ -90,7 +89,7 @@ export class CreativesModalComponent {
         this.tabConfig = result[0];
         this.creativeFileFormats = this.tabConfig['meta']['creativeFileFormats'];
         this.config = this.tabConfig['meta'];
-        this.url = this.config['ad']['url'];
+        this.url = this.config['load']['ad']['url'];
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
             this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
