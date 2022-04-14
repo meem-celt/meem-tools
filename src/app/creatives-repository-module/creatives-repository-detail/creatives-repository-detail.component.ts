@@ -25,13 +25,17 @@ export class CreativesRepositoryDetailComponent implements OnInit {
   expandTableView = false;
   end = 5;
   count: any;
-  expandRevenue: boolean = false;
   tagEnd = 3;
   expand = false;
   @ViewChild('title', { static: false }) title: ElementRef;
   creativeLoaded = false;
   configs: any;
   componentName = "CreativesDetailComponent";
+  expandMetaData = false;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
   editButtonToggle = false;
   reloadPageSubscription: Subscription;
 
@@ -67,12 +71,13 @@ export class CreativesRepositoryDetailComponent implements OnInit {
   }
 
   getCreative(configs: any) {
+    console.log(this.id);
     this.startTime = new Date().getTime();
     this.count = 0;
     let metaData: any;
     this.creativeLoaded = false;
     if (this.configs) {
-        this.service.getCreative(this.id).subscribe(data => {
+      this.service.getCreative(this.id).subscribe(data => {
         if(data) {
           this.creative = data;
           this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.creative, 'name': 'Creative', 'id': this.id });

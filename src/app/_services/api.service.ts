@@ -808,65 +808,9 @@ export class ApiService {
   getListPieWidgetDataNext(url: string) {
     return this.http.get(url, { headers: this.headers });
   }
-
-  createAd(data): Observable<any> {
-    return this.http.post<any>(this.config.ad, data, { headers: this.headers });
-  }
   
   deleteBaseUrl(url: string, id: string): Observable<any> {
     return this.http.delete<any>(this.config.baseUrl + url + id + '/',{ headers: this.headers });
-  }
-
-  deleteAd(id): Observable<any> {
-    return this.http.delete<any>(this.config.ad + id + '/',{ headers: this.headers });
-  }
-
-  createVPOMSAdTracker(data): Observable<any> {
-    return this.http.post<any>(this.config.adservers + 'vp_oms_ad_tracker/', data, { headers: this.headers })
-  }
-
-  createVPAsset(data): Observable<any> {
-    return this.http.post<any>(this.config.adservers + 'vp_asset/', data, { headers: new HttpHeaders() })
-  }
-
-  createVPCreative(data): Observable<any> {
-    return this.http.post<any>(this.config.adservers + 'vp_creative/', data, { headers: this.headers })
-  }
-
-  patchAd(data, id): Observable<any> {
-    return this.http.patch<any>(this.config.ad + id + '/', data, { headers: this.headers });
-  }
-
-  patchVPOMSAdTracker(data, id): Observable<any> {
-    return this.http.patch<any>(this.config.adservers + 'vp_oms_ad_tracker/' + id + '/', data, { headers: this.headers })
-  }
-
-  deleteVPOMSAdTracker(id): Observable<any> {
-    return this.http.delete<any>(this.config.adservers + 'vp_oms_ad_tracker/' + id + '/', { headers: this.headers })
-  }
-
-  patchVPAsset(data, id): Observable<any> {
-    return this.http.patch<any>(this.config.adservers + 'vp_asset/' + id + '/', data, { headers: new HttpHeaders() })
-  }
-
-  getVPAsset(id): Observable<any> {
-    return this.http.get<any>(this.config.adservers + 'vp_asset/' + id + '/', { headers: new HttpHeaders() })
-  }
-
-  patchVPCreative(data, id): Observable<any> {
-    return this.http.patch<any>(this.config.adservers + 'vp_creative/' + id + '/', data, { headers: this.headers })
-  }
-
-  getVPCreativesForAd(id): Observable<any> {
-    return this.http.get<any>(this.config.adservers + 'vp_creative/?depth=1&omsAd=' + id, { headers: this.headers })
-  }
-
-  getVPCreative(id): Observable<any> {
-    return this.http.get<any>(this.config.adservers + 'vp_creative/' + id + '/', { headers: this.headers })
-  }
-
-  getVPTracker(id): Observable<any> {
-    return this.http.get<any>(this.config.adservers + 'vp_oms_ad_tracker/?depth=1&omsAd=' + id, { headers: this.headers })
   }
 
   registerDevice(data) {
@@ -952,17 +896,9 @@ export class ApiService {
   lineItemMergeAPI(lineItemId, params = {}) {
     return this.http.get<any>(this.config.lineItem + lineItemId.toString() + '/mergeTargeting/?' + this.toQueryParams(params) , { headers: this.headers });
   }
-  
-  createCreatives(data): Observable<any> {
-    return this.http.post<any>(this.config.creatives, data, { headers: this.headers });
-  }
 
   deleteCreative(id): Observable<any> {
     return this.http.delete<any>(this.config.creatives + id + '/',{ headers: this.headers });
-  }
-
-  patchCreatives(data, id): Observable<any> {
-    return this.http.patch<any>(this.config.creatives + id + '/', data, { headers: this.headers });
   }
 
   getCreative(url, params = {}): Observable<any> {
@@ -974,32 +910,12 @@ export class ApiService {
     return this.http.get<any>(url + this.toQueryParams(params) + '&depth=2', { headers: this.headers });
   }
 
-  getCreativesMetaDataById(id, params): Observable<any> {
-    return this.http.get<any>(this.config.creatives + id + '/?' + params, { headers: this.headers });
-  }
-
   getCreativeTypes(): Observable<any> {
     return this.http.get<any>(this.config.creativeTypes, { headers: this.headers });
   }
 
-  createCreativeAsset(data): Observable<any> {
-    return this.http.post<any>(this.config.creativeAsset, data, { headers: new HttpHeaders() })
-  }
-
-  patchCreativeAsset(data, id): Observable<any> {
-    return this.http.patch<any>(this.config.creativeAsset + id + '/', data, { headers: new HttpHeaders() })
-  }
-
   getCreativeAsset(id): Observable<any> {
     return this.http.get<any>(this.config.creativeAsset + id + '/', { headers: new HttpHeaders() })
-  }
-
-  createCreativeTracker(data): Observable<any> {
-    return this.http.post<any>(this.config.creativeTracker, data, { headers: this.headers });
-  }
-
-  patchCreativeTracker(data, id): Observable<any> {
-    return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
   }
 
   autoCreateTicket(data): Observable<any> {
