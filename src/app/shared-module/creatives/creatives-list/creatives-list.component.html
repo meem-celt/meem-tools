@@ -28,8 +28,8 @@
                 <div class="left-file-preview-inner">
                     <div class="file-icon-wrapper overflow-hidden">
                         <ng-container *ngIf="file['file'] && ['image', 'video'].includes(file['type']['key']); else icon">
-                            <img *ngIf="file['type']['key'] === 'image'" [src]="file['file']['file']" (load)="fileLoaded(file, $event)" />
-                            <video *ngIf="file['type']['key'] === 'video'" [src]="file['file']['file']" (loadeddata)="fileLoaded(file, $event)"></video>
+                            <img *ngIf="file['type']['key'] === 'image'" [src]="file['file']['file'] || file['file']" (load)="fileLoaded(file, $event)" />
+                            <video *ngIf="file['type']['key'] === 'video'" [src]="file['file']['file'] || file['file']" (loadeddata)="fileLoaded(file, $event)"></video>
                         </ng-container>
                         <ng-template #icon>
                             <span class="file-icon" [ngClass]="{ 'icon2-link': file['type']['key'] === 'videoVastURL', 
