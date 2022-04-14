@@ -346,4 +346,22 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
     }
   }
+
+  checkForTooltip(cellColumn) {
+    let tooltip = '';
+    if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
+      && cellColumn.value['lookUpColumn']['columnKey']) {
+      if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
+        tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+      } else if (Array.isArray(cellColumn.value['lookUpColumn']['columnKey'])) {
+        cellColumn.value['lookUpColumn']['columnKey'].some(tooltipKey => {
+          if (this.contentTypeValue[tooltipKey]) {
+            tooltip = this.contentTypeValue[tooltipKey];
+            return tooltip;
+          }
+        });
+      }
+    }
+    return tooltip;
+  }
 }
