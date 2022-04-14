@@ -58,13 +58,7 @@ export class CreativesModalComponent {
       document.querySelector("body").style.overflow = "hidden";
     }
     this.adserver = this.name.replace('creatives', '');
-    if (this.adserver == 'Invidi') {
-      this.url = 'core/ad/';
-    } else if (this.adserver == 'Repository') {
-      this.url = 'creatives/creative/';
-    } else if (this.adserver == 'DFP') {
-      this.url = 'creatives/goal_creative_association/';
-    }
+    this.url = this.config['ad']['url'];
     if (this.isDatatable) {
       this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
         if (result) {
@@ -96,13 +90,14 @@ export class CreativesModalComponent {
         this.tabConfig = result[0];
         this.creativeFileFormats = this.tabConfig['meta']['creativeFileFormats'];
         this.config = this.tabConfig['meta'];
+        this.url = this.config['ad']['url'];
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
             this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
               if (goalResult?.results?.[0]?.lineItem?.lead?.advertiser && goalResult?.results?.[0]?.lineItem?.lead?.brand) {
                 this.advertiser = goalResult.results[0]['lineItem']['lead']['advertiser'];
                 this.brand = goalResult.results[0]['lineItem']['lead']['brand'];
-                this.service.getBaseURL('creatives/creative/?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand).subscribe(result => {
+                this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand).subscribe(result => {
                   this.loadRepositoryCreatives(result.results);
                 });
               } else {
@@ -114,7 +109,7 @@ export class CreativesModalComponent {
               this['load' + this.adserver + 'Creatives'](result.results);
             });
           } else if (this.id) {
-            this.service.getBaseURL('creatives/creative/?depth=1&id=' + this.id).subscribe(result => {
+            this.service.getBaseURL(this.url + '?depth=1&id=' + this.id).subscribe(result => {
               this.loadRepositoryCreatives(result.results);
             });
           } else if (this.creativeType) {
@@ -241,23 +236,22 @@ export class CreativesModalComponent {
 
   loadRepositoryCreatives(ads: any[]) {
     this.files = [];
+    let loadConfig = this.config['load'];
     for (let ad of ads) {
-      let file = {};
-      file['isValid'] = (this.tabConfig.tab.length == 1 ? [false] : (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false]));
-      if (this.id) {
-        file['isValid'] = file['isValid'].map((el: boolean) => true);
+      let file = this.creativesService.setData(ad, loadConfig['ad']);
+      if (loadConfig['tracker']) {
+        file['trackers'] = ad['trackers'].map((el: any) => { return this.creativesService.setData(el, loadConfig['tracker']) });
       }
-      file['isImport'] = true;
-      file['isSelected'] = (this.id ? true : false);
-      Object.assign(file, ad);
-      file['trackers'] = file['trackers'].map((el: any) => { return { event: el.event, id: el.id, url: el.url } });
+      // let file = {};
+      // file['isValid'] = (this.tabConfig.tab.length == 1 ? [false] : (this.tabConfig.tab.length == 2 ? [false, true] : [false, true, false]));
+      // if (this.id) {
+      //   file['isValid'] = file['isValid'].map((el: boolean) => true);
+      // }
+      // file['isImport'] = true;
+      // file['isSelected'] = (this.id ? true : false);
+      // Object.assign(file, ad);
+      // file['trackers'] = file['trackers'].map((el: any) => { return { event: el.event, id: el.id, url: el.url } });
       file['campaignAdTarget'] = this.urlId;
-      if (!file['advertiser']) {
-        file['advertiser'] = this.advertiser;
-      }
-      if (!file['brand']) {
-        file['brand'] = this.brand;
-      }
       this.files.push(file);
     }
     this.activeFileIndex = 0;
