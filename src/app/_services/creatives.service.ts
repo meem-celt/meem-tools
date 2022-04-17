@@ -204,7 +204,11 @@ export class CreativesService {
             }
         } else {
             if (valueKeys && valueKeys.includes(newKey)) {
-                returnData[newKey] = key;
+                if (Array.isArray(key)) {
+                    returnData[newKey] = [...key];
+                } else {
+                    returnData[newKey] = key;
+                }
             } else if (responseKeys && responseKeys.includes(newKey)) {
                 if (response && response[key] !== undefined) {
                     returnData[newKey] = response[key];

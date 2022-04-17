@@ -113,7 +113,6 @@ export class CreativesModalComponent {
                 if (!this.isDatatable) {
                   this.dataShare.setLoaderState({ loading: false });
                 }
-                console.log(this.files);
               });
             });
           } else if (this.id) {
@@ -159,23 +158,27 @@ export class CreativesModalComponent {
     Object.assign(obj, this.creativesService.setData({}, this.config['new']));
     let creativeType = '';
 
-    if (event?.file) {
-      const file = event.file;
-      obj['file'] = file;
-      obj['size'] = this.fileSizePipe.transform(file?.size);
-      obj['name'] = (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : '');
-      for (let key in this.creativeFileFormats) {
-        if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {
-          creativeType = key;
-          break;
+    if (event?.files) {
+      for (let file of event.files) {
+        let newFile = Object.assign({}, obj);
+        newFile['file'] = file;
+        newFile['size'] = this.fileSizePipe.transform(file?.size);
+        newFile['name'] = (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : '');
+        for (let key in this.creativeFileFormats) {
+          if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {
+            creativeType = key;
+            break;
+          }
         }
+        newFile['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
+        this.files.push(newFile);
       }
     } else {
       creativeType = event;
+      obj['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
+      this.files.push(obj);
     }
 
-    obj['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
-    this.files.push(obj);
     this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
     this.handleFileIndexChanged(this.filteredFiles.length - 1);
   }
@@ -268,14 +271,14 @@ export class CreativesModalComponent {
       observableBatch.push(forkJoin(individualBatch).pipe(switchMap(([creativeResult, trackersResult]) => {
         let creative = creativeResult.results[0];
         let trackers = trackersResult.results;
-        let file = this.creativesService.setData(ad, loadConfig['ad'], creativeResult);
+        let file = this.creativesService.setData(ad, loadConfig['ad'], creativeResult?.results?.[0]);
         if (loadConfig['tracker']) {
           file['trackers'] = trackers.map((tracker: any) => this.creativesService.setData(tracker, loadConfig['tracker']));
         }
         file['advertiser'] = this.advertiser;
         file['brand'] = this.brand;
         file['campaignAdTarget'] = this.urlId;
-        Object.assign(file, this.creativesService.setData(ad, loadConfig['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder']));
+        Object.assign(file, this.creativesService.setData(ad, loadConfig['ad']['typeData'][creative?.type ? creative.type : 'spotPlaceholder'], creativeResult?.results?.[0]));
         
         if (file['type'] == 'image') {
           return this.setApi(loadConfig['file']['url'], creative.asset['id']).pipe(tap(result => {
@@ -339,7 +342,7 @@ export class CreativesModalComponent {
     this.getTabConfig(this.name + (tab == 'Upload new' ? 'New' : 'Import'));
   }
 
-  async delete(index: number) {
+  delete(index: number) {
     if (this.filteredFiles[index]['is_pushed_to_adserver']) {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted as it has been pushed.', 'error');
       return;
@@ -349,7 +352,7 @@ export class CreativesModalComponent {
       return;
     }
 
-    await this.service.deleteBaseUrl(this.url, this.filteredFiles[index]['id']).toPromise().then(result => {
+    this.service.deleteBaseUrl(this.url, this.filteredFiles[index]['id']).subscribe(result => {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' deleted successfully.', 'success');
       this.deleteUnSavedCreative(index);
     }, error => {
@@ -361,17 +364,19 @@ export class CreativesModalComponent {
   deleteUnSavedCreative(index: number) {
     this.filteredFiles.splice(index, 1);
     this.files.splice(this.files.indexOf(this.filteredFiles[index]), 1);
+    let currentIndex = this.activeFileIndex;
+    this.activeFileIndex = -1;
 
-    if (index <= this.activeFileIndex && this.filteredFiles.length > 0) {
-      this.activeFileIndex--;
-    }
-    if (index == 0 && this.filteredFiles.length == 0) {
-      this.activeFileIndex = -1;
-    }
-    this.dataShare.closeDialogBox();
-    if (this.isDatatable) {
-      this.rowCount.emit(this.filteredFiles.length);
-    }
+    setTimeout(() => {
+      if (index <= currentIndex) {
+        currentIndex--;
+      }
+      this.activeFileIndex = currentIndex;
+      this.dataShare.closeDialogBox();
+      if (this.isDatatable) {
+        this.rowCount.emit(this.filteredFiles.length);
+      }
+    }, 250);
   }
 
   setData(event: any) {

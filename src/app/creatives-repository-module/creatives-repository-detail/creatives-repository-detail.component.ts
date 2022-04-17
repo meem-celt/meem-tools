@@ -72,7 +72,6 @@ export class CreativesRepositoryDetailComponent implements OnInit {
   }
 
   getCreative(configs: any) {
-    console.log(this.id);
     this.startTime = new Date().getTime();
     this.count = 0;
     let metaData: any;

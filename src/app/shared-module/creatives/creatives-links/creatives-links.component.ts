@@ -32,14 +32,14 @@ export class CreativesLinksComponent implements OnInit {
   }
 
   handleFileUpload(files: any) {
-    for(let file of files?.files) {
+    for (let file of files?.files) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onloadend = () => {
         file['file'] = reader.result;
       }
-      this.createNewBlock.emit({ event: "asset", file: file });
     }
+    this.createNewBlock.emit({ event: "asset", files: files?.files });
   }
 
   openModal() {
