@@ -89,6 +89,8 @@ export class CreativesModalComponent {
         this.activeFileIndex = -1;
         this.tabConfig = result[0];
         this.creativeFileFormats = this.tabConfig['meta']['creativeFileFormats'];
+
+        // Ensure to keep the max upload size specified in Bytes.
         this.maxUploadSize = this.tabConfig['meta']['maxUploadSize'];
         this.config = this.tabConfig['meta'];
         this.url = this.config['load']['ad']['url'];
