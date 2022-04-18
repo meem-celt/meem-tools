@@ -3178,15 +3178,15 @@ td > .btn-default {
 	max-width: 720px !important;
 }
 
-.creatives-modal-width {
-	max-width: 1280px;
-	margin-right: 68px !important;
-	margin-left: 68px !important;
-}
-
-.creatives-repository-modal-width, .bulk-edit-modal-width {
+.creatives-modal-width, .bulk-edit-modal-width {
 	width: 84%;
 	max-width: none;
+}
+
+.creatives-repository-modal-width {
+	max-width: 1280px;
+	margin-right: 68px !important;
+	margin-left: 140px !important;
 }
 
 .dashwrap {
