@@ -98,9 +98,21 @@ export class CreativesModalComponent {
               if (goalResult?.results?.[0]?.lineItem?.lead?.advertiser && goalResult?.results?.[0]?.lineItem?.lead?.brand) {
                 this.advertiser = goalResult.results[0]['lineItem']['lead']['advertiser'];
                 this.brand = goalResult.results[0]['lineItem']['lead']['brand'];
-                this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
-                  this.loadRepositoryCreatives(result.results);
-                });
+                if (this.adserver == 'DFP') {
+                  this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
+                    if (companyResult?.results?.length) {
+                      this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                        this.loadRepositoryCreatives(result.results);
+                      });
+                    } else {
+                      this.utilService.setToast('Advertiser not mapped to DFP', 'error');
+                    }
+                  });
+                } else {
+                  this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                    this.loadRepositoryCreatives(result.results);
+                  });
+                }
               } else {
                 this.loadRepositoryCreatives([]);
               }

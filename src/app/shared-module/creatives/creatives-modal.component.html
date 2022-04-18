@@ -1,4 +1,4 @@
-<div class="creatives-modal bw-color" [ngClass]="{'modal-shadow': !isDatatable}">
+<div class="creatives-modal bw-color" [ngClass]="isDatatable ? 'datatable-height' : 'modal-shadow modal-height'">
     <ng-container *ngIf="modalLoaded; else notLoaded">
         <ng-container *ngIf="!isDatatable || files.length > 0; else empty">
             <div *ngIf="!isDatatable" class="header">
