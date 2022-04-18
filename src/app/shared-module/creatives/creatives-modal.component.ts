@@ -32,6 +32,7 @@ export class CreativesModalComponent {
   resetToMainTab: boolean = false;
   reloadSubscription: Subscription;
   creativeFileFormats: any;
+  maxUploadSize: number = 0;
   modalLoaded = false;
   tabConfig: any;
   adserver: string
@@ -88,6 +89,7 @@ export class CreativesModalComponent {
         this.activeFileIndex = -1;
         this.tabConfig = result[0];
         this.creativeFileFormats = this.tabConfig['meta']['creativeFileFormats'];
+        this.maxUploadSize = this.tabConfig['meta']['maxUploadSize'];
         this.config = this.tabConfig['meta'];
         this.url = this.config['load']['ad']['url'];
         if (!this.files) {

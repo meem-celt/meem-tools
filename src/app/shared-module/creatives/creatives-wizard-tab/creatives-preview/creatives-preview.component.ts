@@ -15,6 +15,7 @@ export class CreativesPreviewComponent implements OnInit {
   @Input() externalData: any;
   @Input() creativeTypes: any;
   @Input() creativeFileFormats: any;
+  @Input() maxUploadSize: number = 0;
   @Input() creativeType: string;
   acceptedFileFormats: string = '';
   form: FormGroup;
@@ -66,6 +67,12 @@ export class CreativesPreviewComponent implements OnInit {
       this.util.setToast('The uploaded file format is not supported.', 'error');
       return;
     }
+
+    if (file.size > this.maxUploadSize && this.maxUploadSize > 0) {
+      this.util.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+      return;
+    }
+
     this.saveData({
       'type': type,
       'name': (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : ''),
