@@ -2,6 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -21,7 +22,7 @@ export class CreativesPreviewComponent implements OnInit {
   form: FormGroup;
   submit = 0;
 
-  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe) { }
+  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe, private preferences: PrefrencesService) { }
 
   ngOnInit(): void {
     this.acceptedFileFormats = '.';
@@ -29,6 +30,14 @@ export class CreativesPreviewComponent implements OnInit {
       this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g,',.') + ',.';
     }
     this.acceptedFileFormats.slice(0, -2);
+
+    // Get max file upload size, if configured. 
+    this.preferences.getPreferences().subscribe(result => {
+      const max_upload_size = result.findIndex(x => x['name'] ==="max_upload_size");
+      if(result[max_upload_size]) {
+          this.maxUploadSize = result[max_upload_size]['value'];
+      }
+    });
   }
 
   resetPreview() {
