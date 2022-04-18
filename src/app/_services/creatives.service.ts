@@ -34,7 +34,7 @@ export class CreativesService {
                     }
 
                     let form = new FormData();
-                    form.append('file', file.file);
+                    form.append(submitConfig['file']['submitKey'], file.file);
                     return this.setApi('', submitConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
                         creativeData[submitConfig['file']['key']] = result['id'];
                         return this.setApi(file['id'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
@@ -65,7 +65,7 @@ export class CreativesService {
                     }
 
                     let form = new FormData();
-                    form.append('file', file.file, file.file.name);
+                    form.append(submitConfig['file']['submitKey'], file.file, file.file.name);
                     nextObservableBatch.push(this.setApi('', submitConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
                         creativeData[submitConfig['file']['key']] = result['id'];
                         return this.setApi(file['creativeId'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));

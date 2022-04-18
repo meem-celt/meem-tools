@@ -32,10 +32,10 @@
                 <img [src]="externalData['file']['file'] || externalData['file']"/>
             </div>
             <div *ngIf="!externalData['id']" class="mt-2">
-                <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
+                <a (click)="openFileSelector()" class="sbh-14 btn btn-secondary">Change Creative</a>
             </div>
         </div>
-        <div *ngIf="!externalData['file']">
+        <div [ngClass]="externalData['file'] ? 'd-none' : 'd-block'">
             <label class="text-uppercase ts6">Add File</label>
             <div class="row mx-0 mb-1">
                 <ngx-file-drop dropZoneClassName="upload-component-dropzone-wrapper" (onFileDrop)="dropped($event)" [accept]=acceptedFileFormats>
