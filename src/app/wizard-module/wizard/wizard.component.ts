@@ -1,5 +1,4 @@
 import { Component, Input, OnInit } from '@angular/core';
-import { Subscription } from 'rxjs';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from '../../_services/dataShare.service';
@@ -16,23 +15,13 @@ export class WizardComponent implements OnInit {
   @Input() duplicateData: boolean;
   @Input() isConfigDisabled: boolean;
   @Input() errorMessage: string;
-
-  wizardStateSubscription: Subscription;
-
-  // Created Line Item Object
   dataObj = {};
-
-  // Caption
-  caption: string = '';
-
-  // Wizard Tabs
+  caption: string;
   wizardTabs = [];
-  wizardTitle: string = ''
-
-  // Active Tab Fields & Name
+  wizardTitle: string
   activeTab = {};
   activeTabIndex = 0;
-  activeTabFormName: string = '';
+  activeTabFormName: string;
   createAnother: Boolean = false;
   disable = false;
   submit = 0;
@@ -76,7 +65,7 @@ export class WizardComponent implements OnInit {
     });
   }
 
-  getTabs(pageName) {
+  getTabs(pageName: string) {
     this.service.getTabConfiguration(pageName).subscribe((result) => {
       if (Array.isArray(result) && result.length > 0) {
         this.tabConfig = result[0];
@@ -123,18 +112,6 @@ export class WizardComponent implements OnInit {
       this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
       this.update++;
     }, 500);
-  }
-
-  resetData() {
-    this.loaded = false;
-    this.wizardTabs = [];
-    this.wizardTitle = '';
-    this.createAnother = false;
-
-    // Active Tab Fields & Name
-    this.activeTab = {};
-    this.activeTabIndex = 0;
-    this.activeTabFormName = '';
   }
 
   closeModal() {

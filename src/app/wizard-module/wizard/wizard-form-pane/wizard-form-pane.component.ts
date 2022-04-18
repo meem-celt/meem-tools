@@ -20,7 +20,6 @@ export class WizardFormPaneComponent {
   form: FormGroup;
   formValid: boolean = false;
   nextClicked: boolean = false;
-  isUpdate: boolean = false;
   page: string;
   isReset = false;
   isAction = true;
@@ -28,14 +27,6 @@ export class WizardFormPaneComponent {
   leadType = 'direct';
 
   constructor() { }
-
-  ngOnChanges(changes) {
-    if (changes && changes.displayData && changes.displayData.currentValue['customDisplayData'] === true) {
-      this.isUpdate = true;
-    } else {
-      this.isUpdate = false;
-    }
-  }
 
   setValidation(status) {
     this.formValid = status;
