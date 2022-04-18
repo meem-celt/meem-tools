@@ -4,7 +4,7 @@
     </div>
     <div *ngIf="files.length > 0" class="creatives-wizard-tabs-well">
         <div class="row m-0 pane-tabs">
-            <div *ngFor="let paneTab of wizardTabs" [ngClass]="paneTab.orderingNumber === activeTabIndex ? 'active': 'cove-gray-color'"
+            <div *ngFor="let paneTab of wizardTabs" [ngClass]="paneTab.orderingNumber === activeTabIndex ? 'active': 'sg-color'"
                 (click)="paneTab.orderingNumber !== activeTabIndex && changeTab(paneTab.orderingNumber)" class="pane-tab">
                 {{ paneTab.displayName ? paneTab.displayName : paneTab.name }}</div>
         </div>

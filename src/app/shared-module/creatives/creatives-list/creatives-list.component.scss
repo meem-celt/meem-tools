@@ -117,6 +117,10 @@
         width: 80%;
         border: 0;
         font-size: 12px;
+
+        &::placeholder {
+            color: $slate-gray;
+        }
     }
 }
 

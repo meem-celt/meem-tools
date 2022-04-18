@@ -136,7 +136,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
 
   get searchEmpty(): boolean {
     return this.files.length == 0 || this.files.filter(file => {
-      return (!this.searchValue || file['name'].includes(this.searchValue)) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
+      return (!this.searchValue || file['name'].toLowerCase().includes(this.searchValue.toLowerCase())) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
     }).length == 0;
   }
 }
