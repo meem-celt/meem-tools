@@ -36,6 +36,9 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   basicFormHeight = 0;
   isTargetingHidden = false;
   isDisableClickOnTargeting = false;
+  goalClickId: number;
+  goalPaneToggle = false;
+  isOverallTargetingValid = false;
 
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
@@ -56,6 +59,18 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
         this.simulationTargetingData = wizard['targetingJSON'];
         sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
         sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
+      }
+    });
+
+    this.dataShare.getGoalPane().subscribe(result => {
+      if (this.router.url === result['activeURL']) {
+        this.goalPaneToggle = result['isOpened'];
+        this.goalClickId = result['id'];
+        if (result['isOpened']) {
+          document.querySelector("body").style.overflow = "hidden";
+        } else {
+          document.querySelector("body").style.overflow = "auto";
+        }
       }
     });
   }
@@ -216,5 +231,9 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
 
   checkIfTargetingHidden(event) {
     this.isTargetingHidden = event;
+  }
+
+  onTargetingLoad($event) {
+    this.isOverallTargetingValid = $event;
   }
 }

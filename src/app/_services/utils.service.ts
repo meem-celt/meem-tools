@@ -344,13 +344,44 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
-  getMetaDataConfigsFormat(configs:any,data:any) {
+  getMetaDataConfigsFormat(configs:any,data:any): [any[], number] {
     let metaData = [],count=0;
     if (configs && data) {
       Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
       Object.entries(configs.dataDict).forEach(([key]) => {
         let metaValue;
-        if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
+
+        if(configs.dataDict[key].hasOwnProperty('currency')) {
+          let metaKey = configs.dataDict[key]['currency'].split('__');
+          let metaData = data;
+          if(metaKey){
+            let value
+            metaKey.forEach(key => {
+              value = metaData[key]
+              metaData = value;
+            });
+            configs.dataDict[key]['currency'] = value;
+          }
+        }
+
+        if(Array.isArray(configs.dataDict[key].key)) {
+          let metaData = data;
+          metaValue = [];
+          configs.dataDict[key].key.forEach(key => {
+            let metaKey = key.split('__');
+            let metaData = data;
+            if(metaKey){
+              let value
+              metaKey.forEach(key => {
+                value = metaData[key]
+                metaData = value;
+              });
+              metaValue.push(value)
+            } else {
+              metaValue.push(metaData[key]);
+            }
+          })
+        } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
         } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
@@ -363,7 +394,7 @@ export class UtilsService {
             });
           }
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe']});
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe'], config:configs.dataDict[key]});
         count++;
       });
     }
@@ -509,23 +540,6 @@ export class UtilsService {
     }
     this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
   }
-
-  setSimulationDataBydate(data, simulationData) {
-    let diffInDateRange = (differenceInCalendarDays(new Date(simulationData['endDate']), new Date(simulationData['startDate'])) + 1);
-    let finalData = [];
-    Object.keys(data).forEach(el => {
-      if (el) {
-        data[el] =  Number(data[el]) % diffInDateRange === 0 ? Number(data[el]) / diffInDateRange  : (Number(data[el]) / diffInDateRange).toFixed(0);
-      }
-    });
-    for (let i = 0; i <= diffInDateRange - 1 ; i++) {
-      let singleRowData = Object.assign({}, data);
-      const nextDate = addDays(toDate(new Date(simulationData['startDate'])), Number(i));
-      singleRowData['day'] = nextDate;
-      finalData.push(singleRowData);
-    }
-    return finalData;
-  }
   
   isFileExtensionMatching(filename, extensions) {
     if(filename) {
@@ -536,5 +550,25 @@ export class UtilsService {
         return true;
       }
     }
+  }
+
+  getcommaSeparatedNumber(value, locale): any {
+    return value.toLocaleString(locale);
+  }
+
+  getValueFromInfiniteDepth(key, obj): any {
+    let value = '';
+    let keyArray = key.split('__');
+    if(keyArray) {
+      keyArray.forEach(key => {
+        if(obj && Object.keys(obj).length) {
+          value = obj[key]
+          obj = value;
+        } else {
+          value = '';
+        }
+      });
+  }
+    return value;
   }
 }

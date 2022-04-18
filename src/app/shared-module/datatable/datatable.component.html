@@ -4,11 +4,11 @@
     </app-skelton-loader>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
-            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event);"></app-filter>
+            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);"></app-filter>
         </span>
         <span *ngIf="downloadAble">
             <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
-            [urlId] = "urlId" [simulationData]="simulationData" [currentTab]="currentTab"  >
+            [urlId] = "urlId" [currentTab]="currentTab"  >
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
@@ -48,7 +48,7 @@
             [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
-            [messages]="{ emptyMessage: emptyMessage }"
+            [messages]="{ emptyMessage: emptyMessage }" [ngClass]="darkBackground ? '' : 'arrow'"
             (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
             class="{{ dataTableHeightClass }}">
 
@@ -114,7 +114,7 @@
                         <div class="datatable-footer-inner selected-count">
                             <div class="page-count p-0 d-color t-10" *ngIf="count">
                                 <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) + rowCount}} out of
-                                    {{ count }} {{ count === 1 ? footerTitle : getPluralForm(footerTitle) }}</span>
+                                    {{ count }} {{ (count === 1 ? footerTitle : getPluralForm(footerTitle)) | clientNameConvention | async  }}</span>
                                 &nbsp;&nbsp;
                                 <span *ngIf="selected.length > 0">|
                                     &nbsp;&nbsp; {{ selected.length }}

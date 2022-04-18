@@ -17,7 +17,6 @@ export class LeadLIPaneComponent implements OnChanges {
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
-  lineItemMetadata: any;
   lineItemCount: number;
   currencyFormat: string;
   editConfig: {};
@@ -52,11 +51,6 @@ export class LeadLIPaneComponent implements OnChanges {
     this.service.getLineItem(this.id, '?fields=id,name').subscribe((result: any) => {
       if (result) {
         this.lineItemdata = result;
-      }
-    });
-    this.service.getLineItemMetadata(this.id).subscribe((result: any) => {
-      if (result) {
-        this.lineItemMetadata = result;
       }
     });
   }

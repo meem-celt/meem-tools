@@ -66,7 +66,9 @@ export class JwtInterceptor implements HttpInterceptor {
                     }),
                     catchError((e) => {
                         this.authenticationService.logout();
-                        this.router.navigateByUrl("/login");
+                        if (!this.router.url.includes('/login')) {
+                            this.router.navigateByUrl("/login");
+                        }
                         return throwError(e);
                     }),
                     finalize(() => {

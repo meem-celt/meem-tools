@@ -1,0 +1,14 @@
+@import 'voiro-color';
+
+.number-widget {
+    background-color: $widget-light;
+    border-radius: 6px;
+    .options-row {
+        height: 35px;
+        border-bottom: 1px solid $dashboard-row-border;
+    }
+    .number-row {
+        height: 95px;
+        font-size: 48px;
+    }
+}

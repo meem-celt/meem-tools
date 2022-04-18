@@ -1,30 +1,22 @@
-<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown 
-[ngClass]="fields.metaData && fields.metaData['isHidden'] ? 'd-none': 'd-block'">
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase">
-        <div class="d-flex align-items-center">{{ fields.label }}
-            <app-label-tooltip [fields]="fields" [form]="form"></app-label-tooltip>
-            <span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span>
-            <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-        </div>
-    </label>
+<div [formGroup]="form" class="dropdown has-feedback" #dropDown>
     <div (clickOutside)="show = false;">
         <input type="hidden" [formControlName]="fields.key">
         <div class="input-group add-on input-field" (click)="show = !show; search('')" *ngIf="!fields.disabled">
             <input class="form-control cursor" [id]="fields.key" [value]="getValue() | clientNameConvention | async "
-                [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state, 
-                'error': form.get(fields.key).errors?.customError}"
-                [placeholder]="fields.placeHolder" readonly="readonly" appFieldFocus>
-            <div class="input-group-btn" [ngClass]="{'error-button': form.get(fields.key).errors?.customError}">
-                <button type="button" class="btn btn-default h-100">
+                [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state,'sg-color border-0':darkTheme}"
+                [placeholder]="fields.placeHolder | clientNameConvention | async" readonly="readonly" appFieldFocus>
+            <div class="input-group-btn" [ngClass]="darkTheme ? 'sg-color border-0' : ''">
+                <button type="button" class="btn btn-default h-100"
+                [ngClass]="{'error-button': form.get(fields.key).errors?.customError}">
                     <span
-                        [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark']}"
+                        [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark'],'sg-color':darkTheme}"
                         class=" ic-20"></span>
                 </button>
             </div>
         </div>
         <div class="form-group" *ngIf="fields.disabled">
-            <input type="text" class="form-control" [value]="getValue()" [id]="fields.key"
-                [placeholder]="fields.placeHolder" disabled>
+            <input type="text" [ngClass]="darkTheme ? 'sg-color border-0' : ''" class="form-control" [value]="getValue()" [id]="fields.key"
+                [placeholder]="fields.placeHolder | clientNameConvention | async" disabled>
         </div>
         <div class="col-12 dropdown-content" *ngIf="show && !fields.disabled">
             <div class="input-group inside h32">
@@ -53,7 +45,5 @@
                 </div>
             </div>
         </div>
-        <app-error-state [fields]="fields" [form]="form"></app-error-state>
     </div>
-    <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
 </div>
