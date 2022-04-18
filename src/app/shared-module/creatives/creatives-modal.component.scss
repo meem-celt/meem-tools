@@ -3,7 +3,6 @@
 .creatives-modal {
     height: 550px;
     width: 100%;
-    box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
     border-radius: 6px;
 
     .header {
@@ -20,6 +19,10 @@
     
     .has-header-2 {
         height: calc(100% - 100px);
+    }
+
+    &.modal-shadow {
+        box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
     }
 }
 
