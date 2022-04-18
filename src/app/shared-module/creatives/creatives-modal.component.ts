@@ -32,6 +32,7 @@ export class CreativesModalComponent {
   resetToMainTab: boolean = false;
   reloadSubscription: Subscription;
   creativeFileFormats: any;
+  importFileFormats: string
   modalLoaded = false;
   tabConfig: any;
   adserver: string
@@ -88,6 +89,7 @@ export class CreativesModalComponent {
         this.activeFileIndex = -1;
         this.tabConfig = result[0];
         this.creativeFileFormats = this.tabConfig['meta']['creativeFileFormats'];
+        this.importFileFormats = this.tabConfig['meta']['importFileFormats'];
         this.config = this.tabConfig['meta'];
         this.url = this.config['load']['ad']['url'];
         if (!this.files) {
@@ -96,7 +98,7 @@ export class CreativesModalComponent {
               if (goalResult?.results?.[0]?.lineItem?.lead?.advertiser && goalResult?.results?.[0]?.lineItem?.lead?.brand) {
                 this.advertiser = goalResult.results[0]['lineItem']['lead']['advertiser'];
                 this.brand = goalResult.results[0]['lineItem']['lead']['brand'];
-                this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand).subscribe(result => {
+                this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
                   this.loadRepositoryCreatives(result.results);
                 });
               } else {
