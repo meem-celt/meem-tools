@@ -100,26 +100,31 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   }
 
   closeModal() {
-    this.dataShare.showDialogBox({
-      icon: "icon2-warning",
-      title: "Discard",
-      message: "Are you sure you want to discard changes?",
-      actions: [
-        {
-          text: "Cancel",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {
-            this.dataShare.closeDialogBox();
+    if(!this.isFormValid || !this.selectedRows.length || this.submitBtnDisabled) {
+      this.ngOnDestroy();
+    } else {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title: "Discard",
+        message: "Are you sure you want to discard changes?",
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {
+              this.dataShare.closeDialogBox();
+            }
+          }, {
+            text: "Discard",
+            class: "btn btn-primary sbh-14 btn-lg",
+            onClick: () => {
+              this.ngOnDestroy();
+            }
           }
-        }, {
-          text: "Discard",
-          class: "btn btn-primary sbh-14 btn-lg",
-          onClick: () => {
-            this.ngOnDestroy();
-          }
-        }
-      ]
-    });
+        ]
+      });
+    }
+    
   }
 
   removeEmptyKeys(obj) {
