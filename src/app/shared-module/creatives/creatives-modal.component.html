@@ -17,7 +17,7 @@
                     <creatives-list [files]="filteredFiles" [activeFileIndex]="activeFileIndex" [edit]="!!id" [name]="name"
                         (fileIndexChanged)="submitEmitter('handleFileIndexChanged', $event)" (deleteEvent)="delete($event)"></creatives-list>
                     <creatives-links [hide]="selectedTab == 'Creatives repository' || id" [isDatatable]="isDatatable" 
-                        [creativeFileFormats]="creativeFileFormats" (createNewBlock)="submitEmitter('handleCreativeAdd', $event)"
+                        [creativeFileFormats]="creativeFileFormats" [maxUploadSize]="maxUploadSize" (createNewBlock)="submitEmitter('handleCreativeAdd', $event)"
                         [name]="name" [adserver]="adserver"></creatives-links>
                 </div>
                 <div class="col-9 h-100 p-0">
