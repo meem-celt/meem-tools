@@ -1,6 +1,8 @@
 import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import * as _ from 'underscore';
 
 @Component({
@@ -18,7 +20,7 @@ export class CreativesLinksComponent implements OnInit {
   @Input() adserver: string;
   acceptedFileFormats = '';
 
-  constructor(private formUtilService: FormUtilService, private preferences: PrefrencesService) { }
+  constructor(private util: UtilsService, private formUtilService: FormUtilService, private preferences: PrefrencesService, private fileSizePipe: FileSizePipe) { }
 
   ngOnInit(): void {
     this.handleLinkClick = _.debounce(this.handleLinkClick, 500);
@@ -46,6 +48,10 @@ export class CreativesLinksComponent implements OnInit {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onloadend = () => {
+        if (file.size > this.maxUploadSize && this.maxUploadSize > 0) {
+          this.util.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+          return;
+        }
         file['file'] = reader.result;
       }
     }
