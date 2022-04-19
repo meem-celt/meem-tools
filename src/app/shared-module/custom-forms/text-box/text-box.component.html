@@ -1,11 +1,4 @@
-<div [formGroup]="form" class="form-group">
-    <label [id]="fields.key+'label'" class="text-uppercase ts6">
-        <div class="d-flex align-items-center">{{ fields.label }}<app-label-tooltip [fields]="fields" [form]="form">
-            </app-label-tooltip><span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></div>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
-    <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
-     autocomplete="off" (input)="onInput($event)" appFieldFocus [ngClass] = "isValueExist ? 'field-focus-error' : '' ">
-     <div class="danger-color t-12 mt-2 fields-error" *ngIf="(isValueExist || form.get(fields.key)?.errors?.email) && fields.metaData && fields.metaData.error">{{ fields.metaData.error }}</div>
-     <app-error-state [fields]= "fields" [form]="form" [rowForm]="rowForm"></app-error-state>
+<div [formGroup]="form">
+    <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder | clientNameConvention | async" [formControlName]="fields.key"
+        autocomplete="off" (input)="onInput($event)" appFieldFocus [ngClass] = "form.get(fields.key).errors?.customError ? 'field-focus-error' : '' ">
 </div>

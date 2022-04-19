@@ -1,5 +1,6 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -50,15 +51,9 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     private service: ApiService,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService,
-    private dataShare: DataShareService
-  ) { 
-    this.metaReloadSubscription = this.dataShare.getCommonMetaReload().subscribe(result => {
-      if (result) {
-        this.metaDataLoaded = false;
-        this.getMetaData();
-      }
-    });
-  }
+    private dataShare: DataShareService,
+    private router: Router
+    ) { }
 
   ngOnInit() {
     this.setMetaGridMode();
@@ -74,6 +69,12 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         }
       });
     }
+    this.metaReloadSubscription = this.dataShare.getCommonMetaReload().subscribe(result => {
+      if (result) {
+        this.metaDataLoaded = false;
+        this.getMetaData();
+      }
+    });
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -206,6 +207,12 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.maxMetaCount = 6;
       this.itemsInOneFlow = this.metaDataConfig.templateColumns;
       this.renderBy = 'columns';
+    }
+  }
+
+  toggleApprovalPane(event, data) {
+    if(data?.config?.page) {
+      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.entityId, 'page': data.config.page , 'tab': 'approvalPane'});
     }
   }
 

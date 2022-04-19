@@ -1,12 +1,11 @@
 <div class="d-flex col-12 p-0 justify-content-center align-items-center py-4" [ngClass]="isLoginPage ? 'bg-color-login' : ''"
     [style]="isTrainingPage ? 'background-color: white;' : ''">
-    <div id="footer-text" class="container-fluid d-flex  align-items-center justify-content-center" 
-                 style="clear: both;">
-                <div class="t-12 "><a class="{{ fullDarkPage }}" href="https://www.voiro.com/about/" target="_blank">Powered by Voiro</a></div> 
-                &nbsp;&nbsp;&nbsp;&nbsp;<div><span class="{{ fullDarkPage }}">|</span></div>&nbsp;&nbsp;&nbsp;&nbsp;
-                <div class="t-12">
-                    <a class="{{ fullDarkPage }}" target="_blank" href="/legal/terms/">Privacy & Terms</a> &nbsp;&nbsp;&nbsp;&nbsp;
-                    <a class="{{ fullDarkPage }}" href="mailto:support@voiro.com">Contact Us</a>
-                </div>
+    <div class="container-fluid d-flex  align-items-center justify-content-center" style="clear: both;" class="{{ fullDarkPage }}">
+        <div class="t-12 "><a href="https://www.voiro.com/about/" target="_blank" class="{{ fullDarkPage }}">Powered by Voiro</a></div> 
+        &nbsp;&nbsp;&nbsp;&nbsp;<div><span>|</span></div>&nbsp;&nbsp;&nbsp;&nbsp;
+        <div class="t-12">
+            <a target="_blank" href="/legal/terms/" class="{{ fullDarkPage }}">Privacy & Terms</a> &nbsp;&nbsp;&nbsp;&nbsp;
+            <a href="mailto:support@voiro.com" class="{{ fullDarkPage }}">Contact Us</a>
+        </div>
     </div>
 </div>

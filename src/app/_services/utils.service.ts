@@ -519,23 +519,6 @@ export class UtilsService {
     }
     this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
   }
-
-  setSimulationDataBydate(data, simulationData) {
-    let diffInDateRange = (differenceInCalendarDays(new Date(simulationData['endDate']), new Date(simulationData['startDate'])) + 1);
-    let finalData = [];
-    Object.keys(data).forEach(el => {
-      if (el) {
-        data[el] =  Number(data[el]) % diffInDateRange === 0 ? Number(data[el]) / diffInDateRange  : (Number(data[el]) / diffInDateRange).toFixed(0);
-      }
-    });
-    for (let i = 0; i <= diffInDateRange - 1 ; i++) {
-      let singleRowData = Object.assign({}, data);
-      const nextDate = addDays(toDate(new Date(simulationData['startDate'])), Number(i));
-      singleRowData['day'] = nextDate;
-      finalData.push(singleRowData);
-    }
-    return finalData;
-  }
   
   isFileExtensionMatching(filename, extensions) {
     if(filename) {
