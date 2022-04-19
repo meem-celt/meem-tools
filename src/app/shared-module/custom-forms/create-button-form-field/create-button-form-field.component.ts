@@ -1,7 +1,6 @@
-import { AfterViewInit, Component, Input } from '@angular/core';
+import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { Router } from '@angular/router';
-import { environment } from '../../../../environments/environment';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-create-button-form-field',
@@ -9,16 +8,16 @@ import { environment } from '../../../../environments/environment';
   styleUrls: ['./create-button-form-field.component.scss']
 })
 export class CreateButtonFormFieldComponent implements AfterViewInit {
-  
   @Input() fields: any;
   @Input() form: FormGroup;
   showButton = false;
   config: createButtonFieldInterface;
 
-  constructor(private router: Router) { }
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
     this.getConfig();
+    this.cdr.detectChanges();
   }
 
   getConfig() {

@@ -95,12 +95,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   getLookUpValues() {
-    if (this.cellColumn.columnType && this.cellColumn.columnType === 'rawTextMultivalues' && typeof this.cellColumn.value == 'string') {
+    if(this.cellColumn.columnType && (this.cellColumn.columnType === 'rawTextMultivalues' || this.cellColumn.columnType === 'multiValues') 
+    && typeof this.cellColumn.value == 'string'){
       this.cellColumn.value = JSON.parse(this.cellColumn.value);
     }
-    if (this.rowIndex >= 0 && this.cellColumn && this.cellColumn.columnType &&
-      this.cellColumn.columnType === 'rawTextMultivalues' && this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-      this.contentTypeValue = this.changedData[this.rowIndex];
+    if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
+      (this.cellColumn.columnType === 'rawTextMultivalues'|| this.cellColumn.columnType === 'multiValues') &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
+          this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if(this.cellColumn?.meta?.currencyLookup) {
       this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
@@ -307,11 +308,12 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
-  getContentValue(content) {
-    let currentValue: any, truncatedText: string;
+
+  getContentValue(content,size:number = 15) {
+    let currentValue: any,truncatedText: string;
     currentValue = content;
-    if (currentValue && currentValue.length > 15) {
-      truncatedText = currentValue.toString().substring(0, 10) + '...' + currentValue.toString().substring(currentValue.length - 3, currentValue.length);
+    if (currentValue && currentValue.length > size) {
+       truncatedText = currentValue.toString().substring(0, size-5) + '...' + currentValue.toString().substring(currentValue.length - 3, currentValue.length);
     } else {
       truncatedText = undefined;
     }
@@ -344,5 +346,23 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       let data = this.changedData[this.rowIndex];
       this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
     }
+  }
+
+  checkForTooltip(cellColumn) {
+    let tooltip = '';
+    if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
+      && cellColumn.value['lookUpColumn']['columnKey']) {
+      if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
+        tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+      } else if (Array.isArray(cellColumn.value['lookUpColumn']['columnKey'])) {
+        cellColumn.value['lookUpColumn']['columnKey'].some(tooltipKey => {
+          if (this.contentTypeValue[tooltipKey]) {
+            tooltip = this.contentTypeValue[tooltipKey];
+            return tooltip;
+          }
+        });
+      }
+    }
+    return tooltip;
   }
 }

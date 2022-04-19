@@ -1914,9 +1914,10 @@ i.icon.negotiation {
 // 	left: 10px !important;
 // }
 
-// .bs-tooltip-bottom {
-// 	top: 10px !important;
-// }
+.bs-tooltip-bottom {
+	// top: 10px !important;
+	max-width: 50%;
+}
 
 // .bs-tooltip-left {
 // 	left: -10px !important;
@@ -2171,11 +2172,19 @@ label {
 
 .form-control {
 	font-size: 12px;
-	color: #2f325a;
 	background-color: transparent;
-    border-radius: 6px;
-    border: solid 1px #838baa;
-	height: 40px;
+
+	&:not(.dark) {
+		color: $dark-gray;
+		border-radius: 6px;
+		border: solid 1px $light-gray;
+		height: 40px;
+	}
+
+	&.dark {
+		color: $slate-gray;
+		border: none;
+	}
 }
 
 .success-row {
@@ -2509,6 +2518,18 @@ main::after {
 			fill: $barbie-pink;
 		}
 	}
+	.ct-chart-pie {
+		transform: scale(1.005,1.005);
+		.ct-series.purpley .ct-slice-pie {
+			fill: $purpley;
+		}
+		.ct-series.ash-gray .ct-slice-pie {
+			fill: $ash-gray;
+		}
+		.ct-series.barbie-pink .ct-slice-pie {
+			fill: $barbie-pink;
+		}
+	}
 	.bar-series-0 {
 		.ct-series-a .ct-bar {
 			stroke: $live-green;
@@ -2625,6 +2646,18 @@ main::after {
 			fill: $orange-peel;
 		}
 		.ct-series.live-green .ct-slice-donut-solid {
+			fill: $live-green;
+		}
+	}
+	.ct-chart-pie {
+		transform: scale(1.005,1.005);
+		.ct-series.failed .ct-slice-pie {
+			fill: $failed;
+		}
+		.ct-series.orange-peel .ct-slice-pie {
+			fill: $orange-peel;
+		}
+		.ct-series.live-green .ct-slice-pie {
 			fill: $live-green;
 		}
 	}
@@ -3191,4 +3224,41 @@ td > .btn-default {
 .component-disable {
 	pointer-events: none !important;
 	cursor:not-allowed !important;
+}
+
+.flex-basis-0 {
+    flex-basis: 0;
+}
+
+.oval, .squircle {
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+}
+
+.oval {
+    height: 8px;
+    border-radius: 50%;
+}
+
+.squircle {
+	height: 4px;
+    border-radius: 2px;
+}
+
+.overflow-x-scroll {
+	overflow-x: scroll;
+}
+
+.overflow-y-auto {
+	overflow-y: auto;
+}
+
+.vertical-line {
+	width: 1px;
+	height: 30px;
+}
+
+.op0 {
+	opacity: 0;
 }

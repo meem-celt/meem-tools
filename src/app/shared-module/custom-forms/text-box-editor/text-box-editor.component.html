@@ -1,8 +1,4 @@
-<div [hidden]="fields.metaData.hidden" [formGroup]="form" class="form-group">
-    <label *ngIf="fields.showLabel" [attr.for]="fields.key" class="text-uppercase ts6"  [id]="fields.key+'label'">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
+<div [formGroup]="form">
     <div class="d-flex flex-column editor">
         <div [formGroup]="static">
             <textarea  class="text-editor" cols="3" rows="3"
@@ -21,4 +17,3 @@
         </div>
     </div>
 </div>
-<app-error-state  [fields]="fields" [form]="form"></app-error-state>
