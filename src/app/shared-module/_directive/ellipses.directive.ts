@@ -11,6 +11,7 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
   text: string;
   truncatedText: string;
   delay: number;
+  showTooltip: boolean;
 
   constructor(private cell: ElementRef, private renderer: Renderer2) {
     this.truncatedText = this.cell.nativeElement.innerText;
@@ -42,11 +43,13 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
       let wordLength = context.measureText(this.text).width;
 
       if (wordLength >= (parentWidth + 5)) {
+        this.showTooltip = true;
         let finallength = Math.round((this.truncatedText.length / wordLength) * parentWidth);
         this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
         this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
       } else {
+        this.showTooltip = false;
         if (this.truncatedText) {
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         }
@@ -62,7 +65,7 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
   }
 
   @HostListener('mouseenter') onMouseEnter() {
-    if (!this.tooltip && this.truncatedText) { this.show(); }
+    if (!this.tooltip && this.showTooltip) { this.show(); }
   }
 
   @HostListener('mouseleave') onMouseLeave() {

@@ -33,12 +33,14 @@ export class CreativesModalComponent {
   reloadSubscription: Subscription;
   creativeFileFormats: any;
   maxUploadSize: number = 0;
+  importFileFormats: string
   modalLoaded = false;
   tabConfig: any;
   adserver: string
   creativeTypes: any[];
   advertiser: string;
   brand: string;
+  dfpCompany = '';
   submit = 0;
   functionName: string;
   functionParam: any;
@@ -89,6 +91,7 @@ export class CreativesModalComponent {
         this.activeFileIndex = -1;
         this.tabConfig = result[0];
         this.creativeFileFormats = this.tabConfig['meta']['creativeFileFormats'];
+        this.importFileFormats = this.tabConfig['meta']['importFileFormats'];
 
         // Ensure to keep the max upload size specified in Bytes.
         this.maxUploadSize = this.tabConfig['meta']['maxUploadSize'];
@@ -100,9 +103,23 @@ export class CreativesModalComponent {
               if (goalResult?.results?.[0]?.lineItem?.lead?.advertiser && goalResult?.results?.[0]?.lineItem?.lead?.brand) {
                 this.advertiser = goalResult.results[0]['lineItem']['lead']['advertiser'];
                 this.brand = goalResult.results[0]['lineItem']['lead']['brand'];
-                this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand).subscribe(result => {
-                  this.loadRepositoryCreatives(result.results);
-                });
+                if (this.adserver == 'DFP') {
+                  this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
+                    if (companyResult?.results?.length) {
+                      this.dfpCompany = companyResult.results[0].id;
+                      this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                        this.loadRepositoryCreatives(result.results);
+                      });
+                    } else {
+                      this.ngOnDestroy();
+                      this.utilService.setToast('Advertiser not mapped to DFP', 'error');
+                    }
+                  });
+                } else {
+                  this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                    this.loadRepositoryCreatives(result.results);
+                  });
+                }
               } else {
                 this.loadRepositoryCreatives([]);
               }
@@ -157,10 +174,10 @@ export class CreativesModalComponent {
       'campaignAdTarget': this.urlId,
       'created_by': JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
       'advertiser': this.advertiser,
-      'brand': this.brand
+      'brand': this.brand,
+      'dfpCompany': this.dfpCompany
     };
     Object.assign(obj, this.creativesService.setData({}, this.config['new']));
-    let creativeType = '';
 
     if (event?.files) {
       for (let file of event.files) {
@@ -170,16 +187,14 @@ export class CreativesModalComponent {
         newFile['name'] = (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : '');
         for (let key in this.creativeFileFormats) {
           if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {
-            creativeType = key;
+            newFile['type'] = this.creativeTypes.filter((type: any) => type?.key == key)[0];
             break;
           }
         }
-        newFile['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
         this.files.push(newFile);
       }
     } else {
-      creativeType = event;
-      obj['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
+      obj['type'] = this.creativeTypes.filter((type: any) => type?.key == event)[0];
       this.files.push(obj);
     }
 

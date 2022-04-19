@@ -17,18 +17,15 @@ export class CreativesListComponent implements OnInit, OnChanges {
   @Input() activeFileIndex: number;
   @Input() files = [];
   @Input() creativeFileFormats: any;
+  @Input() importFileFormats: string;
   @Input() edit: boolean;
   subject = new Subject<string>();
   searchValue: string;
   isExpanded = false;
-  creativeTypes = [
+  allCreativeTypes = [
     {
       label: 'All',
       key: ''
-    },
-    {
-      label: 'VAST Url',
-      key: 'videoVastURL'
     },
     {
       label: 'Image',
@@ -39,22 +36,41 @@ export class CreativesListComponent implements OnInit, OnChanges {
       key: 'video'
     },
     {
+      label: 'Audio',
+      key: 'audio'
+    },
+    {
+      label: 'Overlay',
+      key: 'overlay'
+    },
+    {
+      label: 'Video VAST Url',
+      key: 'videoVastURL'
+    },
+    {
+      label: 'Audio VAST Url',
+      key: 'audioVastURL'
+    },
+    {
+      label: 'Overlay VAST Url',
+      key: 'overlayVastURL'
+    },
+    {
       label: 'Placeholder',
       key: 'Placeholder'
     }
   ];
+  creativeTypes: Array<{}>;
   selectedType = {
     label: 'All',
     key: ''
   };
 
-  constructor(
-    public creativesService: CreativesService,
-    private dataShare: DataShareService,
-    private fileSizePipe: FileSizePipe
-  ) { }
+  constructor(public creativesService: CreativesService, private dataShare: DataShareService,
+    private fileSizePipe: FileSizePipe) { }
 
   ngOnInit(): void {
+    this.creativeTypes = this.allCreativeTypes.filter(type => (type.key === '' || this.importFileFormats.split(',').includes(type.key)));
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
     });
@@ -120,7 +136,7 @@ export class CreativesListComponent implements OnInit, OnChanges {
 
   get searchEmpty(): boolean {
     return this.files.length == 0 || this.files.filter(file => {
-      return (!this.searchValue || file['name'].includes(this.searchValue)) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
+      return (!this.searchValue || file['name'].toLowerCase().includes(this.searchValue.toLowerCase())) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
     }).length == 0;
   }
 }

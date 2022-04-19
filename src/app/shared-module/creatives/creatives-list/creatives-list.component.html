@@ -1,13 +1,13 @@
 <div class="creatives-search row m-0 d-flex justify-content-between">
     <ng-container *ngIf="!edit">
         <div class="d-flex">
-            <a><span class="icon2-search ic-14 pl-0 cg-color"></span></a>
-            <input class="material-text-field cg-color" type="text" placeholder="Search Creatives" appPrefixFocus
+            <a><span class="icon2-search ic-14 pl-0 sg-color"></span></a>
+            <input class="material-text-field sg-color" type="text" placeholder="Search Creatives" appPrefixFocus
                 (ngModelChange)="onValueChanges($event)" [(ngModel)]="searchValue" />
         </div>
         <div class="btn-group creatives-dropdown" dropdown>
             <button (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" aria-controls="dropdown-basic"
-                id="button-basic" dropdownToggle type="button" class="btn p-0 ml-1 text-nowrap cg-color t-12">
+                id="button-basic" dropdownToggle type="button" class="btn p-0 ml-1 text-nowrap sg-color t-12">
                 {{ 'Type: ' + selectedType.label }} 
                 <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
             </button>
@@ -22,7 +22,7 @@
 <div class="creatives-list m-0">
     <div *ngIf="files.length > 0">
         <ng-container *ngFor="let file of files; let i = index">
-            <div *ngIf="(!searchValue || file['name'].includes(searchValue)) && (!selectedType.key || file['type']['key'] == selectedType.key)" 
+            <div *ngIf="(!searchValue || file['name'].toLowerCase().includes(searchValue.toLowerCase())) && (!selectedType.key || file['type']['key'] == selectedType.key)" 
                 class="left-file-preview position-relative" [ngClass]="i === activeFileIndex ? 'active-file' : ''" 
                 (click)="i !== activeFileIndex && setActiveFileIndex(i)">
                 <input *ngIf="file['isImport'] && !file['id']" type="checkbox" [(ngModel)]="file['isSelected']" class="mr-2 t-10 align-self-center" (click)="$event.stopPropagation()" />
@@ -43,16 +43,16 @@
                             <div style="max-width: 150px;" class="d-color t-14 mb-1" [appEllipses]="file['name']">
                                 {{ file['name'] }}
                             </div>
-                            <div class="row m-0 cg-color t-10">
+                            <div class="row m-0 sg-color t-10">
                                 <ng-container *ngIf="['video', 'image'].includes(file['type']['key'])">
                                     <div>{{ (file['fileFormat'] ? file['fileFormat'] + ' | ' : '') + (file['dimensions'] ? file['dimensions'] + ' | ' : '') + (file['size'] ? file['size'] : '') }}</div>
                                 </ng-container>
-                                <ng-container *ngIf="file['type']['key'] === 'videoVastURL'">
-                                    <div>{{ file?.vast_uri }}</div>
+                                <ng-container *ngIf="file['type']['key'] === 'videoVastURL' && file?.vast_uri">
+                                    <div style="max-width: 150px;" [appEllipses]="file.vast_uri">{{ file.vast_uri }}</div>
                                 </ng-container>
                             </div>
                         </div>
-                        <div class="t-10 cg-color">
+                        <div class="t-10 sg-color">
                             <span *ngIf="file['isValid'].includes(false) && (file['isSelected'] || !file['isImport'])">
                                 <span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>
                                 Details Incomplete
@@ -69,7 +69,7 @@
             </div>
         </ng-container>
         <ng-container *ngIf="searchEmpty">
-            <div class="mt-4 t-14 cg-color text-center">
+            <div class="mt-4 t-14 sg-color text-center">
                 No search results found
             </div>
         </ng-container>
