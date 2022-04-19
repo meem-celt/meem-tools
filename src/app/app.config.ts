@@ -67,7 +67,7 @@ export class AppConfig {
     public readonly independentMetrics = this.gethost() + 'core/independentMetrics/';
     public readonly dailyMetrics = this.gethost() + 'core/dailyMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
-    public readonly campaignSummary = this.gethost() + 'core/campaign/';
+    public readonly campaign = this.gethost() + 'core/campaign/';
     public readonly users = this.gethost() + 'core/users/';
     public readonly reportsJob = this.gethost() + 'reports/report_job/';
     public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
