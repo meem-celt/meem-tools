@@ -1,6 +1,7 @@
 <div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
+<<<<<<< HEAD
     <span *ngIf="cellColumn.columnType==='percentage'"
         tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body"
         [ngClass]="endAction ? 'end-date' : ''">{{ cellValue ?
@@ -25,6 +26,17 @@
         cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
         'maximumFractionDigits': (cellValue &&
         cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>
+=======
+    <span *ngIf="cellColumn.columnType==='percentage'" tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body" 
+        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue ? cellValue.toFixed(2) : 0 }}%</span>
+    <span *ngIf="cellColumn.columnType==='number'" tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body"
+        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat }}</span>
+    <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''">{{ getArrayCellValue(cellValue) }}</span>
+    <span *ngIf="cellColumn.columnType==='currency'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}" placement="top" container="body"
+        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style': 'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (cellValue && cellValue % 1 !== 0 ? maximumFractionDigits : 0) } | formatCurrency: currency }}</span>
+    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatCurrency: '' }}</span>
+    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormatInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatCurrency: 'USD' }}</span>
+>>>>>>> 7bc16b43b106f340d08ac464c93f8a05d23a9ddf
     <span
         *ngIf="cellColumn.columnType==='currencyWithDependentField' && contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['showValueColumn']"
         [ngClass]="endAction ? 'end-date' : ''"
