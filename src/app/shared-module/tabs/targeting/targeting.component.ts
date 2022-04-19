@@ -22,6 +22,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Output() public formLoad = new EventEmitter<boolean>();
   @Output() public disableUpdate = new EventEmitter<boolean>();
   @Output() public isFormDisplayDataHidden = new EventEmitter<boolean>();
+  @Output() public isOverallTargetingValid = new EventEmitter<boolean>();
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -63,6 +64,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   disabled = false;
   isLoadOnce = false;
   isTargeting:boolean = true;
+  isTargetingValid = false;
 
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
@@ -480,8 +482,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     }
   }
 
-  showFormMarker(formName) {
+  showFormMarker(formName, index?) {
     let isFormValid = false;
+    if(index === this.activePresetType.length -1 ) {
+      this.isOverallTargetingValid.emit(this.isTargetingValid)
+      this.isTargetingValid = false;
+    }
     if (this.allFormConfigurations[formName][0] && this.allFormConfigurations[formName][0].isArray) {
       let length;
       if (this.allFormConfigurations[formName][0].view_name === 'isArrayTargeting') {
@@ -539,22 +545,28 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           return isFormValid = true;
         }
       }
+      if(isFormValid) {
+        this.isTargetingValid =  isFormValid;
+      }
       return isFormValid;
     } else {
       if (formName === 'trackersAndUrl') {
         //isFormValid = this.isFormEmpty(this.allFormConfigurations[formName][0].fields);
-        return Boolean(this.form.value['subBrand'] ? this.form.value['subBrand'].length : false)
+        isFormValid = Boolean(this.form.value['subBrand'] ? this.form.value['subBrand'].length : false)
           || Boolean(this.form.value['estimatedReach'] ? this.form.value['estimatedReach'].length : false)
           || Boolean(this.form.value['clickThroughURL'] ? this.form.value['clickThroughURL'].length : false)
           || Boolean(this.form.value['trackerOption'] ? this.form.value['trackerOption'].length : false);
       } else if (formName === 'contentTargeting') {
-        return Boolean(this.form.value['include'] ? this.form.value['include'].length : false)
-          || Boolean(this.form.value['exclude'] ? this.form.value['exclude'].length : false)
+        isFormValid = Boolean(this.form.value['include'] ? this.form.value['include'].length : false)
+          || Boolean(this.form.value['exclude'] ? this.form.value['exclude'].length : false)  
       } else {
         isFormValid = this.isFormEmpty(this.allFormConfigurations[formName][0] ? this.allFormConfigurations[formName][0].fields : []);
         this.checkIfFormValueRequired(formName, isFormValid);
-        return isFormValid;
       }
+      if(isFormValid) {
+        this.isTargetingValid =  isFormValid;
+      }
+      return isFormValid;
     }
   }
 

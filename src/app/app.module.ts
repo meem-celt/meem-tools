@@ -53,6 +53,7 @@ import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
+import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
 import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
@@ -69,7 +70,7 @@ import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
-
+import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 
 @NgModule({
   declarations: [
@@ -84,6 +85,7 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     TexthighlightPipe,
     CreateButtonComponent,
     TitleComponent,
+    GlobalFilterComponent,
     ObjectStatusComponent,
     DrilldownToggleComponent,
     EditButtonComponent,
@@ -136,7 +138,8 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     TruncatePipe,
     MessagingService,
     NotificationShare,
-    PageComponentActionsService
+    PageComponentActionsService,
+    NgxOtpInputService
   ],
   bootstrap: [
     AppComponent

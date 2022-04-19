@@ -21,7 +21,7 @@
                     [ngClass]="model.model == activeModel.model ? 'active-item': ''">
                     <div *ngIf="isHTMLString(model.icon_classes)" [innerHTML]="model.icon_classes"></div>
                     <i *ngIf="!isHTMLString(model.icon_classes)" [ngClass]="model.icon_classes" class="d-color mr-1 icon"></i>
-                    <span class="text-nowrap">{{ model.name }}</span>
+                    <span class="text-nowrap">{{ model.name | clientNameConvention | async }}</span>
                 </div>
             </div>
         </div>
@@ -98,7 +98,7 @@
             <div *ngIf="!isSearchEmpty" class="results-box">
                 <div *ngFor="let model of searchModels">
                     <div class="d-flex justify-content-between" *ngIf="modelSearchCount[model.model] > 0">
-                        <span class="text-uppercase sbh-10 l-color p-2 ts-6">{{ model.name }}
+                        <span class="text-uppercase sbh-10 l-color p-2 ts-6">{{ model.name | clientNameConvention | async }}
                             ({{modelSearchCount[model.model]}})</span>
                         <button type="button" class="btn btn-link t-10"
                             (click)="showMore(model)"
