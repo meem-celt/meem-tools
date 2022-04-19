@@ -20,7 +20,7 @@ export class CreativesPreviewComponent implements OnInit {
   form: FormGroup;
   submit = 0;
 
-  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe) { }
+  constructor(private utilService: UtilsService, private fileSizePipe: FileSizePipe) { }
 
   ngOnInit(): void {
     this.acceptedFileFormats = '.';
@@ -58,13 +58,11 @@ export class CreativesPreviewComponent implements OnInit {
 
   handleFileUpload(file: any) {
     let type: any;
-    if (this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats.image)) {
-      type = this.creativeTypes?.filter((type: any) => type?.key == "image")[0];
-    } else if (this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats.video)) {
-      type = this.creativeTypes?.filter((type: any) => type?.key == "video")[0];
-    } else {
-      this.util.setToast('The uploaded file format is not supported.', 'error');
-      return;
+    for (let key in this.creativeFileFormats) {
+      if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {
+        type = this.creativeTypes?.filter((type: any) => type?.key == key)[0];
+        break;
+      }
     }
     this.saveData({
       'type': type,

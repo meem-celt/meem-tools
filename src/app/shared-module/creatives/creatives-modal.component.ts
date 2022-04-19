@@ -39,6 +39,7 @@ export class CreativesModalComponent {
   creativeTypes: any[];
   advertiser: string;
   brand: string;
+  dfpCompany = '';
   submit = 0;
   functionName: string;
   functionParam: any;
@@ -101,10 +102,12 @@ export class CreativesModalComponent {
                 if (this.adserver == 'DFP') {
                   this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
                     if (companyResult?.results?.length) {
+                      this.dfpCompany = companyResult.results[0].id;
                       this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
                         this.loadRepositoryCreatives(result.results);
                       });
                     } else {
+                      this.ngOnDestroy();
                       this.utilService.setToast('Advertiser not mapped to DFP', 'error');
                     }
                   });
@@ -167,10 +170,10 @@ export class CreativesModalComponent {
       'campaignAdTarget': this.urlId,
       'created_by': JSON.parse(localStorage.getItem('userProfileDetails'))['id'],
       'advertiser': this.advertiser,
-      'brand': this.brand
+      'brand': this.brand,
+      'dfpCompany': this.dfpCompany
     };
     Object.assign(obj, this.creativesService.setData({}, this.config['new']));
-    let creativeType = '';
 
     if (event?.files) {
       for (let file of event.files) {
@@ -180,16 +183,14 @@ export class CreativesModalComponent {
         newFile['name'] = (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : '');
         for (let key in this.creativeFileFormats) {
           if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {
-            creativeType = key;
+            newFile['type'] = this.creativeTypes.filter((type: any) => type?.key == key)[0];
             break;
           }
         }
-        newFile['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
         this.files.push(newFile);
       }
     } else {
-      creativeType = event;
-      obj['type'] = this.creativeTypes.filter((type: any) => type?.key == creativeType)[0];
+      obj['type'] = this.creativeTypes.filter((type: any) => type?.key == event)[0];
       this.files.push(obj);
     }
 
