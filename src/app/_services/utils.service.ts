@@ -552,8 +552,27 @@ export class UtilsService {
     }
   }
 
-  getcommaSeparatedNumber(value, locale): any {
-    return value.toLocaleString(locale);
+  getUpdatedFieldRelatedInfo(fieldKey, data, formFields, updateFieldMeta?) {  
+    let value;
+    let name;
+    let type;
+    if(data) {
+      if (data[fieldKey]) {
+        value = data[fieldKey];
+      } else if (updateFieldMeta && updateFieldMeta[fieldKey]) {
+        value = data[updateFieldMeta[fieldKey]];
+      }
+    }
+
+    if(formFields && formFields.length >= 0) {
+      name = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['label'] : '-';
+      type = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['controlType'] : '-';
+    }
+    return {'name': name, 'type' : type, 'previousValue' : value};
+  }
+
+  getcommaSeparatedNumber(value, locale, options?): any {
+    return value.toLocaleString(locale, options);
   }
 
   getValueFromInfiniteDepth(key, obj): any {
