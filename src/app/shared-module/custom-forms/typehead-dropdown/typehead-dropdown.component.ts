@@ -7,7 +7,6 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subscription } from 'rxjs';
 import { addDays, toDate } from 'date-fns';
 
@@ -36,8 +35,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService,
-    private dataShare: DataShareService) {
+    private utilsService: UtilsService) {
       super();
   }
 
@@ -59,6 +57,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
     this.addParamsInURlByKey();
+    this.addDateRangeParamsInUrl();
     if (this.form) {
       setTimeout(() => {
         if(!this.form['isEditForm']) {
@@ -836,7 +835,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   ngOnDestroy() {
     if (this.dialogListnerSubscriber) { this.dialogListnerSubscriber.unsubscribe(); }
   }
-  
+
   addDateRangeParamsInUrl() {
     if (this.fields && this.fields.metaData && this.fields.metaData['addExtraParamInUrl']) {
       const lookUp = this.fields.metaData['addExtraParamInUrl']
