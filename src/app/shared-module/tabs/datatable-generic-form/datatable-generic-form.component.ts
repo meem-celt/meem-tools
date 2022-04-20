@@ -117,6 +117,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       this.isCustomComponent = true;
       this.isFormArray = false;
       this.customComponent = presetMeta['customComponent'];
+      this.activeTabName = form_name;
+      this.tabName = name;
       return;
       // Need not bother about rest of this function if it is a custom component. 
     }

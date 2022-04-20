@@ -52,7 +52,9 @@
                             ></app-input-fields>
                     </div>
                     <div *ngIf="isCustomComponent && !isFormArray" class="col-9">
-                        c<h1>asasasas</h1>
+                        <ng-container [ngSwitch]="customComponent">
+                            <ptp-links *ngSwitchCase="'ptp-links'"></ptp-links>
+                        </ng-container>
                     </div>
                 </div>
             </div>

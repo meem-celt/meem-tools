@@ -1,0 +1,21 @@
+<div class="col-9 p-0">
+    <div class="row p-0">
+        <div class="col mb-2">
+            <button class="btn btn-secondary float-right">
+                <span class="icon2-change-history ic-12 pb-color"></span> Refresh Token
+            </button>
+        </div>
+    </div>
+    <div class="datatable rounded">
+        <ngx-datatable class="bootstrap" [rows]="rows" [columns]="columns">
+            <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}">
+                <ng-template ngx-datatable-header-template>
+                    <app-header-cell [headerColumn]="column" [columnKey]="column.name"></app-header-cell>
+                </ng-template>
+                <ng-template let-value="value" let-row="row" ngx-datatable-cell-template>
+                    <app-cell [cellValue]="value" [cellColumn]="column"></app-cell>
+                </ng-template>
+            </ngx-datatable-column>
+        </ngx-datatable>
+    </div>
+</div>

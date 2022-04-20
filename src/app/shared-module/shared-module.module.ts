@@ -176,6 +176,7 @@ import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/char
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
+import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -330,7 +331,8 @@ import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-numb
     StackBarChartComponent,
     ClipboardDirective,
     FormatDatePipe,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    PtpLinksComponent
   ],
   imports: [
     CommonModule,
