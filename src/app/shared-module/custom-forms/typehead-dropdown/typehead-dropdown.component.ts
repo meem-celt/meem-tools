@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
@@ -8,13 +8,14 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-typehead-dropdown',
   templateUrl: './typehead-dropdown.component.html',
   styleUrls: ['./typehead-dropdown.component.scss']
 })
-export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit {
+export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit, OnDestroy {
   @Input() fields: any;
   @Input() form: FormGroup;
 
@@ -30,6 +31,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   activeUrl: any;
   
   initialLookUp = false;
+  initialValue;
+  dialogListnerSubscriber : Subscription;
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
@@ -69,6 +72,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             }
           });
         } else {
+          this.initialValue = this.form.controls[this.fields.key].value;
           this.setMandatoryBasedOnFieldData();
         }
       }, 1000);
@@ -654,22 +658,15 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setValueFromDropdown(value) {
-    if(this.fields && this.fields.key === 'lead') {
-      this.fields.metaData['showWarningBerforeChangingData'] = {
-
-        message: "The existing lineitem-goal association will be reset for the campaign and the changes won’t be reverted",
-        icon: "icon2-warning",
-        title: "Alert",
-        submitText: "No",
-        submitClass: "btn btn-light btn-lg sbh-14 d-color mr-2",
-        disardText: "Yes",
-        discardClass: "btn btn-primary sbh-14 btn-lg",
-      }
-    }
-
-    if(this.fields && this.fields.metaData && this.fields.metaData['showWarningBerforeChangingData'] && this.form['isEditForm']) {
-      let x = this.utilsService.showDialogBox();
-      console.log(x)
+    // Show warning before changing value and check if value selected is not empty plus different from initial value of field
+    if (this.fields && this.fields.metaData && this.fields.metaData['showWarningBerforeChangingData'] && this.form['isEditForm']
+      && (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) &&
+      (value?.id && this.initialValue && this.initialValue.hasOwnProperty('id') && this.initialValue['id'] !== value['id'])) {
+      this.dialogListnerSubscriber = this.utilsService.showDialogBox(this.fields.metaData['showWarningBerforeChangingData']).subscribe(res => {
+        if (res) {
+          this.setValue(value);
+        }
+      });
     } else {
       this.setValue(value);
     }
@@ -833,5 +830,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
       }
     }
+  }
+
+  ngOnDestroy() {
+    if (this.dialogListnerSubscriber) { this.dialogListnerSubscriber.unsubscribe(); }
   }
 }

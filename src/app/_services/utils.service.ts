@@ -8,6 +8,7 @@ import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
 import { environment } from 'src/environments/environment';
 import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -591,28 +592,35 @@ export class UtilsService {
     return value;
   }
 
-  showDialogBox() {
-    this.dataShare.showDialogBox({
-      icon: "icon2-warning",
-      title: "Alert",
-      irreversible: true,
-      isBackdropDisabled: true,
-      message: "The existing lineitem-goal association will be reset for the campaign and the changes won’t be reverted",
-      actions: [
-        {
-          text: "No",
-          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {
-            return false;
-          }
-        }, {
-          text: "Yes",
-          class: "btn btn-primary sbh-14 btn-lg",
-          onClick: () => {
-            return true;
-          }
-        }
-      ]
+  showDialogBox(metaInfo) {
+    const SubscribeObservable = new Observable((observer) => {
+      if (metaInfo) {
+        this.dataShare.showDialogBox({
+          icon: metaInfo['icon'],
+          title: metaInfo['title'],
+          irreversible: metaInfo['irreversible'] ? true : false,
+          isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
+          message: metaInfo['message'] ? metaInfo['message'] : '',
+          actions: [
+            {
+              text: metaInfo['disardText'] ? metaInfo['disardText'] : "No",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {
+                observer.next(false);
+              }
+            }, {
+              text: metaInfo['submitText'] ? metaInfo['submitText'] : "Yes",
+              class: metaInfo['submitClass'] ? metaInfo['submitClass'] : "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                observer.next(true);
+              }
+            }
+          ]
+        });
+      } else {
+        observer.next(true);
+      }
     });
+    return SubscribeObservable;
   }
 }
