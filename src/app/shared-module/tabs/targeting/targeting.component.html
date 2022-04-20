@@ -41,10 +41,14 @@
                     </div>
                 </div>
                 <div class="btn-group" dropdown *ngIf="presetShowDropDown">
-                    <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
+                    <div class="d-flex flex-row mx-0 px-0 align-items-center">
+                        <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
                             aria-controls="dropdown-animated">
                             {{ tabName }} <span class="caret"></span>
-                    </button>
+                        </button>
+                        <span class="px-2 danger-color"
+                            *ngIf="isShowTabRequired(getActiveTab() && getActiveTab().hasOwnProperty('code') ? getActiveTab()['code'] : '' )">*</span>
+                    </div>
                     <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
                         role="menu" aria-labelledby="button-animated">
                         <li class="cursor" role="menuitem" *ngFor="let presetType of activePresetType;" >

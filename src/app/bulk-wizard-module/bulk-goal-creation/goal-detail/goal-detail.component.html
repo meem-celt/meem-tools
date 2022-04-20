@@ -31,10 +31,12 @@
             [targetingData]="getDataAdserver()['targetingJSON']" 
             [submitTrigger]="submit"
             (targetingDataChange)="submitForm($event)"
-            (processedTargetingDataChange)="saveProcessedData($event)">
+            (processedTargetingDataChange)="saveProcessedData($event)"
+            (formLoad)="onTargetingLoad($event)">
         </app-targeting>
 </div>
 
 <div class="h-100 w-100 d-flex align-items-center justify-content-center sbh-14 l-color" *ngIf="selectGoal">
     Please Select a {{ overrideTitle }}
 </div>
+                  
