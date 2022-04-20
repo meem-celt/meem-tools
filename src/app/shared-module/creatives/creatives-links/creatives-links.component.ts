@@ -44,17 +44,24 @@ export class CreativesLinksComponent implements OnInit {
   }
 
   handleFileUpload(files: any) {
-    for (let file of files?.files) {
+    let file_size_exceeded_counter = 0
+    for (let [index, file] of files?.files) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onloadend = () => {
         if (file.size > this.maxUploadSize && this.maxUploadSize > 0) {
-          this.util.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+          file_size_exceeded_counter += 1;
+          files.files.pop(index);
           return;
         }
         file['file'] = reader.result;
       }
     }
+
+    if (file_size_exceeded_counter > 0) {
+      this.util.setToast(`${file_size_exceeded_counter} creative${file_size_exceeded_counter > 1 ? 's' : ''} cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+    }
+
     this.createNewBlock.emit({ event: "asset", files: files?.files });
   }
 
