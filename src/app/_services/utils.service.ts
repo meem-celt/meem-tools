@@ -358,7 +358,7 @@ export class UtilsService {
           if(metaKey && metaData){
             let value
             metaKey.forEach(key => {
-              value = metaData && metaData[key] ? metaData[key] : '';
+              value = metaData[key] ? metaData[key] : '';
               metaData = value;
             });
             configs.dataDict[key]['currency'] = value;
@@ -374,7 +374,7 @@ export class UtilsService {
             if(metaKey && metaData){
               let value
               metaKey.forEach(key => {
-                value = metaData && metaData[key] ? metaData[key] : '';
+                value = metaData[key] ? metaData[key] : '';
                 metaData = value;
               });
               metaValue.push(value)
@@ -586,7 +586,7 @@ export class UtilsService {
           message: metaInfo['message'] ? metaInfo['message'] : '',
           actions: [
             {
-              text: metaInfo['disardText'] ? metaInfo['disardText'] : "No",
+              text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
               class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
               onClick: () => {
                 observer.next(false);
