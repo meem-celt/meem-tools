@@ -1,22 +1,38 @@
 <div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
-    <span *ngIf="cellColumn.columnType==='percentage'" tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body" 
-        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue ? cellValue.toFixed(2) : 0 }}%</span>
-    <span *ngIf="cellColumn.columnType==='number'" tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body"
-        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat }}</span>
-    <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''">{{ getArrayCellValue(cellValue) }}</span>
-    <span *ngIf="cellColumn.columnType==='currency'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}" placement="top" container="body"
-        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style': 'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': 0} | formatCurrency: currency }}</span>
-    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatCurrency: '' }}</span>
-    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormatInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatCurrency: 'USD' }}</span>
+    <span *ngIf="cellColumn.columnType==='percentage'"
+        tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body"
+        [ngClass]="endAction ? 'end-date' : ''">{{ cellValue ?
+        cellValue.toFixed(2) : 0 }}%</span>
+    <span *ngIf="cellColumn.columnType==='number'" tooltip="{{ cellValue | formatNumberCommas : {'type':'number'} }}"
+        placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat
+        }}</span>
+    <span *ngIf="cellColumn.columnType==='array'" [ngClass]="endAction ? 'end-date' : ''">{{
+        getArrayCellValue(cellValue) }}</span>
+    <span *ngIf="cellColumn.columnType==='currency'"
+        tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}" placement="top"
+        container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style':
+        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (cellValue &&
+        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} | formatCurrency: currency }}</span>
+    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
+    cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{
+        cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
+        'maximumFractionDigits': (cellValue &&
+        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>
+    <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormatInUSD'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
+        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{
+        cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
+        'maximumFractionDigits': (cellValue &&
+        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>
     <span
         *ngIf="cellColumn.columnType==='currencyWithDependentField' && contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['showValueColumn']"
         [ngClass]="endAction ? 'end-date' : ''"
         tooltip="{{ contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | formatNumberCommas : {'type':'currency', 'currency': currency}): '-' }}"
         placement="top" container="body">
         {{ contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | formatNumber: "":{'style':
-        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': 0} |
+        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
+        maximumFractionDigits} |
         formatCurrency: currency): '-' }}
     </span> 
     <span *ngIf="cellColumn.columnType==='currencyInUSD'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | numberFormat | formatCurrency: 'USD' }} </span>
@@ -26,8 +42,11 @@
     </span>
     <span *ngIf="cellColumn.columnType==='date'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | date: "dd MMM
         '''yy" }}</span>
-    <span *ngIf="cellColumn.columnType==='rateByQuantity'" tooltip="{{ rate | formatNumberCommas : {'type':'currency', 'currency': currency} }} / {{ quantity | formatNumberCommas : {'type':'number'} }}" placement="top" container="body"
-        [ngClass]="endAction ? 'end-date' : ''">{{ rate | formatNumber: "":{'style': 'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': 0} | formatCurrency: currency }} / {{ quantity | numberFormat }}</span>
+    <span *ngIf="cellColumn.columnType==='rateByQuantity'"
+        tooltip="{{ rate | formatNumberCommas : {'type':'currency', 'currency': currency} }} / {{ quantity | formatNumberCommas : {'type':'number'} }}"
+        placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{ rate | formatNumber: "":{'style':
+        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
+        maximumFractionDigits} | formatCurrency: currency }} / {{ quantity | numberFormat }}</span>
     <span *ngIf="cellColumn.columnType==='datetime'" [ngClass]="endAction ? 'end-date' : ''">
         <div>{{ cellValue | timeFormat | date: "dd MMM '''yy"}}</div>
         <div class="t-10 l-color">{{ cellValue | timeFormat | date: "hh:mm:aa" }}</div>
@@ -112,7 +131,8 @@
                     {{ getContentValue(contentTypeValue[columnValue.key],columnValue.size) }}
                 </span>
                 <span class="sbh-10 fw-400 manatee-color" *ngIf="columnValue && columnValue.type ==='date'">
-                    {{ contentTypeValue[columnValue.key] ? (contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa") : '-' }}</span>
+                    {{ contentTypeValue[columnValue.key] ? (contentTypeValue[columnValue.key] | timeFormat | date: "dd
+                    MMM '''yy hh:mm:aa") : '-' }}</span>
             </div>
         </div>
     </span>
@@ -136,15 +156,17 @@
     <span *ngIf="cellColumn && cellColumn.columnType ==='revenueInPercentage' && contentTypeValue"
         [ngClass]="endAction ? 'end-date' : ''">
         <div class="d-flex flex-row align-items-center"
-                tooltip="{{ cellValue | formatNumberCommas : {'type':'currency'} }} ({{(cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
-                cellColumn.value['lookUpColumn']['columnType'] === 'rawText')? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']]: ''}}%)" placement="top" container="body">>
+            tooltip="{{ cellValue | formatNumberCommas : {'type':'currency'} }} ({{(cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
+                cellColumn.value['lookUpColumn']['columnType'] === 'rawText')? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']]: ''}}%)"
+            placement="top" container="body">>
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['showValueColumn']"
                 [ngClass]="endAction ? 'end-date' : ''">{{
                 contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | numberFormat |
                 formatCurrency) : '-' }}</span>
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
             cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{
-                contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] ? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) : '-' }}%)</span>
+                contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] ?
+                contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) : '-' }}%)</span>
         </div>
     </span>
     <span *ngIf="cellColumn.columnType === 'statusWithIcon' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">
@@ -160,7 +182,8 @@
     </app-multi-step-progressbar>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
-            <a [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
+            <a *ngIf="!icon.hasOwnProperty('isKeyHasValue') || (icon.hasOwnProperty('isKeyHasValue') && icon['isKeyHasValue'] && contentTypeValue && contentTypeValue[icon.key])"
+                [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
                 (click)="actionEmitter($event, icon.action, icon.wizard)" tooltip="{{icon.name | titlecase}}"
                 placement="top" container="body"><span [ngClass]="icon.icon"></span></a>
         </ng-container>

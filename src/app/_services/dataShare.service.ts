@@ -64,6 +64,7 @@ export class DataShareService {
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
+    private commonMetaReload = new Subject<boolean>();
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -583,5 +584,13 @@ export class DataShareService {
 
     getReloadCreativePage() {
         return this.reloadCreativePage.asObservable();
+    }
+
+    getCommonMetaReload() {
+        return this.commonMetaReload.asObservable();
+    }
+
+    setCommonMetaReload(state) {
+        this.commonMetaReload.next(state);
     }
 }
