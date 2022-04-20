@@ -9,6 +9,7 @@ import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subscription } from 'rxjs';
+import { addDays, toDate } from 'date-fns';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -18,7 +19,7 @@ import { Subscription } from 'rxjs';
 export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit, OnDestroy {
   @Input() fields: any;
   @Input() form: FormGroup;
-
+  @Input() darkTheme: boolean;
   @ViewChild('dropDown') dropDown: ElementRef;
   show = false;
   options: any = [];
@@ -29,7 +30,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   params = {};
   urlId: any;
   activeUrl: any;
-  
   initialLookUp = false;
   initialValue;
   dialogListnerSubscriber : Subscription;
@@ -383,7 +383,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     setTimeout(() => {
       if (this.fields.metaData && this.fields.metaData['initialDefaultValue']
       && (this.form.controls[this.fields.key].value === undefined || this.form.controls[this.fields.key].value === null ||
-        this.form.controls[this.fields.key].value === "")) {
+        this.form.controls[this.fields.key].value === "") && (this.fields.metaData['initialDefaultValueOnEditForm'] || !this.form['isEdit'])) {
       this.setValue(this.fields.metaData['initialDefaultValue'], true);
     }
     },500);
@@ -784,6 +784,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
             if (value && typeof (value) === 'string' && valueMappings) {
               this.fields.url = url + valueMappings[value] + '&';
+              this.addDateRangeParamsInUrl();
             }
             if (checkIfParentValueEmpty && this.form && this.form.controls && this.form.controls[parentKey]) {
               if (this.form && this.form['isEditForm']) {
@@ -807,8 +808,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (typeof (result) === 'number') {
                 if (result === 0) {
                   if (meta['error']) {
-                    this.form.controls[this.fields.key].markAsPending();
-                    this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+                     this.form.controls[this.fields.key].markAsPending();
+                     this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
                   }
                 }
               }
@@ -834,5 +835,22 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   ngOnDestroy() {
     if (this.dialogListnerSubscriber) { this.dialogListnerSubscriber.unsubscribe(); }
+  }
+  
+  addDateRangeParamsInUrl() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['addExtraParamInUrl']) {
+      const lookUp = this.fields.metaData['addExtraParamInUrl']
+      if (Array.isArray(lookUp['customParamKey'])) {
+        lookUp['customParamKey'].forEach(el => {
+          if (el && el['type'] === 'Date' && el["minDate"]) {
+            let date = addDays(toDate(new Date()), Number(el["minDate"]));
+            let dateString = date.toISOString().split('T')[0];
+            if (dateString && !this.fields.url.includes(el['key'])) {
+              this.fields.url = this.fields.url + el['key'] + '=' + dateString + '&';
+            }
+          }
+        });
+      }
+    }
   }
 }

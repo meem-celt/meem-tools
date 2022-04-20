@@ -90,7 +90,7 @@ export class DialogComponent implements OnInit {
 
       this.api.postBaseURL(url, param).subscribe(result => {
         this.mixpanelWidgetEvent(true, 'NA', result.id);
-        this.modalRef.hide();
+        this.closeAndDestroy();
         this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
 
         if (this.formConfig.meta['redirectionUrl']) {
@@ -98,7 +98,7 @@ export class DialogComponent implements OnInit {
         }
       }, error => {
         this.mixpanelWidgetEvent(false, error.toString(), '');
-        this.modalRef.hide();
+        this.closeAndDestroy();
         this.utilService.setToast(this.formConfig.error_snackbar.message, 'error');
       });
     }

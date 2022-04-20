@@ -10,7 +10,7 @@
             <div *ngIf="data.name" class="sbh-14 d-color" style="min-width: 250px;" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false"
               appEllipses>{{ data.name }}</div>
             <div class="sbh-10 d-color mt-2 op-5">
-              <span class="text-uppercase">{{objectType}}</span> |
+              <span class="text-uppercase">{{ objectType | clientNameConvention | async }}</span> |
               <span> {{ data.id }} </span>
             </div>
           </div>
