@@ -1,14 +1,16 @@
-<div class="col-9 p-0">
+<app-skelton-loader *ngIf="!loaded" height="240" backgroundAnimationColor="#E5E7EF">
+</app-skelton-loader>
+<div *ngIf="loaded" class="col-9 p-0">
     <div class="row p-0">
-        <div class="col mb-2">
-            <button class="btn btn-secondary float-right">
+        <div class="col mb-3">
+            <button (click)="getData()" class="btn btn-secondary float-right">
                 <span class="icon2-change-history ic-12 pb-color"></span> Refresh Token
             </button>
         </div>
     </div>
     <div class="datatable rounded">
         <ngx-datatable class="bootstrap" [rows]="rows" [columns]="columns">
-            <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}">
+            <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" [minWidth]="column.width" [maxWidth]="column.width">
                 <ng-template ngx-datatable-header-template>
                     <app-header-cell [headerColumn]="column" [columnKey]="column.name"></app-header-cell>
                 </ng-template>

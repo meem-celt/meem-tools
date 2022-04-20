@@ -1003,6 +1003,14 @@ export class ApiService {
   }
 
   getMetaData(entityUrl, id, params): Observable<any> {
-    return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
+    return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() });
+  }
+
+  getPTPAccessToken(params): Observable<any> {
+    return this.http.post<any>(this.config.adservers + 'impersonate_api_ptp', params, { headers: this.headers });
+  }
+
+  getPTPFlowPlanLinks(params): Observable<any> {
+    return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls', params, { headers: this.headers });
   }
 }

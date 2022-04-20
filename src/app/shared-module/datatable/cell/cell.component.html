@@ -155,6 +155,10 @@
             <span class="text-uppercase" *ngIf="!cellValue">-</span>
         </div>
     </span>
+    <span *ngIf="cellColumn.columnType === 'link'" [ngClass]="endAction ? 'end-date' : ''">
+        <a class="t-12 cursor pb-color" target="_blank">{{ cellValue }}</a>
+        <span class="icon2-recon ic-12 pb-color"></span>
+    </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'"
         [ngClass]="endAction ? 'end-date' : ''" class="cell-status" [cellValue]="cellValue">
     </app-multi-step-progressbar>
