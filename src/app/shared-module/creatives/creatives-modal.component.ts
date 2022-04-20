@@ -32,6 +32,7 @@ export class CreativesModalComponent {
   resetToMainTab: boolean = false;
   reloadSubscription: Subscription;
   creativeFileFormats: any;
+  maxUploadSize: number = 0;
   importFileFormats: string
   modalLoaded = false;
   tabConfig: any;
@@ -91,6 +92,9 @@ export class CreativesModalComponent {
         this.tabConfig = result[0];
         this.creativeFileFormats = this.tabConfig['meta']['creativeFileFormats'];
         this.importFileFormats = this.tabConfig['meta']['importFileFormats'];
+
+        // Ensure to keep the max upload size specified in Bytes.
+        this.maxUploadSize = this.tabConfig['meta']['maxUploadSize'];
         this.config = this.tabConfig['meta'];
         this.url = this.config['load']['ad']['url'];
         if (!this.files) {

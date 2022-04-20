@@ -17,7 +17,7 @@
             </div>
             <div class="col-6 py-2">
                 <creatives-preview *ngIf="type" [creativeFileFormats]="creativeFileFormats" 
-                    [creativeTypes]="creativeTypes" [creativeType]="type" [externalData]="externalData"
+                    [maxUploadSize]="maxUploadSize" [creativeTypes]="creativeTypes" [creativeType]="type" [externalData]="externalData"
                     (setData)="saveData($event, true)" (isFormValid)="setValidation($event, 'preview')"></creatives-preview>
             </div>
         </div>

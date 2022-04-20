@@ -16,6 +16,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   @Input() tabConfig: any;
   @Input() creativeFileFormats: any;
   @Input() creativeTypes: any[];
+  @Input() maxUploadSize: number = 0;
   @Input() submit: number;
   wizardTabs = [];
   activeTab = {};
