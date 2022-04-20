@@ -242,9 +242,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       if (this.dataResetExternal) {
         combineData = Object.assign({}, data);
       } else if (this.dataManagedExternal) {
-        combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)), data);
+        combineData = Object.assign({}, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)), data);
       } else {
-        combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValues(this.fields, this.form.value)));
+        combineData = Object.assign({}, data, this.fieldCS.getValidValue(this.fieldCS.toValuesExceptional(this.fields, this.form.value)));
       }
       this.fieldCS.populateValuesToFormFields(this.fields, combineData);
       if (this.metaValues && this.metaValues['removeKeys']) {

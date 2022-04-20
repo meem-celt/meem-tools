@@ -7,8 +7,8 @@
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);"></app-filter>
         </span>
         <span *ngIf="downloadAble">
-            <app-download-json [externalParams]="externalParams" [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
-            [urlId] = "urlId" [simulationData]="simulationData" [currentTab]="currentTab"  >
+            <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
+            [urlId] = "urlId" [currentTab]="currentTab"  >
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
@@ -114,7 +114,7 @@
                         <div class="datatable-footer-inner selected-count">
                             <div class="page-count p-0 d-color t-10" *ngIf="count">
                                 <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) + rowCount}} out of
-                                    {{ count }} {{ count === 1 ? footerTitle : getPluralForm(footerTitle) }}</span>
+                                    {{ count }} {{ (count === 1 ? footerTitle : getPluralForm(footerTitle)) | clientNameConvention | async  }}</span>
                                 &nbsp;&nbsp;
                                 <span *ngIf="selected.length > 0">|
                                     &nbsp;&nbsp; {{ selected.length }}
