@@ -42,8 +42,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   orignalCustomTabDataLength = 0;
   dynamicFormLoading = false;
   dynamicFormData: any;
-  datatableId: number = 0;
-  isDatatable: boolean = false;
+  isCustomComponent: boolean = false;
+  customComponent: string = '';
   private routeSub: Subscription;
 
   addMore: string = "";
@@ -99,16 +99,8 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
             const preset = presets[i];
             const presetMeta = this.activePresetType.filter(f => f.form__name === preset)[0].meta;
             if (preset) {
-              if (presetMeta && presetMeta['type']) {
-                switch (presetMeta['type']) {
-                  case 'datatable':
-                    this.datatableId = presetMeta['datatableId'];
-                    this.formLoaderCounter += 1;
-                    break;
-                  default:
-                    this.getFormConfiguration(preset);
-                    break;
-                }
+              if (presetMeta && presetMeta['isCustomComponent']) {
+                this.formLoaderCounter += 1;
               } else {
                 this.getFormConfiguration(preset);
               }
@@ -121,19 +113,15 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   onTabSelect(form_name, name) {
     const presetMeta = this.activePresetType.filter(f => f.form__name === form_name)[0].meta;
-    if (presetMeta && presetMeta['type']) {
-      switch (presetMeta['type']) {
-        case 'datatable':
-          this.isDatatable = true;
-          this.isFormArray = false;
-          break;
-        default:
-          break;
-      }
+    if (presetMeta && presetMeta['isCustomComponent']) {
+      this.isCustomComponent = true;
+      this.isFormArray = false;
+      this.customComponent = presetMeta['customComponent'];
       return;
+      // Need not bother about rest of this function if it is a custom component. 
     }
     if (form_name) {
-      this.isDatatable = false;
+      this.isCustomComponent = false;
       this.formFields = null;
       this.activeTabName = form_name;
       this.tabName = name;

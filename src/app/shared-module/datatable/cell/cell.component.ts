@@ -43,10 +43,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private datePipe: FormatDatePipe,
-    private timePipe: FormatTimePipe,
     private util: UtilsService
     ) { }
 
