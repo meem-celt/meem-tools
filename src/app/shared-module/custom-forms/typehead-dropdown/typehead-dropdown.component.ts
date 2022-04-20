@@ -31,7 +31,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   activeUrl: any;
   initialLookUp = false;
   initialValue;
-  dialogListnerSubscriber : Subscription;
+  dialogListenerSubscriber : Subscription;
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
@@ -658,10 +658,10 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setValueFromDropdown(value) {
     // Show warning before changing value and check if value selected is not empty plus different from initial value of field
-    if (this.fields && this.fields.metaData && this.fields.metaData['showWarningBerforeEditingData'] && this.form['isEditForm']
+    if (this.fields && this.fields.metaData && this.fields.metaData['showWarningBeforeEditingData'] && this.form['isEditForm']
       && (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) &&
       (value?.id && this.initialValue && this.initialValue.hasOwnProperty('id') && this.initialValue['id'] !== value['id'])) {
-      this.dialogListnerSubscriber = this.utilsService.showDialogBox(this.fields.metaData['showWarningBerforeEditingData']).subscribe(res => {
+      this.dialogListenerSubscriber = this.utilsService.showDialogBox(this.fields.metaData['showWarningBeforeEditingData']).subscribe(res => {
         if (res) {
           this.setValue(value);
         }
@@ -850,7 +850,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   ngOnDestroy() {
-    if (this.dialogListnerSubscriber) { this.dialogListnerSubscriber.unsubscribe(); }
+    if (this.dialogListenerSubscriber) { this.dialogListenerSubscriber.unsubscribe(); }
   }
 
 }
