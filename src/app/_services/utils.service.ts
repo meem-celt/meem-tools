@@ -590,4 +590,29 @@ export class UtilsService {
   }
     return value;
   }
+
+  showDialogBox() {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Alert",
+      irreversible: true,
+      isBackdropDisabled: true,
+      message: "The existing lineitem-goal association will be reset for the campaign and the changes won’t be reverted",
+      actions: [
+        {
+          text: "No",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {
+            return false;
+          }
+        }, {
+          text: "Yes",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            return true;
+          }
+        }
+      ]
+    });
+  }
 }

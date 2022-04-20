@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -32,7 +33,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService) {
+    private utilsService: UtilsService,
+    private dataShare: DataShareService) {
       super();
   }
 
@@ -648,6 +650,28 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields.url) {
       this.next = 0;
       this.getData();
+    }
+  }
+
+  setValueFromDropdown(value) {
+    if(this.fields && this.fields.key === 'lead') {
+      this.fields.metaData['showWarningBerforeChangingData'] = {
+
+        message: "The existing lineitem-goal association will be reset for the campaign and the changes won’t be reverted",
+        icon: "icon2-warning",
+        title: "Alert",
+        submitText: "No",
+        submitClass: "btn btn-light btn-lg sbh-14 d-color mr-2",
+        disardText: "Yes",
+        discardClass: "btn btn-primary sbh-14 btn-lg",
+      }
+    }
+
+    if(this.fields && this.fields.metaData && this.fields.metaData['showWarningBerforeChangingData'] && this.form['isEditForm']) {
+      let x = this.utilsService.showDialogBox();
+      console.log(x)
+    } else {
+      this.setValue(value);
     }
   }
 
