@@ -91,15 +91,6 @@ import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { NumberFormatPipe } from '../_pipes/numberformat/number-format.pipe';
 import { BasicDropdownComponent } from './custom-forms/basic-dropdown/basic-dropdown.component';
 import { TrackerPartComponent } from './custom-forms/tracker-part/tracker-part/tracker-part.component';
-import { WizardComponent } from '../wizard-module/wizard/wizard.component';
-import { WizardTabComponent } from '../wizard-module/wizard/wizard-tab/wizard-tab.component';
-import { WizardSummaryPaneComponent } from '../wizard-module/wizard/wizard-summary-pane/wizard-summary-pane.component';
-import { WizardFormPaneComponent } from '../wizard-module/wizard/wizard-form-pane/wizard-form-pane.component';
-import { WizardBasicDetailsComponent } from '../wizard-module/wizard/wizard-basic-details/wizard-basic-details.component';
-import { RateDetailsComponent } from '../wizard-module/wizard/rate-details/rate-details.component';
-import { RateCardTreeComponent } from '../wizard-module/wizard/rate-details/rate-card-tree/rate-card-tree.component';
-import { RateMatrixModalComponent } from '../wizard-module/wizard/rate-details/rate-card-tree/rate-matrix-modal/rate-matrix-modal.component';
-import { WizardTargetingComponent } from '../wizard-module/wizard/wizard-targeting/wizard-targeting.component';
 import { DiscountCalculatorComponent } from './custom-forms/discount-calculator/discount-calculator.component';
 import { TargetingComponent } from './tabs/targeting/targeting.component';
 import { DateRangePickerWithTimepickerComponent } from './custom-forms/date-range-picker-with-timepicker/date-range-picker-with-timepicker.component';
@@ -121,7 +112,6 @@ import { ToggleComponent } from './toggle/toggle.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
-import { LeadMetadataComponent } from '../core-module/lead-detail/metadata/metadata.component';
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
@@ -255,15 +245,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     DatatableDocumentsComponent,
     UploadComponent,
     FilePreviewComponent,
-    WizardComponent,
-    WizardTabComponent,
-    WizardSummaryPaneComponent,
-    WizardFormPaneComponent,
-    WizardBasicDetailsComponent,
-    RateDetailsComponent,
-    RateCardTreeComponent,
-    RateMatrixModalComponent,
-    WizardTargetingComponent,
     DiscountCalculatorComponent,
     TargetingComponent,
     DateRangePickerWithTimepickerComponent,
@@ -285,7 +266,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     DoubleClickFieldComponent,
     CommonTextFormatComponent,
     RevenueReconciledComponent,
-    LeadMetadataComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
     DummyTabComponent,
@@ -388,7 +368,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     CommonTextFormatComponent,
     RevenueReconciledComponent,
     DictToArrayPipe,
-    LeadMetadataComponent,
     StatusHTMLPipe,
     ClientNameConventionPipe,
     TicketPaneComponent,
@@ -400,8 +379,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     GridContainerComponent,
     FormatTimeDifferencePipe,
     IconHtmlPipe,
-    WizardBasicDetailsComponent,
-    WizardTabComponent,
     ClipboardDirective,
     CreativesSearchComponent,
     CreativesListComponent,

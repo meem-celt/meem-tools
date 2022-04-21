@@ -33,7 +33,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
   @Input() public routerOutlet = '';
-  @Input() public dataTableId: number;
+  @Input() public dataTableId: string;
   @Input() public footerTitle: string = 'Total';
   @Input() public datatableFilterParams;
   @Input() public customConfig;

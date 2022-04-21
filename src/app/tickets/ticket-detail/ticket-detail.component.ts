@@ -42,6 +42,10 @@ export class TicketDetailComponent implements OnInit {
   /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
 
   //Mixpanel
 	startTime: number;
