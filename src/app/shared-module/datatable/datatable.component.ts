@@ -94,6 +94,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   downloadAble: boolean = false;
   filterAble: boolean = false;
   isMetrics: boolean = false;
+  useExternalDataForDownload: boolean = false;
+  customColumns = [];
+  customPageHeader: string = '';
   columnSelectionAble: boolean = false;
   uiElement: string;
   searchValue: string = '';
@@ -724,6 +727,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           });
       }
     } else {
+      if (this.dTMeta && this.dTMeta['useExternalDataForDownload']) {
+        this.useExternalDataForDownload = true;
+        this.customColumns = this.dTMeta['columns'];
+        this.customPageHeader = this.dTMeta['customPageHeader'];
+      } 
       if(this.filters) {
         this.filterParams.emit(this.filters);
       }

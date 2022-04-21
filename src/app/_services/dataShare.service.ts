@@ -65,6 +65,7 @@ export class DataShareService {
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
+    private historyPaneDetails = new BehaviorSubject<{}>({});
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -592,5 +593,13 @@ export class DataShareService {
 
     setCommonMetaReload(state) {
         this.commonMetaReload.next(state);
+    }
+
+    setHistoryPaneDetails(state) {
+        this.historyPaneDetails.next(state);
+    }
+
+    getHistoryPaneDetails() {
+        return this.historyPaneDetails.asObservable();
     }
 }
