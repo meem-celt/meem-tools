@@ -8,11 +8,11 @@ import { WizardService } from '../../_service/wizard.service';
 import { Subscription, combineLatest } from 'rxjs';
 
 @Component({
-  selector: 'app-rate-details',
-  templateUrl: './rate-details.component.html',
-  styleUrls: ['./rate-details.component.scss']
+  selector: 'wizard-rate-details',
+  templateUrl: './wizard-rate-details.component.html',
+  styleUrls: ['./wizard-rate-details.component.scss']
 })
-export class RateDetailsComponent implements OnInit {
+export class WizardRateDetailsComponent implements OnInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Input() id: number;

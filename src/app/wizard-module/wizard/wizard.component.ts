@@ -21,13 +21,20 @@ export class WizardComponent implements OnInit {
   wizardTitle: string
   activeTab = {};
   activeTabIndex = 0;
-  activeTabFormName: string;
-  createAnother: Boolean = false;
+  changeTabIndex = 0;
   disable = false;
   submit = 0;
   update = 0;
   tabConfig: any;
   loaded = false;
+  formValid = false;
+  isProcessing = false;
+  targetingCount = 0;
+  targetingData: any;
+  metaData = [];
+  metaDataConfig: any = {
+    mode: 'dark'
+  };
   
   // Mixpanel
   activityStartTime = 0;
@@ -71,9 +78,7 @@ export class WizardComponent implements OnInit {
         this.tabConfig = result[0];
         this.wizardTabs = result[0].tab;
         this.wizardTitle = result[0]['title'];
-        this.createAnother = result[0]?.meta?.createAnother;
         this.activeTab = this.wizardTabs[this.activeTabIndex];
-        this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
         this.setWizardData();
       }
     });
@@ -100,18 +105,10 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  handleTabChanged(val: string) {
+  handleTabChanged(index: number) {
+    this.isProcessing = true;
     this.submit++;
-    setTimeout(() => {
-      if (val === 'l' && this.activeTabIndex > 0) {
-        this.activeTabIndex = this.activeTabIndex - 1;
-      } else if (val === 'r' && this.activeTabIndex < this.wizardTabs.length) {
-        this.activeTabIndex = this.activeTabIndex + 1;
-      }
-      this.activeTab = this.wizardTabs[this.activeTabIndex];
-      this.activeTabFormName = this.activeTab['displayName'] ? this.activeTab['displayName'] : this.activeTab['name'];
-      this.update++;
-    }, 500);
+    this.changeTabIndex = index;
   }
 
   closeModal() {
@@ -141,11 +138,54 @@ export class WizardComponent implements OnInit {
     this.submit++;
   }
 
+  setValidation(status: boolean) {
+    this.formValid = status;
+    this.isProcessing = false;
+  }
+
+  changeTab() {
+    this.activeTabIndex = this.changeTabIndex;
+    this.activeTab = this.wizardTabs[this.activeTabIndex];
+    this.update++;
+  }
+  
+  getDynamicFormName() {
+    if (this.activeTab && this.activeTab.hasOwnProperty('meta') && this.activeTab['meta'] && this.activeTab['meta'].hasOwnProperty('formGroup')) {
+      return eval(this.activeTab['meta'].formGroup);
+    }
+    return this.activeTab['formGroup'];
+  }
+
+  saveWizardItem(createAnother?: boolean) {
+
+  }
+
+  setSummaryData() {
+
+  }
+
+  get getFormGroup() {
+    if (this.tabConfig && this.tabConfig.meta && this.tabConfig.meta.dynamicFormLoading
+      && this.activeTab['formGroup'].includes(this.tabConfig.meta.dynamicFormLoading.formGroup)) {
+      let dynamicFormLoading = this.tabConfig.meta.dynamicFormLoading;
+      if (dynamicFormLoading.storageType && dynamicFormLoading.storageType === "sessionStorage") {
+        let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
+        let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
+        this.activeTab['formGroup'] = formGroup.split(' ').join('_');
+        return this.getDynamicFormName();
+      } else {
+        return this.getDynamicFormName();
+      }
+    } else {
+      return this.getDynamicFormName();
+    }
+  }
+
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(success: boolean, error: string, id: string) {
     let type = (this.id && !this.duplicateData) ? 'Update' : 'Create';
     let timeTaken = new Date().getTime() - this.activityStartTime;
-    this.mixpanelService.wizardEvent('Line Item', type, success, error, id, timeTaken);
+    this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
   }
 
   ngOnDestroy() {

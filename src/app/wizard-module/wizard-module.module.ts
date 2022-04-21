@@ -10,12 +10,10 @@ import { SharedModuleModule } from './../shared-module/shared-module.module';
 
 import { WizardComponent } from './wizard/wizard.component';
 import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
-import { WizardSummaryPaneComponent } from './wizard/wizard-summary-pane/wizard-summary-pane.component';
-import { WizardFormPaneComponent } from './wizard/wizard-form-pane/wizard-form-pane.component';
 import { WizardBasicDetailsComponent } from './wizard/wizard-basic-details/wizard-basic-details.component';
-import { RateDetailsComponent } from './wizard/rate-details/rate-details.component';
-import { RateCardTreeComponent } from './wizard/rate-details/rate-card-tree/rate-card-tree.component';
-import { RateMatrixModalComponent } from './wizard/rate-details/rate-card-tree/rate-matrix-modal/rate-matrix-modal.component';
+import { WizardRateDetailsComponent } from './wizard/wizard-rate-details/wizard-rate-details.component';
+import { RateCardTreeComponent } from './wizard/wizard-rate-details/rate-card-tree/rate-card-tree.component';
+import { RateMatrixModalComponent } from './wizard/wizard-rate-details/rate-card-tree/rate-matrix-modal/rate-matrix-modal.component';
 import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
 
 import { BulkWizardComponent } from './bulk-wizard/bulk-wizard.component';
@@ -35,10 +33,8 @@ import { BulkWizardService } from './_service/bulk-wizard.service';
   declarations: [
     WizardComponent,
     WizardTabComponent,
-    WizardSummaryPaneComponent,
-    WizardFormPaneComponent,
     WizardBasicDetailsComponent,
-    RateDetailsComponent,
+    WizardRateDetailsComponent,
     RateCardTreeComponent,
     RateMatrixModalComponent,
     WizardTargetingComponent,

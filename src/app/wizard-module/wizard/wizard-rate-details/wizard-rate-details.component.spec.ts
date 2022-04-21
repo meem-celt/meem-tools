@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WizardFormPaneComponent } from './wizard-form-pane.component';
+import { WizardRateDetailsComponent } from './wizard-rate-details.component';
 
-describe('WizardFormPaneComponent', () => {
-  let component: WizardFormPaneComponent;
-  let fixture: ComponentFixture<WizardFormPaneComponent>;
+describe('WizardRateDetailsComponent', () => {
+  let component: WizardRateDetailsComponent;
+  let fixture: ComponentFixture<WizardRateDetailsComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ WizardFormPaneComponent ]
+      declarations: [ WizardRateDetailsComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(WizardFormPaneComponent);
+    fixture = TestBed.createComponent(WizardRateDetailsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
