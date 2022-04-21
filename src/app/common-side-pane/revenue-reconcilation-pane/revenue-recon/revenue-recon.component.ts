@@ -100,7 +100,7 @@ export class RevenueReconComponent implements OnInit {
       if (res) {
         this.goalReconData = res;
         this.totalRevenueData = res.totalRevenueData;
-        this.monthlyRevenueData = res.monthlyRevenueData
+        this.monthlyRevenueData = res.monthlyRevenueData;
         setTimeout(() => {
           this.revenueDataFetch = true;
           this.goalDetailDataFetch = true;
