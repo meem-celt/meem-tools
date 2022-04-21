@@ -59,7 +59,7 @@ export class TopHalfActionComponent implements OnInit {
         }
       }
     });
-
+    this.getTopHalfActions();
     this.getCurrentPageDetails();
   }
 
@@ -67,8 +67,6 @@ export class TopHalfActionComponent implements OnInit {
     this.dataShare.getStickyHeaderTitle().subscribe((result: any) => {
       if (Object.keys(result).length > 0) {
         this.currentPageDetails = result;
-        this.user_allowed_to_reattribute = result?.data?.is_user_allowed_to_reattribute;
-        this.getTopHalfActions();
       }
     });
   }
@@ -85,11 +83,8 @@ export class TopHalfActionComponent implements OnInit {
             if (action?.meta?.dropDownFields) {
               this.api.getDropdownOptions(action.meta['dropDownFields'], action.key + '_' + action.name).subscribe(ele => {
                 if (ele.length > 0) {
-                  let allowed_feature = ele[0].name == 'reattribute' ? this.user_allowed_to_reattribute : true;
                   ele[0]['formName'] = action.formName;
-                  if (allowed_feature) {
-                    this.topHalfActions.push(ele[0]);
-                  }
+                  this.topHalfActions.push(ele[0]);
                   this.topHalfActions.sort((a, b) => a.orderingNumber - b.orderingNumber);
                 }
               })
@@ -106,7 +101,8 @@ export class TopHalfActionComponent implements OnInit {
   }
   
   reattribute(options) {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '' });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 
+    'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '','is_user_allowed_to_reattribute':this.currentPageDetails?.data?.is_user_allowed_to_reattribute,'confirmOnClose':true });
   }
 
   dynamicFunction(name: string, options?: any) {

@@ -16,7 +16,7 @@ export class ReattributionComponent {
   pageDetails: any;
   pageName: string;
   loaded: boolean = false;
-  isSave: boolean = true;
+  pageLoaded: boolean = false;
   orgOption = "default";
   formName: string = 'reattributeOrgStructure';
   activeTab: string;
@@ -67,16 +67,10 @@ export class ReattributionComponent {
     }
   }
 
-  getAttributesDetails(url: any) {
-    if(url){
-      this.api.getBaseURL(url).subscribe(result => {
-        this.externalData['customOrg'] = result.org;
-      })
-    }
-  }
-
   formLoaded(event) {
-    this.loaded = event;
+    setTimeout(() => {
+      this.pageLoaded = event;
+    }, 500)
   }
 
   onChange(data) {
@@ -137,6 +131,7 @@ export class ReattributionComponent {
       this.loaded = false;
       this.getLineItemAttributions();
     } else {
+      this.pageLoaded = false;
       this.loaded = true;
     }
   }
@@ -155,6 +150,7 @@ export class ReattributionComponent {
     this.orgOption = "default";
     this.resetVal +=1;
     this.initialChange = true;
+    this.pageLoaded = false;
     this.prevChange = {};
   } 
 

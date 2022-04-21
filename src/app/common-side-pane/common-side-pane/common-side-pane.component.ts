@@ -23,7 +23,7 @@ export class CommonSidePaneComponent implements OnInit {
   tab: string;
   isPackage = false;
   paneType: string;
-
+  confirmOnClose: boolean = false;
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
@@ -34,6 +34,7 @@ export class CommonSidePaneComponent implements OnInit {
   ngOnInit(): void {
     if (this.paneData) {
       this.paneType = this.paneData['paneType'];
+      this.confirmOnClose = this.paneData?.confirmOnClose;
       this.id = this.paneData['id'];
     }
     if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType)) {
@@ -112,6 +113,27 @@ export class CommonSidePaneComponent implements OnInit {
     this.toggleEdit(event ? event : this.editConfig);
   }
 
+  dialogToClose() {
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.close();
+          }
+        }
+      ]
+    });
+  }
+
   close() {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
     if (this.paneType == DatatableConfig.REPORT) {
@@ -123,3 +145,4 @@ export class CommonSidePaneComponent implements OnInit {
     }
   }
 }
+
