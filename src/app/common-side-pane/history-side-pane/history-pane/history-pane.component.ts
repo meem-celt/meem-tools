@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   selector: 'app-history-pane',
   templateUrl: './history-pane.component.html',
 })
-export class HistoryPaneComponent implements OnInit {
+export class HistoryPaneComponent {
   @Output() public closePane = new EventEmitter<boolean>();
   @Input() expandSidePane: boolean;
   search: Subject<any> = new Subject();
@@ -41,10 +41,6 @@ export class HistoryPaneComponent implements OnInit {
     this.search.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.globalSearchTerm = searchTextValue;
     });
-  }
-
-  ngOnInit(): void {
-
   }
 
   ngAfterContentChecked() {
