@@ -12,11 +12,11 @@
     .image-icon {
         font-size: 96px;
     }
+}
 
-    image, video {
-        max-width: 85%;
-        max-height: 85%;
-    }
+img, video {
+    max-width: 85%;
+    max-height: 85%;
 }
 
 ngx-file-drop {

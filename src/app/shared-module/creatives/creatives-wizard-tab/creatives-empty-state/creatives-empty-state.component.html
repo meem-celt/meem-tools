@@ -1,8 +1,10 @@
-<div class="d-flex justify-content-center py-5">
-    <img src="./assets/images/empty-state.svg" class="p-3">
-    <div class="d-flex flex-column text px-3 w-25 justify-content-center">
-        <div class="sbh-20 d-color">Get Started!</div>
-        <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating a new creative.</div>
-        <div *ngIf="overall" class="btn btn-primary btn-md mt-3 rounded sbh-14 text-nowrap p-2">Add creatives</div>
+<div class="h-100 d-flex justify-content-center align-items-center">
+    <div class="d-flex justify-content-center py-5 h-60">
+        <img src="./assets/images/empty-state.svg" class="p-3">
+        <div class="d-flex flex-column text px-3 w-25 justify-content-center">
+            <div class="sbh-20 d-color">Get Started!</div>
+            <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating a new creative.</div>
+            <div *ngIf="name" class="btn btn-primary btn-md mt-3 rounded sbh-14 text-nowrap p-2" (click)="openModal()">Add creatives</div>
+        </div>
     </div>
 </div>

@@ -16,6 +16,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   @Input() tabConfig: any;
   @Input() creativeFileFormats: any;
   @Input() creativeTypes: any[];
+  @Input() maxUploadSize: number = 0;
   @Input() submit: number;
   wizardTabs = [];
   activeTab = {};
@@ -39,21 +40,25 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       this.activeTab = this.wizardTabs[this.activeTabIndex];
       this.externalData = {};
     }
-    if (changes?.activeFileIndex?.currentValue !== undefined && changes?.activeFileIndex?.currentValue !== -1 && this.files.length > 0) {
-      this.hide = true;
-      this.dataShare.setLoaderState({ loading: true });
-      this.activeFileIndex = changes.activeFileIndex.currentValue;
-      this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
-      if (this.externalData['file'] || this.externalData['vast_uri'] || this.externalData['type']['key'] == 'Placeholder') {
-        this.previewValid = true;
-      }
-      this.activeTabIndex = 0;
-      this.activeTab = this.wizardTabs[this.activeTabIndex];
+    if (changes?.activeFileIndex) {
+      if (changes.activeFileIndex?.currentValue === undefined || changes.activeFileIndex?.currentValue === -1 || this.files.length == 0) {
+        this.hide = true;
+      } else {
+        this.hide = true;
+        this.dataShare.setLoaderState({ loading: true });
+        this.activeFileIndex = changes.activeFileIndex.currentValue;
+        this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
+        if (this.externalData['file'] || this.externalData['vast_uri'] || this.externalData['type']['key'] == 'Placeholder') {
+          this.previewValid = true;
+        }
+        this.activeTabIndex = 0;
+        this.activeTab = this.wizardTabs[this.activeTabIndex];
 
-      setTimeout(() => {
-        this.hide = false;
-        this.dataShare.setLoaderState({ loading: false });
-      }, 250);
+        setTimeout(() => {
+          this.hide = false;
+          this.dataShare.setLoaderState({ loading: false });
+        }, 250);
+      }
     }
   }
 

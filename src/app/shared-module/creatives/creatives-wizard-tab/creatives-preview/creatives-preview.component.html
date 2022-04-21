@@ -29,7 +29,7 @@
         <div *ngIf="externalData['file']">
             <label class="text-uppercase ts6">Creative Preview</label>
             <div class="image-preview-wrapper">
-                <img [src]="externalData['file']['url'] || externalData['file']['file']"/>
+                <img [src]="externalData['file']['file'] || externalData['file']"/>
             </div>
             <div *ngIf="!externalData['id']" class="mt-2">
                 <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>
@@ -57,7 +57,7 @@
         <div *ngIf="externalData['file']">
             <label class="text-uppercase ts6">Creative Preview</label>
             <div class="image-preview-wrapper">
-                <video [src]="externalData['file']['url'] || externalData['file']['file']" controls></video>
+                <video [src]="externalData['file']['file'] || externalData['file']" controls></video>
             </div>
             <div *ngIf="!externalData?.id || !externalData?.file?.id" class="mt-2">
                 <a (click)="resetPreview()" class="sbh-14 btn btn-secondary">Change Creative</a>

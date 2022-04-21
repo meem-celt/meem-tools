@@ -1,6 +1,6 @@
 <div [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column': !horizontalOrientation && !column, 'row col-12 pr-0 pl-3':column }" class="align-items-center" >
     <ng-container *ngFor="let field of fields; let i = index; trackBy: trackByFn">
-        <div *ngIf="subTitle && subTitle.position == (i + 1)" class="d-flex flex-row align-items-center mb-3 w-100">
+        <div *ngIf="subTitle && subTitlePosition(field.key)" class="d-flex flex-row align-items-center mb-3 w-100">
             <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">{{ subTitle.text }}</div>
             <hr class="ml-2 my-0 flex-grow-1">
         </div>

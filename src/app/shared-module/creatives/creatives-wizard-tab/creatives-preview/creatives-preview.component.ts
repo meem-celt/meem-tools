@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -9,25 +10,34 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './creatives-preview.component.html',
   styleUrls: ['./creatives-preview.component.scss']
 })
-export class CreativesPreviewComponent implements OnChanges {
+export class CreativesPreviewComponent implements OnInit {
   @Output() setData = new EventEmitter<any>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Input() externalData: any;
   @Input() creativeTypes: any;
   @Input() creativeFileFormats: any;
+  @Input() maxUploadSize: number = 0;
   @Input() creativeType: string;
   acceptedFileFormats: string = '';
   form: FormGroup;
-  fileSize: string;
   submit = 0;
 
-  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe) { }
+  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe, private preferences: PrefrencesService) { }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes?.creativeFileFormats?.currentValue) {
-      const format = changes.creativeFileFormats.currentValue;
-      this.acceptedFileFormats = '.' + format.image.replace(/,/g,',.') + ',.' + format.video.replace(/,/g,',.');
+  ngOnInit(): void {
+    this.acceptedFileFormats = '.';
+    for (let key in this.creativeFileFormats) {
+      this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g,',.') + ',.';
     }
+    this.acceptedFileFormats.slice(0, -2);
+
+    // Get max file upload size, if configured. 
+    this.preferences.getPreferences().subscribe(result => {
+      const max_upload_size = result.findIndex(x => x['name'] ==="max_upload_size");
+      if(result[max_upload_size]) {
+          this.maxUploadSize = result[max_upload_size]['value'];
+      }
+    });
   }
 
   resetPreview() {
@@ -49,7 +59,7 @@ export class CreativesPreviewComponent implements OnChanges {
         const reader = new FileReader();
         reader.readAsDataURL(file);
         reader.onloadend = () => {
-          file['url'] = reader.result;
+          file['file'] = reader.result;
         }
         this.handleFileUpload(file);
       });
@@ -58,19 +68,22 @@ export class CreativesPreviewComponent implements OnChanges {
 
   handleFileUpload(file: any) {
     let type: any;
-    if (this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats.image)) {
-      type = this.creativeTypes?.filter((type: any) => type?.key == "image")[0];
-    } else if (this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats.video)) {
-      type = this.creativeTypes?.filter((type: any) => type?.key == "video")[0];
-    } else {
-      this.util.setToast('The uploaded file format is not supported.', 'error');
+    for (let key in this.creativeFileFormats) {
+      if (this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {
+        type = this.creativeTypes?.filter((type: any) => type?.key == key)[0];
+        break;
+      }
+    }
+
+    if (file.size > this.maxUploadSize && this.maxUploadSize > 0) {
+      this.util.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
       return;
     }
-    this.fileSize = this.fileSizePipe.transform(file?.size);
+
     this.saveData({
       'type': type,
       'name': (file?.name ? file.name.slice(0, file.name.lastIndexOf('.')) : ''),
-      'fileSize': this.fileSize,
+      'size': this.fileSizePipe.transform(file?.size),
       'file': file
     });
     this.isFormValid.emit(true);

@@ -1,28 +1,29 @@
-<div class="creatives-modal bw-color">
+<div class="creatives-modal bw-color" [ngClass]="isDatatable ? 'datatable-height' : 'modal-shadow modal-height'">
     <ng-container *ngIf="modalLoaded; else notLoaded">
         <ng-container *ngIf="!isDatatable || files.length > 0; else empty">
             <div *ngIf="!isDatatable" class="header">
                 <h4 class="sbh-14 d-color pull-left">Creatives</h4>
                 <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
-                    <span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
+                    <span class="icon2-cross fs-16 sg-color ic-12"></span>
                 </button>
             </div>
             <div *ngIf="tabs.length > 1" class="row m-0 pane-tabs">
-                <div *ngFor="let paneTab of tabs" [ngClass]="paneTab === selectedTab ? 'active': 'cove-gray-color'"
-                    (click)="submitEmitter('changeTab', paneTab)" class="pane-tab">
+                <div *ngFor="let paneTab of tabs" [ngClass]="paneTab === selectedTab ? 'active': 'sg-color'"
+                    class="pane-tab" (click)="paneTab !== selectedTab && submitEmitter('changeTab', paneTab)">
                     {{ paneTab + ' (' + count(paneTab) + ')' }}</div>
             </div>
             <div [ngClass]="!isDatatable ? (tabs.length > 1 ? 'has-header-2' : 'has-header') : 'h-100'" class="row m-0">
                 <div class="col-3 h-100 p-0">
                     <creatives-list [files]="filteredFiles" [activeFileIndex]="activeFileIndex" [edit]="!!id" [name]="name"
-                        (fileIndexChanged)="submitEmitter('handleFileIndexChanged', $event)" (deleteEvent)="delete($event)"></creatives-list>
+                        (fileIndexChanged)="submitEmitter('handleFileIndexChanged', $event)" (deleteEvent)="delete($event)"
+                        [importFileFormats]="importFileFormats"></creatives-list>
                     <creatives-links [hide]="selectedTab == 'Creatives repository' || id" [isDatatable]="isDatatable" 
-                        [creativeFileFormats]="creativeFileFormats" (createNewBlock)="submitEmitter('handleCreativeAdd', $event)"
-                        [name]="name"></creatives-links>
+                        [creativeFileFormats]="creativeFileFormats" [maxUploadSize]="maxUploadSize" (createNewBlock)="submitEmitter('handleCreativeAdd', $event)"
+                        [name]="name" [adserver]="adserver"></creatives-links>
                 </div>
                 <div class="col-9 h-100 p-0">
                     <creatives-wizard-tab [tabConfig]="tabConfig" [files]="filteredFiles" [creativeTypes]="creativeTypes"
-                        [activeFileIndex]="activeFileIndex" [creativeFileFormats]="creativeFileFormats" [submit]="submit"
+                        [activeFileIndex]="activeFileIndex" [maxUploadSize]="maxUploadSize" [creativeFileFormats]="creativeFileFormats" [submit]="submit"
                         (setData)="setData($event)" (submitEmitter)="submitEmitter()"></creatives-wizard-tab>
                     <creatives-footer [isEdit]="!!id" [isDatatable]="isDatatable" [disabled]="saveDisabled" (close)="closeModal()"
                         (submit)="submitEmitter('handleFormSubmit')"></creatives-footer>
@@ -34,6 +35,6 @@
         <app-skelton-loader mClass="h-100" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
     </ng-template>
     <ng-template #empty>
-        <creatives-empty-state [overall]="true"></creatives-empty-state>
+        <creatives-empty-state [name]="name"></creatives-empty-state>
     </ng-template>
 </div>

@@ -3,13 +3,13 @@ import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { CreativesService } from 'src/app/_services/creatives.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { UtilsService } from 'src/app/_services/utils.service';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+
 @Component({
   selector: 'creatives-list',
   templateUrl: './creatives-list.component.html',
   styleUrls: ['./creatives-list.component.scss']
 })
-
 export class CreativesListComponent implements OnInit, OnChanges {
   @Output() fileIndexChanged = new EventEmitter<number>();
   @Output() deleteEvent = new EventEmitter<number>();
@@ -17,18 +17,15 @@ export class CreativesListComponent implements OnInit, OnChanges {
   @Input() activeFileIndex: number;
   @Input() files = [];
   @Input() creativeFileFormats: any;
+  @Input() importFileFormats: string;
   @Input() edit: boolean;
   subject = new Subject<string>();
   searchValue: string;
   isExpanded = false;
-  creativeTypes = [
+  allCreativeTypes = [
     {
       label: 'All',
       key: ''
-    },
-    {
-      label: 'VAST Url',
-      key: 'videoVastURL'
     },
     {
       label: 'Image',
@@ -39,22 +36,41 @@ export class CreativesListComponent implements OnInit, OnChanges {
       key: 'video'
     },
     {
+      label: 'Audio',
+      key: 'audio'
+    },
+    {
+      label: 'Overlay',
+      key: 'overlay'
+    },
+    {
+      label: 'Video VAST Url',
+      key: 'videoVastURL'
+    },
+    {
+      label: 'Audio VAST Url',
+      key: 'audioVastURL'
+    },
+    {
+      label: 'Overlay VAST Url',
+      key: 'overlayVastURL'
+    },
+    {
       label: 'Placeholder',
       key: 'Placeholder'
     }
   ];
+  creativeTypes: Array<{}>;
   selectedType = {
     label: 'All',
     key: ''
   };
 
-  constructor(
-    public creativesService: CreativesService,
-    private dataShare: DataShareService,
-    private utilService: UtilsService
-  ) { }
+  constructor(public creativesService: CreativesService, private dataShare: DataShareService,
+    private fileSizePipe: FileSizePipe) { }
 
   ngOnInit(): void {
+    this.creativeTypes = this.allCreativeTypes.filter(type => (type.key === '' || this.importFileFormats.split(',').includes(type.key)));
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
     });
@@ -63,25 +79,8 @@ export class CreativesListComponent implements OnInit, OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.files && changes.files.currentValue !== undefined) {
       this.files = changes.files.currentValue;
-      // this.files.forEach((file, index) => {
-      //   if (file.type === 'file') {
-      //     if (this.utilService.isFileExtensionMatching(file.file.name, this.creativeFileFormats.image)) {
-      //       this.getImageDimensions(file.file, index);
-      //     }
-      //   }
-      // })
     }
   }
-
-  // getImageDimensions(file, index) {
-  //   if (this.utilService.isFileExtensionMatching(file.name, this.creativeFileFormats.image)) {
-  //     let img = new Image();
-  //     img.src = window.URL.createObjectURL(file);
-  //     img.onload = () => {
-  //       this.files[index]['imgDimensions'] = img.naturalWidth + 'x' + img.naturalHeight;
-  //     }
-  //   }
-  // }
 
   setActiveFileIndex(index: number) {
     this.fileIndexChanged.emit(index);
@@ -121,12 +120,23 @@ export class CreativesListComponent implements OnInit, OnChanges {
     } else if (file['type']['key'] == 'video') {
       file['dimensions'] = event.target.videoWidth + ' x ' + event.target.videoHeight;
     }
-    file['fileFormat'] = file.file?.name ? file.file.name.slice(file.file.name.lastIndexOf('.') + 1, file.file.name.length) : '';
+    let file_name = '';
+    if (file.file?.name) {
+      file_name = file.file.name;
+    } else if (file.file_name) {
+      file_name = file.file_name;
+    }
+    if (file_name) {
+      file['fileFormat'] = file_name.slice(file_name.lastIndexOf('.') + 1, file_name.length);
+    }
+    if (!file.size && file.file_size) {
+      file['size'] = this.fileSizePipe.transform(file.file_size);
+    }
   }
 
   get searchEmpty(): boolean {
     return this.files.length == 0 || this.files.filter(file => {
-      return (!this.searchValue || file['name'].includes(this.searchValue)) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
+      return (!this.searchValue || file['name'].toLowerCase().includes(this.searchValue.toLowerCase())) && (!this.selectedType.key || file['type']['key'] == this.selectedType.key);
     }).length == 0;
   }
 }
