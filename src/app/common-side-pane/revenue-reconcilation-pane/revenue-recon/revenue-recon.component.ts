@@ -27,6 +27,8 @@ export class RevenueReconComponent implements OnInit {
   revenueDataFetch = false;
   goalDetailDataFetch = false;
   currencyFormat: string;
+  locales = 'en-US';
+  decimalPlaces = 2;
   constructor(private service: ApiService, private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -42,7 +44,6 @@ export class RevenueReconComponent implements OnInit {
         this.service.getLeadReconReport(this.pageId).subscribe(res => {
           this.totalRevenueData = res.totalRevenueData;
           this.monthlyRevenueData = res.monthlyRevenueData;
-          this.revenueNumberFormatting();
           setTimeout(() => {
             this.revenueDataFetch = true;
           }, 200);
@@ -52,7 +53,6 @@ export class RevenueReconComponent implements OnInit {
         this.service.getCampaignReconReport(this.pageId).subscribe(res => {
           this.totalRevenueData = res.totalRevenueData;
           this.monthlyRevenueData = res.monthlyRevenueData;
-          this.revenueNumberFormatting();
           setTimeout(() => {
             this.revenueDataFetch = true;
           }, 200);
@@ -64,25 +64,15 @@ export class RevenueReconComponent implements OnInit {
     }
   }
 
-  revenueNumberFormatting() {
-    //  /* Number Formatting */
-    let max = Math.max.apply(null, [this.totalRevenueData.totalDeliveredRevenue, this.totalRevenueData.totalGrossDeliveredRevenue, this.totalRevenueData.totalBookedRevenue]);
-    max = NumberFormat.nFormatter(max, 2, 'en-US');
-    if (this.totalRevenueData) {
-      this.totalRevenueData.totalDeliveredRevenue = Number(NumberFormat.nFormatter(this.totalRevenueData.totalDeliveredRevenue, 2, 'en-US', max.si)) + ' ' + max.symbol;
-      this.totalRevenueData.totalGrossDeliveredRevenue = Number(NumberFormat.nFormatter(this.totalRevenueData.totalGrossDeliveredRevenue, 2, 'en-US', max.si)) + ' ' + max.symbol;
-      this.totalRevenueData.totalBookedRevenue = Number(NumberFormat.nFormatter(this.totalRevenueData.totalBookedRevenue, 2, 'en-US', max.si)) + ' ' + max.symbol;
+  getMaxCurrency(data) {
+    let max;
+    if (data && data.totalDeliveredRevenue && data.totalGrossDeliveredRevenue && data.totalBookedRevenue) {
+      max = Math.max.apply(null, [data.totalDeliveredRevenue, data.totalGrossDeliveredRevenue, data.totalBookedRevenue]);
+    } else if (data && data.bookedRevenue && data.deliveredRevenue && data.grossDeliveredRevenue) {
+      max = Math.max.apply(null, [data.bookedRevenue, data.deliveredRevenue, data.grossDeliveredRevenue]);
     }
-
-    if (this.monthlyRevenueData) {
-      this.monthlyRevenueData.forEach(revenueData => {
-        let max = Math.max.apply(null, [revenueData.bookedRevenue, revenueData.deliveredRevenue, revenueData.grossDeliveredRevenue]);
-        max = NumberFormat.nFormatter(max, 2, 'en-US');
-        revenueData.bookedRevenue = Number(NumberFormat.nFormatter(revenueData.bookedRevenue, 2, 'en-US', max.si)) + ' ' + max.symbol;
-        revenueData.deliveredRevenue = Number(NumberFormat.nFormatter(revenueData.deliveredRevenue, 2, 'en-US', max.si)) + ' ' + max.symbol;
-        revenueData.grossDeliveredRevenue = Number(NumberFormat.nFormatter(revenueData.grossDeliveredRevenue, 2, 'en-US', max.si)) + ' ' + max.symbol;
-      });
-    }
+    max = NumberFormat.nFormatter(max, this.decimalPlaces ? this.decimalPlaces : 2, this.locales);
+    return max && max.hasOwnProperty('si') ? max['si'] : null;
   }
 
   getData(id,api) {
@@ -110,8 +100,7 @@ export class RevenueReconComponent implements OnInit {
       if (res) {
         this.goalReconData = res;
         this.totalRevenueData = res.totalRevenueData;
-        this.monthlyRevenueData = res.monthlyRevenueData;
-        this.revenueNumberFormatting();
+        this.monthlyRevenueData = res.monthlyRevenueData
         setTimeout(() => {
           this.revenueDataFetch = true;
           this.goalDetailDataFetch = true;
