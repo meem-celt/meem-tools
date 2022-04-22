@@ -575,7 +575,7 @@ export class UtilsService {
   getUrlBasedOnContentType(type) {
     switch(type) {
       case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
-      case 'Campaign' : return this.config.campaignSummary.replace(this.config.baseUrl,'');
+      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
       case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
       case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
       case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
