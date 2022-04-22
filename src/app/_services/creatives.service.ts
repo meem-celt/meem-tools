@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ApiService } from './api.service';
-import { forkJoin, Observable, of } from 'rxjs';
+import { forkJoin, Observable, of, Subscription } from 'rxjs';
 import { defaultIfEmpty, switchMap, catchError } from 'rxjs/operators';
 
 @Injectable({
@@ -59,14 +59,21 @@ export class CreativesService {
                     let creativeData = this.setData(file, submitConfig['creative'], result);
                     Object.assign(creativeData, this.setData(file, submitConfig['creative']['typeData'][file.type.key]));
 
-                    if (!submitConfig['file']['types'].includes(file.type.key) || file.file?.id) {
+                    if (!submitConfig['file']['types'].includes(file.type.key) || (file.file?.id && !file['isImport'])) {
                         nextObservableBatch.push(this.setApi(file['creativeId'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error))));
                         return forkJoin(nextObservableBatch);
                     }
 
-                    let form = new FormData();
-                    form.append(submitConfig['file']['submitKey'], file.file, file.file.name);
-                    nextObservableBatch.push(this.setApi('', submitConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
+                    let fileApi: Observable<any>;
+                    if (file['isImport']) {
+                        let fileData = this.setData(file, submitConfig['file']['import']);
+                        fileApi = this.setApi('', submitConfig['file']['import']['url'], fileData, true);
+                    } else {
+                        let form = new FormData();
+                        form.append(submitConfig['file']['submitKey'], file.file, file.file.name);
+                        fileApi = this.setApi('', submitConfig['file']['url'], form, true);
+                    }
+                    nextObservableBatch.push(fileApi.pipe(catchError(error => this.error(error)), switchMap(result => {
                         creativeData[submitConfig['file']['key']] = result['id'];
                         return this.setApi(file['creativeId'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                     })));
@@ -108,8 +115,13 @@ export class CreativesService {
                 let submitConfig = config['submit']['add'];
                 let importCreateObservableBatch: Observable<any>[] = [];
                 let creativeData = this.setData(file, submitConfig['creative']);
+                console.log(submitConfig['creative']['typeData'][file.type.key]);
+                console.log(this.setData(file, submitConfig['creative']['typeData'][file.type.key]));
                 Object.assign(creativeData, this.setData(file, submitConfig['creative']['typeData'][file.type.key]))
                 let url = submitConfig['creative']['typeData'][file.type.key]['url'];
+                if (file['isImport'] && submitConfig['creative']['typeData'][file.type.key]['import']) {
+                    url = submitConfig['creative']['typeData'][file.type.key]['import']['url'];
+                }
                 let id = file[submitConfig['creative']['typeData'][file.type.key]['id']];
                 let creativeFormData = new FormData();
 
@@ -118,7 +130,11 @@ export class CreativesService {
                 }
 
                 if (!id && submitConfig['file']['types'].includes(file.type.key)) {
-                    creativeFormData.append(submitConfig['file']['key'], file.file);
+                    if (!file['isImport']) {
+                        creativeFormData.append(submitConfig['file']['key'], file.file);
+                    } else {
+                        creativeFormData.append(submitConfig['file']['import']['field'], submitConfig['file']['import']['key']);
+                    }
                 }
 
                 importCreateObservableBatch.push(this.setApi(id, url, creativeData, true).pipe(catchError(error => this.error(error))).pipe(switchMap(result => {
@@ -194,6 +210,7 @@ export class CreativesService {
         let responseKeys: Array<string> = format['responseKeys'];
         let valueKeys: Array<string> = format['valueKeys'];
         let idFromArray: Array<string> = format['idFromArray'];
+        console.log(key, newKey);
 
         if (typeof key == 'string' && key.includes('__')) {
             let keys = key.split('__');

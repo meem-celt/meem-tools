@@ -49,8 +49,8 @@ export class CreativesLinksComponent implements OnInit {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onloadend = () => {
-        if (file.size > this.maxUploadSize && this.maxUploadSize > 0) {
-          file_size_exceeded_counter += 1;
+        if (file.size > this.maxUploadSize) {
+          file_size_exceeded_counter++;
           files.files.pop(index);
           return;
         }
@@ -58,7 +58,7 @@ export class CreativesLinksComponent implements OnInit {
       }
     }
 
-    if (file_size_exceeded_counter > 0) {
+    if (file_size_exceeded_counter) {
       this.util.setToast(`${file_size_exceeded_counter} creative${file_size_exceeded_counter > 1 ? 's' : ''} cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
     }
 

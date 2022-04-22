@@ -75,7 +75,7 @@ export class CreativesPreviewComponent implements OnInit {
       }
     }
 
-    if (file.size > this.maxUploadSize && this.maxUploadSize > 0) {
+    if (file.size > this.maxUploadSize) {
       this.util.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
       return;
     }

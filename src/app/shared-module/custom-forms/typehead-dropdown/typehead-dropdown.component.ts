@@ -460,8 +460,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
       const value = this.form.controls[this.fields.metaData['filterByKey']].value;
-      if (value && value.hasOwnProperty('id')) {
-        this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.id });
+      if (value && (value.hasOwnProperty('id') || Array.isArray(value))) {
+        if (Array.isArray(value)) {
+          this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.map(el => el.id).join(',') });
+        } else {
+          this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.id });
+        }
       }
       this.form.controls[this.fields.metaData['filterByKey']].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
@@ -477,13 +481,20 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
-              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
+              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) 
+                || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)
+                || (Array.isArray(selectedValue) && !selectedValue.length)) {
                 this.setValue(null, true);
               }
-              if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
-                && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
-                this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
-                if(selectedValue && !selectedValue.hasOwnProperty('id') && !isNaN(selectedValue)) {
+              if ((prevValue === 1) || (prevValue && selectedValue && ((prevValue.hasOwnProperty('id')
+                && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id']) 
+                || (Array.isArray(selectedValue) && selectedValue.length)))) {
+                  if (Array.isArray(selectedValue)) {
+                    this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue.map(el => el.id).join(',') });
+                  } else {
+                    this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
+                  }
+                if (selectedValue && !selectedValue.hasOwnProperty('id') && !isNaN(selectedValue)) {
                   this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue });
                 }
               }
