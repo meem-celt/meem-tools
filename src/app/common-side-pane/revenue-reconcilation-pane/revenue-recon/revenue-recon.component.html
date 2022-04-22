@@ -32,20 +32,20 @@
         <td class="booked pt-0 pb-0 border-right w-color bm-color sbh-16 seperator cursor">
           <span
             tooltip="{{ totalRevenueData.totalBookedRevenue | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}"
-            placement="top" container="body"> {{ totalRevenueData.totalBookedRevenue | numberFormat : decimalPlaces : locales :
+            placement="top" container="body"> {{ totalRevenueData.totalBookedRevenue | numberFormat : decimalPlaces : locale :
             getMaxCurrency(totalRevenueData) }} {{
             getMaxCurrency(totalRevenueData) && getMaxCurrency(totalRevenueData)['symbol'] ? getMaxCurrency(totalRevenueData)['symbol'] : '' }}</span>
         </td>
         <td class="gross pt-0 pb-0 border-right w-color bm-color sbh-16 seperator cursor">
           <span tooltip="{{ totalRevenueData.totalGrossDeliveredRevenue | formatNumberCommas : {'type':'number'} }}"
-            placement="top" container="body">{{ totalRevenueData.totalGrossDeliveredRevenue | numberFormat : decimalPlaces : locales :
+            placement="top" container="body">{{ totalRevenueData.totalGrossDeliveredRevenue | numberFormat : decimalPlaces : locale :
             getMaxCurrency(totalRevenueData) }} {{
             getMaxCurrency(totalRevenueData) && getMaxCurrency(totalRevenueData)['symbol'] ? getMaxCurrency(totalRevenueData)['symbol'] : '' }}</span>
         </td>
         <td class="delivered pt-0 pb-0 border-top-0 border-left-0 w-color bm-color sbh-16 cursor"
           [ngClass]="{'table-border-bottom-right': monthlyRevenueData.length === 0}">
           <span tooltip="{{ totalRevenueData.totalDeliveredRevenue | formatNumberCommas : {'type':'number'} }}" placement="top"
-            container="body">{{ totalRevenueData.totalDeliveredRevenue | numberFormat : decimalPlaces : locales : getMaxCurrency(totalRevenueData)
+            container="body">{{ totalRevenueData.totalDeliveredRevenue | numberFormat : decimalPlaces : locale : getMaxCurrency(totalRevenueData)
             }} {{
             getMaxCurrency(totalRevenueData) && getMaxCurrency(totalRevenueData)['symbol'] ? getMaxCurrency(totalRevenueData)['symbol'] : '' }}</span>
         </td>
@@ -57,18 +57,18 @@
         </td>
         <td class="booked pt-0 pb-0 border-right bm-color echo-blue sbh-14 seperator cursor">
           <span tooltip="{{ item.bookedRevenue | formatNumberCommas : {'type':'number'} }}" placement="top" container="body">{{
-            item.bookedRevenue | numberFormat : decimalPlaces : locales : getMaxCurrency(item) }} {{ getMaxCurrency(item) &&
+            item.bookedRevenue | numberFormat : decimalPlaces : locale : getMaxCurrency(item) }} {{ getMaxCurrency(item) &&
             getMaxCurrency(item)['symbol'] ? getMaxCurrency(item)['symbol'] : '' }}</span>
         </td>
         <td class="gross pt-0 pb-0 border-right bm-color echo-blue sbh-14 seperator cursor">
           <span tooltip="{{ item.grossDeliveredRevenue | formatNumberCommas : {'type':'number'} }}" placement="top"
-            container="body">{{ item.grossDeliveredRevenue | numberFormat : decimalPlaces : locales : getMaxCurrency(item) }} {{ getMaxCurrency(item)
+            container="body">{{ item.grossDeliveredRevenue | numberFormat : decimalPlaces : locale : getMaxCurrency(item) }} {{ getMaxCurrency(item)
             && getMaxCurrency(item)['symbol'] ? getMaxCurrency(item)['symbol'] : '' }}</span>
         </td>
         <td class="delivered pt-0 pb-0 border-top-0 border-left-0 bm-color echo-blue sbh-14 cursor"
           [ngClass]="{'table-border-bottom-right': i === monthlyRevenueData.length - 1}">
           <span tooltip="{{ item.deliveredRevenue  | formatNumberCommas : {'type':'number'} }}" placement="top"
-            container="body">{{ item.deliveredRevenue | numberFormat : decimalPlaces : locales : getMaxCurrency(item) }} {{ getMaxCurrency(item) &&
+            container="body">{{ item.deliveredRevenue | numberFormat : decimalPlaces : locale : getMaxCurrency(item) }} {{ getMaxCurrency(item) &&
             getMaxCurrency(item)['symbol'] ? getMaxCurrency(item)['symbol'] : '' }}</span>
         </td>
       </tr>

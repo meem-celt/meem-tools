@@ -27,7 +27,7 @@ export class RevenueReconComponent implements OnInit {
   revenueDataFetch = false;
   goalDetailDataFetch = false;
   currencyFormat: string;
-  locales = 'en-US';
+  locale = 'en-US';
   decimalPlaces = 2;
   constructor(private service: ApiService, private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
@@ -71,7 +71,7 @@ export class RevenueReconComponent implements OnInit {
     } else if (data && data.bookedRevenue && data.deliveredRevenue && data.grossDeliveredRevenue) {
       max = Math.max.apply(null, [data.bookedRevenue, data.deliveredRevenue, data.grossDeliveredRevenue]);
     }
-    max = NumberFormat.nFormatter(max, this.decimalPlaces ? this.decimalPlaces : 2, this.locales);
+    max = NumberFormat.nFormatter(max, this.decimalPlaces ? this.decimalPlaces : 2, this.locale);
     return max && max.hasOwnProperty('si') ? max['si'] : null;
   }
 
