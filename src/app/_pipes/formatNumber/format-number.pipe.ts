@@ -92,7 +92,7 @@ export class FormatNumberPipe implements PipeTransform {
                 break;
             }
         }
-        if(number){
+        if (number >= 0) {
           number = (number/Math.abs(number))*absNumber;
         }
     }

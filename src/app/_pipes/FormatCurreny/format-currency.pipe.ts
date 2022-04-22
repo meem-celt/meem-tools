@@ -21,7 +21,7 @@ export class FormatCurrencyPipe implements PipeTransform {
 
   transform(number: any, args = null): any {
     if (this.currencyLocale && this.currencyPrefix) {
-      if (number) {
+      if (number >= 0) {
         if (typeof number === "number") {
           number = number.toString();
         }
