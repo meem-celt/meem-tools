@@ -96,7 +96,7 @@ export class DownloadJSONComponent implements OnChanges {
     let currentDate = format(new Date(), 'ddMMMyy');
     let currentTime = format(new Date(), 'HH:mm:ss');
 
-    if (this.useExternalDataForDownload) {
+    if (this.customPageHeader) {
       this.dataShare.getHistoryPaneDetails().subscribe(result => {
         this.downloadForm.controls.file_name.setValue(this.customPageHeader + '_' + result['name'] + '_' + currentDate + '_' + currentTime);
       })
