@@ -115,8 +115,6 @@ export class CreativesService {
                 let submitConfig = config['submit']['add'];
                 let importCreateObservableBatch: Observable<any>[] = [];
                 let creativeData = this.setData(file, submitConfig['creative']);
-                console.log(submitConfig['creative']['typeData'][file.type.key]);
-                console.log(this.setData(file, submitConfig['creative']['typeData'][file.type.key]));
                 Object.assign(creativeData, this.setData(file, submitConfig['creative']['typeData'][file.type.key]))
                 let url = submitConfig['creative']['typeData'][file.type.key]['url'];
                 if (file['isImport'] && submitConfig['creative']['typeData'][file.type.key]['import']) {
@@ -133,11 +131,11 @@ export class CreativesService {
                     if (!file['isImport']) {
                         creativeFormData.append(submitConfig['file']['key'], file.file);
                     } else {
-                        creativeFormData.append(submitConfig['file']['import']['field'], submitConfig['file']['import']['key']);
+                        creativeFormData.append(submitConfig['file']['import']['field'], file[submitConfig['file']['import']['key']]);
                     }
                 }
 
-                importCreateObservableBatch.push(this.setApi(id, url, creativeData, true).pipe(catchError(error => this.error(error))).pipe(switchMap(result => {
+                importCreateObservableBatch.push(this.setApi(id, url, creativeFormData, true).pipe(catchError(error => this.error(error))).pipe(switchMap(result => {
                     let adData = this.setData(file, submitConfig['ad'], result);
                     Object.assign(adData, this.setData(file, submitConfig['ad']['typeData'][file.type.key], result));
                     return this.setApi(file['id'], submitConfig['ad']['url'], adData);
@@ -210,7 +208,6 @@ export class CreativesService {
         let responseKeys: Array<string> = format['responseKeys'];
         let valueKeys: Array<string> = format['valueKeys'];
         let idFromArray: Array<string> = format['idFromArray'];
-        console.log(key, newKey);
 
         if (typeof key == 'string' && key.includes('__')) {
             let keys = key.split('__');
