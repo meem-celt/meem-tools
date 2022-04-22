@@ -69,6 +69,7 @@ import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
+import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 
 @NgModule({
   declarations: [
@@ -135,7 +136,8 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     TruncatePipe,
     MessagingService,
     NotificationShare,
-    PageComponentActionsService
+    PageComponentActionsService,
+    NgxOtpInputService
   ],
   bootstrap: [
     AppComponent

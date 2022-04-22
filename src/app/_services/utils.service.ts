@@ -354,47 +354,26 @@ export class UtilsService {
         let metaValue;
 
         if(configs.dataDict[key].hasOwnProperty('currency')) {
-          let metaKey = configs.dataDict[key]['currency'].split('__');
-          let metaData = data;
-          if(metaKey){
-            let value
-            metaKey.forEach(key => {
-              value = metaData[key]
-              metaData = value;
-            });
-            configs.dataDict[key]['currency'] = value;
-          }
+          configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
+        }
+
+        if(configs.dataDict[key].hasOwnProperty('dependantKey')) {
+          configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
         }
 
         if(Array.isArray(configs.dataDict[key].key)) {
-          let metaData = data;
           metaValue = [];
           configs.dataDict[key].key.forEach(key => {
-            let metaKey = key.split('__');
-            let metaData = data;
-            if(metaKey){
-              let value
-              metaKey.forEach(key => {
-                value = metaData[key]
-                metaData = value;
-              });
-              metaValue.push(value)
-            } else {
-              metaValue.push(metaData[key]);
+            let value = this.getValueFromInfiniteDepth(key, data);
+            if(value) {
+              metaValue.push(value);
             }
           })
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
         } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
-          let metaKey = configs.dataDict[key].key.split('__');
-          let metaData = data;
-          if(metaKey){
-            metaKey.forEach(key => {
-              metaValue = metaData[key]
-              metaData = metaValue;
-            });
-          }
+          metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
         }
         metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe'], config:configs.dataDict[key]});
         count++;
@@ -542,23 +521,6 @@ export class UtilsService {
     }
     this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
   }
-
-  setSimulationDataBydate(data, simulationData) {
-    let diffInDateRange = (differenceInCalendarDays(new Date(simulationData['endDate']), new Date(simulationData['startDate'])) + 1);
-    let finalData = [];
-    Object.keys(data).forEach(el => {
-      if (el) {
-        data[el] =  Number(data[el]) % diffInDateRange === 0 ? Number(data[el]) / diffInDateRange  : (Number(data[el]) / diffInDateRange).toFixed(0);
-      }
-    });
-    for (let i = 0; i <= diffInDateRange - 1 ; i++) {
-      let singleRowData = Object.assign({}, data);
-      const nextDate = addDays(toDate(new Date(simulationData['startDate'])), Number(i));
-      singleRowData['day'] = nextDate;
-      finalData.push(singleRowData);
-    }
-    return finalData;
-  }
   
   isFileExtensionMatching(filename, extensions) {
     if(filename) {
@@ -571,8 +533,27 @@ export class UtilsService {
     }
   }
 
-  getcommaSeparatedNumber(value, locale): any {
-    return value.toLocaleString(locale);
+  getUpdatedFieldRelatedInfo(fieldKey, data, formFields, updateFieldMeta?) {  
+    let value;
+    let name;
+    let type;
+    if(data) {
+      if (data[fieldKey]) {
+        value = data[fieldKey];
+      } else if (updateFieldMeta && updateFieldMeta[fieldKey]) {
+        value = data[updateFieldMeta[fieldKey]];
+      }
+    }
+
+    if(formFields && formFields.length >= 0) {
+      name = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['label'] : '-';
+      type = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['controlType'] : '-';
+    }
+    return {'name': name, 'type' : type, 'previousValue' : value};
+  }
+
+  getcommaSeparatedNumber(value, locale, options?): any {
+    return value.toLocaleString(locale, options);
   }
 
   getValueFromInfiniteDepth(key, obj): any {

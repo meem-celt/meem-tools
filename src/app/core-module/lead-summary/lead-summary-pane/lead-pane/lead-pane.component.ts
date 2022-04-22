@@ -77,7 +77,7 @@ export class LeadPaneComponent implements OnInit {
              data['value'] = lineItem.value;
              data['info'] = [
                { 'name': 'start-end', 'value': `${format(new Date(lineItem['startDate']), "dd MMM' ''").concat(format(new Date(lineItem['startDate']), 'yy'))} - ${format(new Date(lineItem['endDate']), "dd MMM' ''").concat(format(new Date(lineItem['endDate']), 'yy'))}` },
-               { 'name': 'RATE / QTY (DISC.)', 'value': `${lineItem.rate} / ${lineItem.quantity} (${discount})` },
+               { 'name': 'RATE / QTY (DISC.)', 'value': `${(lineItem.rate).toFixed(2)} / ${lineItem.quantity} (${discount})` },
                { 'name': 'value', 'value': lineItem['display_value'] ? lineItem['display_value'] : lineItem['value'], 'realValue': lineItem['value'], 'currency': lineItem?.currency?.name }
              ]
              this.lineItemsData.push(data);

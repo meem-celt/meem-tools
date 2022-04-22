@@ -97,6 +97,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   downloadAble: boolean = false;
   filterAble: boolean = false;
   isMetrics: boolean = false;
+  useExternalDataForDownload: boolean = false;
+  customColumns = [];
+  customPageHeader: string = '';
   columnSelectionAble: boolean = false;
   uiElement: string;
   searchValue: string = '';
@@ -132,6 +135,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   // Mixpanel
   startTime: number;
   endTime: number;
+  dataTableMeta: number;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -209,6 +213,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
+      
+      // Show a column if a particular filter is set. 
+      if (this.dTMeta && this.dTMeta['urlIncludesCheck']) {
+        let url = this.service.toQueryParams(this.datatableFilterParams);
+        if (url.includes(this.dTMeta['urlIncludesCheck'])) {
+          this.dataTableId = this.dTMeta['dataTableId'];
+          this.tableConfig();
+        }
+      } 
+      if (this.dTMeta && this.dTMeta['urlDoesNotIncludeCheck']) {
+        let url = this.service.toQueryParams(this.datatableFilterParams);
+        if (!url.includes(this.dTMeta['urlDoesNotIncludeCheck'])) {
+          this.dataTableId = this.dTMeta['dataTableId'];
+          this.tableConfig();
+        }
+      }
+
       if (this.tableApiURL) {
         if(this.externalParams){
           this.datas = [];
@@ -477,7 +498,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.dTMeta = result.metaFilters;
           this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
           this.rowAction = result.rowAction;
-
+          this.dataTableMeta = result.meta;
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
             if (column.override_search_key && column.override_search_key.includes(',')) {
@@ -737,6 +758,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           });
       }
     } else {
+      if (this.dTMeta && this.dTMeta['useExternalDataForDownload']) {
+        this.useExternalDataForDownload = true;
+        this.customColumns = this.dTMeta['columns'];
+        this.customPageHeader = this.dTMeta['customPageHeader'];
+      } 
       if(this.filters) {
         this.filterParams.emit(this.filters);
       }
@@ -866,6 +892,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.dataTableHeightClass = 'regularDatatable';
       document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
     }
+    this.setCustomHeight();
   }
 
   getEndActionUrl(): string {
@@ -1194,7 +1221,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   get emptyMessage() {
     if (this.loadingIndicator && this.loaded) {
-      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
+      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding', this.dataTableHeightClass);
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
         return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable, this.isTabInSidePane);
@@ -1343,6 +1370,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   mixpanelTabExpansion() {
     this.mixpanelService.tabExpanded(this.expand);
+  }
+
+  setCustomHeight() {
+    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
+      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+    }
+    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
+      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
+    }
   }
 
   ngOnDestroy() {
