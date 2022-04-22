@@ -44,8 +44,9 @@ export class CreativesLinksComponent implements OnInit {
   }
 
   handleFileUpload(files: any) {
-    let file_size_exceeded_counter = 0
-    for (let [index, file] of files?.files) {
+    let file_size_exceeded_counter = 0;
+    for (let index = 0; index < files?.files.length; index++) {
+      const file = files.files[index]
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onloadend = () => {
