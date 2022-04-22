@@ -9,8 +9,8 @@
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
         <ng-container *ngFor="let option of dropdownOptions">
             <li role="menuitem">
-                <a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)">{{ option.label }}
-                    <span class="t-8 text-wrap" *ngIf="option.subText"> <br>{{ option.subText }}</span>
+                <a class="dropdown-item t-12 py-2" [ngClass]="[defaultOption['label']==option.label?'text-primary':'']" (click)="handleOptionChange(option)">{{ option.label }}
+                    <span class="t-8 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
                 </a>
             </li>
         </ng-container>

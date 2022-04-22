@@ -32,6 +32,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -45,6 +46,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() currentTab;
   @Input() simulationData;
   @Input() filterKeys;
+  @Input() tableUniqueId: string = '0';
+  @Input() defaultSelectAll: boolean = false;
   @Input() downloadUrl: string;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
@@ -108,6 +111,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dropDown: boolean = false;
   dropDownOptions = [];
   show: boolean= false;
+  selectedOption: any;
   // temp1: any;
   private subject: Subject<any> = new Subject();
   
@@ -227,6 +231,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
+      this.selected = [];
+      this.selectedOption = undefined;
       this.fetch(this.offset);
     }
 
@@ -244,6 +250,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
+  dropDownOptionChange(option) {
+    this.selectedOption = (this.selectedOption && this.selectedOption == option.label) ? undefined : option.label;
+    if (this.selectedOption) {
+      let data = {rowData: this.selected,selectedOption:option.value};
+      this.dropDownActionEmitter.emit(data);
+    }
+  }
+
   @HostListener('window:resize', ['$event'])
   onResize(event) {
     if(this.table){
@@ -257,7 +271,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.service.getDropdownOptions(fields, 'dataTables__id=' + this.dataTableId).subscribe((result) => {
       if (result.length > 0) {
         this.dropDown = true;
-        this.dropDownOptions = result.sort((a, b) => a.orderingNumber - b.orderingNumber);
+        this.dropDownOptions = result;
       }
     });
   }
@@ -446,6 +460,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 this.dataURL = result.dataURL;
               }
             }
+            this.tableApiURL = this.tableApiURL.replace('$urlId',this.urlId);
           } 
           this.dataTableTitle = result.name;
           this.dataTableDisplayName = result.displayName;

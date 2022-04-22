@@ -1,4 +1,4 @@
-<div [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
+<div class="d-flex flex-row" [ngClass]="endAction ? 'show-hide-hover' : ''" class="text-12 d-color wrap-extra-text {{ isRightAliged }}" #cell>
     <span *ngIf="cellColumn.columnType==='empty'" [ngClass]="endAction ? 'end-date' : ''"></span>
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
     <span *ngIf="cellColumn.columnType==='percentage'" tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body" 
@@ -93,6 +93,39 @@
                     {{ contentTypeValue[columnValue.key] | timeFormat | date: "dd MMM '''yy hh:mm:aa" }}</span>
             </div>
         </div>
+    </span>
+
+    <span *ngIf="cellColumn.columnType==='multiValues' && cellColumn?.meta?.dropDown && contentTypeValue">
+        <!-- <span class="text-nowrap text-primary" >{{ cellValue }}</span> -->
+        <button *ngIf="contentTypeValue[cellColumn.value['dropDownKey']].length > 0" (click)="dropDown = !dropDown" (clickOutside)="dropDown = false"
+            class="btn btn-md t-12 align-middle cg-color p-0 border-0 d-block">
+            <div class="d-flex flex-row align-items-center">
+                <span class="dropDownTitle d-flex px-0 col-12 text-nowrap sg-color" >{{ selectedOption ? selectedOption : cellValue }}</span>
+                <span [ngClass]="dropDown ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>
+            </div>
+        </button>
+        <span class="dropDown align-right px-0">
+            <div class="dropDownOption pb-1 dropDown-right dropdown-content mt-2" *ngIf="contentTypeValue[cellColumn.value['dropDownKey']].length > 0 && dropDown">
+                <ng-container *ngFor="let option of contentTypeValue[cellColumn.value['dropDownKey']]">
+                        <div class="dropdown-options px-3 py-2 cursor" (click)="selectedOption == option.value ? '' : dropDownOptionChange(option);" 
+                            [ngClass]="[option.display_name?'dropdown-with-subtext':'',selectedOption && selectedOption == option.value?'text-primary':'']">{{ option.label }}
+                            <span class="t-8 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
+                        </div>
+                </ng-container>
+            </div>
+        </span>
+    </span>
+
+    <span *ngIf="cellColumn.columnType==='multiValues' && cellColumn?.meta?.logo && contentTypeValue">
+        <ng-container  *ngFor="let columnValue of cellColumn.value['lookUpColumn']['columnValues']">
+            <div class="mr-2" *ngIf="columnValue.logo">
+                <span
+                    class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
+                    [style.background-color]="contentTypeValue[columnValue.logo]">
+                    {{ contentTypeValue[columnValue.key] | slice: 0:1 }}
+                </span>
+            </div>
+        </ng-container>
     </span>
 
     <span *ngIf="cellColumn.columnType==='multiValues' && contentTypeValue" [ngClass]="endAction ? 'end-date' : ''">

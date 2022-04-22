@@ -17,6 +17,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
   @Input() rowIndex: number;
   @Input() endKey: number;
@@ -40,6 +41,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   currency: string = '';
   rate: number;
   quantity: number;
+  dropDown: boolean = false;
+  selectedOption: string;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
@@ -100,7 +103,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
     if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
       (this.cellColumn.columnType === 'rawTextMultivalues'|| this.cellColumn.columnType === 'multiValues') &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-          this.contentTypeValue = this.changedData[this.rowIndex];
+        this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
+        this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if(this.cellColumn?.meta?.currencyLookup) {
       this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
@@ -137,6 +141,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         return ''
       }
     }
+  }
+
+  dropDownOptionChange(option) {
+    this.selectedOption = option.value;
+    let currentRowData = this.changedData[this.rowIndex];
+    let data = {rowData: [currentRowData],selectedOption:this.selectedOption};
+    this.dropDownActionEmitter.emit(data);
   }
 
   reCalculateEndAction() {

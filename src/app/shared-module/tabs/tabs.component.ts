@@ -41,7 +41,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public simulationData;
   @Input() public currentTabOnLoad;
   @Input() public filterKeys;
-
+  @Input() tableUniqueId: string = '0';
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
@@ -50,7 +50,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
-
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   isReset = false;
   isUpdate = false;
   isAction = true;

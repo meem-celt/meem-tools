@@ -40,6 +40,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() reset: number;
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
+  @Input() column: boolean = false;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -429,6 +430,14 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         }
       }
     });
+  }
+
+  getBsClasses(field) {
+    // If you need Input boxes to be displayed in one row use column, add col attribute in meta of inputField. 
+    let css: string = '';
+      css += this.horizontalOrientation ? '' : 'w-100 ';
+      css += this.column ? field.metaData ? field.metaData.col ? field.metaData.col : '' : '' : '';
+    return css;
   }
 
   removePreviousValues(keys: string[]) {

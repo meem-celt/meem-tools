@@ -24,26 +24,34 @@
 <div class="d-flex flex-column" *ngIf="loaded && data">
     <div class="row ml-4 mr-4 p-0 align-items-center">
         <div class="col-9 p-0">
-        <app-common-form [formName]="data.formName" [submit]="submit" (processedValues)="onSubmit($event)"
+        <app-common-form [formName]="data.formName" [column]="true" [reset]="resetVal" [submit]="submit" (processedValues)="onSubmit($event)"
             [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
         </div>
-        <div class="p-0 mt-2 col-3">
-            <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [pane]="true" [dropdownOptions]="drilldownOptions" [defaultOption]="selectedDrilldown"
-            (optionChanged)="changeDrilldown($event)"></app-drilldown-toggle>
+        <div class="col-3 d-flex flex-column justify-content-end p-0">
+            <span class="mb-5 mt-1">
+            <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedUserDrilldown"
+                (optionChanged)="changeDrilldown($event,'users')"></app-drilldown-toggle>
+            </span>
+            <span class="mt-0">
+            <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedGroupDrilldown"
+                (optionChanged)="changeDrilldown($event,'groups')"></app-drilldown-toggle>
+            </span>
+        </div>
+        <div class="d-flex justify-content-start">
+            <button type="button" (click)="submitVal()" class="btn btn-primary btn-md sbh-14"> Save </button>
         </div>
     </div>
-    <footer class="footer mx-4 py-0 d-flex flex-row">
-        <div class="d-flex justify-content-start">
-            <button type="button" (click)="submit=submit+1" class="btn btn-primary btn-md sbh-14"> Save </button>
-        </div>
-    </footer>
+    
     <div class="ml-4 mr-4" *ngIf="loaded" id="tabs">
-        <app-tabs [pageName]="'permission_datatable'" [externalData]="permissionData" [darkBackground]="false" [minHeight]="'320px'" [limit]="8"></app-tabs>
+        <div class="sbh-10 mt-2 text-uppercase ts6 sg-color px-0">
+            Existing user and groups
+         </div>
+        <app-tabs [pageName]="'permission_datatable'" (searchText)="search($event)" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="permissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
     </div>
 </div>
 </div>
 <div *ngIf="activeTab == 'permission_history'">
-    <div class="ml-4 mr-4" *ngIf="loaded" id="tabs">
-        <app-tabs [pageName]="'permission_datatable'" [darkBackground]="false" [minHeight]="'320px'" [limit]="8"></app-tabs>
-    </div>
+    <!-- <div class="ml-4 mr-4" *ngIf="loaded" id="tabs">
+        <app-tabs [pageName]="'permission_change_history'" [darkBackground]="false" [externalData]="historyLog" [minHeight]="'320px'" [limit]="8"></app-tabs>
+    </div> -->
 </div>

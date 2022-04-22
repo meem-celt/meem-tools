@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { Utility } from 'src/app/_helper/utils';
+import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -21,51 +22,156 @@ export class PermissionsComponent implements OnInit {
   resetVal = 0;
   loaded: boolean = false;
   permissionData = [];
-  drilldownOptions = [
-    { label: 'View', value: 'direct', subText:'Can only view'},
-    { label: 'Edit', value: 'edit', subText:'Create, update and delete' },
-    { label: 'Admin', value: 'admin', subText:'Can assign/edit permissions to objects' }
-  ]
-
-  selectedDrilldown;
-  constructor(private dataShare: DataShareService,
+  drillDownOptions = [];
+  dropDownOptions = [];
+  originalData = [];
+  selectedUserDrilldown: any;
+  selectedGroupDrilldown: any;
+  constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private textFilter: FilterPipe,) { }
 
   ngOnInit() {
     if (this.data) {
-      this.selectedDrilldown = this.drilldownOptions[0];
       this.formName = this.data.formName;
       this.expandSidePane = this.data.expandSidePane;
       this.pageDetails = this.data;
       setTimeout(() => {
         this.loaded = true;
       }, 500);
+      this.getDropDownOptions();
       this.getPermissions();
+      this.getData();
     }
   }
 
-  onSubmit(event) {
-    
+  changeDrilldown(event, type) {
+    type=='users' ? this.selectedUserDrilldown = event : this.selectedGroupDrilldown = event;
   }
 
-  changeDrilldown(event) {
-
+  getDropDownOptions() {
+    let fields = "id,name,display_name,value,label,orderingNumber";
+    this.service.getDropdownOptions(fields, 'uiElement__name=permissions').subscribe((result) => {
+      if (result.length > 0) {
+        let options = [];
+        this.dropDownOptions = result;
+        result.map(ele => {ele.name !== 'Remove' ? options.push(ele) : ''})
+        this.drillDownOptions = options;
+        this.selectedUserDrilldown = this.selectedGroupDrilldown = this.drillDownOptions[0];
+      }
+    });
   }
-
+  
+  submitVal() {
+    this.submit += 1;
+    this.cdr.detectChanges();
+  }
+  
   getPermissions() {
-    let url = this.utilService.getUrlBasedOnContentType(this.data.type)+this.data.id + '/get_all_permissions/';
-    this.service.getBaseURL(url).subscribe(result=>{  
-      Object.keys(result.Self).forEach(user => {
-        Object.keys(result.Self[user]).forEach(key => {
-          if (result.Self[user][key].length > 0) {
-            result.Self[user][key].map(ele => {
-              this.permissionData.push({ ...ele, type: user[0].toUpperCase() + user.substring(1), permission: key,background_color : Utility.convertStrToHexColorCode(ele.name) });
-            })
-          }
-        })
-      })
+    let data = [];
+    let url = this.utilService.getUrlBasedOnContentType(this.data.type) + this.data.id + '/get_all_permissions/';
+    this.service.getBaseURL(url).subscribe(result => {
+      let obj;
+      if (result.hasOwnProperty('Self')) {
+        obj = Object.assign({}, result.Self);
+      } else if (result.hasOwnProperty('Inherited')) {
+        obj = result.Inherited;
+      }
+      if (Array.isArray(obj) && obj.length > 0) {
+        delete obj[0].entity;
+        obj = obj[0];
+      }
+      if (typeof obj == 'object' && Object.keys(obj).length > 0) {
+        Object.keys(obj).forEach(permissionType => {
+          Object.keys(obj[permissionType]).forEach(key => {
+            if (obj[permissionType][key].length > 0) {
+              obj[permissionType][key].map(ele => {
+                data.push({ ...ele, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: Utility.convertStrToHexColorCode(ele.name), dropDownOptions: this.dropDownOptions });
+              })
+            }
+          })
+        });
+        this.permissionData = data;
+      }
     })
+  }
+
+  onSubmit(event) {
+    if (Object.keys(event).length>0) {
+      let permission_data = {
+        users: [{ ids: [], perm: 'view' }, { ids: [], perm: 'edit' }, { ids: [], perm: 'admin' }],
+        groups: [{ ids: [], perm: 'view' }, { ids: [], perm: 'edit' }, { ids: [], perm: 'admin' }]
+      }
+      Object.keys(event).forEach(key => {
+        if (event[key].length > 0) {
+          let selectedDrillDown = key == 'users' ? this.selectedUserDrilldown.value : this.selectedGroupDrilldown.value;
+          let index = permission_data[key].findIndex(ele => ele.perm == selectedDrillDown);
+          if (index > -1) {
+            permission_data[key][index].ids = [...event[key]];
+          }
+        }
+      })
+      this.assignPermissions(permission_data, "assign");
+      this.resetVal += 1;
+      this.selectedUserDrilldown = this.selectedGroupDrilldown = this.drillDownOptions[0];
+    }
+  }
+
+  dropDownActionEmitter(event) {
+    let changed_data = event.rowData.map(ele => { ele.permission = event.selectedOption; return ele; });
+    let current_data = this.permissionData;
+    let permission_data = {
+      users: [{ ids: [], perm: 'view' }, { ids: [], perm: 'edit' }, { ids: [], perm: 'admin' }],
+      groups: [{ ids: [], perm: 'view' }, { ids: [], perm: 'edit' }, { ids: [], perm: 'admin' }]
+    }
+    current_data = current_data.filter((elem) => !changed_data.find(({ id }) => elem.id === id));
+    // current_data = current_data.filter(val => !changed_data.includes(val));
+    current_data = [...current_data, ...changed_data];
+    current_data.map(ele => {
+      let index = permission_data[ele.type.toLowerCase()].findIndex(permission_type => permission_type.perm == ele.permission);
+      index > -1 ? permission_data[ele.type.toLowerCase()][index].ids.push(ele?.id ? ele.id : ele.group_id) : '';
+    });
+    this.assignPermissions(permission_data, "revoke_and_assign");
+  }
+
+  assignPermissions(permission_data, permission_condition) {
+    let postData = {
+      "permission_condition": permission_condition,
+      "permission_data": permission_data,
+      "include_ancestors": false
+    }
+    let url = this.utilService.getUrlBasedOnContentType(this.data.type) + this.data.id + '/add_or_remove_permissions/';
+    this.service.postBaseURL(url, postData).subscribe(result => {
+      if (result) {
+        this.utilService.setToast("Permissions Updated successfully", 'success');
+        this.getPermissions();
+      }
+    });
+  }
+
+  search(event){
+    if (event == " " || !event) {
+      this.permissionData = this.originalData;
+    } else {
+      this.originalData = this.permissionData;
+      let filterSearchData = this.textFilter.transform(this.permissionData, event);
+      this.permissionData = filterSearchData[0] !== -1 ? filterSearchData : [];
+    }
+  }
+
+  getData() {
+    // let url="core/lead/7750/custom_history/?history_type=permission&fields=user,Action,type,previous,to";
+    // this.service.getBaseURL(url).subscribe(result => {
+    //   this.loaded = true;
+    //   this.dataShare.setLoaderState({ loading: false });
+    // }, (error => {
+    //   this.dataShare.setLoaderState({ loading: false });
+    // }))
+  }
+
+  getConcatenatedValues(arr: any[]) {
+    return arr.map((ele)=> {return ele.name}).join(',');
   }
 
   reset() {
