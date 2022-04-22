@@ -18,6 +18,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { environment } from 'src/environments/environment';
 
 @Component({
   selector: 'app-datatable',
@@ -103,6 +104,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   rowAction: RowAction;
   userId: number;
   teamId: number;
+  dataTableConfig: any;
+  middleBtnClick: boolean = false;
+  ctrlBtnHeld: boolean = false;
 
   // temp1: any;
   private subject: Subject<any> = new Subject();
@@ -449,7 +453,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 this.dataURL = result.dataURL;
               }
             }
-          } 
+          }
+          this.dataTableConfig = result;
           this.dataTableTitle = result.name;
           this.columns = result.columns;
           this.hoverIcons = result.hoverIcons;
@@ -911,76 +916,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     let id = this.getRowId(event.id);
     let url = this.getEndActionUrl();
     switch (event.type) {
-      
+
       case (DatatableConfig.COMMENT):
         this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
         break;
       case (DatatableConfig.ARCHIVE):
-        this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Archive " + this.footerTitle,
-          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
-          actions: [
-            {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => { }
-            }, {
-              text: "Archive",
-              closeable: false,
-              class: "btn btn-primary sbh-14 btn-lg",
-              onClick: () => {
-                this.archive(id, url);
-              }
-            }
-          ]
-        });
-        break;
       case (DatatableConfig.DELETE):
-        this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Delete " + this.footerTitle,
-          irreversible: true,
-          message: 'Are you sure you want to delete this ' + this.footerTitle + '?',
-          actions: [
-            {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => { }
-            }, {
-              text: "Delete",
-              closeable: false,
-              class: "btn btn-danger sbh-14 btn-lg",
-              onClick: () => {
-                this.delete(id, url);
-              }
-            }
-          ]
-        });
-        break;
-
       case (DatatableConfig.UNARCHIVE):
-        this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Unarchive " + this.footerTitle,
-          message: 'Are you sure you want to unarchive this ' + this.footerTitle + '?',
-          actions: [
-            {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => { }
-            }, {
-              text: "Unarchive",
-              closeable: false,
-              class: "btn btn-primary sbh-14 btn-lg",
-              onClick: () => {
-                this.unarchive(id, url);
-              }
-            }
-          ]
-        });
+        this.showDialogBox(event.type, id, url);
         break;
-
       case (DatatableConfig.LEADRECON):
       case (DatatableConfig.GOALRECON):
       case (DatatableConfig.CAMPAIGNRECON):
@@ -1045,7 +989,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   onActivate(event) {
-    if (event.type == 'click' && event.cellIndex != 0) {
+    if((this.ctrlBtnHeld || this.middleBtnClick) && event.type == 'click' && event.cellIndex != 0) {
+      this.middleBtnClick = this.middleBtnClick? false: this.middleBtnClick;
+      window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url +this.dataTableConfig?.detailPageUrl + event.row[this.rowAction.id_selector]);
+    
+    } else if (event.type == 'click' && event.cellIndex != 0) {      
       if (this.rowAction) {
         switch (this.rowAction.controlType) {
           case (DatatableConfig.LINK):
@@ -1195,7 +1143,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   createEntity(event: any) {
-    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable 
+    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable
       && (event.target as HTMLElement).classList.contains('isButtonClick') && !this.disableCreateEntity) {
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
@@ -1207,6 +1155,181 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.disableCreateEntity = false;
         }, 2000);
       }
+    }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey) {
+      this.ctrlBtnHeld = true;
+    }
+  }
+
+  @HostListener('window:keyup', ['$event'])
+  onKeyUp(event: KeyboardEvent) {
+    if (event.key == "Control" || event.metaKey) {
+      this.ctrlBtnHeld = false;
+    }
+  }
+
+  @HostListener('mouseup', ['$event'])
+  middleclickEvent(event) {
+    if (event.which === 2) {
+      this.middleBtnClick = true;
+      event.target.click();
+    }
+  }
+  
+  onTableContextMenu(event) {
+    if(this.dataTableConfig?.['rightClickDropdownOptions'] 
+        && this.dataTableConfig?.['rightClickDropdownOptions'].length) {
+      event['event'].preventDefault();
+      const rightClickData = {
+        'data': event?.content,
+        'event': event?.event,
+        'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'],
+      }
+      this.dataShare.setRightClickDropdown(rightClickData);
+    }
+  }
+
+  handleRightClickSelection(event) {
+    const url = this.getEndActionUrl();
+    const rowData = event.data;
+    const id = event.data[this.rowAction.id_selector];
+    const detailPageUrl = this.dataTableConfig?.detailPageUrl;
+    switch (event.option.type) {
+
+      case "edit":
+        if (['Meeting', 'Contact'].includes(this.footerTitle) && id) {
+          this.dataShare.toggleEditPaneFromDTState({
+            'id': id,
+            'key': this.rowAction.key, 'isOpened': true
+          });
+        } else {
+          this.formUtilService.setCreateEditForm(id, this.dataTableConfig?.rowAction?.key);
+        }
+        break;
+
+      case DatatableConfig.DUPLICATE:
+        this.formUtilService.setDuplicateEntityForm(this.dataTableConfig?.rowAction?.key, id);
+        break;
+
+      case DatatableConfig.DELETE:
+      case DatatableConfig.ARCHIVE:
+        this.showDialogBox(event.option.type, id, url);
+        break;
+
+      case "openInNewTab":
+        window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + detailPageUrl + id);
+        break;
+
+      case "openInAdServer":
+        //This feature will be integrated in future as it requires BE change.
+        //Expect a key like adserver_url from BE, and then redirect to that URL.
+        break;
+
+      case "copyName":
+        const fieldName = event.option?.meta?.copyFieldName;
+        navigator.clipboard.writeText(rowData[fieldName]);
+        this.utilService.setToast(this.footerTitle + ' ' + fieldName + ' copied', 'success');
+        break;
+
+      case "copyLink":
+        navigator.clipboard.writeText(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + detailPageUrl + id);
+        this.utilService.setToast(this.footerTitle + ' link copied', 'success');
+        break;
+
+      case "viewApprovals":
+        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'page': event.option?.meta?.pageName , 'tab': 'approvalPane'});
+        break;
+
+      case "viewHistory":
+        break;
+
+      case "comments":
+        break;
+
+      case "reconcileRevenue":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': detailPageUrl.replace('core/', '').split('/')[0], 'id': id, 'paneType': DatatableConfig.REVENUEPANE });
+        break;
+
+      case "managePermissions":
+        //This feature will be integrated in future as it is currently in development.
+        break;
+
+      case "manageAttributions":
+        //This feature will be integrated in future as it is currently in development.
+        break;
+    }
+  }
+
+  showDialogBox(type, id, url) {
+    switch (type) {
+      case DatatableConfig.DELETE:
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Delete " + this.footerTitle,
+          irreversible: true,
+          message: 'Are you sure you want to delete this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { }
+            }, {
+              text: "Delete",
+              closeable: false,
+              class: "btn btn-danger sbh-14 btn-lg",
+              onClick: () => {
+                this.delete(id, url);
+              }
+            }
+          ]
+        });
+        break;
+      case DatatableConfig.ARCHIVE:
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Archive " + this.footerTitle,
+          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { }
+            }, {
+              text: "Archive",
+              closeable: false,
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.archive(id, url);
+              }
+            }
+          ]
+        });
+        break;
+      case (DatatableConfig.UNARCHIVE):
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Unarchive " + this.footerTitle,
+          message: 'Are you sure you want to unarchive this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { }
+            }, {
+              text: "Unarchive",
+              closeable: false,
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.unarchive(id, url);
+              }
+            }
+          ]
+        });
+        break;
     }
   }
 

@@ -65,6 +65,7 @@ export class DataShareService {
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
+    private rightClickDropdown = new Subject<boolean>();
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -592,5 +593,13 @@ export class DataShareService {
 
     setCommonMetaReload(state) {
         this.commonMetaReload.next(state);
+    }
+    
+    setRightClickDropdown(state) {
+        this.rightClickDropdown.next(state);
+    }
+
+    getRightClickDropdown() {
+        return this.rightClickDropdown.asObservable();
     }
 }

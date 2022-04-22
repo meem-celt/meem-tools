@@ -178,6 +178,7 @@ import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
+import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -334,7 +335,8 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     FormatDatePipe,
     FormatNumberCommasPipe,
     NgxOtpInputComponent,
-    PatternDirective
+    PatternDirective,
+    RightClickDropdownComponent
   ],
   imports: [
     CommonModule,
@@ -425,7 +427,8 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     FormatDatePipe,
     FormatDatePipe,
     NgxOtpInputComponent,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    RightClickDropdownComponent
   ],
   providers: [
     FormatNumberPipe,

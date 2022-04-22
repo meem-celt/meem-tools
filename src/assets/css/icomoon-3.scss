@@ -25,6 +25,22 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon3-comment:before {
+  content: "\e903";
+}
+.icon3-link:before {
+  content: "\e904";
+}
+.icon3-redirect:before {
+  content: "\e905";
+}
+.icon3-refresh:before {
+  content: "\e906";
+  color: #228cff;
+}
+.icon3-server:before {
+  content: "\e907";
+}
 .icon3-alert:before {
   content: "\e902";
   color: #f66;
