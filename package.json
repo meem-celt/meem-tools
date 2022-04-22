@@ -15,6 +15,7 @@
   },
   "private": true,
   "dependencies": {
+    "@angular-devkit/schematics": "^13.3.3",
     "@angular/animations": "~13.3.2",
     "@angular/cdk": "~13.3.2",
     "@angular/common": "~13.3.2",
@@ -26,9 +27,9 @@
     "@angular/platform-browser": "~13.3.2",
     "@angular/platform-browser-dynamic": "~13.3.2",
     "@angular/router": "~13.3.2",
-    "@circlon/angular-tree-component": "^10.0.0",
-    "@fullstory/browser": "^1.4.7",
-    "@swimlane/ngx-datatable": "^16.1.1",
+    "@circlon/angular-tree-component": "^11.0.4",
+    "@fullstory/browser": "^1.5.1",
+    "@swimlane/ngx-datatable": "^20.0.0",
     "bootstrap": "^4.5.0",
     "chartist": "^0.11.4",
     "chartist-plugin-fill-donut": "^0.1.4",
@@ -37,7 +38,7 @@
     "echarts": "^5.3.0",
     "enhanced-resolve": "^3.3.0",
     "firebase": "^7.21.0",
-    "gridstack": "^4.2.6",
+    "gridstack": "^5.0.0",
     "mammoth": "^1.4.21",
     "mixpanel-browser": "^2.41.0",
     "ng-chartist": "^4.1.0",
@@ -47,7 +48,7 @@
     "ngx-file-drop": "^8.0.8",
     "ngx-image-cropper": "^3.2.1",
     "resize-observer-polyfill": "^1.5.1",
-    "rxjs": "~6.6.2",
+    "rxjs": "~6.6.7",
     "zone.js": "~0.11.4"
   },
   "devDependencies": {

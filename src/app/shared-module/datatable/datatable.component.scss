@@ -197,3 +197,8 @@
 ::ng-deep .datatableWithMinHeight {
   min-height: calc(var(--minHeight));
 }
+
+
+::ng-deep .ngx-datatable .datatable-header .datatable-header-cell .sort-btn {
+    display: none !important;
+}
