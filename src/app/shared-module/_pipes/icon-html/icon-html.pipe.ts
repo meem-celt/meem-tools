@@ -89,22 +89,12 @@ export class IconHtmlPipe implements PipeTransform {
 
       case "Ready":
       case "ready":
-      case "READY":  
-        html = `
-        <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
-            `
-        break;  
-
+      case "READY":
       case "Success":
       case "success":
-      case "SUCCESS":  
-        html = `
-        <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
-            `
-        break;  
-        
+      case "SUCCESS":
       case "Inventory Available":
-      case "Goal Available": 
+      case "Goal Available":
         html = `
             <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
             `
@@ -132,6 +122,18 @@ export class IconHtmlPipe implements PipeTransform {
         html = `
             <span class="icon2-campaign  ${customClasses ? customClasses : ''}"></span>
             `
+        break;
+
+      case 'Vast Redirect Creative':
+        html = `
+            <span class="icon2-link  ${customClasses ? customClasses : ''}"></span>
+            `;
+        break;
+  
+      case 'Image Creative':
+        html = `
+            <span class="icon2-image  ${customClasses ? customClasses : ''}"></span>
+            `;
         break;
         
       default:

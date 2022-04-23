@@ -55,7 +55,6 @@ export class DataShareService {
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
-    public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
     private snackbar = new BehaviorSubject<any>(null);
     private debugLogToggle = new BehaviorSubject<{}>({});
@@ -67,7 +66,8 @@ export class DataShareService {
     private commonMetaReload = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
     private permission = new BehaviorSubject<string>('');
-    
+    private multiInputAttributes = new BehaviorSubject<{}>({});
+
     toggleWizardState(state) {
         this.toggleWizard.next(state);
     }
@@ -169,12 +169,6 @@ export class DataShareService {
     }
     getToggleEditPaneState() {
         return this.toggleEditPane.asObservable();
-    }
-    toggleEditTicketPaneState(state) {
-        this.toggleEditTicketPane.next(state);
-    }
-    getToggleEditTicketPaneState() {
-        return this.toggleEditTicketPane.asObservable();
     }
     toggleEditPaneFromDTState(state) {
         this.toggleEditFromDTPane.next(state);
@@ -430,14 +424,6 @@ export class DataShareService {
         return this.approvalPane.asObservable();
     }
 
-    toggleTicketsPane(state) {
-        this.ticketsPane.next(state);
-    }
-
-    getTicketsPane() {
-        return this.ticketsPane.asObservable();
-    }
-
     toggleErrorHandlingVisible(state) {
         this.isErrorHandlingVisible.next(state);
     }
@@ -520,14 +506,6 @@ export class DataShareService {
         return this.loader.asObservable();
     }
 
-    setLeadMetaDataState(state) {
-        this.leadMetaData.next(state);
-    }
-
-    getLeadMetaDataState() {
-        return this.leadMetaData.asObservable();
-    }
-    
     setBulkUploadValidationReady(state) {
         this.bulkUploadValidationReady.next(state);
     }
@@ -610,5 +588,13 @@ export class DataShareService {
 
     getPermission() {
         return this.permission.asObservable();
+    }
+
+    setReadOnlyMultiInput(state) {
+        this.multiInputAttributes.next(state);
+    }
+
+    getReadOnlyMultiInput() {
+        return this.multiInputAttributes.asObservable();
     }
 }

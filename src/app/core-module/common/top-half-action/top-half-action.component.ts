@@ -21,6 +21,7 @@ export class TopHalfActionComponent implements OnInit {
   topHalfActionsConfig: any;
   topHalfActions= [];
   currentPageDetails: any;
+  user_allowed_to_reattribute: boolean = false;
   constructor(
     private router: Router,
     private dataShare: DataShareService,
@@ -58,7 +59,19 @@ export class TopHalfActionComponent implements OnInit {
         }
       }
     });
+    this.getTopHalfActions();
+    this.getCurrentPageDetails();
+  }
 
+  getCurrentPageDetails() {
+    this.dataShare.getStickyHeaderTitle().subscribe((result: any) => {
+      if (Object.keys(result).length > 0) {
+        this.currentPageDetails = result;
+      }
+    });
+  }
+  
+  getTopHalfActions() {
     //Add dropdown option with the UI element name of addbutton_config_key_addbutton_config_name, addbutton_config_key will be common for all top-half-actions.
     this.pageConfig.getButtonConfig('top-half-actions').subscribe((button: any) => {
       if (button) {
@@ -79,15 +92,8 @@ export class TopHalfActionComponent implements OnInit {
         }
       }
     });
-    this.getCurrentPageDetails();
   }
 
-  getCurrentPageDetails(){
-    this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      this.currentPageDetails = result;
-    });
-  }
-  
 
   reconcilePane() {
     //open recon side pane in lead and goal detail page
@@ -98,7 +104,12 @@ export class TopHalfActionComponent implements OnInit {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '' });
   }
 
-  dynamicFunction(name: string,options?:any) {
+  reattribute(options) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 
+    'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '','is_user_allowed_to_reattribute':this.currentPageDetails?.data?.is_user_allowed_to_reattribute,'confirmOnClose':true });
+  }
+
+  dynamicFunction(name: string, options?: any) {
     options ? this[name](options) : this[name]();
   }
 

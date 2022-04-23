@@ -1,0 +1,19 @@
+.btn {
+    min-height: 40px;
+    min-width: 65px;
+}
+
+hr {
+    margin-left: -15px;
+    margin-right: -15px;
+}
+
+.attributions {
+    overflow-y: auto;
+    height: calc(100% - 108px);
+
+    .template {
+        overflow-y: auto;
+        max-height: calc(100vh - 250px);
+    }
+}

@@ -36,6 +36,7 @@ import { DetailViewComponent } from './history-side-pane/history-pane/detail-vie
 import { GlobalViewComponent } from './history-side-pane/history-pane/global-view/global-view.component';
 import { CreativeRepositoryPaneComponent } from './creative-repository-pane/creative-repository-pane.component';
 import { PermissionsComponent } from './permissions/permissions.component';
+import { ReattributionComponent } from './reattribution-side-pane/reattribution.component';
 
 @NgModule({
   declarations: [CommonSidePaneComponent,
@@ -55,7 +56,8 @@ import { PermissionsComponent } from './permissions/permissions.component';
     DetailViewComponent, 
     CommentsComponent,
     CreativeRepositoryPaneComponent,
-    PermissionsComponent
+    PermissionsComponent,
+    ReattributionComponent,
   ],
   imports: [
     CommonModule,

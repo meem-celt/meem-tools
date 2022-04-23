@@ -66,6 +66,10 @@ export class UtilsService {
     return isPageComponentAction;
   }
 
+  appendURLEntity(name: string) {
+    return name + this.router.url.split('/')[2];
+  }
+
   getToasterTimeout(msgType) {
     let timeout = 2000;
     let pageComponentActions = this.getPageComponentActions();
@@ -294,7 +298,7 @@ export class UtilsService {
 
   async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
-    const id = entityId ? entityId : this.getIdFroRoute();
+    const id = entityId ? entityId : this.getIdFromRoute();
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
       let meta = buttonConfig['meta']['checkIfHidden'];
       const routerlist = meta['routerList'];
@@ -383,7 +387,7 @@ export class UtilsService {
     return [metaData,count];
   }
   
-  getIdFroRoute() {
+  getIdFromRoute() {
     const routes = this.router.url.split('/');
     return routes[routes.length - 1];
   }

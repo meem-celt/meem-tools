@@ -1,24 +1,20 @@
-<div *ngIf="!isCreativeRepository" class="creatives-links row m-0 d-flex justify-content-between">
-    <button (click)="handleLinkClick('link')" type="button" class="btn btn-link p-0 shadow-none">
-        <span class="add sbh-14">+ Add Link</span>
-    </button>
-    <button (click)="handleLinkClick('placeholder')" type="button" class="btn btn-link p-0 shadow-none">
-        <span class="add sbh-14">+ Add Placeholder</span>
-    </button>
-    <button (click)="handleLinkClick('standard')" type="button" class="btn btn-link p-0 shadow-none">
-        <span class="add sbh-14">+ Add File</span>
+<div *ngIf="isDatatable" class="creatives-links row m-0 d-flex justify-content-between">
+    <button class="btn btn-block btn-link hover-state" type="button" (click)="openModal()">
+        Add Creatives
     </button>
 </div>
 
-<div *ngIf="isCreativeRepository" class="creatives-links row m-0 d-flex justify-content-between">
-    <div *ngIf="!editMode" class="add-banner">
-        + ADD
-    </div>
-    <button *ngIf="!editMode" (click)="handleLinkClick('vastURIAndAsset')" type="button" class="btn btn-link p-0 shadow-none">
-        <span class="add sbh-14">Add Placeholder</span>
-    </button>
-    <button *ngIf="!editMode" (click)="file1.click()" type="button" class="btn btn-link p-0 shadow-none">
-        <span class="add sbh-14">Upload Creatives</span>
-    </button>
-    <input (change)="handleFileUpload(file1)" [hidden]="true" type="file" multiple accept="*" #file1 [accept]=acceptedFileFormats>
+<div *ngIf="!isDatatable" class="creatives-links row m-0 d-flex justify-content-between">
+    <ng-container *ngIf="!hide">
+        <div class="d-flex flex-column justify-content-center ">
+            <span class="add-banner pr-3">+ ADD</span>
+        </div>
+        <button (click)="handleLinkClick(adserver == 'DFP' ? 'videoVastURL' : 'Placeholder')" type="button" class="btn btn-link p-0 shadow-none">
+            <span class="add sbh-14">Add {{ adserver == 'DFP' ? 'Link' : 'Placeholder'}}</span>
+        </button>
+        <button (click)="file1.click()" type="button" class="btn btn-link p-0 shadow-none">
+            <span class="add sbh-14">Upload Creatives</span>
+        </button>
+        <input (change)="handleFileUpload(file1)" [hidden]="true" type="file" multiple accept="*" #file1 [accept]=acceptedFileFormats>
+    </ng-container>
 </div>

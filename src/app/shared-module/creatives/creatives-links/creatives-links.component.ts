@@ -1,4 +1,8 @@
-import { Component, OnInit, Output, EventEmitter, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input } from '@angular/core';
+import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
+import { FormUtilService } from 'src/app/_services/form-util.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 import * as _ from 'underscore';
 
 @Component({
@@ -6,46 +10,66 @@ import * as _ from 'underscore';
   templateUrl: './creatives-links.component.html',
   styleUrls: ['./creatives-links.component.scss']
 })
-export class CreativesLinksComponent implements OnInit, OnChanges {
-
-  @Output() public createNewBlock = new EventEmitter<any>();
-  @Input() isCreativeRepository: boolean;
-  @Input() activeFileIndex;
-  @Input() files = [];
-  @Input() form;
-  @Input() editMode: boolean = false;
+export class CreativesLinksComponent implements OnInit {
+  @Output() createNewBlock = new EventEmitter<any>();
+  @Input() isDatatable: boolean;
+  @Input() hide: boolean;
   @Input() creativeFileFormats: any;
+  @Input() maxUploadSize: number = 0;
+  @Input() name: string;
+  @Input() adserver: string;
+  acceptedFileFormats = '';
 
-  acceptedFileFormats: string = '';
-
-  constructor() {
-    this.handleLinkClick = _.debounce(this.handleLinkClick, 500);
-  }
+  constructor(private util: UtilsService, private formUtilService: FormUtilService, private preferences: PrefrencesService, private fileSizePipe: FileSizePipe) { }
 
   ngOnInit(): void {
-
-  }
-
-  ngOnChanges(changes: SimpleChanges): void {
-    if(changes?.creativeFileFormats?.currentValue) {
-      const format = changes.creativeFileFormats.currentValue;
-      this.acceptedFileFormats = '.' + format.image.replace(/,/g,',.') + ',.' + format.video.replace(/,/g,',.')
+    this.handleLinkClick = _.debounce(this.handleLinkClick, 500);
+    this.acceptedFileFormats = '.';
+    for (let key in this.creativeFileFormats) {
+      this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g, ',.') + ',.'
     }
+    this.acceptedFileFormats.slice(0, -2);
+
+    // Get max file upload size, if configured. 
+    this.preferences.getPreferences().subscribe(result => {
+      const max_upload_size = result.findIndex(x => x['name'] === "max_upload_size");
+      if (result[max_upload_size]) {
+        this.maxUploadSize = result[max_upload_size]['value'];
+      }
+    });
   }
 
-  handleLinkClick(type) {
+  handleLinkClick(type: string) {
     this.createNewBlock.emit(type);
   }
 
-  handleFileUpload(files) {
-    for(let file of files?.files) {
+  handleFileUpload(files: any) {
+    let file_size_exceeded_counter = 0
+    for (let [index, file] of files?.files) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
-      
       reader.onloadend = () => {
-        file['url'] = reader.result;
+        if (file.size > this.maxUploadSize && this.maxUploadSize > 0) {
+          file_size_exceeded_counter += 1;
+          files.files.pop(index);
+          return;
+        }
+        file['file'] = reader.result;
       }
-      this.createNewBlock.emit({event: "asset", file: file});
     }
+
+    if (file_size_exceeded_counter > 0) {
+      this.util.setToast(`${file_size_exceeded_counter} creative${file_size_exceeded_counter > 1 ? 's' : ''} cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+    }
+
+    this.createNewBlock.emit({ event: "asset", files: files?.files });
+  }
+
+  openModal() {
+    let config = {
+      type: 'creativesModal',
+      key: this.name
+    };
+    this.formUtilService.setCreateEntityForm(config, false, {}, {});
   }
 }

@@ -31,7 +31,8 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   isMetaDataId = false;
   metaData = [];
   next = 0;
-
+  urlId: any;
+  activeUrl: any;
   width = "max-width: 80%;";
   subject: Subject<any> = new Subject();
   dropDownOpen = false;
@@ -59,6 +60,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   ngAfterViewInit() {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.calculateTagsShowAble();
@@ -137,9 +139,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   checkIfAppendId() {
     if (this.fields.metaData['appendId']) {
-      let routes = this.route.url.split('/');
-      const pageId = routes[routes.length - 1];
-      this.fields.url += pageId + '&';
+      this.fields.url += this.urlId + '&';
     }
   }
 
@@ -352,6 +352,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
       this.params['start'] = this.next;
+      this.fields.url = this.fields.url.includes('$urlId') ? this.fields.url.replace('$urlId', this.urlId) : this.fields.url;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
           if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {

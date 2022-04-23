@@ -1,247 +1,227 @@
 import { Injectable } from '@angular/core';
 import { ApiService } from './api.service';
-import { DataShareService } from './dataShare.service';
-import { UtilsService } from './utils.service';
+import { forkJoin, Observable, of } from 'rxjs';
+import { defaultIfEmpty, switchMap, catchError } from 'rxjs/operators';
 
 @Injectable({
     providedIn: 'root'
 })
 export class CreativesService {
-    constructor(
-        private dataShare: DataShareService,
-        private utilService: UtilsService,
-        private service: ApiService
-    ) { }
+    errorFiles = 0;
 
-    // Submission data for creatives
-    handleSubmissionForCreatives(formData, urlId, file, creativeId) {
-        let submissionData = { ...formData };
+    constructor(private service: ApiService) { }
 
-        submissionData['campaignAdTarget'] = Number(urlId);
+    submitCreatives(files: any[], adserver: string, config: any): [Observable<any>, number] {
+        let observableBatch: Observable<any>[] = [];
 
-        // Delete eventId and URL
-        delete submissionData['eventId'];
-        delete submissionData['url'];
+        if (adserver == 'Repository') {
+            for (let file of files) {
+                let submitConfig = config['submit']['add'];
+                let trackerObservableBatch: Observable<any>[] = [];
 
-        Object.keys(submissionData).forEach(key => {
-            if (Array.isArray(submissionData[key]) && key !== 'trackers') {
-                submissionData[key] = submissionData[key].map(item => item.id);
-            }
-        })
-
-        switch (submissionData['type']) {
-            case 'Standard':
-                submissionData['type'] = 'standard';
-                break;
-            case 'Third-Party Ad':
-                submissionData['type'] = 'thirdparty';
-                break;
-            case 'Placeholder':
-                submissionData['type'] = 'spotPlaceholder';
-                break;
-        }
-
-        let adData = {
-            name: submissionData['name'],
-            enabled: submissionData['enabled'] ? submissionData['enabled'] : false,
-            vpDevices: submissionData['vpDevices'] ? submissionData['vpDevices'] : [],
-            campaignAdTarget: submissionData['campaignAdTarget'],
-            adOptions: submissionData['adOptions'] ? submissionData['adOptions'] : [],
-            adFormat: submissionData['adFormat'] ? submissionData['adFormat'].id : [],
-        }
-
-        //Step 1 : Create the Ad
-        if (formData['adID']) {
-            this.service.patchAd(adData, formData['adID']).toPromise().then(result => {
-                submissionData['omsAd'] = result['id'];
-                submissionData['trackers'] = [];
-
-                // Step 2 : Create the trackers needed.
-                for (let tracker of formData['trackers']) {
-                    let obj = {
-                        event: tracker['eventId']['id'],
-                        url: tracker['url'],
-                        omsAd: submissionData['omsAd']
-                    }
-                    if (tracker['id']) {
-                        this.service.patchVPOMSAdTracker(obj, tracker['id']).toPromise().then(result => {
-                            submissionData['trackers'] = [...submissionData['trackers'], result.id];
-                        }).catch(error => {
-                            return false;
-                        })
-                    } else {
-                        this.service.createVPOMSAdTracker(obj).toPromise().then(result => {
-                            submissionData['trackers'].push(result.id);
-                        }).catch(error => {
-                            return false;
-                        })
+                if (file?.trackers?.length) {
+                    for (let tracker of file.trackers) {
+                        let trackerData = this.setData(tracker, submitConfig['tracker']);
+                        trackerObservableBatch.push(this.setApi(tracker['id'], submitConfig['tracker']['url'], trackerData));
                     }
                 }
 
-                // Step 3 : Create the creative
-                if (submissionData['type'] === 'standard') {
-                    // Step 3.2 : Create the creatives
-                    let creativeData = {
-                        clickDestinationUri: submissionData['clickDestinationUri'],
-                        omsAd: submissionData['omsAd'],
-                        asset: submissionData['asset']['id'],
-                        type: submissionData['type'],
-                        insertionPoint: submissionData['insertionPoint']
-                    };
-                    this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.utilService.setToast("Creative updated successfully", 'success');
-                        this.reloadPageAndTab();
-                    }).catch(error => {
-                        this.utilService.setToast("Creative could not be updated", 'error');
-                        this.reloadPageAndTab();
-                        return false;
-                    })
-                } else if (submissionData['type'] === 'thirdparty') {
-                    // Step 3.1 : Prep the data for third-party 
-                    let creativeData = {
-                        vastUri: submissionData['vastUri'],
-                        omsAd: submissionData['omsAd'],
-                        type: submissionData['type'],
-                        clickDestinationUri: submissionData['clickDestinationUri'],
-                        insertionPoint: submissionData['insertionPoint'],
-                        vpaidStrict: submissionData['vpaidStrict'] ? submissionData['vpaidStrict'] : false,
-                        vpaidCountdown: submissionData['vpaidCountdown'] ? submissionData['vpaidCountdown'] : false
-                    };
-                    this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.utilService.setToast("Creative updated successfully", 'success');
-                        this.reloadPageAndTab();
-                    }).catch(error => {
-                        this.utilService.setToast("Creative could not be updated", 'error');
-                        this.reloadPageAndTab();
-                        return false;
-                    })
-                } else {
-                    // Step 3.1 : Prep the data for placeholder
-                    let creativeData = {
-                        omsAd: submissionData['omsAd'],
-                        type: submissionData['type'],
-                        clickDestinationUri: submissionData['clickDestinationUri'],
-                        insertionPoint: submissionData['insertionPoint']
-                    };
-                    this.service.patchVPCreative(creativeData, creativeId).toPromise().then(result => {
-                        this.utilService.setToast("Creative updated successfully", 'success');
-                        this.reloadPageAndTab();
-                    }).catch(error => {
-                        this.utilService.setToast("Creative could not be updated", 'error');
-                        this.reloadPageAndTab();
-                        return false;
-                    })
-                }
-            }).catch(error => {
-                return false;
-            })
-        } else {
-            this.service.createAd(adData).toPromise().then(result => {
-                submissionData['omsAd'] = result['id'];
-                submissionData['trackers'] = [];
+                observableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([]), switchMap(result => {
+                    let creativeData = this.setData(file, submitConfig['creative'], result);
 
-                // Step 2 : Create the trackers needed.
-                formData['trackers'].forEach(tracker => {
-                    let obj = {
-                        event: tracker['eventId']['id'],
-                        url: tracker['url'],
-                        omsAd: submissionData['omsAd']
+                    if (!submitConfig['file']['types'].includes(file.type.key) || file.file?.id) {
+                        return this.setApi(file['id'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                     }
-                    this.service.createVPOMSAdTracker(obj).toPromise().then(result => {
-                        submissionData['trackers'].push(result.id);
-                    }).catch(error => {
-                        return false;
-                    })
-                })
 
-                // Step 3 : Create the creative
-                if (submissionData['type'] === 'standard') {
                     let form = new FormData();
-                    let creativeData = {
-                        clickDestinationUri: submissionData['clickDestinationUri'],
-                        omsAd: submissionData['omsAd'],
-                        asset: submissionData['asset'] ? submissionData['asset']['id'] : null,
-                        type: submissionData['type'],
-                        insertionPoint: submissionData['insertionPoint']
-                    };
-                    // Step 3.1 : Create the creative asset (if standard)
-                    if (file.file) {
-                        form.append('creativeFile', file.file, submissionData['name']);
-                        this.service.createVPAsset(form).toPromise().then(result => {
-                            creativeData['asset'] = result['id'];
-                            // Step 3.2 : Create the creatives
-                            this.service.createVPCreative(creativeData).toPromise().then(result => {
-                                this.utilService.setToast('Creative created successfully', 'success');
-                                this.reloadPageAndTab();
-                            }).catch(error => {
-                                this.utilService.setToast('Creative could not be created', 'error');
-                                this.reloadPageAndTab();
-                                return false;
-                            })
-                        })
-                    } else {
-                        // If creative already exists, update that creative with ad ID
-                        this.service.createVPCreative(creativeData).toPromise().then(result => {
-                            this.utilService.setToast("Creative created successfully", 'success');
-                            this.reloadPageAndTab();
-                        }).catch(error => {
-                            this.utilService.setToast("Creative could not be created", 'error');
-                            this.reloadPageAndTab();
-                            return false;
-                        })
+                    form.append(submitConfig['file']['submitKey'], file.file);
+                    return this.setApi('', submitConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
+                        creativeData[submitConfig['file']['key']] = result['id'];
+                        return this.setApi(file['id'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                    }));
+                })));
+            } 
+        } else if (adserver == 'Invidi') {
+            for (let file of files) {
+                let submitConfig = config['submit']['add'];
+                let importCreateObservableBatch: Observable<any>[] = [];
+                let adData = this.setData(file, submitConfig['ad']);
+                importCreateObservableBatch.push(this.setApi(file['id'], submitConfig['ad']['url'], adData).pipe(catchError(error => this.error(error)), switchMap(result => {
+                    let trackerObservableBatch: Observable<any>[] = [];
+                    if (file?.trackers?.length) {
+                        for (let tracker of file.trackers) {
+                            let trackerData = this.setData(tracker, submitConfig['tracker'], result);
+                            trackerObservableBatch.push(this.setApi(tracker['id'], submitConfig['tracker']['url'], trackerData));
+                        }
                     }
-                } else if (submissionData['type'] === 'thirdparty') {
-                    // Step 3.1 : Prep the data for third-party 
-                    let creativeData = {
-                        vastUri: submissionData['vastUri'],
-                        omsAd: submissionData['omsAd'],
-                        type: submissionData['type'],
-                        clickDestinationUri: submissionData['clickDestinationUri'],
-                        insertionPoint: submissionData['insertionPoint'],
-                        vpaidStrict: submissionData['vpaidStrict'] ? submissionData['vpaidStrict'] : false,
-                        vpaidCountdown: submissionData['vpaidCountdown'] ? submissionData['vpaidCountdown'] : false
-                    };
-                    this.service.createVPCreative(creativeData).toPromise().then(result => {
-                        this.utilService.setToast("Creative created successfully", 'success');
-                        this.reloadPageAndTab();
-                    }).catch(error => {
-                        this.utilService.setToast("Creative could not be created", 'error');
-                        this.reloadPageAndTab();
-                        return false;
-                    })
-                } else {
-                    // Step 3.1 : Prep the data for placeholder 
-                    let creativeData = {
-                        omsAd: submissionData['omsAd'],
-                        type: submissionData['type'],
-                        clickDestinationUri: submissionData['clickDestinationUri'],
-                        insertionPoint: submissionData['insertionPoint']
-                    };
-                    this.service.createVPCreative(creativeData).toPromise().then(result => {
-                        this.utilService.setToast("Creative created successfully", 'success');
-                        this.reloadPageAndTab();
-                    }).catch(error => {
-                        this.utilService.setToast("Creative could not be created", 'error');
-                        this.reloadPageAndTab();
-                        return false;
-                    })
+                    let nextObservableBatch: Observable<any>[] = [];
+                    nextObservableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([])));
+                    let creativeData = this.setData(file, submitConfig['creative'], result);
+                    Object.assign(creativeData, this.setData(file, submitConfig['creative']['typeData'][file.type.key]));
+
+                    if (!submitConfig['file']['types'].includes(file.type.key) || file.file?.id) {
+                        nextObservableBatch.push(this.setApi(file['creativeId'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error))));
+                        return forkJoin(nextObservableBatch);
+                    }
+
+                    let form = new FormData();
+                    form.append(submitConfig['file']['submitKey'], file.file, file.file.name);
+                    nextObservableBatch.push(this.setApi('', submitConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
+                        creativeData[submitConfig['file']['key']] = result['id'];
+                        return this.setApi(file['creativeId'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                    })));
+
+                    return forkJoin(nextObservableBatch);
+                })));
+
+                if (!file['isImport'] && !file['id']) {
+                    let flowBackConfig = config['submit']['flowBack'];
+                    let trackerObservableBatch: Observable<any>[] = [];
+    
+                    if (file?.trackers?.length) {
+                        for (let tracker of file.trackers) {
+                            let trackerData = this.setData(tracker, flowBackConfig['tracker']);
+                            trackerObservableBatch.push(this.setApi('', flowBackConfig['tracker']['url'], trackerData));
+                        }
+                    }
+    
+                    importCreateObservableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([]), switchMap(result => {
+                        let creativeData = this.setData(file, flowBackConfig['creative'], result);
+    
+                        if (!flowBackConfig['file']['types'].includes(file.type.key)) {
+                            return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                        }
+    
+                        let form = new FormData();
+                        form.append('file', file.file);
+                        return this.setApi('', flowBackConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
+                            creativeData[flowBackConfig['file']['key']] = result['id'];
+                            return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                        }));
+                    })));
                 }
-            }).catch(error => {
-                return false;
-            })
+
+                observableBatch.push(forkJoin(importCreateObservableBatch));
+            }
+        } else if (adserver == 'DFP') {
+            for (let file of files) {
+                let submitConfig = config['submit']['add'];
+                let importCreateObservableBatch: Observable<any>[] = [];
+                let creativeData = this.setData(file, submitConfig['creative']);
+                Object.assign(creativeData, this.setData(file, submitConfig['creative']['typeData'][file.type.key]))
+                let url = submitConfig['creative']['typeData'][file.type.key]['url'];
+                let id = file[submitConfig['creative']['typeData'][file.type.key]['id']];
+                let creativeFormData = new FormData();
+
+                for (let key in creativeData) {
+                    creativeFormData.append(key, creativeData[key]);
+                }
+
+                if (!id && submitConfig['file']['types'].includes(file.type.key)) {
+                    creativeFormData.append(submitConfig['file']['key'], file.file);
+                }
+
+                importCreateObservableBatch.push(this.setApi(id, url, creativeData, true).pipe(catchError(error => this.error(error))).pipe(switchMap(result => {
+                    let adData = this.setData(file, submitConfig['ad'], result);
+                    Object.assign(adData, this.setData(file, submitConfig['ad']['typeData'][file.type.key], result));
+                    return this.setApi(file['id'], submitConfig['ad']['url'], adData);
+                })));
+
+                if (!file['isImport'] && !file['id']) {
+                    let flowBackConfig = config['submit']['flowBack'];
+                    let trackerObservableBatch: Observable<any>[] = [];
+    
+                    if (file?.trackers?.length) {
+                        for (let tracker of file.trackers) {
+                            let trackerData = this.setData(tracker, flowBackConfig['tracker']);
+                            trackerObservableBatch.push(this.setApi('', flowBackConfig['tracker']['url'], trackerData));
+                        }
+                    }
+    
+                    importCreateObservableBatch.push(forkJoin(trackerObservableBatch).pipe(defaultIfEmpty([]), switchMap(result => {
+                        let creativeData = this.setData(file, flowBackConfig['creative'], result);
+    
+                        if (!flowBackConfig['file']['types'].includes(file.type.key)) {
+                            return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                        }
+    
+                        let form = new FormData();
+                        form.append('file', file.file);
+                        return this.setApi('', flowBackConfig['file']['url'], form, true).pipe(catchError(error => this.error(error)), switchMap(result => {
+                            creativeData[flowBackConfig['file']['key']] = result['id'];
+                            return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
+                        }));
+                    })));
+                }
+    
+                observableBatch.push(forkJoin(importCreateObservableBatch));
+            }
         }
 
-        return true;
+        return [forkJoin(observableBatch), this.errorFiles];
     }
 
-    // Reload Page and Tab
-    reloadPageAndTab() {
-        this.dataShare.setTabReload('Ads');
-        // this.dataShare.toggleReloadTabCount(true);
-        this.dataShare.setPageReload(true);
+    error(error: any) {
+        this.errorFiles++;
+        return of(error);
     }
 
-    isFormInvalidBasedOnType(typeValue, file): Boolean {
-        return (typeValue == "Standard" && !file['file'] && !file['creativeFile'])? true : false;
+    setApi(id: string, url: string, data: any, formData?: boolean) {
+        let type = formData ? 'FormDataBaseURL' : 'BaseURL';
+        return id ? this.service['patch' + type](url, id, data) : this.service['post' + type](url, data);
+    }
+
+    setData(data: any, format: any, response?: any) {
+        let returnData = {};
+
+        if (format) {
+            let keys = Object.keys(format['data']);
+
+            for (let i = 0; i < keys.length; i++) {
+                this.setEachValue(returnData, data, format, keys[i], response);
+            }
+
+            if (response && format['includeTrackers']) {
+                returnData['trackers'] = response.filter((tracker: any) => tracker.id).map((tracker: any) => tracker.id);
+            }
+        }
+
+        return returnData;
+    }
+
+    setEachValue(returnData: any, data: any, format: any, newKey: string, response: any) {
+        let key = format['data'][newKey];
+        let responseKeys: Array<string> = format['responseKeys'];
+        let valueKeys: Array<string> = format['valueKeys'];
+        let idFromArray: Array<string> = format['idFromArray'];
+
+        if (typeof key == 'string' && key.includes('__')) {
+            let keys = key.split('__');
+            if (data[keys[0]]) {
+                keys.forEach(element => {
+                    returnData[newKey] = returnData[newKey] ? (returnData[newKey][element] ? returnData[newKey][element] : returnData[newKey]) : data[element];
+                });
+            }
+        } else {
+            if (valueKeys && valueKeys.includes(newKey)) {
+                if (Array.isArray(key)) {
+                    returnData[newKey] = [...key];
+                } else {
+                    returnData[newKey] = key;
+                }
+            } else if (responseKeys && responseKeys.includes(newKey)) {
+                if (response && response[key] !== undefined) {
+                    returnData[newKey] = response[key];
+                }
+            } else {
+                if (data[key] !== undefined) {
+                    if (idFromArray && idFromArray.includes(newKey)) {
+                        returnData[newKey] = data[key].map((el: any) => el.id);
+                    } else {
+                        returnData[newKey] = data[key];
+                    }
+                }
+            }
+        }
     }
 }
