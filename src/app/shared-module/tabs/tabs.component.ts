@@ -366,7 +366,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getTabCountFuncs(element, totalTabs, index) {
-    if (this.id && !element.countEndPoint.includes(this.id)) {
+    if (this.id &&  element.countEndPoint && !element.countEndPoint.includes(this.id)) {
       element.id = this.id;
       element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
     }

@@ -16,13 +16,13 @@
     </div>
 </div>
 <div class="col-12 pt-2">
-    <app-tabs [pageName]="pageName" (changeActiveTab)="setTab($event)" [darkBackground]="false"></app-tabs>
+    <app-tabs [pageName]="pageName" [id]="data.id" (changeActiveTab)="setTab($event)" [darkBackground]="false"></app-tabs>
     <hr class="mt-auto">
 </div>
 <div *ngIf="activeTab == 'Permissions'">
     <!-- Top header form -->
 <div class="d-flex flex-column" *ngIf="loaded && data">
-    <div class="row ml-4 mr-4 p-0 align-items-center">
+    <div class="row ml-4 mr-4 p-0 align-items-center" *ngIf="permission=='admin'">
         <div class="col-9 p-0">
         <app-common-form [formName]="data.formName" [column]="true" [reset]="resetVal" [submit]="submit" (processedValues)="onSubmit($event)"
             [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
@@ -46,12 +46,71 @@
         <div class="sbh-10 mt-2 text-uppercase ts6 sg-color px-0">
             Existing user and groups
          </div>
-        <app-tabs [pageName]="'permission_datatable'" (searchText)="search($event)" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="permissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
+        <app-tabs [pageName]="permissionDataTable" (searchText)="search($event)" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="permissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
     </div>
 </div>
 </div>
-<div *ngIf="activeTab == 'permission_history'">
-    <!-- <div class="ml-4 mr-4" *ngIf="loaded" id="tabs">
-        <app-tabs [pageName]="'permission_change_history'" [darkBackground]="false" [externalData]="historyLog" [minHeight]="'320px'" [limit]="8"></app-tabs>
-    </div> -->
-</div>
+<div *ngIf="activeTab=='permission_history'" class="pl-4 pr-4 permissions">
+    <ng-container *ngIf="historyLog.length>0">
+        <accordion *ngFor="let data of historyLog; let i = index;">
+            <accordion-group [isOpen]="isAccordianStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">
+                <div accordion-heading>
+                    <div class="row d-flex justify-content-between mx-0">
+                        <div class="text-nowrap px-0 d-color t-12 mb-1">{{ data.history_date | formatTimeDifference }}
+                        </div>
+                        <span class="float-right pull-right mx-0">
+                            {{data.history_reason}}
+                          <span
+                                [ngClass]="isAccordianStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+                        </span>
+                    </div>
+                    <div class="row d-flex justify-content-between mx-0">
+                        <div class="text-nowrap px-0 sg-color t-10 mb-1">By {{ data.history_user }}
+                        </div>
+                        <span class="float-right pull-right t-10 mx-0 mr-3 sg-color">
+                            <!-- {{ data.orgType }} -->
+                        </span>
+                    </div>
+                </div>
+                <span *ngIf="data && isAccordianStateOpen[i]">
+                        <div class="pt-3 template" *ngIf="data?.fields?.data?.new" >
+                            <div>
+                                <div class="sbh-10 mb-2 text-uppercase ts6 sg-color px-0">Users</div>
+                                <ng-container  *ngFor="let perm of data.fields.data.new.data.users | keyvalue">
+                                    <div *ngIf="perm.value.length>0" class="d-flex flex-row pb-3">
+                                        <div class="col-3 pl-0 t-10 l-color text-uppercase">
+                                            {{ perm.key }}
+                                        </div>
+                                        <div class="col pl-0 t-12 d-color text-justify">
+                                            <span *ngFor="let user of perm.value;let l=last;">
+                                                {{user.name}}<span *ngIf="perm.value.length>1 && !l">,</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                            </div>
+                            <div>
+                                <div class="sbh-10 mb-2 text-uppercase ts6 sg-color px-0">Groups</div>
+                                <ng-container *ngFor="let perm of data.fields.data.new.data.groups | keyvalue">
+                                    <div *ngIf="perm.value.length>0" class="d-flex flex-row pb-3">
+                                        <div class="col-3 pl-0 t-10 l-color text-uppercase">
+                                            {{ perm.key }}
+                                        </div>
+                                        <div class="col pl-0 t-12 d-color text-justify">
+                                            <span *ngFor="let user of perm.value;let l=last;">
+                                                {{user.name}}<span *ngIf="perm.value.length>1 && !l">,</span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </ng-container>
+                            </div>
+                            
+                        </div>
+                </span>
+            </accordion-group>
+            <hr>
+        </accordion>
+    </ng-container>
+    <div *ngIf="historyLog.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
+        History To Be Displayed</div>
+</div> 

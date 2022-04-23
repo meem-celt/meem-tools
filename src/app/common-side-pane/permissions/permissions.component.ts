@@ -16,6 +16,7 @@ export class PermissionsComponent implements OnInit {
   @Output() public closePane = new EventEmitter<boolean>();
   pageDetails: any;
   pageName: string='permissions';
+  permissionDataTable: string;
   formName: string;
   activeTab: string;
   submit = 0;
@@ -25,12 +26,17 @@ export class PermissionsComponent implements OnInit {
   drillDownOptions = [];
   dropDownOptions = [];
   originalData = [];
+  historyLog = [];
+  accordianLoaded = {};
+  isAccordianStateOpen = {};
   selectedUserDrilldown: any;
   selectedGroupDrilldown: any;
+  permission: string;
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
-    private textFilter: FilterPipe,) { }
+    private textFilter: FilterPipe,
+    private dataShare: DataShareService) { }
 
   ngOnInit() {
     if (this.data) {
@@ -44,8 +50,12 @@ export class PermissionsComponent implements OnInit {
       this.getPermissions();
       this.getData();
     }
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = permission;
+      this.permissionDataTable = this.permission=='view' ?  'permission_view_only' : 'permission_datatable';
+    })
   }
-
+  
   changeDrilldown(event, type) {
     type=='users' ? this.selectedUserDrilldown = event : this.selectedGroupDrilldown = event;
   }
@@ -145,6 +155,7 @@ export class PermissionsComponent implements OnInit {
     this.service.postBaseURL(url, postData).subscribe(result => {
       if (result) {
         this.utilService.setToast("Permissions Updated successfully", 'success');
+        this.getData();
         this.getPermissions();
       }
     });
@@ -161,13 +172,22 @@ export class PermissionsComponent implements OnInit {
   }
 
   getData() {
-    // let url="core/lead/7750/custom_history/?history_type=permission&fields=user,Action,type,previous,to";
-    // this.service.getBaseURL(url).subscribe(result => {
-    //   this.loaded = true;
-    //   this.dataShare.setLoaderState({ loading: false });
-    // }, (error => {
-    //   this.dataShare.setLoaderState({ loading: false });
-    // }))
+    let url = this.utilService.getUrlBasedOnContentType(this.data.type) + this.data.id + '/custom_history/?history_type=permission';
+    this.service.getBaseURL(url).subscribe(result => {
+      this.loaded = true;
+      this.historyLog = result['changelog'];
+    }, (error => {
+    }))
+  }
+
+  toggleChevron(isOpen: boolean, i: number) {
+    this.isAccordianStateOpen[i] = isOpen;
+    if (isOpen) {
+      this.accordianLoaded[i] = true;
+      setTimeout(() => {
+        this.accordianLoaded[i] = false;
+      }, 500);
+    }
   }
 
   getConcatenatedValues(arr: any[]) {

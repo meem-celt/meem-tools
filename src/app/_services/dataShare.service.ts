@@ -66,6 +66,7 @@ export class DataShareService {
     private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
+    private permission = new BehaviorSubject<string>('');
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -601,5 +602,13 @@ export class DataShareService {
 
     getHistoryPaneDetails() {
         return this.historyPaneDetails.asObservable();
+    }
+    
+    setPermission(state) {
+        this.permission.next(state);
+    }
+
+    getPermission() {
+        return this.permission.asObservable();
     }
 }
