@@ -862,7 +862,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getEndActionUrl(): string {
-    const url = this.tableApiURL.split('?')[0];
+    let url = this.tableApiURL.split('?')[0];
+    if(this.dataTableMeta && this.dataTableMeta['coreDataURL']) {
+      url = this.dataTableMeta['coreDataURL']
+    }
     return url;
   }
 
@@ -989,11 +992,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   onActivate(event) {
-    if((this.ctrlBtnHeld || this.middleBtnClick) && event.type == 'click' && event.cellIndex != 0) {
-      this.middleBtnClick = this.middleBtnClick? false: this.middleBtnClick;
-      window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url +this.dataTableConfig?.detailPageUrl + event.row[this.rowAction.id_selector]);
-    
-    } else if (event.type == 'click' && event.cellIndex != 0) {      
+    if ((this.ctrlBtnHeld || this.middleBtnClick) && event.type == 'click' && event.cellIndex != 0 && this.dataTableConfig?.detailPageUrl) {
+      this.middleBtnClick = this.middleBtnClick ? false : this.middleBtnClick;
+      window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + this.dataTableConfig?.detailPageUrl + event.row[this.rowAction.id_selector]);
+
+    } else if (event.type == 'click' && event.cellIndex != 0) {
       if (this.rowAction) {
         switch (this.rowAction.controlType) {
           case (DatatableConfig.LINK):
@@ -1179,10 +1182,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       event.target.click();
     }
   }
-  
+
   onTableContextMenu(event) {
-    if(this.dataTableConfig?.['rightClickDropdownOptions'] 
-        && this.dataTableConfig?.['rightClickDropdownOptions'].length) {
+    if (this.dataTableConfig?.['rightClickDropdownOptions']
+      && this.dataTableConfig?.['rightClickDropdownOptions'].length) {
       event['event'].preventDefault();
       const rightClickData = {
         'data': event?.content,
@@ -1198,21 +1201,27 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     const rowData = event.data;
     const id = event.data[this.rowAction.id_selector];
     const detailPageUrl = this.dataTableConfig?.detailPageUrl;
+
+    let addButtonId = this.dataTableConfig?.rowAction?.key;
+    if (addButtonId.charAt(addButtonId.length - 1) == '/') {
+      addButtonId = addButtonId.slice(0, -1);
+    }
+
     switch (event.option.type) {
 
       case "edit":
-        if (['Meeting', 'Contact'].includes(this.footerTitle) && id) {
+        if (['Meeting', 'Contact', 'Master Agencies'].includes(this.footerTitle) && id) {
           this.dataShare.toggleEditPaneFromDTState({
             'id': id,
             'key': this.rowAction.key, 'isOpened': true
           });
         } else {
-          this.formUtilService.setCreateEditForm(id, this.dataTableConfig?.rowAction?.key);
+          this.formUtilService.setCreateEditForm(id, addButtonId);
         }
         break;
 
       case DatatableConfig.DUPLICATE:
-        this.formUtilService.setDuplicateEntityForm(this.dataTableConfig?.rowAction?.key, id);
+        this.formUtilService.setDuplicateEntityForm(addButtonId, id);
         break;
 
       case DatatableConfig.DELETE:
@@ -1231,8 +1240,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       case "copyName":
         const fieldName = event.option?.meta?.copyFieldName;
+        const snackbarFieldName = event.option?.meta?.snackbarFieldName || "name";
         navigator.clipboard.writeText(rowData[fieldName]);
-        this.utilService.setToast(this.footerTitle + ' ' + fieldName + ' copied', 'success');
+        this.utilService.setToast(this.footerTitle + ' ' + snackbarFieldName + ' copied', 'success');
         break;
 
       case "copyLink":
@@ -1241,7 +1251,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "viewApprovals":
-        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'page': event.option?.meta?.pageName , 'tab': 'approvalPane'});
+        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'page': event.option?.meta?.pageName, 'tab': 'approvalPane' });
         break;
 
       case "viewHistory":
