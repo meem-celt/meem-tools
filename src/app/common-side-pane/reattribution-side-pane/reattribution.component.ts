@@ -32,6 +32,7 @@ export class ReattributionComponent {
   initialChange: boolean = true;
   prevChange: any = {};
   readOnly: boolean = true;
+  permission: string;
   constructor(public utilService: UtilsService,
     private api: ApiService,
     public dataShare: DataShareService,
@@ -43,6 +44,9 @@ export class ReattributionComponent {
       this.pageName = this.utilService.appendURLEntity('attributions_');
       this.setRouterConfig(this.data.page);
     }
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = permission;
+    })
   }
 
   getLineItemAttributions() {

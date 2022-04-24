@@ -90,7 +90,7 @@ export class ProposalDetailComponent implements OnInit {
 
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,lead__id,lead__name,proposalOptions,widget_data,content_type_id,content_type_name';
+        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,lead__id,lead__name,proposalOptions,widget_data,content_type_id,content_type_name,current_user_permission';
         params['depth'] = 2;
         this.dataSubscription = this.service.getProposal(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
@@ -101,7 +101,8 @@ export class ProposalDetailComponent implements OnInit {
                     'filterKey': 'id', 'iconHTML': 
                     '<span class="icon3-proposal ic-24 w-color"><span class="path1"></span><span class="path2"></span><span class="path3"></span><span class="path4"></span></span>'
                 });
-                this.breadcrumbService.addBreadcrumb({ type: 'Proposal Detail', label: this.data.name, url: this.router.url })
+                this.breadcrumbService.addBreadcrumb({ type: 'Proposal Detail', label: this.data.name, url: this.router.url });
+                (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
             }, 500);
         });
     }

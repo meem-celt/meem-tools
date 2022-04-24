@@ -22,6 +22,7 @@ export class TopHalfActionComponent implements OnInit {
   topHalfActions= [];
   currentPageDetails: any;
   user_allowed_to_reattribute: boolean = false;
+  permission: string;
   constructor(
     private router: Router,
     private dataShare: DataShareService,
@@ -38,7 +39,7 @@ export class TopHalfActionComponent implements OnInit {
         let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
         if (config) {
           this.icons = config;
-
+          
           this.icons.forEach(async (icon, index) => {
             let disabled = false;
         
@@ -59,6 +60,9 @@ export class TopHalfActionComponent implements OnInit {
         }
       }
     });
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = permission;
+    })
     this.getTopHalfActions();
     this.getCurrentPageDetails();
   }

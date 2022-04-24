@@ -116,7 +116,7 @@
 </div>
 <div class="d-flex justify-content-end mt-0 pt-3 pb-4 px-4 mb-0 loadingAnim recon-button" *ngIf="reconOptionsFormLoad">
   <button type="reset" class="btn btn-md pr-3" style="min-height: 40px;" (click)="onCancel()">Cancel</button>
-  <button type="submit" [disabled]="!formJoin.touched" style="min-height: 40px;"
+  <button type="submit" [disabled]="!formJoin.touched && (permission=='edit' || permission == 'admin')" style="min-height: 40px;"
     class="btn btn-primary btn-md sbh-14" (click)="onSubmit()">Save
     Changes</button>
 </div>

@@ -1,11 +1,7 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
-import { DatePipe } from '@angular/common';
 import { UtilsService } from 'src/app/_services/utils.service';
 ​
 @Component({
@@ -43,14 +39,12 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   quantity: number;
   dropDown: boolean = false;
   selectedOption: string;
+  permission: string;
   maximumFractionDigits: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private datePipe: FormatDatePipe,
-    private timePipe: FormatTimePipe,
     private util: UtilsService
     ) { }
 
@@ -78,6 +72,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     this.preferences.getPreferences().subscribe(result => {
       this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
     });
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = permission;
+    })
   }
 
 

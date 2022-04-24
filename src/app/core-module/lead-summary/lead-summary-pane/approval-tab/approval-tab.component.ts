@@ -27,7 +27,7 @@ export class ApprovalTabComponent implements OnInit {
   title: string;
   buttonConfig: any;
   approverAction;
-
+  permission: string;
   constructor(private apiService: ApiService,
     private dataShare: DataShareService,
     private utilService: UtilsService) { }
@@ -45,6 +45,9 @@ export class ApprovalTabComponent implements OnInit {
       this.getApprovalStatus(this.leadId);
     });
     this.getTabConfig();
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = permission;
+    })
   }
 
   getTabConfig() {

@@ -35,7 +35,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   style: any;
   initialLoad: boolean = true;
   disabled = false;
-
+  permission: string;
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router,
     private dataShare: DataShareService,
@@ -67,6 +67,9 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.disabled = this.fields.metaData.disableByDefault;
       }
     }
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = 'view';
+    })
   }
 
   getFormGroup() {

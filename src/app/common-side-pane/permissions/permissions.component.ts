@@ -22,16 +22,21 @@ export class PermissionsComponent implements OnInit {
   submit = 0;
   resetVal = 0;
   loaded: boolean = false;
-  permissionData = [];
+  directPermissionData = [];
+  inheritedPermissionData = [];
   drillDownOptions = [];
   dropDownOptions = [];
-  originalData = [];
+  originalDirectData = [];
+  originalInheritedData = [];
   historyLog = [];
   accordianLoaded = {};
   isAccordianStateOpen = {};
   selectedUserDrilldown: any;
   selectedGroupDrilldown: any;
   permission: string;
+  directData: boolean = false;
+  inheritedData: boolean = false;
+  formLoad: boolean = false;
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
@@ -79,32 +84,44 @@ export class PermissionsComponent implements OnInit {
   }
   
   getPermissions() {
-    let data = [];
     let url = this.utilService.getUrlBasedOnContentType(this.data.type) + this.data.id + '/get_all_permissions/';
     this.service.getBaseURL(url).subscribe(result => {
-      let obj;
+      let self, inherited;
       if (result.hasOwnProperty('Self')) {
-        obj = Object.assign({}, result.Self);
-      } else if (result.hasOwnProperty('Inherited')) {
-        obj = result.Inherited;
-      }
-      if (Array.isArray(obj) && obj.length > 0) {
-        delete obj[0].entity;
-        obj = obj[0];
-      }
-      if (typeof obj == 'object' && Object.keys(obj).length > 0) {
-        Object.keys(obj).forEach(permissionType => {
-          Object.keys(obj[permissionType]).forEach(key => {
-            if (obj[permissionType][key].length > 0) {
-              obj[permissionType][key].map(ele => {
-                data.push({ ...ele, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: Utility.convertStrToHexColorCode(ele.name), dropDownOptions: this.dropDownOptions });
-              })
-            }
-          })
-        });
-        this.permissionData = data;
+        self = Object.assign({}, result.Self);
+        if (typeof self == 'object' && Object.keys(self).length > 0) {
+        this.directPermissionData = this.assignPermission(self);
+        this.originalDirectData = this.directPermissionData;
+        this.directData = true;
+        }
+      } 
+      if (result.hasOwnProperty('Inherited')) {
+        inherited = Object.assign({}, result.Inherited[0]);
+        let inheritedFrom = Object.assign({},inherited.entity)
+        delete inherited.entity;
+        if (typeof inherited == 'object' && Object.keys(inherited).length > 0) {
+        this.inheritedPermissionData = this.assignPermission(inherited,inheritedFrom);
+        this.originalInheritedData = this.inheritedPermissionData;
+        this.inheritedData = true;
+        }
       }
     })
+  }
+
+  assignPermission(permission: any, inheritedFrom?: string) {
+    let data = [];
+    Object.keys(permission).forEach(permissionType => {
+      Object.keys(permission[permissionType]).forEach(key => {
+        if (permission[permissionType][key].length > 0) {
+          permission[permissionType][key].map(ele => {
+            let id = ele.hasOwnProperty('group_id') ? ele.group_id : ele.id;
+            delete ele.id;
+            data.push({ ...ele, id: id,inheritedFrom: inheritedFrom, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: Utility.convertStrToHexColorCode(ele.name), dropDownOptions: this.dropDownOptions });
+          })
+        }
+      })
+    });
+    return data;
   }
 
   onSubmit(event) {
@@ -130,7 +147,8 @@ export class PermissionsComponent implements OnInit {
 
   dropDownActionEmitter(event) {
     let changed_data = event.rowData.map(ele => { ele.permission = event.selectedOption; return ele; });
-    let current_data = this.permissionData;
+    let current_data = this.directPermissionData; 
+    // = this.permissionData
     let permission_data = {
       users: [{ ids: [], perm: 'view' }, { ids: [], perm: 'edit' }, { ids: [], perm: 'admin' }],
       groups: [{ ids: [], perm: 'view' }, { ids: [], perm: 'edit' }, { ids: [], perm: 'admin' }]
@@ -161,13 +179,21 @@ export class PermissionsComponent implements OnInit {
     });
   }
 
-  search(event){
-    if (event == " " || !event) {
-      this.permissionData = this.originalData;
+  search(event,type){
+    if (type == 'inherited') {
+      if (event == " " || !event) {
+        this.inheritedPermissionData = this.originalInheritedData;
+      } else {
+        let filterSearchData = this.textFilter.transform(this.inheritedPermissionData, event);
+        this.inheritedPermissionData = filterSearchData[0] !== -1 ? filterSearchData : [];
+      }
     } else {
-      this.originalData = this.permissionData;
-      let filterSearchData = this.textFilter.transform(this.permissionData, event);
-      this.permissionData = filterSearchData[0] !== -1 ? filterSearchData : [];
+      if (event == " " || !event) {
+        this.directPermissionData = this.originalDirectData;
+      } else {
+        let filterSearchData = this.textFilter.transform(this.directPermissionData, event);
+        this.directPermissionData = filterSearchData[0] !== -1 ? filterSearchData : [];
+      }
     }
   }
 
@@ -198,6 +224,10 @@ export class PermissionsComponent implements OnInit {
     this.resetVal +=1;
   } 
 
+  formLoaded(event) {
+    this.formLoad = event;
+  }
+  
   setTab(event) {
     this.activeTab = event.name;
   }

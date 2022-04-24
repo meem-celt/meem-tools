@@ -103,6 +103,7 @@ export class CampaignDetailComponent implements OnInit {
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
+            (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
             this.adServer = result['adServer'] && result['adServer'][0];
             this.campaignTargetingData = result;
             this.loaded = true;

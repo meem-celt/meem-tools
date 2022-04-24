@@ -24,10 +24,10 @@
 <div class="d-flex flex-column" *ngIf="loaded && data">
     <div class="row ml-4 mr-4 p-0 align-items-center" *ngIf="permission=='admin'">
         <div class="col-9 p-0">
-        <app-common-form [formName]="data.formName" [column]="true" [reset]="resetVal" [submit]="submit" (processedValues)="onSubmit($event)"
+        <app-common-form [formName]="data.formName" (formLoaded)="formLoaded($event)" [column]="true" [reset]="resetVal" [submit]="submit" (processedValues)="onSubmit($event)"
             [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
         </div>
-        <div class="col-3 d-flex flex-column justify-content-end p-0">
+        <div class="col-3 d-flex flex-column justify-content-end p-0" *ngIf="formLoad">
             <span class="mb-5 mt-1">
             <app-drilldown-toggle *appPageComponentAction="'programmaticDashboard'" [pane]="true" [dropdownOptions]="drillDownOptions" [defaultOption]="selectedUserDrilldown"
                 (optionChanged)="changeDrilldown($event,'users')"></app-drilldown-toggle>
@@ -37,16 +37,23 @@
                 (optionChanged)="changeDrilldown($event,'groups')"></app-drilldown-toggle>
             </span>
         </div>
-        <div class="d-flex justify-content-start">
+        <div class="d-flex justify-content-start" *ngIf="formLoad">
             <button type="button" (click)="submitVal()" class="btn btn-primary btn-md sbh-14"> Save </button>
         </div>
     </div>
-    
-    <div class="ml-4 mr-4" *ngIf="loaded" id="tabs">
-        <div class="sbh-10 mt-2 text-uppercase ts6 sg-color px-0">
-            Existing user and groups
-         </div>
-        <app-tabs [pageName]="permissionDataTable" (searchText)="search($event)" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="permissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
+    <div [ngClass]="inheritedData && directData ? 'permission-dt' : '' ">
+        <div class="ml-4 mr-4" *ngIf="loaded && directData" id="tabs">
+            <div class="sbh-10 mt-2 text-uppercase ts6 sg-color px-0">
+                Existing user and groups
+            </div>
+            <app-tabs [pageName]="permissionDataTable" (searchText)="search($event,'drect')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="directPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
+        </div>
+        <div class="ml-4 mr-4" *ngIf="loaded && inheritedData" id="tabs">
+            <div class="sbh-10 mt-2 text-uppercase ts6 sg-color px-0">
+                Inherited Permissions
+            </div>
+            <app-tabs [pageName]="'permissions_inherited'" (searchText)="search($event,'inherited')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="inheritedPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
+        </div>
     </div>
 </div>
 </div>

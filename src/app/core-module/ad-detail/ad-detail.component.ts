@@ -63,6 +63,7 @@ export class AdDetailComponent implements OnInit {
         this.dataShare.setStickyHeaderTitle({
           'page': 'summary', 'icon': 'icon3-ads', 'data': this.adDetails, 'id': this.adId,
         });
+        (this.adDetails?.current_user_permission) ? this.dataShare.setPermission(this.adDetails.current_user_permission) : '';
         this.counter = '1';
         this.loaded = true;
         this.getMetaData(this.adId);

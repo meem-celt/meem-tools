@@ -62,7 +62,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   buttonTitle;
   editEntityName;
   saved = false;
-
+  permission: string;
   formValid = true;
   formFieldOrderingState: OrderingState[] = [];
   index: any;
@@ -90,6 +90,9 @@ export class SidePaneComponent implements OnInit, OnChanges {
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
     this.activityStartTime = new Date().getTime();
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = 'view';
+    })
   }
 
   ngAfterViewChecked() {

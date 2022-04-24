@@ -215,7 +215,7 @@
     </app-multi-step-progressbar>
     <div class="end-action-buttons" *ngIf="endAction">
         <ng-container *ngFor="let icon of hoverIcons">
-            <a *ngIf="!icon.hasOwnProperty('isKeyHasValue') || (icon.hasOwnProperty('isKeyHasValue') && icon['isKeyHasValue'] && contentTypeValue && contentTypeValue[icon.key])" 
+            <a *ngIf="(!icon.hasOwnProperty('isKeyHasValue') && permission=='admin') || ((icon?.isKeyHasValue && contentTypeValue && contentTypeValue[icon.key]) && permission=='admin')" 
                 [hidden]="hoverIcon && hoverIcon.hasOwnProperty(icon.action) && !hoverIcon[icon.action]"
                 (click)="actionEmitter($event, icon.action, icon.wizard)" tooltip="{{icon.name | titlecase}}" placement="top"
                 container="body"><span [ngClass]="icon.icon"></span></a>

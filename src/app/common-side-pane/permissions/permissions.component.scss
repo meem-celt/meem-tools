@@ -2,7 +2,10 @@
     min-height: 40px;
     min-width: 80px;
 }
-
+.permission-dt {
+    height: calc(100vh - 365px);
+    overflow-y: auto;
+}
 .permissions {
     overflow-y: auto;
     height: calc(100% - 108px);
