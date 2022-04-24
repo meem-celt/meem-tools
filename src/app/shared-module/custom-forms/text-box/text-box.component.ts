@@ -119,6 +119,11 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
+  enableFormOnNameMatch() {
+    this.form.setErrors(null);
+    this.form.controls[this.fields.key].setErrors(null);
+  }
+
   checkIfAlreadyExist(value?) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
@@ -127,7 +132,7 @@ export class TextBoxComponent implements AfterViewInit {
       }
       if (this.fields.metaData && this.fields.metaData.editValue) {
         if (this.fields.metaData.editValue && value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
-          this.form.controls[this.fields.key].setErrors(null);
+          this.enableFormOnNameMatch();
         } else {
           this.checkForValueAndSetErrors(value);
         }
@@ -140,7 +145,7 @@ export class TextBoxComponent implements AfterViewInit {
               if (res > 0) {
                 this.fields.metaData['editValue'] = this.fields.value;
                 if (this.form.errors && this.form.errors['customError'] === this.fields.metaData.error) {
-                  this.form.controls[this.fields.key].setErrors(null);
+                  this.enableFormOnNameMatch();
                 }
               }
             });
@@ -162,7 +167,7 @@ export class TextBoxComponent implements AfterViewInit {
           if (value < opt['min'] || value > opt['max']) {
             this.form.controls[this.fields.key].setErrors({ 'customError': opt['error'] });
           } else {
-            this.form.controls[this.fields.key].setErrors(null);
+            this.enableFormOnNameMatch();
           }
         }
       }
@@ -187,7 +192,7 @@ export class TextBoxComponent implements AfterViewInit {
           let val = localStorage.getItem(this.fields.metaData['parentInLocalStorageKey']);
           url = url + `&${this.fields.metaData['checkForExistingValueParent']}=${val}`;
         } else {
-          this.form.controls[this.fields.key].setErrors(null);
+          this.enableFormOnNameMatch();
           return;
         }
       }
@@ -199,7 +204,7 @@ export class TextBoxComponent implements AfterViewInit {
         if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
           this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
         } else {
-          this.form.controls[this.fields.key].setErrors(null);
+          this.enableFormOnNameMatch();
         }
       }, (error) => {
         this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
@@ -209,7 +214,7 @@ export class TextBoxComponent implements AfterViewInit {
 
   checkToSumUpValuesInOtherField(res) {
     if (this.fields.metaData['checkForSum']) {
-      if (this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
+      if (this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey'] && !isNaN(res)) {
         if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']]) {
           let value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
           this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(0);
@@ -218,7 +223,7 @@ export class TextBoxComponent implements AfterViewInit {
               let sum = 0;
               this.fields.metaData['lookUp']['otherLookUpKeys'].forEach(el => {
                 if (this.form.controls[el] && this.form.controls[el].value) {
-                  if (typeof (this.form.controls[el].value) === 'number') {
+                  if (!isNaN(this.form.controls[el].value)) {
                     sum = sum + Number(this.form.controls[el].value);
                   }
                 }

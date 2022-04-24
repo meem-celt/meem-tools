@@ -272,20 +272,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             url: activeTab.countEndPoint + this.userId,
             name: activeTab.name
           }
-        } else if (activeTab && activeTab['meta'] && activeTab['meta']['chartParams']) {
-          this.activeConfig = activeTab.dataConfig;
-          this.customConfig = null;
-          if (this.simulationData && activeTab['meta']['chartParams']) {
-            let passedParams = activeTab['meta']['chartParams'];
-            const params = passedParams['params'] ? passedParams['params'] : {};
-            this.service.getBaseURL(passedParams['url'] + this.urlId + '&' + this.service.toQueryParams(params)).subscribe(res => {
-              if (res && res.results && res.results[0]) {
-                this.externalData = this.utilService.setSimulationDataBydate(res.results[0], this.simulationData);
-              }
-            }, err => {
-              this.externalData = [];
-            });
-          }
         } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
@@ -323,6 +309,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
     if (dynamicTab) {
       this.selectedTabOption = activeTab;
+    }
+    
+    if(activeTab && activeTab['meta'] && activeTab['meta']['limit']) {
+      this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
     }
 
     this.dataShare.setTabChanged(true);

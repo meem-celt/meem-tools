@@ -124,7 +124,7 @@ export class MixpanelService {
   }
 
   /***************** WIDGET EVENTS **************/
-  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any) {
+  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any[]) {
     let obj = {
       'PageName': this.currentPage,
       'WidgetName': name,
@@ -132,7 +132,8 @@ export class MixpanelService {
       'LoadTime': endTime - startTime
     };
     if (globalFilter) {
-      Object.assign(obj, globalFilter);
+      globalFilter = globalFilter.map(filter => JSON.stringify(filter).replace(/"/g, "'"));
+      Object.assign(obj, { 'GlobalFilter': JSON.stringify(globalFilter).replace(/"{/g, "{").replace(/}"/g, "}") });
     }
     this.track('WidgetUpdated', obj);
   }
@@ -208,6 +209,17 @@ export class MixpanelService {
       'FailureReason': error
     };
     this.track('PushEvent', obj);
+  }
+
+  /***************** SIMULATION EVENTS **************/
+  simulationEvent(entity: string, server: string, success: boolean, id: string) {
+    let obj = {
+      'Entity': entity,
+      'AdServer': server,
+      'Success': success,
+      'SimulationID': id
+    };
+    this.track('SimulationEvent', obj);
   }
 
   /***************** MIXPANEL TRACK **************/

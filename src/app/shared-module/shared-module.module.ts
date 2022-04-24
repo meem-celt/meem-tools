@@ -177,6 +177,8 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component';
+import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
+import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -332,7 +334,9 @@ import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component'
     ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe,
-    PtpLinksComponent
+    PtpLinksComponent,
+    NgxOtpInputComponent,
+    PatternDirective
   ],
   imports: [
     CommonModule,
@@ -422,6 +426,7 @@ import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component'
     CreativesEmptyStateComponent,
     FormatDatePipe,
     FormatDatePipe,
+    NgxOtpInputComponent,
     FormatNumberCommasPipe
   ],
   providers: [
