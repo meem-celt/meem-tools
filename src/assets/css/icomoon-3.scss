@@ -25,6 +25,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon3-comment:before {
+  content: "\e903";
+}
 .icon3-link:before {
   content: "\e904";
 }
