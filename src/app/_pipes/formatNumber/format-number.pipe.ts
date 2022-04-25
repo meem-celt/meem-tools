@@ -97,7 +97,7 @@ export class FormatNumberPipe implements PipeTransform {
         }
     }
     options['currencyDisplay'] = 'code';
-    return new Intl.NumberFormat(locale, options).format(number) + " " + suffix;
+    return (new Intl.NumberFormat(locale, options).format(number)).replace(/\D00$/, '') + " " + suffix;
   }
 
 }
