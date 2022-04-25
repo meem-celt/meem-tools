@@ -42,7 +42,7 @@
     "mammoth": "^1.4.21",
     "mixpanel-browser": "^2.41.0",
     "ng-chartist": "^6.7.0",
-    "ngx-bootstrap": "^6.1.0",
+    "ngx-bootstrap": "^8.0.0",
     "ngx-doc-viewer": "^2.1.2",
     "ngx-echarts": "^8.0.1",
     "ngx-file-drop": "^13.0.0",
