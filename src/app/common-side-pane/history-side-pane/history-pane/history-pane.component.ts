@@ -56,7 +56,7 @@ export class HistoryPaneComponent {
   }
 
   enableGlobalSearch(event) {
-    if (event.hasOwnProperty('enableSearch')) {
+    if (event?.hasOwnProperty('enableSearch')) {
       this.searchShowable = event.enableSearch;
     }
   }
