@@ -998,10 +998,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.DUPLICATE):
         this.formUtilService.setDuplicateEntityForm(this.rowAction.key, id);
         break;
-      // default:
-      //   this.header="Default";
-      //   this.instructions="Default";
-      //   break;
+    }
+    if ([DatatableConfig.LEADRECON, DatatableConfig.GOALRECON, DatatableConfig.CAMPAIGNRECON].includes(event.type)) {
+      this.mixpanelHoverAction(DatatableConfig.REVENUEPANE);
+    } else {
+      this.mixpanelHoverAction(event.type);
     }
   }
 
@@ -1323,6 +1324,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.pageComponentActions = result;
     });
   }
+
+  setCustomHeight() {
+    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
+      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+    }
+    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
+      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
+    }
+  }
   
   // Functions for Mixpanel Tracking
   mixPanelDataTableUpdatedEvent() {
@@ -1333,14 +1344,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.mixpanelService.tabExpanded(this.expand);
   }
 
-  setCustomHeight() {
-    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
-      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
-      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
-    }
-    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
-      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
-    }
+  mixpanelHoverAction(action: string) {
+    this.mixpanelService.hoverActionEvent(action);
   }
 
   ngOnDestroy() {
