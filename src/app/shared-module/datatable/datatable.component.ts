@@ -1207,7 +1207,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       addButtonId = addButtonId.slice(0, -1);
     }
 
-    switch (event.option.type) {
+    switch (event.option?.actionType?.name) {
 
       case "edit":
         if (['Meeting', 'Contact', 'Master Agencies'].includes(this.footerTitle) && id) {
