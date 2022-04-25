@@ -98,7 +98,7 @@ export class FormatNumberPipe implements PipeTransform {
         }
     }
     options['currencyDisplay'] = 'code';
-    if(options && options['maximumFractionDigits']) {
+    if(options?.maximumFractionDigits) {
       decimalRegex = new RegExp('\\D' + ('0').repeat(Number(options['maximumFractionDigits'])) + '$');
     }
     return (new Intl.NumberFormat(locale, options).format(number)).replace(decimalRegex, '') + " " + suffix;
