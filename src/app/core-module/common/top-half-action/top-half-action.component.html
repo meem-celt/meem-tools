@@ -2,7 +2,7 @@
     <div class="px-0 d-flex flex-row align-items-center justify-content-end col-9">
         <div *ngFor="let icon of icons">
             <div *appPageComponentAction="icon.key" class="ml-4 action" [ngClass]="icon.disabled ? 'd-none' : 'd-block'">
-                <a (click)="!icon.disabled ? dynamicFunction(icon.key) : ''" href="Javascript:;" class="d-flex align-items-center t-12 cg-color">
+                <a (click)="!icon.disabled ? dynamicFunction(icon.key, icon.formName) : ''" href="Javascript:;" class="d-flex align-items-center t-12 cg-color">
                     <span class="ic-16 mr-2" [ngClass]="icon.icon_class"></span>
                     <span class="ml-1">{{ icon.formName }}</span>
                 </a>

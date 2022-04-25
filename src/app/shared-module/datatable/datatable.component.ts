@@ -201,6 +201,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
+      
+      // Show a column if a particular filter is set. 
+      if (this.dTMeta && this.dTMeta['urlIncludesCheck']) {
+        let url = this.service.toQueryParams(this.datatableFilterParams);
+        if (url.includes(this.dTMeta['urlIncludesCheck'])) {
+          this.dataTableId = this.dTMeta['dataTableId'];
+          this.tableConfig();
+        }
+      } 
+      if (this.dTMeta && this.dTMeta['urlDoesNotIncludeCheck']) {
+        let url = this.service.toQueryParams(this.datatableFilterParams);
+        if (!url.includes(this.dTMeta['urlDoesNotIncludeCheck'])) {
+          this.dataTableId = this.dTMeta['dataTableId'];
+          this.tableConfig();
+        }
+      }
+
       if (this.tableApiURL) {
         if(this.externalParams){
           this.datas = [];
@@ -989,6 +1006,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       //   this.instructions="Default";
       //   break;
     }
+    if ([DatatableConfig.LEADRECON, DatatableConfig.GOALRECON, DatatableConfig.CAMPAIGNRECON].includes(event.type)) {
+      this.mixpanelHoverAction(DatatableConfig.REVENUEPANE);
+    } else {
+      this.mixpanelHoverAction(event.type);
+    }
   }
 
   duplicateLead(param, config, id) {
@@ -1309,6 +1331,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.pageComponentActions = result;
     });
   }
+
+  setCustomHeight() {
+    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
+      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+    }
+    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
+      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
+    }
+  }
   
   // Functions for Mixpanel Tracking
   mixPanelDataTableUpdatedEvent() {
@@ -1319,14 +1351,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.mixpanelService.tabExpanded(this.expand);
   }
 
-  setCustomHeight() {
-    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
-      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
-      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
-    }
-    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
-      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
-    }
+  mixpanelHoverAction(action: string) {
+    this.mixpanelService.hoverActionEvent(action);
   }
 
   ngOnDestroy() {
