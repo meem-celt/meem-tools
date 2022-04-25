@@ -41,7 +41,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (!this.fields.url && this.fields.options) {
       this.options = this.fields.options;
     }
-
+    this.setValueBasedOnUrl();
     this.setInitialValueDynamically();
     this.setDefaultValue();
     this.setDefaultValueSelf();
@@ -215,7 +215,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (lookUp['param']) {
         param[lookUp['param']] = value.id;
 
-        if (this.fields.metaData['lookUp']['lookUpKeyValue'] &&
+        if (this.fields.metaData['lookUp']['lookUpKeyValue'] && this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value &&
           this.form.controls[this.fields.metaData['lookUp']['lookUpKeyValueField']].value['name'] === this.fields.metaData['lookUp']['lookUpKeyValue']) {
           this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
             if (this.fields.metaData['lookUp']['populateKey']) {
@@ -501,6 +501,27 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     Object.assign(this.params, params);
   }
 
+  setValueBasedOnUrl() {
+    if (this.fields.metaData.hasOwnProperty('setValueBasedOnUrl') && this.fields.metaData['setValueBasedOnUrl']) {
+      let urlExist = false, key;
+      Object.keys(this.fields.metaData['setValueBasedOnUrl']).forEach(ele => { if (this.route.url.includes(ele)) { urlExist = true; key = ele; } })
+      if (urlExist && this.fields.metaData && this.fields.metaData['setValueBasedOnUrl']
+        && !this.form.controls[this.fields.key].value) {
+        this.setValue(this.fields.metaData['setValueBasedOnUrl'][key], true);
+      }
+      this.disableOnUpdate();
+    }
+  }
+
+  disableOnUpdate() {
+    if (this.fields.metaData.hasOwnProperty('disabledOnUpdate') && this.fields.metaData['disabledOnUpdate'] && this.form.controls[this.fields.key].value) {
+      if (!this.form.controls[this.fields.key].disabled) {
+        this.fields.disabled = true;
+        this.form.controls[this.fields.key].disable();
+      }
+    }
+  }
+
   setValueByKey() {
     if (this.fields.metaData && this.fields.metaData['valueByKey'] && this.fields.metaData['valueFieldURL']
       && this.form.controls.hasOwnProperty(this.fields.metaData['valueByKey'])) {
@@ -512,12 +533,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (result && result.results.length > 0) {
                 const field = result.results[0][this.fields.key];
                 this.setValue(field, true);
-                if ((this.fields.metaData.hasOwnProperty('disabledOnUpdate') && this.fields.metaData['disabledOnUpdate'])) {
-                  if (!this.form.controls[this.fields.key].disabled) {
-                    this.fields.disabled = true;
-                    this.form.controls[this.fields.key].disable();
-                  }
-                }
+                this.disableOnUpdate();
               }
             });
           }
