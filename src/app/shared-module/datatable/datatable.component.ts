@@ -1226,7 +1226,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       case DatatableConfig.DELETE:
       case DatatableConfig.ARCHIVE:
-        this.showDialogBox(event.option.type, id, url);
+        this.showDialogBox(event.option?.actionType?.name, id, url);
         break;
 
       case "openInNewTab":
