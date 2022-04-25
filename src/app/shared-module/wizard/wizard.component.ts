@@ -126,7 +126,7 @@ export class WizardComponent {
       }
       this.service.getBaseURL(url).subscribe(result => {
         if (this.isDuplicateData && result && result['name']) {
-          result['name'] = result['name'].concat('_copy');
+          result['name'] = 'copy_'.concat(result['name']);
         }
         sessionStorage.setItem("wizard", JSON.stringify(result));
         sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
