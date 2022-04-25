@@ -24,12 +24,10 @@ export class CreativesModalComponent {
   urlId: string;
   files: any[];
   filteredFiles = [];
-  creativeIds = [];
   activeFileIndex: number;
   hide: boolean = false;
   tabs = ['Upload new'];
   selectedTab: string;
-  resetToMainTab: boolean = false;
   reloadSubscription: Subscription;
   creativeFileFormats: any;
   maxUploadSize: number = 0;
@@ -45,6 +43,7 @@ export class CreativesModalComponent {
   functionName: string;
   functionParam: any;
   config: any;
+  imported: Array<number> = [];
 
   constructor(
     private service: ApiService,
@@ -65,6 +64,7 @@ export class CreativesModalComponent {
       this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
         if (result) {
           this.files = null;
+          this.filteredFiles = [];
           this.changeTab('Upload new');
         }
       });
@@ -92,36 +92,38 @@ export class CreativesModalComponent {
         this.tabConfig = result[0];
         this.creativeFileFormats = this.tabConfig['meta']['creativeFileFormats'];
         this.importFileFormats = this.tabConfig['meta']['importFileFormats'];
-
-        // Ensure to keep the max upload size specified in Bytes.
         this.maxUploadSize = this.tabConfig['meta']['maxUploadSize'];
         this.config = this.tabConfig['meta'];
         this.url = this.config['load']['ad']['url'];
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
-            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead&id=' + this.urlId).subscribe(goalResult => {
-              if (goalResult?.results?.[0]?.lineItem?.lead?.advertiser && goalResult?.results?.[0]?.lineItem?.lead?.brand) {
-                this.advertiser = goalResult.results[0]['lineItem']['lead']['advertiser'];
-                this.brand = goalResult.results[0]['lineItem']['lead']['brand'];
-                if (this.adserver == 'DFP') {
-                  this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
-                    if (companyResult?.results?.length) {
-                      this.dfpCompany = companyResult.results[0].id;
-                      this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
-                        this.loadRepositoryCreatives(result.results);
-                      });
-                    } else {
-                      this.ngOnDestroy();
-                      this.utilService.setToast('Advertiser not mapped to DFP', 'error');
-                    }
-                  });
+            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative&id=' + this.urlId).subscribe(goalResult => {
+              if (goalResult?.results?.[0]) {
+                let result = goalResult.results[0];
+                this.imported = result['imported_from_creative'];
+                if (result?.lineItem?.lead?.advertiser && result.lineItem?.lead?.brand) {
+                  this.advertiser = result['lineItem']['lead']['advertiser'];
+                  this.brand = result['lineItem']['lead']['brand'];
+                  if (this.adserver == 'DFP') {
+                    this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
+                      if (companyResult?.results?.length) {
+                        this.dfpCompany = companyResult.results[0].id;
+                        this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                          this.loadRepositoryCreatives(result.results);
+                        });
+                      } else {
+                        this.ngOnDestroy();
+                        this.utilService.setToast('Advertiser not mapped to DFP', 'error');
+                      }
+                    });
+                  } else {
+                    this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                      this.loadRepositoryCreatives(result.results);
+                    });
+                  }
                 } else {
-                  this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
-                    this.loadRepositoryCreatives(result.results);
-                  });
+                  this.loadRepositoryCreatives([]);
                 }
-              } else {
-                this.loadRepositoryCreatives([]);
               }
             });
           } else if (this.isDatatable) {
@@ -243,7 +245,7 @@ export class CreativesModalComponent {
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: true });
     }
-    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files.filter(el => !el['isImport'] || el['isSelected']), this.adserver, this.config);
+    let [submitObservable, errorFiles] = this.creativesService.submitCreatives(this.files.filter(el => !el['isImport'] || el['isSelected']), this.adserver, this.config, this.imported, this.urlId);
     submitObservable.subscribe(result => {
       this.modalService.hide(12);
       let successFiles = this.files.filter(el => !el['isImport'] || el['isSelected']).length - errorFiles;
@@ -387,7 +389,7 @@ export class CreativesModalComponent {
     this.activeFileIndex = -1;
 
     setTimeout(() => {
-      if (index <= currentIndex) {
+      if (!(index == 0 && index == currentIndex) && index <= currentIndex) {
         currentIndex--;
       }
       this.activeFileIndex = currentIndex;

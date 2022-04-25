@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { ApiService } from './api.service';
-import { forkJoin, Observable, of, Subscription } from 'rxjs';
-import { defaultIfEmpty, switchMap, catchError } from 'rxjs/operators';
+import { forkJoin, Observable, of } from 'rxjs';
+import { defaultIfEmpty, switchMap, catchError, tap } from 'rxjs/operators';
 
 @Injectable({
     providedIn: 'root'
@@ -11,8 +11,9 @@ export class CreativesService {
 
     constructor(private service: ApiService) { }
 
-    submitCreatives(files: any[], adserver: string, config: any): [Observable<any>, number] {
+    submitCreatives(files: any[], adserver: string, config: any, imported: Array<number>, goal: string): [Observable<any>, number] {
         let observableBatch: Observable<any>[] = [];
+        let newImports = [...imported];
 
         if (adserver == 'Repository') {
             for (let file of files) {
@@ -78,7 +79,11 @@ export class CreativesService {
                         return this.setApi(file['creativeId'], submitConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                     })));
 
-                    return forkJoin(nextObservableBatch);
+                    return forkJoin(nextObservableBatch).pipe(tap(result => {
+                        if (file['isImport']) {
+                            newImports.push(file['importId']);
+                        }
+                    }));
                 })));
 
                 if (!file['isImport'] && !file['id']) {
@@ -105,6 +110,8 @@ export class CreativesService {
                             creativeData[flowBackConfig['file']['key']] = result['id'];
                             return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                         }));
+                    }), tap(result => {
+                        newImports.push(result['id']);
                     })));
                 }
 
@@ -135,10 +142,14 @@ export class CreativesService {
                     }
                 }
 
-                importCreateObservableBatch.push(this.setApi(id, url, creativeFormData, true).pipe(catchError(error => this.error(error))).pipe(switchMap(result => {
+                importCreateObservableBatch.push(this.setApi(id, url, creativeFormData, true).pipe(catchError(error => this.error(error)), switchMap(result => {
                     let adData = this.setData(file, submitConfig['ad'], result);
                     Object.assign(adData, this.setData(file, submitConfig['ad']['typeData'][file.type.key], result));
                     return this.setApi(file['id'], submitConfig['ad']['url'], adData);
+                }), tap(result => {
+                    if (file['isImport']) {
+                        newImports.push(file['importId']);
+                    }
                 })));
 
                 if (!file['isImport'] && !file['id']) {
@@ -165,6 +176,8 @@ export class CreativesService {
                             creativeData[flowBackConfig['file']['key']] = result['id'];
                             return this.setApi('', flowBackConfig['creative']['url'], creativeData).pipe(catchError(error => this.error(error)));
                         }));
+                    }), tap(result => {
+                        newImports.push(result['id']);
                     })));
                 }
     
@@ -172,7 +185,11 @@ export class CreativesService {
             }
         }
 
-        return [forkJoin(observableBatch), this.errorFiles];
+        return [forkJoin(observableBatch).pipe(tap(result => {
+            this.service.patchBaseURL('core/goal/', goal, {
+                imported_from_creative: newImports
+            }).subscribe();
+        })), this.errorFiles];
     }
 
     error(error: any) {
