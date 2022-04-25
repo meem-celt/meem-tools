@@ -159,12 +159,12 @@ export class ApiService {
   }
 
   getCampaignSummary(params = {}): Observable<any> {
-    return this.http.get<any>(this.config.campaignSummary + 'getCampaignState/?' + this.toQueryParams(params), { headers: this.headers });
+    return this.http.get<any>(this.config.campaign + 'getCampaignState/?' + this.toQueryParams(params), { headers: this.headers });
   }
 
   getCampaign(url = '', params = {}): Observable<any> {
     params = Object.keys(params).length > 0 ? '?'.concat(this.toQueryParams(params)) : '';
-    return this.http.get<any>(this.config.campaignSummary + url + params, { headers: this.headers });
+    return this.http.get<any>(this.config.campaign + url + params, { headers: this.headers });
   }
 
   getTypeHeadSearch(searchUrl): Observable<any> {
@@ -419,7 +419,7 @@ export class ApiService {
   }
 
   setCampaignTargetingData(data, id) {
-    return this.http.post(this.config.campaignSummary + id + '/create_or_update_targeting/', data, { headers: this.headers });
+    return this.http.post(this.config.campaign + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
   patchCampaign(data, id) {
@@ -467,7 +467,11 @@ export class ApiService {
     return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?' +this.toQueryParams(filters), params, { headers: this.headers })
   }
 
-  getFillRateMetrics(params: string): Observable<any> {
+  getFillRateMetrics(params): Observable<any> {
+    return this.http.post<any>(this.config.independentMetrics + 'metrics/', params, { headers: this.headers })
+  }
+
+  getFillRateTimestamp(params: string): Observable<any> {
     return this.http.get<any>(this.config.independentMetrics + params, { headers: this.headers })
   }
 
@@ -791,6 +795,14 @@ export class ApiService {
 
   getSalesPersonId(userId: string) {
     return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
+  }
+
+  generateLeadIONumber(leadId: string) {
+    return this.http.get<any>(this.config.lead + leadId + '/generate_lead_io_number/', { headers: new HttpHeaders() });
+  }
+
+  generateCampaignIONumber(campaignId: string) {
+    return this.http.get<any>(this.config.campaign + campaignId + '/generate_campaign_io_number/', { headers: new HttpHeaders() });
   }
   
   getDashboard(params: string) {

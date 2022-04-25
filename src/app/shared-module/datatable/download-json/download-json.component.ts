@@ -17,10 +17,9 @@ export class DownloadJSONComponent implements OnChanges {
   @Input() params: any;
   @Input() isMetrics: boolean;
   @Input() downloadUrl: String;
-  @Input() title: String;
+  @Input() title: string;
   @Input() filters;
   @Input() urlId;
-  @Input() simulationData;
   @Input() currentTab;
   @Input() externalParams: any;
   modalRef: BsModalRef;
@@ -138,28 +137,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   download() {
-    if (this.simulationData && this.downloadForm.valid && this.currentTab &&
-      this.currentTab['meta'] && this.currentTab['meta']['downloadUrl']) {
-      let params = this.currentTab['meta']['downloadUrl'];
-      this.downloadUrl = params['url'];
-      const value = this.downloadForm.value;
-      this.filters['id'] = this.urlId;
-      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-        value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe(res => {
-          this.downloadFile(res);
-          this.modalRef.hide();
-        });
-      return;
-    } else if (this.externalParams) {
-      this.externalParams['report_parameters']['download'] = true;
-      this.service.postBaseUrlCSV(this.downloadUrl, this.externalParams)
-        .subscribe((result) => {
-          this.downloadFile(result);
-        }, error => {
-          this.createForm();
-        })
-      this.cancel();
-    } else if (this.downloadForm.valid) {
+    if (this.downloadForm.valid) {
       if (!this.isMetrics) {
         if (this.urlId) {
           // get param from url 

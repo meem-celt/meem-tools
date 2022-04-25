@@ -49,7 +49,6 @@ import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
-import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
@@ -59,7 +58,6 @@ import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldow
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
-import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
@@ -70,6 +68,7 @@ import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
+import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 
 @NgModule({
   declarations: [
@@ -112,10 +111,8 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     ModalModule.forRoot(),
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
-    DialogBoxModule,
     CommonPaneModule,
     BulkWizardModule,
-    ErrorsHandlerModule,
     CoreModule,
     WizardSingleEntityModule,
     LoaderModule,
@@ -137,7 +134,8 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     TruncatePipe,
     MessagingService,
     NotificationShare,
-    PageComponentActionsService
+    PageComponentActionsService,
+    NgxOtpInputService
   ],
   bootstrap: [
     AppComponent

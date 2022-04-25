@@ -93,7 +93,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   maxColumnsShowable: number = 0;
   hiddenFields: string;
   dataTableTitle: string;
-  dataTableMeta: any = {};
 
   searchShowable: boolean = false;
   downloadAble: boolean = false;
@@ -129,6 +128,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   // Mixpanel
   startTime: number;
   endTime: number;
+  dataTableMeta: number;
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -205,6 +205,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
+      
+      // Show a column if a particular filter is set. 
+      if (this.dTMeta && this.dTMeta['urlIncludesCheck']) {
+        let url = this.service.toQueryParams(this.datatableFilterParams);
+        if (url.includes(this.dTMeta['urlIncludesCheck'])) {
+          this.dataTableId = this.dTMeta['dataTableId'];
+          this.tableConfig();
+        }
+      } 
+      if (this.dTMeta && this.dTMeta['urlDoesNotIncludeCheck']) {
+        let url = this.service.toQueryParams(this.datatableFilterParams);
+        if (!url.includes(this.dTMeta['urlDoesNotIncludeCheck'])) {
+          this.dataTableId = this.dTMeta['dataTableId'];
+          this.tableConfig();
+        }
+      }
+
       if (this.tableApiURL) {
         if(this.externalParams){
           this.datas = [];
@@ -845,6 +862,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.dataTableHeightClass = 'regularDatatable';
       document.documentElement.style.setProperty('--height', this.expand ? '800px' : '400px');
     }
+    this.setCustomHeight();
   }
 
   getEndActionUrl(): string {
@@ -989,10 +1007,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.DUPLICATE):
         this.formUtilService.setDuplicateEntityForm(this.rowAction.key, id);
         break;
-      // default:
-      //   this.header="Default";
-      //   this.instructions="Default";
-      //   break;
+    }
+    if ([DatatableConfig.LEADRECON, DatatableConfig.GOALRECON, DatatableConfig.CAMPAIGNRECON].includes(event.type)) {
+      this.mixpanelHoverAction(DatatableConfig.REVENUEPANE);
+    } else {
+      this.mixpanelHoverAction(event.type);
     }
   }
 
@@ -1175,7 +1194,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   get emptyMessage() {
     if (this.loadingIndicator && this.loaded) {
-      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding');
+      return DatatableState.getLoadingState(this.footerTitle, this.getDictCount(this.filters) === 0 ? 'Fetching' : 'Finding', this.dataTableHeightClass);
     } else if (this.rows.length == 0 && !this.loadingIndicator && this.loaded) {
       if (this.getDictCount(this.filters) === 0) {
         return DatatableState.getEmptyState(this.footerTitle, this.isCreateFromDatatable, this.isTabInSidePane);
@@ -1316,6 +1335,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.pageComponentActions = result;
     });
   }
+
+  setCustomHeight() {
+    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
+      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+    }
+    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
+      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
+    }
+  }
   
   // Functions for Mixpanel Tracking
   mixPanelDataTableUpdatedEvent() {
@@ -1324,6 +1353,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   mixpanelTabExpansion() {
     this.mixpanelService.tabExpanded(this.expand);
+  }
+
+  mixpanelHoverAction(action: string) {
+    this.mixpanelService.hoverActionEvent(action);
   }
 
   ngOnDestroy() {

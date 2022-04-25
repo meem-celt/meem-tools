@@ -40,6 +40,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   currency: string = '';
   rate: number;
   quantity: number;
+  maximumFractionDigits: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
@@ -112,6 +113,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       if(this.cellColumn?.meta?.rateLookup) {
         this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup,this.changedData[this.rowIndex]);
       }
+    }
+    if(this.cellColumn?.meta?.maximumFractionDigits) {
+      this.maximumFractionDigits = !isNaN(this.cellColumn.meta.maximumFractionDigits) ? this.cellColumn?.meta?.maximumFractionDigits : 0;
     }
   }
 
@@ -342,5 +346,23 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       let data = this.changedData[this.rowIndex];
       this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
     }
+  }
+
+  checkForTooltip(cellColumn) {
+    let tooltip = '';
+    if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
+      && cellColumn.value['lookUpColumn']['columnKey']) {
+      if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
+        tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+      } else if (Array.isArray(cellColumn.value['lookUpColumn']['columnKey'])) {
+        cellColumn.value['lookUpColumn']['columnKey'].some(tooltipKey => {
+          if (this.contentTypeValue[tooltipKey]) {
+            tooltip = this.contentTypeValue[tooltipKey];
+            return tooltip;
+          }
+        });
+      }
+    }
+    return tooltip;
   }
 }

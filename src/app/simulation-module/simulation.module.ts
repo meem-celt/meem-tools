@@ -13,6 +13,7 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SimulationDetailsComponent } from './simulation/simulation-details/simulation-details.component';
 import { SimulationTargetingComponent } from './simulation/create-simulation/simulation-targeting/simulation-targeting.component';
 import { SimulationTargetingFormComponent } from './simulation/create-simulation/simulation-targeting-form/simulation-targeting-form.component';
+import { CoreModule } from '../core-module/core.module';
 
 
 @NgModule({
@@ -25,7 +26,8 @@ import { SimulationTargetingFormComponent } from './simulation/create-simulation
     ReactiveFormsModule,
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
-    TooltipModule.forRoot()
+    TooltipModule.forRoot(),
+    CoreModule
   ]
 })
 export class SimulationModule { }

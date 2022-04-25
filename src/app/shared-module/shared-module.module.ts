@@ -178,6 +178,8 @@ import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
 import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
+import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
+import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -334,7 +336,9 @@ import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-mo
     FormatDatePipe,
     FormatNumberCommasPipe,
     BulkEditBtnComponent,
-    BulkEditModalComponent
+    BulkEditModalComponent,
+    NgxOtpInputComponent,
+    PatternDirective
   ],
   imports: [
     CommonModule,
@@ -424,6 +428,7 @@ import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-mo
     CreativesEmptyStateComponent,
     FormatDatePipe,
     FormatDatePipe,
+    NgxOtpInputComponent,
     FormatNumberCommasPipe
   ],
   providers: [

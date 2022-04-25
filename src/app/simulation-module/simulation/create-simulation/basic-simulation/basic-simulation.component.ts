@@ -8,6 +8,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-basic-simulation',
@@ -21,6 +22,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   @Input() simulationDetailsData;
   @Input() id;
   @Input() isDisableClickOnTargeting;
+  @Input() isOverallTargetingValid;
   pageName;
   filterTitle = 'Direct';
   formFields: any[];
@@ -50,6 +52,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   isAutopopulatingDataInProcess = false;
   simulationFormDataToBeSaved;
   isSubmittingTargetingDataInProcess = false;
+  isSwitchingTabInProcess = false;
+  mixPanelData = {};
 
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
@@ -60,7 +64,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     private service: ApiService,
     private fieldCS: FieldControlService,
     private cdr: ChangeDetectorRef,
-    private router: Router) {
+    private router: Router,
+    private mixpanelService: MixpanelService) {
     this.form = this.fieldCS.toFormGroup([]);
   }
 
@@ -151,6 +156,9 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         'activeWizardTab': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? this.activeWizardTab : '',
         'isTargetingComponent': this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent' ? true : false
       }
+      if(this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType !== 'targetingComponent') {
+        this.isSwitchingTabInProcess = true;
+      }
       this.targetingInfo.emit(targetingInfo);
       this.initialLoad = true;
       this.submit = false;
@@ -171,6 +179,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   saveProcessedData(data) {
     if (data) {
       if (this.isCreateEditSimulation) {
+        this.mixPanelData = {};
         if (data['dimension'] === 'Inventory') {
           data['dimension'] = data['lineItem'] ? 'LineItem' : 'Custom';
           data['goal'] = null;
@@ -178,6 +187,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           data['dimension'] = data['goal'] ? 'Goal' : 'Custom';
           data['lineItem'] = null;
         }
+        this.mixPanelData['entity'] = data['dimension'] === 'Goal' ? 'Goal Simulation' : 'Inventory Simulation';
+        this.mixPanelData['server'] = data['ad_server'];
         data['dimension'] = this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0] ? this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0]['id'] : null;
         if (data['dimension']) {
           const adServer = this.adServerData.filter(el => (el.name).toLowerCase() === (data['ad_server']).toLowerCase());
@@ -196,7 +207,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           if (data['targetingJSON']) {
             delete data['targetingJSON'];
           }
-
+          
           if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
             this.simulationFormDataToBeSaved = data;
             this.isSubmittingTargetingDataInProcess = true;
@@ -226,6 +237,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
             let forecastParams = {};
             forecastParams['targeting_dict'] = res && res['targeting_dict'] ? res['targeting_dict'] : {};
             this.service.setSimulationForecastTargeting(res.id, forecastParams).subscribe(result => { });
+            this.mixpanelWidgetEvent(true, res.id);
           }
           if (res && (res.status === 'success' || res.status === 'Success' || res.status === 'SUCCESS')) {
             this.utilService.setToasterHTML('success', 'Generating Simulation', 'Dismiss');
@@ -237,6 +249,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           this.router.navigate(['/simulation'], { state: { currentTabOnLoad: wizard['dimension'] } });
         }, err => {
           this.isCreateEditSimulation = false;
+          this.mixpanelWidgetEvent(false);
         });
       }
   }
@@ -249,6 +262,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
 
   checkIfFormValid($event) {
     this.isFormValid = $event;
+    if (this.isSwitchingTabInProcess) { this.isSwitchingTabInProcess = false; }
   }
 
   onSubmit() {
@@ -552,14 +566,45 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     this.isAutopopulatingDataInProcess = false;
     this.dataShare.setLoaderState({ loading: false });
   }
- 
+
+  setTargetingAsInvalid(isTargetingInValid) {
+    isTargetingInValid = true;
+    return isTargetingInValid;
+  }
+
   checkIfTargetingValid() {
     let isTargetingInValid = false;
     if (this.wizardData && this.wizardData[0] && this.wizardData[0]['meta']) {
       if (this.wizardData[0].meta['checkValidityForTargeting']) {
-        if (this.simulationTargetingData &&  Object.keys(this.simulationTargetingData).length === 0) {
-          isTargetingInValid = true;
-          return isTargetingInValid;
+        if (this.activeWizardTab && this.activeWizardTab.controlType && this.activeWizardTab.controlType === 'targetingComponent') {
+          if (!this.isOverallTargetingValid) {
+            return this.setTargetingAsInvalid(isTargetingInValid);
+          }
+        } else {
+          if (this.simulationTargetingData && Object.keys(this.simulationTargetingData).length === 0) {
+            return this.setTargetingAsInvalid(isTargetingInValid);
+          } else {
+            if (this.simulationTargetingData.includedTargetingPresets && this.simulationTargetingData.excludedTargetingPresets) {
+              if (this.simulationTargetingData.includedTargetingPresets.length === 0 && this.simulationTargetingData.excludedTargetingPresets.length === 0) {
+                return this.setTargetingAsInvalid(isTargetingInValid);
+              }
+            } else {
+              let isValid = false;
+              Object.keys(this.simulationTargetingData).some(key => {
+                if (key !== 'frequencyCapping' && key !== 'frequencyTargeting')
+                  Object.values(this.simulationTargetingData[key]).some(el => {
+                    if (el && (Array.isArray(el) && el.length > 0) ||
+                      (typeof (el) === 'object') && Object.values(el).length > 0) {
+                      isValid = true;
+                      return isValid;
+                    }
+                  });
+              });
+              if (!isValid) {
+                return this.setTargetingAsInvalid(isTargetingInValid);
+              }
+            }
+          }
         }
       }
     }
@@ -572,7 +617,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       if (this.currentFormConfig.meta['checkValidityForDateRange']) {
         let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
         const lookUpkey = this.currentFormConfig.meta['checkValidityForDateRange']['lookUpKey'];
-        if(lookUpkey && wizard && wizard[lookUpkey]) {
+        if (lookUpkey && wizard && wizard[lookUpkey]) {
           if (new Date().getTime() - new Date(wizard[lookUpkey]).getTime() >= 0) {
             isFormValid = true;
             return isFormValid;
@@ -583,9 +628,18 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     return isFormValid;
   }
 
+    // Function for Mixpanel Tracking
+    mixpanelWidgetEvent(isSucess, id?) {
+       if(this.mixPanelData && this.mixPanelData['entity']) {
+        this.mixpanelService.simulationEvent(this.mixPanelData['entity'], this.mixPanelData['server'], isSucess, id ? id.toString() : '');
+        this.mixPanelData = {} 
+      }
+    }
+
   ngOnDestroy() {
     if (this.changeTypeListnerSubscriber) { this.changeTypeListnerSubscriber.unsubscribe(); }
     if (this.changeDimensionListnerSubscriber) { this.changeDimensionListnerSubscriber.unsubscribe(); }
     if (this.changeServerListnerSubscriber) { this.changeServerListnerSubscriber.unsubscribe(); }
+    if (this.mixPanelData) { this.mixPanelData = {} };
   }
 } 

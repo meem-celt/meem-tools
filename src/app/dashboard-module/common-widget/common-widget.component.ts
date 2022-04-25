@@ -104,6 +104,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       if (this.globalFilter && this.globalFilter.hasOwnProperty('time') && this.globalFilter.hasOwnProperty(this.globalFilter['time']['label'] + 'Range')) {
         this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
         this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
+        this.globalFilterMixpanel = [];
         this.globalFilterMixpanel.push({ 'Time': this.globalFilter['time']['label'] });
         let rangeParam = {};
         rangeParam[this.globalFilter['time']['label'] + 'Range'] = this.globalFilter[this.globalFilter['time']['label'] + 'Range'];
