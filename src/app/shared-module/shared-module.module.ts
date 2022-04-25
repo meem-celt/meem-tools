@@ -176,6 +176,8 @@ import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/char
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
+import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
+import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
 @NgModule({
@@ -333,6 +335,8 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe,
+    BulkEditBtnComponent,
+    BulkEditModalComponent,
     NgxOtpInputComponent,
     PatternDirective
   ],
