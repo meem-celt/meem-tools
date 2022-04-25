@@ -84,7 +84,7 @@ export class HistoryPaneComponent {
       delete this.detailsData['isShowErrorLogData'];
       this.detailsData['isShowDetailsData'] = true;
     }
-    if (!currentData['content_type_id'] && currentData.hasOwnProperty('url')) {
+    if (currentData && !currentData['content_type_id'] && currentData.hasOwnProperty('url')) {
       let url = currentData['url'] + currentData['id'] + '/' + '?fields=id,content_type_id,content_type_name';
       this.service.getBaseURL(url).subscribe(result => {
         this.detailsData['content_type_id'] = result['content_type_id'];
