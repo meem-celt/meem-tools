@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -22,7 +22,7 @@ export class CreativesPreviewComponent implements OnInit {
   form: FormGroup;
   submit = 0;
 
-  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe, private preferences: PrefrencesService) { }
+  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe, private service: ApiService) { }
 
   ngOnInit(): void {
     this.acceptedFileFormats = '.';
@@ -32,10 +32,13 @@ export class CreativesPreviewComponent implements OnInit {
     this.acceptedFileFormats.slice(0, -2);
 
     // Get max file upload size, if configured. 
-    this.preferences.getPreferences().subscribe(result => {
-      const max_upload_size = result.findIndex(x => x['name'] ==="max_upload_size");
-      if(result[max_upload_size]) {
-          this.maxUploadSize = result[max_upload_size]['value'];
+    this.service.getConstants().subscribe(result => {
+      const DATA_UPLOAD_MAX_MEMORY_SIZE = result.find(el => el['DATA_UPLOAD_MAX_MEMORY_SIZE']) ? result.find(el => el['DATA_UPLOAD_MAX_MEMORY_SIZE'])['DATA_UPLOAD_MAX_MEMORY_SIZE'] : [];
+      if (DATA_UPLOAD_MAX_MEMORY_SIZE) {
+        this.maxUploadSize = DATA_UPLOAD_MAX_MEMORY_SIZE.find(item => item['id'] === 'DATA_UPLOAD_MAX_MEMORY_SIZE') ? DATA_UPLOAD_MAX_MEMORY_SIZE.find(item => item['id'] === 'DATA_UPLOAD_MAX_MEMORY_SIZE')['name'] : 0;
+        if (!this.maxUploadSize) {
+          this.maxUploadSize = 0;
+        }
       }
     });
   }
