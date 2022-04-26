@@ -367,6 +367,21 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         });
       }
+
+      if (this.fields?.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setDataFromUrl']) {
+        this.service.getBaseURL(url).subscribe(result => {
+          if (result?.results) {
+            const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
+            if(currentValue) {
+              const value = result.results.filter(el => el.id === currentValue.id);
+              if (value && value[0]) {
+                console.log("vghjnk")
+                this.setValue(value[0], false);
+              }
+            }
+          }
+        });
+      }
     }
   }
 
