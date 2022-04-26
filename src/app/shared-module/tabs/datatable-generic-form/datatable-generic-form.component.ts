@@ -70,13 +70,13 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.isReset && changes.isReset.currentValue) {
+    if (changes?.isReset?.currentValue) {
       this.resetForm();
     }
-    if (changes.isUpdate && changes.isUpdate.currentValue) {
+    if (changes?.isUpdate?.currentValue) {
       this.onSubmit();
     }
-    if (changes.activeConfig && changes.activeConfig.currentValue) {
+    if (changes?.activeConfig?.currentValue) {
       this.activeConfig = changes.activeConfig.currentValue;
       this.getActivePreset();
     }
@@ -99,11 +99,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
             const preset = presets[i];
             const presetMeta = this.activePresetType.filter(f => f.form__name === preset)[0].meta;
             if (preset) {
-              if (presetMeta && presetMeta['isCustomComponent']) {
-                this.formLoaderCounter += 1;
-              } else {
-                this.getFormConfiguration(preset);
-              }
+              presetMeta?.isCustomComponent ? this.formLoaderCounter += 1 : this.getFormConfiguration(preset);
             }
           }
         }
@@ -113,7 +109,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   onTabSelect(form_name, name) {
     const presetMeta = this.activePresetType.filter(f => f.form__name === form_name)[0].meta;
-    if (presetMeta && presetMeta['isCustomComponent']) {
+    if (presetMeta?.isCustomComponent) {
       this.isCustomComponent = true;
       this.isFormArray = false;
       this.customComponent = presetMeta['customComponent'];

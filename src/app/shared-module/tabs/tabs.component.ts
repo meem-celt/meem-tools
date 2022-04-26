@@ -291,12 +291,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
         break;
       case 'datatableGenericFormComponent':
-        if (activeTab['metaFilters'] && activeTab['metaFilters']['type'] && activeTab['metaFilters']['type'].includes('sales-brief')) {
-          if (activeTab['metaFilters']['customConfigTypes'].includes(this.leadType)) {
-            if (activeTab['metaFilters']['tabsAdditionalCheck']) {
-              this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
-            }
-          }
+        if(activeTab?.metaFilters?.type.includes('sales') && activeTab?.metaFilters?.customConfigTypes.includes(this.leadType) && activeTab?.metaFilters?.tabsAdditionalCheck) {
+          this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
         }
         break;
     }
@@ -414,7 +410,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       } else if (element.controlType === 'dataTableDocumentsGeneric') {
         element.countEndPoint = element.countEndPoint;
       } else {
-        if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['appendUserId']) {
+        if (element?.metaFilters?.type && element['metaFilters']['appendUserId']) {
           if (this.userId) {
             element.countEndPoint = element.countEndPoint;
           } else {
@@ -423,21 +419,21 @@ export class TabsComponent implements AfterViewInit, OnChanges {
               element.countEndPoint = element.countEndPoint + this.userId + '&';
             });
           }
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isGenericComponent')) {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isScreenShotComponent')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isScreenShotComponent')) {
           if (!element.countEndPoint.includes('campaign')) {
             element.countEndPoint = element.countEndPoint + 'campaign=';
           }
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isChannelsComponent')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isChannelsComponent')) {
           if (element.countEndPoint.includes('/documentsCount/')) {
             element.countEndPoint = element.countEndPoint;
           } else {
             element.countEndPoint = element.countEndPoint + '/documentsCount/';
           }
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('tickets-lead')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('tickets-lead')) {
           element.countEndPoint = element.countEndPoint;
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('sales-brief')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('sales-brief')) {
           this.loaded = true;
         } else {
           element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
@@ -457,7 +453,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         url += this.urlId;
       }
 
-      if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')
+      if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isGenericComponent')
         && element['metaFilters']['isGenericDocument']) {
         url = url.slice(0, url.length - this.urlId.length);
       }
