@@ -207,7 +207,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
-  overrideLeftPaneWidth() {
+  overrideLeftColWidth() {
     if (this.fields && this.fields.metaData && this.fields.metaData['leftColWidth']) {
       this.leftColWidth = this.fields.metaData['leftColWidth'];
     }
