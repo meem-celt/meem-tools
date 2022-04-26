@@ -305,7 +305,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
 
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
-   // event.preventDefault();
+    event.preventDefault();
   }
 
   ngOnDestroy() {
