@@ -55,7 +55,7 @@
     color: white;
     position: absolute;
     top: 50%;
-    left: calc(50% - 8px);
+    left: calc(50% - 4px);
   }
 
   .off {
@@ -63,7 +63,7 @@
     color: white;
     position: absolute;
     top: 50%;
-    left: calc(50% + 8px);
+    left: calc(50% + 4px);
   }
 
   input:checked+ .slider .on

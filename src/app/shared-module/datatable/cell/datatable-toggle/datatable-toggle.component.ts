@@ -20,13 +20,14 @@ export class DatatableToggleComponent implements AfterViewInit {
 
   ngAfterViewInit(): void {
     this.active = Boolean(this.cellValue);
+    this.setFieldTransform();
   }
 
   setFieldTransform() {
     let offsetWidth = parseInt(this.toggleRef.nativeElement.getBoundingClientRect().width);
 
     if (offsetWidth != 0) {
-      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - 24).toString().concat('px'));
+      this.toggleRef.nativeElement.style.setProperty('--toggleFieldTransformValue', (offsetWidth - 18).toString().concat('px'));
       this.width = offsetWidth;
     }
       
@@ -46,9 +47,13 @@ export class DatatableToggleComponent implements AfterViewInit {
       this.isDisabled = false;
     },500);
   }
+  
+  stopPropagation(event) {
+    event.stopPropagation();
+  }
 
   get sliderProperty() {
-    return (this.width - 25).toString().concat('px');
+    return (this.width - 18).toString().concat('px');
   }
 
 }
