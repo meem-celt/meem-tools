@@ -66,6 +66,7 @@ export class DataShareService {
     private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
     private rightClickDropdown = new Subject<boolean>();
+    private historyPaneDetails = new BehaviorSubject<{}>({});
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -601,5 +602,13 @@ export class DataShareService {
 
     getRightClickDropdown() {
         return this.rightClickDropdown.asObservable();
+    }
+
+    setHistoryPaneDetails(state) {
+        this.historyPaneDetails.next(state);
+    }
+
+    getHistoryPaneDetails() {
+        return this.historyPaneDetails.asObservable();
     }
 }
