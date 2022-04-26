@@ -362,4 +362,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
     return tooltip;
   }
+
+  openInNewTab(link) {
+    window.open(link, '_blank');
+  }
 }

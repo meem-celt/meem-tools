@@ -13,8 +13,8 @@ export class PtpLinksComponent implements AfterViewInit {
   loaded: boolean = false;
   rows = [];
   columns = [
-    { dataKey: 'label', name: 'Label', columnType: 'rawText', width: 150 },
-    { dataKey: 'url', name: 'URL', columnType: 'link', width: 400 }];
+    { dataKey: 'label', name: 'Label', columnType: 'rawText', width: 200 },
+    { dataKey: 'url', name: 'URL', columnType: 'urlLink', width: 310 }];
 
   constructor(private service: ApiService, private utils: UtilsService) { }
 
@@ -23,10 +23,10 @@ export class PtpLinksComponent implements AfterViewInit {
   }
 
   getData() {
+    this.rows = [];
     this.loaded = false;
     this.service.getPTPAccessToken(null).toPromise().then(result => {
-      const token = result['access_token'];
-      this.service.getPTPFlowPlanLinks(token).toPromise().then(result => {
+      this.service.getPTPFlowPlanLinks({'access_token' : result['access_token']}).toPromise().then(result => {
         this.formatResult(result);
       })
     }).catch(error => {
