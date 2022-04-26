@@ -468,22 +468,25 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);
             let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(currentLineItemMeta), goalMapData);
-            if (processed) {
-              value = Object.assign({}, processedData);
-            } else {
-              value = Object.assign({}, rawData);
-            }
-            if (value.hasOwnProperty('id')) {
-              delete value['id'];
-            }
-            if (value.hasOwnProperty('name')) {
-              delete value['name'];
-            }
-            value = Object.assign(extraData, value);
-            const goal = this.validation.formValidataion(value, processed, this.getExtraFields(value));
-            if (goal) {
-              temp.push(goal);
-            }
+            const metric_data = async () => await this.getAdMetricsData(rawData, processedData, wizardData['server'][i].id);
+            metric_data().then(res => {
+              if (processed) {
+                value = Object.assign({}, processedData);
+              } else {
+                value = Object.assign({}, rawData);
+              }
+              if (value.hasOwnProperty('id')) {
+                delete value['id'];
+              }
+              if (value.hasOwnProperty('name')) {
+                delete value['name'];
+              }
+              value = Object.assign(extraData, value);
+              const goal = this.validation.formValidataion(value, processed, this.getExtraFields(value));
+              if (goal) {
+                temp.push(goal);
+              }
+            });
           }
         }
       }
@@ -523,5 +526,30 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       }
     })
     return data;
+  }
+
+  async getAdMetricsData(rawData, processedData, adServer) {
+    // get ad_metric_data data using url ,then replace it with mapped goal_metric's id. 
+    if(this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData')) {
+      const lookUpKey = this.tabConfig['meta']['checkForAdMetricData']['lookUpKey'];
+      const getMetricDataUrl = this.tabConfig['meta']['checkForAdMetricData']['getMetricDataUrl'];
+      if(lookUpKey && rawData.hasOwnProperty(lookUpKey) && processedData.hasOwnProperty(lookUpKey) && adServer) {
+        const value = processedData[lookUpKey];
+        await this.api.getBaseURL(getMetricDataUrl + adServer).toPromise().then(res => {
+          if(res && res.results) {
+            const newValue = res.results.filter(el => el.id === value);
+            if(newValue && newValue[0] && newValue[0].hasOwnProperty("id")) {
+                rawData[lookUpKey] = newValue[0];
+                return rawData;
+            }
+          }
+        }, err => {
+          return rawData;
+        });
+      }
+
+    }
+
+    return rawData;
   }
 }

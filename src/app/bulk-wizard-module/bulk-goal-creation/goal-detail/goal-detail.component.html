@@ -31,8 +31,7 @@
             [targetingData]="getDataAdserver()['targetingJSON']" 
             [submitTrigger]="submit"
             (targetingDataChange)="submitForm($event)"
-            (processedTargetingDataChange)="saveProcessedData($event)"
-            (formLoad)="onTargetingLoad($event)">
+            (processedTargetingDataChange)="saveProcessedData($event)">
         </app-targeting>
 </div>
 
