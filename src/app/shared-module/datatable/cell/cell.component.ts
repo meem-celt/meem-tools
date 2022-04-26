@@ -348,6 +348,10 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
+  handleToggleEvent(event) {
+    console.log(event, 'abcd');
+  }
+
   checkForTooltip(cellColumn) {
     let tooltip = '';
     if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'

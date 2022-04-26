@@ -177,6 +177,9 @@
             {{ cellValue ? (cellValue.toLowerCase() | titlecase) : '-' }}</span>
         </div>
     </span>
+    <span *ngIf="cellColumn.columnType==='datatableToggle'" [ngClass]="endAction ? 'end-date' : ''">
+        <datatable-toggle [cellValue]="cellValue" (valueChanged)="handleToggleEvent($event)"></datatable-toggle>
+    </span>
     <app-multi-step-progressbar *ngIf="cellColumn.columnType==='multi-step-progressbar'"
         [ngClass]="endAction ? 'end-date' : ''" class="cell-status" [cellValue]="cellValue">
     </app-multi-step-progressbar>

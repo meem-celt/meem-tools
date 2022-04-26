@@ -1,0 +1,83 @@
+@import 'voiro-color';
+
+.switch {
+    position: relative;
+    display: inline-block;
+    height: 24px;
+  }
+  
+  .switch input {display:none;}
+  
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: $light-gray;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+  
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+  
+  input:checked + .slider {
+    background-color: $live-green;
+  }
+  
+  input:focus + .slider {
+    box-shadow: 0 0 1px $live-green;
+  }
+  
+  input:checked + .slider:before {
+    -webkit-transform: translateX(var(--toggleFieldTransformValue));
+    -ms-transform: translateX(var(--toggleFieldTransformValue));
+    transform: translateX(var(--toggleFieldTransformValue));
+  }
+  
+  /*------ ADDED CSS ---------*/
+  
+  .on {
+    display: none;
+    transform: translate(-50%,-50%);
+    color: white;
+    position: absolute;
+    top: 50%;
+    left: calc(50% - 8px);
+  }
+
+  .off {
+    transform: translate(-50%,-50%);
+    color: white;
+    position: absolute;
+    top: 50%;
+    left: calc(50% + 8px);
+  }
+
+  input:checked+ .slider .on
+  {display: block;}
+  
+  input:checked + .slider .off
+  {display: none;}
+  
+  /*--------- END --------*/
+  
+  /* Rounded sliders */
+  .slider.round {
+    border-radius: 34px;
+  }
+  
+  .slider.round:before {
+    border-radius: 50%;
+}
