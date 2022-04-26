@@ -53,15 +53,16 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   leadType: any;
   resetGoal = 0;
   existingEntityBulkOperationType = "";
+  adMetricData = {};
 
   constructor(private api: ApiService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
     private mixpanelService: MixpanelService,
-    private dataShare: DataShareService) { 
-      this.dataShare.setLoaderState({ loading: true });
-      this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
-    }
+    private dataShare: DataShareService) {
+    this.dataShare.setLoaderState({ loading: true });
+    this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
+  }
 
   ngOnInit() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
@@ -139,7 +140,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       'depth': 1,
       'noPagination': true
     }
-    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';  
+    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';
     this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
       // this.goalDefaultDFP.forEach(el => {
@@ -152,7 +153,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   loadExistingData(leadID) {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    
+    if (data && data['server'] && Array.isArray(data['server'])) {
+      data['server'].forEach(server => {
+        this.getAdMetricsData(server);
+      });
+    }
     this.overridePageTitle(data['leadType']['name']);
     this.overrideType(data['leadType']['name']);
     this.overrideURL(data['leadType']['name']);
@@ -160,7 +165,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     let extraParams = {};
     if (data && data.hasOwnProperty('existingEntityBulkOperation')) {
       if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'merge') {
-        extraParams['merge_targeting'] = true; 
+        extraParams['merge_targeting'] = true;
         this.existingEntityBulkOperationType = "merge";
       } else if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'replace') {
         extraParams['replace_targeting'] = true;
@@ -168,9 +173,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       }
     }
     this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe(result => {
-      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
-            && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
-            this.firstLoad(result, data['leadType']['name'], data, processedData);
+      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')
+        && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
+        this.firstLoad(result, data['leadType']['name'], data, processedData);
       } else {
         this.loadData();
       }
@@ -468,25 +473,23 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);
             let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(currentLineItemMeta), goalMapData);
-            const metric_data = async () => await this.getAdMetricsData(rawData, processedData, wizardData['server'][i].id);
-            metric_data().then(res => {
-              if (processed) {
-                value = Object.assign({}, processedData);
-              } else {
-                value = Object.assign({}, rawData);
-              }
-              if (value.hasOwnProperty('id')) {
-                delete value['id'];
-              }
-              if (value.hasOwnProperty('name')) {
-                delete value['name'];
-              }
-              value = Object.assign(extraData, value);
-              const goal = this.validation.formValidataion(value, processed, this.getExtraFields(value));
-              if (goal) {
-                temp.push(goal);
-              }
-            });
+            this.setAdMetricsData(rawData, processedData, wizardData['server'][i]);
+            if (processed) {
+              value = Object.assign({}, processedData);
+            } else {
+              value = Object.assign({}, rawData);
+            }
+            if (value.hasOwnProperty('id')) {
+              delete value['id'];
+            }
+            if (value.hasOwnProperty('name')) {
+              delete value['name'];
+            }
+            value = Object.assign(extraData, value);
+            const goal = this.validation.formValidataion(value, processed, this.getExtraFields(value));
+            if (goal) {
+              temp.push(goal);
+            }
           }
         }
       }
@@ -528,28 +531,30 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return data;
   }
 
-  async getAdMetricsData(rawData, processedData, adServer) {
-    // get ad_metric_data data using url ,then replace it with mapped goal_metric's id. 
-    if(this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData')) {
-      const lookUpKey = this.tabConfig['meta']['checkForAdMetricData']['lookUpKey'];
+  getAdMetricsData(server) {
+    if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData') &&
+      server && server.hasOwnProperty("id") && server.hasOwnProperty("name")) {
       const getMetricDataUrl = this.tabConfig['meta']['checkForAdMetricData']['getMetricDataUrl'];
-      if(lookUpKey && rawData.hasOwnProperty(lookUpKey) && processedData.hasOwnProperty(lookUpKey) && adServer) {
-        const value = processedData[lookUpKey];
-        await this.api.getBaseURL(getMetricDataUrl + adServer).toPromise().then(res => {
-          if(res && res.results) {
-            const newValue = res.results.filter(el => el.id === value);
-            if(newValue && newValue[0] && newValue[0].hasOwnProperty("id")) {
-                rawData[lookUpKey] = newValue[0];
-                return rawData;
-            }
-          }
-        }, err => {
-          return rawData;
-        });
-      }
-
+      this.api.getBaseURL(getMetricDataUrl + server['id']).subscribe(res => {
+        if (res?.results) {
+          this.adMetricData[server['name']] = res.results;
+        }
+      });
     }
+  }
 
-    return rawData;
+  setAdMetricsData(rawData, processedData, adServer) {
+    // get ad_metric_data data using url ,then replace it with mapped goal_metric's id. 
+    if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData')) {
+      const lookUpKey = this.tabConfig['meta']['checkForAdMetricData']['lookUpKey'];
+      if (lookUpKey && rawData.hasOwnProperty(lookUpKey) && processedData.hasOwnProperty(lookUpKey) && adServer?.id && adServer?.name
+        && this.adMetricData && this.adMetricData[adServer.name]) {
+        const value = processedData[lookUpKey];
+        const newValue = this.adMetricData[adServer.name].filter(el => el.id === value);
+        if (newValue && newValue[0] && newValue[0].hasOwnProperty("id")) {
+          rawData[lookUpKey] = newValue[0];
+        }
+      }
+    }
   }
 }
