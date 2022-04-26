@@ -13,8 +13,8 @@
     <span *ngIf="cellColumn.columnType==='currency'"
         tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}" placement="top"
         container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style':
-        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (cellValue &&
-        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} | formatCurrency: currency }}</span>
+        'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (maximumFractionDigits
+        ? maximumFractionDigits : 0)} }}</span>
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
     cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
         [ngClass]="endAction ? 'end-date' : ''">{{
@@ -48,7 +48,7 @@
         tooltip="{{ rate | formatNumberCommas : {'type':'currency', 'currency': currency} }} / {{ quantity | formatNumberCommas : {'type':'number'} }}"
         placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{ rate | formatNumber: "":{'style':
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits':
-        maximumFractionDigits} | formatCurrency: currency }} / {{ quantity | numberFormat }}</span>
+        maximumFractionDigits} }} / {{ quantity | numberFormat }}</span>
     <span *ngIf="cellColumn.columnType==='datetime'" [ngClass]="endAction ? 'end-date' : ''">
         <div>{{ cellValue | timeFormat | date: "dd MMM '''yy"}}</div>
         <div class="t-10 l-color">{{ cellValue | timeFormat | date: "hh:mm:aa" }}</div>
@@ -163,8 +163,9 @@
         <div class="d-flex flex-row align-items-center">
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['showValueColumn']"
                 [ngClass]="endAction ? 'end-date' : ''">{{
-                contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | numberFormat |
-                formatCurrency) : '-' }}</span>
+                contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | formatNumber: "":{'style':
+                'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (maximumFractionDigits
+                ? maximumFractionDigits : 0)} ) : '-' }}</span>
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
             cellColumn.value['lookUpColumn']['columnType'] === 'rawText'">&nbsp;({{
                 contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']].toFixed(2) }}%)</span>
