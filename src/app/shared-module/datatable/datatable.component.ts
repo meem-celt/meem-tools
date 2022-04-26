@@ -19,6 +19,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { environment } from 'src/environments/environment';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-datatable',
@@ -1263,9 +1264,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "viewHistory":
+        debugger
+        this.showHistoryPane("changeHistory", event, addButtonId, id);
         break;
 
       case "comments":
+        this.showHistoryPane("commentsPane", event, addButtonId, id);
         break;
 
       case "reconcileRevenue":
@@ -1279,6 +1283,61 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case "manageAttributions":
         //This feature will be integrated in future as it is currently in development.
         break;
+    }
+  }
+
+  showHistoryPane(paneType, event, addButtonId, id) {
+    this.pageConfig.getButtonConfig(paneType).subscribe(async result => {
+      let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == addButtonId)));
+      if (config && config.type) {
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': '/' + this.dataTableConfig?.detailPageUrl + id, 
+          config: config, paneType: 'HistoryPane', globalName: (paneType == "commentsPane"? "Comments": "Change history") });
+        
+        let name;
+        const type = this.getRouteTypes(config['meta']?.routeTypes);
+        switch(this.footerTitle) {
+          case 'Meeting':
+            name = format(new Date(event.data?.meetingDateTime), 'dd LLL yy') + ', ' +event.data?.meetingType?.name + ', ' + event.data?.salesPerson?.name;
+            break;
+          case 'Ticket':
+            name = event.data.display_entity_name;
+            break;
+          default:
+            name = event?.data?.name
+        }
+        const data = {
+          breadCrumb: [{ id: id, name: name, type: type}],
+          disablePane: true,
+          globalName: "Change history",
+          id: id,
+          isOpened: "true",
+          name: name,
+          tab: config['meta']?.detailTab,
+          type: type,
+          fromDatatable: true
+        }
+        setTimeout(() => {
+          this.dataShare.setHistoryPaneDetails(data);
+        }, 200);
+      }
+    })
+  }
+
+  getRouteTypes(routeTypes) {
+    if(routeTypes && Array.isArray(routeTypes)) {
+      let detailPageUrl = this.dataTableConfig?.detailPageUrl;
+      if (detailPageUrl.charAt(detailPageUrl.length - 1) == '/') {
+        detailPageUrl = detailPageUrl.slice(0, -1);
+      }
+      detailPageUrl = detailPageUrl.split("/")[1]
+
+      if (['Meeting', 'Contact', 'Master Agencies'].includes(this.footerTitle)) {
+        detailPageUrl = this.footerTitle;
+      }
+      const routeType = routeTypes.filter(type => type.key == detailPageUrl);
+      if(routeType && routeType.length) {
+        return routeType[0]['type'];
+      }
     }
   }
 
