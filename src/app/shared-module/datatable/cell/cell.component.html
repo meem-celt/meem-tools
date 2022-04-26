@@ -3,7 +3,7 @@
     <span *ngIf="cellColumn.columnType==='rawText'" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue }}</span>
     <div *ngIf="cellColumn.columnType === 'urlLink'" [ngClass]="endAction ? 'end-date' : ''" class="d-flex flex-row">
         <span (click)="openInNewTab(cellValue)" appEllipses [showTooltip]="false" style="max-width: 200px" class="t-12 cursor pb-color mr-2">{{ cellValue }}</span>
-        <span (click)="openInNewTab(cellValue)" class="icon2-recon ic-12 pb-color cursor"></span>
+        <span (click)="openInNewTab(cellValue)" class="icon3-link ic-12 pb-color cursor"></span>
     </div>
     <span *ngIf="cellColumn.columnType==='percentage'"
         tooltip="{{ cellValue | formatNumberCommas : {'type':'percentage'} }}" placement="top" container="body"
