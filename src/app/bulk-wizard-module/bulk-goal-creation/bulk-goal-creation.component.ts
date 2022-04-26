@@ -59,10 +59,10 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
     private mixpanelService: MixpanelService,
-    private dataShare: DataShareService) {
-    this.dataShare.setLoaderState({ loading: true });
-    this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
-  }
+    private dataShare: DataShareService) { 
+      this.dataShare.setLoaderState({ loading: true });
+      this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
+    }
 
   ngOnInit() {
     const data = JSON.parse(sessionStorage.getItem("wizard"));
@@ -140,7 +140,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       'depth': 1,
       'noPagination': true
     }
-    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp';
+    const defaultsDFPAPI = this.bulkOperationType === 'goal' ? 'campaignAdTargetDefaultsDFP' : 'proposal_lineitem_defaults_dfp'; 
     this.api.getBaseURL(`core/${defaultsDFPAPI}/?`.concat(this.api.toQueryParams(params))).subscribe(result => {
       this.goalDefaultDFP = result;
       // this.goalDefaultDFP.forEach(el => {
@@ -165,7 +165,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     let extraParams = {};
     if (data && data.hasOwnProperty('existingEntityBulkOperation')) {
       if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'merge') {
-        extraParams['merge_targeting'] = true;
+        extraParams['merge_targeting'] = true; 
         this.existingEntityBulkOperationType = "merge";
       } else if (data['existingEntityBulkOperation'].toString().toLowerCase() === 'replace') {
         extraParams['replace_targeting'] = true;
@@ -173,9 +173,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       }
     }
     this.api.getBaseURL(eval(this.existingBulkOperationURL) + '?' + this.api.toQueryParams(extraParams)).subscribe(result => {
-      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed')
-        && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
-        this.firstLoad(result, data['leadType']['name'], data, processedData);
+      if (result && result.hasOwnProperty('raw') && result.hasOwnProperty('processed') 
+            && Array.isArray(result['raw']) && result['raw'].length > 0  && Array.isArray(result['processed']) && result['processed'].length > 0) {
+            this.firstLoad(result, data['leadType']['name'], data, processedData);
       } else {
         this.loadData();
       }
