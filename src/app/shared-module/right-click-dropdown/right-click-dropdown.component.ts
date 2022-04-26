@@ -43,9 +43,8 @@ export class RightClickDropdownComponent {
     this.data = data['data'];
     data['event'].preventDefault()
     this.options = data['dropdownOptions'];
-    this.left = data['event'].x;
-    this.top = data['event'].y;
     this.processData()
+    this.getXYCordinates(data);
     this.dropdown.show();
   }
 
@@ -67,5 +66,18 @@ export class RightClickDropdownComponent {
     }
 
     this.options = sortedOption;
+  }
+
+  getXYCordinates(data: any){
+    this.left = data['event'].x;
+    this.top = data['event'].y;
+
+    const screenHeight = window.innerHeight;
+    const totalDropdownHeight = (this.options.length * 32) + 16;
+
+    //If the dropdown goes below visible screen, then push it up
+    if(this.top + totalDropdownHeight > screenHeight) {
+      this.top -= totalDropdownHeight;
+    }
   }
 }
