@@ -41,7 +41,9 @@
                     </div>
                 </div>
                 <div class="btn-group" dropdown *ngIf="presetShowDropDown">
-                    <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle">
+                    <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
+                            aria-controls="dropdown-animated">
+                            {{ tabName }} <span class="caret"></span>
                     </button>
                     <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
                         role="menu" aria-labelledby="button-animated">
