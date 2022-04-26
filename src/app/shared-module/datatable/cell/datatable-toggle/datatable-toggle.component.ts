@@ -1,7 +1,7 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 
 @Component({
-  selector: 'datatable-field',
+  selector: 'datatable-toggle',
   templateUrl: './datatable-toggle.component.html',
   styleUrls: ['./datatable-toggle.component.scss']
 })
@@ -38,10 +38,12 @@ export class DatatableToggleComponent implements AfterViewInit {
   }
 
   change(event) {
+    event.stopPropagation();
     this.isDisabled = true;
+    this.active = !this.active;
+    this.valueChanged.emit(this.active);
     setTimeout(()=>{
       this.isDisabled = false;
-      this.valueChanged.emit(event);
     },500);
   }
 
