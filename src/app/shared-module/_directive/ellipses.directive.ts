@@ -6,7 +6,8 @@ import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, A
 export class EllipsesDirective implements AfterViewInit {
   @Input() appEllipses: string;
   @Input() placement: string;
-  @Input() showTooltip: boolean = true;
+  @Input() hideTooltip: boolean = false;
+  showTooltip: boolean = true;
   tooltip: HTMLElement;
   offset = 10;
   text:string;
@@ -53,7 +54,7 @@ export class EllipsesDirective implements AfterViewInit {
   }
 
   @HostListener('mouseenter') onMouseEnter() {
-    if (!this.tooltip && this.truncatedText && this.showTooltip) { this.show(); }
+    if (!this.tooltip && this.truncatedText && this.showTooltip && !this.hideTooltip) { this.show(); }
   }
 
   @HostListener('mouseleave') onMouseLeave() {
