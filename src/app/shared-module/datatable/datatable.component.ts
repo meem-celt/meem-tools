@@ -1308,7 +1308,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         const data = {
           breadCrumb: [{ id: id, name: name, type: type}],
           disablePane: true,
-          globalName: "Change history",
+          content_type_id: event?.data?.content_type_id,
+          content_type_name: event?.data?.content_type_name,
+          globalName: (paneType == "commentsPane"? "Comments": "Change history"),
           id: id,
           isOpened: "true",
           name: name,
