@@ -353,6 +353,7 @@ export class LoginComponent implements OnInit {
 
   getClientLogo() {
     this.service.getBaseURL('core/base/').subscribe(result => {
+      localStorage.setItem("base_data", JSON.stringify(result));
       this.mfaEnabled = result?.enable_two_factor_authentication || false;
       if (result && result.hasOwnProperty('client_logo') && result.hasOwnProperty('client_id')) {
         this.client = result;

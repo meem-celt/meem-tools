@@ -15,11 +15,16 @@ export class MixpanelService {
   tabName: string;
   tabExpand: boolean;
   dataTableFilter: string;
+  mixpanelEnabled = false;
 
   constructor() { }
 
   initializeMixPanel() {
-    mixpanel.init(environment.mixpanelToken);
+    const base_data = JSON.parse(localStorage.getItem("base_data"));
+    if (base_data && base_data.hasOwnProperty('mixpanel') && base_data['mixpanel']) {
+      this.mixpanelEnabled = true;
+      mixpanel.init(base_data['mixpanel']);
+    }
   }
 
   addSuperProperties() {
@@ -224,6 +229,8 @@ export class MixpanelService {
 
   /***************** MIXPANEL TRACK **************/
   track(name: string, obj: {}) {
-    mixpanel.track(name, { ...this.superProperties, ...obj });
+    if (this.mixpanelEnabled) {
+      mixpanel.track(name, { ...this.superProperties, ...obj });
+    }
   }
 }
