@@ -53,7 +53,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   leadType: any;
   resetGoal = 0;
   existingEntityBulkOperationType = "";
-  adMetricData = {};
+  adMetricData = [];
 
   constructor(private api: ApiService,
     private utilService: UtilsService,
@@ -155,9 +155,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
     if (data && data['server'] && Array.isArray(data['server'])) {
-      data['server'].forEach(server => {
-        this.getAdMetricsData(server);
-      });
+      this.getAdMetricsData(data['server'].map(server => server.id).join());
     }
     this.overridePageTitle(data['leadType']['name']);
     this.overrideType(data['leadType']['name']);
@@ -533,27 +531,30 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   getAdMetricsData(server) {
-    if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData') &&
-      server && server.hasOwnProperty("id") && server.hasOwnProperty("name")) {
-      const getMetricDataUrl = this.tabConfig['meta']['checkForAdMetricData']['getMetricDataUrl'];
-      this.api.getBaseURL(getMetricDataUrl + server['id']).subscribe(res => {
-        if (res?.results) {
-          this.adMetricData[server['name']] = res.results;
-        }
-      });
-    }
+      if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData') && server) {
+        const getMetricDataUrl = this.tabConfig['meta']['checkForAdMetricData']['getMetricDataUrl'];
+        this.api.getBaseURL(getMetricDataUrl + server).subscribe(res => {
+          if (res?.results) {
+            this.adMetricData = res.results;
+          }
+        });
+      }
   }
 
   setAdMetricsData(rawData, processedData, adServer) {
     // get ad_metric_data data using url ,then replace it with mapped goal_metric's id. 
     if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData')) {
       const lookUpKey = this.tabConfig['meta']['checkForAdMetricData']['lookUpKey'];
+      const serverKey = this.tabConfig['meta']['checkForAdMetricData']['serverKey'] ? this.tabConfig['meta']['checkForAdMetricData']['serverKey'] : 'id';
       if (lookUpKey && rawData.hasOwnProperty(lookUpKey) && processedData.hasOwnProperty(lookUpKey) && adServer?.id && adServer?.name
         && this.adMetricData && this.adMetricData[adServer.name]) {
         const value = processedData[lookUpKey];
-        const newValue = this.adMetricData[adServer.name].filter(el => el.id === value);
+        const newValue = this.adMetricData.filter(el => el.id === value);
         if (newValue && newValue[0] && newValue[0].hasOwnProperty("id")) {
-          rawData[lookUpKey] = newValue[0];
+          const serverIndex = newValue[0] && newValue[0].server ? newValue[0].server.findIndex(el => adServer.id === el[serverKey]) : -1;
+          if(serverIndex > -1) {
+            rawData[lookUpKey] = newValue[0];
+          }
         }
       }
     }
