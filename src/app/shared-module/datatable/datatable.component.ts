@@ -1003,7 +1003,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   onActivate(event) {
     if ((this.ctrlBtnHeld || this.middleBtnClick) && event.type == 'click' && event.cellIndex != 0 && this.dataTableConfig?.detailPageUrl) {
       this.middleBtnClick = this.middleBtnClick ? false : this.middleBtnClick;
-      window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + this.dataTableConfig?.detailPageUrl + event.row[this.rowAction.id_selector]);
+      
+      let detailPageUrl = this.dataTableConfig?.detailPageUrl;
+      if(this.footerTitle == "Commitment") {
+        detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
+      }
+      window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + detailPageUrl + event.row[this.rowAction.id_selector]);
 
     } else if (event.type == 'click' && event.cellIndex != 0) {
       if (this.rowAction) {
@@ -1209,7 +1214,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     const url = this.getEndActionUrl();
     const rowData = event.data;
     const id = event.data[this.rowAction.id_selector];
-    const detailPageUrl = this.dataTableConfig?.detailPageUrl;
+    let detailPageUrl = this.dataTableConfig?.detailPageUrl;
+    if(this.footerTitle == "Commitment") {
+      detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
+    }
 
     let addButtonId = this.dataTableConfig?.rowAction?.key;
     if (addButtonId.charAt(addButtonId.length - 1) == '/') {
@@ -1264,7 +1272,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "viewHistory":
-        debugger
         this.showHistoryPane("changeHistory", event, addButtonId, id);
         break;
 
@@ -1302,6 +1309,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           case 'Ticket':
             name = event.data.display_entity_name;
             break;
+          case 'Action Item':
+            name = event.data.action_summary;
+            break;
           default:
             name = event?.data?.name
         }
@@ -1333,7 +1343,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }
       detailPageUrl = detailPageUrl.split("/")[1]
 
-      if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle)) {
+      if (['Meeting', 'Contact', 'Master Agencies', 'Action Item'].includes(this.footerTitle)) {
         detailPageUrl = this.footerTitle;
       }
       const routeType = routeTypes.filter(type => type.key == detailPageUrl);
