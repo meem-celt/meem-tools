@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
 import { getTime, getDay } from 'date-fns';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
@@ -22,6 +23,7 @@ export class AnalyticsComponent {
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
+  cacheResetInterval: NodeJS.Timeout;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -29,6 +31,7 @@ export class AnalyticsComponent {
     private dataShare: DataShareService,
     private service: ApiService,
     private preferences: PrefrencesService,
+    private pageConfig: PageComponentActionsService
   ) {
     this.mixpanelService.initializeMixPanel();
 
@@ -52,15 +55,14 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
         } else {
+          if (this.cacheResetInterval) {
+            clearInterval(this.cacheResetInterval);
+          }
+          this.cacheResetCheck();
+          this.cacheResetInterval = setInterval(() => {
+            this.cacheResetCheck();
+          }, 3600000);
           if (this.initialLoad) {
-            // this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-            //   if (!localStorage.getItem('configUpdated') || new Date(localStorage.getItem('configUpdated')) < new Date(result[0])) {
-            //     Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
-            //       localStorage.removeItem(key);
-            //     });
-            //     localStorage.setItem('configUpdated', new Date().getTime().toString());
-            //   }
-            // });
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
@@ -188,5 +190,18 @@ export class AnalyticsComponent {
         hotjar(hotjarId, hotjarSV);
       }
     }
+  }
+
+  cacheResetCheck() {
+    this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
+      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(localStorage.getItem('configUpdated')) < new Date(result[0]['time'])) {
+        Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+          localStorage.removeItem(key);
+        });
+        localStorage.setItem('configUpdated', new Date().getTime().toString());
+        this.pageConfig.getPagePermissions().subscribe();
+        this.pageConfig.getPageComponentActions().subscribe();
+      }
+    });
   }
 }
