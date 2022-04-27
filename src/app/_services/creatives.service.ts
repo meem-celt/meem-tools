@@ -186,6 +186,7 @@ export class CreativesService {
         }
 
         return [forkJoin(observableBatch).pipe(tap(result => {
+            this.errorFiles = 0;
             this.service.patchBaseURL('core/goal/', goal, {
                 imported_from_creative: newImports
             }).subscribe();

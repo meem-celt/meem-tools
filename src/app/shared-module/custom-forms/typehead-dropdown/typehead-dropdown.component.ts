@@ -492,6 +492,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
                 && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id']) 
                 || (Array.isArray(selectedValue) && selectedValue.length)))) {
                   if (Array.isArray(selectedValue)) {
+                    this.setValue(null, true);
                     this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue.map(el => el.id).join(',') });
                   } else {
                     this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
