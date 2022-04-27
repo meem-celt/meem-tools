@@ -47,6 +47,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       } else {
         this.hide = true;
         this.dataShare.setLoaderState({ loading: true });
+        this.type = null;
         this.activeFileIndex = changes.activeFileIndex.currentValue;
         this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
         this.isValid = this.externalData['isValid'];
@@ -112,7 +113,9 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
     }
     this.formSubscription = this.form.controls['type'].valueChanges.subscribe(result => {
       if (result) {
-        this.type = result.key;
+        setTimeout(() => {
+          this.type = result.key;
+        }, 250);
       } else {
         this.type = '';
       }

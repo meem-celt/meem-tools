@@ -20,15 +20,15 @@
             <div *ngIf="!data.value" class="t-12 text-nowrap" [ngClass]="divItemClass">-</div>
             <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
         </span>
-        <span class="grid-item rectangle pt-4 pl-1 loadingAnim" *ngIf="(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)">
-            <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6">
+        <span class="grid-item rectangle pt-4 pl-0 loadingAnim" *ngIf="(metaDataConfig.isDetailPage && i == 11 && data_dict.length > 12 && !isExpanded)">
+            <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6 pl-0">
               View More
               <span class="icon2-chevron-right fs-8 align-middle"></span>
               <span class="icon2-chevron-right fs-8 align-middle"></span>
             </button>
         </span>
-        <span class="grid-item rectangle pt-4 pl-1" *ngIf="(metaDataConfig.isDetailPage && data_dict.length > 12 && i==data_dict.length-1 && isExpanded)">
-          <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6">
+        <span class="grid-item rectangle pt-4 pl-0" *ngIf="(metaDataConfig.isDetailPage && data_dict.length > 12 && i==data_dict.length-1 && isExpanded)">
+          <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12 ts6 pl-0">
             View Less
             <span class="icon2-chevron-left fs-8 align-middle"></span>
             <span class="icon2-chevron-left fs-8 align-middle"></span>
@@ -36,11 +36,8 @@
         </span>
         <div *ngIf="!data.name && !isExpanded" class="w-100 h-100" [ngClass]="metaDataConfig.isDetailPage? 'meta-empty-box': 'meta-empty-box-white'"></div>
     </div>
-   
-    
 </div>
   
 <div *ngIf="count > maxMetaCount && !metaDataConfig.isDetailPage" class="pb-color sbh-12 p-2 float-right mx-4 cursor" (click)="expandView()">
     {{ isExpanded ? 'View Less' : 'View More'}}
 </div>
-

@@ -108,8 +108,8 @@ export class CreativesModalComponent {
                     this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
                       if (companyResult?.results?.length) {
                         this.dfpCompany = companyResult.results[0].id;
-                        this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
-                          this.loadRepositoryCreatives(result.results);
+                        this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                          this.loadRepositoryCreatives(result);
                         });
                       } else {
                         this.ngOnDestroy();
@@ -117,8 +117,8 @@ export class CreativesModalComponent {
                       }
                     });
                   } else {
-                    this.service.getBaseURL(this.url + '?depth=1&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
-                      this.loadRepositoryCreatives(result.results);
+                    this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                      this.loadRepositoryCreatives(result);
                     });
                   }
                 } else {
@@ -127,8 +127,8 @@ export class CreativesModalComponent {
               }
             });
           } else if (this.isDatatable) {
-            this.service.getBaseURL(this.url + '?ordering=id&campaignAdTarget=' + this.urlId).toPromise().then(result => {
-              this['load' + this.adserver + 'Creatives'](result.results).pipe(defaultIfEmpty([])).subscribe(() => {
+            this.service.getBaseURL(this.url + '?ordering=id&noPagination=true&campaignAdTarget=' + this.urlId).toPromise().then(result => {
+              this['load' + this.adserver + 'Creatives'](result).pipe(defaultIfEmpty([])).subscribe(() => {
                 this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
                 this.activeFileIndex = 0;
                 this.filteredFiles = this.files.filter(el => !el['isImport']);
