@@ -9,7 +9,7 @@
         </div>
     </div>
     <div class="datatable rounded">
-        <ngx-datatable class="bootstrap" [rows]="rows" [columns]="columns">
+        <ngx-datatable class="bootstrap" [rows]="rows" [columns]="columns" [messages]="{ emptyMessage: emptyMessage }">
             <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" [minWidth]="column.width" [maxWidth]="column.width">
                 <ng-template ngx-datatable-header-template>
                     <app-header-cell [headerColumn]="column" [columnKey]="column.name"></app-header-cell>

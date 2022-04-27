@@ -333,6 +333,17 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
       }
       return isFormValid;
     } else {
+      let formConfig = this.allFormConfigurations[formName];
+      if (formConfig?.[0]?.meta?.dynamicFormLoading) {
+        let dynamicFormLoading = formConfig[0].meta.dynamicFormLoading;
+        if (dynamicFormLoading?.storageType == 'sessionStorage' && sessionStorage.getItem(dynamicFormLoading.storageKey)) {
+          let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
+          let newFormName = formName + '_' + storageKey[dynamicFormLoading.key];
+          if (this.allFormConfigurations[newFormName]?.length?.fields) {
+            formName = newFormName;
+          }
+        }
+      }
       return this.isFormEmpty(this.allFormConfigurations[formName]?.[0]?.fields);
     }
   }

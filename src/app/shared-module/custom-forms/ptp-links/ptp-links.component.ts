@@ -26,7 +26,7 @@ export class PtpLinksComponent implements AfterViewInit {
     this.rows = [];
     this.loaded = false;
     this.service.getPTPAccessToken(null).toPromise().then(result => {
-      this.service.getPTPFlowPlanLinks({'access_token' : result['access_token']}).toPromise().then(result => {
+      this.service.getPTPFlowPlanLinks({ 'access_token': result['access_token'] }).toPromise().then(result => {
         this.formatResult(result);
       })
     }).catch(error => {
@@ -43,5 +43,15 @@ export class PtpLinksComponent implements AfterViewInit {
       this.rows.push(obj);
     }
     this.loaded = true;
+  }
+
+  get emptyMessage() {
+    return `
+        <img src="./assets/images/search-empty-state.svg" class="p-3" style="scale: 0.75">
+        <div class="text p-3 w-25">
+            <div class="sbh-20 d-color">No results found!</div>
+            <div class="message t-12 d-color mt-2 op5">Looks like there are no PTP links to display.</div>
+        </div>
+    `;
   }
 }
