@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 import { NgxDatatableModule } from '@swimlane/ngx-datatable';
@@ -115,8 +116,6 @@ import { ContactFieldComponent } from './custom-forms/contact-field/contact-fiel
 import { MultiSelectCheckboxDropdownTogglableComponent } from './custom-forms/multi-select-checkbox-dropdown-togglable/multi-select-checkbox-dropdown-togglable.component';
 import { CommonFormComponent } from './common-form/common-form.component';
 import { DoubleClickFieldComponent } from './double-click-field/double-click-field.component';
-import { CommonTextFormatComponent } from './common-text-format/common-text-format.component';
-import { RouterModule } from '@angular/router';
 import { DatatableDocumentsGenericComponent } from './tabs/datatable-documents-generic/datatable-documents-generic.component';
 import { ClientNameConventionService } from '../_services/clientNameConvention.service';
 import { ClientNameConventionPipe } from './_pipes/clientNameConvention/client-name-convention.pipe';
@@ -264,7 +263,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     MultiSelectCheckboxDropdownTogglableComponent,
     CommonFormComponent,
     DoubleClickFieldComponent,
-    CommonTextFormatComponent,
     RevenueReconciledComponent,
     DatatableDocumentsGenericComponent,
     ClientNameConventionPipe,
@@ -365,7 +363,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     DoubleClickFieldComponent,
     CommonDatatableComponent,
     TypeIconPipe,
-    CommonTextFormatComponent,
     RevenueReconciledComponent,
     DictToArrayPipe,
     StatusHTMLPipe,
