@@ -53,7 +53,7 @@ export class CreativesLinksComponent implements OnInit {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onloadend = () => {
-        if (file.size > this.maxUploadSize) {
+        if (file.size > this.maxUploadSize && this.maxUploadSize) {
           file_size_exceeded_counter++;
           files.files.pop(index);
           return;
