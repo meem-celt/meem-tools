@@ -347,8 +347,9 @@ export class CreativesModalComponent {
         newFile['advertiser'] = this.advertiser;
         newFile['brand'] = this.brand;
         newFile['campaignAdTarget'] = this.urlId;
-        file['type'] = this.creativeTypes.filter((type: any) => type?.key == file['type'])[0];
-        this.files.push(file);
+        newFile['dfpCompany'] = this.dfpCompany;
+        newFile['type'] = this.creativeTypes.filter((type: any) => type?.key == file['type'])[0];
+        this.files.push(newFile);
       })));
     }
     return forkJoin(observableBatch);
