@@ -1,5 +1,5 @@
 export class DatatableState {
-    public static getLoadingState(title, searchStateWord) {
+    public static getLoadingState(title, searchStateWord, dataTableHeightClass?) {
         let extra = '';
         if (title) {
             extra = `
@@ -11,7 +11,7 @@ export class DatatableState {
             `
         }
         return `
-            <div class="d-flex justify-content-center align-items-center h-100">
+            <div class="d-flex justify-content-center align-items-center h-100 ${dataTableHeightClass ? dataTableHeightClass : ''}">
                 <div class="d-flex flex-column justify-content-center  align-items-center" >
                     <div class="spinner-border" style="" role="status">
                         <span class="sr-only">Loading...</span>

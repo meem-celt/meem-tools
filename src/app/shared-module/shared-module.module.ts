@@ -178,6 +178,8 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
+import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
+import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
 
 @NgModule({
   declarations: [
@@ -334,7 +336,9 @@ import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
     ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe,
-    PaneTabsComponent
+    PaneTabsComponent,
+    NgxOtpInputComponent,
+    PatternDirective
   ],
   imports: [
     CommonModule,
@@ -416,9 +420,9 @@ import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
     WizardTabComponent,
     ClipboardDirective,
     FormatDatePipe,
-    FormatDatePipe,
-    FormatNumberCommasPipe,
-    PaneTabsComponent
+    PaneTabsComponent,
+    NgxOtpInputComponent,
+    FormatNumberCommasPipe
   ],
   providers: [
     FormatNumberPipe,

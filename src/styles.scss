@@ -1914,9 +1914,10 @@ i.icon.negotiation {
 // 	left: 10px !important;
 // }
 
-// .bs-tooltip-bottom {
-// 	top: 10px !important;
-// }
+.bs-tooltip-bottom {
+	// top: 10px !important;
+	max-width: 50%;
+}
 
 // .bs-tooltip-left {
 // 	left: -10px !important;
