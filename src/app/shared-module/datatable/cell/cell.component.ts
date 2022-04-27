@@ -73,7 +73,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
     });
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = permission;
+      permission ? this.permission = permission : '';
     })
   }
 

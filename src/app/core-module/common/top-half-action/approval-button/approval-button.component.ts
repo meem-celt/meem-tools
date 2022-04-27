@@ -99,7 +99,7 @@ export class ApprovalButtonComponent implements OnInit {
     });
 
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = permission;
+      permission ? this.permission = permission : '';
     })
   }
 

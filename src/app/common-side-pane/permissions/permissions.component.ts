@@ -56,7 +56,7 @@ export class PermissionsComponent implements OnInit {
       this.getData();
     }
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = permission;
+      permission ? this.permission = permission : '';
       this.permissionDataTable = this.permission=='view' ?  'permission_view_only' : 'permission_datatable';
     })
   }

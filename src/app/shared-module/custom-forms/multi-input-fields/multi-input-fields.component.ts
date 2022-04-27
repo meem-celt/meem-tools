@@ -68,7 +68,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       }
     }
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = 'view';
+      permission ? this.permission = permission : '';
     })
   }
 

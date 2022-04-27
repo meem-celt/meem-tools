@@ -61,7 +61,7 @@ export class TopHalfActionComponent implements OnInit {
       }
     });
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = permission;
+      permission ? this.permission = permission : '';
     })
     this.getTopHalfActions();
     this.getCurrentPageDetails();
@@ -105,12 +105,11 @@ export class TopHalfActionComponent implements OnInit {
   }
 
   permissions(options) {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '' });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'expandSidePane': true, 'data': this.currentPageDetails.data  });
   }
 
   reattribute(options) {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 
-    'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '','is_user_allowed_to_reattribute':this.currentPageDetails?.data?.is_user_allowed_to_reattribute,'confirmOnClose':true });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': this.currentPageDetails.data ,'confirmOnClose':true });
   }
 
   dynamicFunction(name: string, options?: any) {

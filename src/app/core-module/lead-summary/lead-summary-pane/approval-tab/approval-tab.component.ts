@@ -46,7 +46,7 @@ export class ApprovalTabComponent implements OnInit {
     });
     this.getTabConfig();
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = permission;
+      permission ? this.permission = permission : '';
     })
   }
 

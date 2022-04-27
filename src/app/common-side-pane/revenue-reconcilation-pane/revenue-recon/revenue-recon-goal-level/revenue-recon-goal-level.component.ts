@@ -53,7 +53,7 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = permission;
+      permission ? this.permission = permission : '';
     })
   }
 

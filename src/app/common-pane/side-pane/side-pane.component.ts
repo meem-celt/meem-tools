@@ -91,8 +91,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.form = this.fieldCS.toFormGroup([]);
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = 'view';
-    })
+        permission ? this.permission = permission : '';
+    });
   }
 
   ngAfterViewChecked() {

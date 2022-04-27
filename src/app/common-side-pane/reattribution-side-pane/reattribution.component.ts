@@ -45,7 +45,7 @@ export class ReattributionComponent {
       this.setRouterConfig(this.data.page);
     }
     this.dataShare.getPermission().subscribe(permission=>{
-      this.permission = permission;
+      permission ? this.permission = permission : '';
     })
   }
 
