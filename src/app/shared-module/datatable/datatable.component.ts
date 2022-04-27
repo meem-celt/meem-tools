@@ -1219,7 +1219,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     switch (event.option?.actionType?.name) {
 
       case "edit":
-        if (['Meeting', 'Contact', 'Master Agencies'].includes(this.footerTitle) && id) {
+        if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
           this.dataShare.toggleEditPaneFromDTState({
             'id': id,
             'key': this.rowAction.key, 'isOpened': true
@@ -1320,7 +1320,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         }
         setTimeout(() => {
           this.dataShare.setHistoryPaneDetails(data);
-        }, 200);
+        }, 500);
       }
     })
   }
@@ -1333,7 +1333,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       }
       detailPageUrl = detailPageUrl.split("/")[1]
 
-      if (['Meeting', 'Contact', 'Master Agencies'].includes(this.footerTitle)) {
+      if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle)) {
         detailPageUrl = this.footerTitle;
       }
       const routeType = routeTypes.filter(type => type.key == detailPageUrl);
