@@ -302,7 +302,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       } else if (lookUp['customParamKey']) {
         if (Array.isArray(lookUp['customParamKey'])) {
           lookUp['customParamKey'].forEach(el => {
-            let id = this.form.controls[el['key']].value ? this.form.controls[el['key']].value['id'] : undefined;
+            let id = this.form?.controls && this.form.controls[el['key']] && this.form.controls[el['key']].value ? this.form.controls[el['key']].value['id'] : undefined;
             if (id) {
               url = url + el['value'] + '=' + id + '&';
             }
