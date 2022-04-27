@@ -155,7 +155,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
     if (data && data['server'] && Array.isArray(data['server'])) {
-      this.getAdMetricsData(data['server'].map(server => server.id).join());
+      this.getAdMetricsData();
     }
     this.overridePageTitle(data['leadType']['name']);
     this.overrideType(data['leadType']['name']);
@@ -530,15 +530,15 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return data;
   }
 
-  getAdMetricsData(server) {
-      if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData') && server) {
-        const getMetricDataUrl = this.tabConfig['meta']['checkForAdMetricData']['getMetricDataUrl'];
-        this.api.getBaseURL(getMetricDataUrl + server).subscribe(res => {
-          if (res?.results) {
-            this.adMetricData = res.results;
-          }
-        });
-      }
+  getAdMetricsData() {
+    if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData')) {
+      const getMetricDataUrl = this.tabConfig['meta']['checkForAdMetricData']['getMetricDataUrl'];
+      this.api.getBaseURL(getMetricDataUrl).subscribe(res => {
+        if (res?.results) {
+          this.adMetricData = res.results;
+        }
+      });
+    }
   }
 
   setAdMetricsData(rawData, processedData, adServer) {
@@ -546,15 +546,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData')) {
       const lookUpKey = this.tabConfig['meta']['checkForAdMetricData']['lookUpKey'];
       const serverKey = this.tabConfig['meta']['checkForAdMetricData']['serverKey'] ? this.tabConfig['meta']['checkForAdMetricData']['serverKey'] : 'id';
-      if (lookUpKey && rawData.hasOwnProperty(lookUpKey) && processedData.hasOwnProperty(lookUpKey) && adServer?.id && adServer?.name
-        && this.adMetricData && this.adMetricData[adServer.name]) {
+      if (lookUpKey && rawData.hasOwnProperty(lookUpKey) && processedData.hasOwnProperty(lookUpKey) && adServer?.id && adServer?.name) {
         const value = processedData[lookUpKey];
-        const newValue = this.adMetricData.filter(el => el.id === value);
+        const newValue = this.adMetricData.filter(el => el.id === value && el[serverKey] === adServer.id);
         if (newValue && newValue[0] && newValue[0].hasOwnProperty("id")) {
-          const serverIndex = newValue[0] && newValue[0].server ? newValue[0].server.findIndex(el => adServer.id === el[serverKey]) : -1;
-          if(serverIndex > -1) {
             rawData[lookUpKey] = newValue[0];
-          }
         }
       }
     }
