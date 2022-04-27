@@ -100,7 +100,7 @@ export class CreativesModalComponent {
             this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative&id=' + this.urlId).subscribe(goalResult => {
               if (goalResult?.results?.[0]) {
                 let result = goalResult.results[0];
-                this.imported = result['imported_from_creative'];
+                this.imported = result['imported_from_creative'].map((creative: any) => creative.id);
                 if (result?.lineItem?.lead?.advertiser && result.lineItem?.lead?.brand) {
                   this.advertiser = result['lineItem']['lead']['advertiser'];
                   this.brand = result['lineItem']['lead']['brand'];
