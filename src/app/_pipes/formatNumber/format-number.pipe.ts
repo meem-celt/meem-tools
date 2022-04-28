@@ -57,7 +57,6 @@ export class FormatNumberPipe implements PipeTransform {
 
 
   transform(number: number, locale: string, options: any): any {
-    console.log(number, 'abcd');
     var suffix = '';
     var suffixForm = ('suffixForm' in options)?options['suffixForm']:'short';
     var suffixSelected = false;
@@ -93,9 +92,8 @@ export class FormatNumberPipe implements PipeTransform {
                 break;
             }
         }
-        if (number >= 0) {
+        if(number){
           number = (number/Math.abs(number))*absNumber;
-          number = Number.isNaN(number) ? 0 : number;
         }
     }
     options['currencyDisplay'] = 'code';
