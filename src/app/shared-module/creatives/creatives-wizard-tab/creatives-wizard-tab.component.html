@@ -9,7 +9,7 @@
                 <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="activeTab['formGroup']" 
                     [externalData]="externalData" [submit]="submit" (values)="saveData($event)"
                     (isFormValid)="setValidation($event, 'form')" (outputFormGroup)="outputFormListener($event)"
-                    [acceptExternalData]="true" [showLoader]="false"></app-common-form>
+                    [acceptExternalData]="true" [showLoader]="!isDatatable"></app-common-form>
             </div>
             <div class="col-6 py-2">
                 <creatives-preview *ngIf="type" [creativeFileFormats]="creativeFileFormats" 

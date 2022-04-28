@@ -24,7 +24,7 @@
                 <div class="col-9 h-100 p-0">
                     <creatives-wizard-tab [tabConfig]="tabConfig" [files]="filteredFiles" [creativeTypes]="creativeTypes"
                         [activeFileIndex]="activeFileIndex" [maxUploadSize]="maxUploadSize" [creativeFileFormats]="creativeFileFormats" [submit]="submit"
-                        (setData)="setData($event)" (submitEmitter)="submitEmitter()"></creatives-wizard-tab>
+                        (setData)="setData($event)" (submitEmitter)="submitEmitter()" [isDatatable]="isDatatable"></creatives-wizard-tab>
                     <creatives-footer [isEdit]="!!id" [isDatatable]="isDatatable" [disabled]="saveDisabled" (close)="closeModal()"
                         (submit)="submitEmitter('handleFormSubmit')"></creatives-footer>
                 </div>
