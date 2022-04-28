@@ -109,7 +109,7 @@ export class CreativesModalComponent {
                     this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
                       if (companyResult?.results?.length) {
                         this.dfpCompany = companyResult.results[0].id;
-                        this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                        this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats + '&campaignAdTarget=' + this.urlId).subscribe(result => {
                           this.loadRepositoryCreatives(result);
                         });
                       } else {
@@ -129,7 +129,8 @@ export class CreativesModalComponent {
             });
           } else if (this.isDatatable) {
             this.service.getBaseURL(this.url + '?ordering=id&noPagination=true&campaignAdTarget=' + this.urlId).toPromise().then(result => {
-              this['load' + this.adserver + 'Creatives'](result).pipe(defaultIfEmpty([])).subscribe(() => {
+              this['load' + this.adserver + 'Creatives'](result).pipe(defaultIfEmpty([])).subscribe((files: any[]) => {
+                this.files = files;
                 this.files.sort((a, b) => (a.id > b.id) ? -1 : 1);
                 this.activeFileIndex = 0;
                 this.filteredFiles = this.files.filter(el => !el['isImport']);
@@ -328,8 +329,8 @@ export class CreativesModalComponent {
         }
       })));
     }
-    return forkJoin(observableBatch).pipe(tap(result => {
-      this.files = [...files];
+    return forkJoin(observableBatch).pipe(switchMap(result => {
+      return of(files);
     }));
   }
 
@@ -360,8 +361,8 @@ export class CreativesModalComponent {
         files.push(newFile);
       })));
     }
-    return forkJoin(observableBatch).pipe(tap(result => {
-      this.files = [...files];
+    return forkJoin(observableBatch).pipe(switchMap(result => {
+      return of(files);
     }));
   }
 
@@ -377,6 +378,7 @@ export class CreativesModalComponent {
   delete(index: number) {
     if (this.filteredFiles[index]['is_pushed_to_adserver']) {
       this.utilService.setToast((this.name.includes('Invidi') ? 'Ad' : 'Creative') + ' could not be deleted as it has been pushed.', 'error');
+      this.dataShare.closeDialogBox();
       return;
     }
     if (!this.filteredFiles[index]['id']) {
