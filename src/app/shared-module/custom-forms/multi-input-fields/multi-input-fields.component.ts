@@ -15,7 +15,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   array: FormArray;
   formLoaded: boolean;
   buttonText = 'Add more';
-  disabled = false;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef) { }
@@ -24,9 +23,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     if (this.fields?.metaData) {
       if (this.fields.metaData?.buttonText) {
         this.buttonText = this.fields.metaData.buttonText;
-      }
-      if (this.fields.metaData?.disableByDefault) {
-        this.disabled = this.fields.metaData.disableByDefault;
       }
     }
     this.getFormGroup();
@@ -38,15 +34,15 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new FormArray([]));
         this.array = this.form.get(this.fields.key) as FormArray;
-        this.formLoaded = true;
         this.setValues();
+        this.formLoaded = true;
       }
     });
   }
 
   setValues() {
-    if (this.form.controls[this.fields.key]?.value?.length > 0) {
-      for (let i = 0; i < this.form.controls[this.fields.key].value.length; i++) {
+    if (this.fields?.value?.length > 0) {
+      for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
       }
     } else {
@@ -55,15 +51,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   addItem() {
-    if (this.disabled) {
-      this.formFields.forEach(field => {
-        if (field.metaData) {
-          field.metaData = Object.assign(field.metaData, { disableByDefault: true });
-        } else {
-          field.metaData = { disableByDefault: true };
-        }
-      });
-    }
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
     this.cdr.detectChanges();
   }

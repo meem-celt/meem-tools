@@ -261,6 +261,7 @@ export class CreativesModalComponent {
       if (errorFiles) {
         this.utilService.setToast(errorFiles + (errorFiles > 1 ? ' Creatives ' : ' Creative ') + (this.id || this.isDatatable ? 'updation' : 'addition') + ' failed', 'error');
       }
+      this.disabled = false;
       this.dataShare.setPageReload(true);
       if (this.isDatatable) {
         this.rowCount.emit(this.filteredFiles.length);

@@ -248,7 +248,7 @@ export class CreativesService {
             } else {
                 if (data[key] !== undefined) {
                     if (idFromArray && idFromArray.includes(newKey)) {
-                        returnData[newKey] = data[key].map((el: any) => el.id);
+                        returnData[newKey] = data[key].map((el: any) => el.id ? el.id : el);
                     } else {
                         returnData[newKey] = data[key];
                     }
