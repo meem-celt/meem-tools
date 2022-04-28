@@ -668,6 +668,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.next = null;
       }
       this.fetchDropdOwnData = true;
+      this.cdr.detectChanges();
     }, (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;

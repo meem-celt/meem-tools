@@ -1,10 +1,11 @@
-import { Component, OnInit, Renderer2, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
-import { ErrorHandlingService } from '../../service/error-handling.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { debounceTime } from 'rxjs/operators';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 @Component({
   selector: 'app-error-handler',
   templateUrl: './error-handler.component.html',
@@ -28,9 +29,11 @@ export class ErrorHandlerComponent implements OnInit {
   hide = false;
   @ViewChild('target') target: ElementRef;
   clientNameConventions = [];
+  pageTitle: string;
+  newLoad = true;
 
   constructor(public errorHandling: ErrorHandlingService, private dataShare: DataShareService,
-    private utilService: UtilsService) {
+    private utilService: UtilsService, private mixpanelService: MixpanelService) {
     this.errorHandling.get().subscribe(error => {
       if (error['action'] === 'add') {
         this.addError(error['data']);
@@ -65,6 +68,16 @@ export class ErrorHandlerComponent implements OnInit {
 
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
+    });
+
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      if (result['title']) {
+        this.pageTitle = result['title'];
+      } else if (result['name']) {
+        this.pageTitle = result['name'];
+      } else if (result['data']) {
+        this.pageTitle = result['data']['name'];
+      }
     });
   }
 
@@ -105,6 +118,11 @@ export class ErrorHandlerComponent implements OnInit {
     }
     sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
     this.errorTable = JSON.parse(sessionStorage.getItem('errorTable'));
+
+    if (this.errorTable && this.errorTable.length > 0 && this.newLoad) {
+      this.mixpanelEvent('errorEvent', 'Load');
+      this.newLoad = false;
+    }
   }
 
   isErrorAlreadyExists(err) {
@@ -150,6 +168,7 @@ export class ErrorHandlerComponent implements OnInit {
     this.errorTable = [];
     this.errorsData = [];
     sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+    this.newLoad = true;
   }
 
   removeError(id){
@@ -157,6 +176,9 @@ export class ErrorHandlerComponent implements OnInit {
       this.errorTable = this.errorTable.filter((error) => (error.id).toString() !== id);
       this.errorsData = this.errorsData.filter((error) => (error.id).toString() !== id);
       sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+      if (this.errorTable.length === 0) {
+        this.newLoad = true;
+      }
     }
   }
 
@@ -166,6 +188,7 @@ export class ErrorHandlerComponent implements OnInit {
       ReconReportsTimeConversion.getTimeDifference(error, error['lastModified']);
     });
     sessionStorage.setItem('errorTable', JSON.stringify(this.errorTable));
+    this.mixpanelEvent('errorEvent', this.show ? 'Open' : 'Close');
   }
 
   filterErrors(type) {
@@ -208,6 +231,21 @@ export class ErrorHandlerComponent implements OnInit {
         }
       });
       return errorDetails;
+    }
+  }
+
+  changeTab(tab: string) {
+    this.tab = tab;
+    this.mixpanelEvent('tabClick', tab);
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelEvent(event: string, type: string) {
+    if (event == 'tabClick') {
+      this.mixpanelService.errorTabClickedEvent(type);
+    } else {
+      let id = this.utilService.getIdFroRoute();
+      this.mixpanelService.errorEvent(this.pageTitle, id, type);
     }
   }
 }

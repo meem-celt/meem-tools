@@ -21,14 +21,13 @@
             <div class="t-14 pb-2 d-flex justify-content-start">
               <div class="cursor row d-flex ml-1">
                 <span class="icon3-warning mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
-                <span class="ts6" [ngClass]="tab=== 'errors' ? 'active': 'cove-gray-color'" (click)="tab='errors'">Errors ({{
-                  getFilterCount(errorsData | filter:searchText,'errors') }})</span>
+                <span class="ts6" [ngClass]="tab=== 'errors' ? 'active': 'cove-gray-color'" (click)="changeTab('errors')">
+                  Errors ({{ getFilterCount(errorsData | filter:searchText,'errors') }})</span>
               </div> 
               <div class="cursor row d-flex ml-5">
                 <span class="icon3-warning-circle mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
-                <span class="ts6" [ngClass]="tab=== 'warnings' ? 'active': 'cove-gray-color'"
-                  (click)="tab='warnings'">Warnings ({{
-                    getFilterCount(errorsData | filter:searchText,'warnings') }})</span>
+                <span class="ts6" [ngClass]="tab=== 'warnings' ? 'active': 'cove-gray-color'" (click)="changeTab('warnings')">
+                  Warnings ({{ getFilterCount(errorsData | filter:searchText,'warnings') }})</span>
               </div>
             </div>
           </div>
@@ -59,8 +58,7 @@
         </div>
       </div>
       <div class="line"> </div>
-      <app-errors *ngIf="tab=='errors'" [isErrorStateOpen]="isErrorStateOpen" [count]="getFilterCount(errorsData | filter:searchText,'errors')" [searchText]="searchText" [errorTable]="filterErrors('errors')" [errorsData]="filterErrors('errors')"></app-errors>
-      <app-warnings *ngIf="tab=='warnings'" [isErrorStateOpen]="isErrorStateOpen" [count]="getFilterCount(errorsData | filter:searchText,'warnings')" [searchText]="searchText" [errorTable]="filterErrors('warnings')" [errorsData]="filterErrors('warnings')"></app-warnings>
+        <app-errors *ngIf="tab" [tab]="tab" [isErrorStateOpen]="isErrorStateOpen" [count]="getFilterCount(errorsData | filter:searchText, tab)" [searchText]="searchText" [errorTable]="filterErrors(tab)" [errorsData]="filterErrors(tab)"></app-errors>
       </div>
   </div>
 </div>
