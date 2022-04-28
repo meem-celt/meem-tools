@@ -314,16 +314,11 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setFormOrderingState(formData: any, parentKey: string) {
-    let maxOrderingNumber = 0;
-    if (this.formFieldOrderingState.length > 0) {
-      maxOrderingNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.orderingNumber));
-    }
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
-        maxOrderingNumber += 1;
         const t: OrderingState = {
           key: field['key'],
-          orderingNumber: maxOrderingNumber,
+          orderingNumber: field['orderingNumber'],
           parentKey: parentKey,
           isDynamic: field['isDynamic']
         }

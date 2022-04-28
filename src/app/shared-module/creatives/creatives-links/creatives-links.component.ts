@@ -18,15 +18,30 @@ export class CreativesLinksComponent implements OnInit {
   @Input() maxUploadSize: number = 0;
   @Input() name: string;
   @Input() adserver: string;
+  @Input() environmentType: string;
   acceptedFileFormats = '';
+  showLink = true;
+  showPlaceholder = true;
+  showFile = true;
 
   constructor(private util: UtilsService, private formUtilService: FormUtilService, private service: ApiService, private fileSizePipe: FileSizePipe) { }
 
   ngOnInit(): void {
+    if (this.adserver == 'DFP') {
+      this.showPlaceholder = false;
+      if (this.environmentType) {
+        if (this.environmentType == 'BROWSER') {
+          this.showLink = false;
+        }
+        if (this.environmentType == 'VIDEO_PLAYER') {
+          this.showFile = false;
+        }
+      }
+    }
     this.handleLinkClick = _.debounce(this.handleLinkClick, 500);
     this.acceptedFileFormats = '.';
     for (let key in this.creativeFileFormats) {
-      this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g, ',.') + ',.'
+      this.acceptedFileFormats += this.creativeFileFormats[key].replace(/,/g, ',.') + ',.';
     }
     this.acceptedFileFormats.slice(0, -2);
 

@@ -45,6 +45,7 @@ export class CreativesModalComponent {
   config: any;
   imported: Array<number> = [];
   disabled = false;
+  environmentType: string;
 
   constructor(
     private service: ApiService,
@@ -98,9 +99,10 @@ export class CreativesModalComponent {
         this.url = this.config['load']['ad']['url'];
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
-            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative&id=' + this.urlId).subscribe(goalResult => {
+            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative,environmentType__name&id=' + this.urlId).subscribe(goalResult => {
               if (goalResult?.results?.[0]) {
                 let result = goalResult.results[0];
+                this.environmentType = result?.environmentType?.name;
                 this.imported = result['imported_from_creative'].map((creative: any) => creative.id);
                 if (result?.lineItem?.lead?.advertiser && result.lineItem?.lead?.brand) {
                   this.advertiser = result['lineItem']['lead']['advertiser'];
@@ -109,7 +111,7 @@ export class CreativesModalComponent {
                     this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
                       if (companyResult?.results?.length) {
                         this.dfpCompany = companyResult.results[0].id;
-                        this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats + '&campaignAdTarget=' + this.urlId).subscribe(result => {
+                        this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats + '&campaign_ad_target=' + this.urlId).subscribe(result => {
                           this.loadRepositoryCreatives(result);
                         });
                       } else {

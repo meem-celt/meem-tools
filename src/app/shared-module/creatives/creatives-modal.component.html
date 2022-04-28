@@ -19,7 +19,7 @@
                         [importFileFormats]="importFileFormats"></creatives-list>
                     <creatives-links [hide]="selectedTab == 'Creatives repository' || id" [isDatatable]="isDatatable" 
                         [creativeFileFormats]="creativeFileFormats" [maxUploadSize]="maxUploadSize" (createNewBlock)="submitEmitter('handleCreativeAdd', $event)"
-                        [name]="name" [adserver]="adserver"></creatives-links>
+                        [name]="name" [adserver]="adserver" [environmentType]="environmentType"></creatives-links>
                 </div>
                 <div class="col-9 h-100 p-0">
                     <creatives-wizard-tab [tabConfig]="tabConfig" [files]="filteredFiles" [creativeTypes]="creativeTypes"
