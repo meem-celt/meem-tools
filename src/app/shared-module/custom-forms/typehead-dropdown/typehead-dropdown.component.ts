@@ -808,7 +808,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setDefaultLoggedInOrgUser() {
-    if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
+    if (this.fields?.metaData?.['setDefaultLoggedInOrgUser']) {
 
       const userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
       if(userDetails?.id && userDetails?.user_team?.name) {
