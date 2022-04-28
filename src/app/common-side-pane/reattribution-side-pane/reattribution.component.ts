@@ -100,10 +100,11 @@ export class ReattributionComponent {
   }
 
   confirmPopup(form){
+    let updateText = !this.readOnly ? 'update and' :'';
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Reattribute",
-      message: `Are you sure you want to reattribute this ${this.data.type} to ${this.dialogueValue} ?`,
+      message: `Are you sure you want to ${updateText} reattribute this ${(this.data.type).toLowerCase()} to ${this.dialogueValue} ?`,
       actions: [
         {
           text: "Cancel",
