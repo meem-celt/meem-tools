@@ -344,7 +344,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           });
         }
       } else {
-        url = url + lookUp['lookUpKey'] + '=' + id + '&';
+        url = url ? url + lookUp['lookUpKey'] + '=' + id + '&' : this.fields && this.fields.url ? this.fields.url + lookUp['lookUpKey'] + '=' + id + '&' : '';
       }
       if (lookUp['setUrlByField']) {
         url = this.fields.metaData['lookUp']['fieldUrl'];
