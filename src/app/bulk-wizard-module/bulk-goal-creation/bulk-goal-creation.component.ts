@@ -429,8 +429,12 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             }
             serverNumber++;
             let extraFields = {};
+            let revenueTypeCheck = false;
             if (this.tabConfig['meta'].hasOwnProperty('lineItemDetailsExtraParams') && this.tabConfig['meta']['lineItemDetailsExtraParams'].hasOwnProperty(wizardData['server'][i].name)) {
-              extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][wizardData['server'][i].name]
+              extraFields = this.tabConfig['meta']['lineItemDetailsExtraParams'][wizardData['server'][i].name];
+            }
+            if (this.tabConfig['meta'].hasOwnProperty('revenueDefaultsGoals') && this.tabConfig['meta']['revenueDefaultsGoals'].hasOwnProperty(wizardData['server'][i].name)) {
+              revenueTypeCheck = this.tabConfig['meta']['revenueDefaultsGoals'][wizardData['server'][i].name];
             }
             if (checkTypeMeta && checkTypeMeta['key']) {
               if (wizardData && wizardData.hasOwnProperty(checkTypeMeta['key'])) {
@@ -466,7 +470,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             }
             currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
             let goalMapData = {};
-            if (currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
+            if (revenueTypeCheck && currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
               let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }
