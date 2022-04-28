@@ -55,6 +55,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setSearchFilterByLocalStorageKey();
     this.addParamsInURlByKey();
     this.addDateRangeParamsInUrl();
+    this.setDefaultLoggedInOrgUser()
     if (this.form && !this.form['isEditForm']) {
       setTimeout(() => {
         const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
@@ -803,6 +804,25 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         });
       }
+    }
+  }
+
+  setDefaultLoggedInOrgUser() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
+      this.service.getCurrentUserInfo().subscribe(user => {
+        if(user && user.id) {
+          this.service.getUserTeamDetails(user.id).toPromise().then(team => {
+            if (team.results && team.results.length) {
+              this.form.controls[this.fields.key].setValue(user);
+              this.service.getBaseURL(this.fields?.url).subscribe(dropdownItems => {
+                if(dropdownItems.results.length == 1) {
+                  this.form.controls[this.fields.key].disable();
+                }
+              })
+            }
+          });
+        }
+      })
     }
   }
 }
