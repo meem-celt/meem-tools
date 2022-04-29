@@ -292,6 +292,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         break;
       case 'datatableGenericFormComponent':
         if(activeTab?.metaFilters?.type.includes('sales') && activeTab?.metaFilters?.customConfigTypes.includes(this.leadType) && activeTab?.metaFilters?.tabsAdditionalCheck) {
+          this.formGroup = '';
           this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
         }
         break;
@@ -311,6 +312,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
     }
 
+    this.cdr.detectChanges();
     this.dataShare.setTabChanged(true);
     this.mixPanelTabClickedEvent(activeTab);
   }
