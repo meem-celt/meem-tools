@@ -29,7 +29,6 @@ export class DataShareService {
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
     private wizardId = new BehaviorSubject<number>(null);
@@ -64,7 +63,8 @@ export class DataShareService {
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
     private multiInputAttributes = new BehaviorSubject<{}>({});
-
+    private commonMetaReload = new Subject<boolean>();
+    
     toggleWizardState(state) {
         this.toggleWizard.next(state);
     }
@@ -569,5 +569,13 @@ export class DataShareService {
 
     getReadOnlyMultiInput() {
         return this.multiInputAttributes.asObservable();
+    }
+    
+    getCommonMetaReload() {
+        return this.commonMetaReload.asObservable();
+    }
+
+    setCommonMetaReload(state) {
+        this.commonMetaReload.next(state);
     }
 }

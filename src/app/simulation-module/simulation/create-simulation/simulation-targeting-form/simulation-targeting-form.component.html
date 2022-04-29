@@ -2,7 +2,8 @@
     [targetingData]="targetingJSON" [submitTrigger]="submit" (targetingDataChange)="submitForm($event)"
     (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset" (formLoad)="targetingLoad.emit($event)"
     [isSimulationTargeting]="isSimulationTargeting" [isDisableClickOnTargeting]="isDisableClickOnTargeting"
-    (isFormDisplayDataHidden)="isTargetingDisplayDataHidden.emit($event)" *ngIf="isTargeting">
+    (isFormDisplayDataHidden)="isTargetingDisplayDataHidden.emit($event)" *ngIf="isTargeting"
+    (isOverallTargetingValid)="isOverallTargetingValid.emit($event)">
 </app-targeting>
 <div class="bw-color w-100 h-100 simulation-border" *ngIf="!isTargeting">
     <div class="text-center t-16 text-uppercase blue-haze-color w-100" style="padding-top: 100px;">This

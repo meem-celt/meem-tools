@@ -5,7 +5,7 @@ import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
-import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from './_services/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { ApiService } from './_services/api.service';
 import { UtilsService } from './_services/utils.service';

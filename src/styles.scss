@@ -1914,9 +1914,10 @@ i.icon.negotiation {
 // 	left: 10px !important;
 // }
 
-// .bs-tooltip-bottom {
-// 	top: 10px !important;
-// }
+.bs-tooltip-bottom {
+	// top: 10px !important;
+	max-width: 50%;
+}
 
 // .bs-tooltip-left {
 // 	left: -10px !important;
@@ -3170,7 +3171,7 @@ td > .btn-default {
 	max-width: 720px !important;
 }
 
-.creatives-modal-width {
+.creatives-modal-width, .bulk-edit-modal-width {
 	width: 84%;
 	max-width: none;
 }
@@ -3188,6 +3189,27 @@ td > .btn-default {
 
 .modal-open .modal {
 	overflow-y: hidden;
+}
+
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+
+        &::after {
+            content: "";
+            position: relative;
+            left: -4%;
+            bottom: -7px;
+            height: 2px;
+            width: 110%;
+            border-radius: 1px;
+            background-color: $primary-blue;
+        }
+    }
 }
 
 .w-slider-dot {

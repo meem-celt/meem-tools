@@ -30,7 +30,8 @@ export class MixpanelService {
       Environment: window.location['hostname'],
       UserName: this.userDetails['username'],
       UserTeam: this.userDetails['user_team'] ? this.userDetails['user_team']['name'] : '',
-      UserType: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : ''
+      UserType: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : '',
+      Designation: this.userDetails['designation']
     };
   }
 
@@ -124,7 +125,7 @@ export class MixpanelService {
   }
 
   /***************** WIDGET EVENTS **************/
-  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any) {
+  widgetUpdated(name: string, expanded: boolean, startTime: number, endTime: number, globalFilter?: any[]) {
     let obj = {
       'PageName': this.currentPage,
       'WidgetName': name,
@@ -132,7 +133,8 @@ export class MixpanelService {
       'LoadTime': endTime - startTime
     };
     if (globalFilter) {
-      Object.assign(obj, globalFilter);
+      globalFilter = globalFilter.map(filter => JSON.stringify(filter).replace(/"/g, "'"));
+      Object.assign(obj, { 'GlobalFilter': JSON.stringify(globalFilter).replace(/"{/g, "{").replace(/}"/g, "}") });
     }
     this.track('WidgetUpdated', obj);
   }
@@ -208,6 +210,82 @@ export class MixpanelService {
       'FailureReason': error
     };
     this.track('PushEvent', obj);
+  }
+  
+  notifyTeamEvent(type: string, success: boolean, error: string, id: string) {
+    let obj = {
+      'NotificationType': type,
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('NotifyTeam', obj);
+  }
+  
+  pushPtpEvent(success: boolean, error: string, id: string) {
+    let obj = {
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('PTP_Push', obj);
+  }
+  
+  initiateVerificationEvent(success: boolean, error: string, id: string) {
+    let obj = {
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('InitiateVerification', obj);
+  }
+  
+  detailPageActionEvent(action: string, id: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'Action': action,
+      'ID': id
+    };
+    this.track('DetailPageAction', obj);
+  }
+  
+  hoverActionEvent(action: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'DataTableName': this.tabName,
+      'Action': action
+    };
+    this.track('HoverAction', obj);
+  }
+
+  /***************** ERROR COMPONENT EVENTS **************/
+  errorEvent(name: string, id: string, type: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'ID': id,
+      'Name': name,
+      'Type': type
+    };
+    this.track('ErrorEvent', obj);
+  }
+
+  errorTabClickedEvent(type: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'Type': type
+    };
+    this.track('ErrorTabClicked', obj);
+  }
+
+  /***************** SIMULATION EVENTS **************/
+  simulationEvent(entity: string, server: string, success: boolean, id: string) {
+    let obj = {
+      'Entity': entity,
+      'AdServer': server,
+      'Success': success,
+      'SimulationID': id
+    };
+    this.track('SimulationEvent', obj);
   }
 
   /***************** MIXPANEL TRACK **************/

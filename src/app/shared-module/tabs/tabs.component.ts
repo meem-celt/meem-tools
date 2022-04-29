@@ -40,12 +40,15 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public isSimulationTargeting: Boolean = false;
   @Input() public simulationData;
   @Input() public currentTabOnLoad;
+  @Input() tableUniqueId: number = 0;
+  @Input() defaultSelectAll: boolean = false;
   @Input() public filterKeys;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Output() public outputData = new EventEmitter<any>();
+  @Output() public selectedRows = new EventEmitter<any>();
   @Output() public changeActiveTab = new EventEmitter<any>();
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
@@ -272,20 +275,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             url: activeTab.countEndPoint + this.userId,
             name: activeTab.name
           }
-        } else if (activeTab && activeTab['meta'] && activeTab['meta']['chartParams']) {
-          this.activeConfig = activeTab.dataConfig;
-          this.customConfig = null;
-          if (this.simulationData && activeTab['meta']['chartParams']) {
-            let passedParams = activeTab['meta']['chartParams'];
-            const params = passedParams['params'] ? passedParams['params'] : {};
-            this.service.getBaseURL(passedParams['url'] + this.urlId + '&' + this.service.toQueryParams(params)).subscribe(res => {
-              if (res && res.results && res.results[0]) {
-                this.externalData = this.utilService.setSimulationDataBydate(res.results[0], this.simulationData);
-              }
-            }, err => {
-              this.externalData = [];
-            });
-          }
         } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
@@ -313,6 +302,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
     if (dynamicTab) {
       this.selectedTabOption = activeTab;
+    }
+    
+    if(activeTab && activeTab['meta'] && activeTab['meta']['limit']) {
+      this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
     }
 
     this.dataShare.setTabChanged(true);

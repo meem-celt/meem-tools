@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
+import { addDays, toDate } from 'date-fns';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -54,6 +55,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setDisableUntilEntered();
     this.setSearchFilterByLocalStorageKey();
     this.addParamsInURlByKey();
+    this.addDateRangeParamsInUrl();
     if (this.form && !this.form['isEditForm']) {
       setTimeout(() => {
         const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
@@ -468,8 +470,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setSearchFilterByKey() {
     if (this.fields.metaData && this.fields.metaData['filterByKey'] && this.fields.metaData['filterField']) {
       const value = this.form.controls[this.fields.metaData['filterByKey']].value;
-      if (value && value.hasOwnProperty('id')) {
-        this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.id });
+      if (value && (value.hasOwnProperty('id') || Array.isArray(value))) {
+        if (Array.isArray(value)) {
+          this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.map(el => el.id).join(',') });
+        } else {
+          this.setParamsWithGetData({ [this.fields.metaData['filterField']]: value.id });
+        }
       }
       this.form.controls[this.fields.metaData['filterByKey']].valueChanges
         .pipe(startWith(1), pairwise()).subscribe(
@@ -485,13 +491,28 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (!prevValue && typeof selectedValue === 'object') {
                 this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
               }
-              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)) {
+              if ((typeof prevValue === 'object' && prevValue.id !== selectedValue.id) 
+                || (typeof prevValue === 'number' && prevValue !== selectedValue.id && prevValue !== 1)
+                || (Array.isArray(selectedValue) && !selectedValue.length)) {
                 this.setValue(null, true);
               }
-              if ((prevValue === 1) || (prevValue && selectedValue && prevValue.hasOwnProperty('id')
-                && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id'])) {
-                this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
-                if(selectedValue && !selectedValue.hasOwnProperty('id') && !isNaN(selectedValue)) {
+              if ((prevValue === 1) || (prevValue && selectedValue && ((prevValue.hasOwnProperty('id')
+                && selectedValue.hasOwnProperty('id') && prevValue.id !== selectedValue['id']) 
+                || (Array.isArray(selectedValue) && selectedValue.length)))) {
+                  if (Array.isArray(selectedValue)) {
+                    this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue.map(el => el.id).join(',') });
+                    if (this.form.controls[this.fields.key].value?.id) {
+                      let queryParams = Object.assign({ noPagination: true, id: this.form.controls[this.fields.key].value.id }, this.params);
+                      this.service.getBaseURL(this.fields.url + this.service.toQueryParams(queryParams)).subscribe(result => {
+                        if (!result?.length) {
+                          this.setValue(null, true);
+                        }
+                      });
+                    }
+                  } else {
+                    this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue['id'] });
+                  }
+                if (selectedValue && !selectedValue.hasOwnProperty('id') && !isNaN(selectedValue)) {
                   this.setParamsWithGetData({ [this.fields.metaData['filterField']]: selectedValue });
                 }
               }
@@ -655,6 +676,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.next = null;
       }
       this.fetchDropdOwnData = true;
+      this.cdr.detectChanges();
     }, (error: HttpErrorResponse) => {
       this.options = [];
       this.next = null;
@@ -803,6 +825,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
             if (value && typeof (value) === 'string') {
               this.fields.url = url + valueMappings[value] + '&';
+              this.addDateRangeParamsInUrl();
             }
           });
         }
@@ -821,8 +844,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (typeof (result) === 'number') {
                 if (result === 0) {
                   if (meta['error']) {
-                    this.form.controls[this.fields.key].markAsPending();
-                    this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+                     this.form.controls[this.fields.key].markAsPending();
+                     this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
                   }
                 }
               }
@@ -830,6 +853,23 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         }
       });
+    }
+  }
+
+  addDateRangeParamsInUrl() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['addExtraParamInUrl']) {
+      const lookUp = this.fields.metaData['addExtraParamInUrl']
+      if (Array.isArray(lookUp['customParamKey'])) {
+        lookUp['customParamKey'].forEach(el => {
+          if (el && el['type'] === 'Date' && el["minDate"]) {
+            let date = addDays(toDate(new Date()), Number(el["minDate"]));
+            let dateString = date.toISOString().split('T')[0];
+            if (dateString && !this.fields.url.includes(el['key'])) {
+              this.fields.url = this.fields.url + el['key'] + '=' + dateString + '&';
+            }
+          }
+        });
+      }
     }
   }
 }

@@ -190,14 +190,19 @@ export class StackBarChartComponent implements OnInit {
         this.revenueGraphData.labels = [];
         this.revenueGraphLabels = [];
         const params = this.passedParams['params']  ? this.passedParams['params'] : {};
-        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params)).subscribe(res => {
+        let dateRangeCount = (differenceInCalendarDays(new Date(endDateRange), new Date(startDateRange)) + 1);
+        let dateRangeParam = {};
+        if(this.passedParams['isDateRangeFilter'] && startDateRange && endDateRange) {
+          dateRangeParam['length'] = dateRangeCount;
+          dateRangeParam['date__range'] = startDateRange + ',' + endDateRange;
+        }
+        this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params) + '&' + this.apiService.toQueryParams(dateRangeParam)).subscribe(res => {
           this.resultArrived = true;
           if (res && res.results && Array.isArray(res.results)) {
             if (res.results.length === 0) {
               this.resultEmpty = true;
             } else {
               this.resultEmpty = false;
-              let dateRangeCount = (differenceInCalendarDays(new Date(endDateRange), new Date(startDateRange)) + 1);
               let newGraphLabels = [];
               /* If this is the first graph, add labels */
               if (this.revenueGraphData.labels.length === 0) {
@@ -217,14 +222,20 @@ export class StackBarChartComponent implements OnInit {
               for (let i = 0; i <= this.metricsArr.length - 1; i++) {
                 revenueGraphList[i] = (new Array(this.revenueGraphData.labels.length).fill(0));
               }
+
               this.revenueGraphData.labels.forEach((label, graphIndex) => {
-                let metricsData = Object.assign({}, res.results[0]);
-                metricsData["day"] = label;
-                this.metricsArr.forEach((metric, metricIndex) => {
-                  metricsData[metric] = metricsData[metric] / this.diffInDateRange;
-                  const data = { meta: metricsData, value: Number(res.results[0][metric] / this.diffInDateRange), 'extraData': metricsData };
-                  revenueGraphList[metricIndex][graphIndex] = data;
-                });
+                const dataIndex = res.results.findIndex(el => el && el['date'] === label);
+                if(dataIndex > -1) {
+                  let metricsData = Object.assign({}, res.results[dataIndex] ? res.results[dataIndex] : {});
+                  metricsData["day"] = label;
+                  this.metricsArr.forEach((metric, metricIndex) => {
+                    if(res.results[dataIndex] && res.results[dataIndex][metric]) {
+                      metricsData[metric] = metricsData[metric];
+                      const data = { meta: metricsData, value: Number(res.results[dataIndex][metric]), 'extraData': metricsData };
+                      revenueGraphList[metricIndex][graphIndex] = data;
+                    }
+                  });
+                }
               });
               this.revenueGraphData.series = revenueGraphList;
               // Temp array of all values to get max currency

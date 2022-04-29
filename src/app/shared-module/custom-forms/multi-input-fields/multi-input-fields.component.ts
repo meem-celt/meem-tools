@@ -63,9 +63,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (this.fields.metaData?.buttonText) {
         this.buttonText = this.fields.metaData.buttonText;
       }
-      if (this.fields.metaData?.disableByDefault) {
-        this.disabled = this.fields.metaData.disableByDefault;
-      }
     }
   }
 
@@ -98,23 +95,14 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   setValues() {
-    if (this.form.controls[this.fields.key]?.value?.length > 1) {
-      for (let i = 1; i < this.form.controls[this.fields.key].value.length; i++) {
+    if (this.fields?.value?.length > 0) {
+      for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
       }
     }
   }
 
   addItem() {
-    if (this.disabled) {
-      this.formFields.forEach(field => {
-        if (field.metaData) {
-          field.metaData = Object.assign(field.metaData, { disableByDefault: true });
-        } else {
-          field.metaData = { disableByDefault: true };
-        }
-      });
-    }
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
     this.cdr.detectChanges();
   }

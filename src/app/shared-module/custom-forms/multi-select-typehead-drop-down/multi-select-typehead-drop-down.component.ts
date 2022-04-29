@@ -84,6 +84,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }, 2500);
 
     this.overrideWidth();
+    this.setValueFromUrl();
     this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
@@ -115,6 +116,19 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
     this.setSelectAll();
     this.cdr.detectChanges();
+  }
+
+  setValueFromUrl() {
+    if (this.fields.metaData['setValueFromUrl']) {
+      let url = this.fields.metaData['setValueFromUrl']['url'];
+      let field = this.fields.metaData['setValueFromUrl']['field'];
+      let id = this.route.url.split('/').pop();
+      this.service.getBaseURL(url + id).subscribe(result => {
+        if (result?.results?.[0]?.[field]) {
+          this.form.controls[this.fields.key].setValue(result.results[0][field]);
+        }
+      });
+    }
   }
 
   setSelectAll() {

@@ -1,7 +1,8 @@
 <div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : 'w-100 form-group flex-column mt-1 mb-3 align-items-start'"
     [formGroup]="form" [hidden]="isHidden" class="d-flex">
     <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color mr-3 vertical-line"></div>
-    <app-input-label [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
+    <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType)" [fields]="fields" 
+        [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
         [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
     <div [ngSwitch]="fields.controlType" [ngClass]="horizontalOrientation ? '' : 'w-100'">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
@@ -40,6 +41,7 @@
         <app-upload-button *ngSwitchCase="'uploadButton'" [fields]="fields" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup"></app-upload-button>
         <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form"></app-image-upload>
         <app-multi-input-fields *ngSwitchCase="'multiInputFields'" [fields]="fields" [form]="form" [formName]="formName"></app-multi-input-fields>
+        <ngx-otp-input *ngSwitchCase="'otp'" [fields]="fields" [form]="form"></ngx-otp-input>
     </div>
     <div *ngIf="!horizontalOrientation" class="d-flex flex-column justify-content-between align-items-center mt-2">
         <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
