@@ -2,7 +2,6 @@ import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } fro
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -34,7 +33,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   currentURL: string;
   style: any;
   initialLoad: boolean = true;
-  disabled = false;
 
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router,
@@ -80,9 +78,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         if (this.meta && this.meta.noLabel) {
           this.noLabel = this.meta.noLabel;
         }
-        this.formLoaded = this.externalCall ? false : true;
-        this.addItem();
         this.setValues();
+        this.formLoaded = this.externalCall ? false : true;
         this.checkExternalCall();
       }
     });
