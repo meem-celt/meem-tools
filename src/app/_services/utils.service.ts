@@ -65,16 +65,16 @@ export class UtilsService {
   }
 
   getToasterTimeout(msgType) {
-    let timeout = 2000;
+    let timeout = 5000;
     let pageComponentActions = this.getPageComponentActions();
     if (pageComponentActions && pageComponentActions.length > 0) {
       if (msgType === 'success') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarSuccessTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
       if (msgType === 'error') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarErrorTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
     }
     return timeout;
