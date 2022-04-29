@@ -34,7 +34,7 @@ export class CreativesPreviewComponent implements OnInit {
     // Get max file upload size, if configured. 
     this.service.getConstants().subscribe(result => {
       const DATA_UPLOAD_MAX_MEMORY_SIZE = result.find(el => el['DATA_UPLOAD_MAX_MEMORY_SIZE']) ? result.find(el => el['DATA_UPLOAD_MAX_MEMORY_SIZE'])['DATA_UPLOAD_MAX_MEMORY_SIZE'] : [];
-      if (DATA_UPLOAD_MAX_MEMORY_SIZE) {
+      if (DATA_UPLOAD_MAX_MEMORY_SIZE && DATA_UPLOAD_MAX_MEMORY_SIZE.length > 0) {
         this.maxUploadSize = DATA_UPLOAD_MAX_MEMORY_SIZE.find(item => item['id'] === 'DATA_UPLOAD_MAX_MEMORY_SIZE') ? DATA_UPLOAD_MAX_MEMORY_SIZE.find(item => item['id'] === 'DATA_UPLOAD_MAX_MEMORY_SIZE')['name'] : 0;
         if (!this.maxUploadSize) {
           this.maxUploadSize = 0;
