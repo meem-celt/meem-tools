@@ -69,6 +69,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
+        this.form.markAllAsTouched();
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
         this.values.emit(value);

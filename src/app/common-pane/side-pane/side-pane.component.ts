@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnInit, SimpleChanges, Output, EventEmitter, ElementRef } from '@angular/core';
 import { FormGroup, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -80,7 +80,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private fb: FormBuilder,
     private mixpanelService: MixpanelService,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private el: ElementRef) {
       this.dataShare.getDocumentUploadIndex().subscribe(index => {
         this.index = index;
       });
@@ -536,7 +537,18 @@ export class SidePaneComponent implements OnInit, OnChanges {
       return flag;
   }
 
+  scrollTo(el: Element): void {
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
   onSubmit() {
+    this.form.markAllAsTouched();
+    let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
+    const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
+    this.scrollTo(firstElementWithError);
+    return;
     if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
       this.disabled = true;
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
@@ -550,6 +562,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         this.formValid = true;
       }
     }
+
     if (this.form.valid && this.formValid) {
       this.disabled = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });

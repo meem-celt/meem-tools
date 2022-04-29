@@ -4,7 +4,7 @@
         (click)="showDropDown = !showDropDown">
         <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"  [ngClass]="{'error':form.get(fields.key).errors?.customError }"
             appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()">
-        <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control" 
+        <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="" 
             [value]="formattedValue" appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()"  [ngClass]="{'error':form.get(fields.key).errors?.customError }">
         <div class="input-group-append input-group-btn" [ngClass]="{'error-button':form.get(fields.key).errors?.customError }">
             <button type="button" class="btn btn-default">

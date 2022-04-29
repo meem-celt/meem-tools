@@ -6,7 +6,6 @@ import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',
@@ -40,6 +39,7 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.filePreview) {
       this.dataShare.getUploadDocsInfo().subscribe(result => {
         if (result.hasOwnProperty('value')) {
+          this.form.controls[this.fields.key].markAsTouched();
           this.form.controls[this.fields.key].setValue(result['value'].length > 0 ? result['value'][0].name : '');
         }
       })

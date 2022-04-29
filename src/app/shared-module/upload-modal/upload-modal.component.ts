@@ -34,7 +34,7 @@ export class UploadModalComponent {
   closedFromPane: boolean = false;
   deleteId = null;
   uploadOverallFormLength: number;
-  activeFormIndex: number;
+  activeFormIndex: number = 0; 
 
   overallForm = new FormArray([]);
 
@@ -133,6 +133,10 @@ export class UploadModalComponent {
       this.pageId = params['id'];
       this.isNewRecord = !isNaN(Number(this.pageId))? false: true;
     });
+  }
+
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
   }
 
   closeModalWithoutReload(isReset = false) {
@@ -452,6 +456,7 @@ export class UploadModalComponent {
     } else {
       this.activeFormIndex = index + this.copiedFiles.length;
     }
+    this.cdr.detectChanges();
     setTimeout(() => {
       this.hide = false;
     }, 600);

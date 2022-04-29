@@ -37,6 +37,11 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
         switch (result['type']) {
           case ('getDocsInfo'):
             this.uploadDocsInfo = result['value'];
+            if (this.uploadDocsInfo.length > 0) {
+              this.form.controls[this.fields.key].setErrors(null);
+            } else {
+              (this.fields?.required) ? this.form.controls[this.fields.key].setErrors({ required: true }) : '';
+            }
             break;
           case ('reloadUpload'):
             this.getDocsInfo();
@@ -107,6 +112,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   }
 
   openUploadModal() {
+    this.form.controls[this.fields.key].markAsTouched();
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,

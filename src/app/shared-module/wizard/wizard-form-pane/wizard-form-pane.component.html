@@ -18,7 +18,7 @@
             <span class="mr-1 icon2-chevron-left ic-10"></span>
             Previous
         </button>
-        <button *ngIf="!last" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto" [disabled]="!formValid || isProcessing">
+        <button *ngIf="!last" (click)="handleTabChanged('r')" class="btn wizard-btn ml-auto">
             Next
             <span class="ml-1 icon2-chevron-right ic-10"  [ngClass]="!formValid ? 'op5 cursor-disabled' : 'op1'"></span>
         </button>

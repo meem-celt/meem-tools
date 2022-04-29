@@ -204,7 +204,7 @@ export class WizardMainComponent implements OnInit {
     }
   }
 
-  changeTab($event) {
+  changeTab(event) {
     if (this.wizardTabs) {
       if (this.wizardTabs && this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
         this.jump -= 1;
@@ -227,11 +227,12 @@ export class WizardMainComponent implements OnInit {
         } else {
           this.title = null;
         }
-
-        setTimeout(() => {
-          this.tabChangeFlag = true;
-          this.loaded = true;
-        });
+        this.tabChangeFlag = true;
+        this.loaded = true;
+        // setTimeout(() => {
+        //   this.tabChangeFlag = true;
+        //   this.loaded = true;
+        // });
       }
       this.updateDisplayData();
     }
@@ -530,6 +531,7 @@ export class WizardMainComponent implements OnInit {
   onTargetingLoad($event) {
     this.isFormValid = $event;
   }
+
   @HostListener('contextmenu', ['$event'])
   onRightClick(event) {
     event.preventDefault();

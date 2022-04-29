@@ -9,7 +9,8 @@
         <span *ngIf="fields.showIsOptional">OPTIONAL</span>
         <button type="button" class="btn field-btn-upload btn-upload ml-2" (click)="openUploadModal()" *ngIf="uploadDocsInfo && uploadDocsInfo.length > 0"><span class="icon2-add ic-10 p-2 rounded-circle pb-color"></span></button>
     </label>
-    <div [ngClass]="fields.metaData['insidePane'] ? 'pane-button' : 'normal-button'" class="upload-button-wrapper" *ngIf="uploadDocsInfo && uploadDocsInfo.length === 0"
+    <div [id]="fields.key" [ngClass]="[fields.metaData['insidePane'] ? 'pane-button' : 'normal-button', form.get(fields.key).touched && form.get(fields.key).errors ? 'error' :'']" class="upload-button-wrapper"
+    *ngIf="uploadDocsInfo && uploadDocsInfo.length === 0"
     (click)="openUploadModal()">
         <div class="upload-button-inner-wrapper mt-auto mb-auto">
             <button type="button" class="btn btn-upload d-block ml-auto mr-auto"><span class="icon2-add ic-12 font-weight-bold pb-color"></span></button>
@@ -19,12 +20,12 @@
     </div>
     <div *ngIf="uploadDocsInfo && uploadDocsInfo.length > 0" style="overflow-y: auto;">
         <div *ngFor="let docs of uploadDocsInfo | slice:0:!isExpand ? 1 : uploadDocsInfo.length; let i=index" class="d-flex flex-row">
-            <div  class="col-6 p-0 m-0 supporting-doc-wrapper mb-3" (click)="openFilePreviewModal(i)">
+            <div  class="col-12 p-0 m-0 supporting-doc-wrapper mb-3" (click)="openFilePreviewModal(i)">
                 <div class="row m-0 h-100">
-                    <div class="col-4 supporting-doc-inner-wrapper p-0">
+                    <div class="col-3 supporting-doc-inner-wrapper p-0">
                         <span class="icon2-ro-doc file-icon"></span>
                     </div>
-                    <div class="col-8 mt-2">
+                    <div class="col-9 mt-2">
                         <div class="text-nowrap sbh-10" appEllipses>{{docs['name']}}</div>
                         <div class="t-10 mt-4">{{docs['created_date'] | date: "dd MMM '''yy" }}</div>
                     </div>

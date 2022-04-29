@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 
 @Component({
@@ -27,7 +27,7 @@ export class WizardFormPaneComponent {
   isProcessing = false;
   leadType = 'direct';
 
-  constructor() { }
+  constructor(private el: ElementRef) { }
 
   ngOnChanges(changes) {
     if (changes && changes.displayData && changes.displayData.currentValue['customDisplayData'] === true) {
