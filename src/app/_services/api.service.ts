@@ -395,7 +395,7 @@ export class ApiService {
   }
 
   getUserTeamDetails(id): Observable<any> {
-    return this.http.get<any>(this.config.orgUser + `?fields=id,name,team&user=${id}`, { headers: this.headers });
+    return this.http.get<any>(this.config.orgUser + `?fields=id,name,team,user&id=${id}`, { headers: this.headers });
   }
 
   editUserProfile(data): Observable<any> {
