@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
-import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
 import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
 import { AppConfig } from '../app.config';
@@ -590,5 +590,16 @@ export class UtilsService {
       case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
       case 'default': '';
     }
+  }
+
+  isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
   }
 }

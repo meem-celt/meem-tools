@@ -54,33 +54,10 @@
                     border-radius: 50%;
                     background-color: $warning_color;
                     color: $white-color;
-                    padding: 2px 5px;
-                }
-                .badge-incomplete-pending {
-                    font-weight: bold;
-                    height: 12px;
-                    width: 12px;
-                    border-radius: 50%;
-                    background-color: $warning_color;
-                    color: $white-color;
-                    padding: 2px;
-                }
-                .badge-error {
-                    font-weight: bold;
-                    height: 12px;
-                    width: 12px;
-                    border-radius: 50%;
-                    background-color: $danger_color;
-                    color: $white-color;
-                    padding: 2px 5px;
+                    padding: 2px 6px;
                 }
             }
         }
-    }
-
-    // Active File
-    .active-file {
-        background-color: $option-white;
     }
 
     .remove-oval {

@@ -29,7 +29,6 @@ export class DataShareService {
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
     private wizardId = new BehaviorSubject<number>(null);
@@ -566,14 +565,6 @@ export class DataShareService {
         return this.reloadCreativePage.asObservable();
     }
 
-    getCommonMetaReload() {
-        return this.commonMetaReload.asObservable();
-    }
-
-    setCommonMetaReload(state) {
-        this.commonMetaReload.next(state);
-    }
-
     setHistoryPaneDetails(state) {
         this.historyPaneDetails.next(state);
     }
@@ -596,5 +587,13 @@ export class DataShareService {
 
     getReadOnlyMultiInput() {
         return this.multiInputAttributes.asObservable();
+    }
+    
+    getCommonMetaReload() {
+        return this.commonMetaReload.asObservable();
+    }
+
+    setCommonMetaReload(state) {
+        this.commonMetaReload.next(state);
     }
 }

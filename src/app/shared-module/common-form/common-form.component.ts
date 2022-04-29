@@ -7,6 +7,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { InputFieldConfig } from '../_config/input-field.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-common-form',
@@ -57,7 +58,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   firstLoad = true;
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
-    private api: ApiService, private cdr: ChangeDetectorRef) { }
+    private api: ApiService, private cdr: ChangeDetectorRef, private util: UtilsService) { }
 
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
@@ -165,7 +166,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     });
   }
 
-  loadForm(formData: any, formName: string) {
+  loadForm(formData: any, formName: string) {    
     formData.forEach(fields => {
       this.formConfig.emit(fields);
       if(!this.initialLoad) {
@@ -315,16 +316,11 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setFormOrderingState(formData: any, parentKey: string) {
-    let maxOrderingNumber = 0;
-    if (this.formFieldOrderingState.length > 0) {
-      maxOrderingNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.orderingNumber));
-    }
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
-        maxOrderingNumber += 1;
         const t: OrderingState = {
           key: field['key'],
-          orderingNumber: maxOrderingNumber,
+          orderingNumber: field['orderingNumber'],
           parentKey: parentKey,
           isDynamic: field['isDynamic']
         }
@@ -473,7 +469,13 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           this.firstLoad = false;
           this.formLoaded.emit(true);
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
-            this.isFormValid.emit(this.form.valid);
+            //Logic to emit form invalid, when there is no value present for the form, which needs at least one value to become valid
+            if(this.metaValues && this.metaValues['atLeastOneFieldIsMandatory'] 
+              && this.util.isObjectEmpty(this.fieldCS.toValues(this.fields, this.form.getRawValue()))) {
+                this.isFormValid.emit(false);
+            } else {
+              this.isFormValid.emit(this.form.valid);
+            }
           });
           if (this.submitOnChange && !this.externalData) {
             this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {

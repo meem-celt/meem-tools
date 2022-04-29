@@ -2,7 +2,6 @@ import { Component, Input, AfterViewInit, ChangeDetectorRef, SimpleChanges } fro
 import { FormGroup, FormArray, FormBuilder } from '@angular/forms'
 import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -63,9 +62,6 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if (this.fields.metaData?.buttonText) {
         this.buttonText = this.fields.metaData.buttonText;
       }
-      if (this.fields.metaData?.disableByDefault) {
-        this.disabled = this.fields.metaData.disableByDefault;
-      }
     }
     this.dataShare.getPermission().subscribe(permission=>{
       permission ? this.permission = permission : '';
@@ -86,9 +82,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         if (this.meta && this.meta.noLabel) {
           this.noLabel = this.meta.noLabel;
         }
-        this.formLoaded = this.externalCall ? false : true;
-        this.addItem();
         this.setValues();
+        this.formLoaded = this.externalCall ? false : true;
         this.checkExternalCall();
       }
     });
@@ -101,23 +96,14 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   }
 
   setValues() {
-    if (this.form.controls[this.fields.key]?.value?.length > 1) {
-      for (let i = 1; i < this.form.controls[this.fields.key].value.length; i++) {
+    if (this.fields?.value?.length > 0) {
+      for (let i = 0; i < this.fields.value.length; i++) {
         this.addItem();
       }
     }
   }
 
   addItem() {
-    if (this.disabled) {
-      this.formFields.forEach(field => {
-        if (field.metaData) {
-          field.metaData = Object.assign(field.metaData, { disableByDefault: true });
-        } else {
-          field.metaData = { disableByDefault: true };
-        }
-      });
-    }
     this.array.push(this.fieldCS.toFormGroup(this.formFields));
     this.cdr.detectChanges();
   }

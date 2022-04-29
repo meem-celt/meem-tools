@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-approval-tab',
@@ -30,7 +30,8 @@ export class ApprovalTabComponent implements OnInit {
   permission: string;
   constructor(private apiService: ApiService,
     private dataShare: DataShareService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private mixpanelService: MixpanelService) { }
 
   isLeadApproving = false;
 
@@ -139,11 +140,13 @@ export class ApprovalTabComponent implements OnInit {
             this.getApprovalStatus(this.leadId);
             this.dataShare.toggleReloadDatatable(true);
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
+            this.mixpanelWidgetEvent(true, ['NA']);
           }
         }, err => {
           this.isLeadApproving = false;
           this.dataShare.closeDialogBox();
           this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected'),'error');
+          this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
         });
       } else {
         this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' does not have approver id','error');
@@ -161,12 +164,14 @@ export class ApprovalTabComponent implements OnInit {
             this.dataShare.toggleReloadDatatable(true);
             this.getApprovalStatus(this.leadId);
             this.dataShare.setApprovalRequiredStatus(true);
+            this.mixpanelWidgetEvent(true, ['NA']);
           }
         }, err => {
           if(err) {
             this.isLeadApproving = false;
             this.dataShare.closeDialogBox();
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has not been revoked', 'error');
+            this.mixpanelWidgetEvent(false, this.utilService.errorToList(err['error']));
           }
         });
       }
@@ -224,4 +229,8 @@ export class ApprovalTabComponent implements OnInit {
     });
   }
 
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string[]) {
+    this.mixpanelService.approvalEvent(this.approverAction, success, error, this.leadId.toString());
+  }
 }

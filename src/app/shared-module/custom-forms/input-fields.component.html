@@ -40,8 +40,8 @@
         <app-progress-chips *ngSwitchCase="'progressChips'" [fields]="fields" [form]="form"></app-progress-chips>
         <app-upload-button *ngSwitchCase="'uploadButton'" [fields]="fields" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup"></app-upload-button>
         <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form"></app-image-upload>
-        <ngx-otp-input *ngSwitchCase="'otp'" [fields]="fields" [form]="form"></ngx-otp-input>
         <app-multi-input-fields *ngSwitchCase="'multiInputFields'" [fields]="fields" [form]="form" [formName]="formName"></app-multi-input-fields>
+        <ngx-otp-input *ngSwitchCase="'otp'" [fields]="fields" [form]="form"></ngx-otp-input>
     </div>
     <div *ngIf="!horizontalOrientation" class="d-flex flex-column justify-content-between align-items-center mt-2">
         <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
