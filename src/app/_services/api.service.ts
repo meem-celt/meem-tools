@@ -82,7 +82,7 @@ export class ApiService {
   }
 
   getDatatableColumnSelection(id) {
-    return this.http.get(this.config.dataTableConfig + id.toString() + '/columnSelection/', { headers: this.headers });
+    return this.cacheHttp.get({ url: this.config.dataTableConfig + id.toString() + '/columnSelection/',  headers: this.headers });
   }
 
   getFormConfig(formName: string) {
@@ -652,7 +652,7 @@ export class ApiService {
   }
 
   getWeekDays(): Observable<any> {
-    return this.cacheHttp.get<any>({ url: this.config.weekDays, cache: true });
+    return this.cacheHttp.get<any>({ url: this.config.weekDays });
   }
   
   deleteLeadRODoc(id) {
@@ -700,7 +700,7 @@ export class ApiService {
   }
 
   getFormGroupConfigurationByFormNameAndId(name, id?: any): Observable<any> {
-    return this.http.get<any>(this.config.formGroupConfiguration + "?form__name=" + name + '&form=' + id, { headers: this.headers });
+    return this.cacheHttp.get<any>({ url: this.config.formGroupConfiguration + "?form__name=" + name + '&form=' + id, headers: this.headers });
   }
 
   uploadBulkPreviewExcel(type, data) {
@@ -788,7 +788,7 @@ export class ApiService {
   }
   
   getDashboard(params: string) {
-    return this.http.get(this.config.dashboard + '?noPagination=true&' + params, { headers: this.headers });
+    return this.cacheHttp.get({ url: this.config.dashboard + '?noPagination=true&' + params, headers: this.headers });
   }
   
   getLeadApprovalStatus(id,fields) {
@@ -873,7 +873,7 @@ export class ApiService {
   }
   
   getWidgetTabConfigurations(name) {
-    return this.http.get<any>(this.config.widgetTabConfig + '?name=' + name , { headers: this.headers });
+    return this.cacheHttp.get<any>({ url: this.config.widgetTabConfig + '?name=' + name , headers: this.headers });
   }
 
   getObjectStateCount(url,key) {

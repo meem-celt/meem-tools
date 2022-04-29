@@ -13,15 +13,15 @@ export class PageComponentActionsService {
     ) { }
 
     getPageComponentActions(): Observable<PageComponentActions[]> {
-        return this._http.get<PageComponentActions[]>({ url: this.config.pageComponentActions, cache: true });
+        return this._http.get<PageComponentActions[]>({ url: this.config.pageComponentActions });
     }
 
     getPagePermissions(): Observable<PageComponentActions[]> {
-        return this._http.get<PageComponentActions[]>({ url: this.config.pagePermission, cache: true });
+        return this._http.get<PageComponentActions[]>({ url: this.config.pagePermission });
     }
 
     getButtonConfig(name: string): Observable<CreateButtonConfig[]> {
-        return this._http.get<CreateButtonConfig[]>({ url: this.config.addbuttonconfig + name, cache: true });
+        return this._http.get<CreateButtonConfig[]>({ url: this.config.addbuttonconfig + name });
     }
 }
 

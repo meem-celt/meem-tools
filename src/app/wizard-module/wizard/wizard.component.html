@@ -68,7 +68,7 @@
                             <div class="row m-0">
                                 <div class="col p-0 d-flex">
                                     <span class="icon2-line-item ic-20 cg-color mr-1"></span>
-                                    <span class="t-14 w-color item-name">{{  }}</span>
+                                    <span class="t-14 w-color item-name"></span>
                                 </div>
                             </div>
                             <app-meta-data-grid [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="'LineItemWizardSummary'"></app-meta-data-grid>
@@ -79,8 +79,8 @@
                                     <span class="cursor ml-40">Creatives</span> -->
                                 </div>
                             </div>
-                            <app-line-item-targeting-summary *ngIf="loadTargeting" [mode]="'dark'" [id]="id" [summaryData]="targetingData"
-                                (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary>
+                            <!-- <app-line-item-targeting-summary *ngIf="loadTargeting" [mode]="'dark'" [id]="id" [summaryData]="targetingData"
+                                (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary> -->
                         </div>
                         <div class="footer d-flex text-nowrap">
                             <button [disabled]="activeTabIndex != (wizardTabs.length - 1) || disable || isConfigDisabled" (click)="saveWizardItem(true)" class="btn link-btn"

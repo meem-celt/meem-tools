@@ -37,15 +37,10 @@ export class HttpClientService {
 
     private httpCall<T>(verb: Verbs, options: HttpOptions): Observable<T> {
         options.body = options.body || null;
-        options.cache = options.cache || false;
+        const data = this._cacheService.load(options.url);
 
-        if (options.cache) {
-            // Get data from cache
-            const data = this._cacheService.load(options.url)
-            // Return data from cache
-            if (data !== null) {
-                return of<T>(data)
-            }
+        if (data !== null) {
+            return of<T>(data);
         }
 
         let apiBody = {
@@ -57,13 +52,11 @@ export class HttpClientService {
         }
 
         return this.http.request<T>(verb, options.url, apiBody).pipe(switchMap(response => {
-            if (options.cache) {
-                this._cacheService.save({
-                    key: options.url,
-                    data: response
-                })
-            }
-            return of<T>(response)
+            this._cacheService.save({
+                key: options.url,
+                data: response
+            });
+            return of<T>(response);
         }));
     }
 }
@@ -71,6 +64,5 @@ export class HttpClientService {
 export class HttpOptions {
     url: string;
     body?: any;
-    cache?: boolean;
     headers?: HttpHeaders;
 }

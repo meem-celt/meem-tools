@@ -19,7 +19,7 @@ export class WizardComponent implements OnInit {
   caption: string;
   wizardTabs = [];
   wizardTitle: string
-  activeTab = {};
+  activeTab: any;
   activeTabIndex = 0;
   changeTabIndex = 0;
   disable = false;

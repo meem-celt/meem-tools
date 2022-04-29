@@ -23,7 +23,7 @@
   <div class="d-flex w-100 bottom-half" appBottomHalf>
     <app-tabs [pageName]="page" [displayData]="targetingData" [ngClass]="expandTableView? 'col-12': 'col-9'"
       (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
-    <app-targeting-summary *ngIf="isTargeting && !expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
+    <app-targeting-summary *ngIf="!expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
       [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer" 
       setRelativeHeight></app-targeting-summary>
   </div>

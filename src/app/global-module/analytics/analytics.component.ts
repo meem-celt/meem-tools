@@ -23,7 +23,7 @@ export class AnalyticsComponent {
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
-  cacheResetInterval: NodeJS.Timeout;
+  cacheResetInterval: any;
 
   constructor(
     private mixpanelService: MixpanelService,

@@ -9,7 +9,6 @@ export class CacheService {
     }
 
     load(key: string) {
-        // Get cached data from localstorage
         const item = localStorage.getItem(key);
 
         if (item !== null && JSON.parse(item)) {
@@ -22,5 +21,4 @@ export class CacheService {
 export class LocalStorageSaveOptions {
     key: string
     data: any
-    expirationMins?: number
 }

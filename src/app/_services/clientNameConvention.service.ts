@@ -13,7 +13,7 @@ export class ClientNameConventionService {
     ) { }
 
     getClientNameConventions(): Observable<ClientNameConvention[]> {
-        return this._http.get<ClientNameConvention[]>({ url: this.config.clientNameConventions.concat("&fields=id,identifiers,value"), cache: true });
+        return this._http.get<ClientNameConvention[]>({ url: this.config.clientNameConventions.concat("&fields=id,identifiers,value") });
     }
 }
 
