@@ -76,7 +76,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     if (changes?.isUpdate?.currentValue) {
       this.onSubmit();
     }
-    if (changes?.activeConfig?.currentValue) {
+    if (changes?.activeConfig?.currentValue && changes.activeConfig.currentValue !== changes.activeConfig.previousValue) {
       this.activeConfig = changes.activeConfig.currentValue;
       this.getActivePreset();
     }
@@ -88,7 +88,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   getActivePreset() {
     if (this.activeConfig) {
-      this.service.getTabMenuList(this.activeConfig).subscribe(result => {
+      this.service.getTabMenuList(this.activeConfig).toPromise().then(result => {
         if (result && result.length > 0) {
           this.activePresetType = result.sort(function (first, second) { return first.orderingNumber - second.orderingNumber; });
           const presets = this.activePresetType.map(f => f.form__name).filter(f => f.length > 0);
