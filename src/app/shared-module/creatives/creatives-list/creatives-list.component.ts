@@ -54,10 +54,6 @@ export class CreativesListComponent implements OnInit, OnChanges {
     {
       label: 'Overlay VAST Url',
       key: 'overlayVastURL'
-    },
-    {
-      label: 'Placeholder',
-      key: 'Placeholder'
     }
   ];
   creativeTypes: Array<{}>;
