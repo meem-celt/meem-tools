@@ -194,7 +194,7 @@ export class AnalyticsComponent {
 
   cacheResetCheck() {
     this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
-      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(localStorage.getItem('configUpdated')) < new Date(result[0]['time'])) {
+      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
         Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
           localStorage.removeItem(key);
         });
