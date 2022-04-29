@@ -18,6 +18,7 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   @Output() public valueUpdated = new EventEmitter<boolean>();
   @Output() public targetingLoad = new EventEmitter<boolean>();
   @Output() public isTargetingDisplayDataHidden = new EventEmitter<boolean>();
+  @Output() public isOverallTargetingValid = new EventEmitter<boolean>();
   server: string;
   data: any;
   isTargeting = false;

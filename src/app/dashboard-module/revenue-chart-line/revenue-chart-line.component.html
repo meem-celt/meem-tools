@@ -75,7 +75,7 @@
     </form>
     <!-- Transitional Loader -->
     <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
-        <app-dashboard-loader></app-dashboard-loader>
+        <dashboard-loader></dashboard-loader>
     </div>
     <div *ngIf="resultArrived" class="loadingAnim dashboard-chart-wrapper">
         <a *ngIf="lastYearGraph" class="graph-previous-date-range" (click)="actionPerformed('prevDateRange')"
@@ -84,7 +84,7 @@
             <span
                 class="icon2-chevron-left w-color chart-control-round p-2 d-flex align-items-center justify-content-center"></span>
         </a>
-        <app-dashboard-empty *ngIf="resultEmpty"></app-dashboard-empty>
+        <dashboard-empty *ngIf="resultEmpty"></dashboard-empty>
         <x-chartist *ngIf="!resultEmpty" [type]="type" [data]="revenueGraphData" [options]="revenueGraphOptions"
             [events]="revenueGraphEvents"></x-chartist>
         <a *ngIf="lastYearGraph" class="graph-next-date-range" (click)="actionPerformed('nextDateRange')"

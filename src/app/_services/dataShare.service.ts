@@ -15,7 +15,6 @@ export class DataShareService {
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
-    private stickyHeaderState = new BehaviorSubject<boolean>(false);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
     private toggleDialogFormModal = new BehaviorSubject<{}>({ 'isOpened': false, 'editObject': null, 'formGroupName': null });
     private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
@@ -59,12 +58,13 @@ export class DataShareService {
     public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
     private snackbar = new BehaviorSubject<any>(null);
-    private historyPaneToggle = new BehaviorSubject<{}>({});
     private debugLogToggle = new BehaviorSubject<{}>({});
+    private globalFilter = new BehaviorSubject<{}>({});
     private simulationTargetingData = new BehaviorSubject<{}>({});
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
+    private commonMetaReload = new Subject<boolean>();
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -242,14 +242,6 @@ export class DataShareService {
 
     getToggleCloseDatePicker() {
         return this.datepickerClose.asObservable();
-    }
-
-    toggleSticky(state) {
-        this.stickyHeaderState.next(state);
-    }
-
-    getToggleSticky() {
-        return this.stickyHeaderState.asObservable();
     }
 
     setStickyHeaderTitle(title) {
@@ -556,6 +548,12 @@ export class DataShareService {
         return this.debugLogToggle.asObservable();
     }
 
+    setGlobalFilter(state: any) {
+        this.globalFilter.next(state);
+    }
+    getGlobalFilter() {
+        return this.globalFilter.asObservable();
+    }
     toggleSimulationTargetingData(state) {
         this.simulationTargetingData.next(state);
     }
@@ -588,4 +586,11 @@ export class DataShareService {
         return this.reloadCreativePage.asObservable();
     }
 
+    getCommonMetaReload() {
+        return this.commonMetaReload.asObservable();
+    }
+
+    setCommonMetaReload(state) {
+        this.commonMetaReload.next(state);
+    }
 }

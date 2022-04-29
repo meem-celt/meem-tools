@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
@@ -11,7 +11,8 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-revenue-progress-chart',
   templateUrl: './revenue-progress-chart.component.html',
   styleUrls: ['./revenue-progress-chart.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  animations: [topHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueProgressChartComponent {
   resultData = {
@@ -49,7 +50,7 @@ export class RevenueProgressChartComponent {
   endTime: number;
 
   constructor(private service: ApiService, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) {
     this.changeDateRange(false);
     this.screenWidth = window.screen.width;
     this.preference.getPreferences().subscribe(result => {
@@ -110,7 +111,8 @@ export class RevenueProgressChartComponent {
       }
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    })
+      this.cdr.detectChanges();
+    });
   } 
 
   setArrowPosition() {

@@ -155,6 +155,23 @@ export class Utility {
     }
   }
 
+  static yearFormatting(date: any) {
+    if (date) {
+      let dates = [];
+      date = date.split(',');
+      if (date.length == 2 || date.length == 1) {
+        date.forEach(date => {
+          if (new Date(date)) {
+            dates.push(format(new Date(date), "yyyy"));
+          }
+        });
+        return dates.join(" - ")
+      } else {
+        return null;
+      }
+    }
+  }
+
 
   static dateFormattingToDjangoStyle(date) {
     return new Date(date).toISOString().split('T')[0];

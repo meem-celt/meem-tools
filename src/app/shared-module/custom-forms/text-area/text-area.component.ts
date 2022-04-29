@@ -43,21 +43,30 @@ export class TextAreaComponent implements AfterViewInit {
     return this.form.get(this.fields.key);
   }
 
+  setFieldMandatoryBasedOnTime(val, value) {
+    if (new Date().getTime() - new Date(value).getTime() > 0) {
+      this.form.controls[this.fields.key].setErrors({ 'required': true });
+      this.form.controls[this.fields.key].setValue(val);
+      this.fields['showIsRequired'] = true;
+      this.fields['required'] = true;
+    } else {
+      this.form.controls[this.fields.key].setValidators(null);
+      this.form.controls[this.fields.key].setValue(val);
+      this.fields['showIsRequired'] = false;
+      this.fields['required'] = false;
+    }
+  }
+
   checkIfTimeSelectedAlreadyPast() {
     if (this.fields.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['checkIfTimeSelectedAlreadyPast']) {
+      if(this.fields.metaData['lookUp']['lookUpKey'] && this.form['isEditForm'] && this.form && this.form.controls && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
+        const value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
+        const val = this.form.controls[this.fields.key].value;
+        this.setFieldMandatoryBasedOnTime(val,value);
+      }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         const val = this.form.controls[this.fields.key].value;
-        if (new Date().getTime() - new Date(value).getTime() > 0) {
-          this.form.controls[this.fields.key].setErrors({ 'required': true });
-          this.form.controls[this.fields.key].setValue(val);
-          this.fields['showIsRequired'] = true;
-          this.fields['required'] = true;
-        } else {
-          this.form.controls[this.fields.key].setErrors({ 'required': false });
-          this.form.controls[this.fields.key].setValue(val);
-          this.fields['showIsRequired'] = false;
-          this.fields['required'] = false;
-        }
+        this.setFieldMandatoryBasedOnTime(val,value);
       });
     }
   }

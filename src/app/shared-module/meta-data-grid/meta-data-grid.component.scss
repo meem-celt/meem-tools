@@ -2,6 +2,7 @@
 
 .grid-container {
     display: grid;
+    grid-auto-flow: row;
     grid-column-gap: 1px;
     grid-row-gap: 1px;
     overflow: hidden;
@@ -21,11 +22,31 @@
         .grid-item {
             background-color: $martinique-color;
         }
+
+        &.detailPage {
+            .grid-item {
+                height: calc((100%/3));
+                background-color: $valhalla;
+                min-height: 86px;
+                padding-bottom: 12px;
+                padding-top: 28px;
+            }
+        }
+    }  
+    
+    &.detailPage {
+        grid-auto-flow: column;
+        max-height: 300px;
     }
+
 }
 
 .transform-icon::before {
     content: "";
     display: inline-block;
     transform: rotate(180deg);       
+}
+
+.width-fit-content {
+    width: fit-content;
 }

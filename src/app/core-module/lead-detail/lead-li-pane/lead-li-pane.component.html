@@ -2,7 +2,7 @@
   <div class="w-100 bw-color sticky-top d-block">
     <div class="d-flex justify-content-between align-items-start my-4 pt-3 ml-2">
       <div class="d-flex flex-column w-75">
-        <span class="sbh-20 d-color cursor" appEllipses style="max-width: calc(100vw*0.28);">
+        <span class="sbh-20 d-color cursor" clipboard="{{lineItemdata.name}}" [darkMode]="false" appEllipses style="max-width: calc(100vw*0.28);">
           {{ lineItemdata.name }}
         </span>
         <span class="sbh-10 l-color mt-2 text-uppercase ts6">
@@ -22,16 +22,9 @@
       <!-- <div class="mr-4 cursor l-color t-12"><span class="icon2-auto-create mr-2"></span>Auto Create Goal</div>
       <div class="cursor l-color t-12"><span class="icon2-add mr-2"></span>Create Goal</div> -->
     </div>
-    <div class="ml-2 grid-container">
-      <div class="grid-item" *ngFor="let data of lineItemMetadata" [ngClass]="data.name ? '' : 'p-0'">
-        <span *ngIf="data.name">
-          <div class="t-12 d-color" *ngIf="data.value">{{ data.value }}</div>
-          <div class="t-12 d-color" *ngIf="!data.value">-</div>
-          <div class="sbh-10 pt-1 l-color ts6 text-uppercase">{{ data.name }}</div>
-        </span>
-        <div *ngIf="!data.name && !data.value" class="meta-empty-box-white w-100 h-100"></div>
-      </div>
-    </div>
+
+    <app-meta-data-grid [entityId]="id" [componentName]="'LineItemPaneSummary'"></app-meta-data-grid>
+    
     <div class="pane-tabs">
       <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
         <span class="cursor active " (click)="loadTargetingComponent();">Targeting ({{lineItemCount}})</span>
