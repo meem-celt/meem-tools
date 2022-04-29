@@ -33,6 +33,8 @@ export class ReattributionComponent {
   prevChange: any = {};
   readOnly: boolean = true;
   permission: string;
+  dialogueValue: string;
+
   constructor(public utilService: UtilsService,
     private api: ApiService,
     public dataShare: DataShareService,
@@ -42,7 +44,7 @@ export class ReattributionComponent {
     if (this.data) {
       this.pageDetails = this.data;
       this.pageName = this.utilService.appendURLEntity('attributions_');
-      this.setRouterConfig(this.data.page);
+      this.setRouterConfig(this.data.type);
     }
     this.dataShare.getPermission().subscribe(permission=>{
       permission ? this.permission = permission : '';
@@ -96,6 +98,32 @@ export class ReattributionComponent {
       }
       this.dataShare.setReadOnlyMultiInput({ url: this.currentUrl, readOnly: this.readOnly });
     }
+  }
+
+  currentFormValues(event){
+    this.dialogueValue = event?.sales_person?.name;
+  }
+
+  confirmPopup(form){
+    let updateText = !this.readOnly ? 'update and' :'';
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Reattribute",
+      message: `Are you sure you want to ${updateText} reattribute this ${(this.data.type).toLowerCase()} to ${this.dialogueValue} ?`,
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: "Reattribute",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.onSubmit(form);
+          }
+        }
+      ]
+    });
   }
 
   onSubmit(form) {
@@ -160,8 +188,8 @@ export class ReattributionComponent {
 
   setRouterConfig(url) {
     switch(url){
-      case 'leadDetail': this.urlParams = { lead: parseInt(this.data.id) };break;
-      case 'lineItemDetail': this.urlParams = { line_item: this.data.id };break;
+      case 'Lead': this.urlParams = { lead: parseInt(this.data.id) };break;
+      case 'Line item': this.urlParams = { line_item: this.data.id };break;
     }
   }
 
