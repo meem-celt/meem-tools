@@ -20,7 +20,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Output() isFormValid = new EventEmitter<boolean>();
   @Output() removeKeysFromStorage = new EventEmitter<Object>();
   @Output() formConfig = new EventEmitter<any>();
-  @Output() formLoaded = new EventEmitter<any>();
+  @Output() formLoaded = new EventEmitter<boolean>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -110,6 +110,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.externalData = changes.externalData.currentValue;
       }
+      this.cdr.detectChanges();
     }
 
     if (changes.dataManagedExternal && changes.dataManagedExternal.currentValue) {
@@ -162,6 +163,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       }
       this.loadForm(result.results, (parentKey ? parentKey : formName));
       this.setFormOrderingState(result.results, parentKey);
+      this.cdr.detectChanges();
     });
   }
 
@@ -244,11 +246,13 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         }
         setTimeout(() => {
           this.formLoad(formName, fields, true);
+          this.cdr.detectChanges();
         }, 500);
       }, callExternalData ? 500 : 200);
     } else {
       this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       this.formLoad(formName, fields, true);
+      this.cdr.detectChanges();
     }
   }
 
@@ -460,10 +464,9 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           this.firstLoad = false;
           this.formLoaded.emit(true);
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
-            //Logic to emit form invalid, when there is no value present for the form, which needs at least one value to become valid
-            if(this.metaValues && this.metaValues['atLeastOneFieldIsMandatory'] 
+            if (this.metaValues && this.metaValues['atLeastOneFieldIsMandatory'] 
               && this.util.isObjectEmpty(this.fieldCS.toValues(this.fields, this.form.getRawValue()))) {
-                this.isFormValid.emit(false);
+              this.isFormValid.emit(false);
             } else {
               this.isFormValid.emit(this.form.valid);
             }
@@ -482,6 +485,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           if (this.showLoader) {
             this.dataShare.setLoaderState({ loading: false });
           }
+          this.cdr.detectChanges();
         }
       }
     } else {

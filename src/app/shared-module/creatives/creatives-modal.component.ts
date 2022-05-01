@@ -1,4 +1,4 @@
-import { Component, Input, Output, ChangeDetectorRef, EventEmitter } from '@angular/core';
+import { Component, Input, Output, ChangeDetectorRef, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -11,7 +11,8 @@ import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 @Component({
   selector: 'creatives-modal',
   templateUrl: './creatives-modal.component.html',
-  styleUrls: ['./creatives-modal.component.scss']
+  styleUrls: ['./creatives-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreativesModalComponent {
   @Output() rowCount = new EventEmitter<number>();
@@ -142,6 +143,7 @@ export class CreativesModalComponent {
                 if (!this.isDatatable) {
                   this.dataShare.setLoaderState({ loading: false });
                 }
+                this.cdr.detectChanges();
               });
             });
           } else if (this.id) {
@@ -156,6 +158,7 @@ export class CreativesModalComponent {
             if (!this.isDatatable) {
               this.dataShare.setLoaderState({ loading: false });
             }
+            this.cdr.detectChanges();
           }
         } else {
           this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
@@ -167,6 +170,7 @@ export class CreativesModalComponent {
           if (!this.isDatatable) {
             this.dataShare.setLoaderState({ loading: false });
           }
+          this.cdr.detectChanges();
         }
       }
     });
@@ -210,6 +214,7 @@ export class CreativesModalComponent {
 
     this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
     this.handleFileIndexChanged(this.filteredFiles.length - 1);
+    this.cdr.detectChanges();
   }
 
   handleFileIndexChanged(event: number) {
@@ -272,6 +277,7 @@ export class CreativesModalComponent {
       } else {
         this.dataShare.setLoaderState({ loading: false });
       }
+      this.cdr.detectChanges();
     });
   }
 
@@ -297,6 +303,7 @@ export class CreativesModalComponent {
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: false });
     }
+    this.cdr.detectChanges();
   }
 
   loadInvidiCreatives(ads: any[]) {
@@ -418,6 +425,7 @@ export class CreativesModalComponent {
       if (this.isDatatable) {
         this.rowCount.emit(this.filteredFiles.length);
       }
+      this.cdr.detectChanges();
     }, 250);
   }
 

@@ -62,7 +62,7 @@ export class CreativesLinksComponent implements OnInit {
     for (let index = 0; index < files.files.length; index++) {
       let file = files.files[index]
 
-      if (file.size > this.maxUploadSize) {
+      if (file.size > this.maxUploadSize && this.maxUploadSize) {
         deleteIds.push(index);
       } else {
         const reader = new FileReader();

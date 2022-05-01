@@ -403,6 +403,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         } else {
           this.next = null;
         }
+        this.cdr.detectChanges();
       }, (error: HttpErrorResponse) => {
         this.options = [];
         this.next = null;
