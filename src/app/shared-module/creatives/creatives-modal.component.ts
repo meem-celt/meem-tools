@@ -33,6 +33,7 @@ export class CreativesModalComponent {
   maxUploadSize: number = 0;
   importFileFormats: string
   modalLoaded = false;
+  loaded = false;
   tabConfig: any;
   adserver: string
   creativeTypes: any[];
@@ -84,7 +85,7 @@ export class CreativesModalComponent {
   }
 
   getTabConfig(tab: string) {
-    this.modalLoaded = false;
+    this.loaded = false;
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: true });
     }
@@ -137,6 +138,7 @@ export class CreativesModalComponent {
                 this.activeFileIndex = 0;
                 this.filteredFiles = this.files.filter(el => !el['isImport']);
                 this.modalLoaded = true;
+                this.loaded = true;
                 if (!this.isDatatable) {
                   this.dataShare.setLoaderState({ loading: false });
                 }
@@ -150,6 +152,7 @@ export class CreativesModalComponent {
             this.files = [];
             this.handleCreativeAdd(this.creativeType);
             this.modalLoaded = true;
+            this.loaded = true;
             if (!this.isDatatable) {
               this.dataShare.setLoaderState({ loading: false });
             }
@@ -160,6 +163,7 @@ export class CreativesModalComponent {
             this.activeFileIndex = 0;
           }
           this.modalLoaded = true;
+          this.loaded = true;
           if (!this.isDatatable) {
             this.dataShare.setLoaderState({ loading: false });
           }
@@ -289,6 +293,7 @@ export class CreativesModalComponent {
     this.activeFileIndex = 0;
     this.filteredFiles = this.files.filter(el => el['isImport']);
     this.modalLoaded = true;
+    this.loaded = true;
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: false });
     }
@@ -405,7 +410,7 @@ export class CreativesModalComponent {
     this.activeFileIndex = -1;
 
     setTimeout(() => {
-      if (!(index == 0 && index == currentIndex) && index <= currentIndex) {
+      if (!(index == 0 && index == currentIndex && this.filteredFiles.length) && index <= currentIndex) {
         currentIndex--;
       }
       this.activeFileIndex = currentIndex;
