@@ -18,7 +18,7 @@
                 (isFormValid)="setValidation($event)" [submit]="submit" (formLoaded)="loaded = true"></app-common-form>
         </div>
         <div class="col-4 align-self-center">
-            <button *ngIf="loaded" [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" 
+            <button [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" 
                 (click)="showPreview(form.controls['vast_uri'].value)" class="sbh-14 btn btn-secondary btn-link">
                 Open Link
             </button>
