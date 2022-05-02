@@ -316,13 +316,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     return data.filter(item => item.name !== option.name);
   }
 
-  checkIfHidden() {
-    if (this.adServer) {
-      if (this.adServer === 'Invidi') return false;
-    }
-    return true;
-  }
-
   getUpdatedTabConfigAfterChecks(url_checks) {
     url_checks.forEach(el => {
         let url = DatatableUrlReform.urlReform(el.url + this.urlId);

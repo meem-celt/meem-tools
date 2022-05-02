@@ -147,6 +147,7 @@ import { PercentageCalculatorComponent } from './custom-forms/percentage-calcula
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
 import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
 import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
+import { MultiInputFieldsComponent } from './custom-forms/multi-input-fields/multi-input-fields.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -159,14 +160,14 @@ import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe'
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 /* Creatives Components */ 
-import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
-import { CreativesEmptyStateComponent } from '../shared-module/creatives/creatives-empty-state/creatives-empty-state.component';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesEmptyStateComponent } from './creatives/creatives-wizard-tab/creatives-empty-state/creatives-empty-state.component';
 import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
 import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
 import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
-import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
+import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
-import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
@@ -176,10 +177,12 @@ import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/char
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
+import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
 import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
 import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
+
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -311,6 +314,7 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     DashboardDropdownComponent,
     DashboardMutliSelectDropdownComponent,
     YearRangePickerComponent,
+    MultiInputFieldsComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,
@@ -318,7 +322,6 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     CreativesListComponent,
     CreativesPreviewComponent,
     CreativesModalComponent,
-    CreativesSearchComponent,
     CreativesWizardTabComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
@@ -335,6 +338,7 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe,
+    PaneTabsComponent,
     BulkEditBtnComponent,
     BulkEditModalComponent,
     NgxOtpInputComponent,
@@ -419,15 +423,8 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     WizardBasicDetailsComponent,
     WizardTabComponent,
     ClipboardDirective,
-    CreativesSearchComponent,
-    CreativesListComponent,
-    CreativesLinksComponent,
-    CreativesWizardTabComponent,
-    CreativesPreviewComponent,
-    CreativesFooterComponent,
-    CreativesEmptyStateComponent,
     FormatDatePipe,
-    FormatDatePipe,
+    PaneTabsComponent,
     NgxOtpInputComponent,
     FormatNumberCommasPipe
   ],

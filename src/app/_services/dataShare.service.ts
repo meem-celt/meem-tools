@@ -29,7 +29,6 @@ export class DataShareService {
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
     private wizardId = new BehaviorSubject<number>(null);
@@ -55,7 +54,6 @@ export class DataShareService {
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
-    public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
     private snackbar = new BehaviorSubject<any>(null);
     private debugLogToggle = new BehaviorSubject<{}>({});
@@ -63,7 +61,6 @@ export class DataShareService {
     private simulationTargetingData = new BehaviorSubject<{}>({});
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
-    private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
     
     toggleWizardState(state) {
@@ -504,14 +501,6 @@ export class DataShareService {
         return this.loader.asObservable();
     }
 
-    setLeadMetaDataState(state) {
-        this.leadMetaData.next(state);
-    }
-
-    getLeadMetaDataState() {
-        return this.leadMetaData.asObservable();
-    }
-    
     setBulkUploadValidationReady(state) {
         this.bulkUploadValidationReady.next(state);
     }
@@ -562,14 +551,6 @@ export class DataShareService {
 
     getCreativeList() {
         return this.creativeList.asObservable();
-    }
-
-    setReloadCreativePage(state) {
-        this.reloadCreativePage.next(state);
-    }
-
-    getReloadCreativePage() {
-        return this.reloadCreativePage.asObservable();
     }
 
     getCommonMetaReload() {

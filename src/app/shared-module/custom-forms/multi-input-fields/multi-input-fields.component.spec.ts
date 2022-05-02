@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CreativesSearchComponent } from './creatives-search.component';
+import { MultiInputFieldsComponent } from './multi-input-fields.component';
 
-describe('CreativesSearchComponent', () => {
-  let component: CreativesSearchComponent;
-  let fixture: ComponentFixture<CreativesSearchComponent>;
+describe('MultiInputFieldsComponent', () => {
+  let component: MultiInputFieldsComponent;
+  let fixture: ComponentFixture<MultiInputFieldsComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CreativesSearchComponent ]
+      declarations: [ MultiInputFieldsComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(CreativesSearchComponent);
+    fixture = TestBed.createComponent(MultiInputFieldsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
