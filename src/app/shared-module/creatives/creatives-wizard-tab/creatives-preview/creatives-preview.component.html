@@ -15,7 +15,7 @@
         <div class="col-8">
             <app-common-form [formName]="'creatives_videoVastURL'" [externalData]="externalData" (values)="saveData($event)"
                 [acceptExternalData]="true" [showLoader]="false" (outputFormGroup)="form = $event"
-                (isFormValid)="setValidation($event)" [submit]="submit" (formLoaded)="loaded = true"></app-common-form>
+                (isFormValid)="setValidation($event)" [submit]="submit"></app-common-form>
         </div>
         <div class="col-4 align-self-center">
             <button [disabled]="!form || !form.controls['vast_uri'].value || !form.controls['vast_uri'].valid" 
