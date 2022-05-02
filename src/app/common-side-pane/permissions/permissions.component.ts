@@ -97,8 +97,10 @@ export class PermissionsComponent implements OnInit {
       } 
       if (result.hasOwnProperty('Inherited')) {
         inherited = Object.assign({}, result.Inherited[0]);
-        let inheritedFrom = Object.assign({},inherited.entity)
+        let inheritedFrom = { entity: inherited.entity, inherited_id: inherited.id, inherited_name: inherited.name };
         delete inherited.entity;
+        delete inherited.id;
+        delete inherited.name;
         if (typeof inherited == 'object' && Object.keys(inherited).length > 0) {
         this.inheritedPermissionData = this.assignPermission(inherited,inheritedFrom);
         this.originalInheritedData = this.inheritedPermissionData;
@@ -108,7 +110,7 @@ export class PermissionsComponent implements OnInit {
     })
   }
 
-  assignPermission(permission: any, inheritedFrom?: string) {
+  assignPermission(permission: any, inheritedFrom?: any) {
     let data = [];
     Object.keys(permission).forEach(permissionType => {
       Object.keys(permission[permissionType]).forEach(key => {
@@ -116,7 +118,7 @@ export class PermissionsComponent implements OnInit {
           permission[permissionType][key].map(ele => {
             let id = ele.hasOwnProperty('group_id') ? ele.group_id : ele.id;
             delete ele.id;
-            data.push({ ...ele, id: id,inheritedFrom: inheritedFrom, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: Utility.convertStrToHexColorCode(ele.name), dropDownOptions: this.dropDownOptions });
+            data.push({ ...ele, ...inheritedFrom, id: id, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: Utility.convertStrToHexColorCode(ele.name), dropDownOptions: this.dropDownOptions });
           })
         }
       })

@@ -38,6 +38,7 @@ export class CommonSidePaneComponent implements OnInit {
       this.id = this.paneData['id'];
       if(this.paneData?.data){
         this.paneData['name'] = this.paneData.data?.name;
+        this.paneData['id'] = this.paneData.data?.id;
         this.paneData['type'] = this.paneData.data?.content_type_name;
       }
     }
