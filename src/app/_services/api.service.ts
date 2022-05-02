@@ -100,10 +100,10 @@ export class ApiService {
   }
 
   getLeadCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget,content_type_name,content_type_id', { headers: this.headers });
+    return this.http.get<any>(this.config.lead + id + '/?depth=1&fields=id,name,brand,object_state,advertiser,leadOptions,deliveredRevenue,leadType,leadStatusWidget,content_type_name,content_type_id,is_user_allowed_to_reattribute', { headers: this.headers });
   }
   getLineItemCaptionData(id): Observable<any> {
-    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type,content_type_name,content_type_id', { headers: this.headers });
+    return this.http.get<any>(this.config.lineItem + id + '/?depth=2&fields=id,name,object_state,lineItemOption,lead,lineitem_type,content_type_name,content_type_id,is_user_allowed_to_reattribute', { headers: this.headers });
   }
 
   getLineItemnCountByLeadId(id): Observable<any> {
@@ -928,6 +928,26 @@ export class ApiService {
 
   getCreativeAsset(id): Observable<any> {
     return this.http.get<any>(this.config.creativeAsset + id + '/', { headers: new HttpHeaders() })
+  }
+
+  createCreativeTracker(data): Observable<any> {
+    return this.http.post<any>(this.config.creativeTracker, data, { headers: this.headers });
+  }
+
+  patchCreativeTracker(data, id): Observable<any> {
+    return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
+  }
+
+  getLineItemAttributions(id): Observable<any> {
+    return this.http.get<any>(this.config.core + '/lead/get_line_item_attribution_org_details/?'+ id, { headers: new HttpHeaders() })
+  }
+  
+  setDefaultOrg(data): Observable<any> { 
+    return this.http.post<any>(this.config.core +'/org_user/update_default_org_for_attribution/', data, { headers: new HttpHeaders() });
+  }
+  
+  setCustomOrg(data): Observable<any> { 
+    return this.http.post<any>(this.config.core +'/org_user/update_custom_org_for_attribution/', data, { headers: new HttpHeaders() });
   }
 
   autoCreateTicket(data): Observable<any> {

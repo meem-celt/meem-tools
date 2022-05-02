@@ -61,6 +61,8 @@ export class DataShareService {
     private simulationTargetingData = new BehaviorSubject<{}>({});
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
+    private reloadCreativePage = new Subject<boolean>();
+    private multiInputAttributes = new BehaviorSubject<{}>({});
     private commonMetaReload = new Subject<boolean>();
     
     toggleWizardState(state) {
@@ -553,6 +555,22 @@ export class DataShareService {
         return this.creativeList.asObservable();
     }
 
+    setReloadCreativePage(state) {
+        this.reloadCreativePage.next(state);
+    }
+
+    getReloadCreativePage() {
+        return this.reloadCreativePage.asObservable();
+    }
+    
+    setReadOnlyMultiInput(state) {
+        this.multiInputAttributes.next(state);
+    }
+
+    getReadOnlyMultiInput() {
+        return this.multiInputAttributes.asObservable();
+    }
+    
     getCommonMetaReload() {
         return this.commonMetaReload.asObservable();
     }
