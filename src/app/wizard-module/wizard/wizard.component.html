@@ -79,7 +79,7 @@
                                     <span class="cursor ml-40">Creatives</span> -->
                                 </div>
                             </div>
-                            <app-targeting-summary *ngIf="loadTargeting" [mode]="'dark'" [summaryData]="targetingData" 
+                            <app-targeting-summary *ngIf="loadTargeting" [darkMode]="true" [summaryData]="targetingData" 
                                 [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
                         </div>
                         <div class="footer d-flex text-nowrap">
