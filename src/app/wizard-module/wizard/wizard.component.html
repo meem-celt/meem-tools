@@ -79,8 +79,8 @@
                                     <span class="cursor ml-40">Creatives</span> -->
                                 </div>
                             </div>
-                            <!-- <app-line-item-targeting-summary *ngIf="loadTargeting" [mode]="'dark'" [id]="id" [summaryData]="targetingData"
-                                (lineItemCount)="lineItemCount=$event;"></app-line-item-targeting-summary> -->
+                            <app-targeting-summary *ngIf="loadTargeting" [mode]="'dark'" [summaryData]="targetingData" 
+                                [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
                         </div>
                         <div class="footer d-flex text-nowrap">
                             <button [disabled]="activeTabIndex != (wizardTabs.length - 1) || disable || isConfigDisabled" (click)="saveWizardItem(true)" class="btn link-btn"

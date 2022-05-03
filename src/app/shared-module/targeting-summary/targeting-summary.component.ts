@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges, ChangeDetectorRef, Output, EventEmitter, AfterViewInit } from '@angular/core';
+import { Component, Input, SimpleChanges, ChangeDetectorRef, Output, EventEmitter, OnInit, OnChanges } from '@angular/core';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -8,7 +8,7 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./targeting-summary.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class TargetingSummaryComponent implements AfterViewInit {
+export class TargetingSummaryComponent implements OnInit, OnChanges {
   @Output() targetingCount = new EventEmitter<number>();
   @Input() header: string;
   @Input() preset: string;
@@ -19,35 +19,28 @@ export class TargetingSummaryComponent implements AfterViewInit {
   isOpenStates = {};
   table: Array<{}>;
   order: Array<{}>;
-
+  
   constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (Object.keys(this.displayNameMap).length) {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.summaryData && !changes.summaryData.firstChange) {
       this.getSummaryPaneData(changes.summaryData.currentValue !== undefined ? changes.summaryData.currentValue : {});
-    } else {
-      this.service.getTabMenuList(this.preset).subscribe(result => {
-        if (result?.length) {
-          this.order = result;
-          result.forEach((tab: any) => {
-            if (tab?.meta?.displayNameKey) {
-              this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
-            }
-          });
-          this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
-        }
-      });
     }
   }
 
-  toggleChevron(isOpen: boolean, i: number) {
-    this.isOpenStates[i] = isOpen;
-  }
-
-  ngAfterViewInit() {
-    setTimeout(res => {
+  ngOnInit(): void {
+    this.service.getTabMenuList(this.preset).subscribe(result => {
+      if (result?.length) {
+        this.order = result;
+        result.forEach((tab: any) => {
+          if (tab?.meta?.displayNameKey) {
+            this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
+          }
+        });
+        this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
+      }
       this.loaded = true;
-    }, 500);
+    });
   }
 
   getContentTargetingTable(contentTableDetails) {
@@ -74,7 +67,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           <div class="row my-3">
             <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
             <div class="col-7">
-              ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
+              ${presetList.map(item => `<div class="t-12 mb-2 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto tag">${item}</div>`).join('')}
             </div>
           </div>`;
       }
@@ -90,7 +83,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           <div class="row my-3">
             <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
             <div class="col-7">
-              ${presetList.map(item => `<div class="t-12 mb-2 d-color op8 overflow-auto tag">${item}</div>`).join('')}
+              ${presetList.map(item => `<div class="t-12 mb-2 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto tag">${item}</div>`).join('')}
             </div>
           </div>`;
       }
@@ -115,7 +108,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
       frequencyTableHTML += `
       <div class="d-flex my-3">
         <div class="sbh-10 ts6 l-color targeting-sub-title">CAP</div>
-        <div class="t-12 d-color op8 overflow-auto">${frequencySelected.join(", ")} </div>
+        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${frequencySelected.join(", ")} </div>
       <div>
       `;
     }
@@ -138,7 +131,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
       ipRulesTableHTML += `
           <div class="d-flex my-3">
             <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOW</div>
-            <div class="t-12 d-color op8 overflow-auto">${ipRulesAllowed.join(", ")} </div>
+            <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${ipRulesAllowed.join(", ")} </div>
           </div>
           `;
     }
@@ -146,7 +139,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
       ipRulesTableHTML += `
           <div class="d-flex my-3">
             <div class="sbh-10 ts6 l-color targeting-sub-title">DENY</div>
-            <div class="t-12 d-color op8 overflow-auto">${ipRulesDenied.join(", ")} </div>
+            <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${ipRulesDenied.join(", ")} </div>
           </div>
           `;
     }
@@ -171,7 +164,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
       userAgentRulesTableHTML += `
       <div class="d-flex my-3">
         <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOW</div>
-        <div class="t-12 d-color op8 overflow-auto">${userAgentsAllowed.join(", ")} </div>
+        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${userAgentsAllowed.join(", ")} </div>
       </div>
       `;
     }
@@ -179,7 +172,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
       userAgentRulesTableHTML += `
       <div class="d-flex my-3">
         <div class="sbh-10 ts6 l-color targeting-sub-title">DENY</div>
-        <div class="t-12 d-color op8 overflow-auto">${userAgentsDenied.join(", ")} </div>
+        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${userAgentsDenied.join(", ")} </div>
       </div>
       `;
     }
@@ -208,7 +201,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
         tableConstructBody += `
           <div class="d-flex my-3">
             <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
-            <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
           </div>`;
       }
     }
@@ -221,7 +214,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
         tableConstructBody += `
           <div class="d-flex my-3">
             <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
-            <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+            <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
           </div>`;
       }
     }
@@ -399,7 +392,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -412,7 +405,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -425,7 +418,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -438,7 +431,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -451,7 +444,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -464,7 +457,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -477,7 +470,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -495,7 +488,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">TARGETING</div>
-              <div class="t-12 d-color op8 overflow-auto text-capitalize">${videoPosText} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto text-capitalize">${videoPosText} </div>
             </div>`;
         }
       }
@@ -533,7 +526,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
               tableContructBody += `
               <div class="d-flex my-3">
                 <div class="sbh-10 ts6 l-color targeting-sub-title text-capitalize"> ${element.keyRel} </div>
-                <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize">${element.value} </div>
+                <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto mb-0 text-capitalize">${element.value} </div>
               </div>`;
             });
           });
@@ -561,8 +554,8 @@ export class TargetingSummaryComponent implements AfterViewInit {
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title"> ${targeting} </div>
               <div class = "d-flex flex-column">
-              <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${timeText} </div>
-              <div class="t-12 d-color op8 overflow-auto mb-0 text-capitalize" >${dayPartText} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto mb-0 text-capitalize" >${timeText} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto mb-0 text-capitalize" >${dayPartText} </div>
               </div>
             </div>`;
           });
@@ -578,7 +571,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
             tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
           }
         });
@@ -601,7 +594,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
             tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
-              <div class="t-12 d-color op8 overflow-auto">${filteredArr.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${filteredArr.join(', ')} </div>
             </div>`;
           }
         });
@@ -618,7 +611,7 @@ export class TargetingSummaryComponent implements AfterViewInit {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>
-              <div class="t-12 d-color op8 overflow-auto">${presetList.join(', ')} </div>
+              <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${presetList.join(', ')} </div>
             </div>`;
         }
       }
@@ -637,30 +630,67 @@ export class TargetingSummaryComponent implements AfterViewInit {
   }
   
   getTrackerOptionsData(trackerDetails: any) {
+    let trackersUrlPreset = ['darTracker','moat','ias','brandSafety','doubleVerify','hasThirdPartyTracker','hasClickThroughURL','hasImpressionsURL'];
     let trackerTableHTML = "";
-    // let ipRulesAllowed = [];
-    // let ipRulesDenied = [];
-    // if (ipRulesAllowed.length > 0) {
-    //   trackerTableHTML += `
-    //       <div class="d-flex my-3">
-    //         <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOW</div>
-    //         <div class="t-12 d-color op8 overflow-auto">${ipRulesAllowed.join(", ")} </div>
-    //       </div>
-    //       `;
-    // }
-    // if (ipRulesDenied.length > 0) {
-    //   trackerTableHTML += `
-    //       <div class="d-flex my-3">
-    //         <div class="sbh-10 ts6 l-color targeting-sub-title">DENY</div>
-    //         <div class="t-12 d-color op8 overflow-auto">${ipRulesDenied.join(", ")} </div>
-    //       </div>
-    //       `;
-    // }
-    return trackerTableHTML;
+    let trackerArray = [];
+    if (trackerDetails?.subBrand) {
+      trackerTableHTML += `
+        <div class="d-flex my-3">
+          <div class="sbh-10 ts6 l-color targeting-sub-title">Sub Brand</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.subBrand} </div>
+        </div>
+        `;
+      delete trackerDetails.subBrand;
+    }
+    if (trackerDetails?.estimatedReach) {
+      trackerTableHTML += `
+        <div class="d-flex my-3">
+          <div class="sbh-10 ts6 l-color targeting-sub-title">Estimated Reach</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.estimatedReach} </div>
+        </div>
+        `;
+      delete trackerDetails.estimatedReach;
+    }
+    if (trackerDetails?.clickThroughURL) {
+      trackerTableHTML += `
+        <div class="d-flex my-3">
+          <div class="sbh-10 ts6 l-color targeting-sub-title">Landing Page URL</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.clickThroughURL} </div>
+        </div>
+        `;
+      delete trackerDetails.clickThroughURL;
+    }
+    trackersUrlPreset.forEach(tracker => {
+      if (trackerDetails?.[tracker]) {
+        trackerArray.push(tracker.charAt(0).toUpperCase() + tracker.slice(1));
+      }
+    });
+    if (trackerArray.length) {
+      trackerTableHTML += `
+        <div class="d-flex my-3">
+          <div class="sbh-10 ts6 l-color targeting-sub-title">Tracker Options</div>
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerArray.join(',')} </div>
+        </div>
+        `;
+    }
+    trackersUrlPreset.forEach(tracker => {
+      if (trackerDetails?.[tracker]) {
+        delete trackerDetails[tracker];
+      }
+    });
+    if (trackerTableHTML) {
+      this.table.push({
+        'table': trackerTableHTML,
+        'code': 'trackersUrl',
+        'displayName': this.displayNameMap['trackersUrl']
+      });
+    }
+    return trackerDetails;
   }
 
   getSummaryPaneData(targetingDetails: any) {
     this.table = [];
+    targetingDetails = this.getTrackerOptionsData(targetingDetails);
     for (let key in targetingDetails) {
       if (key == 'frequencyCapping' || key == 'frequencyTargeting' || key == 'frequencytable') {
         let frequencyTable = this.getFrequencyTable(targetingDetails[key]);
@@ -751,5 +781,9 @@ export class TargetingSummaryComponent implements AfterViewInit {
       }
       this.table = this.table.sort((a, b) => a['orderingNumber'] - b['orderingNumber']);
     }
+  }
+
+  toggleChevron(isOpen: boolean, i: number) {
+    this.isOpenStates[i] = isOpen;
   }
 }

@@ -33,11 +33,9 @@ export class LineItemDetailComponent implements OnInit {
   isSubmitted: boolean = false;
   expandTableView = false;
   data_dict: {};
-  header = "Line Item Targeting Summary";
   formData: any;
   lineItemDetails: any = {};
   page: string;
-  counter = 1;
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
@@ -45,7 +43,6 @@ export class LineItemDetailComponent implements OnInit {
   dataSubscription: Subscription;
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
-  summaryData;
   isTargeting;
   goalPaneToggle: boolean;
   goalClickId: number;
@@ -122,7 +119,6 @@ export class LineItemDetailComponent implements OnInit {
       if (result && this.id) {
         this.getData();
         this.getLineItemDetails();
-        this.counter++;
       }
     });
   }
@@ -155,10 +151,6 @@ export class LineItemDetailComponent implements OnInit {
       }, () => {
         this.isTargeting = false;
       });
-      // if(this.data.lineItemOptions) {
-      //   this.liOptionsCount = result.lineItemOptions.split(", ").length;
-      //   this.data.lineItemOptions = result.lineItemOptions.split(", ");
-      // }
       this.changeDetector.detectChanges();
 
       if (this.data) {
@@ -194,9 +186,7 @@ export class LineItemDetailComponent implements OnInit {
 
   valueChangeDetect(event) {
     if (event) {
-      this.summaryData = event;
-      // this.getLineItemDetails();
-      this.counter++;
+      this.lineItemDetails = event;
     }
   }
 

@@ -39,7 +39,6 @@ import { TabsComponent } from './tabs/tabs.component';
 import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkbox/multi-select-checkbox.component';
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
-import { LineItemTargetingSummaryComponent } from '../core-module/lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
@@ -191,7 +190,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     MultiSelectCheckboxComponent,
     ValueRangeComponent,
     NonAjaxSearchPipe,
-    LineItemTargetingSummaryComponent,
     EllipsesDirective,
     ArrayExpandDirective,
     SimpleDropdownComponent,
@@ -354,7 +352,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     PageComponentActionDirective,
     FieldFocusDirective,
     SearchFocusDirective,
-    LineItemTargetingSummaryComponent,
     UploadModalComponent,
     RevenueBreakdownWidgetComponent,
     ToggleComponent,

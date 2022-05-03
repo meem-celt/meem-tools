@@ -35,6 +35,7 @@ export class WizardComponent implements OnInit {
   metaDataConfig: any = {
     mode: 'dark'
   };
+  preset = 'LineItemTargetingPreset';
   
   // Mixpanel
   activityStartTime = 0;

@@ -20,6 +20,8 @@ export class LeadLIPaneComponent implements OnChanges {
   lineItemCount: number;
   currencyFormat: string;
   editConfig: {};
+  preset = 'LineItemTargetingPreset';
+  targetingData: any = {};
 
   constructor(
     private dataShare: DataShareService,
@@ -40,9 +42,10 @@ export class LeadLIPaneComponent implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes.id.currentValue) {
+    if (changes.id.currentValue) {
       this.id = changes.id.currentValue;
       this.loadData();
+      this.getLineItemTargeting();
     }
   }
 
@@ -53,6 +56,16 @@ export class LeadLIPaneComponent implements OnChanges {
         this.lineItemdata = result;
       }
     });
+  }
+
+  getLineItemTargeting() {
+    if (this.id) {
+      this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
+        if (results && results.lineItemDetails) {
+          this.targetingData = results.lineItemDetails;
+        }
+      });
+    }
   }
 
   loadTargetingComponent(){
