@@ -1,5 +1,5 @@
 <div class="wizard-modal bw-color">
-    <ng-container *ngIf="loaded">
+    <ng-container *ngIf="loaded; else notLoaded">
         <div class="header">
             <div class="row m-0">
                 <div *ngIf="!id || (id && duplicateData)" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
@@ -93,4 +93,7 @@
             </div>
         </div>
     </ng-container>
+    <ng-template #notLoaded>
+        <app-skelton-loader mClass="h-100" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+    </ng-template>
 </div>
