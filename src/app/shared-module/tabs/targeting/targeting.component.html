@@ -7,11 +7,10 @@
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" style="width: 200px;"
+    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim h-100" style="width: 200px;"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'"
-        [ngClass]="{'h-100': insideWizard, 'd-none': isSimulationTargeting}">
+        [ngClass]="{'d-none': isSimulationTargeting}">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
-        <hr class="mt-0">
         <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
             <div *ngFor="let presetType of activePresetType"
                 (click)="onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
