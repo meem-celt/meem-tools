@@ -62,17 +62,4 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
   }
-  
-  removeKeysFromStorage(event) {
-    let wizardProcessedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    // let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
-    if(event && Array.isArray(event)) {
-      event.forEach(key => {
-        if(wizardProcessedData.hasOwnProperty(key)) {
-          delete wizardProcessedData[key];
-          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessedData));
-        }
-      });
-    }
-  }
 }

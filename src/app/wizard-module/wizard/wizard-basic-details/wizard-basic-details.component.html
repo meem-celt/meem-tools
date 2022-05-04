@@ -2,6 +2,6 @@
     <app-common-form [duplicateData]="duplicateData" [formName]="formName" [externalData]="externalData"
         [id]="id" [submit]="submit" (processedValues)="saveProcessedData($event)"
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)"
-        [acceptExternalData]="true" [sessionStorageDelete]="true"
-        (outputFormGroup)="outputFormListener.emit($event)" [loaderPosition]="loaderPosition"></app-common-form>
+        [acceptExternalData]="true" [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
+        (outputFormGroup)="outputFormListener.emit($event)"></app-common-form>
 </div>
