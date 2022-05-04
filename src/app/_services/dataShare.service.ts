@@ -29,7 +29,6 @@ export class DataShareService {
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
     private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
     private wizardId = new BehaviorSubject<number>(null);
@@ -55,7 +54,6 @@ export class DataShareService {
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
-    public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
     private snackbar = new BehaviorSubject<any>(null);
     private debugLogToggle = new BehaviorSubject<{}>({});
@@ -64,7 +62,10 @@ export class DataShareService {
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
+    private multiInputAttributes = new BehaviorSubject<{}>({});
     private commonMetaReload = new Subject<boolean>();
+    private rightClickDropdown = new Subject<boolean>();
+    private historyPaneDetails = new BehaviorSubject<{}>({});
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -167,12 +168,6 @@ export class DataShareService {
     }
     getToggleEditPaneState() {
         return this.toggleEditPane.asObservable();
-    }
-    toggleEditTicketPaneState(state) {
-        this.toggleEditTicketPane.next(state);
-    }
-    getToggleEditTicketPaneState() {
-        return this.toggleEditTicketPane.asObservable();
     }
     toggleEditPaneFromDTState(state) {
         this.toggleEditFromDTPane.next(state);
@@ -428,14 +423,6 @@ export class DataShareService {
         return this.approvalPane.asObservable();
     }
 
-    toggleTicketsPane(state) {
-        this.ticketsPane.next(state);
-    }
-
-    getTicketsPane() {
-        return this.ticketsPane.asObservable();
-    }
-
     toggleErrorHandlingVisible(state) {
         this.isErrorHandlingVisible.next(state);
     }
@@ -518,14 +505,6 @@ export class DataShareService {
         return this.loader.asObservable();
     }
 
-    setLeadMetaDataState(state) {
-        this.leadMetaData.next(state);
-    }
-
-    getLeadMetaDataState() {
-        return this.leadMetaData.asObservable();
-    }
-    
     setBulkUploadValidationReady(state) {
         this.bulkUploadValidationReady.next(state);
     }
@@ -585,12 +564,36 @@ export class DataShareService {
     getReloadCreativePage() {
         return this.reloadCreativePage.asObservable();
     }
+    
+    setReadOnlyMultiInput(state) {
+        this.multiInputAttributes.next(state);
+    }
 
+    getReadOnlyMultiInput() {
+        return this.multiInputAttributes.asObservable();
+    }
+    
     getCommonMetaReload() {
         return this.commonMetaReload.asObservable();
     }
 
     setCommonMetaReload(state) {
         this.commonMetaReload.next(state);
+    }
+    
+    setRightClickDropdown(state) {
+        this.rightClickDropdown.next(state);
+    }
+
+    getRightClickDropdown() {
+        return this.rightClickDropdown.asObservable();
+    }
+
+    setHistoryPaneDetails(state) {
+        this.historyPaneDetails.next(state);
+    }
+
+    getHistoryPaneDetails() {
+        return this.historyPaneDetails.asObservable();
     }
 }

@@ -1,0 +1,30 @@
+@import 'voiro-color';
+
+.pane-tabs {
+    height: 48px;
+    border-bottom: 1px solid $section-border;
+
+    div {
+        padding: 16px 0 8px 0;
+
+        &.activeTab {
+            font-weight: 500;
+            color: $primary-blue;
+            border-bottom: 2px solid $primary-blue;
+        }
+
+        span {
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+
+            &.icon2-check {
+                padding: 2px;
+            }
+
+            &.icon2-fail {
+                padding: 2px 6px;
+            }
+        }
+    }
+}
