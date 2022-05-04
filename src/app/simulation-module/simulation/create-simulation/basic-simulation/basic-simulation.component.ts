@@ -186,8 +186,10 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         } else if (data['dimension'] === 'Goal') {
           data['dimension'] = data['goal'] ? 'Goal' : 'Custom';
           data['lineItem'] = null;
+        } else if(data['dimension'] === 'Campaign') {
+          data['dimension'] = data['goal'] ? 'Goal' : 'Custom';
         }
-        this.mixPanelData['entity'] = data['dimension'] === 'Goal' ? 'Goal Simulation' : 'Inventory Simulation';
+        this.mixPanelData['entity'] = data['dimension'] === 'Goal' ? data['campaign'] ? 'Campaign Simulation' : 'Goal Simulation' : 'Inventory Simulation';
         this.mixPanelData['server'] = data['ad_server'];
         data['dimension'] = this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0] ? this.forecastDimensions.filter(el => (el.name).toLowerCase() === (data['dimension']).toLowerCase())[0]['id'] : null;
         if (data['dimension']) {

@@ -182,7 +182,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           this.processedTargetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
-        case 'lineItem_simulation':
+        case 'lineItem_simulation_DFP':
+        case 'lineItem_simulation_Invidi':  
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
           break;
