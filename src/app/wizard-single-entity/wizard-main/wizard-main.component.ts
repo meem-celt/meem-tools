@@ -652,7 +652,7 @@ export class WizardMainComponent implements OnInit {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(success: boolean, error: string, id: string) {
-    let type = this.id ? 'Update' : 'Create';
+    let type = (this.duplicateData ? 'Duplicate' : (this.id ? 'Update' : 'Create'));
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
   }

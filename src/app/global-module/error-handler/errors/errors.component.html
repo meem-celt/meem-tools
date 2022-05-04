@@ -1,10 +1,7 @@
 <div class="ml-4 pr-4 mr-1 content overflow-scroll-y">
-    <div *ngIf="count === 0 && searchText.length > 0">
-        <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
-        </div>
-    </div>
-    <div *ngIf="count === 0 && searchText.length === 0">
-        <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Warnings
+    <div *ngIf="count === 0">
+        <div class="text-center shb-14 text-uppercase blue-haze-color my-4">
+            {{ searchText.length > 0 ? 'No results found' : ('No ' + tab) }}
         </div>
     </div>
     <div *ngIf="errorTable.length > 0 && count > 0">
@@ -15,7 +12,7 @@
                         <div class="text-nowrap sbh-14 black-color fw-400" style="max-width: 150px;" appEllipses>
                             {{ element.name }}</div>
                         <div class="text-nowrap pl-2 sbh-12 sg-color fw-400">
-                            ({{ element.errorsCount }} {{ element.errorsCount === 1 ? 'warning' : 'warnings' }})</div>
+                            ({{ element.errorsCount }} {{ element.errorsCount === 1 ? tab.slice(0, -1) : tab }})</div>
                     </div>
                     <div class="col-4 px-0 d-flex flex-row align-items-center">
                         <span class="px-3 py-1 sbh-10 fw-400 pull-right ml-2 d-color op5 text-nowrap">{{
@@ -25,7 +22,7 @@
                         </span>
                     </div>
                 </div>
-                <div class="sbh-10 l-color mt-1 op5 text-capitalize">{{ element.type | clientNameConvention | async }} |
+                <div class="sbh-10 l-color mt-1 op5 text-capitalize" *ngIf="element.type" >{{ element.type | clientNameConvention | async }} |
                     {{ element.id }}</div>
                 <ol class="pl-4 mt-1 mb-0">
                     <li class="sbh-12 fw-400 mz-color pt-1 text-wrap"
@@ -34,7 +31,7 @@
                 <div class="sbh-12 fw-400 mt-1 pl-2" *ngIf="element.url">
                     <a href="{{ element.url }}" target="_blank" class="pb-color">Open {{ element.type |
                         clientNameConvention | async}}</a>
-                    <span class="l-color"> to fix warning on this page</span>
+                    <span class="l-color"> to fix error on this page</span>
                 </div>
             </accordion-group>
             <hr class="sl-color">

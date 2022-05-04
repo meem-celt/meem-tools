@@ -50,6 +50,7 @@ export class DataTableConfirgurations {
     dataURL: string;
     isExpandable: boolean;
     isBulkArchivable: boolean;
+    isBulkEditable: boolean;
     isCheckBox: boolean;
     isDraggable: boolean;
     isActive: boolean;

@@ -1,0 +1,160 @@
+import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { forkJoin } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
+
+@Component({
+  selector: 'bulk-edit-modal',
+  templateUrl: './bulk-edit-modal.component.html',
+  styleUrls: ['./bulk-edit-modal.component.scss']
+})
+export class BulkEditModalComponent implements OnInit, AfterViewInit {
+
+  @Input() selectedRows: any[] = [];
+  @Input() bulkEditConfig: any = {};
+
+  tabs: any = [];
+  activeTabIndex: number = 0;
+  activeTab: any;
+  submit: number = 0;
+  isFormValid: boolean = false;
+  formConfig: any;
+  appendingFieldsIds: any = {};
+  datatableFilterParams: any = {};
+  defaultSelectAll: boolean = true;
+  tableUniqueId: string = '1';
+  formTabLoaded: boolean = false;
+  resetCommonForm: number = 1;
+  submitBtnDisabled: boolean = false;
+
+
+  constructor(
+    private dataShare: DataShareService,
+    private modalService: BsModalService,
+    private service: ApiService,
+    private api: ApiService,
+    private utilService: UtilsService
+  ) { }
+
+  ngOnInit(): void {
+    this.getTabs();
+  }
+
+  ngAfterViewInit(): void {
+    const ids = this.getIds(this.selectedRows);
+    this.datatableFilterParams[this.bulkEditConfig?.idField + '__in'] = ids.toString();
+  }
+
+  getTabs() {
+    this.service.getTabConfiguration(this.bulkEditConfig?.formTabUIElement).subscribe(result => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.tabs = result[0].tab;
+        this.activeTab = this.tabs[this.activeTabIndex];
+        this.formTabLoaded = true;
+      }
+    });
+  }
+
+  onRowSelection(event) {
+    this.selectedRows = event;
+  }
+
+  saveProcessedData(data: any) {
+    this.submitBtnDisabled = true;
+    this.dataShare.setLoaderState({ loading: true });
+    data = this.removeEmptyKeys(data);
+    const observableArray = [];
+    this.selectedRows.forEach(row => {
+      const rowData = this.appendValues(data, row);
+      observableArray.push(this.api.patchFormDataBaseURL(this.formConfig.url, row[this.bulkEditConfig?.idField], rowData))
+    })
+
+    forkJoin(observableArray).subscribe(res => {
+      this.dataShare.setLoaderState({ loading: false });
+      this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
+      this.defaultSelectAll = false;
+      this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: this.tableUniqueId });
+      this.resetCommonForm++;
+      this.submitBtnDisabled = false;
+    },
+      (error: any) => {
+        this.dataShare.setLoaderState({ loading: false });
+        this.utilService.setToast(this.formConfig.error_snackbar.message, "error");
+        this.submitBtnDisabled = false;
+      })
+  }
+
+  setValidation(formValid: boolean) {
+    this.isFormValid = formValid;
+  }
+
+  getFormConfig(config) {
+    this.formConfig = config;
+    this.formConfig?.fields.forEach(field => {
+      if (field?.metaData?.bulkEdit?.rule == "Append") {
+        this.appendingFieldsIds[field.key] = field?.metaData?.bulkEdit?.idField;
+      }
+    })
+  }
+
+  closeModal() {
+    if(!this.isFormValid || !this.selectedRows.length || this.submitBtnDisabled) {
+      this.ngOnDestroy();
+    } else {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title: "Discard",
+        message: "Are you sure you want to discard changes?",
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {
+              this.dataShare.closeDialogBox();
+            }
+          }, {
+            text: "Discard",
+            class: "btn btn-primary sbh-14 btn-lg",
+            onClick: () => {
+              this.ngOnDestroy();
+            }
+          }
+        ]
+      });
+    }
+    
+  }
+
+  removeEmptyKeys(obj) {
+    let formattedObj = {};
+    for (let key in obj) {
+      if (obj[key]) {
+        formattedObj[key] = obj[key];
+      }
+    }
+    return formattedObj;
+  }
+
+  appendValues(obj, row) {
+    let formattedObj = Object.assign({}, obj)
+    for (let key in formattedObj) {
+      if (this.appendingFieldsIds[key]) {
+        formattedObj[key] = formattedObj[key].concat(row[key].map(res => res.id))
+      }
+    }
+    return formattedObj;
+  }
+
+  getIds(array) {
+    const id = this.bulkEditConfig.idField;
+    return array.map(function (e) { return e[id]; });
+  }
+
+  ngOnDestroy() {
+    this.modalService.hide(15);
+    this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: '0' });
+  }
+
+}

@@ -1010,7 +1010,12 @@ export class ApiService {
     return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
   }
 
+  autoCreateTicket(data): Observable<any> {
+    return this.http.post<any>(this.config.core + '/ticket/autocreate/', data, { headers: this.headers });
+  }
+
   getMetaData(entityUrl, id, params): Observable<any> {
     return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
   }
+
 }

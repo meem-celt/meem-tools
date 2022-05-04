@@ -139,6 +139,6 @@ export class DialogComponent implements OnInit {
   mixpanelWidgetEvent(success: boolean, error: string, id: string) {
     let title = this.dialog.title ? this.dialog.title.replace('Create ', '').replace('Edit ', '').replace('Duplicate ', '') : '';
     let timeTaken = new Date().getTime() - this.activityStartTime;
-    this.mixpanelService.sidePaneEvent(title, 'Create', success, error, id, timeTaken);
+    this.mixpanelService.sidePaneEvent(title, 'Duplicate', success, error, id, timeTaken);
   }
 }
