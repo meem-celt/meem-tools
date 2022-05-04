@@ -191,9 +191,9 @@
 }
 
 ::ng-deep .ngx-datatable.datatableWithMinHeight .datatable-body .datatable-scroll {
-   min-Height: calc(var(--minHeight));
+   min-height: calc(var(--minHeight));
 }
 
 ::ng-deep .datatableWithMinHeight {
-  min-Height: calc(var(--minHeight));
+  min-height: calc(var(--minHeight));
 }
