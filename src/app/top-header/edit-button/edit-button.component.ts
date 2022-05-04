@@ -55,7 +55,7 @@ export class EditButtonComponent implements AfterViewInit {
   async toggleEdit(config) {
     if (!this.isDisabled) {
       this.isDisabled = true;
-      const id = this.utilService.getIdFroRoute();
+      const id = this.utilService.getIdFromRoute();
       if (config && config.type) {
         let editData = {
           id: id
@@ -70,7 +70,7 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   setFormType(buttonConfig) {
-    const id = this.utilService.getIdFroRoute();
+    const id = this.utilService.getIdFromRoute();
     const param = buttonConfig[0]['meta']['param'].join(',');
     const url = buttonConfig[0]['meta']['url'] + 'id=' + id + '&fields=' + param + '&';
     this.service.getBaseURL(url).subscribe(result => {

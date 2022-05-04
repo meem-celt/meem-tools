@@ -40,12 +40,15 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public isSimulationTargeting: Boolean = false;
   @Input() public simulationData;
   @Input() public currentTabOnLoad;
+  @Input() tableUniqueId: number = 0;
+  @Input() defaultSelectAll: boolean = false;
   @Input() public filterKeys;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Output() public outputData = new EventEmitter<any>();
+  @Output() public selectedRows = new EventEmitter<any>();
   @Output() public changeActiveTab = new EventEmitter<any>();
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
@@ -311,13 +314,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   filterTabs(data, option) {
     return data.filter(item => item.name !== option.name);
-  }
-
-  checkIfHidden() {
-    if (this.adServer) {
-      if (this.adServer === 'Invidi') return false;
-    }
-    return true;
   }
 
   getUpdatedTabConfigAfterChecks(url_checks) {

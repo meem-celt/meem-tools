@@ -135,7 +135,7 @@ export class AnalyticsComponent {
   }
 
   newSuperProperties() {
-    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name').subscribe(result => {            
+    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
       localStorage.setItem('userProfileDetails', JSON.stringify(result));
       this.mixpanelService.addSuperProperties();
     });

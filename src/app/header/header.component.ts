@@ -7,7 +7,7 @@ import { AppConfig } from '../app.config';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
-import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
 import { FormUtilService } from '../_services/form-util.service';
 

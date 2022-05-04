@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
 import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
-import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
@@ -10,7 +10,6 @@ import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
-import { CreativesRepositoryModalComponent } from '../creatives-repository-module/creatives-repository-modal/creatives-repository-modal.component';
 
 @Injectable({
     providedIn: 'root'
@@ -41,12 +40,26 @@ export class FormUtilService {
             id = editData['id'];
         }
 
-        if (config.meta && config.meta['checkFormType']) {
-            await this.setFormType(config).then(res => {
-                config = res;
-            });
+        if (config.meta) {
+            if (config.meta['checkFormType']) {
+                await this.setFormType(config).then(res => {
+                    config = res;
+                });
+            }
+            if (config.meta['extraOptions']) {
+                Object.assign(extraOptions, config.meta['extraOptions']);
+            }
         }
         
+        if (config.meta && config.meta.hasOwnProperty('restrictToOne')) {
+            config.meta['activeUrl'] = activeUrl;
+            config.meta['urlId'] = id; 
+            let exist = await this.checkForExistingEntity(config.meta);
+            if(exist){
+                return;
+            }
+        }
+
         if (checkDisabled) {
             await this.utilService.disableCreateorEditButton(config, activeUrl, id).then(res => {
                 if (res && res['isDisabled']) {
@@ -83,13 +96,7 @@ export class FormUtilService {
             case 'creativesModal':
                 this.modalService.show(CreativesModalComponent, {
                   id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
-                  ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, id }
-                });
-                break;
-            case 'creativesRepositoryModal':
-                this.modalService.show(CreativesRepositoryModalComponent, {
-                    id: 12, class: 'modal-dialog-centered modal-md creatives-repository-modal-width',
-                    ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: config?.meta?.creativeType,  creativeId: id || ''}
+                  ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
             case 'sidePane':
@@ -149,6 +156,21 @@ export class FormUtilService {
             }
         });
     }
+
+    async checkForExistingEntity(result) {
+        let index = result.routeCheck.findIndex(ele => result.activeUrl.includes(ele));
+        let exist = false;
+        if (result.activeUrl && index > -1 && result.urlId) {
+          let url = result.restrictUrl + this.api.toQueryParams({ object_id: result.urlId });
+          await this.api.getBaseURL(url).toPromise().then(res => {
+            if (res > 0) {
+              this.utilService.setToast(result.restrictMsg, 'error');
+              exist = true;
+            }
+          })
+        } 
+        return exist;
+      }
 
     setDuplicateEntityForm(url: any, id: string) {
         this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {

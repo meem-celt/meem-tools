@@ -299,7 +299,7 @@ export class UploadModalComponent {
     }
   }
 
-  submitForm(uploadAfterCreation?: boolean) {
+  submitForm(uploadAfterCreation?: boolean) { 
     if (!this.insidePane) {
       this.dataShare.setLoaderState({ loading: true });
     }
@@ -432,7 +432,7 @@ export class UploadModalComponent {
       this.utilService.setToast(edit ? 'Document metadata has been edited.' : 'Document uploaded successfully.', 'success');
       this.uploadOverallFormLength = 0;
       // if (this.isSidePaneEditMode) {
-        this.dataShare.setUploadDocsInfo({ type: 'reloadUpload' });
+        this.dataShare.setUploadDocsInfo({ type: 'reloadUpload',value: this.overallForm.value });
       // }
       if(!this.noRedirection){
         this.closeModal();
