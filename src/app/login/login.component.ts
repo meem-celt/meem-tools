@@ -127,7 +127,7 @@ export class LoginComponent implements OnInit {
         label: 'EMAIL',
         required: true,
         order: 1,
-        regex: "[a-zA-Z0-9.-_-+]{1,}@[a-zA-Z.-]{2,}[.]{1}[a-zA-Z]{2,}",
+        regex: "[a-zA-Z0-9.-_-+]{1,}@[a-zA-Z0-9.-]{2,}[.]{1}[a-zA-Z]{2,}",
         errorLabel: "Email"
       }),
     ];
