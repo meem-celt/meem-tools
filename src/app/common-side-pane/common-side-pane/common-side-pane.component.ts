@@ -37,6 +37,11 @@ export class CommonSidePaneComponent implements OnInit {
       this.confirmOnClose = this.paneData?.confirmOnClose;
       this.id = this.paneData['id'];
     }
+    
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.paneData['permission'] = permission : '';
+    });
+
     if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType)) {
       if (this.paneData['showLeadSummary'] === undefined || this.paneData['showLeadSummary'] === null) {
         this.showLeadSummary = true;

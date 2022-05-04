@@ -52,6 +52,10 @@ export class PermissionsComponent implements OnInit {
         this.data['name'] = this.data.data?.name;
         this.data['id'] = this.data.data?.id;
         this.data['type'] = this.data.data?.content_type_name;
+        if (this.data?.permission) {
+          this.permission = this.data.permission;
+          this.permissionDataTable = this.permission == 'view' ? 'permission_view_only' : 'permission_datatable';
+        }
       }
       setTimeout(() => {
         this.loaded = true;
@@ -60,10 +64,6 @@ export class PermissionsComponent implements OnInit {
       this.getPermissions();
       this.getData();
     }
-    this.dataShare.getPermission().subscribe(permission=>{
-      permission ? this.permission = permission : '';
-      this.permissionDataTable = this.permission=='view' ?  'permission_view_only' : 'permission_datatable';
-    })
   }
   
   changeDrilldown(event, type) {
