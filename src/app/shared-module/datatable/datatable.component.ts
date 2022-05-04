@@ -32,6 +32,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
+  @Output() public selectedRows = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -44,6 +45,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() darkBackground = true;
   @Input() currentTab;
   @Input() simulationData;
+  @Input() tableUniqueId: string = '0';
+  @Input() defaultSelectAll: boolean = false;
   @Input() filterKeys;
   @Input() downloadUrl: string;
   @Input() externalParams: any;
@@ -83,6 +86,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   lastColumnFieldType: string;
   isCheckable: boolean = true;
   isBulkArchivable: boolean = false;
+  isBulkEditable: boolean = false;
   isExpandable: boolean = false;
   columnDraggable: boolean = false;
   minColumnsShowable: number = 0;
@@ -124,7 +128,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   // Mixpanel
   startTime: number;
   endTime: number;
-  dataTableMeta: number;
+  dataTableMeta: any = {};
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -138,7 +142,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ) {
     this.dataTableHeight = this.minHeight ? document.documentElement.style.getPropertyValue('--minHeight') : document.documentElement.style.getPropertyValue('--height');
     this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
-      if (result) {
+      if (result === true || (result && result['reload'] && result['tableUniqueId'] == this.tableUniqueId)) {
         this.tableConfig();
         this.resetTable();
         this.cdr.detectChanges();
@@ -456,6 +460,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.isCheckable = result.isCheckBox;
           this.isExpandable = result.isExpandable;
           this.isBulkArchivable = result.isBulkArchivable;
+          this.isBulkEditable = result.isBulkEditable;
           this.columnDraggable = result.isDraggable;
           this.minColumnsShowable = result.minColumnsShowable;
           this.maxColumnsShowable = result.maxColumnsShowable;
@@ -465,6 +470,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.extraMetaFilters = DtExtraFilterUtils.getMetaFilter(this.dTMeta);
           this.rowAction = result.rowAction;
           this.dataTableMeta = result.meta;
+
           this.searchFields = '';
           this.columns.filter(column => column.isSearchable).forEach(column => {
             if (column.override_search_key && column.override_search_key.includes(',')) {
@@ -719,6 +725,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             this.outputRowCount(updateAllCount);
             this.toggleMinHeight();
             this.checkCreateFromDataTable();
+            if (this.defaultSelectAll) {
+              this.selectAll()
+            }
             this.endTime = new Date().getTime();
             this.mixPanelDataTableUpdatedEvent();
           });
@@ -985,9 +994,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.GOALRECON):
       case (DatatableConfig.CAMPAIGNRECON):
           const configName = this.getPaneData(event);
-          const configPage = this.getReconType(event.type);
           if (configName && configName.id && configName.name) {
-            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': configName.id, 'paneType': DatatableConfig.REVENUEPANE, 'name': configName.name, 'page': configPage });
+            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': configName.id, 'paneType': DatatableConfig.REVENUEPANE, 'name': configName.name, 'page': this.getReconType(event.type) });
           }
           break;
 
@@ -998,10 +1006,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       case (DatatableConfig.DUPLICATE):
         this.formUtilService.setDuplicateEntityForm(this.rowAction.key, id);
         break;
+
+      case (DatatableConfig.TICKETPANE):
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '', 'activeURL': this.router.url });
+        break;
       // default:
       //   this.header="Default";
       //   this.instructions="Default";
       //   break;
+    }
+    if ([DatatableConfig.LEADRECON, DatatableConfig.GOALRECON, DatatableConfig.CAMPAIGNRECON].includes(event.type)) {
+      this.mixpanelHoverAction(DatatableConfig.REVENUEPANE);
+    } else {
+      this.mixpanelHoverAction(event.type);
     }
   }
 
@@ -1065,8 +1082,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             } else if (this.rowAction.key === DatatableConfig.PACKAGES) {
               this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'isPackage': true });
-            } else if (this.rowAction.key === DatatableConfig.TICKETS) {
-              this.dataShare.toggleTicketsPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
+            } else if (this.rowAction.key === DatatableConfig.TICKETPANE) {
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
             } else if (this.rowAction.key === DatatableConfig.REVENUEPANE) {
                 this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'page': this.getReconType(this.rowAction.key) });
             } else if (this.rowAction.key === DatatableConfig.CREATIVES_REPOSITORY) {
@@ -1112,7 +1129,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return Object.keys(dict).length;
   }
 
-  selectAll(event) {
+  selectAll(event?) {
     if (this.isIndeterminate) {
       this.rows.map(user => {
         this.selected = this.selected.filter((selected) => selected.id !== user.id);
@@ -1141,6 +1158,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.selectAllOnPage[this.page] = false;
     }
     this.rows = [...this.rows];
+    this.selectedRows.emit(this.selected);
   }
 
   getId(row) {
@@ -1178,6 +1196,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       const diff = this.getIds(this.rows).filter(e => this.getIds(this.selected).indexOf(e) !== -1);
       this.selectAllOnPage[this.page] = diff.length === this.rows.length ? true : false;
     }
+    this.selectedRows.emit(this.selected);
   }
 
   get emptyMessage() {
@@ -1323,6 +1342,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.pageComponentActions = result;
     });
   }
+
+  setCustomHeight() {
+    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
+      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
+    }
+    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
+      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
+    }
+  }
   
   // Functions for Mixpanel Tracking
   mixPanelDataTableUpdatedEvent() {
@@ -1333,14 +1362,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.mixpanelService.tabExpanded(this.expand);
   }
 
-  setCustomHeight() {
-    if (this.dataTableMeta && this.dataTableMeta['customHeight']) {
-      document.documentElement.style.setProperty('--minHeight', this.expand ? '800px' : this.dataTableMeta['customHeight']);
-      document.documentElement.style.setProperty('--height', this.expand ? '800px' : this.dataTableMeta['customHeight']);
-    }
-    if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
-      document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
-    }
+  mixpanelHoverAction(action: string) {
+    this.mixpanelService.hoverActionEvent(action);
   }
 
   ngOnDestroy() {

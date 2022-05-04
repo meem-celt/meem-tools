@@ -15,6 +15,9 @@ import { UtilsService } from 'src/app/_services/utils.service';
   }
 })
 export class MetaDataGridComponent implements OnInit, OnChanges {
+  @HostBinding('style.min-width') minWidth: any;
+  @HostBinding('style.max-width') maxWidth: any;
+  @Output() expandEvent = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
@@ -26,10 +29,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'templateRows': 2,
     'mixPanelExpanded': false,
   };
-  @Output() public expandEvent = new EventEmitter<any>();
-
-  @HostBinding('style.min-width') minWidth: any;
-  @HostBinding('style.max-width') maxWidth: any;
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
