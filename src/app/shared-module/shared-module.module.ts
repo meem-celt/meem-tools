@@ -177,6 +177,7 @@ import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/char
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
+import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component';
 import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
 import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
 import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
@@ -338,6 +339,7 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe,
+    PtpLinksComponent,
     PaneTabsComponent,
     BulkEditBtnComponent,
     BulkEditModalComponent,
