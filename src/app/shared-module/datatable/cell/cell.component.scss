@@ -17,7 +17,7 @@
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row .dropDownOption :hover {
-    background-color: #228cff !important;
+    background-color: $primary-blue !important;
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active .dropDown :hover {
@@ -25,7 +25,7 @@
 }
 
 ::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active .dropDownOption :hover {
-    background-color: #228cff !important;
+    background-color: $primary-blue !important;
 }
 
 ::ng-deep datatable-body-row:hover .end-action-buttons {

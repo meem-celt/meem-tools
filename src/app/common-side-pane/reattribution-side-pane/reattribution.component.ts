@@ -43,6 +43,11 @@ export class ReattributionComponent {
   ngOnInit() {
     if (this.data) {
       this.pageDetails = this.data;
+      if(this.data?.data){
+        this.data['name'] = this.data.data?.name;
+        this.data['id'] = this.data.data?.id;
+        this.data['type'] = this.data.data?.content_type_name;
+      }
       this.pageName = this.utilService.appendURLEntity('attributions_');
       this.setRouterConfig(this.data.type);
     }

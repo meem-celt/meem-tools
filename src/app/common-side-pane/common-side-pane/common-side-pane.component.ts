@@ -36,11 +36,6 @@ export class CommonSidePaneComponent implements OnInit {
       this.paneType = this.paneData['paneType']; 
       this.confirmOnClose = this.paneData?.confirmOnClose;
       this.id = this.paneData['id'];
-      if(this.paneData?.data){
-        this.paneData['name'] = this.paneData.data?.name;
-        this.paneData['id'] = this.paneData.data?.id;
-        this.paneData['type'] = this.paneData.data?.content_type_name;
-      }
     }
     if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType)) {
       if (this.paneData['showLeadSummary'] === undefined || this.paneData['showLeadSummary'] === null) {
