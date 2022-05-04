@@ -74,7 +74,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   startTime: number;
   endTime: number;
 
-  @ViewChild('leadOptions') leadOptions: ElementRef;
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
@@ -82,7 +81,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     private changeDetector: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.toggleCampaignPushAdServerStatus(false);
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
@@ -118,30 +116,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.dataShare.getTicketsPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.ticketPaneToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getToggleEditTicketPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editTicketButtonToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
     this.dataShare.getApprovalPane().subscribe(result => {
       if (this.router.url === result['activeURL']) {
            this.leadApprovalToggle = result['isOpened'];
@@ -155,11 +129,11 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
            }
       }
     });
-
-    this.page = DatatableConfig.LEAD_DETAILS;
   }
 
   ngOnInit() {
+    this.dataShare.toggleCampaignPushAdServerStatus(false);
+    this.page = DatatableConfig.LEAD_DETAILS;
     this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
 
@@ -173,12 +147,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       }
     });
     document.documentElement.style.setProperty('--cards-columns-count', '4');
-  }
-
-  openTicketEditPane() {
-    let id = this.ticketClickId;
-    this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditTicketPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
   }
 
   getData() {

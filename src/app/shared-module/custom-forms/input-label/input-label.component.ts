@@ -24,7 +24,7 @@ export class InputLabelComponent implements AfterViewInit {
   }
 
   setLabel() {
-    if (this.fields.label && !['toggle', 'uploadButton', 'imageUpload'].includes(this.fields.controlType)) {
+    if (this.fields.label) {
       this.showLabel = true;
       this.appendText();
       this.changeLabelBasedOnLeadCurrency();

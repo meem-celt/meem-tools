@@ -12,7 +12,8 @@
             <app-common-form [formName]="formName" [externalData]="externalData" [submit]="submit" 
                 [acceptExternalData]="true" [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
                 (processedValues)="saveProcessedData($event)" (values)="submitForm($event)" 
-                (isFormValid)="isFormValid.emit($event)" (outputFormGroup)="outputFormGroup($event)"></app-common-form>
+                (isFormValid)="isFormValid.emit($event)" (outputFormGroup)="outputFormGroup($event)"
+                (formConfig)="formConfig($event)"></app-common-form>
             <!-- <form [formGroup]="form" *ngIf="fields.length > 0" autocomplete="off">
                 <div class="col-12 mb-4" *ngFor="let field of fields">
                     <app-input-fields [fields]="field" [form]="form">

@@ -3,8 +3,7 @@ import { FormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-error-state',
-  templateUrl: './error-state.component.html',
-  styleUrls: ['./error-state.component.scss']
+  templateUrl: './error-state.component.html'
 })
 export class ErrorStateComponent {
   @Input() fields: any;

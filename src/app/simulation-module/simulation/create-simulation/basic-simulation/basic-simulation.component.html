@@ -1,6 +1,6 @@
 <app-skelton-loader *ngIf="!initialLoad" height="695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
 </app-skelton-loader>
-<form [formGroup]="form" class="rounded revenue h-100" *ngIf="initialLoad" [ngClass]="{'component-disable': isAutopopulatingDataInProcess}">
+<form [formGroup]="form" class="rounded revenue h-100" *ngIf="initialLoad" [ngClass]="{'component-disable': isAutopopulatingDataInProcess || isSwitchingTabInProcess}">
     <div class="pane-tabs d-flex flex-row px-3 pt-3 mx-0">
         <div class="pb-2 mx-3 sbh-14 text-nowrap" *ngFor="let tab of wizardTabs; let i = index">
             <span class="cursor" [ngClass]="activeTab === tab.name ? 'active': 'cove-gray-color'"

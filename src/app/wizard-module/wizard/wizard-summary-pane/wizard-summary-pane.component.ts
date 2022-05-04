@@ -186,7 +186,7 @@ export class WizardSummaryPaneComponent implements OnInit, OnChanges {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title: string, success: boolean, error: string, id: string) {
-    let type = this.id ? 'Update' : 'Create';
+    let type = (this.isDuplicateData ? 'Duplicate' : (this.id ? 'Update' : 'Create'));
     let timeTaken = new Date().getTime() - this.activityStartTime;
     this.mixpanelService.wizardEvent(title, type, success, error, id, timeTaken);
   }

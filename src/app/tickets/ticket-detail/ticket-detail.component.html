@@ -1,7 +1,7 @@
 <div class="container-fluid row col mx-0 p-0 ticket-detail">
-    <div class="w-100 main">
-        <div class="row mx-0 col-12 p-0">
-            <div class="col-8 p-0" id="ticket-detail">
+    <div class="w-100 col-8 main">
+        <div class="mx-0 p-0">
+            <div class="p-0" id="ticket-detail">
                 <div class="caption d-flex w-100" @title>
                     <div class="col-6 pl-0 h-100">
                         <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0"
@@ -39,10 +39,10 @@
                     </div>
                 </div>
             </div>
-            <div class="col-4 pr-0" setRelativeHeight>
-                <app-ticket-timeline *appPageComponentAction="'ticketsTimeline'" [id]="id" [showHeader]="true"></app-ticket-timeline>
-            </div>
         </div>
+    </div>
+    <div class="col-4 pl-0 pr-0" >
+        <app-ticket-timeline *appPageComponentAction="'ticketsTimeline'" [id]="id" [showHeader]="true"></app-ticket-timeline>
     </div>
 </div>
 

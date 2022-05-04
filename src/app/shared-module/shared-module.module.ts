@@ -122,14 +122,15 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
 import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
-import { TicketPaneComponent } from '../tickets/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
-import { TicketSummaryPaneComponent } from '../tickets/ticket-summary-pane/ticket-summary-pane.component';
+import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
 import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
 import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
+import { MultiInputFieldsComponent } from './custom-forms/multi-input-fields/multi-input-fields.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
@@ -142,14 +143,14 @@ import { FormatTimeDifferencePipe } from '../_pipes/format-time-difference.pipe'
 import { IconHtmlPipe } from './_pipes/icon-html/icon-html.pipe';
 
 /* Creatives Components */ 
-import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal/creatives-modal.component';
-import { CreativesEmptyStateComponent } from '../shared-module/creatives/creatives-empty-state/creatives-empty-state.component';
+import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { CreativesEmptyStateComponent } from './creatives/creatives-wizard-tab/creatives-empty-state/creatives-empty-state.component';
 import { CreativesFooterComponent } from '../shared-module/creatives/creatives-footer/creatives-footer.component';
 import { CreativesLinksComponent } from '../shared-module/creatives/creatives-links/creatives-links.component';
 import { CreativesListComponent } from '../shared-module/creatives/creatives-list/creatives-list.component';
-import { CreativesPreviewComponent } from '../shared-module/creatives/creatives-preview/creatives-preview.component';
+import { CreativesPreviewComponent } from './creatives/creatives-wizard-tab/creatives-preview/creatives-preview.component';
 import { CreativesWizardTabComponent } from '../shared-module/creatives/creatives-wizard-tab/creatives-wizard-tab.component';
-import { CreativesSearchComponent } from '../shared-module/creatives/creatives-search/creatives-search.component';
+
 import { TextBoxEditorComponent } from './custom-forms/text-box-editor/text-box-editor.component';
 import { FormatDatePipe } from '../_pipes/formatDate/format-date.pipe';
 
@@ -161,6 +162,13 @@ import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 import { ParentComponent } from './parent/parent.component';
 import { TargetingSummaryComponent } from './targeting-summary/targeting-summary.component';
+import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component';
+import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
+import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
+import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
+import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
+import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
+import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 
 @NgModule({
   declarations: [
@@ -277,6 +285,7 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     DashboardDropdownComponent,
     DashboardMutliSelectDropdownComponent,
     YearRangePickerComponent,
+    MultiInputFieldsComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,
     CreativesFooterComponent,
@@ -284,7 +293,6 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     CreativesListComponent,
     CreativesPreviewComponent,
     CreativesModalComponent,
-    CreativesSearchComponent,
     CreativesWizardTabComponent,
     MultiStepProgressbarComponent,
     ContentTreeWrapperComponent,
@@ -302,7 +310,14 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     FormatDatePipe,
     FormatNumberCommasPipe,
     ParentComponent,
-    TargetingSummaryComponent
+    TargetingSummaryComponent,
+    PtpLinksComponent,
+    PaneTabsComponent,
+    BulkEditBtnComponent,
+    BulkEditModalComponent,
+    NgxOtpInputComponent,
+    PatternDirective,
+    RightClickDropdownComponent
   ],
   imports: [
     CommonModule,
@@ -374,16 +389,12 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
     FormatTimeDifferencePipe,
     IconHtmlPipe,
     ClipboardDirective,
-    CreativesSearchComponent,
-    CreativesListComponent,
-    CreativesLinksComponent,
-    CreativesWizardTabComponent,
-    CreativesPreviewComponent,
-    CreativesFooterComponent,
-    CreativesEmptyStateComponent,
+    TargetingSummaryComponent,
     FormatDatePipe,
+    PaneTabsComponent,
+    NgxOtpInputComponent,
     FormatNumberCommasPipe,
-    TargetingSummaryComponent
+    RightClickDropdownComponent
   ],
   providers: [
     FormatNumberPipe,

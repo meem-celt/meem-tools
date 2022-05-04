@@ -14,13 +14,22 @@ export class TicketTimelineComponent {
 
   // Variables
   timeline;
+  component = 'TicketTimelineComponent';
   loaded: boolean = false;
-
+  exceptions = new Array();
+  keyReplace = new Array();
   // Mixpanel
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private mixpanelService: MixpanelService) { }
+  constructor(private service: ApiService, private mixpanelService: MixpanelService) { 
+    this.service.getComponentConfig(this.component).subscribe(component=>{
+      if(component && component.length>0 && component[0].config) {
+        this.exceptions = component[0].config.hasOwnProperty('exceptions') ? component[0].config['exceptions'] : [];
+        this.keyReplace = component[0].config.hasOwnProperty('keyReplace') ? component[0].config['keyReplace'] : [];
+      }
+    })
+  }
 
   ngOnChanges(changes) {
     if (changes && changes.id && changes.id.currentValue !== undefined) {
@@ -41,52 +50,49 @@ export class TicketTimelineComponent {
   formatTimeline(changelog) {
     let timeline = [];
     changelog.forEach(node => {
-      let obj = {
-        type: 'success',
-        leadText: '',
-        valueText: '',
-        timestamp: formatDistanceToNowStrict(new Date(node.history_date), {addSuffix: true}),
-        byline: node.history_user
-      };
-      switch (node.field) {
-        case 'ticket_raised':
-          obj.leadText = 'Ticket Raised';
-          timeline.push(obj);
-          break;
-        case 'status':
-          obj.leadText = 'Status changed to ';
-          obj.valueText = node.new.name;
-          timeline.push(obj);
-          break;
-        case 'assignees':
-          obj.leadText = 'Assignees changed to ';
-          if (node.new.length > 2) {
-            obj.valueText = `${node.new[0].name} + ${node.new.length -1} others`;
-          } else if (node.new.length === 2) {
-            obj.valueText = `${node.new[0].name} + 1 other`;
-          } else {
-            obj.valueText = `${node.new[0].name}`;
-          }
-          timeline.push(obj);
-          break;
-        case 'sla_breached':
-          if (node.new) {
-            obj.type = 'error';
-            obj.leadText = 'Ticket breached SLA';
-            obj.byline = '';
+      if (this.exceptions.findIndex(ele => ele == node.field) == -1) {
+        let obj = {
+          type: 'success',
+          leadText: '',
+          valueText: '',
+          timestamp: formatDistanceToNowStrict(new Date(node.history_date), { addSuffix: true }),
+          byline: node.history_user
+        };
+        switch (node.field) {
+          case 'ticket_raised':
+            obj.leadText = (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' ');
+            let index = changelog.findIndex(ele => ele.field == 'reporter');
+            obj.byline = obj.byline ? obj.byline : (index >= 0 ? changelog[index]['history_user'] : '');
             timeline.push(obj);
-          }
-          break;
-        default: 
-          break;
+            break;
+          case 'sla_breached':
+            if (node.new) {
+              obj.type = 'Error';
+              obj.leadText = 'Ticket breached SLA';
+              obj.byline = '';
+              timeline.push(obj);
+            }
+            break;
+
+          default:
+            let ind = this.keyReplace.findIndex(ele => ele.key == node.field);
+            obj.leadText = ind >= 0 ? this.keyReplace[ind].name + ' changed to ' : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' ') + ' changed to ';
+            if (typeof node.new == 'object' && node.new.hasOwnProperty('name')) {
+              obj.valueText = node.new.name;
+            } else if (node.new.length > 0) {
+              if (node.new.length > 2) {
+                obj.valueText = `${node.new[0].name} + ${node.new.length - 1} others`;
+              } else if (node.new.length === 2) {
+                obj.valueText = `${node.new[0].name} + 1 other`;
+              } else {
+                obj.valueText = `${node.new[0].name}`;
+              }
+            }
+            timeline.push(obj);
+            break;
+        }
       }
     })
-
-    // Append ticket raised to end
-    let ticket_raised = timeline[0];
-    timeline = timeline.slice(1);
-    timeline.push(ticket_raised);
-
     return timeline;
   }
 

@@ -51,7 +51,9 @@ export class GoalDetailComponent implements OnInit {
   goalDetailInfo: any;
   contextualPageName: string;
 
-  dataSubscription: any;
+  dataSubscription: Subscription;
+  routeSubscription: Subscription;
+  pageReloadSubscription: Subscription;
   reloadSubscription: Subscription;
   tabLoadSubscription: Subscription;
   revenueReconcileSubscription: Subscription;
@@ -62,36 +64,41 @@ export class GoalDetailComponent implements OnInit {
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router, private datePipe: FormatDatePipe,
-    private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, private breadcrumbService: BreadcrumbService,
-    private pageConfig : PageComponentActionsService, private mixpanelService: MixpanelService) {
-    this.tabLoadSubscription = this.dataShare.getTabChanged().subscribe(result => {
-      if(result) {
-        this.getGoalTargetingData();
-      }
-    });
-
-    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
-      if (result) {
-        this.metaDataLoaded = false;
-        this.route.params.subscribe(params => {
-          this.goalId = params['id'];
-          this.loaded = false;
-          this.metaDataLoaded = false;
-          this.getGoalDetailsData();
-          this.getSummaryData();
-        });
-      }
-    });
-  }
+  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router,
+    private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, 
+    private breadcrumbService: BreadcrumbService, private pageConfig : PageComponentActionsService) { }
 
   ngOnInit() {
-    this.route.params.subscribe(params => {
+    this.routeSubscription = this.route.params.subscribe(params => {
       this.goalId = params['id'];
 
       if (this.goalId) {
         this.getGoalDetailsData();
         this.getGoalTargetingData();
+        this.getSummaryData();
+      }
+    });
+    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result && this.goalId) {
+        this.loaded = false;
+        this.metaDataLoaded = false;
+        this.getGoalDetailsData();
+        this.getGoalTargetingData();
+        this.getSummaryData();
+        this.dataShare.toggleReloadDatatable(true);
+        this.dataShare.toggleReloadTabCount(true);
+      }
+    });
+    this.tabLoadSubscription = this.dataShare.getTabChanged().subscribe(result => {
+      if (result) {
+        this.getGoalTargetingData();
+      }
+    });
+    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
+      if (result && this.goalId) {
+        this.loaded = false;
+        this.metaDataLoaded = false;
+        this.getGoalDetailsData();
         this.getSummaryData();
       }
     });

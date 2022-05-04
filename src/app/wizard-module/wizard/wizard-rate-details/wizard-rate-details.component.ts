@@ -3,8 +3,6 @@ import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
-import { FieldControlService } from '../../../shared-module/custom-forms/_service/field-control.service';
-import { WizardService } from '../../_service/wizard.service';
 import { Subscription, combineLatest } from 'rxjs';
 
 @Component({
@@ -35,14 +33,13 @@ export class WizardRateDetailsComponent implements OnInit {
   type = '';
   initialLoad = true;
   customDuration: number;
+  decimalPlaces = 2;
   externalData: any = {};
   newFormName: string;
 
   constructor(
-    private fieldCS: FieldControlService,
     private dataShare: DataShareService,
-    private wizardService: WizardService,
-    private service: ApiService,
+    private service: ApiService
   ) { }
 
   ngOnInit(): void {
@@ -150,21 +147,26 @@ export class WizardRateDetailsComponent implements OnInit {
         this.externalData = result;
         this.selectedRateCardJourney = result['rateJourney'];
         this.selectedRateCardId = result['rateCard'];
-        this.form.get('journey').setValue(this.selectedRateCardJourney[0]['name']);
-        this.form.get('rateCard').setValue(this.selectedRateCard['rateCard']['id']);
-        this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value']);
-        this.addActualRateExchangeInformation({ "rateCard": { "id": this.selectedRateCardId } });
+        this.setFormValues();
         // if (result['customDuration']) {
         //   this.customDuration = result['customDuration'];
         // }
       });
     } else {
-      if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0) {
-        this.form.get('journey').setValue(this.selectedRateCard['journey']['name']);
-        this.form.get('rateCard').setValue(this.selectedRateCard['rateCard']['id']);
-        this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value']);
-        this.addActualRateExchangeInformation(this.selectedRateCard);
-      }
+      this.setFormValues();
+    }
+  }
+
+  setOriginalRateValue() {
+    return (this.selectedRateCard['rateCard']['value'].toString()).includes('.') ? this.selectedRateCard['rateCard']['value'].toFixed(this.decimalPlaces) : this.selectedRateCard['rateCard']['value'];
+  }
+
+  setFormValues() {
+    if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.formLoaded) {
+      this.form.get('journey').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
+      this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
+      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
+      this.addActualRateExchangeInformation(this.selectedRateCard);
     }
   }
 
@@ -193,6 +195,12 @@ export class WizardRateDetailsComponent implements OnInit {
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
     sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
+  }
+
+  formConfig(fields: any) {
+    if (fields?.meta?.decimalPlaces) {
+      this.decimalPlaces = fields.meta['decimalPlaces'];
+    }
   }
 
   ngOnDestroy() {

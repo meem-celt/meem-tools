@@ -59,7 +59,7 @@
                         {{ detailsData.name }}
                     </div>
                     <div class="sbh-10 d-color mt-2 op-5">
-                        <span class="text-uppercase">{{ detailsData.type }} | {{ detailsData.id }}</span>
+                        <span class="text-uppercase">{{ detailsData.type | clientNameConvention | async }} | {{ detailsData.id }}</span>
                     </div>
                 </div>
             </div>
