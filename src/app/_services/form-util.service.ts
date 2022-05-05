@@ -47,6 +47,15 @@ export class FormUtilService {
             });
         }
         
+        if (config.meta && config.meta.hasOwnProperty('restrictToOne')) {
+            config.meta['activeUrl'] = activeUrl;
+            config.meta['urlId'] = id; 
+            let exist = await this.checkForExistingEntity(config.meta);
+            if(exist){
+                return;
+            }
+        }
+
         if (checkDisabled) {
             await this.utilService.disableCreateorEditButton(config, activeUrl, id).then(res => {
                 if (res && res['isDisabled']) {
@@ -149,6 +158,21 @@ export class FormUtilService {
             }
         });
     }
+
+    async checkForExistingEntity(result) {
+        let index = result.routeCheck.findIndex(ele => result.activeUrl.includes(ele));
+        let exist = false;
+        if (result.activeUrl && index > -1 && result.urlId) {
+          let url = result.restrictUrl + this.api.toQueryParams({ object_id: result.urlId });
+          await this.api.getBaseURL(url).toPromise().then(res => {
+            if (res > 0) {
+              this.utilService.setToast(result.restrictMsg, 'error');
+              exist = true;
+            }
+          })
+        } 
+        return exist;
+      }
 
     setDuplicateEntityForm(url: any, id: string) {
         this.pageConfig.getButtonConfig('isDuplicate').subscribe(async result => {
