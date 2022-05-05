@@ -7,7 +7,6 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { TabsModule } from 'ngx-bootstrap/tabs';
-import { CommonPaneModule } from 'src/app/common-pane/common-pane.module';
 import { WarningsComponent } from './warnings/warnings.component';
 import { ErrorsComponent } from './errors/errors.component';
 
@@ -22,8 +21,7 @@ import { ErrorsComponent } from './errors/errors.component';
     ReactiveFormsModule,
     AccordionModule.forRoot(),
     TabsModule.forRoot(),
-    TooltipModule.forRoot(),
-    CommonPaneModule
+    TooltipModule.forRoot()
   ],
   exports: [ErrorHandlerComponent],
 })

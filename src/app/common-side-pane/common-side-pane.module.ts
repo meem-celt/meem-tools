@@ -37,6 +37,9 @@ import { GlobalViewComponent } from './history-side-pane/history-pane/global-vie
 import { CreativeRepositoryPaneComponent } from './creative-repository-pane/creative-repository-pane.component';
 import { PermissionsComponent } from './permissions/permissions.component';
 import { ReattributionComponent } from './reattribution-side-pane/reattribution.component';
+import { SidePaneComponent } from './side-pane/side-pane.component';
+import { ActionItemsComponent } from './side-pane/action-items/action-items.component';
+
 
 @NgModule({
   declarations: [CommonSidePaneComponent,
@@ -58,6 +61,8 @@ import { ReattributionComponent } from './reattribution-side-pane/reattribution.
     CreativeRepositoryPaneComponent,
     PermissionsComponent,
     ReattributionComponent,
+    SidePaneComponent,
+    ActionItemsComponent
   ],
   imports: [
     CommonModule,
@@ -72,7 +77,7 @@ import { ReattributionComponent } from './reattribution-side-pane/reattribution.
     CoreModule,
     DashboardModule
   ],
-  exports: [CommonSidePaneComponent,HistoryPaneComponent],
+  exports: [CommonSidePaneComponent,HistoryPaneComponent,SidePaneComponent],
   providers: [ApiService, FilterPipe, IconHtmlPipe]
 })
 export class CommonSidePaneModule { }

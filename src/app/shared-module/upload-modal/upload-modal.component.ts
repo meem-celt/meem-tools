@@ -204,7 +204,9 @@ export class UploadModalComponent {
       this.dataShare.setDocumentsTab(true);
       this.editMode = false;
     }
-    this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId });
+    if (!this.noRedirection) {
+      this.dataShare.toggleSidePaneState({ 'isOpened': false, 'redirectUrl': this.routeURL, 'navigateId': this.navigateId });
+    }
     this.navigateId = '';
     this.routeURL = '';
     this.dataShare.closeDialogBox();

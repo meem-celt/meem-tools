@@ -56,7 +56,6 @@ import { TitleComponent } from './top-header/title/title.component';
 import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
-import { CommonPaneModule } from './common-pane/common-pane.module';
 import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
 import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 import { FooterComponent } from './footer/footer.component';
@@ -112,7 +111,6 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
     DialogBoxModule,
-    CommonPaneModule,
     BulkWizardModule,
     ErrorsHandlerModule,
     CoreModule,

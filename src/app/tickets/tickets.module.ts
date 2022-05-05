@@ -6,7 +6,6 @@ import { TicketsComponent } from './tickets/tickets.component';
 import { TicketsRoutingModule } from './tickets-routing.module';
 import { TicketsFiltersComponent } from './tickets-filters/tickets-filters.component';
 import { TicketDetailComponent } from './ticket-detail/ticket-detail.component';
-import { CommonPaneModule } from '../common-pane/common-pane.module';
 import { CreatedTodayWidgetComponent } from './created-today-widget/created-today-widget.component';
 
 @NgModule({
@@ -19,7 +18,6 @@ import { CreatedTodayWidgetComponent } from './created-today-widget/created-toda
   imports: [
     CommonModule,
     FormsModule,
-    CommonPaneModule,
     SharedModuleModule,
     ReactiveFormsModule,
     SharedModuleModule,

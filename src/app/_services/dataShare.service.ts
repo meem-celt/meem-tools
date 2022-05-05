@@ -5,11 +5,8 @@ import { DialogModel } from "../_models/dialog.modal";
 
 @Injectable()
 export class DataShareService {
+    private toggleSidePane = new BehaviorSubject<{}>(null);
     private toggleCommonSidePane = new BehaviorSubject<{}>(null);
-    private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
@@ -158,24 +155,15 @@ export class DataShareService {
     getUploadDocsAfterCreate() {
         return this.uploadDocsAfterCreate.asObservable();
     }
-    toggleAddState(state) {
-        this.toggleAdd.next(state);
+
+    toggleSidePaneState(state) {
+        this.toggleSidePane.next(state);
     }
-    getToggleAddState() {
-        return this.toggleAdd.asObservable();
+
+    getToggleSidePaneState() {
+        return this.toggleSidePane.asObservable();
     }
-    toggleEditPaneState(state) {
-        this.toggleEditPane.next(state);
-    }
-    getToggleEditPaneState() {
-        return this.toggleEditPane.asObservable();
-    }
-    toggleEditPaneFromDTState(state) {
-        this.toggleEditFromDTPane.next(state);
-    }
-    getToggleEditPaneFomDTState() {
-        return this.toggleEditFromDTPane.asObservable();
-    }
+   
     toggleEditPencilTopHeaderState(state) {
         this.toggleEditPencilTopHeader.next(state);
     }

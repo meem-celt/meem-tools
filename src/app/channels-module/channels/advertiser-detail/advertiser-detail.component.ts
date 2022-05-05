@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -6,8 +6,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 import { Subscription } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-advertiser-detail',
@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./advertiser-detail.component.scss'],
   animations: [titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation]
 })
-export class AdvertiserDetailComponent implements OnInit {
+export class AdvertiserDetailComponent implements OnInit, OnDestroy {
   id: string;
   advertiser: any;
   advertiserMetaData = [];
@@ -62,12 +62,12 @@ export class AdvertiserDetailComponent implements OnInit {
         })
       }
       this.getAdvertiserSummary();
-    });
-    this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-          this.editButtonToggle = result['isOpened'];
-      }
+      this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+        if (result) {
+          this.getAdvertiser(this.configs);
+          this.getAdvertiserSummary();
+        }
+      });
     });
   }
 
@@ -88,7 +88,6 @@ export class AdvertiserDetailComponent implements OnInit {
         this.changeDetector.detectChanges();
         if (this.advertiser) {
           this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.advertiser, 'name': 'Advertiser' });
-          (this.advertiser?.current_user_permission) ? this.dataShare.setPermission(this.advertiser.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Advertiser Detail', label: this.advertiser.name, url: this.router.url });
         }
         this.advertiserLoaded = true;
@@ -121,11 +120,6 @@ export class AdvertiserDetailComponent implements OnInit {
   expandView() {
     this.expand = !this.expand;
   }
-  
-  reloadPage(event) {
-    this.getAdvertiser(this.configs);
-    this.getAdvertiserSummary();
-  }
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title) {
@@ -133,6 +127,9 @@ export class AdvertiserDetailComponent implements OnInit {
   }
 
   ngOnDestroy() {
+    this.routeSub.unsubscribe();
     this.dataSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
+    this.componentSub.unsubscribe();    
   }
 }

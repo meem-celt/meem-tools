@@ -34,62 +34,19 @@ export class LeadSummaryComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private clientNameConventionService: ClientNameConventionService,
     private router: Router) {
-    this.dataShare.toggleEditPencilTopHeaderState(false);
-    this.setTitle();
-
-    if (this.router.url === '/core') {
-      this.dataShare.getToggleAddState().subscribe(result => {
-        if (this.router.url === result['activeURL']) {
-          this.addButtonToggle = result['isOpened'];
-          this.paneKey = result['key'];
-          if (result['isOpened']) {
-            document.querySelector("body").style.overflow = "hidden";
-          } else {
-            document.querySelector("body").style.overflow = "auto";
+      this.clientNameConventionService.getClientNameConventions().subscribe(result => {
+        if (result && Array.isArray(result)) {
+          const index = result.findIndex(el => el.identifiers.toLowerCase() === this.title.toLowerCase());
+          if (index >= 0) {
+            this.title = result[index]['value'].toString();
           }
         }
+        this.setTitle();
+      }, error => {
+        this.setTitle();
       });
-    }
-
-    this.dataShare.getApprovalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.leadApprovalToggle = result['isOpened'];
-        this.leadClickId = result['id'];
-        this.leadClickName = result['name'];
-        this.summaryPaneTab = result['tab'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getLineItemPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.lineItemPaneToggle = result['isOpened'];
-        this.lineItemClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    
-    this.page = DatatableConfig.LEAD_SUMMARY;
+      
+      this.page = DatatableConfig.LEAD_SUMMARY;
   }
 
   ngOnInit() { }

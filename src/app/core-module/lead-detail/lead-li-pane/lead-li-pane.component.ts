@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -14,6 +14,7 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 
 export class LeadLIPaneComponent implements OnChanges {
   @Input() id: number;
+  @Input() isEdit: boolean;
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
@@ -28,11 +29,6 @@ export class LeadLIPaneComponent implements OnChanges {
     private formUtilService: FormUtilService,
     private preference: PrefrencesService
   ) {
-    this.dataShare.getToggleAddState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.addButtonToggle = result['isOpened'];
-      }
-    });
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
@@ -59,12 +55,12 @@ export class LeadLIPaneComponent implements OnChanges {
     this.loadTargeting = true;
   }
 
-  closeNav() {
+  close() {
     this.dataShare.toggleLineItemPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
   }
 
   openEditPaneTrigger() {
-    this.closeNav();
+    this.close();
     this.formUtilService.setCreateEditForm(this.id, '/core/lineItemDetail');
   }
 }

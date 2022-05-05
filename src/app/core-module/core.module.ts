@@ -12,7 +12,6 @@ import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-status.component';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
-import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
@@ -27,7 +26,6 @@ import { CampaignDetailComponent } from './campaign-detail/campaign-detail.compo
 import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
-import { CommonPaneModule } from '../common-pane/common-pane.module';
 import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-summary-pane.component';
 import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/lead-pane.component';
 import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
@@ -48,7 +46,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     DeliveryStatusComponent,
     DeliveryCardsComponent,
     CampaignSummaryPaneComponent,
-    PaneCloseDirective,
     LeadLIPaneComponent,
     LineItemDetailComponent,
     GoalDetailComponent,
@@ -81,7 +78,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     TabsModule.forRoot(),
     TooltipModule.forRoot(),
     RouterModule,
-    CommonPaneModule,
   ],
   exports: [
     LeadGoalPaneComponent,

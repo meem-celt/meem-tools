@@ -5,4 +5,5 @@
     <app-ticket-summary-pane *ngSwitchCase="DatatableConfig.TICKETPANE" (openEditPane)="openEditPane($event)" [ticketId]="id" (closePane)="close()"></app-ticket-summary-pane>
     <app-reattribution *ngSwitchCase="DatatableConfig.REATTRIBUTE" [expandSidePane]="expandSidePane" [data]="paneData" (closePane)="close()"></app-reattribution>
     <app-permissions *ngSwitchCase="DatatableConfig.PERMISSIONS" [data]="paneData" (closePane)="close()"></app-permissions>
+    <app-side-pane *ngSwitchCase="DatatableConfig.FORMPANE" [data]="paneData" (closePane)="close()"></app-side-pane>
 </div>

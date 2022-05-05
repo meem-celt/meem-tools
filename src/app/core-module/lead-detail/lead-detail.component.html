@@ -49,23 +49,4 @@
       </app-campaign-summary-pane>
     </div>
   </div>
-
-  <div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-li-pane [id]="lineItemClickId" appPaneClose *ngIf="lineItemPaneToggle"></app-lead-li-pane>
-  </div>
-
-  <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [formName]="'editLead'" [id]="id" [isConfigDisabled]="isConfigDisabled" [errorMessage]="errorMessage" *ngIf="editButtonToggle" (closed)="reloadPage($event)"
-      appPaneClose></app-side-pane>
-  </div>
-
-  <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle"></app-lead-goal-pane>
-  </div>
-
-  <div class="side-pane" [ngClass]="leadApprovalToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-summary-pane [name]="leadClickName" [leadId]="leadClickId" [paneTab]="summaryPaneTab"
-      *ngIf="leadApprovalToggle"></app-lead-summary-pane>
-  </div>
-
 </div>

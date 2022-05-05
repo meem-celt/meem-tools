@@ -1,4 +1,4 @@
-import { OnInit, Component, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -7,6 +7,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-campaign-detail',
@@ -17,7 +18,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
         class: 'd-flex container-fluid'
     }
 })
-export class CampaignDetailComponent implements OnInit {
+export class CampaignDetailComponent implements OnInit, OnDestroy {
     @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
@@ -33,6 +34,9 @@ export class CampaignDetailComponent implements OnInit {
     metaDataLoaded = false;
     Utility = Utility;
 
+    routeSub: Subscription;
+    dataSubscription: Subscription;
+    reloadSubscription: Subscription;
     goalClickId: number;
     goalPaneToggle = false;
     editButtonToggle: boolean = false;
@@ -45,9 +49,7 @@ export class CampaignDetailComponent implements OnInit {
         isDetailPage: true,
         mixPanelExpanded: false
     };
-
-    dataSubscription: any;
-
+    
     // Mixpanel
     startTime: number;
     endTime: number;
@@ -58,40 +60,19 @@ export class CampaignDetailComponent implements OnInit {
         private dataShare: DataShareService,
         private breadcrumbService: BreadcrumbService,
         private mixpanelService: MixpanelService) {
-        this.dataShare.getGoalPane().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.goalPaneToggle = result['isOpened'];
-                this.goalClickId = result['id'];
-                if (result['isOpened']) {
-                    document.querySelector("body").style.overflow = "hidden";
-                } else {
-                    document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
-
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-                if (result['isOpened']) {
-                    document.querySelector("body").style.overflow = "hidden";
-                } else {
-                    document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-            }
-        });
     }
 
     ngOnInit() {
-        this.route.params.subscribe(params => {
+        this.routeSub = this.route.params.subscribe(params => {
             this.id = params['id'];
 
             if (this.id) {
+                this.getBaseData();
+            }
+        });
+
+        this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+            if (result) {
                 this.getBaseData();
             }
         });
@@ -126,6 +107,8 @@ export class CampaignDetailComponent implements OnInit {
     }
 
     ngOnDestroy() {
+        this.routeSub.unsubscribe();
         this.dataSubscription.unsubscribe();
+        this.reloadSubscription.unsubscribe();
     }
 }

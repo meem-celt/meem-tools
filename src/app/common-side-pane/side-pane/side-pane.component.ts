@@ -15,15 +15,16 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   templateUrl: './side-pane.component.html',
   styleUrls: ['./side-pane.component.scss']
 })
-export class SidePaneComponent implements OnInit, OnChanges {
-  @Output() public closed = new EventEmitter<boolean>();
-  @Input() formName: string;
-  @Input() id: number;
-  @Input() isActionItemPane;
-  @Input() name;
-  @Input() parentEntityId;
-  @Input() isConfigDisabled: Boolean;
-  @Input() errorMessage;
+export class SidePaneComponent implements OnInit {
+  @Output() public closePane = new EventEmitter<boolean>();
+  @Input() data: any;
+  formName: string;
+  id: number;
+  isActionItemPane: boolean;
+  name: string;
+  parentEntityId: string;
+  isConfigDisabled: Boolean;
+  errorMessage: string;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -89,7 +90,23 @@ export class SidePaneComponent implements OnInit, OnChanges {
 
   // Initialize an empty form and global add button toggle listner
   ngOnInit() {
+    if (this.data?.data) {
+      this.formName = this.data.data['key'];
+      this.id = this.data.data['id'];
+      this.isActionItemPane = this.data.data['isActionItemPane'] ? this.data.data['isActionItemPane'] : null;
+      this.name = this.data.data['name'];
+      this.parentEntityId = this.data.data['parentEntityId'];
+      this.isConfigDisabled = this.data.data['isConfigDisabled'];
+      this.errorMessage = this.data.data['errorMessage'];
+    }
     this.form = this.fieldCS.toFormGroup([]);
+    if (this.form) {
+      this.initialLoad = false;
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
+      this.loader = false;
+      this.formName = this.formName;
+      this.getFormConfigurations(this.formName);
+    }
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission=>{
         permission ? this.permission = permission : '';
@@ -99,21 +116,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
   ngAfterViewChecked() {
     this.checkForAddingNewField();
     this.checkForActionItemData();
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.formName && changes.formName.currentValue && changes.formName.currentValue !== changes.formName.previousValue) {
-      if (!this.form) {
-        this.initialLoad = false;
-        this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-        this.loader = false;
-        this.formName = changes.formName.currentValue;
-        this.getFormConfigurations(this.formName);
-      }
-    }
-    if (changes.id && changes.id.currentValue) {
-      this.id = changes.id.currentValue;
-    }
   }
 
   getFormConfigurations(formName): void {
@@ -417,7 +419,6 @@ export class SidePaneComponent implements OnInit, OnChanges {
   }
 
   closeNav(id = null) {
-    this.closed.emit(true);
     let noRedirection = false;
     if (this.formMeta && this.formMeta.hasOwnProperty('noRedirectUrlCheck')) {
       this.formMeta['noRedirectUrlCheck'].forEach(ele => {
@@ -425,29 +426,25 @@ export class SidePaneComponent implements OnInit, OnChanges {
       });
     }
     if (this.id) {
-      if (this.isActionItemPane) {
-        this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
-      } else {
-        this.dataShare.toggleEditPaneState({ 'isOpened': false, 'activeURL': this.router.url });
-      }
-      this.dataShare.setLoaderState({ loading: false });
       if (this.isSavePressed) {
-        if (this.formMeta && this.formMeta['redirectUrl']) {
-          setTimeout(() => {
-            if (this.formMeta['queryParams']) {
-              this.router.navigate([this.formMeta['redirectUrl']], { queryParams: this.formMeta['queryParams'] });
-            } else {
-              this.router.navigate([this.formMeta['redirectUrl'], this.id]);
-            }
-          }, 2000);
+        let data = {};
+        if (this.formMeta) {
+          data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id, queryParams: this.formMeta['queryParams'] };
         }
+        this.dataShare.toggleSidePaneState({ 'isOpened': false, ...data });
       }
+
+      this.dataShare.setLoaderState({ loading: false });
+
+      // Reload the page.
+      this.dataShare.setPageReload(true);
+      this.dataShare.setCommonMetaReload(true);
+      this.id = null;
     } else {
-      // If upload component is there, redirection has to happen after documents are uploaded.
       if (this.hasUploadComponent) {
         if (this.isSavePressed && this.saved) {
           if (noRedirection) {
-            this.dataShare.toggleAddState({ 'isOpened': false });
+            this.dataShare.toggleSidePaneState({ 'isOpened': false });
             this.formMeta['reloadTab'] ? this.dataShare.setTabReload(this.formMeta['reloadTab']) : '';
             this.dataShare.setLoaderState({ loading: false });
           } else if (this.formMeta && this.formMeta['redirectUrl']) {
@@ -456,25 +453,23 @@ export class SidePaneComponent implements OnInit, OnChanges {
             this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': id });
           }
         } else {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
           this.dataShare.setLoaderState({ loading: false });
+          this.dataShare.toggleSidePaneState({ 'isOpened': false });
         }
       } else {
-        if (this.isActionItemPane) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, "isActionItemPane": true, id: this.form['editEntityId'] });
-        } else if (this.formMeta && this.formMeta['reloadTab']) {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
-          this.dataShare.setTabReload(this.formMeta['reloadTab']);
-        } else if (this.formMeta && this.formMeta['redirectUrl']) {
-          if (this.formMeta['queryParams']) {
-            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
-            this.router.navigate([this.formMeta['redirectUrl']], { queryParams: this.formMeta['queryParams'] });
-          } else {
-            this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id, 'navigationUrl': this.formMeta['redirectUrl'] });
+        if (this.isSavePressed) {
+          let data = {};
+          if (this.formMeta) {
+            data = { reloadTab: this.formMeta['reloadTab'], 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
           }
-        } else {
-          this.dataShare.toggleAddState({ 'isOpened': false, 'activeURL': this.router.url, 'navigateId': id });
+          this.dataShare.toggleSidePaneState({ 'isOpened': false, ...data });
         }
+        this.dataShare.toggleSidePaneState({ 'isOpened': false });
+
+        // Reload the page.
+        this.dataShare.setPageReload(true);
+        this.dataShare.setCommonMetaReload(true);
+
         this.dataShare.setLoaderState({ loading: false });
       }
       this.saved = false;
@@ -482,6 +477,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
     setTimeout(() => {
       this.dataShare.setUploadModalReset(true);
     }, 2000);
+    this.closePane.emit(false);
   }
 
   dialogToClose() {

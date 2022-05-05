@@ -1,35 +1,34 @@
 <div class="container-fluid row col mx-0 flex-column p-0">
-    <div class="top-half p-0 w-100" *ngIf="!expandTableView">
-      <div class="sbh-24 w-color d-flex justify-content-between w-100 caption" @title>
-        <div class="col-6 pl-0 h-100" >
-          <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
-          </app-skelton-loader>
-          <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="data && loaded">
-            <div class="text-14 ship-clove-color" *ngIf="data.proposal.lead.advertiser"> {{ data.proposal.lead.advertiser.name }}</div>
-            <div class="text-14 ship-clove-color pl-1" *ngIf="data.proposal.lead.brand"> - {{ data.proposal.lead.brand.name }}</div>
-            <!-- <div class="py-1 px-2 ml-2  lineItem-options m-1 align-items-center" *ngIf="data.lineItemOption">{{ data.lineItemOption.name }}</div> -->
-          </div>
+  <div class="top-half p-0 w-100" *ngIf="!expandTableView">
+    <div class="sbh-24 w-color d-flex justify-content-between w-100 caption" @title>
+      <div class="col-6 pl-0 h-100" >
+        <app-skelton-loader *ngIf="!loaded" width="300" height="30" backgroundColor="#2E3146" bottom="0" backgroundAnimationColor="#22263C">
+        </app-skelton-loader>
+        <div class="d-flex align-items-center text-nowrap pb-4 loadingAnim" *ngIf="data && loaded">
+          <div class="text-14 ship-clove-color" *ngIf="data.proposal.lead.advertiser"> {{ data.proposal.lead.advertiser.name }}</div>
+          <div class="text-14 ship-clove-color pl-1" *ngIf="data.proposal.lead.brand"> - {{ data.proposal.lead.brand.name }}</div>
+          <!-- <div class="py-1 px-2 ml-2  lineItem-options m-1 align-items-center" *ngIf="data.lineItemOption">{{ data.lineItemOption.name }}</div> -->
         </div>
-        <!-- top half hover icons -->
-        <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
-        </div>
-  
-      
-      <div class="d-flex w-100 meta-delivery-comp">
-            <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'ProposalLIDetailComponent'" [metaDataConfig]="metaDataConfig"
-            (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? Utility.calculateMetadataTableWidth(count): 'w-54 mr-2'"></app-meta-data-grid>
-            <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal__proposalLineItem'" (expandEvent)="onExpandDeliveryStatus($event)"
-          [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
       </div>
-    </div>
-  
-    <div class="bottom-half d-flex w-100 mb-5 pr-0" appBottomHalf>
-      <div class="mx-0 mt-3 pl-0" [ngClass]="expandTableView? 'col-12': 'col-9'" >
-        <app-tabs [pageName]="page" [displayData]="targetingData" (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
+      <!-- top half hover icons -->
+      <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
       </div>
-      <div class="col-3 mx-0 mt-5 px-0 py-0 scrollClass rounded" style="top: 4px;" setRelativeHeight *ngIf="!expandTableView">
-        <app-goal-summary setRelativeHeight [change]="counter" [header]="header" [goalSummary] = "targetingData" class="d-flex" [targetingType] = "'goal'" [adServer] = "adServer" ></app-goal-summary>
-      </div>
+
+    
+    <div class="d-flex w-100 meta-delivery-comp">
+          <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'ProposalLIDetailComponent'" [metaDataConfig]="metaDataConfig"
+          (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? Utility.calculateMetadataTableWidth(count): 'w-54 mr-2'"></app-meta-data-grid>
+          <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal__proposalLineItem'" (expandEvent)="onExpandDeliveryStatus($event)"
+        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
     </div>
   </div>
-  
+
+  <div class="bottom-half d-flex w-100 mb-5 pr-0" appBottomHalf>
+    <div class="mx-0 mt-3 pl-0" [ngClass]="expandTableView? 'col-12': 'col-9'" >
+      <app-tabs [pageName]="page" [displayData]="targetingData" (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
+    </div>
+    <div class="col-3 mx-0 mt-5 px-0 py-0 scrollClass rounded" style="top: 4px;" setRelativeHeight *ngIf="!expandTableView">
+      <app-goal-summary setRelativeHeight [change]="counter" [header]="header" [goalSummary] = "targetingData" class="d-flex" [targetingType] = "'goal'" [adServer] = "adServer" ></app-goal-summary>
+    </div>
+  </div>
+</div>
