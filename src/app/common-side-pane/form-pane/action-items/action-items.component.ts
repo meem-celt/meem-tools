@@ -79,13 +79,13 @@ export class ActionItemsComponent implements OnInit,OnChanges {
 
   editActionItem(id, name) {
     if (this.editFormKey) {
-      this.dataShare.toggleSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isActionItemPane': true, key: this.editFormKey, 'id': id, 'name': name });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isActionItemPane': true, key: this.editFormKey, 'id': id, 'name': name });
     }
   }
 
   addActionItem() {
     if (this.createFormKey) {
-      this.dataShare.toggleSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'key': this.createFormKey, 'isActionItemPane': true, 'parentEntityId': this.parentEntityId });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, 'key': this.createFormKey, 'isActionItemPane': true, 'parentEntityId': this.parentEntityId });
     }
   }
 

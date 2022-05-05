@@ -46,9 +46,6 @@ export class TopHeaderComponent implements OnInit {
     }
 
   ngOnInit() {
-    this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
-      this.editPencil = result;
-    });
     if (this.titleSubscription) {
       this.titleSubscription.unsubscribe();
     }

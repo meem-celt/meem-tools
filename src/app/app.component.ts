@@ -32,7 +32,6 @@ export class AppComponent {
   errorMessage;
   historyButtonToggle = false;
   commonSidePaneToggle = false;
-  sidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
   
@@ -45,9 +44,6 @@ export class AppComponent {
     private errorsHandling : ErrorHandlingService) {
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationStart) {
-        if (this.sidePaneToggle) {
-          this.dataShare.toggleSidePaneState({ 'isOpened': false });
-        }
         if(this.router.navigated) {
           this.errorsHandling.clear();
         }
@@ -87,29 +83,12 @@ export class AppComponent {
         this.modalService.hide(1);
       }
     });
-    this.dataShare.getToggleSidePaneState().subscribe(result => {
-      if (result) {
-        this.sidePaneToggle = result['isOpened'];
-        document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
-
-        if (result['isOpened']) {
-          this.paneKey = result['key'];
-          this.editID = result['id'] ? result['id'] : null;
-          this.editName = result['name'] ? result['name'] : null;
-          this.isActionItemPane = result['isActionItemPane'] ? result['isActionItemPane'] : null;
-          this.parentEntityId = result['parentEntityId'] ? result['parentEntityId'] : null;
-          this.isConfigDisabled = result['isConfigDisabled'] ? result['isConfigDisabled'] : null;
-          this.errorMessage = result['errorMessage'] ? result['errorMessage'] : null;
-        } 
-      }
-    });
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
         document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
         this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
         if (result['isOpened']) {
           this.paneData = result;
-          this.commonSidePaneToggle = result['isOpened'];
         } else {
           if (result['reloadTab']) {
             this.dataShare.setTabReload(result['reloadTab']);
@@ -123,6 +102,7 @@ export class AppComponent {
             }, 2000);
           }
         }
+        this.commonSidePaneToggle = result['isOpened'];
       }
     });
     this.openTabUsingQueryParams();
@@ -145,7 +125,7 @@ export class AppComponent {
       // create side pane open
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
         setTimeout(() => {
-          this.dataShare.toggleSidePaneState({'isOpened': true, 'key': params['createRightPane'], 'id': params['editId'] });
+          this.dataShare.toggleCommonSidePaneState({'isOpened': true, 'key': params['createRightPane'], 'id': params['editId'] });
         }, 500);
       }
       // open datatable tab

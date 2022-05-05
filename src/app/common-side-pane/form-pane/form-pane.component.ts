@@ -11,11 +11,11 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
-  selector: 'app-side-pane',
-  templateUrl: './side-pane.component.html',
-  styleUrls: ['./side-pane.component.scss']
+  selector: 'app-form-pane',
+  templateUrl: './form-pane.component.html',
+  styleUrls: ['./form-pane.component.scss']
 })
-export class SidePaneComponent implements OnInit {
+export class FormPaneComponent implements OnInit {
   @Output() public closePane = new EventEmitter<boolean>();
   @Input() data: any;
   formName: string;
@@ -431,7 +431,7 @@ export class SidePaneComponent implements OnInit {
         if (this.formMeta) {
           data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id, queryParams: this.formMeta['queryParams'] };
         }
-        this.dataShare.toggleSidePaneState({ 'isOpened': false, ...data });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
       }
 
       this.dataShare.setLoaderState({ loading: false });
@@ -444,7 +444,6 @@ export class SidePaneComponent implements OnInit {
       if (this.hasUploadComponent) {
         if (this.isSavePressed && this.saved) {
           if (noRedirection) {
-            this.dataShare.toggleSidePaneState({ 'isOpened': false });
             this.formMeta['reloadTab'] ? this.dataShare.setTabReload(this.formMeta['reloadTab']) : '';
             this.dataShare.setLoaderState({ loading: false });
           } else if (this.formMeta && this.formMeta['redirectUrl']) {
@@ -454,7 +453,6 @@ export class SidePaneComponent implements OnInit {
           }
         } else {
           this.dataShare.setLoaderState({ loading: false });
-          this.dataShare.toggleSidePaneState({ 'isOpened': false });
         }
       } else {
         if (this.isSavePressed) {
@@ -462,14 +460,12 @@ export class SidePaneComponent implements OnInit {
           if (this.formMeta) {
             data = { reloadTab: this.formMeta['reloadTab'], 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
           }
-          this.dataShare.toggleSidePaneState({ 'isOpened': false, ...data });
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
         }
-        this.dataShare.toggleSidePaneState({ 'isOpened': false });
 
         // Reload the page.
         this.dataShare.setPageReload(true);
         this.dataShare.setCommonMetaReload(true);
-
         this.dataShare.setLoaderState({ loading: false });
       }
       this.saved = false;

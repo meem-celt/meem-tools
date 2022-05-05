@@ -5,12 +5,10 @@ import { DialogModel } from "../_models/dialog.modal";
 
 @Injectable()
 export class DataShareService {
-    private toggleSidePane = new BehaviorSubject<{}>(null);
     private toggleCommonSidePane = new BehaviorSubject<{}>(null);
     private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
-    private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
     private toggleDialogFormModal = new BehaviorSubject<{}>({ 'isOpened': false, 'editObject': null, 'formGroupName': null });
@@ -154,22 +152,6 @@ export class DataShareService {
     }
     getUploadDocsAfterCreate() {
         return this.uploadDocsAfterCreate.asObservable();
-    }
-
-    toggleSidePaneState(state) {
-        this.toggleSidePane.next(state);
-    }
-
-    getToggleSidePaneState() {
-        return this.toggleSidePane.asObservable();
-    }
-   
-    toggleEditPencilTopHeaderState(state) {
-        this.toggleEditPencilTopHeader.next(state);
-    }
-
-    getToggleEditPencilTopHeaderState() {
-        return this.toggleEditPencilTopHeader.asObservable();
     }
 
     toggleIsDirectiveClose(state) {
