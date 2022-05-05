@@ -8,17 +8,12 @@ export class DataShareService {
     private toggleCommonSidePane = new BehaviorSubject<{}>(null);
     private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
     private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
-    private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
     private toggleDialogFormModal = new BehaviorSubject<{}>({ 'isOpened': false, 'editObject': null, 'formGroupName': null });
-    private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private tabChanged = new BehaviorSubject<boolean>(true);
     private resetUploadModal = new BehaviorSubject<boolean>(true);
@@ -27,7 +22,6 @@ export class DataShareService {
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
-    private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
@@ -161,13 +155,6 @@ export class DataShareService {
     getToggleEditPaneFomDTState() {
         return this.toggleEditFromDTPane.asObservable();
     }
-    toggleEditPencilTopHeaderState(state) {
-        this.toggleEditPencilTopHeader.next(state);
-    }
-
-    getToggleEditPencilTopHeaderState() {
-        return this.toggleEditPencilTopHeader.asObservable();
-    }
 
     toggleIsDirectiveClose(state) {
         this.toggleIsPaneClosedable.next(state);
@@ -175,18 +162,6 @@ export class DataShareService {
 
     getToggleIsDirectiveClose() {
         return this.toggleIsPaneClosedable.asObservable();
-    }
-
-    toggleCommentPane(state) {
-        this.toggleCommentSidePane.next(state);
-    }
-
-    gettoggleCommentPane() {
-        return this.toggleCommentSidePane.asObservable();
-    }
-
-    toggleLineItemPane(state) {
-        this.lineItemPane.next(state);
     }
 
     setTabChanged(status) {
@@ -203,18 +178,6 @@ export class DataShareService {
 
     getDrilldown() {
         return this.selectedDrilldown.asObservable();
-    }
-
-    getLineItemPane() {
-        return this.lineItemPane.asObservable();
-    }
-
-    toggleGoalPane(state) {
-        this.goalPane.next(state);
-    }
-
-    getGoalPane() {
-        return this.goalPane.asObservable();
     }
 
     toggleCloseDatePicker(state) {
@@ -399,14 +362,6 @@ export class DataShareService {
 
     getDropDownStateForFilter() {
         return this.isShowDropDown.asObservable();
-    }
-
-    toggleApprovalPane(state) {
-        this.approvalPane.next(state);
-    }
-
-    getApprovalPane() {
-        return this.approvalPane.asObservable();
     }
 
     toggleErrorHandlingVisible(state) {

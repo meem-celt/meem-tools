@@ -65,7 +65,6 @@ export class AgencyDetailComponent implements OnInit {
       }
       this.getAgencySummary();
     });
-    this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
           this.editButtonToggle = result['isOpened'];

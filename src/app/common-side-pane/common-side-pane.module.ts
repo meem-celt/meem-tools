@@ -8,7 +8,6 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { NgxFileDropModule } from 'ngx-file-drop';
-import { CoreModule } from '../core-module/core.module';
 
 import { CommonSidePaneComponent } from './common-side-pane/common-side-pane.component';
 
@@ -36,9 +35,16 @@ import { DetailViewComponent } from './history-side-pane/history-pane/detail-vie
 import { GlobalViewComponent } from './history-side-pane/history-pane/global-view/global-view.component';
 import { CreativeRepositoryPaneComponent } from './creative-repository-pane/creative-repository-pane.component';
 import { ReattributionComponent } from './reattribution-side-pane/reattribution.component';
+import { GoalPaneComponent } from '../common-side-pane/goal-pane/goal-pane.component';
+import { LineItemPaneComponent } from '../common-side-pane/line-item-pane/line-item-pane.component';
+import { LeadSummaryPaneComponent } from '../common-side-pane/lead-summary-pane/lead-summary-pane.component';
+import { LeadPaneComponent } from '../common-side-pane/lead-summary-pane/lead-pane/lead-pane.component';
+import { LineItemsListComponent } from '../common-side-pane/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
+import { ApprovalTabComponent } from '../common-side-pane/lead-summary-pane/approval-tab/approval-tab.component';
 
 @NgModule({
-  declarations: [CommonSidePaneComponent,
+  declarations: [
+    CommonSidePaneComponent,
     RevenueReconGoalLevelComponent,
     RevenueReconcilationPaneComponent,
     RevenueReconComponent,
@@ -56,6 +62,12 @@ import { ReattributionComponent } from './reattribution-side-pane/reattribution.
     CommentsComponent,
     CreativeRepositoryPaneComponent,
     ReattributionComponent,
+    GoalPaneComponent,
+    LineItemPaneComponent,
+    LeadSummaryPaneComponent,
+    LeadPaneComponent,
+    LineItemsListComponent,
+    ApprovalTabComponent
   ],
   imports: [
     CommonModule,
@@ -67,10 +79,15 @@ import { ReattributionComponent } from './reattribution-side-pane/reattribution.
     AccordionModule.forRoot(),
     NgxFileDropModule,
     ModalModule.forRoot(),
-    CoreModule,
     DashboardModule
   ],
-  exports: [CommonSidePaneComponent,HistoryPaneComponent],
-  providers: [ApiService, FilterPipe, IconHtmlPipe]
+  exports: [
+    CommonSidePaneComponent
+  ],
+  providers: [
+    ApiService, 
+    FilterPipe, 
+    IconHtmlPipe
+  ]
 })
 export class CommonSidePaneModule { }

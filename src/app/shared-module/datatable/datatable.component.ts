@@ -936,11 +936,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   endAction(event) {
     let id = this.getRowId(event.id);
     let url = this.getEndActionUrl();
+    
     switch (event.type) {
-
-      case (DatatableConfig.COMMENT):
-        this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
-        break;
       case (DatatableConfig.ARCHIVE):
       case (DatatableConfig.DELETE):
       case (DatatableConfig.UNARCHIVE):
@@ -956,7 +953,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           break;
 
       case (DatatableConfig.APPROVALPANE):
-        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'approvalPane' });
         break;
       
       case (DatatableConfig.DUPLICATE):
@@ -964,13 +961,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.TICKETPANE):
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '', 'activeURL': this.router.url });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '' });
         break;
-      // default:
-      //   this.header="Default";
-      //   this.instructions="Default";
-      //   break;
     }
+
     if ([DatatableConfig.LEADRECON, DatatableConfig.GOALRECON, DatatableConfig.CAMPAIGNRECON].includes(event.type)) {
       this.mixpanelHoverAction(DatatableConfig.REVENUEPANE);
     } else {
@@ -1039,22 +1033,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             break;
 
           case (DatatableConfig.PANE):
-            if (this.rowAction.key === DatatableConfig.GOALS) {
-              this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.LINEITEM) {
-              this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.LEAD_DETAILS) {
-              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.PACKAGES) {
-              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'isPackage': true });
-            } else if (this.rowAction.key === DatatableConfig.TICKETPANE) {
-              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.REVENUEPANE) {
-                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'page': this.getReconType(this.rowAction.key) });
-            } else if (this.rowAction.key === DatatableConfig.CREATIVES_REPOSITORY) {
-              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event?.row?.id, 'paneType': DatatableConfig.CREATIVES_REPOSITORY});
-            }
-
+            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': this.rowAction.key, 'page': this.getReconType(this.rowAction.key) });
             break;
 
           case (DatatableConfig.EDITPANE):
@@ -1067,16 +1046,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             break;
 
           case (DatatableConfig.REVENUEPANE):
-            if (this.footerTitle.toLowerCase().includes('goal')) {
-              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
-              if (id) {
-                this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
-              }
-            } else {
-              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
-              if (id) {
-                this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
-              }
+            const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
+            if (id) {
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': (this.footerTitle.toLowerCase().includes('goal') ? DatatableConfig.GOALS : DatatableConfig.LINEITEM) });
             }
             break;
 
@@ -1287,7 +1259,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "viewApprovals":
-        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'page': event.option?.meta?.pageName, 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'approvalPane' });
         break;
 
       case "viewHistory":

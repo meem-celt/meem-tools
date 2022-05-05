@@ -64,7 +64,6 @@ export class TicketDetailComponent implements OnInit {
         this.id = params['id'];
       });
       this.page = DatatableConfig.TICKET_DETAILS;
-      this.dataShare.toggleEditPencilTopHeaderState(true);
       this.dataShare.getToggleEditPaneState().subscribe(result => {
         if (this.router.url === result['activeURL']) {
             this.editButtonToggle = result['isOpened'];

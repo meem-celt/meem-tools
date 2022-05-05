@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { LeadLIPaneComponent } from './lead-li-pane.component';
+import { GoalPaneComponent } from './goal-pane.component';
 
-describe('LeadLIPaneComponent', () => {
-  let component: LeadLIPaneComponent;
-  let fixture: ComponentFixture<LeadLIPaneComponent>;
+describe('GoalPaneComponent', () => {
+  let component: GoalPaneComponent;
+  let fixture: ComponentFixture<GoalPaneComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ LeadLIPaneComponent ]
+      declarations: [ GoalPaneComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(LeadLIPaneComponent);
+    fixture = TestBed.createComponent(GoalPaneComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

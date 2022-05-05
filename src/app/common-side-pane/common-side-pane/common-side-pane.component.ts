@@ -8,8 +8,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 
 @Component({
   selector: 'app-common-side-pane',
-  templateUrl: './common-side-pane.component.html',
-  styleUrls: ['./common-side-pane.component.scss']
+  templateUrl: './common-side-pane.component.html'
 })
 export class CommonSidePaneComponent implements OnInit {
   @Input() paneData: any;
@@ -24,6 +23,7 @@ export class CommonSidePaneComponent implements OnInit {
   isPackage = false;
   paneType: string;
   confirmOnClose: boolean = false;
+
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
@@ -48,8 +48,6 @@ export class CommonSidePaneComponent implements OnInit {
       } else {
         this.tab = 'leadSummary';
       }
-    } else if (this.paneType == DatatableConfig.PACKAGES) {
-      this.isPackage = true;
     }
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);

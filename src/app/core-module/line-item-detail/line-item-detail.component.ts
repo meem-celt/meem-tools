@@ -65,7 +65,6 @@ export class LineItemDetailComponent implements OnInit {
     private changeDetector: ChangeDetectorRef,
     private pageConfig: PageComponentActionsService,
     private mixpanelService: MixpanelService) {
-    this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];

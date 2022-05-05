@@ -13,7 +13,6 @@ import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
 import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
-import { LeadLIPaneComponent } from './lead-detail/lead-li-pane/lead-li-pane.component';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
 import { TabsModule } from 'ngx-bootstrap/tabs';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -22,14 +21,9 @@ import { GoalDetailComponent } from './goal-detail/goal-detail.component';
 import { GoalDeliveryStatusComponent } from './goal-detail/goal-delivery-status/goal-delivery-status.component';
 import { OverallComponent } from './lead-summary/revenue/overall/overall.component';
 import { CampaignDetailComponent } from './campaign-detail/campaign-detail.component';
-import { LeadGoalPaneComponent } from './lead-detail/lead-goal-pane/lead-goal-pane.component';
 import { RevenueChartToggleComponent } from './revenue-chart-toggle/revenue-chart-toggle.component';
 import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/revenue-graph.component';
 import { CommonPaneModule } from '../common-pane/common-pane.module';
-import { LeadSummaryPaneComponent } from './lead-summary/lead-summary-pane/lead-summary-pane.component';
-import { LeadPaneComponent } from './lead-summary/lead-summary-pane/lead-pane/lead-pane.component';
-import { LineItemsListComponent } from './lead-summary/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
-import { ApprovalTabComponent } from './lead-summary/lead-summary-pane/approval-tab/approval-tab.component';
 import { ProposalDetailComponent } from './proposal-detail/proposal-detail.component';
 import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
 import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
@@ -47,23 +41,15 @@ import { ApprovalButtonComponent } from './common/top-half-action/approval-butto
     DeliveryCardsComponent,
     CampaignSummaryPaneComponent,
     PaneCloseDirective,
-    LeadLIPaneComponent,
     LineItemDetailComponent,
     GoalDetailComponent,
     GoalDeliveryStatusComponent,
     OverallComponent,
     CampaignDetailComponent,
-    LeadGoalPaneComponent,
     RevenueChartToggleComponent,
     RevenueGraphComponent,
-    LeadSummaryPaneComponent,
-    LeadPaneComponent,
-    LineItemsListComponent,
-    ApprovalTabComponent,
-    ApprovalTabComponent,
     ProposalDetailComponent,
     ProposalLineItemDetailComponent,
-    ApprovalTabComponent,
     TopHalfActionComponent,
     TopHalfButtonComponent,
     ApprovalButtonComponent
@@ -78,14 +64,6 @@ import { ApprovalButtonComponent } from './common/top-half-action/approval-butto
     TooltipModule.forRoot(),
     RouterModule,
     CommonPaneModule,
-  ],
-  exports: [
-    LeadGoalPaneComponent,
-    LeadLIPaneComponent,
-    LeadSummaryPaneComponent,
-    LeadPaneComponent,
-    LineItemsListComponent,
-    ApprovalTabComponent,
   ]
 })
 export class CoreModule { }

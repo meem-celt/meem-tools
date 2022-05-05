@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-meta-data-grid',
@@ -209,10 +210,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     }
   }
 
-  toggleApprovalPane(event, data) {
-    if(data?.config?.page) {
-      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.entityId, 'page': data.config.page , 'tab': 'approvalPane'});
-    }
+  toggleApprovalPane() {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.entityId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'approvalPane' });
   }
 
   mixpanelWidgetEvent(title) {
