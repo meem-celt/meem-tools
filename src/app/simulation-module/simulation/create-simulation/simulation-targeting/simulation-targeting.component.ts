@@ -26,6 +26,7 @@ export class SimulationTargetingComponent implements OnInit {
   summaryData = [];
   loaded = false;
   dimension;
+  adServer;
 
   constructor(private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
@@ -48,11 +49,13 @@ export class SimulationTargetingComponent implements OnInit {
       if (this.tabMeta.hasOwnProperty('lookUpKey') && this.tabMeta['lookUpKey'] ) {
         const lookupKey = this.tabMeta['lookUpKey'];
         this.dimension = data[lookupKey];
+        this.adServer = data?.['server']?.['name'] ? data['server']['name'] : '';
         switch (data[lookupKey]) {
           case ('Inventory'):
             this.setLineItemSummaryTargetingData(changes.simulationTargetingData.currentValue);
             return;
           case ('Goal'):
+          case ('Campaign'):  
             this.getSummaryPaneData(changes.simulationTargetingData.currentValue);
             return;
         }

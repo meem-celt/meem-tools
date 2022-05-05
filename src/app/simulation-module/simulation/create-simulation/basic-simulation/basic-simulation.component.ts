@@ -54,6 +54,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   isSubmittingTargetingDataInProcess = false;
   isSwitchingTabInProcess = false;
   mixPanelData = {};
+  currentAdServer;
 
   @Output() public getActiveFormTab = new EventEmitter<{}>();
   @Output() public targetingInfo = new EventEmitter<{}>();
@@ -148,6 +149,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
           wizardProcessed['server'] = wizardProcessed['ad_server'];
         }
       }
+      this.currentAdServer = wizardProcessed?.['server'] ? wizardProcessed['server'] : '';
       this.setSessionStorage(wizard, wizardProcessed);
       this.simulationDetailsData = wizard;
 

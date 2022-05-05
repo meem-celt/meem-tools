@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@
 import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-datatable-chart',
@@ -17,7 +18,8 @@ export class DatatableChartComponent implements OnInit {
   private routeSub: Subscription;
   constructor(private apiService: ApiService,
     private route: ActivatedRoute,
-    private router: Router) { }
+    private router: Router,
+    private dataShare: DataShareService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
@@ -41,5 +43,19 @@ export class DatatableChartComponent implements OnInit {
     this.router.navigate(['/simulation']);
   }
 
+  setLoader(isLoading = false) {
+    this.dataShare.setLoaderState({ loading: isLoading });
+  }
+
+  cancelSimulationForecast() {
+    this.setLoader(true);
+    this.apiService.cancelSimulationForecast(this.pageId).subscribe(res => {
+      if (res) {
+        this.setLoader();
+      }
+    }, err => {
+      this.setLoader();
+    });
+  }
 
 }

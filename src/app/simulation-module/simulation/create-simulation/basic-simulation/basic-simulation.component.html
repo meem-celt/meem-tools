@@ -13,8 +13,9 @@
         <div class="h-100 p-3" [ngSwitch]="activeWizardTab.controlType">
             <div *ngSwitchCase="'basicDetailsComponent'" [ngClass]="{'component-disable': id && isDisableClickOnTargeting}">
                 <div class="t-12 fw-400 text-wrap warning font-italic mb-2 px-3 py-2 rounded" 
-                *ngIf="activeWizardTab && activeWizardTab['meta'] && activeWizardTab['meta']['warning'] && currentFormConfig">
-                    {{ activeWizardTab['meta']['warning'] }}
+                *ngIf="activeWizardTab && activeWizardTab['meta'] && activeWizardTab['meta']['warning'] && currentFormConfig
+                && currentAdServer && activeWizardTab['meta']['warning'][currentAdServer]">
+                    {{ activeWizardTab['meta']['warning'][currentAdServer] }}
                 </div>
                 <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
                     [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"

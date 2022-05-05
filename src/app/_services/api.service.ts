@@ -1013,4 +1013,9 @@ export class ApiService {
   getMetaData(entityUrl, id, params): Observable<any> {
     return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
   }
+
+  cancelSimulationForecast(id) {
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast//', { headers: this.headers });
+  }
+
 }
