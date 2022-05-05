@@ -640,7 +640,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.subBrand} </div>
         </div>
         `;
-      delete trackerDetails.subBrand;
     }
     if (trackerDetails?.estimatedReach) {
       trackerTableHTML += `
@@ -649,7 +648,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.estimatedReach} </div>
         </div>
         `;
-      delete trackerDetails.estimatedReach;
     }
     if (trackerDetails?.clickThroughURL) {
       trackerTableHTML += `
@@ -658,7 +656,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.clickThroughURL} </div>
         </div>
         `;
-      delete trackerDetails.clickThroughURL;
     }
     trackersUrlPreset.forEach(tracker => {
       if (trackerDetails?.[tracker]) {
@@ -684,6 +681,29 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         'code': 'trackersUrl',
         'displayName': this.displayNameMap['trackersUrl']
       });
+    }
+    if (trackerDetails?.freeText) {
+      this.table.push({
+        'table': `
+          <div class="d-flex my-3">
+            <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.freeText} </div>
+          </div>
+          `,
+        'code': 'freeText',
+        'displayName': this.displayNameMap['freeText']
+      });
+    }
+    if (trackerDetails.hasOwnProperty('subBrand')) {
+      delete trackerDetails.subBrand;
+    }
+    if (trackerDetails.hasOwnProperty('estimatedReach')) {
+      delete trackerDetails.estimatedReach;
+    }
+    if (trackerDetails.hasOwnProperty('clickThroughURL')) {
+      delete trackerDetails.clickThroughURL;
+    }
+    if (trackerDetails.hasOwnProperty('freeText')) {
+      delete trackerDetails.freeText;
     }
     return trackerDetails;
   }
