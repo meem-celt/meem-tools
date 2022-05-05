@@ -188,8 +188,6 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         } else if (data['dimension'] === 'Goal') {
           data['dimension'] = data['goal'] ? 'Goal' : 'Custom';
           data['lineItem'] = null;
-        } else if(data['dimension'] === 'Campaign') {
-          data['dimension'] = data['goal'] ? 'Goal' : 'Custom';
         }
         this.mixPanelData['entity'] = data['dimension'] === 'Goal' ? data['campaign'] ? 'Campaign Simulation' : 'Goal Simulation' : 'Inventory Simulation';
         this.mixPanelData['server'] = data['ad_server'];
@@ -219,6 +217,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
             data['targeting_dict'] = this.simulationTargetingData;
             this.createUpdateSimulation(data);
           }
+        } else {
+          this.utilService.setToast('Please configure dimension', 'error');
         }
       } else {
         if (this.isSaveWizardData) {
@@ -234,7 +234,15 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       this.isSubmittingTargetingDataInProcess = false;
       let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
       if(this.isCreateEditSimulation) {
-        this.removeKeysFromTargetingDict(data['targeting_dict']);
+        if (wizard) {
+          const lookUpKey = wizard['ad_server'] + '_' + wizard['dimension'];
+          if (this.wizardData?.[0]?.['meta']?.[lookUpKey] && this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulation']) {
+            this.removeKeysFromTargetingDict(data, this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulation']);
+          }
+          if (this.wizardData?.[0]?.['meta']?.[lookUpKey] && this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulationTargeting']) {
+            this.removeKeysFromTargetingDict(data['targeting_dict'], this.wizardData[0]['meta'][lookUpKey]['excludeKeysFromSimulationTargeting']);
+          }
+        }
         this.service.createSimulation(data).subscribe(res => {
           this.isCreateEditSimulation = false;
           if (res && res.id) {
@@ -324,8 +332,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (change && change[0] && change[0].hasOwnProperty("id") && (wizardProcessed[lookUpKey] !== change[0]['id']) && Object.keys(change[0]).length === 2) {
-                  const params = this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] } : {};
-                  if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam']) {
+                  const params = this.currentFormConfig?.meta?.['setValueBasedOnKeysValue']['fieldParams'] ? { 'fields': this.currentFormConfig.meta['setValueBasedOnKeysValue']['fieldParams'] } : {};
+                  if (this.currentFormConfig?.meta?.['setValueBasedOnKeysValue']['checkForServerParam']) {
                     let checkForServerParamsMeta = this.currentFormConfig.meta['setValueBasedOnKeysValue']['checkForServerParam'];
                     if (checkForServerParamsMeta['lookUpKey'] && event.controls[checkForServerParamsMeta['lookUpKey']]) {
                       let value = event.controls[checkForServerParamsMeta['lookUpKey']].value;
@@ -348,7 +356,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                       let formattedResult = {};
                       const targeting = async () => await this.getLineItemTargeting(change[0]['id'], wizardProcessed['dimension']);
                       targeting().then(targetingData => {
-                        if (this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys']) {
+                        if (this.currentFormConfig?.meta?.['setValueBasedOnKeysValue']['mappingKeys']) {
                           let mappingObj = this.currentFormConfig.meta['setValueBasedOnKeysValue']['mappingKeys'];
                           if (mappingObj && typeof (mappingObj) === 'object' && Object.keys(mappingObj).length > 0) {
                             let newMappingObj = Utility.renameKeyWithNewName(mappingObj, res);
@@ -424,7 +432,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                 let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-                if (change && change[0] && (wizardProcessed[lookUpKey] !== change[0])) {
+                if (change && change[0] && (wizardProcessed[lookUpKey] !== change[0]) && this.currentFormConfig?.meta) {
                   wizard = wizardProcessed = {};
                   const serverKey = this.currentFormConfig.meta['checkForChangeInValue']['serverKey'];
                   wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
@@ -517,15 +525,15 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   }
 
   async getLineItemTargeting(id, dimension) {
-    let lineItemtargeting = {};
+    let lineItemTargeting = {};
     if (dimension === 'Inventory') {
       await this.service.getTargetingTabLineItemDetails(id).toPromise().then(res => {
         if (res) {
-          lineItemtargeting = res;
+          lineItemTargeting = res;
         }
       });
     }
-    return lineItemtargeting;
+    return lineItemTargeting;
   }
 
   async getGoalTargetingData(event, updateDataKey, url, wizardProcessed) {
@@ -543,11 +551,10 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     return goalTargeting;
   }
 
-  removeKeysFromTargetingDict(targeting_dict) {
-    const removeKeys = ['id', 'lineItem', 'lineItemFrequencyCaps'];
-    removeKeys.map(key => {
-      if (targeting_dict[key]) {
-        delete targeting_dict[key];
+  removeKeysFromTargetingDict(dict, removeKeysArr = []) {
+    removeKeysArr.map(key => {
+      if (dict[key]) {
+        delete dict[key];
       }
     });
   }
