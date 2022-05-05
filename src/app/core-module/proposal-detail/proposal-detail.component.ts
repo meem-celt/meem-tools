@@ -33,12 +33,7 @@ export class ProposalDetailComponent implements OnInit {
     page = DatatableConfig.PROPOSAL_DETAIL;
     loaded = false;
     metaDataLoaded = false;
-
-    goalClickId: number;
-    goalPaneToggle = false;
-
     editButtonToggle = false;
-
     dataSubscription: any;
     Utility = Utility;
     metaDataConfig = {
@@ -51,21 +46,7 @@ export class ProposalDetailComponent implements OnInit {
         private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
-        private preferences: PrefrencesService,
-        private utilService: UtilsService,
         private breadcrumbService: BreadcrumbService) {
-        this.dataShare.getGoalPane().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.goalPaneToggle = result['isOpened'];
-                this.goalClickId = result['id'];
-                if (result['isOpened']) {
-                  document.querySelector("body").style.overflow = "hidden";
-                } else {
-                  document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
-
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.editButtonToggle = result['isOpened'];

@@ -7,7 +7,6 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -44,8 +43,6 @@ export class LineItemDetailComponent implements OnInit {
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
   isTargeting;
-  goalPaneToggle: boolean;
-  goalClickId: number;
   Utility = Utility;
   metaDataConfig = {
     templateRows: 3,
@@ -63,8 +60,7 @@ export class LineItemDetailComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private pageConfig: PageComponentActionsService,
-    private mixpanelService: MixpanelService) {
+    private pageConfig: PageComponentActionsService) {
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];
@@ -85,27 +81,16 @@ export class LineItemDetailComponent implements OnInit {
         }
       }
     });
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getTabChanged().subscribe(result => {
-      if(result) {
-        this.getLineItemDetails();
-      }
-    });
-    this.page = DatatableConfig.LINE_ITEM_DETAIL;
-    document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
 
   ngOnInit() {
+    this.page = DatatableConfig.LINE_ITEM_DETAIL;
+    document.documentElement.style.setProperty('--cards-columns-count', '4');
+    this.dataShare.getTabChanged().subscribe(result => {
+      if (result) {
+        this.getLineItemDetails();
+      }
+    });
     this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
 
