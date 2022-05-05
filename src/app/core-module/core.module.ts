@@ -26,9 +26,6 @@ import { RevenueGraphComponent } from './lead-summary/revenue/revenue-graph/reve
 import { CommonPaneModule } from '../common-pane/common-pane.module';
 import { ProposalDetailComponent } from './proposal-detail/proposal-detail.component';
 import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/proposal-line-item-detail.component';
-import { TopHalfActionComponent } from './common/top-half-action/top-half-action.component';
-import { TopHalfButtonComponent } from './common/top-half-action/top-half-button/top-half-button.component';
-import { ApprovalButtonComponent } from './common/top-half-action/approval-button/approval-button.component';
 
 @NgModule({
   declarations: [
@@ -49,18 +46,13 @@ import { ApprovalButtonComponent } from './common/top-half-action/approval-butto
     RevenueChartToggleComponent,
     RevenueGraphComponent,
     ProposalDetailComponent,
-    ProposalLineItemDetailComponent,
-    TopHalfActionComponent,
-    TopHalfButtonComponent,
-    ApprovalButtonComponent
+    ProposalLineItemDetailComponent
   ],
   imports: [
     CommonModule,
     CoreRoutingModule,
     SharedModuleModule,
     ReactiveFormsModule,
-    AccordionModule.forRoot(),
-    TabsModule.forRoot(),
     TooltipModule.forRoot(),
     RouterModule,
     CommonPaneModule,

@@ -4,6 +4,7 @@ import { DataShareService } from '../../_services/dataShare.service';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+
 @Component({
   selector: 'app-lead-summary',
   templateUrl: './lead-summary.component.html',
@@ -13,6 +14,7 @@ import { ClientNameConventionService } from 'src/app/_services/clientNameConvent
   }
 })
 export class LeadSummaryComponent implements OnInit {
+  expandRevenue = false;
   hide = false;
   page: string;
   title = "Lead List & Summary";

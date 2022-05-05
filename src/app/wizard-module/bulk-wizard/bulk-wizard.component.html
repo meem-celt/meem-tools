@@ -29,18 +29,15 @@
                     <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" (valueUpdated)="changeTab($event)"
                         [formName]="activeWizardTab.formGroup" [submit]="submit" [sessionStorageUpdate]="sessionStorageUpdate"
                         (isFormValid)="changeFormValidity($event)"></wizard-basic-details>
-                    <bulk-wizard-item-detail *ngSwitchCase="'lineItemBulkWizard'" [submit]="submit" [id]="id"
-                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" [tabConfig]="activeWizardTab"
-                        (submitUpdated)="submitUpdated()" (lineItemUrl)="lineItemUrl = $event"></bulk-wizard-item-detail>
-                    <bulk-wizard-review-detail *ngSwitchCase="'reviewDetailsComponent'"></bulk-wizard-review-detail>
                     <wizard-datatable-summary *ngSwitchCase="'datatableWithSummary'" [submit]="submit"
                         [pageName]="activeWizardTab['uiElement']" [meta]="activeWizardTab['meta']"
-                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" 
+                        (centPercentage)="isAtCentPecent($event)"></wizard-datatable-summary>
                     <bulk-wizard-goal-creation *ngSwitchCase="'bulkGoalCreationWizard'" [submit]="submit"
-                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" (mixpanelTitle)="titleEvent($event)"
+                        (valueUpdated)="changeTab($event)" (isValid)="changeFormValidity($event)" 
                         [changeTabFlag]="changeTabFlag" [lead]="keyValue" [tabConfig]="activeWizardTab"  
-                        (tabNotmoved)="jump=$event;" (overrideSubmitURL)="overrideSubmitURL($event)">
-                    </bulk-wizard-goal-creation>
+                        (tabNotmoved)="jump=$event;" (overrideSubmitURL)="overrideSubmitURL($event)"
+                        (mixpanelTitle)="titleEvent($event)"></bulk-wizard-goal-creation>
                 </div>
             </div>
         </div>
