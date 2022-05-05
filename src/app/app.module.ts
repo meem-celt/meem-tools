@@ -59,7 +59,6 @@ import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldow
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { FooterComponent } from './footer/footer.component';
-import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
 import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
@@ -87,7 +86,6 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     DrilldownToggleComponent,
     EditButtonComponent,
     FooterComponent,
-    SidePaneCommonComponent,
     ChangeHistoryButtonComponent,
     CommentButtonComponent
   ],
