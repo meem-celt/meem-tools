@@ -1,5 +1,5 @@
 <div class="wizard-modal bw-color">
-    <ng-container *ngIf="loaded; else notLoaded">
+    <ng-container *ngIf="activeTab && loaded; else notLoaded">
         <div class="header">
             <div class="row m-0">
                 <div *ngIf="!id || (id && duplicateData)" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
@@ -32,15 +32,16 @@
                         <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden"
                             [style.height]="'calc(100% - 112px)'">
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="true"
-                                [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit"
-                                [loaderPosition]="loaderPosition" (isFormValid)="setValidation($event)" 
-                                (valueUpdated)="changeTab()"></wizard-basic-details>
+                                [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit" 
+                                [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
+                                (isFormValid)="setValidation($event)" (valueUpdated)="changeTab()"
+                                (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"></wizard-basic-details>
                             <wizard-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)"
                                 [duplicateData]="duplicateData" [submit]="submit" [formName]="activeTab.formGroup" [id]="id"
                                 [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"></wizard-rate-details>
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
                                 [submit]="submit" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
-                                [id]="id" (valueUpdated)="changeTab()"></wizard-targeting>
+                                [id]="id" [tabMeta]="activeTab.meta" (valueUpdated)="changeTab()"></wizard-targeting>
                         </div>
                         <div class="footer row m-0">
                             <button *ngIf="activeTabIndex != 0" (click)="handleTabChanged(activeTabIndex - 1)" class="btn wizard-btn prev-btn">

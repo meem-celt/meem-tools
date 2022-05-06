@@ -24,7 +24,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
-  @Input() fields: any[] = [];
   @Input() submit: number;
   @Input() duplicateData?: boolean;
   @Input() externalData: any;
@@ -38,11 +37,12 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() reset: number;
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
-  @Input() column: boolean = false;  
+  @Input() column: boolean = false;
+  subTitle: any;
   loader = false;
   formConfigurationsLoaded = false;
   formSubmitUrl: string;
-  subTitle: any;
+  fields: any[] = [];
   previousValues: {} = {};
   currentValues: {} = {};
   metaValues: any = {};

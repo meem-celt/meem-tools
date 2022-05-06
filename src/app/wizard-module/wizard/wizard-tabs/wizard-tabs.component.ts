@@ -15,9 +15,10 @@ export class WizardTabsComponent {
     let allowTabChange = true;
 
     if (clickIndex > this.activeTabIndex) {
-      for (let i = this.activeTabIndex + 1; i < clickIndex; i++) {
+      for (let i = this.activeTabIndex; i < clickIndex; i++) {
         if (!this.validations[i]) {
           allowTabChange = false;
+          break;
         }
       }
     }

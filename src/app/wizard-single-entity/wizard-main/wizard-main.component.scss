@@ -53,9 +53,49 @@
 .wizard-modal {
     .header {
         padding: 24px 10px 0px 24px;
+
         .wizard-tab-wrapper {
             margin: 0;
             margin-top: 12px;
+
+            .col {
+                padding: 0;
+                margin-right: 24px;
+
+                &:last-of-type {
+                    margin-right: 0;
+                }
+                
+                .wizard-tab {
+                    padding: 13px 0;
+                    border-bottom: 4px solid $tab-disabled;
+                    color: $tab-disabled;
+
+                    &.active {
+                        border-bottom: 4px solid $primary-blue;
+
+                        .sbh-12 {
+                            color: $dark-gray;
+                        }
+
+                        .number-oval {
+                            background-color: $primary-blue;
+                        }
+                    }
+                    
+                    .number-oval {
+                        height: 16px;
+                        width: 16px;
+                        border-radius: 50%;
+                        background-color: $tab-disabled;
+                        display: inline-block;
+                        font-size: 10px;
+                        padding: 1px 5px;
+                        color: #ffffff;
+                        margin-right: 6px;
+                    }
+                }
+            }
         }
     }
   
