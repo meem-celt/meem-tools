@@ -14,13 +14,7 @@
                 </button>
             </div>
         </div>
-        <div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
-            <div class="col pl-0" *ngFor="let wizardTab of wizardTabs">
-                <wizard-tab [activeTabIndex]="activeTabIndex" [name]="wizardTab.displayName ? wizardTab.displayName : wizardTab.name"
-                    [order]="wizardTab.orderingNumber">
-                </wizard-tab>
-            </div>
-        </div>
+        <wizard-tabs [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex"></wizard-tabs>
     </div>
     <div class="modal-body bw-color rounded p-0">
         <div class="row p-0" style="height: calc(100% - 70px); overflow-y: scroll">

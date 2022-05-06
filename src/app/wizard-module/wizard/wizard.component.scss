@@ -14,17 +14,6 @@
             color: $gainsboro;
             opacity: 1;
         }
-        .wizard-tab-wrapper {
-            margin: 0;
-            margin-top: 12px;
-            .col {
-                padding: 0;
-                margin-right: 24px;
-                &:last-of-type {
-                    margin-right: 0;
-                }
-            }
-        }
     }
     .modal-body {
         padding: 16px 24px;
@@ -36,4 +25,93 @@
             overflow-y: scroll;
         }
     }
+}
+
+.wizard-form-pane {
+    .header {
+        height: 56px;
+        padding: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid $section-border;
+    }
+    .footer {
+        height: 56px;
+        padding: 12px 24px;
+        border-top: 1px solid $section-border;
+        .wizard-btn {
+            width: 80px;
+            height: 32px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid $primary-blue;
+            color: $primary-blue;
+            &:hover {
+                background-color: $primary-blue;
+                color: $white-color;
+                .btn-icon {
+                    color: $white-color;
+                }
+            }
+        }
+        .prev-btn {
+            padding: 0;
+            width: 100px;
+            color: $cove-gray;
+            border: 1px solid $cove-gray;
+            &:hover {
+                background-color: $cove-gray;
+                color: $white-color;
+                .btn-icon {
+                    color: $white-color;
+                }
+            }
+        }
+    }
+}
+
+.wizard-summary-pane {
+    background-color: $wizard-summary-pane-bg-color;
+    .header {
+        height: 56px;
+        padding: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #4a5070;
+    }
+    .pane-body {
+        padding: 24px;
+        .pane-tabs {
+            border-bottom: 1px solid #4a5070;
+            .disabled-state {
+                opacity: 0.3;
+            }
+            .active {
+                display: grid;
+                color: $primary-blue;
+                font-weight: 500;
+                &::after {
+                    width: 140%;
+                    height: 2px;
+                    border-radius: 1px;
+                    background-color: $primary-blue;
+                    content: "";
+                    position: relative;
+                    bottom: -8px;
+                    left: -8px;
+                }
+            }
+        }
+    }
+    .footer {
+        height: 56px;
+        padding: 12px 24px;
+        align-self: flex-end;
+        border-top: 1px solid #4a5070;
+    }
+}
+
+.transform-icon::before {
+        content: "";
+        display: inline-block;
+        transform: rotate(180deg);       
 }

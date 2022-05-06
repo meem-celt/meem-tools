@@ -17,12 +17,12 @@ export class WizardRateDetailsComponent implements OnInit {
   @Input() submit: number;
   @Input() formName: string;
   @Input() duplicateData: boolean;
+  @Input() loaderPosition: number;
   fields: any[] = [];
   params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric,customDuration';
   form: FormGroup;
   expandAll: boolean = false;
   collapseAll: boolean = false;
-  formLoaded: boolean = false;
   setPrependColor: boolean = false;
   rateCardSubscription: Subscription;
   formSubscription: Subscription;
@@ -49,7 +49,7 @@ export class WizardRateDetailsComponent implements OnInit {
         this.selectedRateCardJourney = result['path'];
         this.selectedRateCardId = result['rateCard']['id'];
         this.selectedRateCard = result;
-        if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.formLoaded) {
+        if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0) {
           this.form.get('journey').setValue(this.selectedRateCard['journey']['name']);
           this.form.get('rateCard').setValue(this.selectedRateCard['rateCard']['id']);
           this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value']);
@@ -162,7 +162,7 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setFormValues() {
-    if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.formLoaded) {
+    if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0) {
       this.form.get('journey').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
       this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
