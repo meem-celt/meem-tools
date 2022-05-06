@@ -9,7 +9,7 @@ import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
 import { SharedModuleModule } from './../shared-module/shared-module.module';
 
 import { WizardComponent } from './wizard/wizard.component';
-import { WizardTabComponent } from './wizard/wizard-tab/wizard-tab.component';
+import { WizardTabsComponent } from './wizard/wizard-tabs/wizard-tabs.component';
 import { WizardBasicDetailsComponent } from './wizard/wizard-basic-details/wizard-basic-details.component';
 import { WizardRateDetailsComponent } from './wizard/wizard-rate-details/wizard-rate-details.component';
 import { RateCardTreeComponent } from './wizard/wizard-rate-details/rate-card-tree/rate-card-tree.component';
@@ -32,7 +32,7 @@ import { BulkWizardService } from './_service/bulk-wizard.service';
 @NgModule({
   declarations: [
     WizardComponent,
-    WizardTabComponent,
+    WizardTabsComponent,
     WizardBasicDetailsComponent,
     WizardRateDetailsComponent,
     RateCardTreeComponent,

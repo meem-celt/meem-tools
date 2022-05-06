@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'wizard-targeting',
@@ -9,6 +9,7 @@ export class WizardTargetingComponent implements OnInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() targetingLoad = new EventEmitter<boolean>();
   @Output() isFormValid = new EventEmitter<boolean>();
+  @Input() tabMeta: any;
   @Input() submit: number;
   @Input() id: string;
   @Input() isDuplicateData: boolean;
@@ -16,16 +17,12 @@ export class WizardTargetingComponent implements OnInit {
   targetingJSON: any;
   data: any;
 
-  constructor(private service: ApiService) { }
-
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('wizard'));
-    if (this.data && this.data.hasOwnProperty('targetingJSON')) {
+    if (this.tabMeta?.dataPickUpKey && Utility.resolve(this.tabMeta.dataPickUpKey, this.data)) {
+      this.targetingJSON =  Utility.resolve(this.tabMeta.dataPickUpKey, this.data);
+    } else if (this.data && this.data.hasOwnProperty('targetingJSON')) {
       this.targetingJSON = this.data['targetingJSON'];
-    } else if (this.id) {
-      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
-        this.targetingJSON = result.lineItemDetails;
-      });
     }
   }
 
