@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { WizardTabComponent } from './wizard-tab.component';
+import { WizardTabsComponent } from './wizard-tabs.component';
 
-describe('WizardTabComponent', () => {
-  let component: WizardTabComponent;
-  let fixture: ComponentFixture<WizardTabComponent>;
+describe('WizardTabsComponent', () => {
+  let component: WizardTabsComponent;
+  let fixture: ComponentFixture<WizardTabsComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ WizardTabComponent ]
+      declarations: [ WizardTabsComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(WizardTabComponent);
+    fixture = TestBed.createComponent(WizardTabsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
