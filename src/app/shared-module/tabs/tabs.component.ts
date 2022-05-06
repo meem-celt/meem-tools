@@ -31,20 +31,32 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public adServer;
   @Input() public externalData;
   @Input() entityTabType: string;
-  isReset = false;
-  isUpdate = false;
-  isAction = true;
+  @Input() downloadUrl: string;
+  @Input() externalTabConfig:any;
+  @Input() externalParams: any;
+  @Input() isTabInSidePane: Boolean;
   @Input() public loopValue = [];
+  @Input() public filters: any;
+  @Input() public isSimulationTargeting: Boolean = false;
+  @Input() public simulationData;
+  @Input() public currentTabOnLoad;
+  @Input() tableUniqueId: number = 0;
+  @Input() defaultSelectAll: boolean = false;
+  @Input() public filterKeys;
 
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Output() public outputData = new EventEmitter<any>();
+  @Output() public selectedRows = new EventEmitter<any>();
   @Output() public changeActiveTab = new EventEmitter<any>();
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
 
+  isReset = false;
+  isUpdate = false;
+  isAction = true;
   data: any;
   active: string;
   activeControlType: string;
@@ -88,7 +100,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   entityTabSubscription;
   currentTab: any;
   loadFromSubscription: string;
-
+  
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -179,6 +191,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       });
     }
+
+    if(changes.hasOwnProperty('externalTabConfig') && changes.externalTabConfig.currentValue!== undefined) {
+      this.rowCount = {};
+      this.dynamicTabData = [];
+      this.datatableFilterParams = Object.assign({},this.filters);
+      this.result = changes.externalTabConfig.currentValue;
+      this.getTabContainerWidth();
+    }
+
+    if(changes.hasOwnProperty('filters')) {
+      this.datatableFilterParams = Object.assign({},this.filters);
+      this.getTabContainerWidth();
+    }
+
     if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
       this.loopValue = changes.loopValue.currentValue;
       this.getData(this.pageName);
@@ -277,6 +303,10 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (dynamicTab) {
       this.selectedTabOption = activeTab;
     }
+    
+    if(activeTab && activeTab['meta'] && activeTab['meta']['limit']) {
+      this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
+    }
 
     this.dataShare.setTabChanged(true);
     this.mixPanelTabClickedEvent(activeTab);
@@ -306,22 +336,24 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getData(page_name) {
-    this.service.getTabConfiguration(page_name).subscribe((result) => {
-      if (result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
-        this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
-      }
-      if (this.leadType) {
-        let customConfigTypes = result[0]['meta'] && result[0]['meta']['customConfigTypes'] ? result[0]['meta']['customConfigTypes'] : [];
-        if (customConfigTypes.includes(this.leadType)) {
-          this.getData(result[0]['meta']['customTabConfigName']);
-          return;
+    if (page_name) {
+      this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        if (result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
+          this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
         }
-      }
-      this.rowCount = {};
-      this.dynamicTabData = [];
-      this.result = result;
-      this.getTabContainerWidth();
-    });
+        if (this.leadType) {
+          let customConfigTypes = (result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
+          if (customConfigTypes.includes(this.leadType)) {
+            this.getData(result[0]['meta']['customTabConfigName']);
+            return;
+          }
+        }
+        this.rowCount = {};
+        this.dynamicTabData = [];
+        this.result = result;
+        this.getTabContainerWidth();
+      });
+    }
   }
 
   toggleView(event) {
@@ -561,13 +593,25 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (element.meta && element.meta.type === "widget_tab" && element.meta.appendDate) {
       url = url + format(new Date(), 'yyyy-MM-dd');
     }
-    this.service.getTabCount(url).subscribe(result => {
-      if (totalTabs === index + 1) {
-        this.loaded = true;
-      }
-      this.rowCount[element.name] = (this.externalDatatableFilterParams || (element.metaFilters && element.metaFilters['type'] && element.metaFilters['type'].includes('tickets-lead'))) ? parseInt(result.recordsTotal) : parseInt(result);
-      this.getRowCount(element.name, element.countEndPoint);
-    });
+    if(this.externalParams){
+      url += this.service.toQueryParams(this.filters);
+       this.service.postBaseURL(url, this.externalParams)
+      .subscribe((result) => {
+        if (totalTabs === index + 1) {
+          this.loaded = true;
+        }
+        this.rowCount[element.name] = result.results.length;
+        this.getRowCount(element.name, element.countEndPoint);
+      });
+    } else {
+      this.service.getTabCount(url).subscribe(result => {
+        if (totalTabs === index + 1) {
+          this.loaded = true;
+        }
+        this.rowCount[element.name] = (this.externalDatatableFilterParams || (element.metaFilters && element.metaFilters['type'] && element.metaFilters['type'].includes('tickets-lead'))) ? parseInt(result.recordsTotal) : parseInt(result);
+        this.getRowCount(element.name, element.countEndPoint);
+      });
+    }
   }
 
   getRowCount(name, url) {
@@ -659,7 +703,17 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           if (this.currentTab && this.data.includes(this.currentTab)) {
             this.loadTab(this.currentTab);
           } else {
-            this.loadTab(this.data[0]);
+            // load specific tab initially
+            if(this.currentTabOnLoad) {
+               const index = this.data.findIndex(el => el.displayName === this.currentTabOnLoad);
+               if(index > -1) {
+                this.loadTab(this.data[index]);
+               } else {
+                this.loadTab(this.data[0]);
+               }
+            } else {
+              this.loadTab(this.data[0]);
+            }
           }
         }
       }

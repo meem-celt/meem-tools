@@ -1,5 +1,5 @@
 export class DatatableState {
-    public static getLoadingState(title, searchStateWord) {
+    public static getLoadingState(title, searchStateWord, dataTableHeightClass?) {
         let extra = '';
         if (title) {
             extra = `
@@ -11,7 +11,7 @@ export class DatatableState {
             `
         }
         return `
-            <div class="d-flex justify-content-center align-items-center h-100">
+            <div class="d-flex justify-content-center align-items-center h-100 ${dataTableHeightClass ? dataTableHeightClass : ''}">
                 <div class="d-flex flex-column justify-content-center  align-items-center" >
                     <div class="spinner-border" style="" role="status">
                         <span class="sr-only">Loading...</span>
@@ -33,7 +33,7 @@ export class DatatableState {
         }
     }
 
-    public static getEmptyState(title, isCreateButton?: Boolean) {
+    public static getEmptyState(title, isCreateButton?: Boolean, isTabInSidePane?: Boolean) {
         if(isCreateButton) {
             // In case the class of the create button is changed, change in datatable component createEntity function as well
             return `
@@ -49,7 +49,7 @@ export class DatatableState {
             <img src="./assets/images/empty-state.svg" class="p-3">
             <div class="text p-3 w-25">
                 <div class="sbh-20 d-color">Get Started!</div>
-                <div class="message t-12 d-color mt-2 text-nowrap op5">Set the ball rolling by creating a new <span class="text-lowercase">${title}</span></div>
+                <div class="message t-12 d-color mt-2 ${isTabInSidePane ? 'text-wrap' : 'text-nowrap'} op5">Set the ball rolling by creating a new <span class="text-lowercase">${title}</span></div>
             </div>
         `;
         }

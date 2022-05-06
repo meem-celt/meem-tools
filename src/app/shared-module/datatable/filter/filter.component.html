@@ -23,7 +23,7 @@
              (appliedDataTableSubFilterKeySet.has(datatable_filter['field_config']['metaData'].range_param)
               || appliedDataTableSubFilterKeySet.has(datatable_filter['field_config']['metaData'].date_param)
              ))?'':'applied-datatable-sub-filter'"></span>
-          {{datatable_filter.field_config.label}}
+          {{ datatable_filter.field_config.label | clientNameConvention | async }}
         </div>
         <div class="small-link-button" [ngClass]="appliedDataTableSubFilterKeySet.has(getKey(datatable_filter, i))
           || (datatable_filter['field_config']['metaData'] && 
@@ -39,7 +39,7 @@
         aria-labelledby="navbarDropdown" #subMenuFilter>
         <span *ngIf="datatable_filter.field_config.showLabel">
           <div class="dropdown-item-text d-flex justify-content-between align-items-center">
-            <div class="dropdown-heading-text">{{datatable_filter.field_config.label}}</div>
+            <div class="dropdown-heading-text">{{ datatable_filter.field_config.label  | clientNameConvention | async }}</div>
           </div>
           <div class="dropdown-divider m-0"></div>
         </span>
@@ -47,8 +47,8 @@
           <app-input-fields [fields]="key_mapping[i]" [form]="form"></app-input-fields>
           <button [disabled]="form && form.controls && form.controls[key_mapping[i].key] &&  
                     (!form.controls[key_mapping[i].key].value || form.controls[key_mapping[i].key].disabled)"
-            [ngClass]="datatable_filter.field_config.showLabel ? 'apply-btn-right' : ''" type="button"
-            class="btn btn-primary submit-button sbh-14" (click)="applyDataTableFilter($event, datatable_filter, i)">
+             type="button"
+            class="btn btn-primary submit-button sbh-14 apply-btn-right" (click)="applyDataTableFilter($event, datatable_filter, i)">
             Apply
           </button>
         </div>

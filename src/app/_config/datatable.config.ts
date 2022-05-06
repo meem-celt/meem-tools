@@ -29,8 +29,17 @@ export namespace DatatableConfig {
     export const EDITPANE: string = 'editPane';
     export const GOALS: string = 'goals';
     export const LINEITEM: string = 'lineItem';
-    export const REVENUEPANE = 'RevenueDrillDownPane'
+    export const REVENUEPANE = 'RevenueDrillDownPane';
+    export const HISTORYPANE = 'HistoryPane';
+    export const TICKETPANE = 'TicketPane';
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'
+    export const SIMULATION = 'Simulation'
+    export const CREATE_INVENTORY_SIMULATION_DATATABLE = 'createInventorySimulationDatatable'
+    export const CREATE_GOAL_SIMULATION_DATATABLE = 'createGoalSimulationDatatable'
+    export const UPDATE_INVENTORY_SIMULATION_DATATABLE = 'updateInventorySimulationDatatable'
+    export const UPDATE_GOAL_SIMULATION_DATATABLE = 'updateGoalSimulationDatatable'
     export const REPORT: string = 'report';
+    export const CREATIVES_REPOSITORY: string = 'creativesRepository';
+    export const CREATIVES_REPOSITORY_DETAIL: string = 'creativesRepositoryDetail';
 }

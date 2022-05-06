@@ -1,8 +1,4 @@
-<div [formGroup]="form" class="dropdown form-group" #dropDown>
-    <label class="text-uppercase" [attr.for]="fields.key" *ngIf = "form['showLabel']">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-       </label>
+<div [formGroup]="form" class="dropdown" #dropDown>
         <div (clickOutside)="show = false;">
             <div id="textarea" (click)="show = !show; search('')" class="rounded add-on d-flex align-items-center"[style.opacity]="show ? '0.3' : '1'" #textArea>
             <span class="tag badge badge-pill badge-primary  mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">

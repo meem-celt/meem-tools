@@ -47,6 +47,10 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   goalClickName: String;
   reconEditTab;
   reconTab;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
 
   /* Variables for Tickets Pane */
   ticketPaneToggle: boolean = false;
@@ -83,7 +87,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     
     this.dataShare.getLeadMetaDataState().subscribe(result=>{
       if(result){
-        this.getMetaData();
         this.dataShare.setLeadMetaDataState(false);
       }
     })
@@ -114,30 +117,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getTicketsPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.ticketPaneToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getToggleEditTicketPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editTicketButtonToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -179,26 +158,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
 
-  openTicketEditPane() {
-    let id = this.ticketClickId;
-    this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditTicketPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
-  }
-
-  getMetaData() {
-    this.startTime = new Date().getTime();
-    this.service.getLeadMetadata(this.id).subscribe(result => {
-      this.metaDataLoaded = true;
-      this.data_dict = result;
-      this.count = Object.keys(this.data_dict).length;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Metadata');
-    },
-    error => {
-      this.data_dict = [];
-    });
-  }
-
   getData() {
     this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
       this.data = result;
@@ -224,7 +183,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
 
   getLeadData() {
     this.getData();
-    this.getMetaData();
   }
 
   onExpandMetadata(event) {
@@ -260,13 +218,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
 
   reloadComponent(event) {
     if(event) {
-      this.metaDataLoaded = false;
-      this.getMetaData();
+      this.getLeadData();
     }
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(title) {
-    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 }

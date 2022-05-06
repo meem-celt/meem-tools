@@ -29,7 +29,7 @@
             <div class="chart-labels row w-color t-12">
                 <div class="col-4 d-flex">
                     <span class="chart-indicator booked"></span>
-                    Booked
+                    In-System Booked
                     <br>
                     {{ resultData.booked_revenue__sum }}
                 </div>
@@ -49,6 +49,6 @@
         </div>
     </div>
     <div *ngIf="resultEmpty" class="pipeline-chart-wrapper">
-        <app-dashboard-empty></app-dashboard-empty>
+        <dashboard-empty></dashboard-empty>
     </div>
 </div>

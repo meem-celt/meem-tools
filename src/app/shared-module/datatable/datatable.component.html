@@ -2,13 +2,16 @@
     <app-skelton-loader *ngIf="!loaded && darkBackground" width='100' height="30" backgroundColor='#2E3146' bottom='0'
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
+    <span class="dropdown" *ngIf="(selected.length > 0 && isBulkEditable)">
+        <bulk-edit-btn [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
+    </span>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
-            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="fetch($event);"></app-filter>
+            <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);"></app-filter>
         </span>
         <span *ngIf="downloadAble">
             <app-download-json [isMetrics]="isMetrics" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL" [title]="getPluralForm(footerTitle)" [filters]="filters"
-            [urlId] = "urlId">
+            [urlId] = "urlId" [currentTab]="currentTab"  >
             </app-download-json>
         </span>
         <span class="dropdown" *ngIf="columnSelectionAble">
@@ -40,15 +43,17 @@
     <div class="loadingAnim" *ngIf="!loaded">
         <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
     </div>
-    <div class="row" *ngIf='loaded'>
+    <div class="row h-100" *ngIf='loaded'>
         <div class="col loadingAnim">
+            <app-chart-details [currentTab]="currentTab" [externalData]="simulationData" *ngIf="currentTab && currentTab.meta && currentTab.meta['isLegendComponent']"></app-chart-details>
             <ngx-datatable #table 
-            class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
+            [rowClass]="getRowClass" class="bootstrap" [count]="count" [rows]="rows" [columnMode]="ColumnMode.force" [headerHeight]="40"
             [footerHeight]="50" rowHeight="auto" [selected]="selected" (activate)="onActivate($event)"
             (reorder)="reorderColumn($event)" [selectionType]="selectionType" [selectAllRowsOnPage]="false"
             [limit]="limit" [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
-            [messages]="{ emptyMessage: emptyMessage }"
-            (select)="onSelect($event)" (click)="createEntity($event)">
+            [messages]="{ emptyMessage: emptyMessage }" [ngClass]="darkBackground ? '' : 'arrow'"
+            (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
+            class="{{ dataTableHeightClass }}">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">
@@ -56,14 +61,14 @@
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
                         ngx-datatable-header-template>
                         <div class="md-checkbox" *ngIf="isHeaderChecked || !isIndeterminate">
-                            <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked"
+                            <input id="{{ 'check_box_th' + tableUniqueId }}" type="checkbox" [checked]="isHeaderChecked"
                                 (change)="selectAll($event)">
-                            <label for="check_box_th"></label>
+                            <label for="{{ 'check_box_th' + tableUniqueId }}"></label>
                         </div>
                         <div class="custom-control custom-checkbox" *ngIf="isIndeterminate">
-                            <input type="checkbox" class="custom-control-input" id="check_box_th" [checked]="isHeaderChecked"
+                            <input type="checkbox" class="custom-control-input" id="{{ 'check_box_th' + tableUniqueId }}" [checked]="isHeaderChecked"
                                     (change)="selectAll($event)" [indeterminate]="isIndeterminate" >
-                            <label class="custom-control-label" for="check_box_th"></label>
+                            <label class="custom-control-label" for="{{ 'check_box_th' + tableUniqueId }}"></label>
                         </div>
                         <!-- <input id="check_box_th" type="checkbox" [checked]="isHeaderChecked"
                                 (change)="selectAll($event)" [indeterminate]="isIndeterminate" *ngIf="isIndeterminate"> -->
@@ -72,9 +77,9 @@
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
                         <div class="md-checkbox">
-                            <input id="all_table_new_check_box_td_{{getRowIndex(row)}}" type="checkbox"
+                            <input id="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}" type="checkbox"
                                 [checked]="isSelected" (change)="onCheckboxChangeFn($event)">
-                            <label for="all_table_new_check_box_td_{{getRowIndex(row)}}"></label>
+                            <label for="all_table_new_check_box_td_{{getRowIndex(row) + tableUniqueId}}"></label>
                         </div>
                     </ng-template>
                 </ngx-datatable-column>
@@ -112,7 +117,7 @@
                         <div class="datatable-footer-inner selected-count">
                             <div class="page-count p-0 d-color t-10" *ngIf="count">
                                 <span> Displaying {{ ((page * limit) - limit) + 1 }} - {{ ((page * limit) - limit) + rowCount}} out of
-                                    {{ count }} {{ count === 1 ? footerTitle : getPluralForm(footerTitle) }}</span>
+                                    {{ count }} {{ (count === 1 ? footerTitle : getPluralForm(footerTitle)) | clientNameConvention | async  }}</span>
                                 &nbsp;&nbsp;
                                 <span *ngIf="selected.length > 0">|
                                     &nbsp;&nbsp; {{ selected.length }}

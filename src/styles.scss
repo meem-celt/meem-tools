@@ -1914,9 +1914,10 @@ i.icon.negotiation {
 // 	left: 10px !important;
 // }
 
-// .bs-tooltip-bottom {
-// 	top: 10px !important;
-// }
+.bs-tooltip-bottom {
+	// top: 10px !important;
+	max-width: 50%;
+}
 
 // .bs-tooltip-left {
 // 	left: -10px !important;
@@ -2171,13 +2172,32 @@ label {
 
 .form-control {
 	font-size: 12px;
-	color: #2f325a;
 	background-color: transparent;
-    border-radius: 6px;
-    border: solid 1px #838baa;
-	height: 40px;
+
+	&:not(.dark) {
+		color: $dark-gray;
+		border-radius: 6px;
+		border: solid 1px $light-gray;
+		height: 40px;
+	}
+
+	&.dark {
+		color: $slate-gray;
+		border: none;
+	}
 }
 
+.success-row {
+    border: 1px solid $success_color !important;
+}
+
+.rejected-row {
+    border: 1px solid $danger_color !important;
+}
+
+.pending-row {
+    border: 1px solid #228CFF !important;
+}
 
 .form-control::placeholder {
 	color: $slate-gray !important;
@@ -2498,6 +2518,18 @@ main::after {
 			fill: $barbie-pink;
 		}
 	}
+	.ct-chart-pie {
+		transform: scale(1.005,1.005);
+		.ct-series.purpley .ct-slice-pie {
+			fill: $purpley;
+		}
+		.ct-series.ash-gray .ct-slice-pie {
+			fill: $ash-gray;
+		}
+		.ct-series.barbie-pink .ct-slice-pie {
+			fill: $barbie-pink;
+		}
+	}
 	.bar-series-0 {
 		.ct-series-a .ct-bar {
 			stroke: $live-green;
@@ -2523,6 +2555,59 @@ main::after {
 		}
 		.ct-series-a .ct-bar-top {
 			fill: $light-gray;	
+		}
+	}
+}
+
+.stack-bar-chart-wrapper {
+	padding: 10px 15px;
+	display: block;
+	flex-grow: 1;
+    .ct-grid {
+		stroke-width: 1px;
+		stroke-linecap: round;
+		stroke: #444968;
+		stroke-dasharray: 1, 8;
+	}
+	.ct-grid.ct-horizontal {
+		opacity: 0.3;
+	}
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+		color: #6c7499;
+	}
+	.ct-label.ct-vertical.ct-start {
+		width: 35px !important;
+	}
+	.ct-chart .ct-label.ct-horizontal {
+		text-anchor: middle;
+	}
+	.ct-chart-bar {
+		.ct-series-a .ct-bar {
+			stroke: var(--firstColor);
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: var(--firstColor);
+		}
+		.ct-series-b .ct-bar {
+			stroke: var(--secondColor);
+			stroke-width: 22px;
+		}
+		.ct-series-b .ct-bar-top {
+			fill: var(--secondColor);
+		}
+		.ct-series-c .ct-bar {
+			stroke: $light-gray;
+			stroke-width: 22px;
+		}
+		.ct-series-c .ct-bar-top {
+			fill: $light-gray;
 		}
 	}
 }
@@ -2564,6 +2649,18 @@ main::after {
 			fill: $live-green;
 		}
 	}
+	.ct-chart-pie {
+		transform: scale(1.005,1.005);
+		.ct-series.failed .ct-slice-pie {
+			fill: $failed;
+		}
+		.ct-series.orange-peel .ct-slice-pie {
+			fill: $orange-peel;
+		}
+		.ct-series.live-green .ct-slice-pie {
+			fill: $live-green;
+		}
+	}
 }
 
 .top-horizontal-chart {
@@ -2585,6 +2682,7 @@ main::after {
 	height: 0;
 	font-size: 12px;
 	color: $white-color;
+	z-index: 1000 !important
 }
 
 .db-tooltip-text-class, .prog-db-tooltip-text-class {
@@ -2719,6 +2817,7 @@ main::after {
     background-color: black;
     opacity: 0.5;
     z-index: 2000;
+	transition: 0.5s ease-in-out;
 }
 
 .pane-container {
@@ -2759,9 +2858,14 @@ ul.dropdown-menu {
 
 	.dropdown-item {
 		color: $dark-gray;
-
 		&:hover, &.open-nested {
 			background-color: $pale-white-background-color;
+		}
+		&.active {
+			color: $white-color;
+			&:hover {
+				color: $dark-gray;
+			}
 		}
 	}
 
@@ -2796,6 +2900,14 @@ ul.dropdown-menu {
 	.ngx-file-drop__content {
 		height: 88px !important;
 	}	
+}
+
+app-creatives-repository-preview {
+	.upload-component-dropzone-wrapper {
+		.ngx-file-drop__content {
+			height: 250px !important;
+		}	
+	}
 }
 
 .my-12 {
@@ -3067,8 +3179,15 @@ td > .btn-default {
 	max-width: 720px !important;
 }
 
-.creatives-modal-width {
+.creatives-modal-width, .bulk-edit-modal-width {
+	width: 84%;
+	max-width: none;
+}
+
+.creatives-repository-modal-width {
 	max-width: 1280px;
+	margin-right: 68px !important;
+	margin-left: 140px !important;
 }
 
 .dashwrap {
@@ -3086,6 +3205,27 @@ td > .btn-default {
 	overflow-y: hidden;
 }
 
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+
+        &::after {
+            content: "";
+            position: relative;
+            left: -4%;
+            bottom: -7px;
+            height: 2px;
+            width: 110%;
+            border-radius: 1px;
+            background-color: $primary-blue;
+        }
+    }
+}
+
 .w-slider-dot {
     width: 25px;
     height: 25px;
@@ -3099,4 +3239,46 @@ td > .btn-default {
 
 [hidden] {
 	display: none !important;
+}
+
+.component-disable {
+	pointer-events: none !important;
+	cursor:not-allowed !important;
+}
+
+.flex-basis-0 {
+    flex-basis: 0;
+}
+
+.oval, .squircle {
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+}
+
+.oval {
+    height: 8px;
+    border-radius: 50%;
+}
+
+.squircle {
+	height: 4px;
+    border-radius: 2px;
+}
+
+.overflow-x-scroll {
+	overflow-x: scroll;
+}
+
+.overflow-y-auto {
+	overflow-y: auto;
+}
+
+.vertical-line {
+	width: 1px;
+	height: 30px;
+}
+
+.op0 {
+	opacity: 0;
 }

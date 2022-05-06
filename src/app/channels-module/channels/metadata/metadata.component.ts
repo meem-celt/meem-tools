@@ -15,6 +15,7 @@ export class MetadataComponent implements OnInit {
   @Input() metaLoaded: any;
   @Input() count: number;
   @Input() end: number;
+  @Input() hidePerformanceRecordSection: Boolean = false;
   constructor(private datePipe: FormatDatePipe,
     private numberPipe: FormatNumberPipe,
     private truncatePipe: TruncatePipe
@@ -28,7 +29,6 @@ export class MetadataComponent implements OnInit {
     if (this.count === 0) {
       this.count = this.metaData.length;
     }
-    console.log(this.metaData)
   }
 
   getValue(dict) {

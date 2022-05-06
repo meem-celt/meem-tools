@@ -1,0 +1,95 @@
+import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
+import { FormGroup } from '@angular/forms';
+import { ApiService } from 'src/app/_services/api.service';
+import { Utility } from 'src/app/_helper/utils';
+
+@Component({
+  selector: 'app-input-label',
+  templateUrl: './input-label.component.html',
+  styleUrls: ['./input-label.component.scss']
+})
+export class InputLabelComponent implements AfterViewInit {
+  @Input() fields: any;
+  @Input() form: FormGroup;
+  @Input() horizontalOrientation: boolean;
+  @Input() darkTheme: boolean;
+  data = {};
+  showLabel = true;
+
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
+
+  ngAfterViewInit(): void {
+    this.setLabel();
+    this.cdr.detectChanges();
+  }
+
+  setLabel() {
+    if (this.fields.label) {
+      this.showLabel = true;
+      this.appendText();
+      this.changeLabelBasedOnLeadCurrency();
+    } else {
+      this.showLabel = false;
+    }
+  }
+
+  appendText() {
+    if (this.fields.metaData && this.fields.metaData.hasOwnProperty('appendText')) {
+      let value: any;
+      switch (this.fields.metaData['appendText']['type']) {
+        case "localStorage":
+          value = JSON.parse(localStorage.getItem(this.fields.metaData['appendText']['storageKey']));
+          break;
+        case "sessionStorage":
+          value = JSON.parse(sessionStorage.getItem(this.fields.metaData['appendText']['storageKey']));
+          break;
+        case "form":
+          value = this.form.controls[this.fields.metaData['appendText']['key']].value;
+          break;
+      }
+      
+      if (!value) {
+        return;
+      }
+
+      if (this.fields.metaData['appendText'].hasOwnProperty('key') && this.fields.metaData['appendText']['key']) {
+        value = value[this.fields.metaData['appendText']['key']];
+      }
+      if (value.hasOwnProperty("id")) {
+        value = value['id'];
+      }
+      switch (this.fields.metaData['appendText']['appendType']) {
+        case "baseURL":
+          const url = eval(this.fields.metaData['appendText']['url']);
+          const hasKeys = this.fields.metaData['appendText']['responseKeyCheck'];
+          this.service.getBaseURL(url).subscribe(result => {
+            if (result && Object.keys(result).every(el => hasKeys.includes(el))) {
+              this.data = result;
+            }
+          });
+          break;
+      }
+    }
+  }
+
+  changeLabelBasedOnLeadCurrency() {
+    const lead = Utility.getLeadFromMetaFieldForCurrencyExchange(this.fields, this.form);
+    if (lead) {
+      this.service.getLead(lead.toString(), { 'fields': 'display_currency_exchange' }).subscribe(result => {
+        if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
+          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
+        }
+      });
+    }
+  }
+
+  get tooltipText() {
+    if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields.metaData.hasOwnProperty('labelTooltip') 
+      && Object.keys(this.data).length > 0 && Object.keys(this.data).every(key => this.data[key])) {
+      return eval(this.fields.metaData.labelTooltip);
+    } else if(!this.fields.metaData.hasOwnProperty('appendText')) {
+      return this.fields.metaData.labelTooltip;
+    }
+    return null;
+  }
+}

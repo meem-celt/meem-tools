@@ -36,7 +36,7 @@
     </div>
     <!-- Transitional Loader -->
     <div class="dashboard-chart-wrapper justify-content-center align-items-center" *ngIf="!resultArrived">
-        <app-dashboard-loader></app-dashboard-loader>
+        <dashboard-loader></dashboard-loader>
     </div>
     <div class="loadingAnim dashboard-chart-wrapper rounded py-0" *ngIf="resultArrived">
         <div *ngIf="expand" class="row h-100">
@@ -52,13 +52,13 @@
                 <x-chartist *ngIf="!resultEmpty[i]"  [ngClass]="{'bar-series-0' : i===0, 'bar-series-1': i===1, 'bar-series-2': i===2}"
                     [type]="type" [data]="chart" [options]="chart['options']" [events]="revenueGraphEvents">
                 </x-chartist>
-                <app-dashboard-empty *ngIf="resultEmpty[i]"></app-dashboard-empty>
+                <dashboard-empty *ngIf="resultEmpty[i]"></dashboard-empty>
             </div>
         </div>
         <div *ngIf="!expand" class="row h-100 d-block">
             <x-chartist *ngIf="!resultEmpty[0]" class="bar-series-0" [type]="type" [data]="revenueGraphData[0]" [options]="revenueGraphData[0]['options']"
                 [events]="revenueGraphEvents"></x-chartist>
-            <app-dashboard-empty *ngIf="resultEmpty[0]"></app-dashboard-empty>
+            <dashboard-empty *ngIf="resultEmpty[0]"></dashboard-empty>
         </div>
     </div>
 </div>

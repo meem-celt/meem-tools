@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { Router } from '@angular/router';
-import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -22,6 +22,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	loaded = false;
 	initialCall: boolean = true;
 	deliveryData = {};
+	nonFormattedDeliveryData = {};
 	stateData = { "On Track": 0, "Over Performing": 0, "At Risk": 0 };
 	originalOrder = (): number => { return 0; }
 	expandDeliveryStatus = false;
@@ -140,6 +141,14 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 									this.stateData[obj[key]] += 1;
 								}
 							})
+						});
+					}
+					if(result.goals && Array.isArray(result.goals)) {
+						this.nonFormattedDeliveryData['total_delivered'] = 0;
+						this.nonFormattedDeliveryData['total_booked'] = 0;
+						result.goals.forEach(goal => {
+							this.nonFormattedDeliveryData['total_delivered'] += goal.deliveredRevenue;
+							this.nonFormattedDeliveryData['total_booked'] += goal.bookedRevenue							
 						});
 					}
 					this.deliveryData = result;

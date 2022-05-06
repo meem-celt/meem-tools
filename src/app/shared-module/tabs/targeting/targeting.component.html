@@ -1,37 +1,44 @@
 <app-skelton-loader *ngIf="!loaded && !insideWizard" height="440" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
-<div id="line-item-targeting-wrapper" [ngClass]="insideWizard ? 'wizard-pane' : 'targeting'"
-    class="white-background row rounded m-0 h-100" *ngIf="loaded">
+<div id="line-item-targeting-wrapper simulation-border" class="white-background row rounded m-0 h-100"
+    [ngClass]="{'wizard-pane': insideWizard, 'targeting': !insideWizard, 'simulation-border' : isSimulationTargeting}" *ngIf="loaded">
     <div class="position-absolute w-100 h-100 spinner" *ngIf="!formReloaded">
         <div class="d-flex text-center align-items-center">
             <span class="spinner-border text-primary align-middle"></span>
         </div>
     </div>
-    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" [ngClass]="insideWizard ? 'h-100' : ''" style="width: 200px;"
-        [style.visibility]="formReloaded ? 'visible' : 'hidden'">
+    <div *ngIf="!presetShowDropDown" class="border-right loadingAnim" style="width: 200px;"
+        [style.visibility]="formReloaded ? 'visible' : 'hidden'"
+        [ngClass]="{'h-100': insideWizard, 'd-none': isSimulationTargeting}">
         <div class="px-3 py-4 sbh-12 mg-color">TARGETING CATEGORIES</div>
         <hr class="mt-0">
         <div [ngClass]="insideWizard ? 'wizard-pane-tabs' : 'targeting-tabs'">
-            <div *ngFor="let presetType of activePresetType"
+            <div *ngFor="let presetType of activePresetType; let i = index"
                 (click)="onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name)" class="cursor p-3"
                 [ngClass]="isTabActive(presetType.code) ? 'active' :''">
                 <div class="d-flex justify-content-between align-items-center">
                     <span class="t-12 text-nowrap" [ngClass]="isTabActive(presetType.code) ? 'd-color' : 'l-color'">
                         {{ presetType.displayName ? presetType.displayName : presetType.name }}
                         <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
-                        <i class="targeting_count_icon icon" *ngIf="showFormMarker(presetType.code)"></i></span>
+                        <i class="targeting_count_icon icon" *ngIf="showFormMarker(presetType.code, i)"></i></span>
                     <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"
                         class="icon2-chevron-right ic-10 d-color"></span>
                 </div>
             </div>
         </div>
     </div>
-    <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown ? '100%' : 'calc(100% - 200px)'"
+    <div class="p-0 loadingAnim h-100 overflow-y" *ngIf="form" [style.width]="presetShowDropDown || isSimulationTargeting ? '100%' : 'calc(100% - 200px)'"
         [style.visibility]="formReloaded ? 'visible' : 'hidden'">
         <form [formGroup]="form" autocomplete="off" class="h-100">
             <div class="px-3 pt-3 pb-2" *ngIf="getActiveTab()">
-                <div class="t-14 d-color" *ngIf="!presetShowDropDown">
-                    {{tabName}}
+                <div class="d-flex flex-row justify-content-between">
+                    <div class="t-14 d-color" *ngIf="!presetShowDropDown">
+                        {{tabName}}
+                    </div>
+                    <div *ngIf="isSimulationTargeting">
+                        <span class="t-12 fw-400 pb-color mr-4 cursor" [ngClass]= "{'component-disable op5' : isDisableClickOnTargeting}" (click)="resetForm()">Clear All</span>
+                        <span class="icon2-cross ml-auto mr-2 ic-12 cursor cg-color" (click)="isFormDisplayDataHidden.emit(true)"></span>
+                    </div>
                 </div>
                 <div class="btn-group" dropdown *ngIf="presetShowDropDown">
                     <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
@@ -70,7 +77,10 @@
                 </div>
             </div>
             <br *ngIf="presetShowDropDown">
-            <div class="form-elements" [ngClass]="{'h-100': insideWizard, 'targeting-form-height': !insideWizard, 'overflow-hidden' : isContentTreeTargeting(formFields)}" >
+            <hr *ngIf="isSimulationTargeting" class="mt-0">
+            <div class="t-10 l-color pt-3" *ngIf="isSimulationTargeting && getActiveTab()['description']">{{ getActiveTab()['description'] }}</div>
+            <div class="form-elements" [ngClass]="{'h-100': insideWizard, 'targeting-form-height': !insideWizard,
+             'overflow-hidden' : isContentTreeTargeting(formFields), 'component-disable' : isDisableClickOnTargeting}" >
                 <div class="p-3 h-100">
                     <div class="h-100 overflow-y" *ngIf="isFormArray">
                         <div *ngIf="formFields">

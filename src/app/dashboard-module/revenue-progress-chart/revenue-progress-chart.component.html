@@ -29,7 +29,7 @@
       <div class="col-6 t-12 w-color text-right">{{ resultData.target__sum }}</div>
     </div>
     <div class="row m-0">
-      <div class="col-6 t-10 booked">Booked</div>
+      <div class="col-6 t-10 booked">In-System Booked</div>
       <div class="col-6 t-12 w-color text-right">{{ resultData.booked_revenue__sum }}</div>
     </div>
     <div class="row m-0">
@@ -38,9 +38,9 @@
     </div>
   </div>
   <div class="h-100" *ngIf="!resultArrived">
-    <app-dashboard-loader></app-dashboard-loader>
+    <dashboard-loader></dashboard-loader>
   </div>
   <div class="h-100" *ngIf="resultEmpty && resultArrived">
-    <app-dashboard-empty></app-dashboard-empty>
+    <dashboard-empty></dashboard-empty>
   </div>
 </div>

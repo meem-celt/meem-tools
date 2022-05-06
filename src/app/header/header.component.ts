@@ -3,11 +3,11 @@ import { AuthenticationService } from '../_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from '../search-module/basic/basic.component';
-import { MessagingService } from '../_services/messaging.service';
+import { AppConfig } from '../app.config';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
 import { ApiService } from '../_services/api.service';
 import { DataShareService } from '../_services/dataShare.service';
-import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
 import { FormUtilService } from '../_services/form-util.service';
 
@@ -17,21 +17,26 @@ import { FormUtilService } from '../_services/form-util.service';
   styleUrls: ['./header.component.scss']
 })
 export class HeaderComponent implements OnInit {
-
+  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
+  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   displayPicture: string = '';
   logo: string = '';
   name: string = '';
   ovalBgColor: string = '';
-  @ViewChild('changeProfileModal', { static: false }) changeProfileModal: ChangeProfileModalComponent;
-  @ViewChild('scrollElement', { static: false }) scrollElement: ElementRef;
   isScrollabled = false;
   createConfig = [];
+  dashboardConfig = [];
+  currentUrl = '';
+  toolsPages = [];
+  toolConfig = [];
+  redirectURLConfig = [];
+  
   constructor(private authService: AuthenticationService,
     private apiService: ApiService,
-    private router: Router,
+    public router: Router,
+    private config: AppConfig,
     private dataShare: DataShareService,
     private modalService: BsModalService,
-    private fcmService: MessagingService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService) {
@@ -49,9 +54,11 @@ export class HeaderComponent implements OnInit {
         this.getUserDetails();
         this.dataShare.toggleNewOrgLogo(false);
       }
-    })
+    });
+    this.getDashboardConfig();
     this.getUserDetails();
     this.getCreateButtonConfig();
+    this.getRedirectButtonConfig();
   }
 
   getUserDetails() {
@@ -66,6 +73,14 @@ export class HeaderComponent implements OnInit {
     });
   }
 
+  switchToOldUI() {
+    window.open(this.config.baseUrl, "_blank");
+  }
+
+  getSwitchIcon() {
+    return document.getElementById('switch').matches(':hover') ? './assets/icons/SwitchWhite.svg': './assets/icons/Switch.svg'
+  }
+
   getCreateButtonConfig() {
     this.pageConfig.getButtonConfig('isSideHeader').subscribe(result => {
       if (result) {
@@ -77,6 +92,51 @@ export class HeaderComponent implements OnInit {
         }
       }
     });
+    this.pageConfig.getButtonConfig('toolsSideHeader').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.toolConfig = buttonConfig;
+          this.toolConfig.forEach(ele => {
+            this.toolsPages.push('/' + ele.redirectionURL.split("/")[1]);
+          })
+        } else {
+          this.toolConfig = [];
+        }
+      }
+    });
+  }
+
+  getDashboardConfig() {
+    this.apiService.getDashboard('fields=id,display_name').subscribe((result: any) => {
+      if (result && result.length > 0) {
+        this.dashboardConfig = result.reverse();
+      } else {
+        this.dashboardConfig = [];
+      }
+    });
+  }
+  
+  /* To redirect to old modules from Phoenix */
+  getRedirectButtonConfig() {
+    this.pageConfig.getButtonConfig('redirectURL').subscribe(result => {
+      if (result) {
+        let buttonConfig = result.reverse();
+        if (buttonConfig.length > 0) {
+          this.redirectURLConfig = buttonConfig;
+        } else {
+          this.redirectURLConfig = [];
+        }
+      }
+    });
+  }
+
+  openDashboard(dashboardID: string) {
+    this.router.navigateByUrl('/dashboard/' + dashboardID);
+  }
+  
+  openRedirectURL(url) {
+    window.open(this.config.baseUrl + url, '_blank');
   }
 
   openCreateWizard(config) {
@@ -116,5 +176,9 @@ export class HeaderComponent implements OnInit {
     if (errorsTable) {
       this.errorsHandling.clear();
     }
+  }
+
+  get toolsActive() {
+    return this.toolsPages.findIndex(el => this.router.url.includes(el)) > -1;
   }
 }

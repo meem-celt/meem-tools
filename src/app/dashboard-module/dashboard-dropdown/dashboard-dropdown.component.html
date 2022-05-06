@@ -1,15 +1,16 @@
-<div class="btn-group dashboard-dropdown" dropdown>
+<div class="btn-group" [ngClass]="lightBackground ? 'dashboard-dropdown-light' : 'dashboard-dropdown' " dropdown>
     <button
         clickOutside
         (clickOutside)="isExpanded = false"
         (click)="isExpanded = !isExpanded"
         [disabled] = disabled
-        id="button-basic" dropdownToggle type="button" class="btn t-12 cg-color p-0 ml-1 text-nowrap" aria-controls="dropdown-basic">
-        {{ defaultOption.label + (count && count > 0 ? ' (' + count + ')' : '') }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+        id="button-basic" dropdownToggle type="button" class="btn p-0 ml-1 text-nowrap" [ngClass]="customClass ? customClass : 'cg-color t-12'" aria-controls="dropdown-basic">
+        {{ (defaultOption.label | clientNameConvention | async ) + (count && count > 0 ? ' (' + count + ')' : '') }} 
+        <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
         <ng-container *ngFor="let option of dropdownOptions">
-            <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)">{{ option.label }}</a></li>
+            <li role="menuitem"><a class="dropdown-item t-12 py-2" (click)="handleOptionChange(option)">{{ option.label | clientNameConvention | async  }}</a></li>
         </ng-container>
     </ul>
 </div>

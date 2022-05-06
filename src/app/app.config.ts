@@ -17,6 +17,8 @@ export class AppConfig {
     }
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
+    public readonly mfaLoginStep1 = this.gethost() + 'auth/login/'
+    public readonly mfaLoginStep2 = this.gethost() + 'accounts/generate_token/'
 
     public readonly core = this.gethost() + 'core';
     public readonly todaySection = this.gethost() + 'core/today-section-data/';
@@ -52,6 +54,11 @@ export class AppConfig {
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly ad = this.gethost() + 'core/ad/';
+    public readonly creatives = this.gethost() + 'creatives/creative/';
+    public readonly creativeTypes = this.gethost() + 'creatives/creative_type/';
+    public readonly creativeAsset = this.gethost() + 'creatives/asset/';
+    public readonly creativeTracker = this.gethost() + 'creatives/ad_tracker/'; 
+
     public readonly dealType = this.gethost() + 'core/dealType/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
     public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
@@ -60,7 +67,7 @@ export class AppConfig {
     public readonly independentMetrics = this.gethost() + 'core/independentMetrics/';
     public readonly dailyMetrics = this.gethost() + 'core/dailyMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
-    public readonly campaignSummary = this.gethost() + 'core/campaign/';
+    public readonly campaign = this.gethost() + 'core/campaign/';
     public readonly users = this.gethost() + 'core/users/';
     public readonly reportsJob = this.gethost() + 'reports/report_job/';
     public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
@@ -88,4 +95,6 @@ export class AppConfig {
     public readonly vpShare = this.gethost() + 'core/vp_share/';
     public readonly widgetTabConfig = this.gethost() + 'cosmetix/tabConfig/';
     public readonly bigbrother = this.gethost() + 'bigbrother/';
+    public readonly genericComments = this.gethost() + 'core/genericComment/';
+    public readonly voodoo = this.gethost() + 'inventory_forecasting/';
 }

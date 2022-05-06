@@ -37,7 +37,7 @@ export class TicketDetailComponent implements OnInit {
   metaData: any;
   entityData: any;
   editObject: any;
-  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type&depth=1';
+  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type&depth=1';
 
   /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
@@ -56,6 +56,9 @@ export class TicketDetailComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService) {
+      this.routeSub = this.route.params.subscribe(params => {
+        this.id = params['id'];
+      });
       this.page = DatatableConfig.TICKET_DETAILS;
       this.dataShare.toggleEditPencilTopHeaderState(true);
       this.dataShare.getToggleEditPaneState().subscribe(result => {
@@ -71,11 +74,7 @@ export class TicketDetailComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.routeSub = this.route.params.subscribe(params => {
-      this.id = params['id'];
-      localStorage.setItem('ticketId', this.id.toString());
-      this.getTicketData();
-    });
+    this.getTicketData();
     document.documentElement.style.setProperty('--cards-columns-count', '4');
     this.getForm();
     this.getEditObject();
@@ -102,14 +101,16 @@ export class TicketDetailComponent implements OnInit {
     this.ticketDetailForm.controls['assignees-page-dropdown'].valueChanges.subscribe(value => {
       if (value && value.length) {
         let newObject = {...this.editObject, assignees: value};
+        this.editObject = Object.assign({}, newObject);
         this.patchTicket(this.getValuesForSubmission(newObject));
       }
     })
 
     // Status 
     this.ticketDetailForm.controls['status-page-dropdown'].valueChanges.subscribe(value => {
-      if (value.id !== this.editObject['status'].id) {
+      if ((this.editObject['status'] && value.id !== this.editObject['status'].id) || (value.id && !this.editObject['status'])) {
         let newObject = {...this.editObject, status: value};
+        this.editObject = Object.assign({}, newObject);
         this.patchTicket(this.getValuesForSubmission(newObject));
       }
     })
@@ -173,11 +174,18 @@ export class TicketDetailComponent implements OnInit {
           }
           this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
           this.ticketDetails['name'] = this.entityData['name'];
+          this.ticketDetails['id'] = this.id;
           this.dataShare.setStickyHeaderTitle({
             'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
             'filterKey': 'id'
           });
         })
+      } else {
+        this.getDataDictsForMeta();
+        this.dataShare.setStickyHeaderTitle({
+          'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
+          'filterKey': 'id'
+        });
       }
     });
   }

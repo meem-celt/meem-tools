@@ -3,6 +3,10 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
+import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
+import { DatePipe } from '@angular/common';
+import { UtilsService } from 'src/app/_services/utils.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -35,20 +39,35 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   contentTypeValue;
   decimalPlaces: number = 0;
   currencyFormat = '';
+  currency: string = '';
+  rate: number;
+  quantity: number;
+  maximumFractionDigits: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig :PageComponentActionsService,
-    private dataShare: DataShareService) { }
+    private pageConfig: PageComponentActionsService,
+    private dataShare: DataShareService,
+    private datePipe: FormatDatePipe,
+    private timePipe: FormatTimePipe,
+    private util: UtilsService
+    ) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.changedData) {
       this.isUpdated = false;
     }
 
-    if(changes.rowIndex) {
+    if (this.rowIndex >= 0) {
+      this.getLookUpValues();
+    }
+
+    if (changes.rowIndex) {
       if (changes.rowIndex.currentValue >= 0 && this.cellColumn && this.cellColumn.columnType &&
-        (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage')) {
+        (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage' || this.cellColumn.columnType === 'currencyWithDependentField' || this.cellColumn.columnType === 'statusWithIcon')) {
+        this.contentTypeValue = this.changedData[this.rowIndex];
+      }
+      if (this.hoverIcons.length > 0) {
         this.contentTypeValue = this.changedData[this.rowIndex];
       }
     }
@@ -64,6 +83,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
     });
   }
+
 
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value
@@ -82,6 +102,31 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @HostListener('window:resize', ['$event'])
   onResize(event) {
     this.isUpdated = false;
+  }
+
+  getLookUpValues() {
+    if(this.cellColumn.columnType && (this.cellColumn.columnType === 'rawTextMultivalues' || this.cellColumn.columnType === 'multiValues') 
+    && typeof this.cellColumn.value == 'string'){
+      this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    }
+    if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
+      (this.cellColumn.columnType === 'rawTextMultivalues'|| this.cellColumn.columnType === 'multiValues') &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
+          this.contentTypeValue = this.changedData[this.rowIndex];
+    }
+    if(this.cellColumn?.meta?.currencyLookup) {
+      this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
+    }
+    if(this.cellColumn?.columnType==='rateByQuantity') {
+      if(this.cellColumn?.meta?.quantityLookup) {
+        this.quantity = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.quantityLookup,this.changedData[this.rowIndex]);
+      }
+      if(this.cellColumn?.meta?.rateLookup) {
+        this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup,this.changedData[this.rowIndex]);
+      }
+    }
+    if(this.cellColumn?.meta?.maximumFractionDigits) {
+      this.maximumFractionDigits = !isNaN(this.cellColumn.meta.maximumFractionDigits) ? this.cellColumn?.meta?.maximumFractionDigits : 0;
+    }
   }
 
   getArrayCellValue(value) {
@@ -107,7 +152,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
   }
-​
+
   reCalculateEndAction() {
     this.endAction = false;
     if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
@@ -139,43 +184,43 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     return this.cellColumn.isRightAliged ? 'text-right' : '';
   }
 
-  actionEmitter(event, type, formName?:any) {
+  actionEmitter(event, type, formName?: any) {
     event.stopPropagation();
-    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex, 'formName':formName});
+    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex, 'formName': formName });
   }
 
   updateText() {
     const parentWidth = this.cell.nativeElement.offsetWidth;
     if (this.cellColumn.columnType === 'rawText') {
       this.cell.nativeElement.innerHTML = this.cellValue;
-    } else {  
+    } else {
       this.cell.nativeElement.innerHTML = this.getArrayCellValue(this.cellValue);
     }
     if (parentWidth !== 0) {
       if (this.cellColumn.columnType === 'rawText') {
         this.text = this.cellValue;
-      } else {  
+      } else {
         this.text = this.cellValue.map(el => el.name).join(', ');
       }
-      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
+      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
       let element = document.createElement('canvas');
       let context = element.getContext("2d");
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
       let textLength = this.text.toString().length;
       if (textLength > 10 && parentWidth !== 0 && parentWidth < wordLength) {
-        let length = Math.round((parentWidth)/6 - 10) - 3;
+        let length = Math.round((parentWidth) / 6 - 10) - 3;
         if (this.cellColumn.columnType !== 'array') {
-          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
+          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength - 3, textLength);
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         } else {
           let txt = this.getArrayCellValue(this.cellValue);
           textLength = txt.toString().length;
-          this.truncatedText = txt.toString().substring(0, length) + '...' + txt.toString().substring(textLength -3, textLength);
+          this.truncatedText = txt.toString().substring(0, length) + '...' + txt.toString().substring(textLength - 3, textLength);
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         }
       } else {
-        this.cell.nativeElement.innerHTML = this.text ? this.text : '-';
+        this.cell.nativeElement.innerHTML = this.text.toString() ? this.text : '-';
         this.truncatedText = undefined;
       }
       this.isUpdated = true;
@@ -212,7 +257,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   create() {
-    this.tooltip = this.renderer.createElement('span');​
+    this.tooltip = this.renderer.createElement('span');
     this.renderer.appendChild(
       this.tooltip,
       this.renderer.createText(this.text) // textNode
@@ -273,6 +318,18 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
+
+  getContentValue(content,size:number = 15) {
+    let currentValue: any,truncatedText: string;
+    currentValue = content;
+    if (currentValue && currentValue.length > size) {
+       truncatedText = currentValue.toString().substring(0, size-5) + '...' + currentValue.toString().substring(currentValue.length - 3, currentValue.length);
+    } else {
+      truncatedText = undefined;
+    }
+    return truncatedText ? truncatedText : currentValue;
+  }
+
   getStyleColor(data) {
     if (data === 'High Performance') {
       return '#19D27E';
@@ -295,9 +352,27 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   goToDebugLog(cellValue) {
-    if(this.rowIndex >= 0 && this.changedData) {
+    if (this.rowIndex >= 0 && this.changedData) {
       let data = this.changedData[this.rowIndex];
-      this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data});
+      this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
     }
+  }
+
+  checkForTooltip(cellColumn) {
+    let tooltip = '';
+    if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
+      && cellColumn.value['lookUpColumn']['columnKey']) {
+      if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
+        tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+      } else if (Array.isArray(cellColumn.value['lookUpColumn']['columnKey'])) {
+        cellColumn.value['lookUpColumn']['columnKey'].some(tooltipKey => {
+          if (this.contentTypeValue[tooltipKey]) {
+            tooltip = this.contentTypeValue[tooltipKey];
+            return tooltip;
+          }
+        });
+      }
+    }
+    return tooltip;
   }
 }

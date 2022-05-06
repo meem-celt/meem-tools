@@ -19,7 +19,7 @@ export class WizardTargetingComponent implements OnInit {
   constructor(private service: ApiService) { }
 
   ngOnInit(): void {
-    this.data = JSON.parse(localStorage.getItem('lineItem'));
+    this.data = JSON.parse(sessionStorage.getItem('wizard'));
     if (this.data && this.data.hasOwnProperty('targetingJSON')) {
       this.targetingJSON = this.data['targetingJSON'];
     } else if (this.id) {
@@ -30,11 +30,17 @@ export class WizardTargetingComponent implements OnInit {
   }
 
   submitForm(event) {
-    let data = JSON.parse(localStorage.getItem("lineItem"));
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
     Object.assign(data, event);
-    localStorage.setItem("lineItem", JSON.stringify(data));
+    sessionStorage.setItem("wizard", JSON.stringify(data));
     setTimeout(() => {
       this.valueUpdated.emit(true);
     }, 500);
+  }
+
+  saveProcessedData(event) {
+    let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    Object.assign(data, event);
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
   }
 }

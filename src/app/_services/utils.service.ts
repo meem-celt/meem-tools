@@ -5,8 +5,9 @@ import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
-import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
+import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
 
 @Injectable({
   providedIn: 'root'
@@ -215,6 +216,9 @@ export class UtilsService {
                 } else if (meta['snackbarMessage']) {
                   returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
                 }
+                await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
+                  returnDisabled['snackbarMessage'] = sentence;
+                });
               }
               return returnDisabled;
             }
@@ -340,26 +344,36 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
-  getMetaDataConfigsFormat(configs:any,data:any) {
+  getMetaDataConfigsFormat(configs:any,data:any): [any[], number] {
     let metaData = [],count=0;
     if (configs && data) {
       Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
       Object.entries(configs.dataDict).forEach(([key]) => {
         let metaValue;
-        if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
+
+        if(configs.dataDict[key].hasOwnProperty('currency')) {
+          configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
+        }
+
+        if(configs.dataDict[key].hasOwnProperty('dependantKey')) {
+          configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
+        }
+
+        if(Array.isArray(configs.dataDict[key].key)) {
+          metaValue = [];
+          configs.dataDict[key].key.forEach(key => {
+            let value = this.getValueFromInfiniteDepth(key, data);
+            if(value) {
+              metaValue.push(value);
+            }
+          })
+        } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
         } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
-          let metaKey = configs.dataDict[key].key.split('__');
-          let metaData = data;
-          if(metaKey){
-            metaKey.forEach(key => {
-              metaValue = metaData[key]
-              metaData = metaValue;
-            });
-          }
+          metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe']});
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe'], config:configs.dataDict[key]});
         count++;
       });
     }
@@ -438,4 +452,135 @@ export class UtilsService {
 
     return list;
   }
+
+  setMetricParamsForSimulation(passedParams, externalData) {
+    let report_parameters = {};
+    report_parameters = passedParams['report_parameters'];
+    if (passedParams && report_parameters) {
+      if (report_parameters['date_range']) {
+        report_parameters['date_range']['start_date'] = externalData['startDate'];
+        report_parameters['date_range']['end_date'] = externalData['endDate'];
+      }
+      if (report_parameters['dimension_filters'] && Array.isArray(report_parameters['dimension_filters'])) {
+        report_parameters['dimension_filters'] = [];
+        let filterDict = {'filters' : []};
+        let filter = {
+          'field': 'dimension__name',
+          'value': '',
+          'operator_string': '=',
+          'include': true
+        }
+
+        if(externalData['dimension'] && externalData['dimension']['name']) {
+          filter['value'] = externalData['dimension']['name'];
+        } else {
+          filter['value'] = externalData['dimension'] === 'Inventory' ? 'LineItem' : externalData['dimension'];
+        }
+
+        filterDict['filters'].push(filter);
+        report_parameters['dimension_filters'].push(filterDict);
+      }
+    }
+    return {'report_parameters' : report_parameters};
+  }
+  replaceDictKeys(data, mappingKeys) {
+    let obj = {};
+    Object.keys(data).forEach(key => {
+      if (data.hasOwnProperty(key)
+        && data[key] !== null
+        && data[key] !== undefined
+       ) {
+        if (mappingKeys && mappingKeys.length > 0) {
+          if (mappingKeys.indexOf(key) > -1) {
+            obj[key] = data[key];
+          }
+        } else {
+          obj[key] = data[key];
+        }
+      }
+    });
+    return obj;
+  }
+  
+  setToasterHTML(status, text , closeButtonText) {
+    let spinner = '';
+    switch(status) {
+      case('success'):
+           spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
+       break;
+       case('generating'):
+         spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+       break;
+       case('warning'):
+         spinner = '<div class="icon3-info fs-16 text-primary" role="status"></div>';
+     break;
+       default:
+         break;
+    }
+    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+  }
+  
+  isFileExtensionMatching(filename, extensions) {
+    if(filename) {
+      const regexString = new RegExp(extensions.replace(/,/g,'|') + "$/i");
+      if (!filename.match(regexString)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
+
+  getUpdatedFieldRelatedInfo(fieldKey, data, formFields, updateFieldMeta?) {  
+    let value;
+    let name;
+    let type;
+    if(data) {
+      if (data[fieldKey]) {
+        value = data[fieldKey];
+      } else if (updateFieldMeta && updateFieldMeta[fieldKey]) {
+        value = data[updateFieldMeta[fieldKey]];
+      }
+    }
+
+    if(formFields && formFields.length >= 0) {
+      name = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['label'] : '-';
+      type = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['controlType'] : '-';
+    }
+    return {'name': name, 'type' : type, 'previousValue' : value};
+  }
+
+  getcommaSeparatedNumber(value, locale, options?): any {
+    return value.toLocaleString(locale, options);
+  }
+
+  getValueFromInfiniteDepth(key, obj): any {
+    let value = '';
+    let keyArray = key.split('__');
+    if(keyArray) {
+      keyArray.forEach(key => {
+        if(obj && Object.keys(obj).length) {
+          value = obj[key]
+          obj = value;
+        } else {
+          value = '';
+        }
+      });
+  }
+    return value;
+  }
+
+  isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
+  }
+
+
+
 }

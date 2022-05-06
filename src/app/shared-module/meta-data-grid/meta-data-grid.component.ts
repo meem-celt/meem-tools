@@ -1,34 +1,226 @@
-import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
+import { Subscription } from 'rxjs';
+import { Router } from '@angular/router';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-meta-data-grid',
   templateUrl: './meta-data-grid.component.html',
-  styleUrls: ['./meta-data-grid.component.scss']
+  styleUrls: ['./meta-data-grid.component.scss'],
+  host: {
+    '[class.w-54]': 'metaDataConfig.isDetailPage'
+  }
 })
-export class MetaDataGridComponent implements OnChanges {
-  @Input() data_dict = [];
-  @Input() templateColumns = 2;
+export class MetaDataGridComponent implements OnInit, OnChanges {
+  @Input() data: any; //Pass the data if you have it in the component level
+  @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
+  @Input() componentName: string = '';
+  @Input() metaDataConfig: any = {
+    'templateColumns': 2,
+    'mode': 'light',
+    'isDetailPage': false,
+    'showPerformanceRecordSection': false,
+    'templateRows': 2,
+    'mixPanelExpanded': false,
+  };
+  @Output() public expandEvent = new EventEmitter<any>();
+
+  @HostBinding('style.min-width') minWidth: any;
+  @HostBinding('style.max-width') maxWidth: any;
+  data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
+  config: any;
+  startTime: number;
+  endTime: number;
+  gridContainerClass: string = 'light mt-3';
+  divItemClass: string = 'd-color';
+  maxMetaCount: number = 6;
+  renderBy: string = 'columns';
+  itemsInOneFlow: number = 2;
+  isExpanded: boolean = false;
+  metaDataLoaded: boolean = false;
+  detailPageGridItemWidth: string = 'calc((100%/4) - 2px)'
+  metaReloadSubscription: Subscription;
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(
+    private cdr: ChangeDetectorRef,
+    private service: ApiService,
+    private utilService: UtilsService,
+    private mixpanelService: MixpanelService,
+    private dataShare: DataShareService,
+    private router: Router
+    ) { }
+
+  ngOnInit() {
+    this.setMetaGridMode();
+    if (this.componentName) {
+      this.service.getComponentConfig(this.componentName).subscribe(configs => {
+        if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
+          this.config = configs[0].config;
+          this.getMetaData();
+        } else if (configs.length > 0 && configs[0].config.hasOwnProperty('dataDict')) {
+          this.config = configs[0].config;
+          [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
+          this.setData()
+        }
+      });
+    }
+    this.metaReloadSubscription = this.dataShare.getCommonMetaReload().subscribe(result => {
+      if (result) {
+        this.metaDataLoaded = false;
+        this.getMetaData();
+      }
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.data_dict && changes.data_dict.currentValue) {
-      this.data_dict = changes.data_dict.currentValue;
+    if (changes.data && changes.data.currentValue && this.config) {
+      this.metaDataLoaded = false;
+      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
       this.setData();
+    }
+    if (changes.entityId && changes.entityId.currentValue && !changes.entityId.firstChange) {
+      this.metaDataLoaded = false;
+      this.getMetaData();
     }
   }
 
   setData() {
-    if (this.data_dict.length % this.templateColumns != 0) {
-      for (let i = 0; i < this.templateColumns - (this.data_dict.length % this.templateColumns); i++) {
+    const dataCopy = [...this.data_dict];
+    if (dataCopy.length % this.itemsInOneFlow != 0) {
+      for (let i = 0; i < this.itemsInOneFlow - (dataCopy.length % this.itemsInOneFlow); i++) {
         this.data_dict.push({});
       }
     }
 
+    if (this.metaDataConfig.isDetailPage) {
+      if (this.data_dict.length < 12) {
+        for (let j = this.data_dict.length; j < 12; j++) {
+          this.data_dict.push({});
+        }
+      }
+    }
+
     this.count = this.data_dict.length;
-    this.metaCountDisplay = this.data_dict.length < 6 ? this.data_dict.length : 6;
+    this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
+    this.metaDataLoaded = true;
+    this.dataShare.setLoaderState({ loading: false })
     this.cdr.detectChanges();
+  }
+
+  handleButtonClick(data) {
+    if (data.config.showDialog) {
+      if (data.config.dependantKey) {
+        if (data.config.dependantKey.value === data.config.dependantKey.checkValue) {
+          this.dataShare.showDialogBox({
+            icon: "icon2-warning",
+            title: data.config.buttonText,
+            message: data.config.showDialog,
+            actions: [
+              {
+                text: "Cancel",
+                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+                onClick: () => {
+                  this.dataShare.closeDialogBox();
+                }
+              }, {
+                text: data.config.buttonActionText,
+                class: "btn btn-primary sbh-14 btn-lg",
+                onClick: () => {
+                  this.handleButtonAPI(data.config.buttonFunc);
+                }
+              }
+            ]
+          });
+        } else {
+          this.utilService.setToast("The Lead has to be closed for the I/O Number to be generated.", "error");
+        }
+      }
+    }
+  }
+
+  handleButtonAPI(buttonFunc) {
+    this.service[buttonFunc](this.entityId)
+      .subscribe(
+        result => {
+          this.dataShare.setCommonMetaReload(true);
+        },
+        (error: any) => {
+          this.utilService.setToast(error.error, "error");
+        },
+        () => {
+          this.dataShare.closeDialogBox();
+        }
+      )
+  }
+
+  expandView(event?: any) {
+    this.isExpanded = !this.isExpanded;
+    if (this.metaDataConfig.isDetailPage) {
+      let columnCount = 4;
+      if (this.isExpanded) {
+        columnCount = Math.ceil(this.data_dict.length / this.itemsInOneFlow);
+        this.maxWidth = 54 + ((columnCount - 4) * 13.5) + '%';
+        this.minWidth = 54 + ((columnCount - 4) * 13.5) + '%';
+
+      } else {
+        this.maxWidth = '54%';
+        this.minWidth = '54%';
+      }
+      this.detailPageGridItemWidth = 'calc((100%/' + columnCount + ') - 2px)';
+    }
+    this.metaDataConfig.mixPanelExpanded = this.isExpanded;
+    this.expandEvent.emit(this.isExpanded);
+    this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
+  }
+
+  getMetaData() {
+    this.startTime = new Date().getTime();
+    this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params).subscribe(res => {
+      this.data = res;
+      [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
+      this.setData()
+      this.endTime = new Date().getTime();
+      this.mixpanelWidgetEvent('Metadata');
+    })
+  }
+
+  setMetaGridMode() {
+    if (this.metaDataConfig?.isDetailPage) {
+      this.gridContainerClass = 'dark detailPage d-flex flex-column flex-wrap';
+      this.divItemClass = 'w-color';
+      this.maxMetaCount = 12;
+      this.itemsInOneFlow = this.metaDataConfig.templateRows;
+      this.renderBy = 'rows';
+      this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
+
+    } else {
+      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 })
+      this.metaDataConfig.mode = this.metaDataConfig.mode || 'light';
+      this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
+      this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
+      this.divItemClass = (this.metaDataConfig.mode == 'light' ? 'd-color' : 'w-color');
+      this.maxMetaCount = 6;
+      this.itemsInOneFlow = this.metaDataConfig.templateColumns;
+      this.renderBy = 'columns';
+    }
+  }
+
+  toggleApprovalPane(event, data) {
+    if(data?.config?.page) {
+      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.entityId, 'page': data.config.page , 'tab': 'approvalPane'});
+    }
+  }
+
+  mixpanelWidgetEvent(title) {
+    this.mixpanelService.widgetUpdated(title, this.metaDataConfig.mixPanelExpanded, this.startTime, this.endTime);
+  }
+
+  ngOnDestroy() {
+    this.metaReloadSubscription.unsubscribe();
   }
 }

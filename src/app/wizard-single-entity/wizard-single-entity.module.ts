@@ -7,7 +7,7 @@ import { NgxFileDropModule } from 'ngx-file-drop';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { SingleEntityDeliveryDetailsFormComponent } from './single-entity-delivery-details-form/single-entity-delivery-details-form.component';
 import { SingleEntityTargetingComponent } from './single-entity-targeting/single-entity-targeting.component';
-import { WizardModule } from '../wizard-module/wizard-module.module';
+
 @NgModule({
   declarations: [
     WizardMainComponent, 
@@ -19,9 +19,8 @@ import { WizardModule } from '../wizard-module/wizard-module.module';
     SharedModuleModule,
     ModalModule.forRoot(),
     NgxFileDropModule,
-    CoreModule,
-    WizardModule
+    CoreModule
   ],
-  exports: [],
+  exports: [SingleEntityTargetingComponent],
 })
 export class WizardSingleEntityModule { }

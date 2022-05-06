@@ -100,3 +100,9 @@ ul {
 .preset-dropdown {
   border: 1px solid $primary-blue;
 }
+
+.simulation-border {
+  border-left : 1px solid $section-border;
+  border-top-left-radius: none !important;
+  border-bottom-left-radius: none !important;
+}

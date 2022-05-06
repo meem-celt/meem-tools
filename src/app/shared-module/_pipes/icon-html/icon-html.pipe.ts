@@ -45,6 +45,7 @@ export class IconHtmlPipe implements PipeTransform {
         break;
 
       case "LineItem":
+      case "Line Item":
       case "icon2-line-item":
         html = `
         <span class="icon2-line-item ${customClasses ? customClasses : ''}"></span>
@@ -64,16 +65,68 @@ export class IconHtmlPipe implements PipeTransform {
         break;
 
       case "Agency":
+      case "Master Agency":
         html = `
             <span class="icon2-agency  ${customClasses ? customClasses : ''}"></span>
             `
         break;
-        
-      case "icon2-leads":
+      
+      case "Queued":
+      case "queued":
+      case "QUEUED":    
         html = `
-            <span class="icon2-leads  ${customClasses ? customClasses : ''}"></span>
+            <span class="icon3-pending-in-queue ${customClasses ? customClasses : ''}"></span>
             `
         break;
+        
+      case "Failed":
+      case "failed":
+      case "FAILED":          
+        html = `
+            <span class="icon3-rejected  ${customClasses ? customClasses : ''}"></span>
+            `
+        break;
+
+      case "Ready":
+      case "ready":
+      case "READY":  
+        html = `
+        <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
+            `
+        break;  
+
+      case "Success":
+      case "success":
+      case "SUCCESS":  
+        html = `
+        <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
+            `
+        break;  
+        
+      case "Inventory Available":
+      case "Goal Available": 
+        html = `
+            <span class="icon2-ready" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span></span>
+            `
+        break; 
+        
+          
+      case "Inventory Not Available":
+      case "Goal Not Available":
+        html = `
+        <span class="icon2-failed" style="font-size: 14px; ${customClasses ? customClasses : ''}"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>
+            `
+        break;       
+        
+
+      case "lead":
+      case "icon2-leads":
+      case "Brief":
+      case "I/O":
+          html = `
+              <span class="icon2-leads  ${customClasses ? customClasses : ''}"></span>
+              `
+          break;
 
       case "icon2-campaign":
         html = `
