@@ -308,6 +308,20 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     }
   }
 
+  resetFormData(wizard, wizardProcessed, lookUpKey, change, serverValue) {
+    const serverMapping = this.currentFormConfig?.meta?.['checkForChangeInServer']?.['serverMapping'] ? this.currentFormConfig.meta['checkForChangeInServer']['serverMapping'] : {};
+    wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
+    wizard['server'] = { "name": serverMapping[serverValue] };
+    wizardProcessed['server'] = serverMapping[serverValue];
+    wizard['targetingJSON'] = wizardProcessed['targetingJSON'] = {};
+    this.simulationDetailsData = wizard;
+    this.dataManagedExternal = true;
+    let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
+    this.targetingInfo.emit(targetingInfo);
+    this.setSessionStorage(wizard, wizardProcessed);
+    this.dataShare.toggleSimulationTargetingData({});
+  }
+
   outputFormListener(event) {
     if (this.currentFormConfig && this.currentFormConfig.meta && this.currentFormConfig.meta['setValueBasedOnKeysValue']) {
       const lookUpKeys = this.currentFormConfig.meta['setValueBasedOnKeysValue']['lookUpKeys'];
@@ -398,8 +412,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                   if (change && change[0] && change[0]['id'] && Object.keys(change[0]).length === 2) {
                     this.disableKeysOnUpdate(event);
                   } else {
-                    if(change && change[0] === null && !this.id) {
-                     this.enableClickOnTargeting.emit(false);
+                    if (change && change[0] === null && !this.id) {
+                      this.enableClickOnTargeting.emit(false);
                     }
                   }
                 }
@@ -425,7 +439,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         });
         if (event && isListnerFormValid) {
           this.changeDimensionListnerSubscriber = combineLatest(lookUpkeysChangeListner)
-            .pipe(debounceTime(500))
+            .pipe(debounceTime(100))
             .subscribe(async (change) => {
               if (change) {
                 let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
@@ -433,18 +447,18 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (change && change[0] && (wizardProcessed[lookUpKey] !== change[0]) && this.currentFormConfig?.meta) {
-                  wizard = wizardProcessed = {};
+                  let resetFields = this.currentFormConfig.meta['checkForChangeInValue']['resetFields'];
+                  if (resetFields) {
+                    resetFields.forEach(async field => {
+                      if (wizard?.[field] && wizardProcessed?.[field]) {
+                        await delete wizard[field];
+                        await delete wizardProcessed[field];
+                      }
+                    });
+                  }
                   const serverKey = this.currentFormConfig.meta['checkForChangeInValue']['serverKey'];
-                  wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
-                  wizard[serverKey] = wizardProcessed[serverKey] = this.currentFormConfig.meta['checkForChangeInValue']['defaultAdServer'];
-                  wizard['server'] = { "name": this.currentFormConfig.meta['checkForChangeInValue']['defaultTargetingServer'] };
-                  wizardProcessed['server'] = this.currentFormConfig.meta['checkForChangeInValue']['defaultTargetingServer'];
-                  this.simulationDetailsData = wizard;
-                  this.dataManagedExternal = true;
-                  let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
-                  this.targetingInfo.emit(targetingInfo);
-                  this.setSessionStorage(wizard, wizardProcessed);
-                  this.dataShare.toggleSimulationTargetingData({});
+                  wizard[serverKey] = wizardProcessed[serverKey] = wizardProcessed[serverKey];
+                  this.resetFormData(wizard, wizardProcessed, lookUpKey, change, wizardProcessed[serverKey]);
                 }
               }
             });
@@ -468,7 +482,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         });
         if (event && isListnerFormValid) {
           this.changeServerListnerSubscriber = this.changeDimensionListnerSubscriber = combineLatest(lookUpkeysChangeListner)
-            .pipe(debounceTime(500))
+            .pipe(debounceTime(100))
             .subscribe(async (change) => {
               if (change) {
                 let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
@@ -476,29 +490,14 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (change && change[0] && (wizardProcessed && wizardProcessed[lookUpKey] !== change[0])) {
-                  let resetFields = this.currentFormConfig.meta['checkForChangeInServer']['resetFields'];
-                  let retainDataKey = this.currentFormConfig.meta['checkForChangeInServer']['retainDataKeys'];
-                  if(resetFields) {
-                    resetFields.map(field => {
-                      if (event && event.controls && event.controls[field]) { 
-                        event.controls[field].enable(); 
-                        event.controls[field].reset(); 
-                      }
-                    });
-                  }
-                  if(retainDataKey) {
-                    wizard[retainDataKey] = wizardProcessed[retainDataKey] = event && event.controls && event.controls[retainDataKey] ? event.controls[retainDataKey].value : event.controls[retainDataKey].value;
-                  }
-                  const serverMapping = this.currentFormConfig.meta['checkForChangeInServer']['serverMapping'];
+                  wizard = wizardProcessed = {};
                   wizard[lookUpKey] = wizardProcessed[lookUpKey] = change[0];
-                  wizard['server'] = { "name": serverMapping[wizard[lookUpKey]] };
-                  wizardProcessed['server'] = serverMapping[wizard[lookUpKey]];
-                  this.simulationDetailsData = wizard;
-                  this.dataManagedExternal = true;
-                  let targetingInfo = { 'targetingData': {}, 'targetingProcessedData': {} };
-                  this.targetingInfo.emit(targetingInfo);
-                  this.setSessionStorage(wizard, wizardProcessed);
-                  this.dataShare.toggleSimulationTargetingData({});
+                  const dimensionKey = this.currentFormConfig?.meta?.['checkForChangeInServer']?.['dimensionKey'] ? this.currentFormConfig.meta['checkForChangeInServer']['dimensionKey'] : '';
+                  const defaultDimensionMapping = this.currentFormConfig?.meta?.['checkForChangeInServer']?.['defaultDimension'] ? this.currentFormConfig.meta['checkForChangeInServer']['defaultDimension'] : {};
+                  if (defaultDimensionMapping && dimensionKey && wizard?.[lookUpKey]) {
+                    wizard[dimensionKey] = wizardProcessed[dimensionKey] = defaultDimensionMapping[wizard[lookUpKey]];
+                  }
+                  this.resetFormData(wizard, wizardProcessed, lookUpKey, change, wizard[lookUpKey]);
                 }
               }
             });
