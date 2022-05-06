@@ -45,9 +45,10 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
       if (this.currentTab.meta && this.currentTab.meta['legendsParams']) {
         this.passedParams = this.currentTab.meta['legendsParams'];
       }
-      if(this.currentTab.meta && this.currentTab.meta['showWarning']) {
-        if(this.currentTab.meta['showWarning']['text']) {
-          this.warning = this.currentTab.meta['showWarning']['text'];
+      if (this.currentTab.meta && this.currentTab.meta['showWarning'] && this.externalData) {
+        if (this.currentTab.meta['showWarning']['text'] && this.currentTab.meta['showWarning']['lookUpKey']) {
+          const server = this.externalData[this.currentTab.meta['showWarning']['lookUpKey']] ? this.externalData[this.currentTab.meta['showWarning']['lookUpKey']] : '';
+          this.warning = this.currentTab.meta['showWarning']['text'][server] ? this.currentTab.meta['showWarning']['text'][server] : '';
         }
       }
 
