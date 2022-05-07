@@ -69,7 +69,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
   Utility = Utility;
-
+  paneData: any;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -97,6 +97,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -108,6 +109,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -122,6 +124,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
            this.leadClickId = result['id'];
            this.leadClickName = result['name'];
            this.summaryPaneTab = result['tab'];
+           this.paneData = { 'permission': result['permission'] };
            if (result['isOpened']) {
              document.querySelector("body").style.overflow = "hidden";
            } else {

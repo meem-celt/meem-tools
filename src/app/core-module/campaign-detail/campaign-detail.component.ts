@@ -45,7 +45,7 @@ export class CampaignDetailComponent implements OnInit {
         isDetailPage: true,
         mixPanelExpanded: false
     };
-
+    paneData: any;
     dataSubscription: any;
 
     // Mixpanel
@@ -62,6 +62,7 @@ export class CampaignDetailComponent implements OnInit {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
                 this.goalClickId = result['id'];
+                this.paneData = { 'permission': result['permission'] };
                 if (result['isOpened']) {
                     document.querySelector("body").style.overflow = "hidden";
                 } else {

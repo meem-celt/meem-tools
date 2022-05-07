@@ -15,7 +15,7 @@
             <ng-container *ngFor="let option of dropDownOptions">
                     <div class="dropdown-options px-3 py-2 cursor" (click)="dropDownOptionChange(option)" 
                         [ngClass]="[option.display_name?'dropdown-with-subtext':'',selectedOption && selectedOption == option.label?'text-primary':'']">{{ option.label }}
-                        <span class="t-8 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
+                        <span class="t-10 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
                     </div>
             </ng-container>
         </div>

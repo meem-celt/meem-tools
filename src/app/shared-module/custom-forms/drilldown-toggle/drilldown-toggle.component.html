@@ -10,7 +10,7 @@
         <ng-container *ngFor="let option of dropdownOptions">
             <li role="menuitem">
                 <a class="dropdown-item t-12 py-2" [ngClass]="[defaultOption['label']==option.label?'text-primary':'']" (click)="handleOptionChange(option)">{{ option.label }}
-                    <span class="t-8 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
+                    <span class="t-10 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
                 </a>
             </li>
         </ng-container>

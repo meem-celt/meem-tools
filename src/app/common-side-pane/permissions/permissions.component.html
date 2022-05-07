@@ -41,7 +41,7 @@
             <button type="button" (click)="submitVal()" class="btn btn-primary btn-md sbh-14"> Save </button>
         </div>
     </div>
-    <div [ngClass]="inheritedData && directData ? 'permission-dt overflow-y-auto' : '' ">
+    <div [ngClass]="inheritedData && directData ? permission=='admin' ? 'permission-dt overflow-y-auto' : 'permission-dt-view overflow-y-auto' : ''">
         <div class="ml-4 mr-4" *ngIf="loaded && directData" id="tabs">
             <div class="sbh-10 mt-2 text-uppercase ts6 sg-color px-0">
                 Existing user and groups

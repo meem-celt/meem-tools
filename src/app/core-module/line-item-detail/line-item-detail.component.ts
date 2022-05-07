@@ -56,7 +56,7 @@ export class LineItemDetailComponent implements OnInit {
     isDetailPage: true,
     mixPanelExpanded: false
   };
-
+  paneData: any;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -95,6 +95,7 @@ export class LineItemDetailComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {

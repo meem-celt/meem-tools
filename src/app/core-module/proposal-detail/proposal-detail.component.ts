@@ -38,7 +38,7 @@ export class ProposalDetailComponent implements OnInit {
     goalPaneToggle = false;
 
     editButtonToggle = false;
-
+    paneData: any;
     dataSubscription: any;
     Utility = Utility;
     metaDataConfig = {
@@ -58,6 +58,7 @@ export class ProposalDetailComponent implements OnInit {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
                 this.goalClickId = result['id'];
+                this.paneData = { 'permission': result['permission'] };
                 if (result['isOpened']) {
                   document.querySelector("body").style.overflow = "hidden";
                 } else {

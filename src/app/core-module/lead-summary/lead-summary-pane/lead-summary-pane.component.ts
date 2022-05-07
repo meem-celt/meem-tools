@@ -14,13 +14,14 @@ export class LeadSummaryPaneComponent implements OnInit {
   @Input() leadId;
   @Input() paneTab;
   @Input() isPackage = false;
+  @Input() data: any;
   contextName = 'Lead';
   tab = 'leadSummary';
   loaded = false;
   isApprovalTab = false;
   showLeadSummary: boolean = true;
   editConfig: {};
-
+  permission: string;
   constructor(private dataShare: DataShareService,
     private router: Router,
     private service: ApiService, 
@@ -46,6 +47,9 @@ export class LeadSummaryPaneComponent implements OnInit {
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.paneTab && changes.paneTab.currentValue !== undefined) {
       this.tab = changes.paneTab.currentValue;
+    }
+    if(changes?.data?.currentValue?.permission){
+      this.permission = changes.data.currentValue.permission;
     }
     if (changes && changes.leadId && changes.leadId.currentValue !== undefined) {
       this.service.getApprovalStatusByLead(changes.leadId.currentValue).subscribe(res => {
