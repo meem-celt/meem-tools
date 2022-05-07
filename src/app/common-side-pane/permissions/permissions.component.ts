@@ -40,8 +40,7 @@ export class PermissionsComponent implements OnInit {
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
-    private textFilter: FilterPipe,
-    private dataShare: DataShareService) { }
+    private textFilter: FilterPipe) { }
 
   ngOnInit() {
     if (this.data) {

@@ -1133,7 +1133,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             if (event.row[this.rowAction.id_selector]) {
               this.dataShare.toggleEditPaneFromDTState({
                 'id': event.row[this.rowAction.id_selector],
-                'key': this.rowAction.key, 'isOpened': true
+                'key': this.rowAction.key, 'isOpened': true,
+                'permission': event.row['current_user_permission']
               });
             }
             break;

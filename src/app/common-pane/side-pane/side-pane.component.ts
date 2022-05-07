@@ -24,6 +24,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   @Input() parentEntityId;
   @Input() isConfigDisabled: Boolean;
   @Input() errorMessage;
+  @Input() externalPermission: string;
   title: string = "";
   subTitle;
   initialLoad = false;
