@@ -60,7 +60,6 @@ import { EditButtonComponent } from './top-header/edit-button/edit-button.compon
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { FooterComponent } from './footer/footer.component';
 import { CoreModule } from './core-module/core.module';
-import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
@@ -110,7 +109,6 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     AngularFireModule.initializeApp(environment.firebase),
     CommonPaneModule,
     CoreModule,
-    WizardSingleEntityModule,
     LoaderModule,
     SimulationModule,
     CommonSidePaneModule,
