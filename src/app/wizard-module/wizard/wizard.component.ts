@@ -55,6 +55,7 @@ export class WizardComponent implements OnInit {
   initialValue: any;
   populated = false;
   modalSubscription: Subscription;
+  wizardRedirectionURL: string;
   
   // Mixpanel
   activityStartTime = 0;
@@ -80,20 +81,6 @@ export class WizardComponent implements OnInit {
     });
     document.querySelector("body").style.overflow = "hidden";
     this.getTabs(this.name);
-    if (this.id) {
-      // this.getCaptionDetails();
-      this.service.getTargetingTabLineItemDetails(this.id).subscribe(result => {
-        if (sessionStorage.getItem('wizard')) {
-          let data = JSON.parse(sessionStorage.getItem('wizard'));
-          data = Object.assign(data, { 'targetingJSON': result.lineItemDetails });
-          sessionStorage.setItem('wizard', JSON.stringify(data));
-        } else {
-          let data = { 'targetingJSON': result.lineItemDetails };
-          sessionStorage.setItem('wizard', JSON.stringify(data));
-        }
-        // this.cdr.detectChanges();
-      });
-    }
     this.activityStartTime = new Date().getTime();
   }
 
@@ -118,6 +105,7 @@ export class WizardComponent implements OnInit {
         this.wizardTabs = result[0].tab;
         this.wizardTitle = result[0]['title'];
         this.activeTab = this.wizardTabs[this.activeTabIndex];
+        this.wizardRedirectionURL = result[0].redirectionURL;
         this.setWizardData();
       }
     });
@@ -156,6 +144,7 @@ export class WizardComponent implements OnInit {
         }
         this.updateData(result);
       });
+      // this.getCaptionDetails();
     } else {
       this.updateData({});
     }
@@ -165,6 +154,7 @@ export class WizardComponent implements OnInit {
     sessionStorage.setItem("wizard", JSON.stringify(result));
     sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
     this.validations = Array(this.wizardTabs.length).fill(!!this.id);
+    this.setSummaryData();
     this.loaded = true;
     // this.cdr.detectChanges();
     this.initialValue = this.metaDataService.initializeMetadataHandler(this.initialValue, this.activeTab, this.populated, this.id);
@@ -226,88 +216,10 @@ export class WizardComponent implements OnInit {
 
   saveWizardItem() {
     this.isProcessing = true;
-    let createAnother = this.createAnother;
     this.dataShare.setLoaderState({ loading: true });
-
-    setTimeout(() => {
-      let formatted_data = this.wizardService.toFormSubmitValue(this.id && !this.duplicateData);
-      if (!this.id || (this.id && this.duplicateData)) {
-        this.service.createLineItem(formatted_data).subscribe(result => {
-          if (result) {
-            this.updateTargeting(result.id, result.targeting_id, createAnother, 'NA');
-          }
-        }, error => {
-          this.updateTargeting('', '', createAnother, error.toString());
-        });
-      } else {
-        this.service.updateLineItem(formatted_data, this.id).subscribe(result => {
-          if (result) {
-            this.updateTargeting(this.id.toString(), result.targeting_id, createAnother, 'NA');
-          }
-        }, error => {
-          this.updateTargeting(this.id.toString(), '', createAnother, error.toString());
-        });
-      }
-      this.dataShare.setRateCardJourney({});
-    }, 500);
-  }
-
-  async updateTargeting(id: string, targeting_id: string, createAnother: boolean, error: string) {
-    let title: string;
-    if (this.wizardTitle.includes('Create')) {
-      title = this.wizardTitle.replace('Create ', '').toLowerCase();
-    } else if (this.wizardTitle.includes('Edit')) {
-      title = this.wizardTitle.replace('Edit ', '').toLowerCase();
-    } else {
-      title = this.wizardTitle.replace('Duplicate ', '').toLowerCase();
-    }
-    title = title.charAt(0).toUpperCase() + title.slice(1);
-    this.mixpanelWidgetEvent(targeting_id ? true : false, error, id);
-    let successMessage = `${title} created successfully`;
-    let errorMessage = `${title} could not be created`;
-
-    if (this.duplicateData) {
-      successMessage = `${title} duplicated successfully`;
-      errorMessage = `${title} could not be duplicated`;
-    } else if (this.id) {
-      successMessage = `${title} updated successfully`;
-      errorMessage = `${title} could not be updated`;
-    }
-
-    if (targeting_id) {
-      let data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-
-      if (data['targetingJSON']) {
-        await this.service.patchLineItem(targeting_id, data['targetingJSON']).toPromise();
-        this.utilService.setToast(successMessage, 'success');
-        this.dataShare.setLoaderState({ loading: false });
-
-        if (createAnother) {
-          // this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': this.pageName, 'title': this.wizardTitle, 'createAnother': true, 'customDisplayData': false });
-        } else {
-          let activeUrl: string, urlId: string;
-          [activeUrl, urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-
-          if (!this.tabConfig.redirectionURL || (this.tabConfig.metaData && this.tabConfig.metaData.nonRedirectionRoutes 
-            && this.tabConfig.metaData.nonRedirectionRoutes.includes(activeUrl)) || (this.id && !this.duplicateData)) {
-            this.dataShare.setReloadtargeting(true);
-            this.dataShare.toggleReloadDatatable(true);
-            this.dataShare.toggleReloadTabCount(true);
-            this.dataShare.setPageReload(true);
-          } else if (this.tabConfig.redirectionURL) {
-            this.router.navigateByUrl(this.tabConfig.redirectionURL + id);
-          }
-
-          this.ngOnDestroy();
-        }
-      } else {
-        this.ngOnDestroy();
-      }
-    } else {
-      this.utilService.setToast(errorMessage, 'error');
-      this.dataShare.setLoaderState({ loading: false });
-      this.ngOnDestroy();
-    }
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, this.createAnother, this.ngOnDestroy);
+    this.createAnother = false;
+    this.dataShare.setRateCardJourney({});
   }
 
   setSummaryData() {
