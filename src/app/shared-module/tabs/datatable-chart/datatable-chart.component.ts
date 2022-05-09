@@ -41,7 +41,7 @@ export class DatatableChartComponent implements OnInit {
   }
 
   goToSimulationPage() {
-    this.router.navigate(['/simulation']);
+    
   }
 
   setLoader(isLoading = false) {
@@ -53,6 +53,7 @@ export class DatatableChartComponent implements OnInit {
     this.apiService.cancelSimulationForecast(this.pageId).subscribe(res => {
       if (res) {
         this.setLoader();
+        this.router.navigate(['/simulation']);
       }
     }, err => {
       this.setLoader();
