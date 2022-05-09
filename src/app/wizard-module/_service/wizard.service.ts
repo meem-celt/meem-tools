@@ -1,11 +1,11 @@
 import { Injectable } from '@angular/core';
-import { format } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Injectable()
 export class WizardService {
@@ -23,9 +23,9 @@ export class WizardService {
 
     constructor(private dataShare: DataShareService, private service: ApiService,
         private mixpanelService: MixpanelService, private utilService: UtilsService,
-        private router: Router) { }
+        private router: Router, private formUtilService: FormUtilService) { }
 
-    async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, wizardRedirectionURL: string, createAnother: boolean, ngOnDestroy: any) {
+    async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, wizardRedirectionURL: string, createAnother: any, ngOnDestroy: any) {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
         this.wizardRedirectionURL = wizardRedirectionURL;
@@ -241,9 +241,10 @@ export class WizardService {
                 setTimeout(() => {
                     this.utilService.setToast(successMessage, 'success');
                 }, 500);
+                this.ngOnDestroy();
+                this.formUtilService.setCreateEntityForm(this.createAnother, false, {}, {});
             } else {
                 setTimeout(() => {
-                    this.dataShare.setPageReload(true);
                     this.utilService.setToast(successMessage, 'success');
                 }, 500);
                 let activeUrl: string, urlId: string;
@@ -254,11 +255,10 @@ export class WizardService {
                     this.dataShare.toggleReloadDatatable(true);
                     this.dataShare.toggleReloadTabCount(true);
                     this.dataShare.setPageReload(true);
-                  } else if (this.wizardData.redirectionURL) {
-                    this.router.navigateByUrl(this.wizardData.redirectionURL + id);
-                  }
-                this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
-                this.ngOnDestroy();
+                } else if (this.wizardData.redirectionURL) {
+                    this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
+                    this.ngOnDestroy();
+                }
             }
         } else {
             this.utilService.setToast(errorMessage, 'error');

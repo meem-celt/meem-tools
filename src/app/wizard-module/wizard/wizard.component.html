@@ -55,7 +55,7 @@
                                     Next
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
-                                <button *ngIf="!showSummary" [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(activeTabIndex + 1)" class="btn link-btn ml-3"
+                                <button *ngIf="!showSummary" [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(activeTabIndex + 1)" class="btn wizard-btn ml-3"
                                     [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
                             </div>
                         </div>
@@ -89,8 +89,8 @@
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
                             <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(activeTabIndex + 1)" class="btn btn-primary"
                                 [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
-                            <!-- <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="createAnother = true; handleTabChanged(activeTabIndex + 1)" class="btn link-btn"
-                                [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button> -->
+                            <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="createAnother = true; handleTabChanged(activeTabIndex + 1)" class="btn link-btn"
+                                [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
                         </div>
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -13,7 +13,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   selector: 'app-common-form',
   templateUrl: './common-form.component.html'
 })
-export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
+export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() values = new EventEmitter<any>();
   @Output() processedValues = new EventEmitter<any>();
   @Output() outputFormGroup = new EventEmitter<FormGroup>();
@@ -57,10 +57,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService, private cdr: ChangeDetectorRef, private util: UtilsService) { }
-
-  ngOnInit() {
-    this.form = this.fieldCS.toFormGroup([]);
-  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue) {
