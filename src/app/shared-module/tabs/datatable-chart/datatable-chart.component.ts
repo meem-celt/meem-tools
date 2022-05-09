@@ -49,6 +49,28 @@ export class DatatableChartComponent implements OnInit {
   }
 
   cancelSimulationForecast() {
+    this.dataShare.showDialogBox({
+      icon: 'icon2-warning',
+      title: 'Discard',
+      message: 'Are you sure you want to cancel simulation?',
+      actions: [
+        {
+          text: 'Cancel',
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => { }
+        }, {
+          text: 'Yes',
+          class: "btn btn-primary sbh-14 btn-lg",
+          closeable: true,
+          onClick: () => {
+            this.cancelSimulation();
+          }
+        }
+      ]
+    });
+  }
+
+  cancelSimulation() {
     this.setLoader(true);
     this.apiService.cancelSimulationForecast(this.pageId).subscribe(res => {
       if (res) {
