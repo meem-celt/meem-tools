@@ -106,7 +106,7 @@ export class TopHalfActionComponent implements OnInit {
   }
 
   permissions(options) {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'formName': options.formName, 'expandSidePane': true, 'data': this.currentPageDetails.data  });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'formName': options.formName, 'expandSidePane': true, 'data': this.currentPageDetails.data, 'permission':this.permission });
   }
 
   reattribute(options) {
