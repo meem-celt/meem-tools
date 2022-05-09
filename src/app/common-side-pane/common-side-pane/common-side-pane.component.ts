@@ -1,6 +1,8 @@
 import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 
 @Component({
@@ -23,7 +25,8 @@ export class CommonSidePaneComponent implements OnInit {
 
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
-    private cdr: ChangeDetectorRef) { }
+    private cdr: ChangeDetectorRef,
+    private formUtilService: FormUtilService) { }
 
   ngOnInit(): void {
     if (this.paneData) {
@@ -38,6 +41,30 @@ export class CommonSidePaneComponent implements OnInit {
       return 'leadDetail';
     } else if (entryLevel == 'Campaign') {
       return 'campaignDetail';
+    }
+  }
+
+  async toggleEdit(config) {
+    if (!this.isDisabled) {
+      this.isDisabled = true;
+      if (config && config.type) {
+        let editData = {
+          id: this.id,
+          key: config.key
+        };
+        this.formUtilService.setCreateEntityForm(config, true, editData, {});
+      }
+
+      setTimeout(() => {
+        this.isDisabled = false;
+      }, 2000);
+    }
+  }
+
+  openEditPane($event?: any) {
+    this.close();
+    if ($event) {
+      this.toggleEdit($event)
     }
   }
 

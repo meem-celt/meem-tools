@@ -88,18 +88,6 @@ export class TicketsComponent implements OnInit {
   ) {
     this.dataShare.toggleEditPencilTopHeaderState(false);
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
-
-    this.dataShare.getTicketsPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.ticketPaneToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
   }
 
   getUserId() {
@@ -110,7 +98,6 @@ export class TicketsComponent implements OnInit {
 
   openEditPane() {
     let id = this.ticketClickId;
-    this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
     this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, id: id, 'key': 'editTicket' });
   }
 

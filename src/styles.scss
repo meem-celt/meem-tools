@@ -3179,10 +3179,9 @@ td > .btn-default {
 	max-width: 720px !important;
 }
 
-.creatives-modal-width {
-	max-width: 1280px;
-	margin-right: 68px !important;
-	margin-left: 68px !important;
+.creatives-modal-width, .bulk-edit-modal-width {
+	width: 84%;
+	max-width: none;
 }
 
 .creatives-repository-modal-width {
@@ -3204,6 +3203,27 @@ td > .btn-default {
 
 .modal-open .modal {
 	overflow-y: hidden;
+}
+
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+
+        &::after {
+            content: "";
+            position: relative;
+            left: -4%;
+            bottom: -7px;
+            height: 2px;
+            width: 110%;
+            border-radius: 1px;
+            background-color: $primary-blue;
+        }
+    }
 }
 
 .w-slider-dot {
