@@ -157,7 +157,7 @@ export class GoalDetailComponent implements OnInit {
             'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,'widgetStatus' : this.goalDetails.leadData.widget_data,
             'filterKey': 'lineItem__campaignadtarget'
           });
-          (this.goalDetails?.current_user_permission) ? this.dataShare.setPermission(this.goalDetails.current_user_permission) : '';
+          (this.leadData?.current_user_permission) ? this.dataShare.setPermission(this.leadData.current_user_permission) : '';
         }, 300);
       }
     });
