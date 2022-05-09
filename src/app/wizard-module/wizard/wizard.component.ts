@@ -56,6 +56,7 @@ export class WizardComponent implements OnInit {
   populated = false;
   modalSubscription: Subscription;
   wizardRedirectionURL: string;
+  targetingType: string;
   
   // Mixpanel
   activityStartTime = 0;
@@ -106,6 +107,7 @@ export class WizardComponent implements OnInit {
         this.wizardTitle = result[0]['title'];
         this.activeTab = this.wizardTabs[this.activeTabIndex];
         this.wizardRedirectionURL = result[0].redirectionURL;
+        this.targetingType = result[0]?.meta?.type ? result[0]['meta']['type'] : '';
         this.setWizardData();
       }
     });

@@ -19,13 +19,11 @@ export class WizardRateDetailsComponent implements OnInit {
   @Input() duplicateData: boolean;
   @Input() loaderPosition: number;
   fields: any[] = [];
-  params = '?fields=rateCard,rate,originalRate,quantity,value,original_value,rateJourney,billable_metric,customDuration';
   form: FormGroup;
   expandAll: boolean = false;
   collapseAll: boolean = false;
   setPrependColor: boolean = false;
   rateCardSubscription: Subscription;
-  formSubscription: Subscription;
   selectedRateCardId = null;
   selectedRateCard: any;
   selectedRateCardJourney = {};
@@ -106,13 +104,6 @@ export class WizardRateDetailsComponent implements OnInit {
     });
   }
 
-  // setDisabledInputs() {
-  //   let disabledInputs = ['rateCard', 'originalRate', 'original_value', 'value', 'journey'];
-  //   disabledInputs.forEach(input => {
-  //     this.form.get(input).disable();
-  //   });
-  // }
-
   searchRateCard(ev) {
     this.searchString = ev.target.value;
   }
@@ -142,17 +133,11 @@ export class WizardRateDetailsComponent implements OnInit {
       }
     });
 
-    if (this.id) {
-      this.service.getLineItem(this.id, this.params).subscribe(result => {
-        this.externalData = result;
-        this.selectedRateCardJourney = result['rateJourney'];
-        this.selectedRateCardId = result['rateCard'];
-        this.setFormValues();
-        // if (result['customDuration']) {
-        //   this.customDuration = result['customDuration'];
-        // }
-      });
-    } else {
+    let wizardData = JSON.parse(sessionStorage.getItem('wizard'));
+
+    if (wizardData?.rateJourney && wizardData?.rateCard) {
+      this.selectedRateCardJourney = wizardData.rateJourney;
+      this.selectedRateCardId = wizardData.rateCard;
       this.setFormValues();
     }
   }
@@ -198,6 +183,7 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   formConfig(fields: any) {
+    this.fields = fields;
     if (fields?.meta?.decimalPlaces) {
       this.decimalPlaces = fields.meta['decimalPlaces'];
     }
@@ -205,6 +191,5 @@ export class WizardRateDetailsComponent implements OnInit {
 
   ngOnDestroy() {
     this.rateCardSubscription.unsubscribe();
-    this.formSubscription.unsubscribe();
   }
 }
