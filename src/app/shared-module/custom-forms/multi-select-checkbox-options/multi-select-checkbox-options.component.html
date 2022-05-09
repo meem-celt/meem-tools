@@ -10,7 +10,7 @@
     <div class="overflow-auto" [ngClass] = "isVerticalDisplay ? 'd-flex mx-2' : ''" [style.height.px]="isVerticalDisplay ? '30' : '150'">
       <div class="custom-control custom-checkbox mr-sm-2 dropdown-options mt-2 mb-2 d-flex flex-column" *ngFor="let opt of options" >
         <input type="checkbox" class="custom-control-input" [id]="opt.id" (change)="setValue(opt)" [checked]="isChecked(opt.id)">
-        <label class="custom-control-label" [for]="opt.id" [ngClass] = "isVerticalDisplay ? 'pt-1' : ''">{{opt.name}}</label>
+        <label class="custom-control-label" [for]="opt.id" [ngClass]="{'pt-1 line' : isVerticalDisplay,'line' : isVerticalDisplay && opt.name === 'All'}">{{opt.name}}</label>
       </div>
     </div>
   </div>
