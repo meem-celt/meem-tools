@@ -17,12 +17,19 @@ export class MultiSelectCheckboxOptionsComponent implements AfterViewInit {
   firstOption: Options;
   maxCheckAble: number;
   height: string = '';
+  isVerticalDisplay = false; 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit() {
     this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
     this.firstOption = this.fields.options;
+    if(this.fields.options.length === 0 && this.fields?.['metaData']?.['showAll']) {
+        this.firstOption = { id: 0, name: 'All' };
+    }
+    if(this.fields?.['metaData']?.['isVerticalDisplay']) {
+      this.isVerticalDisplay = true;
+    }
     this.maxCheckAble = this.fields.maxCheckable;
     this.getHeight();
     this.getData();

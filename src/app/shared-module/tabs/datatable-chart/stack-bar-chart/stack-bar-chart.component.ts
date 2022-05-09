@@ -25,6 +25,7 @@ export class StackBarChartComponent implements OnInit {
   @Input() pageId;
   @Input() externalData;
   @Output() public expandable = new EventEmitter<Boolean>();
+  @Output() public extraParamsForChartEvent = new EventEmitter<{}>();
   isExpandable = false;
   passedParams = {};
   maxCurrency: any;
@@ -136,6 +137,7 @@ export class StackBarChartComponent implements OnInit {
   diffInDateRange;
   resultArrived = false;
   toolTipMetricsDict = {};
+  extraParamsForChart = {};
 
   constructor(private apiService: ApiService,
     private utilsService: UtilsService,
@@ -183,13 +185,17 @@ export class StackBarChartComponent implements OnInit {
   getMetricData(startDateRange, endDateRange) {
     if (this.pageId && this.externalData) {
       if (this.passedParams && this.passedParams['url']) {
+        this.pageId = 185;
         this.resultArrived = false;
         this.initialLoad = true;
         this.metricsArr = this.passedParams['metrics']  ? this.passedParams['metrics'] : [];
         this.revenueGraphData.series = [];
         this.revenueGraphData.labels = [];
         this.revenueGraphLabels = [];
-        const params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        let params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        if(this.extraParamsForChart) {
+            params  = {...params,...this.extraParamsForChart};
+        }
         let dateRangeCount = (differenceInCalendarDays(new Date(endDateRange), new Date(startDateRange)) + 1);
         let dateRangeParam = {};
         if(this.passedParams['isDateRangeFilter'] && startDateRange && endDateRange) {
@@ -379,6 +385,14 @@ export class StackBarChartComponent implements OnInit {
     this.revenueGraphLabels = [];
     this.resultEmpty = true;
     this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
+  }
+
+  setExtraParamsForChart(params) {
+      if(params) {
+        this.extraParamsForChart = params;
+        this.initialLoad = true;
+        this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
+    }
   }
 
   ngOnDestroy() {

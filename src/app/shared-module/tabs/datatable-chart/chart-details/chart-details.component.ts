@@ -16,6 +16,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   @Input() externalData;
   @Input() expand: Boolean = false;
   @Output() public expandable = new EventEmitter<Boolean>();
+  @Output() public extraParamsForChartEvent = new EventEmitter<{}>();
   isExpandable: Boolean = false;
   extraKeyMapping;
   passedParams = {};
@@ -31,12 +32,20 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   private routeSub: Subscription;
   pageId;
   warning;
+  extraParamFormName;
+  currentFormConfig;
+  initialLoadExtraParam = false;
+  extraParamsForChart = {};
   constructor(private apiService: ApiService,
     private utilsService: UtilsService,
     private route: ActivatedRoute,) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.currentTab && changes.currentTab.currentValue !== undefined) {
+      if(this.currentTab?.meta?.['extraParamForm']?.['formName']) {
+          this.extraParamFormName = this.currentTab.meta['extraParamForm']['formName'];
+      }
+
       if (this.currentTab.meta && this.currentTab.meta['extraKeyMapping']) {
         this.extraKeyMapping = this.currentTab.meta['extraKeyMapping'];
         this.isExpandable = this.currentTab.meta['isExpandable'];
@@ -69,7 +78,10 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
   getMetricData() {
     if (this.externalData) {
       if (this.passedParams && this.passedParams['url']) {
-        const params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        let params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        if(this.extraParamsForChart) {
+           params  = {...params,...this.extraParamsForChart};
+        }
         this.apiService.getBaseURL(this.passedParams['url'] + this.pageId + '&' + this.apiService.toQueryParams(params)).subscribe(res => {
           this.initialLoad = true;
           if (res && res.results) {
@@ -145,6 +157,29 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
         return calculation >= 0 ? calculation.toFixed(0) : 0;
       } else {
         return '-';
+      }
+    }
+  }
+
+  outputFormListener(event) {
+    if (event?.controls && this.currentTab?.meta?.['extraParamForm']?.['checkForChangeInParam']) {
+      const lookUpKey = this.currentTab.meta['extraParamForm']['checkForChangeInParam']?.['lookUpKey'] ? this.currentTab.meta['extraParamForm']['checkForChangeInParam']?.['lookUpKey'] : '';
+      if (lookUpKey && event.controls[lookUpKey]) {
+        event.controls[lookUpKey].valueChanges.subscribe(value => {
+          if (value && value[0] && this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
+            const key = this.currentTab?.meta?.['extraParamForm']?.['paramKey'];
+            const paramType = this.currentTab?.meta?.['extraParamForm']?.['paramType'];
+            const defaultParamValue = this.currentTab?.meta?.['extraParamForm']?.['defaultParamValue'];
+            this.extraParamsForChart = {};
+            if (value[0].name === 'All' && defaultParamValue) {
+              this.extraParamsForChart[key] = defaultParamValue;
+            } else {
+              this.extraParamsForChart[key] = value.map(el => el[paramType]).join(",");
+            }
+            this.extraParamsForChartEvent.emit(this.extraParamsForChart);
+            this.getMetricData();
+          }
+        });
       }
     }
   }

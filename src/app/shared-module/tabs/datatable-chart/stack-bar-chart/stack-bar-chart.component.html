@@ -3,7 +3,8 @@
 <div class="white-background row rounded m-0" *ngIf="initialLoad">
     <div class="loadingAnim stack-bar-chart-wrapper">
         <app-chart-details [currentTab]="currentTab" [chartTab]="true" [externalData]="externalData"
-            class="simulation-wrapper" (expandable)="isExpandableEvent($event)" [expand]="isExpandable">
+            class="simulation-wrapper" (expandable)="isExpandableEvent($event)" [expand]="isExpandable"
+            (extraParamsForChartEvent)="setExtraParamsForChart($event);extraParamsForChartEvent.emit($event)">
         </app-chart-details>
         <hr>
         <div class="" *ngIf="!resultArrived" style="min-height: 600px;">

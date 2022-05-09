@@ -2,53 +2,67 @@
 </app-skelton-loader>
 <div id="chart-details" class="bw-color rounded-top" *ngIf="extraKeyMapping && initialLoad">
     <div class="d-flex flex-row">
-        <div class="d-flex flex-row bw-color rounded-top text-nowrap"
-            [ngClass]="chartTab ? 'simulation-wrapper-chart col-10' : 'simulation-wrapper-datatable col-12'">
-            <div class="d-flex flex-column pr-4" *ngFor="let data of extraKeyMapping">
-                <span class="sg-color sbh-10 ts6 text-uppercase"
-                    *ngIf="data && data.key && data.type !== 'labels'&& data.name">{{ data.name }}</span>
-                <span class="sg-color sbh-10 ts6 text-uppercase" *ngIf="data && data.key && data.type === 'labels' && data.name">
-                    <div class="d-flex flex-row">
-                        <span style="height: 10px;width: 10px;" class="mr-1" [style.background-color]="data.color"
-                            *ngIf="data.color"></span>
-                        <span> {{ data.name }} </span>
-                    </div>
-                </span>
-                <span *ngIf="data && data.key && data.type === 'status' && externalData && externalData[data.key]"
-                    class="d-color mt-1 t-12 fw-400">
-                    <div class="d-flex flex-row">
-                        <span [innerHTML]="externalData[data.key] | iconHtml : 'ic-20 d-color mr-2'"></span>
-                        <span class="ml-2">{{ externalData[data.key] }}</span>
-                    </div>
-                </span>
-                <span *ngIf="data && data.key && data.type === 'status' && externalData && !externalData[data.key]"
-                    class="d-color mt-1 t-12 fw-400">-</span>
-                <span *ngIf="data && data.key && data.type === 'multipleText'&& data.secondaryKey"
-                    class="d-color mt-1 t-12 fw-400">{{
-                    metricData[data.key] | number:'1.0':'en-US' }} / {{ metricData[data.secondaryKey] | number:'1.0':'en-US' }}</span>
-                <span *ngIf="data && data.key && data.type === 'percentage' && data.numKey && data.denKey"
-                    class="d-color mt-1 t-12 fw-400" [style.color]="getColor(metricData, data)">{{ getPercentageData(data) }}
-                    %</span>
-                <span *ngIf="data && data.key && data.type === 'labels'" class="d-color mt-1 t-12 fw-400 pl-3">{{
-                    metricData[data.key] | number:'1.0':'en-US'
-                    }}</span>
-                <span *ngIf="data && data.key && data.url && data.type === 'url' && extraDataFromUrls" class="d-color mt-1 t-12 fw-400 pl-3">{{
-                    extraDataFromUrls[data.key]
-                    }}</span>
-                <span *ngIf="data && data.key && data.type === 'calculation' && data.primaryKey && data.secondaryKey"
-                class="d-color mt-1 t-12 fw-400">{{ getDataAfterArthmeticOperation(data) | number:'1.0':'en-US' }}</span>    
+        <div class="d-flex flex-column m-0 px-0 col-10">
+            <app-common-form [formName]="extraParamFormName" (formConfig)="currentFormConfig = $event"
+                (outputFormGroup)="outputFormListener($event)" *ngIf="extraParamFormName"
+                [ngClass]="!chartTab ? 'simulation-form' : ''"></app-common-form>
+            <div class="d-flex flex-row bw-color rounded-top text-nowrap"
+                [ngClass]="chartTab ? 'simulation-wrapper-chart ' : 'simulation-wrapper-datatable col-12'">
+                <div class="d-flex flex-column pr-4" *ngFor="let data of extraKeyMapping"
+                    [ngClass]="extraParamFormName ? 'mt-n4' : ''">
+                    <span class="sg-color sbh-10 ts6 text-uppercase"
+                        *ngIf="data && data.key && data.type !== 'labels'&& data.name">{{ data.name }}</span>
+                    <span class="sg-color sbh-10 ts6 text-uppercase"
+                        *ngIf="data && data.key && data.type === 'labels' && data.name">
+                        <div class="d-flex flex-row">
+                            <span style="height: 10px;width: 10px;" class="mr-1" [style.background-color]="data.color"
+                                *ngIf="data.color"></span>
+                            <span> {{ data.name }} </span>
+                        </div>
+                    </span>
+                    <span *ngIf="data && data.key && data.type === 'status' && externalData && externalData[data.key]"
+                        class="d-color mt-1 t-12 fw-400">
+                        <div class="d-flex flex-row">
+                            <span [innerHTML]="externalData[data.key] | iconHtml : 'ic-20 d-color mr-2'"></span>
+                            <span class="ml-2">{{ externalData[data.key] }}</span>
+                        </div>
+                    </span>
+                    <span *ngIf="data && data.key && data.type === 'status' && externalData && !externalData[data.key]"
+                        class="d-color mt-1 t-12 fw-400">-</span>
+                    <span *ngIf="data && data.key && data.type === 'multipleText'&& data.secondaryKey"
+                        class="d-color mt-1 t-12 fw-400">{{
+                        metricData[data.key] | number:'1.0':'en-US' }} / {{ metricData[data.secondaryKey] |
+                        number:'1.0':'en-US' }}</span>
+                    <span *ngIf="data && data.key && data.type === 'percentage' && data.numKey && data.denKey"
+                        class="d-color mt-1 t-12 fw-400" [style.color]="getColor(metricData, data)">{{
+                        getPercentageData(data) }}
+                        %</span>
+                    <span *ngIf="data && data.key && data.type === 'labels'" class="d-color mt-1 t-12 fw-400 pl-3">{{
+                        metricData[data.key] | number:'1.0':'en-US'
+                        }}</span>
+                    <span *ngIf="data && data.key && data.url && data.type === 'url' && extraDataFromUrls"
+                        class="d-color mt-1 t-12 fw-400 pl-3">{{
+                        extraDataFromUrls[data.key]
+                        }}</span>
+                    <span
+                        *ngIf="data && data.key && data.type === 'calculation' && data.primaryKey && data.secondaryKey"
+                        class="d-color mt-1 t-12 fw-400">{{ getDataAfterArthmeticOperation(data) | number:'1.0':'en-US'
+                        }}</span>
+                </div>
             </div>
         </div>
-        <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart" *ngIf="chartTab">
-            <div class="icon3-info fs-16 mr-3 cursor" (click)="isShowTerminologyComponent = !isShowTerminologyComponent"></div>
+        <div class="expander-icon d-inline-flex float-right justify-content-end col-2 simulation-wrapper-chart"
+            *ngIf="chartTab">
+            <div class="icon3-info fs-16 mr-3 cursor"
+                (click)="isShowTerminologyComponent = !isShowTerminologyComponent"></div>
             <a *ngIf="isExpandable" (click)="toggleTableView()"><span class="d-flex h-100 ic-12 cursor d-color op5 mt-1"
                     [ngClass]="expand ? 'icon2-collapse' : 'icon2-expand'"></span></a>
         </div>
     </div>
 
     <div class="t-12 fw-400 font-italic warning mx-2 text-nowrap" *ngIf="warning"
-    [ngClass]="!chartTab ? 'simulation-warning-datatable' : 'mt-1'">
-         <span>{{ warning }}</span>
+        [ngClass]="!chartTab ? 'simulation-warning-datatable' : 'mt-1'">
+        <span>{{ warning }}</span>
     </div>
 </div>
 
