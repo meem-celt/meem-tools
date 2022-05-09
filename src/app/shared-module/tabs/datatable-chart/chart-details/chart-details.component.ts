@@ -124,9 +124,9 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
     if (data && data.numKey && data.denKey) {
       if (this.metricData && this.metricData[data.numKey] >= 0 && this.metricData[data.denKey] > 0) {
         if(this.metricData[data.numKey] >= this.metricData[data.denKey]) {
-          return 100;
+          return '100%';
         } else {
-          return ((this.metricData[data.numKey] / this.metricData[data.denKey]) * 100).toFixed(2);
+          return ((this.metricData[data.numKey] / this.metricData[data.denKey]) * 100).toFixed(2) + '%';
         }
       } else {
         return '-';
