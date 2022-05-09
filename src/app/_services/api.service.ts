@@ -1019,7 +1019,7 @@ export class ApiService {
   }
 
   cancelSimulationForecast(id) {
-    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast//', { headers: this.headers });
+    return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
 
 }
