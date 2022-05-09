@@ -185,7 +185,6 @@ export class StackBarChartComponent implements OnInit {
   getMetricData(startDateRange, endDateRange) {
     if (this.pageId && this.externalData) {
       if (this.passedParams && this.passedParams['url']) {
-        this.pageId = 185;
         this.resultArrived = false;
         this.initialLoad = true;
         this.metricsArr = this.passedParams['metrics']  ? this.passedParams['metrics'] : [];
