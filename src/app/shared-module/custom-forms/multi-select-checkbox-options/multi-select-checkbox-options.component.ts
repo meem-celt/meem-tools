@@ -24,7 +24,7 @@ export class MultiSelectCheckboxOptionsComponent implements AfterViewInit {
   ngAfterViewInit() {
     this.form.controls[this.fields.key].setValue([{'id': 0, 'name': 'All'}]);
     this.firstOption = this.fields.options;
-    if(this.fields.options.length === 0 && this.fields?.['metaData']?.['showAll']) {
+    if((this.fields?.options?.length === 0 || !this.fields.options) && this.fields?.['metaData']?.['showAll']) {
         this.firstOption = { id: 0, name: 'All' };
     }
     if(this.fields?.['metaData']?.['isVerticalDisplay']) {
