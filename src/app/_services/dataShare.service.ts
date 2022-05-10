@@ -66,7 +66,9 @@ export class DataShareService {
     private commonMetaReload = new Subject<boolean>();
     private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
-    
+    private rightClickEntityDetails = new BehaviorSubject<{}>({});
+    private permission = new BehaviorSubject<string>('');
+
     toggleWizardState(state) {
         this.toggleWizard.next(state);
     }
@@ -595,5 +597,13 @@ export class DataShareService {
 
     getHistoryPaneDetails() {
         return this.historyPaneDetails.asObservable();
+    }
+    
+    setRightClickEntityDetails(state) {
+        this.rightClickEntityDetails.next(state);
+    }
+
+    getRightClickEntityDetails() {
+        return this.rightClickEntityDetails.asObservable();
     }
 }
