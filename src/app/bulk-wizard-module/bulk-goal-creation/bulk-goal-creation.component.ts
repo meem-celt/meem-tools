@@ -523,17 +523,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
     return count;
   }
 
-  getProcessedData(data) {
-    Object.keys(data).forEach(key => {
-      if (data[key] && data[key].hasOwnProperty("id") && data[key].hasOwnProperty("name")) {
-        data[key] = data[key]['id'];
-      } else if (data[key] && Array.isArray(data[key]) && data[key].length > 0 && data[key][0].hasOwnProperty("id")) {
-        data[key] = data[key].map(el => el.id);
-      }
-    })
-    return data;
-  }
-
   getAdMetricsData() {
     if (this.tabConfig && this.tabConfig['meta'].hasOwnProperty('checkForAdMetricData')) {
       const getMetricDataUrl = this.tabConfig['meta']['checkForAdMetricData']['getMetricDataUrl'];
