@@ -17,6 +17,7 @@ import { RevenueReconComponent } from '../common-side-pane/revenue-reconcilation
 import { RevenueReconInfoComponent } from '../common-side-pane/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
 import { ReconHistoryComponent } from '../common-side-pane/revenue-reconcilation-pane/recon-history/recon-history.component';
 import { RevenueReconGoalLevelComponent } from './revenue-reconcilation-pane/revenue-recon/revenue-recon-goal-level/revenue-recon-goal-level.component';
+
 //History-side-pane
 import { HistoryPaneComponent } from '../common-side-pane/history-side-pane/history-pane/history-pane.component';
 import { PushHistoryComponent } from '../common-side-pane/history-side-pane/history-pane/push-history/push-history.component';
@@ -41,6 +42,8 @@ import { LeadSummaryPaneComponent } from '../common-side-pane/lead-summary-pane/
 import { LeadPaneComponent } from '../common-side-pane/lead-summary-pane/lead-pane/lead-pane.component';
 import { LineItemsListComponent } from '../common-side-pane/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
 import { ApprovalTabComponent } from '../common-side-pane/lead-summary-pane/approval-tab/approval-tab.component';
+import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
 
 @NgModule({
   declarations: [
@@ -67,7 +70,9 @@ import { ApprovalTabComponent } from '../common-side-pane/lead-summary-pane/appr
     LeadSummaryPaneComponent,
     LeadPaneComponent,
     LineItemsListComponent,
-    ApprovalTabComponent
+    ApprovalTabComponent,
+    TicketPaneComponent,
+    TicketSummaryPaneComponent
   ],
   imports: [
     CommonModule,

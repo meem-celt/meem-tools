@@ -48,7 +48,6 @@ import { BreadcrumbCollapseDirective } from './_directive/breadcrumb-collapse.di
 import { MultiSelectCheckboxOptionsComponent } from './custom-forms/multi-select-checkbox-options/multi-select-checkbox-options.component';
 import { D3RevenueGraphComponent } from './charts/d3-revenue-graph/d3-revenue-graph.component';
 
-
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { MultiSelectCheckboxDropdownSmallComponent } from './custom-forms/multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { ClickOutsideDirective } from './_directive/click-outside.directive';
@@ -122,9 +121,7 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
 import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
-import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
-import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
@@ -281,9 +278,7 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     ClientNameConventionPipe,
     InputLabelComponent,
     ErrorStateComponent,
-    TicketPaneComponent,
     TicketTimelineComponent,
-    TicketSummaryPaneComponent,
     CheckboxComponent,
     PercentageCalculatorComponent,
     DashboardDropdownComponent,
@@ -386,9 +381,7 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     DictToArrayPipe,
     StatusHTMLPipe,
     ClientNameConventionPipe,
-    TicketPaneComponent,
     TicketTimelineComponent,
-    TicketSummaryPaneComponent,
     FormatTimePipe,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
