@@ -8,6 +8,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { addDays, toDate } from 'date-fns';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -33,7 +34,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService) {
+    private utilsService: UtilsService,
+    private dataShare: DataShareService) {
     super();
   }
 
