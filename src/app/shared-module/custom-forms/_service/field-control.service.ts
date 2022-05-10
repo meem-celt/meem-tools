@@ -256,7 +256,7 @@ export class FieldControlService {
   }
 
   duplicateEntityName(name) {
-    name = name.concat('_copy');
+    name = 'copy_'.concat(name);
     return name;
   }
 
