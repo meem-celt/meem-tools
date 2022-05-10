@@ -40,8 +40,3 @@
         </div>
     </div>
 </div>
-
-<!--- Tickets Summary Pane -->
-<div class="side-pane" [ngClass]="ticketPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-ticket-summary-pane [ticketId]="ticketClickId" (openEditPane)="openEditPane()" *ngIf="ticketPaneToggle"></app-ticket-summary-pane>
-</div>
