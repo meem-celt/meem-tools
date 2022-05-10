@@ -516,7 +516,6 @@ export class SimulationTargetingComponent implements OnInit {
         });
       }
       if (geoTargeting) {
-        tableConstructBody = '';
         Object.keys(geoTargeting).forEach(key => {
           let presetList = [];
           if (geoTargeting[key]) {
@@ -597,10 +596,10 @@ export class SimulationTargetingComponent implements OnInit {
           return this.getGenericPresetTableData(key, goalDetails[key]) ? this.getGenericPresetTableData(key, goalDetails[key]) : '';
 
       }
-    } if (goalDetails?.['ipTargeting']?.['ipRules'] && key === 'ipRules') {
+    } else if (goalDetails?.['ipTargeting']?.['ipRules'] && key === 'ipRules') {
       let ipRules = this.getIPRules(goalDetails['ipTargeting']['ipRules'], key);
       return ipRules ? ipRules : '';
-    } if (goalDetails?.['userAgentTargeting']?.['userAgentRules'] && key === 'userAgentRules') {
+    } else if (goalDetails?.['userAgentTargeting']?.['userAgentRules'] && key === 'userAgentRules') {
       let userAgentRules = this.getUserAgentRules(goalDetails['userAgentTargeting']['userAgentRules'], key);
       return userAgentRules ? userAgentRules : '';
     } else {

@@ -1366,6 +1366,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     this.mixpanelService.hoverActionEvent(action);
   }
 
+  setExtraParamsForSimulationTab($event) {
+    if($event) {
+      this.filters = $event;
+      this.initialLoad = false;
+      this.reloadDataTable(0);
+    }
+  }
+
   ngOnDestroy() {
     document.documentElement.style.setProperty('--height', this.dataTableHeight);
     this.reloadSubscription.unsubscribe();

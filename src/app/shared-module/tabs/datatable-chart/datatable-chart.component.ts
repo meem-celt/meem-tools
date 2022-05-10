@@ -13,7 +13,6 @@ export class DatatableChartComponent implements OnInit {
   @Input() currentTab;
   @Input() externalData;
   @Output() public expandTable = new EventEmitter<Boolean>();
-  @Output() public extraParamsForChartEvent = new EventEmitter<{}>();
   pageId;
   chartType;
   private routeSub: Subscription;

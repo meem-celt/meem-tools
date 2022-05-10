@@ -25,7 +25,6 @@ export class StackBarChartComponent implements OnInit {
   @Input() pageId;
   @Input() externalData;
   @Output() public expandable = new EventEmitter<Boolean>();
-  @Output() public extraParamsForChartEvent = new EventEmitter<{}>();
   isExpandable = false;
   passedParams = {};
   maxCurrency: any;
