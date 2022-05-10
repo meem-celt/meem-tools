@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -7,11 +7,12 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './goal-pane.component.html',
   styleUrls: ['./goal-pane.component.scss']
 })
-export class GoalPaneComponent implements OnChanges {
+export class GoalPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<boolean>();
   @Output() closePane = new EventEmitter<boolean>();
-  @Input() id: number;
   @Input() isEdit: boolean;
+  @Input() data: any;
+  id: number;
   goal: any;
   goalSummaryCount;
   goalSummary;
@@ -22,14 +23,13 @@ export class GoalPaneComponent implements OnChanges {
 
   constructor(private utilService: UtilsService, private service: ApiService) { }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes.id && changes.id.currentValue !== undefined) {
-      this.getBaseData();
-      this.getTargetingData();
-    }
+  ngOnInit(): void {
+    this.getBaseData();
+    this.getTargetingData();
   }
 
   getBaseData() {
+    this.id = this.data.id;
     const params = { 'fields': 'id,name,server,revenue,object_state', 'depth': 1 };
     this.service.getGoal(this.id.toString(), params).subscribe(result => {
       this.goal = result;

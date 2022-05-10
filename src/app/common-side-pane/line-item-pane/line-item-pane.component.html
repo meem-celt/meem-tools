@@ -33,9 +33,6 @@
       </div>
     </div>
     <div *ngIf="loadTargeting" style="max-height: calc(100vh - 500px);overflow-y: scroll;">
-      <div  class="text-uppercase text-center my-4 blue-haze-color" *ngIf="lineItemCount === 0">
-        No Targeting Available
-      </div>
       <app-targeting-summary [summaryData]="targetingData" [preset]="preset" (targetingCount)="lineItemCount = $event"></app-targeting-summary>
     </div>
     <footer>

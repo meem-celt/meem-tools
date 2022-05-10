@@ -9,11 +9,12 @@ import { ApiService } from 'src/app/_services/api.service';
 export class LeadSummaryPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<boolean>();
   @Output() closePane = new EventEmitter<boolean>();
-  @Input() leadId: string;
-  @Input() isPackage = false;
   @Input() isEdit: boolean;
-  @Input() tab: string;
-  @Input() showLeadSummary: boolean;
+  @Input() data: any;
+  id: string;
+  isPackage = false;
+  tab: string;
+  showLeadSummary: boolean;
   name: string;
   contextName: string;
   loaded = false;
@@ -21,7 +22,11 @@ export class LeadSummaryPaneComponent implements OnInit {
   constructor(private service: ApiService) { }
 
   ngOnInit(): void {
-    this.service.getLead(this.leadId, { fields: 'name' }).subscribe(res => {
+    this.id = this.data.id;
+    this.isPackage = this.data.isPackage;
+    this.tab = this.data.tab;
+    this.showLeadSummary = this.data.showLeadSummary;
+    this.service.getLead(this.id, { fields: 'name' }).subscribe(res => {
       if (res) {
         this.name = res.name;
         this.loaded = true;
