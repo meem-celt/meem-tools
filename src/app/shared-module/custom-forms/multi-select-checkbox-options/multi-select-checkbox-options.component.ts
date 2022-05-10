@@ -82,8 +82,13 @@ export class MultiSelectCheckboxOptionsComponent implements AfterViewInit {
       data = this.form.controls[this.fields.key].value;
     }
     if (opt.id === this.firstOption['id']) {
-      data = [];
-      data.push(opt);
+      // check if value is checked or unchecked
+      if (data?.[0]?.['id'] !== this.firstOption['id']) {
+        data = [];
+        data.push(opt);
+      } else {
+        data = [];
+      }
     } else {
       data = this.removeFirstData(data);
       let index = data.findIndex(x => x.id === opt.id);
