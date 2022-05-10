@@ -467,7 +467,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);
-            let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(currentLineItemMeta), goalMapData);
+            let processedData = Object.assign({}, ad_server_defaults_processed, currentLineItemMeta, goalMapData);
             if (processed) {
               value = Object.assign({}, processedData);
             } else {
