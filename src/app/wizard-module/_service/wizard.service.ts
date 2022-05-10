@@ -162,7 +162,11 @@ export class WizardService {
                         return response;
                     });
                 } else {
-                    await this.service.postBaseURL(metaDataURL['url'], newSubmitFormData).toPromise().then(result => {
+                    let api = this.service.postBaseURL(metaDataURL['url'], newSubmitFormData);
+                    if (metaDataURL?.patchRequest) {
+                        api = this.service.patchBaseURL(metaDataURL['url'], this.responseFromApi, newSubmitFormData);
+                    }
+                    await api.toPromise().then(result => {
                         if (result) {
                             response = result;
                             this.setKeysBasedOnAPIResponse(response, metaDataURL);
