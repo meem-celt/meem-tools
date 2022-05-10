@@ -12,10 +12,7 @@ import { LeadDetailComponent } from './lead-detail/lead-detail.component';
 import { DeliveryStatusComponent } from './lead-detail/delivery-status/delivery-status.component';
 import { DeliveryCardsComponent } from './lead-detail/delivery-status/delivery-cards/delivery-cards.component';
 import { CampaignSummaryPaneComponent } from './lead-detail/campaign-summary-pane/campaign-summary-pane.component';
-import { PaneCloseDirective } from './_directives/paneClose/pane-close.directive';
 import { LineItemDetailComponent } from './line-item-detail/line-item-detail.component';
-import { TabsModule } from 'ngx-bootstrap/tabs';
-import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { GoalDetailComponent } from './goal-detail/goal-detail.component';
 import { GoalDeliveryStatusComponent } from './goal-detail/goal-delivery-status/goal-delivery-status.component';
@@ -36,7 +33,6 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     DeliveryStatusComponent,
     DeliveryCardsComponent,
     CampaignSummaryPaneComponent,
-    PaneCloseDirective,
     LineItemDetailComponent,
     GoalDetailComponent,
     GoalDeliveryStatusComponent,

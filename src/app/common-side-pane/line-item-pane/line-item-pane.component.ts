@@ -13,6 +13,7 @@ export class LineItemPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<boolean>();
   @Output() closePane = new EventEmitter<boolean>();
   @Input() id: number;
+  @Input() isEdit: boolean;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
   lineItemCount: number;
