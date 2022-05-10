@@ -55,7 +55,7 @@ export class SimulationTargetingComponent implements OnInit {
             this.setLineItemSummaryTargetingData(changes.simulationTargetingData.currentValue);
             return;
           case ('Goal'):
-          case ('Campaign'):  
+          case ('Campaign'):
             this.getSummaryPaneData(changes.simulationTargetingData.currentValue);
             return;
         }
@@ -502,7 +502,7 @@ export class SimulationTargetingComponent implements OnInit {
           let presetList = [];
           if (tagPart[key]) {
             tagPart[key].forEach(element => {
-              presetList.push(element.name)
+              presetList.push(element.text_format ? element.text_format : element.name)
             });
           }
           if (presetList && presetList.length > 0) {
@@ -568,6 +568,7 @@ export class SimulationTargetingComponent implements OnInit {
       switch (key) {
         case ('frequencyCapping'):
         case ('frequencyTargeting'):
+        case ('frequencytable'):  
           let frequencyTable = this.getFrequencyTable(goalDetails[key], key);
           return frequencyTable ? frequencyTable : '';
 
@@ -595,6 +596,12 @@ export class SimulationTargetingComponent implements OnInit {
           return this.getGenericPresetTableData(key, goalDetails[key]) ? this.getGenericPresetTableData(key, goalDetails[key]) : '';
 
       }
+    } if (goalDetails?.['ipTargeting']?.['ipRules'] && key === 'ipRules') {
+      let ipRules = this.getIPRules(goalDetails['ipTargeting']['ipRules'], key);
+      return ipRules ? ipRules : '';
+    } if (goalDetails?.['userAgentTargeting']?.['userAgentRules'] && key === 'userAgentRules') {
+      let userAgentRules = this.getUserAgentRules(goalDetails['userAgentTargeting']['userAgentRules'], key);
+      return userAgentRules ? userAgentRules : '';
     } else {
       const custom_parameter_targeting = goalDetails['custom_parameter_targeting'];
       if(custom_parameter_targeting) {
@@ -605,8 +612,8 @@ export class SimulationTargetingComponent implements OnInit {
           "productTargeting" : "acp.product",
           "platformTargeting": "acp.platform"
         }
-        if(custom_parameter_map[key]) {
-          let value = goalDetails['custom_parameter_targeting'].filter(el => el.parameterName === custom_parameter_map[key]);
+        if(custom_parameter_map[key] || key) {
+          let value = goalDetails['custom_parameter_targeting'].filter(el => el.parameterName === custom_parameter_map[key] || el.parameterName === key);
           if(value && value[0]) {
             let temp = this.getCustomParameterTableData(value[0], key);
             return temp;
@@ -645,11 +652,18 @@ export class SimulationTargetingComponent implements OnInit {
   }
 
   setLineItemSummaryTargetingData(lineItemData) {
-    if (lineItemData && lineItemData.includedTargetingPresets) {
+    if (lineItemData) {
       let activePresets = [];
       let lineItemDetails = {};
-      this.setLineItemSummaryData(lineItemData.includedTargetingPresets, activePresets, lineItemDetails, 'included');
-      this.setLineItemSummaryData(lineItemData.excludedTargetingPresets, activePresets, lineItemDetails, 'excluded');
+      if(lineItemData?.includedTargetingPresets) {
+        this.setLineItemSummaryData(lineItemData.includedTargetingPresets, activePresets, lineItemDetails, 'included');
+        this.setLineItemSummaryData(lineItemData.excludedTargetingPresets, activePresets, lineItemDetails, 'excluded');
+      }
+      
+      if (lineItemData?.['lineItemFrequencyCaps']) {
+        lineItemDetails['frequencytable'] = lineItemData['lineItemFrequencyCaps'];
+      }
+      
       this.simulationTargetingData = lineItemDetails;
     }
   }
@@ -797,6 +811,11 @@ export class SimulationTargetingComponent implements OnInit {
     let presetRelatedData = lineItemDetails[activePresetType];
     let activePresetHTML = '';
     switch (activePresetType) {
+      case ('frequencytable'):
+        if (presetRelatedData) {
+          activePresetHTML = this.getSummaryPaneData(lineItemDetails, activePresetType);
+        }
+        return activePresetHTML;
       case ('geo'):
         if (presetRelatedData) {
           activePresetHTML = this.getGeoTableData(presetRelatedData);

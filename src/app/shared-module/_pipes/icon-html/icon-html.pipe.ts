@@ -133,6 +133,10 @@ export class IconHtmlPipe implements PipeTransform {
             <span class="icon2-campaign  ${customClasses ? customClasses : ''}"></span>
             `
         break;
+
+      case "CANCELLED":
+          html = '';
+          break; 
         
       default:
         html = `

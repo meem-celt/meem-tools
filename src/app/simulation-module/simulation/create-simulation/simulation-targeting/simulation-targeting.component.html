@@ -17,7 +17,7 @@
             <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"
                 class="icon2-chevron-right ic-10 d-color"></span>
         </div>
-        <span [innerHTML]="getSummaryPaneData(simulationTargetingData, presetType.code)" *ngIf="dimension && dimension === 'Goal'"></span>
+        <span [innerHTML]="getSummaryPaneData(simulationTargetingData, presetType.code)" *ngIf="dimension && (dimension === 'Goal' || dimension === 'Campaign')"></span>
         <span [innerHTML]="getLineItemSummaryPaneData(simulationTargetingData, presetType.code)" *ngIf="dimension && dimension === 'Inventory'"></span>
     </div>
 </div>
