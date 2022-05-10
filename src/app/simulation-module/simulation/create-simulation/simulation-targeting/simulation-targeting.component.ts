@@ -516,6 +516,7 @@ export class SimulationTargetingComponent implements OnInit {
         });
       }
       if (geoTargeting) {
+        tableConstructBody = '';
         Object.keys(geoTargeting).forEach(key => {
           let presetList = [];
           if (geoTargeting[key]) {
