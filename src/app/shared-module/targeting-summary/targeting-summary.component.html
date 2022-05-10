@@ -11,7 +11,7 @@
     <accordion *ngFor="let element of table; let i = index;">
       <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
         <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">
-          <div class="float-left sbh-12 pl-0 d-color text-captilize">{{ element.displayName }}</div>
+          <div [ngClass]="darkMode ? 'w-color' : 'd-color'" class="float-left sbh-12 pl-0 text-captilize">{{ element.displayName }}</div>
           <span class="float-right pull-right">
             <span class="cg-color ic-16" [ngClass]="isOpenStates[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
           </span>

@@ -5,7 +5,6 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Utility } from 'src/app/_helper/utils';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Injectable()
 export class WizardService {
@@ -18,14 +17,14 @@ export class WizardService {
     createAnother: boolean;
     edit: boolean;
     duplicateData: boolean;
-    ngOnDestroy: any;
     wizardData: any
+    createAnotherFunction: any;
 
     constructor(private dataShare: DataShareService, private service: ApiService,
         private mixpanelService: MixpanelService, private utilService: UtilsService,
-        private router: Router, private formUtilService: FormUtilService) { }
+        private router: Router) { }
 
-    async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, wizardRedirectionURL: string, createAnother: any, ngOnDestroy: any) {
+    async submitWizard(wizardData: any, id: string, duplicateData: boolean, activityStartTime: number, wizardTitle: string, wizardRedirectionURL: string, createAnother: any, createAnotherFunction: any) {
         this.wizardTitle = wizardTitle;
         this.activityStartTime = activityStartTime;
         this.wizardRedirectionURL = wizardRedirectionURL;
@@ -33,7 +32,7 @@ export class WizardService {
         this.edit = !!id;
         this.duplicateData = duplicateData;
         this.wizardData = wizardData;
-        this.ngOnDestroy = ngOnDestroy;
+        this.createAnotherFunction = createAnotherFunction;
         if (wizardData?.url) {
           this.dataShare.setLoaderState({ loading: true });
           let submitFormData: any;
@@ -215,7 +214,7 @@ export class WizardService {
                 if (activeUrl.includes('leadDetail') || activeUrl.includes('lineItemDetail')|| activeUrl.includes('revenueDrilldown') || activeUrl === '/core') {
                     this.apiCount = 0;
                     this.dataShare.setLoaderState({ loading: false });
-                    this.ngOnDestroy();
+                    this.createAnotherFunction.ngOnDestroy();
                     setTimeout(() => {
                         this.dataShare.toggleReloadDatatable(true);
                         (!isError) ? this.utilService.setToast(successMessage, 'success') : this.utilService.setToast(errorMessage, 'error');
@@ -245,8 +244,7 @@ export class WizardService {
                 setTimeout(() => {
                     this.utilService.setToast(successMessage, 'success');
                 }, 500);
-                this.ngOnDestroy();
-                this.formUtilService.setCreateEntityForm(this.createAnother, false, {}, {});
+                this.createAnotherFunction.function();
             } else {
                 setTimeout(() => {
                     this.utilService.setToast(successMessage, 'success');
@@ -261,7 +259,7 @@ export class WizardService {
                     this.dataShare.setPageReload(true);
                 } else if (this.wizardData.redirectionURL) {
                     this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
-                    this.ngOnDestroy();
+                    this.createAnotherFunction.ngOnDestroy();
                 }
             }
         } else {
