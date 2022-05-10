@@ -18,6 +18,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   @Input() creativeTypes: any[];
   @Input() maxUploadSize: number = 0;
   @Input() submit: number;
+  @Input() isDatatable: boolean;
   wizardTabs = [];
   activeTab = {};
   activeTabIndex: number;
@@ -29,6 +30,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   nextTab = -1;
   formValid = false;
   previewValid = false;
+  isValid: Array<boolean> = [];
 
   constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 
@@ -46,8 +48,10 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       } else {
         this.hide = true;
         this.dataShare.setLoaderState({ loading: true });
+        this.type = null;
         this.activeFileIndex = changes.activeFileIndex.currentValue;
         this.externalData = Object.assign({}, this.files[this.activeFileIndex]);
+        this.isValid = this.externalData['isValid'];
         if (this.externalData['file'] || this.externalData['vast_uri'] || this.externalData['type']['key'] == 'Placeholder') {
           this.previewValid = true;
         }
@@ -57,6 +61,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
         setTimeout(() => {
           this.hide = false;
           this.dataShare.setLoaderState({ loading: false });
+          this.cdr.detectChanges();
         }, 250);
       }
     }
@@ -75,6 +80,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       this.previewValid = formValid;
       valid[0] = (this.formValid && this.previewValid);
     }
+    this.isValid = valid;
     this.externalData['isValid'] = valid;
     this.setData.emit({ 'isValid': valid });
   }
@@ -97,6 +103,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       this.activeTab = this.wizardTabs[this.activeTabIndex];
       this.nextTab = -1;
     }
+    this.cdr.detectChanges();
   }
 
   outputFormListener(event: FormGroup) {
@@ -109,7 +116,9 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
     }
     this.formSubscription = this.form.controls['type'].valueChanges.subscribe(result => {
       if (result) {
-        this.type = result.key;
+        setTimeout(() => {
+          this.type = result.key;
+        }, 250);
       } else {
         this.type = '';
       }

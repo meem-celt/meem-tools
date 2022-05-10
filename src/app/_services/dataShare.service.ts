@@ -12,9 +12,6 @@ export class DataShareService {
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
     private toggleDialogFormModal = new BehaviorSubject<{}>({ 'isOpened': false, 'editObject': null, 'formGroupName': null });
-    private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private tabChanged = new BehaviorSubject<boolean>(true);
     private resetUploadModal = new BehaviorSubject<boolean>(true);
@@ -23,11 +20,8 @@ export class DataShareService {
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
-    private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
-    private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
@@ -59,6 +53,7 @@ export class DataShareService {
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
+    private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
@@ -74,12 +69,6 @@ export class DataShareService {
     }
     setFilePreviewModalState(state) {
         this.toggleFilePreviewModal.next(state);
-    }
-    setWizardId(state) {
-        this.wizardId.next(state)
-    }
-    getWizardId() {
-        return this.wizardId.asObservable();
     }
     getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();
@@ -162,18 +151,6 @@ export class DataShareService {
         return this.toggleIsPaneClosedable.asObservable();
     }
 
-    toggleCommentPane(state) {
-        this.toggleCommentSidePane.next(state);
-    }
-
-    gettoggleCommentPane() {
-        return this.toggleCommentSidePane.asObservable();
-    }
-
-    toggleLineItemPane(state) {
-        this.lineItemPane.next(state);
-    }
-
     setTabChanged(status) {
         this.tabChanged.next(status);
     }
@@ -188,18 +165,6 @@ export class DataShareService {
 
     getDrilldown() {
         return this.selectedDrilldown.asObservable();
-    }
-
-    getLineItemPane() {
-        return this.lineItemPane.asObservable();
-    }
-
-    toggleGoalPane(state) {
-        this.goalPane.next(state);
-    }
-
-    getGoalPane() {
-        return this.goalPane.asObservable();
     }
 
     toggleCloseDatePicker(state) {
@@ -386,14 +351,6 @@ export class DataShareService {
         return this.isShowDropDown.asObservable();
     }
 
-    toggleApprovalPane(state) {
-        this.approvalPane.next(state);
-    }
-
-    getApprovalPane() {
-        return this.approvalPane.asObservable();
-    }
-
     toggleErrorHandlingVisible(state) {
         this.isErrorHandlingVisible.next(state);
     }
@@ -475,7 +432,7 @@ export class DataShareService {
     getLoaderState() {
         return this.loader.asObservable();
     }
-
+    
     setBulkUploadValidationReady(state) {
         this.bulkUploadValidationReady.next(state);
     }
@@ -535,13 +492,20 @@ export class DataShareService {
     getReloadCreativePage() {
         return this.reloadCreativePage.asObservable();
     }
-
     getCommonMetaReload() {
         return this.commonMetaReload.asObservable();
     }
 
     setCommonMetaReload(state) {
         this.commonMetaReload.next(state);
+    }
+    
+    setRightClickDropdown(state) {
+        this.rightClickDropdown.next(state);
+    }
+
+    getRightClickDropdown() {
+        return this.rightClickDropdown.asObservable();
     }
 
     setHistoryPaneDetails(state) {

@@ -2,12 +2,13 @@ import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Subscription } from 'rxjs';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-approval-button',
@@ -463,7 +464,7 @@ export class ApprovalButtonComponent implements OnInit {
     this.show = false;
 
     if (option === 'Approve') {
-      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.pageId, 'name': 'Test Lead', 'page': 'leadDetails', 'tab': 'approvalPane' });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.pageId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'approvalPane' });
     } else {
       this.buttonText = option;
 

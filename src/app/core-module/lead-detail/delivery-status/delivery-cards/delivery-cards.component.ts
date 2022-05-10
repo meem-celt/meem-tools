@@ -1,7 +1,8 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-delivery-cards',
@@ -97,7 +98,7 @@ export class DeliveryCardsComponent implements AfterViewInit {
   navigateGoalDetail(event, goal) {
     event.stopPropagation();
     if (this.context === 'campaign') {
-      this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': goal.id, 'activeURL': this.router.url });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': goal.id, 'paneType': DatatableConfig.GOALS });
     } else if (this.context === 'proposal') {
       this.router.navigate(['core/proposalLineItemDetail/' + goal.id]);
     }

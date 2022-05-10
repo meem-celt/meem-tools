@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
-import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
 import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
 import { AppConfig } from '../app.config';
@@ -71,16 +71,16 @@ export class UtilsService {
   }
 
   getToasterTimeout(msgType) {
-    let timeout = 2000;
+    let timeout = 5000;
     let pageComponentActions = this.getPageComponentActions();
     if (pageComponentActions && pageComponentActions.length > 0) {
       if (msgType === 'success') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarSuccessTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
       if (msgType === 'error') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarErrorTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
     }
     return timeout;
@@ -576,6 +576,17 @@ export class UtilsService {
     return value;
   }
 
+  isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
+  }
+  
   getUrlBasedOnContentType(type) {
     switch(type) {
       case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');

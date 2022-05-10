@@ -6,6 +6,7 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-top-half-action',
@@ -28,6 +29,7 @@ export class TopHalfActionComponent implements OnInit {
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
+    private mixpanelService: MixpanelService,
     private api: ApiService
   ) { }
 
@@ -100,7 +102,6 @@ export class TopHalfActionComponent implements OnInit {
 
 
   reconcilePane() {
-    //open recon side pane in lead and goal detail page
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
   }
 
@@ -112,11 +113,17 @@ export class TopHalfActionComponent implements OnInit {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': this.currentPageDetails.data ,'confirmOnClose':true });
   }
 
-  dynamicFunction(name: string, options?: any) {
+  dynamicFunction(name: string, formName?: string, options?: any) {
     options ? this[name](options) : this[name]();
+    formName ? this.mixpanelEvent(formName) : '';
   }
 
   duplicateEntity() {
     this.formUtilService.setDuplicateEntityForm(this.activeUrl, this.urlId);
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelEvent(action: string) {
+    this.mixpanelService.detailPageActionEvent(action, this.urlId);
   }
 }

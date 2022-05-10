@@ -5,10 +5,8 @@ import { BreadcrumbService } from '../../_services/breadcrumb.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { WizardService } from 'src/app/shared-module/wizard/_service/wizard.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -32,11 +30,9 @@ export class LineItemDetailComponent implements OnInit, OnDestroy {
   isSubmitted: boolean = false;
   expandTableView = false;
   data_dict: {};
-  header = "Line Item Targeting Summary";
   formData: any;
   lineItemDetails: any = {};
   page: string;
-  counter = 1;
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
@@ -44,7 +40,6 @@ export class LineItemDetailComponent implements OnInit, OnDestroy {
   dataSubscription: Subscription;
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
-  summaryData;
   isTargeting;
   Utility = Utility;
   metaDataConfig = {
@@ -61,11 +56,9 @@ export class LineItemDetailComponent implements OnInit, OnDestroy {
     private router: Router,
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
-    private wizardService: WizardService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private pageConfig: PageComponentActionsService,
-    private mixpanelService: MixpanelService) {
+    private pageConfig: PageComponentActionsService) {
   }
 
   ngOnInit() {
@@ -82,27 +75,29 @@ export class LineItemDetailComponent implements OnInit, OnDestroy {
       if (result && this.id) {
         this.getData();
         this.getLineItemDetails();
-        this.counter++;
+        this.count++;
       }
     });
 
     this.dataShare.getTabChanged().subscribe(result => {
-      if(result) {
+      if (result) {
         this.getLineItemDetails();
       }
     });
-    this.wizardService.getSubmitted().subscribe(result => {
-      this.isSubmitted = result;
-    })
-    this.dataShare.getWizardState().subscribe(result => {
-      if (result['open'] === false && result['type'] === 'lineItemWizard' && result['id'] !== null && this.isSubmitted) {
-        setTimeout(() => {
-          this.dataShare.toggleWizardState({ 'open': false, 'id': null, 'item': '', 'createAnother': true, 'customDisplayData': false });
-        }, 500);
+    this.routeSubscription = this.route.params.subscribe(params => {
+      this.id = params['id'];
+
+      if (this.id) {
+        this.getData();
+        this.getLineItemDetails();
       }
-    })
-    this.page = DatatableConfig.LINE_ITEM_DETAIL;
-    document.documentElement.style.setProperty('--cards-columns-count', '4');
+    });
+    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result && this.id) {
+        this.getData();
+        this.getLineItemDetails();
+      }
+    });
   }
 
   getLineItemDetails() {
@@ -168,8 +163,7 @@ export class LineItemDetailComponent implements OnInit, OnDestroy {
 
   valueChangeDetect(event) {
     if (event) {
-      this.summaryData = event;
-      this.counter++;
+      this.lineItemDetails = event;
     }
   }
 

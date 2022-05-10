@@ -25,7 +25,6 @@ export class GoalDetailComponent implements OnInit {
   count;
   expandDeliveryStatus = false;
   goalId;
-  counter;
   campainId;
   leadDetailId;
   leadData;
@@ -38,7 +37,6 @@ export class GoalDetailComponent implements OnInit {
   expandMetaData = false;
   goalSummary;
   adServer;
-  targetingType = "goal";
   isTargeting;
   metaDataConfig = {
     templateRows: 3,
@@ -121,7 +119,6 @@ export class GoalDetailComponent implements OnInit {
         this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
         this.campainId = result.campaign.id;
         this.getData();
-        this.counter = '1';
       });
   }
 

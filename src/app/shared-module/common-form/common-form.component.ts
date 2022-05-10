@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -7,19 +7,20 @@ import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../custom-forms/_service/field-control.service';
 import { InputFieldConfig } from '../_config/input-field.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-common-form',
   templateUrl: './common-form.component.html'
 })
-export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
+export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() values = new EventEmitter<any>();
   @Output() processedValues = new EventEmitter<any>();
   @Output() outputFormGroup = new EventEmitter<FormGroup>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Output() removeKeysFromStorage = new EventEmitter<Object>();
   @Output() formConfig = new EventEmitter<any>();
-  @Output() formLoaded = new EventEmitter<any>();
+  @Output() formLoaded = new EventEmitter<boolean>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -37,9 +38,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
   @Input() column: boolean = false;
-  title: string = "";
   subTitle: any;
-  initialLoad = false;
   loader = false;
   formConfigurationsLoaded = false;
   formSubmitUrl: string;
@@ -57,11 +56,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   firstLoad = true;
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
-    private api: ApiService, private cdr: ChangeDetectorRef) { }
-
-  ngOnInit() {
-    this.form = this.fieldCS.toFormGroup([]);
-  }
+    private api: ApiService, private cdr: ChangeDetectorRef, private util: UtilsService) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue) {
@@ -79,7 +74,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
     if (changes.reset && !changes.reset.firstChange && changes.reset.currentValue !== changes.reset.previousValue) {
-      this.initialLoad = false;
       this.loader = true;
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
@@ -111,6 +105,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         this.externalData = changes.externalData.currentValue;
       }
+      this.cdr.detectChanges();
     }
 
     if (changes.dataManagedExternal && changes.dataManagedExternal.currentValue) {
@@ -118,7 +113,6 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     if (changes.formName && changes.formName.currentValue) {
-      this.initialLoad = false;
       this.loader = true;
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
@@ -163,16 +157,13 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
       }
       this.loadForm(result.results, (parentKey ? parentKey : formName));
       this.setFormOrderingState(result.results, parentKey);
+      this.cdr.detectChanges();
     });
   }
 
-  loadForm(formData: any, formName: string) {
+  loadForm(formData: any, formName: string) {    
     formData.forEach(fields => {
       this.formConfig.emit(fields);
-      if(!this.initialLoad) {
-        this.initialLoad = true;
-        this.title = fields.title;
-      }
       if (fields.isMainForm) {
         this.formSubmitUrl = fields.url;
         this.metaValues = fields.meta;
@@ -245,11 +236,13 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
         }
         setTimeout(() => {
           this.formLoad(formName, fields, true);
+          this.cdr.detectChanges();
         }, 500);
       }, callExternalData ? 500 : 200);
     } else {
       this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
       this.formLoad(formName, fields, true);
+      this.cdr.detectChanges();
     }
   }
 
@@ -316,16 +309,11 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   setFormOrderingState(formData: any, parentKey: string) {
-    let maxOrderingNumber = 0;
-    if (this.formFieldOrderingState.length > 0) {
-      maxOrderingNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.orderingNumber));
-    }
     formData.forEach(fields => {
       fields['fields'].forEach(field => {
-        maxOrderingNumber += 1;
         const t: OrderingState = {
           key: field['key'],
-          orderingNumber: maxOrderingNumber,
+          orderingNumber: field['orderingNumber'],
           parentKey: parentKey,
           isDynamic: field['isDynamic']
         }
@@ -474,7 +462,12 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           this.firstLoad = false;
           this.formLoaded.emit(true);
           this.formValidSubscription = this.form.statusChanges.pipe(startWith('PENDING')).subscribe(() => {
-            this.isFormValid.emit(this.form.valid);
+            if (this.metaValues && this.metaValues['atLeastOneFieldIsMandatory'] 
+              && this.util.isObjectEmpty(this.fieldCS.toValues(this.fields, this.form.getRawValue()))) {
+              this.isFormValid.emit(false);
+            } else {
+              this.isFormValid.emit(this.form.valid);
+            }
           });
           if (this.submitOnChange && !this.externalData) {
             this.formValueSubscription = this.form.valueChanges.pipe(debounceTime(500)).subscribe(() => {
@@ -490,6 +483,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
           if (this.showLoader) {
             this.dataShare.setLoaderState({ loading: false });
           }
+          this.cdr.detectChanges();
         }
       }
     } else {

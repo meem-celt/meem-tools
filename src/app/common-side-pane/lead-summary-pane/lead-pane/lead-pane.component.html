@@ -1,0 +1,27 @@
+<div *ngIf="!loaded && !leadDetails" class="position-absolute w-100 h-100 pane-spinner">
+  <div class="d-flex text-center align-items-center flex-column">
+    <span class="spinner-border text-primary align-middle"></span>
+    <span class="p-3 t-12 ts6 d-color ">Fetching {{ contextName | clientNameConvention | async }} Details</span>
+  </div>
+</div>
+<div *ngIf="loaded" class="ml-4 content">
+  <div class="d-flex flex-row" *ngIf="!isPackage && leadDetails">
+    <div *ngIf="leadDetails && leadDetails.leadType && leadDetails.leadType.name" class="p-1 mt-3 typeIcon" placement="top"
+      [innerHTML]="leadDetails.leadType.name | typeIcon" tooltip="{{leadDetails.leadType.name}}" container="body"></div>
+    <div *ngIf="leadDetails && leadDetails.leadStatusWidget" class="ml-3 mt-3 w-30 pt-1" [innerHTML]="leadDetails.leadStatusWidget | statusHTML"></div>
+  </div>
+  <app-meta-data-grid [entityId]="leadId" [componentName]="'LeadPaneSummary'"></app-meta-data-grid>
+  <div class="pane-tabs mr-4">
+    <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
+      <span class="cursor active" (click)="subTab = 0; getLineItems();">Line Items ({{lineItemCount}})</span>
+    </div>
+  </div>
+  <div *ngIf="subTab === 0">
+    <app-line-items-list [leadId]="leadId" [lineItemData]="lineItemsData" [loadLineItems]="loadLineItems" [isPackage]="isPackage"></app-line-items-list>
+  </div>
+  <footer>
+    <a>
+      <button type="button" class="btn btn-block btn-link hover-state" (click)="closeNav();">View in Detail</button>
+    </a>
+  </footer>
+</div>

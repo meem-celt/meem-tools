@@ -1,6 +1,5 @@
-import { Component, OnInit, ViewChild, OnDestroy, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
@@ -8,6 +7,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-top-half-button',
@@ -28,9 +28,10 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
   clientNameConventions = [];
   teams = [];
   typeName = 'lead';
-  private routeSub: Subscription;
+  routeSub: Subscription;
+
   constructor(private router: Router,
-    private modalService: BsModalService,
+    private mixpanelService: MixpanelService,
     private api: ApiService,
     private preferences: PrefrencesService,
     private route: ActivatedRoute,
@@ -164,10 +165,12 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
             this.utilService.setToast("Notification email sent successfully",'success');
           }
         }
-      }, () => {
+        this.mixpanelWidgetEvent(this.buttonText, '', true, 'NA');
+      }, (error) => {
         this.isSubmit = false;
         this.utilService.setToast('Notify to team failed','error');
         this.dataShare.closeDialogBox();
+        this.mixpanelWidgetEvent(this.buttonText, '', false, error?.error?.message);
       });
     }
   }
@@ -190,10 +193,12 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
             this.utilService.setToast("Notification email sent successfully",'success');
           }
         }
+        this.mixpanelWidgetEvent(this.buttonText, this.selectedTeam, true, 'NA');
       }, (error) => {
         this.isSubmit = false;
-        this.utilService.setToast(error.error.message,'error');
+        this.utilService.setToast(error.error.message, 'error');
         this.dataShare.closeDialogBox();
+        this.mixpanelWidgetEvent(this.buttonText, this.selectedTeam, false, error.error.message);
       });
     }
   }
@@ -209,11 +214,23 @@ export class TopHalfButtonComponent implements OnInit, AfterViewInit, OnDestroy 
           this.utilService.setToast(res.message,'success');
           this.dataShare.closeDialogBox();
         }
+        this.mixpanelWidgetEvent(this.buttonText, '', true, 'NA');
       }, (error) => {
         this.isSubmit = false;
         this.utilService.setToast(error.error.message,'error');
         this.dataShare.closeDialogBox();
+        this.mixpanelWidgetEvent(this.buttonText, '', false, error.error.message);
       });
+    }
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(title: string, type: string, success: boolean, error: string) {
+    let event = (title == 'isNotifyTeam' ? 'notifyTeamEvent' : (title == 'pushToPTP' ? 'pushPtpEvent' : 'initiateVerificationEvent'));
+    if (title == 'isNotifyTeam') {
+      this.mixpanelService[event](type, success, error, this.pageId.toString());
+    } else {
+      this.mixpanelService[event](success, error, this.pageId.toString());
     }
   }
 

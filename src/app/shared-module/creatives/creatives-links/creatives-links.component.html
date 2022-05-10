@@ -4,16 +4,13 @@
     </button>
 </div>
 
-<div *ngIf="!isDatatable" class="creatives-links row m-0 d-flex justify-content-between">
+<div *ngIf="!isDatatable" class="creatives-links row m-0 d-flex justify-content-around">
     <ng-container *ngIf="!hide">
-        <div class="d-flex flex-column justify-content-center ">
-            <span class="add-banner pr-3">+ ADD</span>
-        </div>
-        <button (click)="handleLinkClick(adserver == 'DFP' ? 'videoVastURL' : 'Placeholder')" type="button" class="btn btn-link p-0 shadow-none">
-            <span class="add sbh-14">Add {{ adserver == 'DFP' ? 'Link' : 'Placeholder'}}</span>
+        <button *ngIf="showLink" (click)="handleLinkClick('videoVastURL')" type="button" class="btn btn-link p-0 shadow-none">
+            <span class="add sbh-14">+ Add Link</span>
         </button>
-        <button (click)="file1.click()" type="button" class="btn btn-link p-0 shadow-none">
-            <span class="add sbh-14">Upload Creatives</span>
+        <button *ngIf="showFile" (click)="file1.click()" type="button" class="btn btn-link p-0 shadow-none">
+            <span class="add sbh-14">+ Add File</span>
         </button>
         <input (change)="handleFileUpload(file1)" [hidden]="true" type="file" multiple accept="*" #file1 [accept]=acceptedFileFormats>
     </ng-container>

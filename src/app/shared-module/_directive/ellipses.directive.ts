@@ -6,66 +6,62 @@ import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, O
 export class EllipsesDirective implements AfterViewInit, OnChanges {
   @Input() appEllipses: string;
   @Input() placement: string;
+  @Input() hideTooltip: boolean = false;
+  showTooltip: boolean = true;
   tooltip: HTMLElement;
-  offset = 10;
   text: string;
-  truncatedText: string;
-  delay: number;
-  showTooltip: boolean;
+  initialLoad = true;
 
-  constructor(private cell: ElementRef, private renderer: Renderer2) {
-    this.truncatedText = this.cell.nativeElement.innerText;
-  }
+  constructor(private cell: ElementRef, private renderer: Renderer2) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.appEllipses?.currentValue) {
-      this.truncatedText = changes.appEllipses.currentValue;
-      this.calculate();
+      this.text = changes.appEllipses.currentValue;
+      if (!this.initialLoad) {
+        this.calculate();
+      }
     }
   }
 
   ngAfterViewInit() {
     setTimeout(() => {
+      this.text = this.cell.nativeElement.innerText;
       this.calculate();
+      this.initialLoad = false;
     }, 50);
   }
 
   calculate() {
-    const parentWidth = this.cell.nativeElement.offsetWidth;
+    let parentWidth = parseInt(window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width').replace('px', ''));
+    if (isNaN(parentWidth)) {
+      parentWidth = this.cell.nativeElement.offsetWidth;
+    }
 
     if (parentWidth !== 0) {
       let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
-      this.text = this.truncatedText;
       let textLength = this.text.toString().length;
       let element = document.createElement('canvas');
-      let context = element.getContext("2d");
+      let context = element.getContext('2d');
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
 
-      if (wordLength >= (parentWidth + 5)) {
+      if (wordLength >= parentWidth) {
         this.showTooltip = true;
-        let finallength = Math.round((this.truncatedText.length / wordLength) * parentWidth);
-        this.truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
-        this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
+        let finallength = Math.round((this.text.length / wordLength) * parentWidth);
+        let truncatedText = this.text.toString().substring(0, finallength - 8) + '...' + this.text.toString().substring(textLength - 3, textLength);
+        this.renderer.setProperty(this.cell.nativeElement, 'innerText', truncatedText);
         this.renderer.setStyle(this.cell.nativeElement, 'white-space', 'nowrap');
       } else {
         this.showTooltip = false;
-        if (this.truncatedText) {
-          this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
-        }
-        let targetMaxWidth = parseInt((window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue("max-width")).split('p')[0]);
-        if (targetMaxWidth) {
-          // add extra width, if wordlength is equal or 10px lesser than max width
-          if (wordLength <= (targetMaxWidth + 5) && wordLength >= (targetMaxWidth - 10)) {
-            this.cell.nativeElement.setAttribute('style', 'min-width:' + (wordLength + 15) + 'px');
-          }
+        if (this.text) {
+          this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.text);
         }
       }
     }
   }
 
   @HostListener('mouseenter') onMouseEnter() {
-    if (!this.tooltip && this.showTooltip) { this.show(); }
+    if (!this.tooltip && this.showTooltip && !this.hideTooltip) { this.show(); }
   }
 
   @HostListener('mouseleave') onMouseLeave() {
@@ -89,10 +85,8 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
 
   hide() {
     this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-    window.setTimeout(() => {
-      this.renderer.removeChild(document.body, this.tooltip);
-      this.tooltip = null;
-    }, this.delay);
+    this.renderer.removeChild(document.body, this.tooltip);
+    this.tooltip = null;
     window.removeEventListener('scroll', this.scrollEvent, true);
   }
 
@@ -116,20 +110,22 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
     if (style.paddingTop) {
       paddingTop = parseInt(style.paddingTop.split('p')[0]);
     }
+    let offset = 10;
+
     //topPosition
-    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop; 
-    let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2 + 50;
+    let topForTopTooltip = hostPos.top - tooltipPos.height - offset + scrollPos + paddingTop; 
+    let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
 
     // bottom position    
     let topForBottomTooltip = hostPos.top + scrollPos + paddingTop + parseInt(style.height);
     let leftForBottomTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
 
     // right position
-    let topForRightTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
+    let topForRightTooltip = hostPos.top - offset + scrollPos + paddingTop;
     let leftForRightTooltip = hostPos.left + parseInt(style.width);
 
     //left position
-    let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
+    let topForLeftTooltip = hostPos.top - offset + scrollPos + paddingTop;
     let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
     if (this.placement) {
        switch(this.placement) {

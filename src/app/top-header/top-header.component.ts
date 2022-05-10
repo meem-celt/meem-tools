@@ -16,7 +16,6 @@ export class TopHeaderComponent implements OnInit {
   date = new Date();
   dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
   addToggle = false;
-  editPencil = false;
   title: string;
   @ViewChild('titleRef', { static: false }) titleRef: ElementRef;
   tooltip: HTMLElement;

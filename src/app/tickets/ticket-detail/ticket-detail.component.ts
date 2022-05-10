@@ -43,6 +43,10 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   dropdownField: BaseInputField<any>[];
   assigneesChangeListener;
   statusChangeListener
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
 
   //Mixpanel
 	startTime: number;

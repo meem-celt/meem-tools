@@ -28,10 +28,10 @@
     </div>
 
     <div class="row ml-4 mr-4 p-0">
-        <app-common-form [formName]="data.formName" [reset]="resetVal" [submitOnChange]="true" [showLoader]="true"  (processedValues)="onChange($event)"
+        <app-common-form [formName]="data.formName" [reset]="resetVal" (values)="currentFormValues($event)" [submitOnChange]="true" [showLoader]="true"  (processedValues)="onChange($event)"
             [loaderPosition]="expandSidePane ? 80 : 85" [column]="true"></app-common-form>
         <app-common-form [formName]="formName" (formLoaded)="formLoaded($event)" (formConfig)="formConfig($event)" [showLoader]="true"
-        [reset]="resetVal" (processedValues)="onSubmit($event)" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
+        [reset]="resetVal" (processedValues)=" readOnly ? !initialChange ? confirmPopup($event) : '' : confirmPopup($event)" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
     </div>
 
     <hr class="my-0" *ngIf="pageLoaded">
