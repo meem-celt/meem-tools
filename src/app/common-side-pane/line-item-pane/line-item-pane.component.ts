@@ -12,7 +12,6 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 export class LineItemPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<boolean>();
   @Output() closePane = new EventEmitter<boolean>();
-  @Input() isEdit: boolean;
   @Input() data: any;
   id: number;
   loadTargeting: boolean;

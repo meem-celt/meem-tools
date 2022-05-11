@@ -40,14 +40,22 @@ export class PermissionsComponent implements OnInit {
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
-    private textFilter: FilterPipe,
-    private dataShare: DataShareService) { }
+    private textFilter: FilterPipe) { }
 
   ngOnInit() {
     if (this.data) {
       this.formName = this.data.formName;
       this.expandSidePane = this.data.expandSidePane;
       this.pageDetails = this.data;
+      if(this.data?.data){
+        this.data['name'] = this.data.data?.name;
+        this.data['id'] = this.data.data?.id;
+        this.data['type'] = this.data.data?.content_type_name;
+        if (this.data?.permission) {
+          this.permission = this.data.permission;
+          this.permissionDataTable = this.permission == 'view' ? 'permission_view_only' : 'permission_datatable';
+        }
+      }
       setTimeout(() => {
         this.loaded = true;
       }, 500);
@@ -55,10 +63,6 @@ export class PermissionsComponent implements OnInit {
       this.getPermissions();
       this.getData();
     }
-    this.dataShare.getPermission().subscribe(permission=>{
-      permission ? this.permission = permission : '';
-      this.permissionDataTable = this.permission=='view' ?  'permission_view_only' : 'permission_datatable';
-    })
   }
   
   changeDrilldown(event, type) {
@@ -97,8 +101,10 @@ export class PermissionsComponent implements OnInit {
       } 
       if (result.hasOwnProperty('Inherited')) {
         inherited = Object.assign({}, result.Inherited[0]);
-        let inheritedFrom = Object.assign({},inherited.entity)
+        let inheritedFrom = { entity: inherited.entity, inherited_id: inherited.id, inherited_name: inherited.name };
         delete inherited.entity;
+        delete inherited.id;
+        delete inherited.name;
         if (typeof inherited == 'object' && Object.keys(inherited).length > 0) {
         this.inheritedPermissionData = this.assignPermission(inherited,inheritedFrom);
         this.originalInheritedData = this.inheritedPermissionData;
@@ -108,7 +114,7 @@ export class PermissionsComponent implements OnInit {
     })
   }
 
-  assignPermission(permission: any, inheritedFrom?: string) {
+  assignPermission(permission: any, inheritedFrom?: any) {
     let data = [];
     Object.keys(permission).forEach(permissionType => {
       Object.keys(permission[permissionType]).forEach(key => {
@@ -116,7 +122,7 @@ export class PermissionsComponent implements OnInit {
           permission[permissionType][key].map(ele => {
             let id = ele.hasOwnProperty('group_id') ? ele.group_id : ele.id;
             delete ele.id;
-            data.push({ ...ele, id: id,inheritedFrom: inheritedFrom, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: Utility.convertStrToHexColorCode(ele.name), dropDownOptions: this.dropDownOptions });
+            data.push({ ...ele, ...inheritedFrom, id: id, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: Utility.convertStrToHexColorCode(ele.name), dropDownOptions: this.dropDownOptions });
           })
         }
       })

@@ -579,17 +579,6 @@ export class UtilsService {
     return value;
   }
 
-  isObjectEmpty(obj: any): boolean {
-    let isEmpty = true;
-    for(let key in obj) {
-      if(obj[key]) {
-        isEmpty = false;
-        break;
-      }
-    }
-    return isEmpty;
-  }
-  
   getUrlBasedOnContentType(type) {
     switch(type) {
       case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
@@ -604,5 +593,16 @@ export class UtilsService {
       case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
       case 'default': '';
     }
+  }
+
+  isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
   }
 }

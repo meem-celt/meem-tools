@@ -26,6 +26,7 @@ export class LeadSummaryPaneComponent implements OnInit {
     this.isPackage = this.data.isPackage;
     this.tab = this.data.tab;
     this.showLeadSummary = this.data.showLeadSummary;
+    this.contextName = this.isPackage ? 'Package' : 'Lead';
     this.service.getLead(this.id, { fields: 'name' }).subscribe(res => {
       if (res) {
         this.name = res.name;

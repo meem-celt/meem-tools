@@ -9,7 +9,7 @@
           Goal Item | {{ goal.id }}
         </span>
       </div>
-      <div class="cursor mt-1" (click)="openEditPaneTrigger()" [ngClass] = "!isEdit ? 'd-none' : 'd-block' "><span
+      <div class="cursor mt-1" *ngIf="data.permission=='edit' ||  data.permission=='admin'" (click)="openEditPaneTrigger()" [ngClass] = "!isEdit ? 'd-none' : 'd-block' "><span
         class="icon2-edit fs-16 cove-gray-color ic-12"></span></div>
       <div class="cursor mt-1" (click)="close()"><span class="icon2-cross l-color ic-12"></span></div>
     </div>

@@ -8,7 +8,7 @@
         LINE ITEM | {{ lineItemdata.id }}
       </span>
     </div>
-    <div *ngIf="isEdit" class="cursor mt-1" (click)="openEditPaneTrigger()">
+    <div *ngIf="data.permission=='edit' ||  data.permission=='admin'" class="cursor mt-1" (click)="openEditPaneTrigger()">
       <span class="icon2-edit fs-16 cove-gray-color ic-12"></span>
     </div>
     <div class="cursor mt-1" (click)="close()">
@@ -19,16 +19,10 @@
 </div>
 
 <div class="ml-4" [ngClass]="lineItemCount !== null && lineItemCount !== undefined ? 'd-block' : 'd-none'">
-  <!-- <div class="ml-2 d-flex justify-content-end my-4">
-    <div class="mr-4 cursor l-color t-12"><span class="icon2-auto-create mr-2"></span>Auto Create Goal</div>
-    <div class="cursor l-color t-12"><span class="icon2-add mr-2"></span>Create Goal</div>
-  </div> -->
   <app-meta-data-grid [entityId]="id" [componentName]="'LineItemPaneSummary'"></app-meta-data-grid>
   <div class="pane-tabs">
     <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
       <span class="cursor active" (click)="this.loadTargeting = true;">Targeting ({{lineItemCount}})</span>
-      <!-- <span class="cursor">Documents</span>
-      <span class="cursor">Creatives</span> -->
     </div>
     <div *ngIf="loadTargeting" style="max-height: calc(100vh - 500px);overflow-y: scroll;">
       <app-targeting-summary [summaryData]="targetingData" [preset]="preset" (targetingCount)="lineItemCount = $event"></app-targeting-summary>

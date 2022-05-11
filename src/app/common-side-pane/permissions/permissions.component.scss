@@ -4,14 +4,13 @@
 }
 .permission-dt {
     height: calc(100vh - 365px);
-    overflow-y: auto;
+}
+.permission-dt-view {
+    height: calc(100vh - 135px);
 }
 .permissions {
-    overflow-y: auto;
     height: calc(100% - 108px);
-
     .template {
-        overflow-y: auto;
         max-height: calc(100vh - 250px);
     }
 }

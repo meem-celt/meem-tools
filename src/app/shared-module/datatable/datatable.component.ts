@@ -1062,12 +1062,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             break;
 
           case (DatatableConfig.PANE):
-            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': this.rowAction.key, 'page': this.getReconType(this.rowAction.key) });
+            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': this.rowAction.key, 'page': this.getReconType(this.rowAction.key), 'permission': event.row['current_user_permission'] });
             break;
 
           case (DatatableConfig.EDITPANE):
             if (event.row[this.rowAction.id_selector]) {
-              this.dataShare.toggleCommonSidePaneState({ 'id': event.row[this.rowAction.id_selector], 'key': this.rowAction.key, 'isOpened': true });
+              this.dataShare.toggleCommonSidePaneState({ 'id': event.row[this.rowAction.id_selector], 'key': this.rowAction.key, 'isOpened': true, 'permission': event.row['current_user_permission'] });
             }
             break;
 

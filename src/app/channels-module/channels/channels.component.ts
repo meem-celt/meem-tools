@@ -35,6 +35,7 @@ export class ChannelsComponent {
 
   constructor(private dataShare: DataShareService, private mixpanelService: MixpanelService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
+    this.dataShare.setPermission('admin');
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.getAdvertiser();

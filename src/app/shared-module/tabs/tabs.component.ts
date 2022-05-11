@@ -69,7 +69,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   teamId: number;
   loaded = false;
   externalDatatableFilterParams;
-
+  permission: string;
   /* Document URLs */
   roDocUrl = '';
   dealGridUrl = '';
@@ -163,6 +163,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   ngAfterViewInit() {
     this.urlId = this.route.snapshot.paramMap.get("id");
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
+    });
   }
 
   ngAfterViewChecked() {

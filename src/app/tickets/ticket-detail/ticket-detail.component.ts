@@ -36,7 +36,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   metaData: any;
   entityData: any;
   editObject: any;
-  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type&depth=1';
+  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type,current_user_permission&depth=1';
   isFormValid = false;
   /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
@@ -181,6 +181,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
           } else {
             this.entityData = result;
           }
+          this.ticketDetails?.current_user_permission ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
           this.ticketDetails['name'] = this.entityData['name'];
           this.ticketDetails['id'] = this.id;

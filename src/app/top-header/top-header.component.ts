@@ -25,6 +25,7 @@ export class TopHeaderComponent implements OnInit {
   reportRead = true;
   icon;
   titleSubscription: any;
+  permission: string;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
@@ -48,6 +49,9 @@ export class TopHeaderComponent implements OnInit {
     if (this.titleSubscription) {
       this.titleSubscription.unsubscribe();
     }
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
+    });
     this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if(result['title']) {
         this.titleService.setTitle(result['title']);

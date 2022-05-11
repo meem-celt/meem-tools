@@ -106,11 +106,11 @@ export class TopHalfActionComponent implements OnInit {
   }
 
   permissions(options) {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'expandSidePane': true, 'data': this.currentPageDetails.data  });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'formName': options.formName, 'expandSidePane': true, 'data': this.currentPageDetails.data, 'permission':this.permission });
   }
 
   reattribute(options) {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': this.currentPageDetails.data ,'confirmOnClose':true });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': this.currentPageDetails.data, 'permission':this.permission, 'confirmOnClose':true });
   }
 
   dynamicFunction(name: string, formName?: string, options?: any) {
