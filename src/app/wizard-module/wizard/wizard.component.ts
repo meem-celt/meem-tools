@@ -66,8 +66,6 @@ export class WizardComponent implements OnInit {
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
-    private router: Router,
-    private utilService: UtilsService,
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef,
     private metaDataService: MetaDataAutoPopulateService

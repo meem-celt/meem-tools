@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, OnDestroy, ChangeDetectorRef, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -56,7 +56,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   firstLoad = true;
 
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
-    private api: ApiService, private cdr: ChangeDetectorRef, private util: UtilsService) { }
+    private api: ApiService, private cdr: ChangeDetectorRef, 
+    private util: UtilsService, private el: ElementRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue) {
@@ -65,6 +66,12 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
         this.form.markAllAsTouched();
+        let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
+        if(filteredObjects.length>0){
+          const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
+          this.scrollTo(firstElementWithError);
+          return;
+        }
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
         this.values.emit(value);
@@ -139,6 +146,12 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     }
   }
 
+  scrollTo(el: Element): void {
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+  
   setFormToEditMode() {
     if (this.form) {
       this.form['isEditForm'] = true;

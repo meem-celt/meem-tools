@@ -1,10 +1,10 @@
 <div [formGroup]="form" class="form-group">
     <div class="input-group">
         <input class="form-control input-field" [type]="'text'" [id]="fields.key"
-            [ngClass]="{'error':form.get(fields.key)?.errors?.customError }" [placeholder]="fields.placeHolder"
+            [ngClass]="{'error': form.get(fields.key).touched && form.get(fields.key)?.errors }" [placeholder]="fields.placeHolder"
             [formControlName]="fields.key" autocomplete="off" (input)="onInput($event)">
         <input
-            [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':form.get(fields.key)?.errors?.customError }"
+            [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':  form.get(fields.key).touched && form.get(fields.key)?.errors }"
             [type]="'number'" class="form-control input-field discount-field"
             [disabled]="!fields.metaData['discountMode']" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}"
             (input)="handleDiscountChange($event)" tooltip="{{ tooltipDiscount | formatNumberCommas : {'type':'percentage'} }}"/>

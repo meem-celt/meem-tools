@@ -538,9 +538,11 @@ export class FormPaneComponent implements OnInit {
   onSubmit() {
     this.form.markAllAsTouched();
     let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
-    const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
-    this.scrollTo(firstElementWithError);
-    return;
+    if(filteredObjects.length>0){
+      const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
+      this.scrollTo(firstElementWithError);
+      return;
+    }
     if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
       this.disabled = true;
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
