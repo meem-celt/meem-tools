@@ -475,7 +475,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);
-            let processedData = Object.assign({}, ad_server_defaults_processed, this.getProcessedData(currentLineItemMeta), goalMapData);
+            let processedData = Object.assign({}, ad_server_defaults_processed, currentLineItemMeta, goalMapData);
             this.setAdMetricsData(rawData, processedData, wizardData['server'][i]);
             if (processed) {
               value = Object.assign({}, processedData);
@@ -521,17 +521,6 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       count += (count == 0 ? 2 : 1);
     }
     return count;
-  }
-
-  getProcessedData(data) {
-    Object.keys(data).forEach(key => {
-      if (data[key] && data[key].hasOwnProperty("id") && data[key].hasOwnProperty("name")) {
-        data[key] = data[key]['id'];
-      } else if (data[key] && Array.isArray(data[key]) && data[key].length > 0 && data[key][0].hasOwnProperty("id")) {
-        data[key] = data[key].map(el => el.id);
-      }
-    })
-    return data;
   }
 
   getAdMetricsData() {
