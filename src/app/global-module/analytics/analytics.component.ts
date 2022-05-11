@@ -23,6 +23,7 @@ export class AnalyticsComponent {
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
+  currentDomain = window?.location?.hostname && (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -58,6 +59,7 @@ export class AnalyticsComponent {
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
                 this.service.getUserProfileDetails().subscribe(user => {
+                  this.setUserIdWithDomain(user);
                   this.fullStoryUser(preferences, user);
                   this.userPilot(preferences, user);
                 });
@@ -181,5 +183,11 @@ export class AnalyticsComponent {
         hotjar(hotjarId, hotjarSV);
       }
     }
+  }
+
+  setUserIdWithDomain(user) {
+       if(user?.id && this.currentDomain) {
+         user.id = this.currentDomain + '_' + user.id;
+       }
   }
 }

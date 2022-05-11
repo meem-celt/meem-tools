@@ -15,7 +15,7 @@ export class MixpanelService {
   tabName: string;
   tabExpand: boolean;
   dataTableFilter: string;
-
+  currentDomain = window?.location?.hostname && (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   constructor() { }
 
   initializeMixPanel() {
@@ -25,7 +25,7 @@ export class MixpanelService {
   addSuperProperties() {
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     this.superProperties = {
-      UserId: this.userDetails['id'],
+      UserId: this.currentDomain ? this.currentDomain + '_' + this.userDetails['id'] : this.userDetails['id'],
       RegistrationDate: this.userDetails['date_joined'],
       Environment: window.location['hostname'],
       UserName: this.userDetails['username'],
