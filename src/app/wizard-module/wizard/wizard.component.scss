@@ -38,7 +38,7 @@
         padding: 12px 24px;
         border-top: 1px solid $section-border;
         .wizard-btn {
-            width: 80px;
+            min-width: 80px;
             height: 32px;
             font-size: 14px;
             font-weight: 500;
@@ -77,30 +77,6 @@
         padding-bottom: 16px;
         border-bottom: 1px solid #4a5070;
     }
-    .pane-body {
-        padding: 24px;
-        .pane-tabs {
-            border-bottom: 1px solid #4a5070;
-            .disabled-state {
-                opacity: 0.3;
-            }
-            .active {
-                display: grid;
-                color: $primary-blue;
-                font-weight: 500;
-                &::after {
-                    width: 140%;
-                    height: 2px;
-                    border-radius: 1px;
-                    background-color: $primary-blue;
-                    content: "";
-                    position: relative;
-                    bottom: -8px;
-                    left: -8px;
-                }
-            }
-        }
-    }
     .footer {
         height: 56px;
         padding: 12px 24px;
@@ -110,7 +86,7 @@
 }
 
 .transform-icon::before {
-        content: "";
-        display: inline-block;
-        transform: rotate(180deg);       
+    content: "";
+    display: inline-block;
+    transform: rotate(180deg);       
 }

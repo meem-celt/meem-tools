@@ -6,9 +6,9 @@
     <app-reattribution *ngSwitchCase="DatatableConfig.REATTRIBUTE" [expandSidePane]="expandSidePane" [data]="paneData" (closePane)="close()"></app-reattribution>
     <app-permissions *ngSwitchCase="DatatableConfig.PERMISSIONS" [data]="paneData" (closePane)="close()"></app-permissions>
     <app-form-pane *ngSwitchCase="DatatableConfig.FORMPANE" [data]="paneData" (closePane)="close()"></app-form-pane>
-    <app-goal-pane *ngSwitchCase="DatatableConfig.GOALS" [id]="id" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit"></app-goal-pane>
-    <app-line-item-pane *ngSwitchCase="DatatableConfig.LINEITEM" [id]="id" (openEditPane)="openEditPane()" (closePane)="close()"></app-line-item-pane>
-    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.APPROVALPANE" [leadId]="id" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit" [showLeadSummary]="showLeadSummary" [tab]="tab" [isPackage]="false"></app-lead-summary-pane>
-    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.LEAD_DETAILS" [leadId]="id" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit" [showLeadSummary]="showLeadSummary" [tab]="tab" [isPackage]="false"></app-lead-summary-pane>
-    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.PACKAGES" [leadId]="id" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit" [isPackage]="true"></app-lead-summary-pane>
+    <app-goal-pane *ngSwitchCase="DatatableConfig.GOALS" [data]="paneData" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit"></app-goal-pane>
+    <app-line-item-pane *ngSwitchCase="DatatableConfig.LINEITEM" [data]="paneData" (openEditPane)="openEditPane()" (closePane)="close()"></app-line-item-pane>
+    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.APPROVALPANE" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
+    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.LEAD_DETAILS" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
+    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.PACKAGES" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
 </div>

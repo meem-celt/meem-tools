@@ -3,9 +3,6 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from '../../_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { Utility } from 'src/app/_helper/utils';
-import { Router } from '@angular/router';
-import { UtilsService } from 'src/app/_services/utils.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -217,9 +214,23 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, (this.createAnother ? { 'key': this.name, 'type': 'lineItemWizard' } : null), this.ngOnDestroy);
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, (this.createAnother ? { 'key': this.name, 'type': 'lineItemWizard' } : null), { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } });
     this.createAnother = false;
     this.dataShare.setRateCardJourney({});
+  }
+
+  createAnotherFunction() {
+    this.loaded = false;
+    this.id = null;
+    this.changeTabIndex = 0;
+    sessionStorage.removeItem('wizard');
+    sessionStorage.removeItem('wizardProcessed');
+    sessionStorage.removeItem("fieldsProcessed");
+    sessionStorage.removeItem("lineItem");
+    sessionStorage.removeItem("fixedValue");
+    this.populated = false;
+    this.updateData({});
+    this.changeTab();
   }
 
   setSummaryData() {
@@ -234,7 +245,7 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  populateFromMetadataHandler(value) {
+  populateFromMetadataHandler(value: any) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
     const lookUpKey = this.activeTab && this.activeTab.meta ? this.activeTab.meta['populateMetadataModal']['key'] : '';
     if (wizard && Object.keys(wizard).length > 0 && this.activeTab && this.activeTab.meta) {

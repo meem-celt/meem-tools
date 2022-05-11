@@ -18,9 +18,6 @@ export class CommonSidePaneComponent implements OnInit {
   editConfig: any;
   isDisabled = false;
   DatatableConfig = DatatableConfig;
-  showLeadSummary: boolean;
-  tab: string;
-  isPackage = false;
   paneType: string;
   confirmOnClose: boolean = false;
 
@@ -39,15 +36,14 @@ export class CommonSidePaneComponent implements OnInit {
     }
     if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType)) {
       if (this.paneData['showLeadSummary'] === undefined || this.paneData['showLeadSummary'] === null) {
-        this.showLeadSummary = true;
-      } else {
-        this.showLeadSummary = this.paneData['showLeadSummary'];
+        this.paneData['showLeadSummary'] = true;
       }
-      if (this.paneData['tab']) {
-        this.tab = this.paneData['tab'];
-      } else {
-        this.tab = 'leadSummary';
+      if (!this.paneData['tab']) {
+        this.paneData['tab'] = 'leadSummary';
       }
+    }
+    if (this.paneType == DatatableConfig.PACKAGES) {
+      this.paneData['isPackage'] = true;
     }
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);

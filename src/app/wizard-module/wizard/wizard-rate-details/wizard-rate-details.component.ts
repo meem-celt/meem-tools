@@ -18,7 +18,7 @@ export class WizardRateDetailsComponent implements OnInit {
   @Input() formName: string;
   @Input() duplicateData: boolean;
   @Input() loaderPosition: number;
-  fields: any[] = [];
+  fields: any;
   form: FormGroup;
   expandAll: boolean = false;
   collapseAll: boolean = false;
@@ -42,18 +42,13 @@ export class WizardRateDetailsComponent implements OnInit {
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
+    this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result['path'];
         this.selectedRateCardId = result['rateCard']['id'];
         this.selectedRateCard = result;
-        if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0) {
-          this.form.get('journey').setValue(this.selectedRateCard['journey']['name']);
-          this.form.get('rateCard').setValue(this.selectedRateCard['rateCard']['id']);
-          this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value']);
-          this.addActualRateExchangeInformation(this.selectedRateCard);
-        }
-
+        this.setFormValues();
         let type = '';
         
         if (result['rateCardType']) {
@@ -73,17 +68,17 @@ export class WizardRateDetailsComponent implements OnInit {
     this.newFormName = this.type != '' ? (this.formName + '_' + this.type) : this.formName;
   }
 
-  resetExpandCollapse(event) {
+  resetExpandCollapse(event: any) {
     if (event) {
       this.expandAll = false;
       this.collapseAll = false;
     }
   }
 
-  addActualRateExchangeInformation(rateId) {
+  addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
     this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe(result => {
-      this.fields.forEach(field => {
+      this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
             field['metaData'] = {};
@@ -93,7 +88,7 @@ export class WizardRateDetailsComponent implements OnInit {
         }
       });
     }, (error) => {
-      this.fields.forEach(field => {
+      this.fields.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
             field['meta'] = {};
@@ -104,7 +99,7 @@ export class WizardRateDetailsComponent implements OnInit {
     });
   }
 
-  searchRateCard(ev) {
+  searchRateCard(ev: any) {
     this.searchString = ev.target.value;
   }
 
@@ -133,11 +128,9 @@ export class WizardRateDetailsComponent implements OnInit {
       }
     });
 
-    let wizardData = JSON.parse(sessionStorage.getItem('wizard'));
-
-    if (wizardData?.rateJourney && wizardData?.rateCard) {
-      this.selectedRateCardJourney = wizardData.rateJourney;
-      this.selectedRateCardId = wizardData.rateCard;
+    if (this.externalData?.rateJourney && this.externalData?.rateCard) {
+      this.selectedRateCardJourney = this.externalData.rateJourney;
+      this.selectedRateCardId = this.externalData.rateCard;
       this.setFormValues();
     }
   }
@@ -147,15 +140,15 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setFormValues() {
-    if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0) {
-      this.form.get('journey').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
+    if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.form) {
+      this.form.get('rate_card_name').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
       this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
       this.addActualRateExchangeInformation(this.selectedRateCard);
     }
   }
 
-  submitForm(event) {
+  submitForm(event: any) {
     let data = JSON.parse(sessionStorage.getItem("wizard"));
     if (!data) {
       data = {};
@@ -167,7 +160,7 @@ export class WizardRateDetailsComponent implements OnInit {
     }, 200);
   }
 
-  saveProcessedData(event) {
+  saveProcessedData(event: any) {
     let data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
     let changedFieldsArr = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
     if (!data) {

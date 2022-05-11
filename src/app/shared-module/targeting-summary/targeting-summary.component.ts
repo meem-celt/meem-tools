@@ -43,7 +43,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     });
   }
 
-  getContentTargetingTable(contentTableDetails) {
+  getContentTargetingTable(contentTableDetails: any) {
     // Creates a display format for the frequencytable
     let contentTableHTML = "";
     let includedContent = [];
@@ -91,7 +91,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return contentTableHTML;
   }
 
-  getFrequencyTable(frequencytableDetails) {
+  getFrequencyTable(frequencytableDetails: any) {
     // Creates a display format for the frequencytable
     let frequencyTableHTML = "";
     let frequencySelected = [];
@@ -115,7 +115,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return frequencyTableHTML;
   }
 
-  getIPRules(ipRulesDetails) {
+  getIPRules(ipRulesDetails: any) {
     // Creates a display format for the ip rules
     let ipRulesTableHTML = "";
     let ipRulesAllowed = [];
@@ -146,7 +146,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return ipRulesTableHTML;
   }
 
-  getUserAgentRules(userAgentRulesDetails) {
+  getUserAgentRules(userAgentRulesDetails: any) {
     // Creates a display format for the user agent rules
     let userAgentRulesTableHTML = "";
     let userAgentsAllowed = [];
@@ -179,7 +179,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return userAgentRulesTableHTML;
   }
 
-  getCustomParameterTableData(presetDetails) {
+  getCustomParameterTableData(presetDetails: any) {
     let tableConstruct = "";
     let tableConstructBody = "";
 
@@ -228,7 +228,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return tableConstruct;
   }
 
-  getGeoTableData(geoTableDetails) {
+  getGeoTableData(geoTableDetails: any) {
     var geoTableHTML = "";
     var includedPreset = geoTableDetails.included;
     var excludedPreset = geoTableDetails.excluded;
@@ -319,7 +319,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return geoTableHTML;
   }
 
-  getGenericPresetTableData(presetName, presetDetails, included = true, excluded = true, sendTableBody = false) {
+  getGenericPresetTableData(presetName: string, presetDetails: any, included = true, excluded = true, sendTableBody = false) {
     if (presetDetails.hasOwnProperty('displayName')) {
       presetDetails.displayName = presetName.replace(/([a-z])([A-Z])/g, '$1 $2');
     }
@@ -351,9 +351,9 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           geoTargeting['deniedRegions'] = presetDetails.deniedRegions;
         } else if (key.includes('deniedCities')) {
           geoTargeting['deniedCities'] = presetDetails.deniedCities;
-        } else if (key.includes('included')) {
+        } else if (key.includes('include')) {
           includedPreset = presetDetails[key];
-        } else if (key.includes('excluded')) {
+        } else if (key.includes('exclude')) {
           excludedPreset = presetDetails[key];
         } else if (key === 'allowedAdUnits') {
           allowedAdUnits = presetDetails[key];
@@ -705,20 +705,28 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     if (trackerDetails.hasOwnProperty('freeText')) {
       delete trackerDetails.freeText;
     }
+    // if (trackerDetails?.includedTargetingPresets?.length) {
+
+
+    //   delete trackerDetails.includedTargetingPresets;
+    // }
     return trackerDetails;
   }
 
   getSummaryPaneData(targetingDetails: any) {
     this.table = [];
     targetingDetails = this.getTrackerOptionsData(targetingDetails);
+    // this.setSummaryData(this.lineItemDetails.includedTargetingPresets,activePresets,lineItemDetails,'included');
+    // this.setSummaryData(this.lineItemDetails.excludedTargetingPresets,activePresets,lineItemDetails,'excluded');
     for (let key in targetingDetails) {
-      if (key == 'frequencyCapping' || key == 'frequencyTargeting' || key == 'frequencytable') {
+      // , 'frequencytable'
+      if (['frequencyCapping', 'frequencyTargeting', 'lineItemFrequencyCaps'].includes(key)) {
         let frequencyTable = this.getFrequencyTable(targetingDetails[key]);
         if (frequencyTable) {
           this.table.push({
             'table': frequencyTable,
             'code': key,
-            'displayName': this.displayNameMap[key]
+            'displayName': this.displayNameMap[key] ? this.displayNameMap[key] : this.displayNameMap['frequencytable']
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;

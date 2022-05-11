@@ -12,8 +12,9 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 export class LineItemPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<boolean>();
   @Output() closePane = new EventEmitter<boolean>();
-  @Input() id: number;
   @Input() isEdit: boolean;
+  @Input() data: any;
+  id: number;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
   lineItemCount: number;
@@ -33,6 +34,7 @@ export class LineItemPaneComponent implements OnInit {
   }
 
   loadData() {
+    this.id = this.data.id;
     this.loadTargeting = true;
     this.service.getLineItem(this.id, '?fields=id,name').subscribe((result: any) => {
       if (result) {
