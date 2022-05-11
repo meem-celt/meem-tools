@@ -126,6 +126,7 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
     this.getBrand(this.configs);
     this.getBrandSummary();
   }
+  
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
