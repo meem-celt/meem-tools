@@ -39,10 +39,6 @@ export class DatatableChartComponent implements OnInit {
     }
   }
 
-  goToSimulationPage() {
-    
-  }
-
   setLoader(isLoading = false) {
     this.dataShare.setLoaderState({ loading: isLoading });
   }

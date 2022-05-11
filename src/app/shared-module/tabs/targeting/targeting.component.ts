@@ -214,6 +214,13 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           const preset = presets[i];
           const presetFormId = this.activePresetType.filter(f => f.code === preset)[0].form;
           const presetForm = this.activePresetType.filter(f => f.code === preset)[0].form__name;
+          const presetMeta = this.activePresetType.filter(f => f.code === preset)[0].meta;
+          if(typeof(presetMeta)=== 'object' && presetMeta?.parentKey &&
+            presetMeta?.displayNameKey && this.targetingData?.[presetMeta.parentKey]?.[presetMeta.displayNameKey])  {
+              const value = this.targetingData[presetMeta.parentKey][presetMeta.displayNameKey];
+              this.targetingData[presetMeta.displayNameKey] = value;
+              delete this.targetingData[presetMeta.parentKey];
+          }
           if (preset) {
             this.getFormConfiguration(presetForm, preset, presetFormId, i == lastItem - 1 ? true : false);
           }
