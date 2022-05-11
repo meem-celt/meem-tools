@@ -245,7 +245,7 @@ export class WizardComponent implements OnInit {
     }
   }
 
-  populateFromMetadataHandler(value) {
+  populateFromMetadataHandler(value: any) {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
     const lookUpKey = this.activeTab && this.activeTab.meta ? this.activeTab.meta['populateMetadataModal']['key'] : '';
     if (wizard && Object.keys(wizard).length > 0 && this.activeTab && this.activeTab.meta) {
@@ -256,7 +256,6 @@ export class WizardComponent implements OnInit {
           this.setSummaryData();
           this.checkMetadataValueChange();
           this.sessionStorageUpdate++;
-          this.handleTabChanged(0);
           break;
         default:
           this.initialValue = wizard ? wizard[this.activeTab.meta['populateMetadataModal']['key']]['id'] : '';

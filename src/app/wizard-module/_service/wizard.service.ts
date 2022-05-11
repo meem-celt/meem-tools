@@ -259,8 +259,8 @@ export class WizardService {
                     this.dataShare.setPageReload(true);
                 } else if (this.wizardData.redirectionURL) {
                     this.router.navigate([this.wizardRedirectionURL, this.navigationId]);
-                    this.createAnotherFunction.ngOnDestroy();
                 }
+                this.createAnotherFunction.ngOnDestroy();
             }
         } else {
             this.utilService.setToast(errorMessage, 'error');

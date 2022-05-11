@@ -6,8 +6,7 @@ import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 @Component({
   selector: 'app-rate-card-tree',
-  templateUrl: './rate-card-tree.component.html',
-  styleUrls: ['./rate-card-tree.component.scss']
+  templateUrl: './rate-card-tree.component.html'
 })
 export class RateCardTreeComponent implements OnInit {
 

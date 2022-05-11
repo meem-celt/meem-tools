@@ -55,7 +55,7 @@
                                     Next
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
-                                <button *ngIf="!showSummary" [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(activeTabIndex + 1)" class="btn wizard-btn ml-3"
+                                <button *ngIf="!showSummary" [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3"
                                     [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
                             </div>
                         </div>
@@ -66,8 +66,8 @@
                         <div class="header sbh-14 w-color m-0">
                             Summary
                         </div>
-                        <div class="pane-body" [style.height]="'calc(100% - 112px)'">
-                            <div class="row m-0">
+                        <div class="px-4 overflow-y-auto" [style.height]="'calc(100% - 112px)'">
+                            <div class="row m-0 pt-4">
                                 <div class="col p-0 d-flex">
                                     <span class="ic-20 cg-color mr-1" [ngClass]="summaryIcon"></span>
                                     <span class="t-14 w-color">{{ header }}</span>
@@ -75,21 +75,15 @@
                             </div>
                             <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
                             <ng-container *ngIf="showTargeting">
-                                <div class="pane-tabs">
-                                    <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
-                                        <span class="cursor active">Targeting ({{ targetingCount }})</span>
-                                        <!-- <span class="cursor ml-40">Documents</span>
-                                        <span class="cursor ml-40">Creatives</span> -->
-                                    </div>
-                                </div>
+                                <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true"></app-pane-tabs>
                                 <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
                                     [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
-                            <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(activeTabIndex + 1)" class="btn btn-primary"
+                            <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(wizardTabs.length)" class="btn btn-primary"
                                 [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
-                            <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="createAnother = true; handleTabChanged(activeTabIndex + 1)" class="btn link-btn"
+                            <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn"
                                 [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
                         </div>
                     </div>
