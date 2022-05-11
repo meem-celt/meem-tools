@@ -53,7 +53,7 @@ export class WizardService {
             fieldsProcessed.push('targetingJSON');
             Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
           }
-          this.changeParamForSubmit(submitFormData, wizardData);
+          this.changeParamForSubmit(submitFormData, wizardData, id);
           if (wizardData && wizardData['meta'] && wizardData['meta']['api_urls']) {
             let api_urls = wizardData['meta']['api_urls'];
             const apiURLSequence = [... new Set(api_urls.map(el => el.orderingSequence))];
@@ -80,8 +80,8 @@ export class WizardService {
         }
       }
 
-    changeParamForSubmit(formData: any, wizardData: any) {
-        if (wizardData && wizardData['meta'] && wizardData['meta']['changeParamForSubmit']) {
+    changeParamForSubmit(formData: any, wizardData: any, id: string) {
+        if (wizardData?.meta?.changeParamForSubmit) {
             wizardData['meta']['changeParamForSubmit'].forEach(el => {
                 if (el['matches']) {
                     let id: any;
@@ -102,6 +102,11 @@ export class WizardService {
                     formData[el['value']] = formData[el['key']]
                     delete formData[el['key']];
                 }
+            });
+        }
+        if (id && wizardData?.meta?.removeOnEdit) {
+            wizardData['meta']['removeOnEdit'].forEach((key: string) => {
+                delete formData[key];
             });
         }
     }
@@ -144,7 +149,11 @@ export class WizardService {
             }
             if (newSubmitFormData) {
                 if (id && !isTargetingComponent && !duplicateData) {
-                    await this.service.putFormDataBaseURL(metaDataURL['url'], id, newSubmitFormData).toPromise().then(result => {
+                    let api = this.service.putFormDataBaseURL(metaDataURL['url'], id, newSubmitFormData);
+                    if (metaDataURL?.patchRequest) {
+                        api = this.service.patchBaseURL(metaDataURL['url'], id, newSubmitFormData);
+                    }
+                    await api.toPromise().then(result => {
                         if (result) {
                             response = result;
                             this.setKeysBasedOnAPIResponse(response, metaDataURL);
