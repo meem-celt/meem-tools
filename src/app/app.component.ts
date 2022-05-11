@@ -89,18 +89,16 @@ export class AppComponent {
         this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
         if (result['isOpened']) {
           this.paneData = result;
-        } else {
-          if (result['reloadTab']) {
-            this.dataShare.setTabReload(result['reloadTab']);
-          } else if (result['redirectUrl']) {
-            setTimeout(() => {
-              if (result['queryParams']) {
-                this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
-              } else {
-                this.router.navigate([result['redirectUrl'], result['navigateId']]);
-              }
-            }, 2000);
-          }
+        } else if (result['reloadTab']) {
+          this.dataShare.setTabReload(result['reloadTab']);
+        } else if (result['redirectUrl']) {
+          setTimeout(() => {
+            if (result['queryParams']) {
+              this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
+            } else {
+              this.router.navigate([result['redirectUrl'], result['navigateId']]);
+            }
+          }, 2000);
         }
         this.commonSidePaneToggle = result['isOpened'];
       }

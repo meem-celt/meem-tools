@@ -68,8 +68,7 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
     document.documentElement.style.setProperty('--cards-columns-count', '3');
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result) {
-        this.getBrand(this.configs);
-        this.getBrandSummary();
+       this.reloadPage();
       }
     });
   }
@@ -123,6 +122,10 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
     this.expand = !this.expand;
   }
 
+  reloadPage() {
+    this.getBrand(this.configs);
+    this.getBrandSummary();
+  }
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);

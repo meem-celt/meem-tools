@@ -178,8 +178,8 @@ export class ApiService {
     return this.cacheHttp.get({ url: this.config.checkboxOptions + '?uiElement__name=' + name + '&fields=id,name&', headers: this.headers });
   }
 
-  getDropdownOptions(fields, element) : Observable<any> {
-    return this.http.get<any>(`${this.config.dropdownOptions}?fields=${fields}&${element}&noPagination=true&ordering=orderingNumber`, { headers: this.headers })
+  getDropdownOptions(fields: string, element: string) : Observable<any> {
+    return this.cacheHttp.get({ url: `${this.config.dropdownOptions}?fields=${fields}&${element}&noPagination=true&ordering=orderingNumber`, headers: this.headers });
   }
 
   getTabConfiguration(pageName: string): Observable<Tabs> {

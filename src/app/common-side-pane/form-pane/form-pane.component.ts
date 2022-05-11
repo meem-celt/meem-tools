@@ -100,16 +100,14 @@ export class FormPaneComponent implements OnInit {
       this.errorMessage = this.data.data['errorMessage'];
     }
     this.form = this.fieldCS.toFormGroup([]);
-    if (this.form) {
-      this.initialLoad = false;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-      this.loader = false;
-      this.formName = this.formName;
-      this.getFormConfigurations(this.formName);
-    }
+    this.initialLoad = false;
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
+    this.loader = false;
+    this.formName = this.formName;
+    this.getFormConfigurations(this.formName);
     this.activityStartTime = new Date().getTime();
-    this.dataShare.getPermission().subscribe(permission=>{
-        permission ? this.permission = permission : '';
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
     });
   }
 

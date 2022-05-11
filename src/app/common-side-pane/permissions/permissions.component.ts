@@ -34,8 +34,6 @@ export class PermissionsComponent implements OnInit {
   selectedUserDrilldown: any;
   selectedGroupDrilldown: any;
   permission: string;
-  directData: boolean = false;
-  inheritedData: boolean = false;
   formLoad: boolean = false;
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,
@@ -96,7 +94,6 @@ export class PermissionsComponent implements OnInit {
         if (typeof self == 'object' && Object.keys(self).length > 0) {
         this.directPermissionData = this.assignPermission(self);
         this.originalDirectData = this.directPermissionData;
-        this.directData = true;
         }
       } 
       if (result.hasOwnProperty('Inherited')) {
@@ -108,7 +105,6 @@ export class PermissionsComponent implements OnInit {
         if (typeof inherited == 'object' && Object.keys(inherited).length > 0) {
         this.inheritedPermissionData = this.assignPermission(inherited,inheritedFrom);
         this.originalInheritedData = this.inheritedPermissionData;
-        this.inheritedData = true;
         }
       }
     })
