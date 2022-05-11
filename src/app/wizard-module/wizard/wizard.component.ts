@@ -245,7 +245,6 @@ export class WizardComponent implements OnInit {
           this.setSummaryData();
           this.checkMetadataValueChange();
           this.sessionStorageUpdate++;
-          this.handleTabChanged(0);
           break;
         default:
           this.initialValue = wizard ? wizard[this.activeTab.meta['populateMetadataModal']['key']]['id'] : '';

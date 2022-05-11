@@ -12,19 +12,6 @@ export class WizardTabsComponent {
   @Input() validations: Array<boolean> = [];
 
   change(clickIndex: number) {
-    let allowTabChange = true;
-
-    if (clickIndex > this.activeTabIndex) {
-      for (let i = this.activeTabIndex; i < clickIndex; i++) {
-        if (!this.validations[i]) {
-          allowTabChange = false;
-          break;
-        }
-      }
-    }
-
-    if (allowTabChange) {
       this.changeTab.emit(clickIndex);
-    }
   }
 }

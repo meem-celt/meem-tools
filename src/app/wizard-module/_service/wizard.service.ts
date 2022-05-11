@@ -177,6 +177,8 @@ export class WizardService {
                         }
                     }, (error) => {
                         isError = true;
+                        this.utilService.setToast(error,'error',{checkForNonFieldErrors:true});
+                        this.dataShare.setLoaderState({ loading: false });
                         if (this.apiCount == 1) {
                             this.mixpanelWidgetEvent(false, error.toString(), '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                         }
