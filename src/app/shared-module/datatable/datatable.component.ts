@@ -36,6 +36,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public filterParams = new EventEmitter<any>();
   @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Output() public selectedRows = new EventEmitter<any>();
+  @Output() public enableSearch = new EventEmitter<Boolean>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -54,6 +55,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() downloadUrl: string;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
+  @Input() title: string;
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
@@ -1004,6 +1006,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.mixpanelHoverAction(DatatableConfig.REVENUEPANE);
     } else {
       this.mixpanelHoverAction(event.type);
+    }
+  }
+
+  searchClickOutside() {
+    if (this.searchValue.length === 0) {
+      this.enableSearch.emit(false);
+      this.searchInput = false;
+    } else {
+      this.searchInput = true;
     }
   }
 

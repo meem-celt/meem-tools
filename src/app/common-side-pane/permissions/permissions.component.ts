@@ -18,7 +18,7 @@ export class PermissionsComponent implements OnInit {
   pageName: string='permissions';
   permissionDataTable: string;
   formName: string;
-  activeTab: string;
+  activeTab: number = 0;
   submit = 0;
   resetVal = 0;
   loaded: boolean = false;
@@ -40,7 +40,8 @@ export class PermissionsComponent implements OnInit {
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,
-    private textFilter: FilterPipe) { }
+    private textFilter: FilterPipe,
+    private dataShare: DataShareService) { }
 
   ngOnInit() {
     if (this.data) {
@@ -122,7 +123,7 @@ export class PermissionsComponent implements OnInit {
           permission[permissionType][key].map(ele => {
             let id = ele.hasOwnProperty('group_id') ? ele.group_id : ele.id;
             delete ele.id;
-            data.push({ ...ele, ...inheritedFrom, id: id, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: Utility.convertStrToHexColorCode(ele.name), dropDownOptions: this.dropDownOptions });
+            data.push({ ...ele, ...inheritedFrom, id: id, type: permissionType[0].toUpperCase() + permissionType.substring(1), permission: key, background_color: this.dataShare.getRandomColor(), dropDownOptions: this.dropDownOptions });
           })
         }
       })
@@ -235,7 +236,7 @@ export class PermissionsComponent implements OnInit {
   }
   
   setTab(event) {
-    this.activeTab = event.name;
+    this.activeTab = event;
   }
 
   closeNav() {

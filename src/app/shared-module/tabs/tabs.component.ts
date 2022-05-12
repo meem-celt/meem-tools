@@ -35,6 +35,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() externalTabConfig:any;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
+  @Input() title: string;
   @Input() public loopValue = [];
   @Input() public filters: any;
   @Input() public isSimulationTargeting: Boolean = false;
@@ -80,7 +81,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   tabReloadSubscription;
   reloadSubscription;
   reloadTabCountSubscription;
-
+  enableSearch: boolean = false;
   /* For Dynamic Tab */
   dynamicTabData = [];
   isDynamicTabExpanded: boolean = false;
