@@ -55,7 +55,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() downloadUrl: string;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
-  @Input() title: string;
   @ViewChild(DatatableComponent) table: DatatableComponent;
 
   columns: Array<any> = new Array<any>();
