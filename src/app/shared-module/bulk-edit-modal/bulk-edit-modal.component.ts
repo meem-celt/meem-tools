@@ -26,6 +26,11 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   tableUniqueId = '1';
   loaded = false;
   submitBtnDisabled = false;
+  tabConfig: any;
+  multiAdserver = false;
+  fixed = false;
+  preset: string;
+  targetingType: string;
 
   constructor(
     private dataShare: DataShareService,
@@ -42,16 +47,37 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     const ids = this.getIds(this.selectedRows);
     this.datatableFilterParams[this.bulkEditConfig?.idField + '__in'] = ids.toString();
+    this.checkAdserver();
   }
 
   getTabs() {
     this.service.getTabConfiguration(this.bulkEditConfig?.formTabUIElement).subscribe(result => {
       if (Array.isArray(result) && result.length > 0) {
+        this.tabConfig = result[0];
         this.tabs = result[0].tab;
         this.activeTab = this.tabs[this.activeTabIndex];
         this.loaded = true;
+        this.checkAdserver();
       }
     });
+  }
+
+  checkAdserver() {
+    this.multiAdserver = false;
+    if (this.selectedRows?.length && this.tabConfig?.meta?.checkAdserver) {
+      let server = '';
+      for (let i = 0; i < this.selectedRows.length; i++) {
+        if (!server) {
+          server = this.selectedRows[i]['server']['name'];
+        } else if (server != this.selectedRows[i]['server']['name']) {
+          this.multiAdserver = true;
+          break;
+        }
+      }
+      if (server == 'Fixed') {
+        this.fixed = true;
+      }
+    }
   }
 
   onRowSelection(event: any[]) {
@@ -153,6 +179,13 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
     this.activeTabIndex = tab; 
     this.activeTab = this.tabs[this.activeTabIndex];
     this.isFormValid = false;
+  }
+
+  get formGroup() {
+    if (this.multiAdserver) {
+      return this.activeTab['formGroup'] + '_multiAdserver';
+    }
+    return this.activeTab['formGroup'];
   }
 
   ngOnDestroy() {

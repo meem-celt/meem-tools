@@ -13,11 +13,18 @@
     
                 <div [ngSwitch]="activeTab['controlType']" [style.height]="'calc(100% - 120px)'"
                     class="overflow-x-hidden w-100 pt-3 pb-2">
-                    <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="activeTab['formGroup']"
+                    <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="formGroup"
                         [showLoader]="false" [submit]="submit" [reset]="reset" (formConfig)="getFormConfig($event)"
                         (isFormValid)="setValidation($event)" (processedValues)="saveProcessedData($event)">
                     </app-common-form>
-                    <app-targeting *ngSwitchCase="'targetingComponent'" [submit]="submit"></app-targeting>
+                    <div *ngSwitchCase="'targetingComponent'">
+                        <span *ngIf="multiAdserver">Multi Adserver bulk edit is not available</span>
+                        <span *ngIf="fixed">This type of goal does not have targeting</span>
+                        <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit"
+                            (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset"
+                            [presetShowDropDown]="true" [targetingType]="targetingType"
+                            [insideWizard]="'true'" (formLoad)="setValidation($event)"></app-targeting>
+                    </div>
                 </div>
     
                 <footer class="row m-0 footer border-top w-100">
