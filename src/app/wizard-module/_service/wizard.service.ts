@@ -173,7 +173,7 @@ export class WizardService {
                     });
                 } else {
                     let api = this.service.postBaseURL(metaDataURL['url'], newSubmitFormData);
-                    if (metaDataURL?.patchRequest) {
+                    if (metaDataURL?.patchRequest && this.responseFromApi) {
                         api = this.service.patchBaseURL(metaDataURL['url'], this.responseFromApi, newSubmitFormData);
                     }
                     await api.toPromise().then(result => {
