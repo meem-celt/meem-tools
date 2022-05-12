@@ -211,7 +211,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   toggleApprovalPane() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.entityId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'approvalPane' });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.entityId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'Approvals' });
   }
 
   mixpanelWidgetEvent(title) {

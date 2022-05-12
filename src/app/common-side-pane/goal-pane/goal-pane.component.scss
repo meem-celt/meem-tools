@@ -1,19 +1,16 @@
 @import 'voiro-color';
 
-
 footer {
     position: fixed;
     bottom: 0;
-    width: 28%;
-    min-width: 400px;
+    width: 30%;
     background-color: $white-color;
-    padding: 1rem 0 1rem 0;
-    margin-top: 30px;
-}
-
-hr {
-    margin-left: -15px;
-    margin-right: -15px;
+    padding: 1rem 0;
+    
+    button{
+        border-radius: 6px;
+        border: solid 1px $primary-blue;
+    }
 }
 
 .server-tag {
@@ -26,7 +23,6 @@ hr {
     }
 }
 
-
 .goal-pane-progress {
     .progress-bar {
         height: 4px;
@@ -35,34 +31,6 @@ hr {
             background-color: #37DEFC;
         }
     }
-}
-
-.pane-tabs {
-    border-bottom: 1px solid #e2e4ec;
-    .active {
-        display: grid;
-        color: $primary-blue;
-        font-weight: 500;
-        &::after {
-            width: 110%;
-            height: 2px;
-            border-radius: 1px;
-            background-color: $primary-blue;
-            content: "";
-            position: relative;
-            bottom: -7px;
-            left: -3px;
-        }
-    }
-}
-
-button{
-    border-radius: 6px;
-    border: solid 1px $primary-blue;
-}
-
-.ml-40 {
-    margin-left: 40px;
 }
 
 .live {

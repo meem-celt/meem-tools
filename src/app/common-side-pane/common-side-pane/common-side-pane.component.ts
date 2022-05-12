@@ -34,13 +34,9 @@ export class CommonSidePaneComponent implements OnInit {
       this.confirmOnClose = this.paneData?.confirmOnClose;
       this.id = this.paneData['id'];
     }
-    if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType)) {
-      if (this.paneData['showLeadSummary'] === undefined || this.paneData['showLeadSummary'] === null) {
+    if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType) &&
+      (this.paneData['showLeadSummary'] === undefined || this.paneData['showLeadSummary'] === null)) {
         this.paneData['showLeadSummary'] = true;
-      }
-      if (!this.paneData['tab']) {
-        this.paneData['tab'] = 'leadSummary';
-      }
     }
     if (this.paneType == DatatableConfig.PACKAGES) {
       this.paneData['isPackage'] = true;

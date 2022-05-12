@@ -61,7 +61,7 @@ export class GoalPaneComponent implements OnInit {
     return this.utilService.getStrWithoutUnderscores(str);
   }
 
-  close() {
+  closeNav() {
     this.closePane.emit(false);
   }
 

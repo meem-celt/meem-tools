@@ -953,7 +953,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           break;
 
       case (DatatableConfig.APPROVALPANE):
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'Approvals' });
         break;
       
       case (DatatableConfig.DUPLICATE):
@@ -1259,7 +1259,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "viewApprovals":
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'Approvals' });
         break;
 
       case "viewHistory":

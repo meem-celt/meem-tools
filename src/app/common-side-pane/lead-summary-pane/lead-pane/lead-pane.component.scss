@@ -1,69 +1,16 @@
 @import 'voiro-color';
 
-.grid-container {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid rgba($color: $dark-gray, $alpha: 0.2);
-    grid-column-gap: 1px;
-    grid-row-gap: 1px;
-    background-color: rgba($color: $dark-gray, $alpha: 0.2);
-    overflow: hidden;
-    border-radius: 6px;
-}
-.grid-item {
-    padding: 20px;
-    background-color: $white-color;
-}
-
-hr {
-    margin-left: -10px;
-    margin-right: -10px;
-}
-
 footer {
-    position: fixed;
-    bottom: 0;
-    width: 28%;
-    background-color: $white-color;
-    padding: 1rem 1rem 1rem 0;
-    margin-top: 30px;
-}
-
-button{
-  border-radius: 6px;
-  border: solid 1px $primary-blue;
-}
-
-.pane-tabs {
-    border-bottom: 1px solid #e2e4ec;
-    .active {
-        display: grid;
-        color: $primary-blue;
-        font-weight: 500;
-        &::after {
-            width: 110%;
-            height: 2px;
-            border-radius: 1px;
-            background-color: $primary-blue;
-            content: "";
-            position: relative;
-            bottom: -7px;
-            left: -3px;
-        }
-    }
-}
-
-.ml-40 {
-    margin-left: 40px;
-}
-
-.delivered-box {
-    width: 35px;
-    height: 19px;
-    text-align: center;
-    border-radius: 8px;
-    background-color: #E3E7F5;
-    color: $dark-gray;
+  position: fixed;
+  bottom: 0;
+  width: 30%;
+  background-color: $white-color;
+  padding: 1rem 0;
+  
+  button{
+    border-radius: 6px;
+    border: solid 1px $primary-blue;
+  }
 }
 
 .typeIcon {
