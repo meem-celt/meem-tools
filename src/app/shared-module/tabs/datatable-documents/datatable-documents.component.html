@@ -3,7 +3,7 @@
     <div class="loadingAnim left-col" style="width: calc(100% - 250px);overflow-y: scroll;">
         <div class="row m-0">
             <span class="sbh-14 d-color">{{ 'RO' | clientNameConvention | async }} Documents ({{roDocuments.length}})</span>
-            <div class="position-relative" dropdown>
+            <div class="position-relative" *ngIf="permission=='edit' || permission=='admin'" dropdown>
                 <a placement="bottom" class="mr-0 pr-0 cursor" dropdownToggle>
                     <span class="icon2-add ic-10 p-2 rounded-circle"></span>
                 </a>

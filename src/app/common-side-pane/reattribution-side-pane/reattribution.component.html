@@ -37,7 +37,7 @@
     <hr class="my-0" *ngIf="pageLoaded">
     <footer class="footer mx-4 py-3" *ngIf="pageLoaded">
         <div class="d-flex justify-content-start">
-            <button type="button" [disabled]="!pageDetails.is_user_allowed_to_reattribute" (click)="submit=submit+1" class="btn btn-primary btn-md sbh-14"> Save</button>
+            <button type="button" [disabled]="permission=='view'" (click)="submit=submit+1" class="btn btn-primary btn-md sbh-14"> Save</button>
             <button type="button" class="btn btn-md sbh-14"  (click)="reset()"> Cancel</button>
         </div>
     </footer>

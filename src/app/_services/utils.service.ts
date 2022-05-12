@@ -8,6 +8,7 @@ import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
 import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
+import { AppConfig } from '../app.config';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +19,8 @@ export class UtilsService {
     private router: Router,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
-    private errorsHandling: ErrorHandlingService
+    private errorsHandling: ErrorHandlingService,
+    private config: AppConfig
   ) { }
 
   checkForClientNameConvention() {
@@ -574,6 +576,22 @@ export class UtilsService {
     return value;
   }
 
+  getUrlBasedOnContentType(type) {
+    switch(type) {
+      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
+      case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
+      case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
+      case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
+      case 'default': '';
+    }
+  }
+
   isObjectEmpty(obj: any): boolean {
     let isEmpty = true;
     for(let key in obj) {
@@ -584,7 +602,4 @@ export class UtilsService {
     }
     return isEmpty;
   }
-
-
-
 }

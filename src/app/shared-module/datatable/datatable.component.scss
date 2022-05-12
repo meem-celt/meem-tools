@@ -191,9 +191,10 @@
 }
 
 ::ng-deep .ngx-datatable.datatableWithMinHeight .datatable-body .datatable-scroll {
-   min-height: calc(var(--minHeight));
+   min-Height: calc(var(--minHeight));
+   overflow-y: auto;
 }
 
-::ng-deep .datatableWithMinHeight {
-  min-height: calc(var(--minHeight));
+.dropdown-with-subtext {
+    line-height: 1rem !important;
 }

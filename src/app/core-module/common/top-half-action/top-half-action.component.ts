@@ -23,6 +23,7 @@ export class TopHalfActionComponent implements OnInit {
   topHalfActions= [];
   currentPageDetails: any;
   user_allowed_to_reattribute: boolean = false;
+  permission: string;
   constructor(
     private router: Router,
     private dataShare: DataShareService,
@@ -40,7 +41,7 @@ export class TopHalfActionComponent implements OnInit {
         let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
         if (config) {
           this.icons = config;
-
+          
           this.icons.forEach(async (icon, index) => {
             let disabled = false;
         
@@ -61,6 +62,9 @@ export class TopHalfActionComponent implements OnInit {
         }
       }
     });
+    this.dataShare.getPermission().subscribe(permission=>{
+      permission ? this.permission = permission : '';
+    })
     this.getTopHalfActions();
     this.getCurrentPageDetails();
   }
@@ -79,11 +83,10 @@ export class TopHalfActionComponent implements OnInit {
       if (button) {
         let config = button.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.activeUrl)));
         if (config.length > 0) {
-          this.topHalfActions = [];
           this.topHalfActionsConfig = config[0];
           config.forEach(action => {
             if (action?.meta?.dropDownFields) {
-              this.api.getDropdownOptions(action.meta['dropDownFields'], action.key + '_' + action.name).subscribe(ele => {
+              this.api.getDropdownOptions(action.meta['dropDownFields'], 'uiElement__name='+ action.key + '_' + action.name).subscribe(ele => {
                 if (ele.length > 0) {
                   ele[0]['formName'] = action.formName;
                   this.topHalfActions.push(ele[0]);
@@ -97,13 +100,17 @@ export class TopHalfActionComponent implements OnInit {
     });
   }
 
+
   reconcilePane() {
     this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'paneType': DatatableConfig.REVENUEPANE });
   }
-  
+
+  permissions(options) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'formName': options.formName, 'expandSidePane': true, 'data': this.currentPageDetails.data, 'permission':this.permission });
+  }
+
   reattribute(options) {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'id': this.urlId, 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'name': this.currentPageDetails.data ? this.currentPageDetails.data['name'] : '', 
-    'type': this.currentPageDetails.data ? this.currentPageDetails.data['content_type_name'] : '','is_user_allowed_to_reattribute':this.currentPageDetails?.data?.is_user_allowed_to_reattribute,'confirmOnClose':true });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': this.activeUrl.replace('/core/', ''), 'formName': options.formName, 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': this.currentPageDetails.data ,'confirmOnClose':true });
   }
 
   dynamicFunction(name: string, formName?: string, options?: any) {

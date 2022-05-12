@@ -8,6 +8,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { addDays, toDate } from 'date-fns';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -24,6 +25,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   valueDropDown: any;
   next = 0;
   initial_state = true;
+  initial_value = true;
   fetchDropdOwnData = false;
   params = {};
   urlId: any;
@@ -33,8 +35,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService) {
-    super();
+    private utilsService: UtilsService,
+    private dataShare: DataShareService) {
+      super();
   }
 
   ngAfterViewInit() {
@@ -694,6 +697,33 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setValue(value, dynamic = false) {
+    if (!this.initial_value && this.fields?.metaData?.popupOnChange) {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title:  this.fields?.metaData?.popupTitle,
+        message: this.fields?.metaData?.popupMsg,
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {
+              return;
+             }
+          }, {
+            text:  this.fields?.metaData?.popupBtn,
+            class: "btn btn-primary sbh-14 btn-lg",
+            onClick: () => {
+              this.setAfterConfirm(value, dynamic = false);
+            }
+          }
+        ]
+      });
+    } else {
+      this.setAfterConfirm(value, dynamic = false);
+    }
+  }
+
+  setAfterConfirm(value, dynamic = false) {
     this.initial_state = false;
     if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = '';
@@ -711,6 +741,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields.metaData && this.fields.metaData.dynamicFormLoading) {
       this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
     }
+    this.initial_value = false;
   }
 
   setValuesForDynamicFormLoading(formData) {

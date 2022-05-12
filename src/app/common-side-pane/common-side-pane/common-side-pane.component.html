@@ -4,4 +4,5 @@
     <app-creative-repository-pane *ngSwitchCase="DatatableConfig.CREATIVES_REPOSITORY" [creativeId]="id" (openEditPane)="openEditPane()" (closePane)="close()"></app-creative-repository-pane>
     <app-ticket-summary-pane *ngSwitchCase="DatatableConfig.TICKETPANE" (openEditPane)="openEditPane($event)" [ticketId]="id" (closePane)="close()"></app-ticket-summary-pane>
     <app-reattribution *ngSwitchCase="DatatableConfig.REATTRIBUTE" [expandSidePane]="expandSidePane" [data]="paneData" (closePane)="close()"></app-reattribution>
+    <app-permissions *ngSwitchCase="DatatableConfig.PERMISSIONS" [data]="paneData" (closePane)="close()"></app-permissions>
 </div>

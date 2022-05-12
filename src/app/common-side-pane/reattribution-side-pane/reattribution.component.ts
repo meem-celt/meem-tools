@@ -32,8 +32,8 @@ export class ReattributionComponent {
   initialChange: boolean = true;
   prevChange: any = {};
   readOnly: boolean = true;
-  dialogueValue: string;
   permission: string;
+  dialogueValue: string;
   constructor(public utilService: UtilsService,
     private api: ApiService,
     public dataShare: DataShareService,

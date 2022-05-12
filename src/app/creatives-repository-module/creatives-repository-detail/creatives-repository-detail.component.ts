@@ -81,6 +81,7 @@ export class CreativesRepositoryDetailComponent implements OnInit {
         if(data) {
           this.creative = data;
           this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.creative, 'name': 'Creative', 'id': this.id });
+          (this.creative?.current_user_permission) ? this.dataShare.setPermission(this.creative.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Creative Detail', label: this.creative.name, url: this.router.url });
         }
         this.creativeLoaded = true;

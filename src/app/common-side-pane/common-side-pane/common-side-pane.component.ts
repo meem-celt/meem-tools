@@ -33,10 +33,11 @@ export class CommonSidePaneComponent implements OnInit {
 
   ngOnInit(): void {
     if (this.paneData) {
-      this.paneType = this.paneData['paneType'];
+      this.paneType = this.paneData['paneType']; 
       this.confirmOnClose = this.paneData?.confirmOnClose;
       this.id = this.paneData['id'];
     }
+
     if ([DatatableConfig.APPROVALPANE, DatatableConfig.LEAD_DETAILS].includes(this.paneType)) {
       if (this.paneData['showLeadSummary'] === undefined || this.paneData['showLeadSummary'] === null) {
         this.showLeadSummary = true;

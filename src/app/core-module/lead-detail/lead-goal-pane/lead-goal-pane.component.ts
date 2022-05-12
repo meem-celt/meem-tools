@@ -12,6 +12,7 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 })
 export class LeadGoalPaneComponent {
   @Input() id: number;
+  @Input() data: any;
   goal: any;
   goalSummaryCount;
   goalSummary;
@@ -21,6 +22,7 @@ export class LeadGoalPaneComponent {
   editConfig: {};
   isButtonDisabled: Boolean = true;
   adServer: string;
+  permission: string;
 
   constructor(private dataShare: DataShareService,
     private router: Router,
@@ -34,6 +36,9 @@ export class LeadGoalPaneComponent {
         this.getBaseData();
         this.getTargetingData();
         this.checkIfEditEnabled();
+      }
+      if(changes.data.currentValue){
+        this.permission = changes.data.currentValue.permission;
       }
     }
 

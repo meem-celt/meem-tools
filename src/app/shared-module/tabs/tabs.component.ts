@@ -40,10 +40,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public isSimulationTargeting: Boolean = false;
   @Input() public simulationData;
   @Input() public currentTabOnLoad;
-  @Input() tableUniqueId: number = 0;
   @Input() defaultSelectAll: boolean = false;
   @Input() public filterKeys;
-
+  @Input() tableUniqueId: string = '0';
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
@@ -53,7 +52,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
-
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   isReset = false;
   isUpdate = false;
   isAction = true;
@@ -70,7 +69,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   teamId: number;
   loaded = false;
   externalDatatableFilterParams;
-
+  permission: string;
   /* Document URLs */
   roDocUrl = '';
   dealGridUrl = '';
@@ -164,6 +163,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   ngAfterViewInit() {
     this.urlId = this.route.snapshot.paramMap.get("id");
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
+    });
   }
 
   ngAfterViewChecked() {
@@ -401,7 +403,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getTabCountFuncs(element, totalTabs, index) {
-    if (this.id && !element.countEndPoint.includes(this.id)) {
+    if (this.id &&  element.countEndPoint && !element.countEndPoint.includes(this.id)) {
       element.id = this.id;
       element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
     }
