@@ -97,7 +97,6 @@ export class WizardComponent implements OnInit {
             this.caption += ` | ${this.utilsService.getValueFromInfiniteDepth(key, result)}`;
           }
         });
-        this.caption.substring(3);
       }
     });
   }
