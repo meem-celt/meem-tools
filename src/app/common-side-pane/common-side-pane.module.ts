@@ -35,6 +35,7 @@ import { CommentsComponent } from './history-side-pane/history-pane/comments/com
 import { DetailViewComponent } from './history-side-pane/history-pane/detail-view/detail-view.component';
 import { GlobalViewComponent } from './history-side-pane/history-pane/global-view/global-view.component';
 import { CreativeRepositoryPaneComponent } from './creative-repository-pane/creative-repository-pane.component';
+import { PermissionsComponent } from './permissions/permissions.component';
 import { ReattributionComponent } from './reattribution-side-pane/reattribution.component';
 import { GoalPaneComponent } from '../common-side-pane/goal-pane/goal-pane.component';
 import { LineItemPaneComponent } from '../common-side-pane/line-item-pane/line-item-pane.component';
@@ -64,6 +65,7 @@ import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-p
     DetailViewComponent, 
     CommentsComponent,
     CreativeRepositoryPaneComponent,
+    PermissionsComponent,
     ReattributionComponent,
     GoalPaneComponent,
     LineItemPaneComponent,

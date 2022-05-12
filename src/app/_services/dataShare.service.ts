@@ -54,11 +54,13 @@ export class DataShareService {
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
-    private multiInputAttributes = new BehaviorSubject<{}>({});
     private commonMetaReload = new Subject<boolean>();
     private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
-    
+    private multiInputAttributes = new BehaviorSubject<{}>({});
+    private rightClickEntityDetails = new BehaviorSubject<{}>({});
+    private permission = new BehaviorSubject<string>('');
+
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
@@ -505,7 +507,23 @@ export class DataShareService {
     getReloadCreativePage() {
         return this.reloadCreativePage.asObservable();
     }
+
+    setHistoryPaneDetails(state) {
+        this.historyPaneDetails.next(state);
+    }
+
+    getHistoryPaneDetails() {
+        return this.historyPaneDetails.asObservable();
+    }
     
+    setPermission(state) {
+        this.permission.next(state);
+    }
+
+    getPermission() {
+        return this.permission.asObservable();
+    }
+
     setReadOnlyMultiInput(state) {
         this.multiInputAttributes.next(state);
     }
@@ -529,12 +547,12 @@ export class DataShareService {
     getRightClickDropdown() {
         return this.rightClickDropdown.asObservable();
     }
-
-    setHistoryPaneDetails(state) {
-        this.historyPaneDetails.next(state);
+    
+    setRightClickEntityDetails(state) {
+        this.rightClickEntityDetails.next(state);
     }
 
-    getHistoryPaneDetails() {
-        return this.historyPaneDetails.asObservable();
+    getRightClickEntityDetails() {
+        return this.rightClickEntityDetails.asObservable();
     }
 }

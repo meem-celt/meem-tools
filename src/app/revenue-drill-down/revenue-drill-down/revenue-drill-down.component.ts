@@ -33,7 +33,7 @@ export class RevenueDrillDownComponent implements OnInit {
   reconTab;
   expandTableView = false;
   title = 'Revenue Drill-down';
-
+  paneData: any;
   /* Inputs for loop value on tabs */
   selectedPartners;
   useCurrencyFormat: boolean = true;

@@ -10,6 +10,7 @@ export class DrilldownToggleComponent {
   @Input() public dropdownOptions = [];
   @Input() public dashboardLarge: boolean = false;
   @Input() public defaultOption = {'label': ''};
+  @Input() public pane: boolean = false;
   @Output() public optionChanged = new EventEmitter<{}>();
   
   public isExpanded: boolean = false;

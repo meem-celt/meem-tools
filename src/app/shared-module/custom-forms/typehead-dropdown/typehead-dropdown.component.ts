@@ -8,6 +8,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { addDays, toDate } from 'date-fns';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-typehead-dropdown',
@@ -24,6 +25,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   valueDropDown: any;
   next = 0;
   initial_state = true;
+  initial_value = true;
   fetchDropdOwnData = false;
   params = {};
   urlId: any;
@@ -33,8 +35,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
-    private utilsService: UtilsService) {
-    super();
+    private utilsService: UtilsService,
+    private dataShare: DataShareService) {
+      super();
   }
 
   ngAfterViewInit() {
@@ -695,6 +698,33 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setValue(value, dynamic = false) {
+    if (!this.initial_value && this.fields?.metaData?.popupOnChange) {
+      this.dataShare.showDialogBox({
+        icon: "icon2-warning",
+        title:  this.fields?.metaData?.popupTitle,
+        message: this.fields?.metaData?.popupMsg,
+        actions: [
+          {
+            text: "Cancel",
+            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+            onClick: () => {
+              return;
+             }
+          }, {
+            text:  this.fields?.metaData?.popupBtn,
+            class: "btn btn-primary sbh-14 btn-lg",
+            onClick: () => {
+              this.setAfterConfirm(value, dynamic = false);
+            }
+          }
+        ]
+      });
+    } else {
+      this.setAfterConfirm(value, dynamic = false);
+    }
+  }
+
+  setAfterConfirm(value, dynamic = false) {
     this.initial_state = false;
     if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = '';
@@ -712,6 +742,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields.metaData && this.fields.metaData.dynamicFormLoading) {
       this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
     }
+    this.initial_value = false;
   }
 
   setValuesForDynamicFormLoading(formData) {
@@ -748,20 +779,33 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.route.url.includes(this.fields.metaData['routeURL'])) {
         fields = this.fields.metaData['fields'] ? this.fields.metaData['fields'] : '/?field=id,name';
         url = this.fields.metaData['url'];
-      } else if(this.fields.metaData['routeURL'].length>0) {
-        let index = this.fields.metaData['routeURL'].findIndex(ele=>this.route.url.includes(ele.key));
-        fields = this.fields.metaData['routeURL'][index]['fields'] ? this.fields.metaData['routeURL'][index]['fields'] : '/?field=id,name';
-        url = this.fields.metaData['routeURL'][index]['url'];
+      } else if (this.fields.metaData['routeURL'].length > 0) {
+        let index = this.fields.metaData['routeURL'].findIndex(ele => this.route.url.includes(ele.key));
+        if (index > -1) {
+          fields = this.fields.metaData['routeURL'][index]['fields'] ? this.fields.metaData['routeURL'][index]['fields'] : '/?field=id,name';
+          url = this.fields.metaData['routeURL'][index]['url'];
+        } else if (this.fields.metaData['rightClickEnable']) {
+          this.dataShare.getRightClickEntityDetails().subscribe((details: any) => {
+            let index = this.fields.metaData['routeURL'].findIndex(ele => details.url==ele.url);
+            if (index > -1) {
+              fields = this.fields.metaData['routeURL'][index]['fields'] ? this.fields.metaData['routeURL'][index]['fields'] : '/?field=id,name';
+              url = this.fields.metaData['routeURL'][index]['url'];
+              this.urlId = details.id;
+            }
+          })
+        }
       }
-      this.service.getBaseURL( url + this.urlId + fields).subscribe(res => {
-        if (this.fields.metaData['replaceKey']) {
-          this.getNestedParam(res, this.fields.metaData['replaceKey'][0]);
-          this.urlVal ? res[this.fields.metaData['replaceKey'][1]] = this.urlVal : '';
-        }
-        if (res) {
-          this.form.controls[this.fields.key].setValue(res);
-        }
-      });
+      if (url) {
+        this.service.getBaseURL(url + this.urlId + fields).subscribe(res => {
+          if (this.fields.metaData['replaceKey']) {
+            this.getNestedParam(res, this.fields.metaData['replaceKey'][0]);
+            this.urlVal ? res[this.fields.metaData['replaceKey'][1]] = this.urlVal : '';
+          }
+          if (res) {
+            this.form.controls[this.fields.key].setValue(res);
+          }
+        });
+      }
     }
   }
 

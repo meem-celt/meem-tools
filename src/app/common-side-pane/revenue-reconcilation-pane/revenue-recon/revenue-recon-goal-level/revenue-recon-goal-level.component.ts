@@ -5,6 +5,7 @@ import { FieldControlService } from 'src/app/shared-module/custom-forms/_service
 import * as uuid from 'uuid';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-revenue-recon-goal-level',
@@ -39,18 +40,21 @@ export class RevenueReconGoalLevelComponent implements OnInit, OnDestroy {
   subCampaignData;
   billableMetric;
   reconOptionsFormLoad = false;
+  permission: string;
   metaDataConfig = {
     templateColumns: 3
   }
 
   constructor(private service: ApiService, private fieldCS: FieldControlService, private fb: FormBuilder,
-    private cdr: ChangeDetectorRef, private utilService: UtilsService) {
+    private cdr: ChangeDetectorRef, private utilService: UtilsService,private dataShare: DataShareService) {
     this.form = this.fieldCS.toFormGroup([]);
     this.reconForm = this.fieldCS.toFormGroup([]);
   }
 
   ngOnInit(): void {
-
+    this.dataShare.getPermission().subscribe(permission=>{
+      permission ? this.permission = permission : '';
+    })
   }
 
   ngOnChanges(changes: SimpleChanges) {

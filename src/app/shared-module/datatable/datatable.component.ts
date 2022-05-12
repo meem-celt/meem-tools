@@ -34,6 +34,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Output() public selectedRows = new EventEmitter<any>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: string;
@@ -95,7 +96,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   maxColumnsShowable: number = 0;
   hiddenFields: string;
   dataTableTitle: string;
-
+  dataTableDisplayName: string;
   searchShowable: boolean = false;
   downloadAble: boolean = false;
   filterAble: boolean = false;
@@ -116,6 +117,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   middleBtnClick: boolean = false;
   ctrlBtnHeld: boolean = false;
 
+  //DT dropDownActions
+  dropDown: boolean = false;
+  dropDownOptions = [];
+  show: boolean= false;
+  selectedOption: any;
   // temp1: any;
   private subject: Subject<any> = new Subject();
   
@@ -161,15 +167,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      if(this.externalData || this.externalParams) {
+      if (this.externalData || this.externalParams) {
         this.searchText.emit(searchTextValue);
       }
-      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
+      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) ||
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
-          this.searchFilter(searchTextValue);
+        this.searchFilter(searchTextValue);
       }
-    }); 
+    });
     this.getButtonConfigForDatatable();
+    this.getDataTableDropDown();
     this.loadingIndicator = true;
     this.pageComponent();
     this.cdr.detectChanges();
@@ -252,6 +259,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
+      this.selected = [];
+      this.selectedOption = undefined;
       this.fetch(this.offset);
     }
 
@@ -269,12 +278,30 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
+  dropDownOptionChange(option) {
+    this.selectedOption = (this.selectedOption && this.selectedOption == option.label) ? undefined : option.label;
+    if (this.selectedOption) {
+      let data = {rowData: this.selected,selectedOption:option.value};
+      this.dropDownActionEmitter.emit(data);
+    }
+  }
+
   @HostListener('window:resize', ['$event'])
   onResize(event) {
     if(this.table){
       this.table.recalculate();
       this.table.recalculateColumns();
     }
+  }
+
+  getDataTableDropDown() {
+    let fields = "id,name,display_name,value,label,orderingNumber";
+    this.service.getDropdownOptions(fields, 'dataTables__id=' + this.dataTableId).subscribe((result) => {
+      if (result.length > 0) {
+        this.dropDown = true;
+        this.dropDownOptions = result;
+      }
+    });
   }
 
   reloadDataTable(event) {
@@ -461,9 +488,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 this.dataURL = result.dataURL;
               }
             }
+            this.tableApiURL = this.tableApiURL.replace('$urlId',this.urlId);
           }
           this.dataTableConfig = result;
           this.dataTableTitle = result.name;
+          this.dataTableDisplayName = result.displayName;
           this.columns = result.columns;
           this.hoverIcons = result.hoverIcons;
           this.isCheckable = result.isCheckBox;
@@ -1040,7 +1069,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             if (event.row[this.rowAction.id_selector]) {
               this.dataShare.toggleEditPaneFromDTState({
                 'id': event.row[this.rowAction.id_selector],
-                'key': this.rowAction.key, 'isOpened': true
+                'key': this.rowAction.key, 'isOpened': true,
+                'permission': event.row['current_user_permission']
               });
             }
             break;
@@ -1209,12 +1239,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if(this.footerTitle == "Commitment") {
       detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
     }
-
+    this.dataShare.setRightClickEntityDetails({
+      url: url, id: id, data: event.data
+    });
     let addButtonId = this.dataTableConfig?.rowAction?.key;
     if (addButtonId.charAt(addButtonId.length - 1) == '/') {
       addButtonId = addButtonId.slice(0, -1);
     }
-
+    let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
     switch (event.option?.actionType?.name) {
 
       case "edit":
@@ -1275,11 +1307,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "managePermissions":
-        //This feature will be integrated in future as it is currently in development.
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'formName': 'permissions_groups', 'expandSidePane': true, 'data': data, 'permission':event?.data?.current_user_permission  });
         break;
 
       case "manageAttributions":
-        //This feature will be integrated in future as it is currently in development.
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': url, 'formName': 'reattributions', 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': data ,'permission':event?.data?.current_user_permission, 'confirmOnClose':true, fromCore:true });
         break;
     }
   }

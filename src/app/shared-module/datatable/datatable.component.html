@@ -2,6 +2,24 @@
     <app-skelton-loader *ngIf="!loaded && darkBackground" width='100' height="30" backgroundColor='#2E3146' bottom='0'
         backgroundAnimationColor='#22263C'>
     </app-skelton-loader>
+    
+    <span class="align-right px-0">
+        <button *ngIf="dropDownOptions.length > 0" [disabled]="selected.length==0" (click)="show = !show" (clickOutside)="show = false"
+            class="btn btn-md t-12 align-middle cg-color p-0 border-0 d-block">
+            <div class="d-flex flex-row align-items-center">
+                <span class="text-nowrap" [ngClass]="!darkBackground?'text-primary':''">{{ selectedOption ? selectedOption : dataTableDisplayName }}</span>
+                <span [ngClass]="show ? 'icon2-dropdown-up' : 'icon2-dropdown'" class="ic-20"></span>
+            </div>
+        </button>
+        <div class="positon-absolute pb-1 dropDown-right dropdown-content mt-2" *ngIf="dropDownOptions.length > 0 && show">
+            <ng-container *ngFor="let option of dropDownOptions">
+                    <div class="dropdown-options px-3 py-2 cursor" (click)="dropDownOptionChange(option)" 
+                        [ngClass]="[option.display_name?'dropdown-with-subtext':'',selectedOption && selectedOption == option.label?'text-primary':'']">{{ option.label }}
+                        <span class="t-10 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
+                    </div>
+            </ng-container>
+        </div>
+    </span>
     <span class="dropdown" *ngIf="(selected.length > 0 && isBulkEditable)">
         <bulk-edit-btn [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
     </span>
@@ -10,6 +28,7 @@
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);">
             </app-filter>
         </span>
+
         <span *ngIf="downloadAble">
             <app-download-json [customPageHeader]="customPageHeader" [useExternalDataForDownload]="useExternalDataForDownload" [externalData]="externalData" [isMetrics]="isMetrics"
                 [customColumns]="customColumns" [params]="isMetrics ? getSubmissionParams() : null" [tableId]="dataTableId" [downloadUrl]="tableApiURL"
@@ -35,7 +54,6 @@
             </span>
         </span>
     </span>
-
     <span *ngIf="(selected.length > 0 && isBulkArchivable && loaded)" class="mr-2">
         <a class="table-archive-btn" (click)="bulkAction('archive')">
             <span class="icon2-archive ic-16 sg-color cursor"></span>
@@ -111,10 +129,9 @@
                     <!-- Start of row cell call back -->
                     <ng-template let-value="value" let-row="row" let-isSelected="isSelected"
                         let-onCheckboxChangeFn="onCheckboxChangeFn" ngx-datatable-cell-template>
-                        <app-cell [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
-                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName"
-                            [pageComponentActions]="pageComponentActions" [endCellColumn]="lastColumnFieldType"
-                            [cellColumn]="column" [changedData]="rows"></app-cell>
+                        <app-cell (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" [rowIndex]="getRowIndex(row)" [hoverIcons]="hoverIcons" [hoverIcon]="row.hoverIcon"
+                            [cellValue]="value" (endActionEmitter)="endAction($event)" [endKey]="lastColumnName" [pageComponentActions]="pageComponentActions"
+                            [endCellColumn]="lastColumnFieldType" [cellColumn]="column" [changedData]="rows"></app-cell>
                     </ng-template>
                     <!-- end of row cell call back -->
                 </ngx-datatable-column>

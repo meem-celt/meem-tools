@@ -89,6 +89,7 @@ export class BrandDetailComponent implements OnInit {
         this.changeDetector.detectChanges();
         if (this.brand) {
           this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.brand, 'name': 'Brand' });
+          (this.brand?.current_user_permission) ? this.dataShare.setPermission(this.brand.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Brand Detail', label: this.brand.name, url: this.router.url });
         }
         this.brandLoaded = true;

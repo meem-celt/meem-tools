@@ -2,11 +2,12 @@
 
 .drilldown-toggle {
     
-    padding: 8px;
     border: 1px solid $primary-blue;
     border-radius: 6px;
     width: 120px;
-
+    .dropdown-menu {
+        left: -10px !important;
+    }
     #button-basic {
         border: none;
         color: $primary-blue;

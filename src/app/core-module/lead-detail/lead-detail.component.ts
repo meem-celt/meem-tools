@@ -68,7 +68,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
   Utility = Utility;
-
+  paneData: any;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -117,6 +117,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       this.loaded = true;
       this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
       this.changeDetector.detectChanges();
+      (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       if (this.data) {
         this.data = result;
         this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url })

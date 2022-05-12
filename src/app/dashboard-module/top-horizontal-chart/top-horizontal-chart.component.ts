@@ -228,7 +228,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
     // Get Dimension Filter Options
     let params = 'label,value';
-    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+    this.apiService.getDropdownOptions(params, 'uiElement__name='+this.uiElement__name).subscribe(result => {
       this.dropdownDimensions = result;
       this.selectedDimension = this.dropdownDimensions[0];
       this.dimensionsLoaded = true;

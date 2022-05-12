@@ -32,6 +32,7 @@ export class ReattributionComponent {
   initialChange: boolean = true;
   prevChange: any = {};
   readOnly: boolean = true;
+  permission: string;
   dialogueValue: string;
   constructor(public utilService: UtilsService,
     private api: ApiService,
@@ -41,7 +42,17 @@ export class ReattributionComponent {
   ngOnInit() {
     if (this.data) {
       this.pageDetails = this.data;
-      this.pageName = this.utilService.appendURLEntity('attributions_');
+      if(this.data?.data){
+        this.data['name'] = this.data.data?.name;
+        this.data['id'] = this.data.data?.id;
+        this.data['type'] = this.data.data?.content_type_name;
+        (this.data?.permission) ? this.permission = this.data.permission : '';
+      }
+      if(this.data.hasOwnProperty('fromCore')){
+        this.pageName = this.data.type==="Lead"? 'attributions_leadDetail' : this.data.type==="Line item" ? 'attributions_lineItemDetail' : '';
+      }else{
+        this.pageName = this.utilService.appendURLEntity('attributions_');
+      }
       this.setRouterConfig(this.data.type);
     }
   }

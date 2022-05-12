@@ -16,7 +16,7 @@
 <div *ngIf="readOnlyFormLoaded && meta && attributes">
     <div class="pb-3 pt-2  d-flex align-items-center justify-content-between" [ngStyle]="{'width': externalCall ? '500px' : ''}" >
         <span class="sbh-12 text-uppercase">{{title}}</span>
-        <button type="button" class="icon2-edit p-0 btn btn-link btn-sm" *ngIf="!readOnly" (click)="formLoaded=true;readOnlyFormLoaded=false;checkUrl=true;checkExternalCall()">
+        <button type="button" [disabled]="permission=='view'" class="icon2-edit p-0 btn btn-link btn-sm" *ngIf="!readOnly" (click)="formLoaded=true;readOnlyFormLoaded=false;checkUrl=true;checkExternalCall()">
             {{editButton}}
         </button>
     </div>

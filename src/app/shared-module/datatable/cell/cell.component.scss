@@ -8,6 +8,26 @@
     display: none;
 }
 
+.dropDownTitle {
+    width: 4rem;
+}
+
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row .dropDown :hover {
+    background-color: white !important;
+}
+
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row .dropDownOption :hover {
+    background-color: $primary-blue !important;
+}
+
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active .dropDown :hover {
+    background-color:  white !important;
+}
+
+::ng-deep .ngx-datatable.bootstrap .datatable-body .datatable-body-row.active .dropDownOption :hover {
+    background-color: $primary-blue !important;
+}
+
 ::ng-deep datatable-body-row:hover .end-action-buttons {
     display: block;
 }
@@ -46,6 +66,12 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     width: 100%;
+}
+
+.oval {
+    width: 30px;
+    height: 30px;
+    pointer-events: none;
 }
 
 .meta-column-icons {

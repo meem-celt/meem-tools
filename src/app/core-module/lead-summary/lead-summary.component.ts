@@ -18,7 +18,7 @@ export class LeadSummaryComponent implements OnInit {
   hide = false;
   page: string;
   title = "Lead List & Summary";
-
+  
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private clientNameConventionService: ClientNameConventionService,
@@ -41,6 +41,7 @@ export class LeadSummaryComponent implements OnInit {
           this.title = result[index]['value'].toString();
         }
       }
+      this.dataShare.setPermission('admin');
       this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
       this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
     }, error => {

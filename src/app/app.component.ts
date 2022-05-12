@@ -36,7 +36,7 @@ export class AppComponent {
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
-  
+  permission: string;
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
@@ -117,6 +117,7 @@ export class AppComponent {
         this.editButtonToggle = result['isOpened'];
         this.editID = result['id'];
         this.paneKey = result['key'];
+        this.permission = result['permission'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
         this.setOverflowStyle(result);
