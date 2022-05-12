@@ -77,7 +77,7 @@
                                 <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
                             </div>
                             <ng-container *ngIf="showTargeting">
-                                <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true"></app-pane-tabs>
+                                <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true" [small]="true"></app-pane-tabs>
                                 <div class="ml-2 mr-3">
                                     <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
                                         [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
