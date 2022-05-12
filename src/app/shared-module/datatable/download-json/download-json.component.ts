@@ -175,7 +175,7 @@ export class DownloadJSONComponent implements OnChanges {
             this.downloadUrl = downloadUrlArr.join('&');
             if (paramString && paramString[0]) {
               let param = paramString[0].split('=')[0];
-              if (param.includes('?')) {
+              if (param?.includes('?')) {
                 param = param.slice(param.indexOf('?') + 1, param.length);
               }
               this.filters[param] = this.urlId;
@@ -199,7 +199,7 @@ export class DownloadJSONComponent implements OnChanges {
         }
         this.modalRef.hide();
       } else {
-        this.downloadUrl = this.downloadUrl.split('?')[0];
+        this.downloadUrl = this.downloadUrl?.split('?')[0];
         const value = this.downloadForm.value;
         this.showSnackBar(value.file_name);
         let downloadParams = this.params;

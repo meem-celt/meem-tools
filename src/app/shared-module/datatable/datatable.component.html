@@ -61,6 +61,9 @@
         <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
 </div>
+
+<right-click-dropdown (selectedOption)="handleRightClickSelection($event)"></right-click-dropdown>
+
 <div class="datatable" @bottom-half>
     <div class="loadingAnim" *ngIf="!loaded">
         <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
@@ -76,7 +79,7 @@
                 [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
                 [messages]="{ emptyMessage: emptyMessage }" [ngClass]="darkBackground ? '' : 'arrow'"
                 (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
-                class="{{ dataTableHeightClass }}">
+                class="{{ dataTableHeightClass }}" (tableContextmenu)="onTableContextMenu($event)">
 
                 <!-- Checkbox Start -->
                 <ngx-datatable-column [minWidth]="'32'" [maxWidth]="'32'" *ngIf="isCheckable" [resizeable]="false">

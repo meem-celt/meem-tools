@@ -61,6 +61,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
         setTimeout(() => {
           this.hide = false;
           this.dataShare.setLoaderState({ loading: false });
+          this.cdr.detectChanges();
         }, 250);
       }
     }
@@ -102,6 +103,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
       this.activeTab = this.wizardTabs[this.activeTabIndex];
       this.nextTab = -1;
     }
+    this.cdr.detectChanges();
   }
 
   outputFormListener(event: FormGroup) {

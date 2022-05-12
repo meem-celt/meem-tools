@@ -178,12 +178,13 @@ import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/s
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
 import { DrilldownToggleComponent } from './custom-forms/drilldown-toggle/drilldown-toggle.component';
+import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component';
 import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
 import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
 import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
-
+import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -340,11 +341,13 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     FormatDatePipe,
     FormatNumberCommasPipe,
     DrilldownToggleComponent,
+    PtpLinksComponent,
     PaneTabsComponent,
     BulkEditBtnComponent,
     BulkEditModalComponent,
     NgxOtpInputComponent,
-    PatternDirective
+    PatternDirective,
+    RightClickDropdownComponent
   ],
   imports: [
     CommonModule,
@@ -430,7 +433,8 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     DrilldownToggleComponent,
     PaneTabsComponent,
     NgxOtpInputComponent,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    RightClickDropdownComponent
   ],
   providers: [
     FormatNumberPipe,

@@ -34,7 +34,6 @@ export class ReattributionComponent {
   readOnly: boolean = true;
   permission: string;
   dialogueValue: string;
-
   constructor(public utilService: UtilsService,
     private api: ApiService,
     public dataShare: DataShareService,
@@ -49,7 +48,11 @@ export class ReattributionComponent {
         this.data['type'] = this.data.data?.content_type_name;
         (this.data?.permission) ? this.permission = this.data.permission : '';
       }
-      this.pageName = this.utilService.appendURLEntity('attributions_');
+      if(this.data.hasOwnProperty('fromCore')){
+        this.pageName = this.data.type==="Lead"? 'attributions_leadDetail' : this.data.type==="Line item" ? 'attributions_lineItemDetail' : '';
+      }else{
+        this.pageName = this.utilService.appendURLEntity('attributions_');
+      }
       this.setRouterConfig(this.data.type);
     }
   }

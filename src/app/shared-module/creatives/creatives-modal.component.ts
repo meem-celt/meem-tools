@@ -1,4 +1,4 @@
-import { Component, Input, Output, ChangeDetectorRef, EventEmitter } from '@angular/core';
+import { Component, Input, Output, ChangeDetectorRef, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -11,7 +11,8 @@ import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 @Component({
   selector: 'creatives-modal',
   templateUrl: './creatives-modal.component.html',
-  styleUrls: ['./creatives-modal.component.scss']
+  styleUrls: ['./creatives-modal.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class CreativesModalComponent {
   @Output() rowCount = new EventEmitter<number>();
@@ -33,6 +34,7 @@ export class CreativesModalComponent {
   maxUploadSize: number = 0;
   importFileFormats: string
   modalLoaded = false;
+  loaded = false;
   tabConfig: any;
   adserver: string
   creativeTypes: any[];
@@ -84,7 +86,7 @@ export class CreativesModalComponent {
   }
 
   getTabConfig(tab: string) {
-    this.modalLoaded = false;
+    this.loaded = false;
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: true });
     }
@@ -137,9 +139,11 @@ export class CreativesModalComponent {
                 this.activeFileIndex = 0;
                 this.filteredFiles = this.files.filter(el => !el['isImport']);
                 this.modalLoaded = true;
+                this.loaded = true;
                 if (!this.isDatatable) {
                   this.dataShare.setLoaderState({ loading: false });
                 }
+                this.cdr.detectChanges();
               });
             });
           } else if (this.id) {
@@ -150,9 +154,11 @@ export class CreativesModalComponent {
             this.files = [];
             this.handleCreativeAdd(this.creativeType);
             this.modalLoaded = true;
+            this.loaded = true;
             if (!this.isDatatable) {
               this.dataShare.setLoaderState({ loading: false });
             }
+            this.cdr.detectChanges();
           }
         } else {
           this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
@@ -160,9 +166,11 @@ export class CreativesModalComponent {
             this.activeFileIndex = 0;
           }
           this.modalLoaded = true;
+          this.loaded = true;
           if (!this.isDatatable) {
             this.dataShare.setLoaderState({ loading: false });
           }
+          this.cdr.detectChanges();
         }
       }
     });
@@ -206,6 +214,7 @@ export class CreativesModalComponent {
 
     this.filteredFiles = this.files.filter(el => (this.selectedTab == 'Creatives repository' ? el['isImport'] : !el['isImport']));
     this.handleFileIndexChanged(this.filteredFiles.length - 1);
+    this.cdr.detectChanges();
   }
 
   handleFileIndexChanged(event: number) {
@@ -268,6 +277,7 @@ export class CreativesModalComponent {
       } else {
         this.dataShare.setLoaderState({ loading: false });
       }
+      this.cdr.detectChanges();
     });
   }
 
@@ -289,9 +299,11 @@ export class CreativesModalComponent {
     this.activeFileIndex = 0;
     this.filteredFiles = this.files.filter(el => el['isImport']);
     this.modalLoaded = true;
+    this.loaded = true;
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: false });
     }
+    this.cdr.detectChanges();
   }
 
   loadInvidiCreatives(ads: any[]) {
@@ -405,7 +417,7 @@ export class CreativesModalComponent {
     this.activeFileIndex = -1;
 
     setTimeout(() => {
-      if (!(index == 0 && index == currentIndex) && index <= currentIndex) {
+      if (!(index == 0 && index == currentIndex && this.filteredFiles.length) && index <= currentIndex) {
         currentIndex--;
       }
       this.activeFileIndex = currentIndex;
@@ -413,6 +425,7 @@ export class CreativesModalComponent {
       if (this.isDatatable) {
         this.rowCount.emit(this.filteredFiles.length);
       }
+      this.cdr.detectChanges();
     }, 250);
   }
 
