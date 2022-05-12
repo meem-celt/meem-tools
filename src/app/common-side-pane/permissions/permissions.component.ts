@@ -37,6 +37,7 @@ export class PermissionsComponent implements OnInit {
   directData: boolean = false;
   inheritedData: boolean = false;
   formLoad: boolean = false;
+  tabs = ['Permissions','Permission history'];
   constructor(private cdr: ChangeDetectorRef,
     private service: ApiService,
     private utilService: UtilsService,

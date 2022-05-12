@@ -35,7 +35,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() externalTabConfig:any;
   @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
-  @Input() title: string;
   @Input() public loopValue = [];
   @Input() public filters: any;
   @Input() public isSimulationTargeting: Boolean = false;
@@ -100,7 +99,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   entityTabSubscription;
   currentTab: any;
   loadFromSubscription: string;
-  
+  title: string;
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -713,7 +712,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           this.selectedTabOption = this.dynamicTabData[0];
         }
       } else {
-
+        this.result[0]?.meta?.enableTitle ? this.title = this.result[0].title : '';
         this.data = [];
         // Loop through the loop value and generate tabs
         this.result[0].tab.forEach((value, index) => {

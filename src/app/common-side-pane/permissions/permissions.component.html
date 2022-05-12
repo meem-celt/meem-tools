@@ -15,8 +15,8 @@
         </div>
     </div>
 </div>
-<div class="col-12 pt-2">
-    <app-pane-tabs [pageName]="pageName" (changeTab)="setTab($event)"></app-pane-tabs>
+<div class="pt-2">
+    <app-pane-tabs [tabs]="tabs" (changeTab)="setTab($event)"></app-pane-tabs>
     <hr class="mt-auto">
 </div>
 <div *ngIf="activeTab == 0">
@@ -43,10 +43,10 @@
     </div>
     <div [ngClass]="inheritedData && directData ? permission=='admin' ? 'permission-dt overflow-y-auto' : 'permission-dt-view overflow-y-auto' : ''">
         <div class="ml-4 mt-2 mr-4" *ngIf="loaded && directData" id="tabs">
-            <app-tabs [title]="'Existing user and groups'" [pageName]="permissionDataTable" (searchText)="search($event,'drect')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="directPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
+            <app-tabs [pageName]="permissionDataTable" (searchText)="search($event,'drect')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="directPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
         </div>
         <div class="ml-4 mr-4" *ngIf="loaded && inheritedData" id="tabs">
-            <app-tabs [title]="'Inherited Permissions'" [pageName]="'permissions_inherited'" (searchText)="search($event,'inherited')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="inheritedPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
+            <app-tabs [pageName]="'permissions_inherited'" (searchText)="search($event,'inherited')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="inheritedPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
         </div>
     </div>
 </div>

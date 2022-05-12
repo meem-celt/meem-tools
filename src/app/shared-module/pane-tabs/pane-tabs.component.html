@@ -1,6 +1,6 @@
 <div class="row m-0 pane-tabs d-flex">
-    <div *ngFor="let paneTab of tabs; let i = index" (click)="i !== activeTabIndex && change(i)"
-        [ngClass]="[(i === activeTabIndex ? 'activeTab': 'sg-color') + (i !== activeTabIndex ? ' cursor' : ''),i>0?'ml-4':'ml-2']">
+    <div *ngFor="let paneTab of tabs; let i = index" (click)="i !== activeTabIndex && change(i)" class="ml-4"
+        [ngClass]="[(i === activeTabIndex ? 'activeTab': 'sg-color') + (i !== activeTabIndex ? ' cursor' : '')]">
         {{ paneTab?.displayName ? paneTab.displayName : paneTab }} {{ count?.length ? ('(' + count[i] + ')') : '' }}
         <span *ngIf="isValid?.length" [ngClass]="isValid[i] ? 'icon2-check blgr-color' : 'icon2-fail bwn-color'"
             class="ml-1 text-center pww-color ic-12"></span>
