@@ -1,17 +1,19 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from '../../_services/dataShare.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { combineLatest, Subscription } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-wizard',
   templateUrl: './wizard.component.html',
-  styleUrls: ['./wizard.component.scss']
+  styleUrls: ['./wizard.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WizardComponent implements OnInit {
   @Input() name: string;
@@ -20,7 +22,8 @@ export class WizardComponent implements OnInit {
   @Input() isConfigDisabled: boolean;
   @Input() errorMessage: string;
   dataObj = {};
-  caption: string;
+  caption = '';
+  captionIcon: string;
   wizardTabs = [];
   wizardTitle: string
   activeTab: any;
@@ -34,7 +37,7 @@ export class WizardComponent implements OnInit {
   isProcessing = false;
   targetingCount = 0;
   targetingData: any;
-  metaData = [];
+  metaData: any;
   metaDataConfig: any = {
     mode: 'dark'
   };
@@ -43,6 +46,7 @@ export class WizardComponent implements OnInit {
   showTargeting: boolean;
   preset: string;
   headerKey: string;
+  header: string;
   component: string;
   loaderPosition: number;
   validations: Array<boolean>;
@@ -65,7 +69,8 @@ export class WizardComponent implements OnInit {
     private mixpanelService: MixpanelService,
     private wizardService: WizardService,
     private cdr: ChangeDetectorRef,
-    private metaDataService: MetaDataAutoPopulateService
+    private metaDataService: MetaDataAutoPopulateService,
+    private utilsService: UtilsService
   ) { }
 
   ngOnInit(): void {
@@ -81,15 +86,18 @@ export class WizardComponent implements OnInit {
   }
 
   getCaptionDetails() {
-    this.service.getLineItemCaptionData(this.id).subscribe(result => {
-      if (result.lead && result.lead.advertiser) {
-        this.caption = result.lead.advertiser.name;
-      }
-      if (result.lead && result.lead.brand) {
-        this.caption += ` | ${result.lead.brand.name}`
-      }
-      if (result.lineItemOption) {
-        this.caption += ` | ${result.lineItemOption.name}`;
+    this.captionIcon = this.tabConfig.meta.caption.icon;
+    let url = this.tabConfig.meta.caption.url;
+    this.service.getBaseURL(url + this.id).subscribe(results => {
+      if (results?.results?.length) {
+        let result = results.results[0];
+        this.tabConfig.meta.caption.keys.forEach((key: string) => {
+          let value = this.utilsService.getValueFromInfiniteDepth(key, result);
+          if (value) {
+            this.caption += ` | ${this.utilsService.getValueFromInfiniteDepth(key, result)}`;
+          }
+        });
+        this.caption.substring(3);
       }
     });
   }
@@ -141,7 +149,9 @@ export class WizardComponent implements OnInit {
         }
         this.updateData(result);
       });
-      // this.getCaptionDetails();
+      if (this.tabConfig.meta?.caption) {
+        this.getCaptionDetails();
+      }
     } else {
       this.updateData({});
     }
@@ -153,7 +163,7 @@ export class WizardComponent implements OnInit {
     this.validations = Array(this.wizardTabs.length).fill(!!this.id);
     this.setSummaryData();
     this.loaded = true;
-    // this.cdr.detectChanges();
+    this.cdr.detectChanges();
     this.initialValue = this.metaDataService.initializeMetadataHandler(this.initialValue, this.activeTab, this.populated, this.id);
   }
 
@@ -188,7 +198,7 @@ export class WizardComponent implements OnInit {
   setValidation(status: boolean) {
     if (this.validations[this.activeTabIndex] !== status) {
       this.validations[this.activeTabIndex] = status;
-      // this.cdr.detectChanges();
+      this.cdr.detectChanges();
     }
     this.isProcessing = false;
   }
@@ -222,6 +232,7 @@ export class WizardComponent implements OnInit {
   createAnotherFunction() {
     this.loaded = false;
     this.id = null;
+    this.caption = '';
     this.changeTabIndex = 0;
     sessionStorage.removeItem('wizard');
     sessionStorage.removeItem('wizardProcessed');
@@ -235,13 +246,13 @@ export class WizardComponent implements OnInit {
 
   setSummaryData() {
     this.metaData = JSON.parse(sessionStorage.getItem('wizard'));
-    this.setTargetingData();
-  }
-
-  setTargetingData() {
-    let data = JSON.parse(sessionStorage.getItem('wizard'));
-    if (data?.targetingJSON) {
-      this.targetingData = data['targetingJSON'];
+    if (this.showSummary && this.headerKey && this.metaData) {
+      this.header = this.metaData[this.headerKey] ? this.metaData[this.headerKey] : '';
+    } else {
+      this.header = '';
+    }
+    if (this.metaData?.targetingJSON) {
+      this.targetingData = this.metaData['targetingJSON'];
     }
   }
 
@@ -264,6 +275,7 @@ export class WizardComponent implements OnInit {
           break;
       }
     }
+    this.cdr.detectChanges();
   }
 
   checkMetadataValueChange() {
@@ -389,15 +401,6 @@ export class WizardComponent implements OnInit {
     }
     
     return this.getDynamicFormName();
-  }
-
-  get header() {
-    if (this.showSummary && this.headerKey && sessionStorage.getItem('wizard')) {
-      let data = sessionStorage.getItem('wizard');
-      return data[this.headerKey] ? data[this.headerKey] : '';
-    } else {
-      return '';
-    }
   }
 
   // Function for Mixpanel Tracking

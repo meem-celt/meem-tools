@@ -1,10 +1,11 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-lead-summary-pane',
-  templateUrl: './lead-summary-pane.component.html',
-  styleUrls: ['./lead-summary-pane.component.scss']
+  templateUrl: './lead-summary-pane.component.html'
 })
 export class LeadSummaryPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<boolean>();
@@ -18,13 +19,17 @@ export class LeadSummaryPaneComponent implements OnInit {
   name: string;
   contextName: string;
   loaded = false;
+  tabs: string[] = [];
+  leadTab: string;
+  permission: string;
 
-  constructor(private service: ApiService) { }
+  constructor(private service: ApiService, private clientNameService: ClientNameConventionService,
+    private utilsService: UtilsService) { }
 
   ngOnInit(): void {
     this.id = this.data.id;
     this.isPackage = this.data.isPackage;
-    this.tab = this.data.tab;
+    this.tab = this.data?.tab;
     this.showLeadSummary = this.data.showLeadSummary;
     this.contextName = this.isPackage ? 'Package' : 'Lead';
     this.service.getLead(this.id, { fields: 'name' }).subscribe(res => {
@@ -35,7 +40,7 @@ export class LeadSummaryPaneComponent implements OnInit {
     });
   }
 
-  close() {
+  closeNav() {
     this.closePane.emit(false);
   }
 

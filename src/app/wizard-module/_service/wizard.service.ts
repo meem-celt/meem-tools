@@ -82,7 +82,7 @@ export class WizardService {
 
     changeParamForSubmit(formData: any, wizardData: any, id: string) {
         if (wizardData?.meta?.changeParamForSubmit) {
-            wizardData['meta']['changeParamForSubmit'].forEach(el => {
+            wizardData['meta']['changeParamForSubmit'].forEach((el: any) => {
                 if (el['matches']) {
                     let id: any;
                     if (typeof formData[el['matches']['key']] === 'object') {
@@ -99,8 +99,10 @@ export class WizardService {
                         }
                     }
                 } else {
-                    formData[el['value']] = formData[el['key']]
-                    delete formData[el['key']];
+                    formData[el['value']] = this.utilService.getValueFromInfiniteDepth(el['key'], formData);
+                    if (!el['keep']) {
+                        delete formData[el['key']];
+                    }
                 }
             });
         }
@@ -171,7 +173,7 @@ export class WizardService {
                     });
                 } else {
                     let api = this.service.postBaseURL(metaDataURL['url'], newSubmitFormData);
-                    if (metaDataURL?.patchRequest) {
+                    if (metaDataURL?.patchRequest && this.responseFromApi) {
                         api = this.service.patchBaseURL(metaDataURL['url'], this.responseFromApi, newSubmitFormData);
                     }
                     await api.toPromise().then(result => {

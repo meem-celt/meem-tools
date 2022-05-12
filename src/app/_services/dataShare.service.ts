@@ -57,13 +57,8 @@ export class DataShareService {
     private historyPaneDetails = new BehaviorSubject<{}>({});
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
+    private rightClickEntityDetails = new BehaviorSubject<{}>({});
 
-    toggleWizardState(state) {
-        this.toggleWizard.next(state);
-    }
-    getWizardState() {
-        return this.toggleWizard.asObservable();
-    }
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
@@ -530,5 +525,13 @@ export class DataShareService {
 
     getReadOnlyMultiInput() {
         return this.multiInputAttributes.asObservable();
+    }
+    
+    setRightClickEntityDetails(state) {
+        this.rightClickEntityDetails.next(state);
+    }
+
+    getRightClickEntityDetails() {
+        return this.rightClickEntityDetails.asObservable();
     }
 }

@@ -161,9 +161,9 @@ import { ChartDetailsComponent } from './tabs/datatable-chart/chart-details/char
 import { StackBarChartComponent } from './tabs/datatable-chart/stack-bar-chart/stack-bar-chart.component';
 import { ClipboardDirective } from './_directive/clipboard.directive';
 import { FormatNumberCommasPipe } from '../_pipes/formatNumberCommas/format-number-commas.pipe';
-import { DrilldownToggleComponent } from './custom-forms/drilldown-toggle/drilldown-toggle.component';
 import { ParentComponent } from './parent/parent.component';
 import { TargetingSummaryComponent } from './targeting-summary/targeting-summary.component';
+import { DrilldownToggleComponent } from './custom-forms/drilldown-toggle/drilldown-toggle.component';
 import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component';
 import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
 import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
@@ -312,9 +312,9 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     ClipboardDirective,
     FormatDatePipe,
     FormatNumberCommasPipe,
-    DrilldownToggleComponent,
     ParentComponent,
     TargetingSummaryComponent,
+    DrilldownToggleComponent,
     PtpLinksComponent,
     PaneTabsComponent,
     BulkEditBtnComponent,

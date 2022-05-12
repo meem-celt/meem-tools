@@ -12,51 +12,37 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 export class LineItemPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<boolean>();
   @Output() closePane = new EventEmitter<boolean>();
+  @Input() isEdit: boolean;
   @Input() data: any;
   id: number;
-  loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
   lineItemCount: number;
   currencyFormat: string;
   preset = 'LineItemTargetingPreset';
   targetingData: any = {};
+  permission: string;
 
-  constructor (private service: ApiService, private preference: PrefrencesService) {
+  constructor (private service: ApiService, private preference: PrefrencesService) { }
+
+  ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-  }
-
-  ngOnInit(): void {
     this.loadData();
-    this.getLineItemTargeting();
   }
 
   loadData() {
+    this.permission = this.data.permission;
     this.id = this.data.id;
-    this.loadTargeting = true;
-    this.service.getLineItem(this.id, '?fields=id,name').subscribe((result: any) => {
+    this.service.getLineItem(this.id, '?fields=id,name,targetingJSON').subscribe((result: any) => {
       if (result) {
         this.lineItemdata = result;
+        this.targetingData = result.targetingJSON;
       }
     });
   }
 
-  getLineItemTargeting() {
-    if (this.id) {
-      this.service.getTargetingTabLineItemDetails(this.id).subscribe(results => {
-        if (results && results.lineItemDetails) {
-          this.targetingData = results.lineItemDetails;
-        }
-      });
-    }
-  }
-
-  loadTargetingComponent(){
-    this.loadTargeting = true;
-  }
-
-  close() {
+  closeNav() {
     this.closePane.emit(false);
   }
 

@@ -464,7 +464,7 @@ export class ApprovalButtonComponent implements OnInit {
     this.show = false;
 
     if (option === 'Approve') {
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.pageId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'approvalPane' });
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.pageId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'Approvals' });
     } else {
       this.buttonText = option;
 

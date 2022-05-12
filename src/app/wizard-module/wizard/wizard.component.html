@@ -16,7 +16,7 @@
                 </div>
             </div>
             <div *ngIf="caption" class="row m-0 mt-1">
-                <span class="icon2-leads ic-5 cg-color"></span>
+                <span class="{{ captionIcon }} ic-5 cg-color"></span>
                 <span class="sbh-12 cg-color ml-1">{{ caption }}</span>
             </div>
             <wizard-tabs [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex" [validations]="validations"
@@ -64,18 +64,22 @@
                         <div class="header sbh-14 w-color m-0">
                             Summary
                         </div>
-                        <div class="px-4 overflow-y-auto" [style.height]="'calc(100% - 112px)'">
-                            <div class="row m-0 pt-4">
-                                <div class="col p-0 d-flex">
-                                    <span class="ic-20 cg-color mr-1" [ngClass]="summaryIcon"></span>
-                                    <span class="t-14 w-color">{{ header }}</span>
+                        <div class="overflow-y-auto" [style.height]="'calc(100% - 112px)'">
+                            <div class="mx-4">
+                                <div class="row m-0 pt-4">
+                                    <div class="col p-0 d-flex">
+                                        <span class="ic-20 cg-color mr-1" [ngClass]="summaryIcon"></span>
+                                        <span class="t-14 w-color">{{ header }}</span>
+                                    </div>
                                 </div>
+                                <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
                             </div>
-                            <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
                             <ng-container *ngIf="showTargeting">
                                 <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true"></app-pane-tabs>
-                                <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
-                                    [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
+                                <div class="ml-2 mr-3">
+                                    <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
+                                        [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
+                                </div>
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">

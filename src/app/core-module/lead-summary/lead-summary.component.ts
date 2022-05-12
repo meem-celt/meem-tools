@@ -18,7 +18,6 @@ export class LeadSummaryComponent implements OnInit {
   hide = false;
   page: string;
   title = "Lead List & Summary";
-
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private clientNameConventionService: ClientNameConventionService,

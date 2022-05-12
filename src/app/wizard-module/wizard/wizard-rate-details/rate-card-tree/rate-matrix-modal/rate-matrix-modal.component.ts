@@ -1,4 +1,4 @@
-import { Component, ViewChild, Input } from '@angular/core';
+import { Component, ViewChild, Input, ChangeDetectorRef } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -15,9 +15,11 @@ export class RateMatrixModalComponent  {
   @Input() value: number;
 
   @ViewChild('rateMatrixModal', { static: true }) rateMatrixModal;
+
   constructor(
     private dataShare: DataShareService,
-    private modalService: BsModalService
+    private modalService: BsModalService,
+    private cdr: ChangeDetectorRef
   ) { }
 
   closeModal() {
@@ -59,6 +61,6 @@ export class RateMatrixModalComponent  {
   openModal() {
     this.loading = true;
     this.modalRef = this.modalService.show(this.rateMatrixModal, { id: 25, class: 'modal-dialog-centered modal-fit-content' });
+    this.cdr.detectChanges();
   }
-
 }

@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -34,11 +34,10 @@ export class WizardRateDetailsComponent implements OnInit {
   decimalPlaces = 2;
   externalData: any = {};
   newFormName: string;
+  discount: number;
 
-  constructor(
-    private dataShare: DataShareService,
-    private service: ApiService
-  ) { }
+  constructor(private dataShare: DataShareService, private service: ApiService,
+    private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
@@ -126,6 +125,9 @@ export class WizardRateDetailsComponent implements OnInit {
           }
         })
       }
+      if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
+        this.discount = (val['originalRate'] - val['rate']) / val['originalRate'];
+      }
     });
 
     if (this.externalData?.rateJourney && this.externalData?.rateCard) {
@@ -145,6 +147,7 @@ export class WizardRateDetailsComponent implements OnInit {
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
       this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
       this.addActualRateExchangeInformation(this.selectedRateCard);
+      this.cdr.detectChanges();
     }
   }
 
@@ -154,6 +157,9 @@ export class WizardRateDetailsComponent implements OnInit {
       data = {};
     }
     Object.assign(data, event);
+    Object.assign(data, {
+      discount: this.discount
+    });
     sessionStorage.setItem("wizard", JSON.stringify(data));
     setTimeout(() => {
       this.valueUpdated.emit(true);

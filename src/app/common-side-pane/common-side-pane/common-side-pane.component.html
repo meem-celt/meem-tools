@@ -7,7 +7,7 @@
     <app-permissions *ngSwitchCase="DatatableConfig.PERMISSIONS" [data]="paneData" (closePane)="close()"></app-permissions>
     <app-form-pane *ngSwitchCase="DatatableConfig.FORMPANE" [data]="paneData" (closePane)="close()"></app-form-pane>
     <app-goal-pane *ngSwitchCase="DatatableConfig.GOALS" [data]="paneData" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit"></app-goal-pane>
-    <app-line-item-pane *ngSwitchCase="DatatableConfig.LINEITEM" [data]="paneData" (openEditPane)="openEditPane()" (closePane)="close()"></app-line-item-pane>
+    <app-line-item-pane *ngSwitchCase="DatatableConfig.LINEITEM" [data]="paneData" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit"></app-line-item-pane>
     <app-lead-summary-pane *ngSwitchCase="DatatableConfig.APPROVALPANE" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
     <app-lead-summary-pane *ngSwitchCase="DatatableConfig.LEAD_DETAILS" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
     <app-lead-summary-pane *ngSwitchCase="DatatableConfig.PACKAGES" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>

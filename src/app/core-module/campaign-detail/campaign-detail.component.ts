@@ -58,8 +58,7 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
         private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
-        private breadcrumbService: BreadcrumbService,
-        private mixpanelService: MixpanelService) {
+        private breadcrumbService: BreadcrumbService) {
     }
 
     ngOnInit() {

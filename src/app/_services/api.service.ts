@@ -179,7 +179,7 @@ export class ApiService {
   }
 
   getDropdownOptions(fields: string, element: string) : Observable<any> {
-    return this.cacheHttp.get({ url: `${this.config.dropdownOptions}?fields=${fields}&${element}&noPagination=true&ordering=orderingNumber`, headers: this.headers });
+    return this.cacheHttp.get({ url: `${this.config.dropdownOptions}?fields=${fields}&${element}&noPagination=true&ordering=orderingNumber`, headers: this.headers })
   }
 
   getTabConfiguration(pageName: string): Observable<Tabs> {

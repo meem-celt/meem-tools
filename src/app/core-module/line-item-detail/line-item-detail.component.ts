@@ -62,23 +62,8 @@ export class LineItemDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.routeSubscription = this.route.params.subscribe(params => {
-      this.id = params['id'];
-
-      if (this.id) {
-        this.getData();
-        this.getLineItemDetails();
-      }
-    });
-    
-    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result && this.id) {
-        this.getData();
-        this.getLineItemDetails();
-        this.count++;
-      }
-    });
-
+    this.page = DatatableConfig.LINE_ITEM_DETAIL;
+    document.documentElement.style.setProperty('--cards-columns-count', '4');
     this.dataShare.getTabChanged().subscribe(result => {
       if (result) {
         this.getLineItemDetails();

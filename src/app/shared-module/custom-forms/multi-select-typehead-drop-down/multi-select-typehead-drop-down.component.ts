@@ -126,6 +126,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       this.service.getBaseURL(url + id).subscribe(result => {
         if (result?.results?.[0]?.[field]) {
           this.form.controls[this.fields.key].setValue(result.results[0][field]);
+          this.cdr.detectChanges();
         }
       });
     }
@@ -139,6 +140,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result.length > 0) {
           this.selectAllOption = true;
           this.allOptions = result;
+          this.cdr.detectChanges();
         }
       });
     }
@@ -175,6 +177,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result.results && result.results.length > 0) {
           this.form.controls[this.fields['key']].setValue(result.results);
           this.calculateTagsShowAble();
+          this.cdr.detectChanges();
         }
       });
     }
@@ -245,6 +248,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         this.service.getBaseURL(this.fields['url'] + this.fields.metaData['url'] + pageId).subscribe(res => {
           if (res) {
             this.form.controls[this.fields.key].setValue(res);
+            this.cdr.detectChanges();
           }
         });
       }
@@ -300,6 +304,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
           this.valueDropDown = this.form.controls[this.fields.key].value;
           this.textareaTags = [];
           this.calculateTagsShowAble();
+          this.cdr.detectChanges();
         }
       });
     }

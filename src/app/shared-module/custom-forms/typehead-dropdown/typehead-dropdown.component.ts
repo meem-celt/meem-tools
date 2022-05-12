@@ -174,6 +174,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
+    this.cdr.detectChanges();
   }
 
   checkIfDisabled() {
@@ -779,20 +780,33 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       if (this.route.url.includes(this.fields.metaData['routeURL'])) {
         fields = this.fields.metaData['fields'] ? this.fields.metaData['fields'] : '/?field=id,name';
         url = this.fields.metaData['url'];
-      } else if(this.fields.metaData['routeURL'].length>0) {
-        let index = this.fields.metaData['routeURL'].findIndex(ele=>this.route.url.includes(ele.key));
-        fields = this.fields.metaData['routeURL'][index]['fields'] ? this.fields.metaData['routeURL'][index]['fields'] : '/?field=id,name';
-        url = this.fields.metaData['routeURL'][index]['url'];
+      } else if (this.fields.metaData['routeURL'].length > 0) {
+        let index = this.fields.metaData['routeURL'].findIndex(ele => this.route.url.includes(ele.key));
+        if (index > -1) {
+          fields = this.fields.metaData['routeURL'][index]['fields'] ? this.fields.metaData['routeURL'][index]['fields'] : '/?field=id,name';
+          url = this.fields.metaData['routeURL'][index]['url'];
+        } else if (this.fields.metaData['rightClickEnable']) {
+          this.dataShare.getRightClickEntityDetails().subscribe((details: any) => {
+            let index = this.fields.metaData['routeURL'].findIndex(ele => details.url==ele.url);
+            if (index > -1) {
+              fields = this.fields.metaData['routeURL'][index]['fields'] ? this.fields.metaData['routeURL'][index]['fields'] : '/?field=id,name';
+              url = this.fields.metaData['routeURL'][index]['url'];
+              this.urlId = details.id;
+            }
+          })
+        }
       }
-      this.service.getBaseURL( url + this.urlId + fields).subscribe(res => {
-        if (this.fields.metaData['replaceKey']) {
-          this.getNestedParam(res, this.fields.metaData['replaceKey'][0]);
-          this.urlVal ? res[this.fields.metaData['replaceKey'][1]] = this.urlVal : '';
-        }
-        if (res) {
-          this.form.controls[this.fields.key].setValue(res);
-        }
-      });
+      if (url) {
+        this.service.getBaseURL(url + this.urlId + fields).subscribe(res => {
+          if (this.fields.metaData['replaceKey']) {
+            this.getNestedParam(res, this.fields.metaData['replaceKey'][0]);
+            this.urlVal ? res[this.fields.metaData['replaceKey'][1]] = this.urlVal : '';
+          }
+          if (res) {
+            this.form.controls[this.fields.key].setValue(res);
+          }
+        });
+      }
     }
   }
 
@@ -879,6 +893,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
                   if (meta['error']) {
                     this.form.controls[this.fields.key].markAsPending();
                     this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+                    this.cdr.detectChanges();
                   }
                 }
               }
@@ -908,26 +923,26 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setDefaultLoggedInOrgUser() {
     if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
-
       this.service.getCurrentUserInfo().subscribe(user => {
         if (user && user.id) {
-
           this.service.getUserTeamDetails(user.id).toPromise().then(team => {
             if (team.results && team.results.length) {
               this.service.getSalesPersonId(team.results[0].user).toPromise().then(salesPersonId => {
                 user['salesPersonId'] = salesPersonId.results[0].id;
                 this.form.controls[this.fields.key].setValue(user);
-              })
+                this.cdr.detectChanges();
+              });
 
               this.service.getBaseURL(this.fields?.url).subscribe(dropdownItems => {
                 if (dropdownItems.results.length == 1) {
                   this.form.controls[this.fields.key].disable();
+                  this.cdr.detectChanges();
                 }
-              })
+              });
             }
           });
         }
-      })
+      });
     }
   }
 }

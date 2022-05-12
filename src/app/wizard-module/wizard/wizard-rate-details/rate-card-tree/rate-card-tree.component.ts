@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, ViewChild, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.component';
@@ -29,7 +29,8 @@ export class RateCardTreeComponent implements OnInit {
   @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;
   constructor(
     private service: ApiService,
-    private highlight:  TexthighlightPipe
+    private highlight:  TexthighlightPipe,
+    private cdr: ChangeDetectorRef
   ) { }
 
   nodes;
@@ -75,9 +76,11 @@ export class RateCardTreeComponent implements OnInit {
           this.rateCardResult = result;
           this.rateMatrixModal.openModal();
           this.executed = true;
+          this.cdr.detectChanges();
         })
       } else {
         this.rateCardResult = null;
+        this.cdr.detectChanges();
       }
     }
   }

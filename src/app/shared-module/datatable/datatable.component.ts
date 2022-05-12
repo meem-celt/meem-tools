@@ -490,7 +490,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             }
             this.tableApiURL = this.tableApiURL.replace('$urlId',this.urlId);
           }
-          this.dataTableConfig = result; 
+          this.dataTableConfig = result;
           this.dataTableTitle = result.name;
           this.dataTableDisplayName = result.displayName;
           this.columns = result.columns;
@@ -982,7 +982,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           break;
 
       case (DatatableConfig.APPROVALPANE):
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'Approvals' });
         break;
       
       case (DatatableConfig.DUPLICATE):
@@ -1235,12 +1235,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if(this.footerTitle == "Commitment") {
       detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
     }
-
+    this.dataShare.setRightClickEntityDetails({
+      url: url, id: id, data: event.data
+    });
     let addButtonId = this.dataTableConfig?.rowAction?.key;
     if (addButtonId.charAt(addButtonId.length - 1) == '/') {
       addButtonId = addButtonId.slice(0, -1);
     }
-
+    let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
     switch (event.option?.actionType?.name) {
 
       case "edit":
@@ -1285,7 +1287,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "viewApprovals":
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'Approvals' });
         break;
 
       case "viewHistory":
@@ -1301,11 +1303,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "managePermissions":
-        //This feature will be integrated in future as it is currently in development.
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'formName': 'permissions_groups', 'expandSidePane': true, 'data': data, 'permission':event?.data?.current_user_permission  });
         break;
 
       case "manageAttributions":
-        //This feature will be integrated in future as it is currently in development.
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': url, 'formName': 'reattributions', 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': data ,'permission':event?.data?.current_user_permission, 'confirmOnClose':true, fromCore:true });
         break;
     }
   }

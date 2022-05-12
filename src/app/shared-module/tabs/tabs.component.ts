@@ -244,7 +244,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   getTeamId() {
     return this.service.getUserTeamDetails(this.userId).toPromise().then(result => {
-      return (result.results[0].length > 0 && result.results[0]['team']) ? result.results[0]['team'] : '';
+      return (result.results.length > 0 && result.results[0]['team']) ? result.results[0]['team'] : '';
     });
   }
 

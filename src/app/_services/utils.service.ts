@@ -563,19 +563,21 @@ export class UtilsService {
     return value.toLocaleString(locale, options);
   }
 
-  getValueFromInfiniteDepth(key, obj): any {
+  getValueFromInfiniteDepth(key: string, obj: any): any {
     let value = '';
-    let keyArray = key.split('__');
-    if(keyArray) {
-      keyArray.forEach(key => {
-        if(obj && Object.keys(obj).length) {
-          value = obj[key]
-          obj = value;
-        } else {
-          value = '';
-        }
-      });
-  }
+    if (obj && Object.keys(obj).length) {
+      let keyArray = key.split('__');
+      if (keyArray) {
+        keyArray.forEach(key => {
+          if (obj[key]) {
+            value = obj[key];
+            obj = value;
+          } else {
+            obj = {};
+          }
+        });
+      }
+    }
     return value;
   }
 
