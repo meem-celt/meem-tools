@@ -9,6 +9,8 @@ import { TargetingUtlity } from './targeting.utility';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { TargetingSummaryComponent } from '../../targeting-summary/targeting-summary.component';
 
 @Component({
   selector: 'app-targeting',
@@ -72,7 +74,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private dataShare: DataShareService,
     private fb: FormBuilder,
     private route: ActivatedRoute,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private modalService: BsModalService) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
@@ -776,6 +779,35 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
     }
+  }
+
+  showSummary() {
+    let targetingData: any;
+
+    switch (this.targetingType || this.preset) {
+      case 'goal':
+      case 'proposalLineItemTargetingPreset':
+      case 'goal_simulation':
+        targetingData = TargetingUtlity.getSubmissionDataForGoalTargeting(
+          this.targetingId, this.activePresetType, this.allFormConfigurations,
+          this.form, this.formValues, this.keyValuesTargeting,
+          this.dayPartTargetingValues, this.timeZoneValue);
+        break;
+      case 'ad':
+        targetingData = TargetingUtlity.getSubmissionDataForAdTargeting(
+          this.targetingId, this.activePresetType, this.allFormConfigurations,
+          this.form, this.formValues);
+      break;
+      case 'LineItemTargetingPreset':
+      case 'lineItem_simulation':
+        targetingData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
+        break;
+      default:
+        break;
+    }
+
+    this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-dialog-centered modal-fit-content', 
+      initialState: { summaryData: targetingData, darkMode: true, header: 'Targeting Summary', preset: this.preset, isModal: true } });
   }
 
   ngOnDestroy() {

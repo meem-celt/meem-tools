@@ -1,6 +1,7 @@
 import { Component, Input, SimpleChanges, ChangeDetectorRef, Output, EventEmitter, OnInit, OnChanges } from '@angular/core';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { ApiService } from 'src/app/_services/api.service';
+import { BsModalService } from 'ngx-bootstrap/modal';
 
 @Component({
   selector: 'app-targeting-summary',
@@ -14,13 +15,14 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
   @Input() preset: string;
   @Input() summaryData: any;
   @Input() darkMode: boolean;
+  @Input() isModal: boolean;
   loaded = false;
   displayNameMap = {};
   isOpenStates = {};
   table: Array<{}>;
   order: Array<{}>;
   
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private modalService: BsModalService) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.summaryData && !changes.summaryData.firstChange) {
@@ -813,5 +815,9 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
 
   toggleChevron(isOpen: boolean, i: number) {
     this.isOpenStates[i] = isOpen;
+  }
+
+  closeSummary() {
+    this.modalService.hide(25);
   }
 }

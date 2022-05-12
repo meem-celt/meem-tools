@@ -1,7 +1,10 @@
-<app-skelton-loader *ngIf="!loaded && header" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
-<div *ngIf="loaded" [ngClass]="darkMode ? 'btr-color' : 'h-100 bw-color'" class="w-100 rounded" @bottom-half>
-  <div *ngIf="header" class="py-3 px-2 border-bottom">
-    <span class="ml-2 t-14 d-color">{{ header }}</span>
+<app-skelton-loader *ngIf="!loaded && header && !darkMode" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<app-skelton-loader *ngIf="!loaded && header && darkMode" height="440" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div *ngIf="loaded" [ngClass]="{ 'modalSummary': isModal, 'w-100': !isModal, 'btr-color': darkMode && !isModal, 'h-100 bw-color': !darkMode }"
+  class="w-100 rounded" @bottom-half >
+  <div *ngIf="header" class="py-3 px-2 border-bottom d-flex justify-content-between">
+    <span class="ml-2 t-14" [ngClass]="darkMode ? 'w-color' : 'd-color'">{{ header }}</span>
+    <span *ngIf="isModal" class="mr-2 icon2-cross cove-gray-color ic-12 align-self-center cursor" (click)="closeSummary()"></span>
   </div>
   <div *ngIf="table && table.length === 0" class="text-uppercase text-center my-4 blue-haze-color">
     No Targeting Available
