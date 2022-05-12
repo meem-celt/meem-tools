@@ -285,6 +285,14 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         // set url for brand in lead create/edit
         this.setUrlByOtherField(lookUp, value.id);
       }
+    } else if (typeof(value) === 'string' && value && this.fields?.metaData?.['subLookUp']?.['value'] && this.fields.metaData['subLookUp']['value'] === value
+      && !this.form.controls[this.fields.key].value && this.fields?.metaData?.['subLookUp']?.['fieldUrl']) {
+      const url = this.fields.metaData['subLookUp']['fieldUrl'];
+      this.service.getBaseURL(url).subscribe(result => {
+        if (result?.results?.[0]) {
+          this.setValue(result.results[0], false);
+        }
+      });
     } else {
       if (!this.fields.metaData['disableByDefault']) {
         this.fields.disabled = false;
@@ -314,7 +322,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       } else if (lookUp['customParamKey']) {
         if (Array.isArray(lookUp['customParamKey'])) {
           lookUp['customParamKey'].forEach(el => {
-            let id = this.form.controls[el['key']].value ? this.form.controls[el['key']].value['id'] : undefined;
+            let id = this.form?.controls && this.form.controls[el['key']] && this.form.controls[el['key']].value ? this.form.controls[el['key']].value['id'] : undefined;
             if (id) {
               url = url + el['value'] + '=' + id + '&';
             }
@@ -376,6 +384,20 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.service.getBaseURL(url).subscribe(result => {
           if (result === 0) {
             this.setValue(null, true);
+          }
+        });
+      }
+
+      if (this.fields?.metaData && this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setDataUsingUrl']) {
+        this.service.getBaseURL(url).subscribe(result => {
+          if (result?.results) {
+            const currentValue = this.form?.controls && this.form.controls[this.fields.key].value && this.form.controls[this.fields.key].value.hasOwnProperty("id") ? this.form.controls[this.fields.key].value : '';
+            if(currentValue) {
+              const value = result.results.filter(el => el.id === currentValue.id);
+              if (value && value[0]) {
+                this.setValue(value[0], false);
+              }
+            }
           }
         });
       }

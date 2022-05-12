@@ -443,7 +443,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('sales-brief')) {
           this.loaded = true;
         } else {
-          element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+          element.countEndPoint = element?.countEndPoint ? element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters))) : '';
         }
       }
     }
