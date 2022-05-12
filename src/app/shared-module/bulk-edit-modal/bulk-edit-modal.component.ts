@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, AfterViewInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -11,24 +11,21 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./bulk-edit-modal.component.scss']
 })
 export class BulkEditModalComponent implements OnInit, AfterViewInit {
-
-  @Input() selectedRows: any[] = [];
+  @Input() selectedRows = [];
   @Input() bulkEditConfig: any = {};
-
-  tabs: any = [];
-  activeTabIndex: number = 0;
+  tabs = [];
+  activeTabIndex = 0;
   activeTab: any;
-  submit: number = 0;
-  isFormValid: boolean = false;
+  submit = 0;
+  reset = 1;
+  isFormValid = false;
   formConfig: any;
   appendingFieldsIds: any = {};
   datatableFilterParams: any = {};
-  defaultSelectAll: boolean = true;
-  tableUniqueId: string = '1';
-  formTabLoaded: boolean = false;
-  resetCommonForm: number = 1;
-  submitBtnDisabled: boolean = false;
-
+  defaultSelectAll = true;
+  tableUniqueId = '1';
+  loaded = false;
+  submitBtnDisabled = false;
 
   constructor(
     private dataShare: DataShareService,
@@ -52,12 +49,12 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
       if (Array.isArray(result) && result.length > 0) {
         this.tabs = result[0].tab;
         this.activeTab = this.tabs[this.activeTabIndex];
-        this.formTabLoaded = true;
+        this.loaded = true;
       }
     });
   }
 
-  onRowSelection(event) {
+  onRowSelection(event: any[]) {
     this.selectedRows = event;
   }
 
@@ -76,7 +73,7 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
       this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
       this.defaultSelectAll = false;
       this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: this.tableUniqueId });
-      this.resetCommonForm++;
+      this.reset++;
       this.submitBtnDisabled = false;
     },
       (error: any) => {
@@ -100,7 +97,7 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
   }
 
   closeModal() {
-    if(!this.isFormValid || !this.selectedRows.length || this.submitBtnDisabled) {
+    if (!this.isFormValid || !this.selectedRows.length || this.submitBtnDisabled) {
       this.ngOnDestroy();
     } else {
       this.dataShare.showDialogBox({
@@ -147,14 +144,19 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
     return formattedObj;
   }
 
-  getIds(array) {
+  getIds(array: any[]) {
     const id = this.bulkEditConfig.idField;
-    return array.map(function (e) { return e[id]; });
+    return array.map(el => el[id]);
+  }
+
+  handleTabChange(tab: number) {
+    this.activeTabIndex = tab; 
+    this.activeTab = this.tabs[this.activeTabIndex];
+    this.isFormValid = false;
   }
 
   ngOnDestroy() {
     this.modalService.hide(15);
     this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: '0' });
   }
-
 }

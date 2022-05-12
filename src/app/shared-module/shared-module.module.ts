@@ -166,8 +166,8 @@ import { TargetingSummaryComponent } from './targeting-summary/targeting-summary
 import { DrilldownToggleComponent } from './custom-forms/drilldown-toggle/drilldown-toggle.component';
 import { PtpLinksComponent } from './custom-forms/ptp-links/ptp-links.component';
 import { PaneTabsComponent } from './pane-tabs/pane-tabs.component';
-import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.component';
-import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
+import { BulkEditBtnComponent } from './datatable/bulk-edit-btn/bulk-edit-btn.component';
+import { BulkEditModalComponent } from './bulk-edit-modal/bulk-edit-modal.component';
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
