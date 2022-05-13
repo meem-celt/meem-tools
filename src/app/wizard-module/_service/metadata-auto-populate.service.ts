@@ -9,11 +9,10 @@ import { pairwise, startWith } from 'rxjs/operators';
   providedIn: 'root'
 })
 export class MetaDataAutoPopulateService {
-  modalSubscription;
-  isMetaDataPopulate;
   isModalOpen  = false;
   isSetCampaignAdTargetDefaultsDFP = false;
   changeListnerSubscriber: Subscription;
+
   constructor(private dataShare: DataShareService,
     private service: ApiService) { }
 
@@ -179,7 +178,7 @@ export class MetaDataAutoPopulateService {
           return event.controls[el].valueChanges.pipe(startWith(""));
         }
       });
-      if (valueChangeListner.includes(undefined)) {
+      if (lookUpkeysChangeListner.includes(undefined)) {
         return;
       }
       this.changeListnerSubscriber = combineLatest(lookUpkeysChangeListner)

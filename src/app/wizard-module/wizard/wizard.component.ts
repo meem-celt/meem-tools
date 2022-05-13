@@ -384,6 +384,7 @@ export class WizardComponent implements OnInit {
         this.metaDataService.setcampaignAdTargetDefaults(event, meta, this.id ? true : false);
         setTimeout(() => {
           this.sessionStorageUpdate += 1;
+          this.cdr.detectChanges();
         }, 500);
       }
     }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
