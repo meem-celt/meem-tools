@@ -81,6 +81,12 @@ export class MultiSelectCheckboxOptionsComponent implements AfterViewInit {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       data = this.form.controls[this.fields.key].value;
     }
+    if (this.fields?.['metaData']?.['isSingleSelect']) {
+      data = [];
+      data.push(opt);
+      this.form.controls[this.fields.key].setValue(data);
+      return;
+    }
     if (opt.id === this.firstOption['id']) {
       // check if value is checked or unchecked
       if (data?.[0]?.['id'] !== this.firstOption['id']) {
