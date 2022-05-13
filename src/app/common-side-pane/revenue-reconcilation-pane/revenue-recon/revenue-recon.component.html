@@ -1,12 +1,12 @@
 <div class="t-12 mx-4 my-3 p-2 font-italic note rounded" *ngIf="pageName === 'Lead'"> Revenue Displayed in {{ " " | formatCurrency }}</div>
-<div class="position-absolute w-100 h-100 spinner" *ngIf="(!revenueDataFetch || !goalDetailDataFetch) && pageName === 'Lead'">
+<div class="position-absolute w-100 h-100 spinner" *ngIf="(!revenueDataFetch) && pageName === 'Lead'">
   <div class="d-flex text-center align-items-center">
     <span class="spinner-border text-primary align-middle"></span>
     <span class="p-3 t-12 ts6 d-color ">Fetching Recon Details</span>
   </div>
 </div>
-<div class="mx-3" *ngIf="totalRevenueData && monthlyRevenueData && revenueDataFetch && goalDetailDataFetch" @top-half>
-  <table class="col-12 w-100 mt-3 loadingAnim">
+<div class="mx-3" *ngIf="totalRevenueData && monthlyRevenueData && revenueDataFetch" @top-half  #reconRevenueRef>
+  <table class="col-12 w-100 mt-3 loadingAnim" [style.left.px]="setReconHeight()">
     <thead>
       <tr>
         <th scope="row" class="revenue-months sbh-10 p-2 border-bottom-0 border-right-0 header-start"></th>
@@ -75,7 +75,7 @@
     </tbody>
   </table>
 </div>
-<app-revenue-recon-info [pageId]="pageId" [deliveryData]="deliveryData" [leadName]="leadName" [pageName]="pageName"
+<app-revenue-recon-info [pageId]="pageId" [leadName]="leadName" [pageName]="pageName" [api]="api" [revenueReconHeight]="revenueReconHeight"
   *ngIf="pageName === 'Lead' || pageName === 'Campaign' && revenueDataFetch && goalDetailDataFetch"></app-revenue-recon-info>
 <app-revenue-recon-goal-level [pageId]="pageId" [goalReconData]="goalReconData" (displayDataChange)="valueChangeDetect($event)" 
   *ngIf="pageName === 'Goal'" (cancelTrigger)="cancel()"></app-revenue-recon-goal-level>

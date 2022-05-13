@@ -3,16 +3,11 @@
 .revenue {
     border-radius: 6px;;
 }
-.progress-bar{
-    height: 4px;
-    border-radius: 2px;
-    background-color: $periwinkle-color;
-}
 
 .progress{
-    border-radius: 2px;
-    background-color: $info_color;
-    z-index: 1;
+    height:4px; 
+    pointer-events: none; 
+    background-color: $periwinkle-color;
 }
 
 .progress-label {
@@ -48,4 +43,9 @@
 
 .material-text-field {
     color: $dark-gray !important;
+}
+
+.recon-goal-scroll {
+    height: calc(var(--reconInfoPaneHeight));
+    overflow-y: scroll;
 }
