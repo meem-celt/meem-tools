@@ -68,7 +68,7 @@ export class ProposalDetailComponent implements OnInit, OnDestroy {
 
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,lead__id,lead__name,proposalOptions,widget_data,content_type_id,content_type_name';
+        params['fields'] = 'id,name,object_state,lead__advertiser,lead__brand,lead__id,lead__name,proposalOptions,widget_data,content_type_id,content_type_name,current_user_permission';
         params['depth'] = 2;
         this.dataSubscription = this.service.getProposal(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;

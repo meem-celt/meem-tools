@@ -10,8 +10,4 @@ export class WizardTabsComponent {
   @Input() activeTabIndex: number;
   @Input() wizardTabs: Array<any>;
   @Input() validations: Array<boolean> = [];
-
-  change(clickIndex: number) {
-      this.changeTab.emit(clickIndex);
-  }
 }

@@ -50,11 +50,11 @@
                                 Previous
                             </button>
                             <div class="ml-auto d-flex">
-                                <button *ngIf="activeTabIndex != (wizardTabs.length - 1)" (click)="handleTabChanged(activeTabIndex + 1)" class="btn wizard-btn">
+                                <button *ngIf="activeTabIndex != (wizardTabs.length - 1)" (click)="handleTabChanged(wizardTabs.length)" class="btn wizard-btn">
                                     Next
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
-                                <button *ngIf="!showSummary"  (click)="handleTabChanged(activeTabIndex + 1)" class="btn wizard-btn ml-3">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
+                                <button *ngIf="!showSummary"  (click)="handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
                             </div>
                         </div>
                     </div>

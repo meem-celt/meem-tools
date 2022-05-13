@@ -6,7 +6,6 @@ import { DialogModel } from "../_models/dialog.modal";
 @Injectable()
 export class DataShareService {
     private toggleCommonSidePane = new BehaviorSubject<{}>(null);
-    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
@@ -188,6 +187,7 @@ export class DataShareService {
 
     toggleReloadDatatable(state) {
         this.reloadDatatable.next(state);
+        setTimeout(() => { this.reloadDatatable.next(false); }, 3000);
     }
 
     getToggleReloadDatatable() {

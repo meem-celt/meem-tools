@@ -645,11 +645,13 @@ export class FormPaneComponent implements OnInit {
               this.dataShare.toggleReloadDatatable(true);
               this.saved = true;
               this.closeNav(result.id);
-            }else{
+            } else {
               if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
                 localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
               }
-              this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': result.id ,'noRedirection':true});
+              if(this.index>0){
+                this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': result.id, 'noRedirection': true });
+              }
             }
           }
           this.reset();
@@ -658,7 +660,7 @@ export class FormPaneComponent implements OnInit {
           this.dataShare.toggleReloadDatatable(true);
           this.cdr.detectChanges();
         }, (error) => {
-          this.utilService.setErrors(error,this.title);
+          this.utilService.setErrors(error, this.title);
           this.disabled = false;
           this.mixpanelWidgetEvent(false, this.errorSnackbarMessage.message, '');
           this.dataShare.setLoaderState({ loading: false });

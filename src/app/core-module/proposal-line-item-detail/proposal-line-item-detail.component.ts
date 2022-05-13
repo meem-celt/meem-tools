@@ -75,7 +75,7 @@ export class ProposalLineItemDetailComponent implements OnInit {
   
   getData() {
     const params = {
-      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions,proposal__id,proposal__name,content_type_id,content_type_name",
+      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions,proposal__id,proposal__name,content_type_id,content_type_name,current_user_permission",
       "depth": 3
     };
     this.dataSubscription = this.service.getProposalLineItem(this.id, params).subscribe(result => {
