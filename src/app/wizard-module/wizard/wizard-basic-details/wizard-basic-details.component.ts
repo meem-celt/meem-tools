@@ -27,7 +27,7 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     if (changes.submit && changes.submit.currentValue > 0) {
       this.submit = changes.submit.currentValue;
     }
-    if (changes.sessionStorageUpdate && changes.sessionStorageUpdate.currentValue) {
+    if (changes.sessionStorageUpdate?.currentValue || (changes.formName?.currentValue && !changes.formName.firstChange)) {
       this.loadForm();
     }
   }

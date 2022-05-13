@@ -64,12 +64,12 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     }
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
-        let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
-        value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
-        this.values.emit(value);
         let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
         this.processedValues.emit(processedValue);
+        let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
+        value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
+        this.values.emit(value);
       }
     }
     if (changes.reset && !changes.reset.firstChange && changes.reset.currentValue !== changes.reset.previousValue) {
