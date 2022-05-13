@@ -1,5 +1,4 @@
 import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-pane-tabs',
@@ -14,7 +13,7 @@ export class PaneTabsComponent implements OnChanges {
   @Input() reset: any;
   activeTabIndex = 0;
 
-  constructor(private service: ApiService) { }
+  constructor() { }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
       this.activeTabIndex = 0;
