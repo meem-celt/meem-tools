@@ -126,7 +126,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       this.service.getBaseURL(url + id).subscribe(result => {
         if (result?.results?.[0]?.[field]) {
           this.form.controls[this.fields.key].setValue(result.results[0][field]);
-          this.cdr.detectChanges();
         }
       });
     }
@@ -177,7 +176,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result.results && result.results.length > 0) {
           this.form.controls[this.fields['key']].setValue(result.results);
           this.calculateTagsShowAble();
-          this.cdr.detectChanges();
         }
       });
     }
@@ -238,6 +236,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         }
       });
     }
+    this.cdr.detectChanges();
   }
 
   setValueByUrlParams() {
@@ -248,7 +247,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         this.service.getBaseURL(this.fields['url'] + this.fields.metaData['url'] + pageId).subscribe(res => {
           if (res) {
             this.form.controls[this.fields.key].setValue(res);
-            this.cdr.detectChanges();
           }
         });
       }
@@ -303,7 +301,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
           this.valueDropDown = this.form.controls[this.fields.key].value;
           this.textareaTags = [];
           this.calculateTagsShowAble();
-          this.cdr.detectChanges();
         }
       });
     }
@@ -531,7 +528,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       val.push(value);
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
-      this.cdr.detectChanges();
       if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }
@@ -589,7 +585,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       val = [...this.allOptions];
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
-      this.cdr.detectChanges();
       if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }

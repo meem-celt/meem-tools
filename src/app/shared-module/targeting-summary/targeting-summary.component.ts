@@ -748,7 +748,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         if (temp) {
           this.table.push({
             "table": temp,
-            "code": key,
+            "code": 'comments',
             "displayName": this.displayNameMap[key]
           });
         }

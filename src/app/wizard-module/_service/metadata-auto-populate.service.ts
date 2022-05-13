@@ -167,7 +167,7 @@ export class MetaDataAutoPopulateService {
     });
   }
   
-  setcampaignAdTargetDefaults(event, meta, isEdit = false) {
+  setcampaignAdTargetDefaults(event: any, meta: any, isEdit = false) {
     const valueChangeListner = meta['valueChangeListner'].split(",");
     if (event && event.controls && valueChangeListner) {
       let lookUpkeysChangeListner = [];
@@ -179,6 +179,9 @@ export class MetaDataAutoPopulateService {
           return event.controls[el].valueChanges.pipe(startWith(""));
         }
       });
+      if (valueChangeListner.includes(undefined)) {
+        return;
+      }
       this.changeListnerSubscriber = combineLatest(lookUpkeysChangeListner)
         .pipe(startWith(1), pairwise())
         .subscribe(([prevValue, selectedValue]) => {
@@ -191,7 +194,6 @@ export class MetaDataAutoPopulateService {
           this.isSetCampaignAdTargetDefaultsDFP = true;
           let wizard = JSON.parse(sessionStorage.getItem("wizard"));
           if (wizard && wizard[meta['lookUpServerKey']] && wizard[meta['lookUpServerKey']]['name'] === meta['lookUpServerValue']) {
-            // let params = {};
             if (wizard && meta['lookUpForExtarparams']) {
               meta['lookUpForExtarparams'].forEach(param => {
                   if(wizard && wizard[param['key']] && wizard[param['key']].hasOwnProperty("id")) {
@@ -240,6 +242,8 @@ export class MetaDataAutoPopulateService {
   }
 
   ngOnDestroy() {
-    this.changeListnerSubscriber.unsubscribe();
+    if (this.changeListnerSubscriber) {
+      this.changeListnerSubscriber.unsubscribe();
+    }
   }
 }
