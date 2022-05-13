@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'wizard-targeting',
   templateUrl: './wizard-targeting.component.html'
 })
-export class WizardTargetingComponent implements OnInit {
+export class WizardTargetingComponent implements OnInit, OnChanges {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() isFormValid = new EventEmitter<boolean>();
   @Input() tabMeta: any;
@@ -42,6 +42,14 @@ export class WizardTargetingComponent implements OnInit {
       } else {
         this.server = this.data['server']['name'];
       }
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.submit && !changes.submit.firstChange && !this.isTargeting) {
+      setTimeout(() => {
+        this.valueUpdated.emit(true);
+      }, 500);
     }
   }
 
