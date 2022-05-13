@@ -41,6 +41,8 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   params = {
     'start': 0
   }
+  locale = 'en-US';
+  decimalPlaces = 2;
   constructor(private service: ApiService, private dataShare: DataShareService, private router: Router) {
     document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - 300px)`);
    }
@@ -67,16 +69,6 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
       this.service[this.api](this.pageId,this.service.toQueryParams(this.params)).subscribe(result => {
         this.count = result?.recordsTotal ? result.recordsTotal : 0;
         if (result && result.results && result.results.length > 0) {
-          result.results = result.results.filter(function (el) {
-            if (el && el.revenue && 'left' in el.revenue) {
-              let max = Math.max.apply(null, [el.revenue.left, el.revenue.right]);
-             max = NumberFormat.nFormatter(max, 2, 'en-US');
-             el.revenue.left = Number(NumberFormat.nFormatter(el.revenue.left, 2, 'en-US', max.si)) + ' ' + max.symbol;
-             el.revenue.right = Number(NumberFormat.nFormatter(el.revenue.right, 2, 'en-US', max.si)) + ' ' + max.symbol;
-            }
-            el = ReconReportsTimeConversion.getTimeDifference(el, el.modified_date);
-            return el;
-          });
           this.deliveryData = this.deliveryData.concat(result.results);
           this.startHistory += result.results.length;
         } else {
@@ -123,6 +115,17 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
       this.params['start'] = this.startHistory;
       this.getData();
     }
+  }
+
+  isNaN(data) {
+    return isNaN(data) ? true : false;
+  }
+
+  getMaxCurrency(data) {
+    let max;
+    max = Math.max.apply(null, [data.revenue.left, data.revenue.right]);
+    max = NumberFormat.nFormatter(max, this.decimalPlaces ? this.decimalPlaces : 2, this.locale);
+    return max && max.hasOwnProperty('si') ? max['si'] : null;
   }
 
 }

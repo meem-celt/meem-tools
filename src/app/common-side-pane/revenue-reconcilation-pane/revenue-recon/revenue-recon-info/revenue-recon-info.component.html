@@ -49,16 +49,29 @@
         </div>
       </div>
       <div class="w-25" style="min-width: 25%;">
-        <div class="progress-bar" *ngIf="data && data.revenue.barPercentage && data.revenue.barPercentage > 0">
+        <div class="progress-bar" *ngIf="data && data.revenue.barPercentage && data.revenue.barPercentage >= 0">
           <div class="progress" [style.width.%]="data.revenue.barPercentage"></div>
         </div>
-        <div class="progress-label" *ngIf="data && data.revenue && data.revenue.left && data.revenue.right">
-          <div class="t-10 light-gray">{{ data.revenue.left }}</div>
-          <div class="t-10 light-gray">{{ data.revenue.right }}</div>
+        <div class="progress-label" *ngIf="data && data.revenue && 
+        (data.revenue.left || data.revenue.left >= 0 ) && (data.revenue.right || data.revenue.right >=0 ) ">
+          <div class="t-10 light-gray"
+            tooltip="{{ data.revenue.left | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}"
+            placement="top" container="body"> {{ isNaN(data.revenue.left) ? data.revenue.left : data.revenue.left |
+            numberFormat : decimalPlaces : locale :
+            getMaxCurrency(data) }} {{
+            getMaxCurrency(data) && getMaxCurrency(data)['symbol'] && isNaN(data.revenue.left) ?
+            getMaxCurrency(data)['symbol'] : '' }}</div>
+          <div class="t-10 light-gray"
+            tooltip="{{ data.revenue.right | formatNumberCommas : {'type':'number', 'maximumFractionDigits': 2} }}"
+            placement="top" container="body"> {{ isNaN(data.revenue.right) ? data.revenue.right : data.revenue.right |
+            numberFormat : decimalPlaces : locale :
+            getMaxCurrency(data) }} {{
+            getMaxCurrency(data) && getMaxCurrency(data)['symbol'] && data.revenue.right ?
+            getMaxCurrency(data)['symbol'] : '' }}</div>
         </div>
       </div>
-      <div class="t-10 light-gray col-2 text-nowrap">
-        {{ data.history_time }}
+      <div class="t-10 light-gray col-2 text-nowrap" *ngIf="data.modified_date">
+        {{ data.modified_date | formatTimeDifference}}
       </div>
     </div>
     <div *ngIf="deliveryData && deliveryData.length > 0" class="text-center shb-14 text-uppercase blue-haze-color my-4">
