@@ -48,6 +48,7 @@ export class WizardService {
                     }
                 });
             }
+            console.log(submitFormData)
           } else if (!id || (id && duplicateData)) {
             submitFormData = data;
             fieldsProcessed.push('targetingJSON');
@@ -99,7 +100,10 @@ export class WizardService {
                         }
                     }
                 } else {
-                    formData[el['value']] = this.utilService.getValueFromInfiniteDepth(el['key'], formData);
+                    let newData = this.utilService.getValueFromInfiniteDepth(el['key'], formData);
+                    if (newData) {
+                        formData[el['value']] = newData;
+                    }
                     if (!el['keep']) {
                         delete formData[el['key']];
                     }
