@@ -50,7 +50,7 @@
                                 Previous
                             </button>
                             <div class="ml-auto d-flex">
-                                <button *ngIf="activeTabIndex != (wizardTabs.length - 1)" (click)="handleTabChanged(wizardTabs.length)" class="btn wizard-btn">
+                                <button *ngIf="activeTabIndex != (wizardTabs.length - 1)" (click)="handleTabChanged(activeTabIndex + 1)" class="btn wizard-btn">
                                     Next
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
@@ -83,8 +83,8 @@
                             </ng-container>
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
-                            <button  (click)="handleTabChanged(activeTabIndex + 1)" class="btn btn-primary">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
-                            <button  (click)="createAnother = true; handleTabChanged(activeTabIndex + 1)" class="btn link-btn">Save & Create Another</button>
+                            <button  (click)="handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
+                            <button  (click)="createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn">Save & Create Another</button>
                         </div>
                     </div>
                 </div>
