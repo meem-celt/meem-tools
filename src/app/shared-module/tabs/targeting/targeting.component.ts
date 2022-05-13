@@ -338,6 +338,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.formValues[preset] = this.targetingData[preset];
       }
     }
+    console.log(preset, this.formValues[preset]);
   }
 
   processFormData(fields, preset_code: string) {

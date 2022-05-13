@@ -133,8 +133,8 @@ export class WizardRateDetailsComponent implements OnInit {
     if (this.externalData?.rateJourney && this.externalData?.rateCard) {
       this.selectedRateCardJourney = this.externalData.rateJourney;
       this.selectedRateCardId = this.externalData.rateCard;
-      this.setFormValues();
     }
+    this.setFormValues();
   }
 
   setOriginalRateValue() {

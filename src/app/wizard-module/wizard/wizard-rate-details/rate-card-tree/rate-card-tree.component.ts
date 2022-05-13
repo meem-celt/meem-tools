@@ -9,31 +9,21 @@ import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
   templateUrl: './rate-card-tree.component.html'
 })
 export class RateCardTreeComponent implements OnInit {
-
-  treeState: ITreeState;
-
-  level = 0;
-  parent = 0;
-  search: boolean = false;
-  executed: boolean = false;
-  rateCardResult = null;
-
+  @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;
+  @ViewChild('tree', { static: false }) treeComponent: TreeComponent;
+  @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
   @Input() collapseAll: boolean;
   @Input() expandAll: boolean;
   @Input() searchString: string;
   @Input() rateCardId: number;
   @Input() rateCardJourney: number;
-
-  @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
-  @ViewChild('tree', { static: false }) treeComponent: TreeComponent
-  @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;
-  constructor(
-    private service: ApiService,
-    private highlight:  TexthighlightPipe,
-    private cdr: ChangeDetectorRef
-  ) { }
-
-  nodes;
+  treeState: ITreeState;
+  level = 0;
+  parent = 0;
+  search: boolean = false;
+  executed: boolean = false;
+  rateCardResult = null;
+  nodes: any;
   options: ITreeOptions = {
     hasChildrenField: 'has_children',
     getChildren: (node) => {
@@ -41,6 +31,11 @@ export class RateCardTreeComponent implements OnInit {
     },
   };
 
+  constructor(
+    private service: ApiService,
+    private highlight:  TexthighlightPipe,
+    private cdr: ChangeDetectorRef
+  ) { }
 
   ngOnChanges(changes) {
     if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue && changes.rateCardJourney.currentValue.length > 0) {
@@ -68,13 +63,15 @@ export class RateCardTreeComponent implements OnInit {
     this.executed = false;
   }
 
-  handleRadioChange(evt, node) {
+  handleRadioChange(evt: any, node: any, open = true) {
     if (evt !== undefined) {
       let target = evt['target'];
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
           this.rateCardResult = result;
-          this.rateMatrixModal.openModal();
+          if (open) {
+            this.rateMatrixModal.openModal();
+          }
           this.executed = true;
           this.cdr.detectChanges();
         })
@@ -87,8 +84,8 @@ export class RateCardTreeComponent implements OnInit {
 
 
 
-  preselectRateCard(path) {
-    if(Array.isArray(path)) {
+  preselectRateCard(path: any) {
+    if (Array.isArray(path)) {
       let expandedNodeIds = {};
   
       path.forEach((node) => {
@@ -108,7 +105,7 @@ export class RateCardTreeComponent implements OnInit {
         if (!this.executed) {
           this.executed = true;
           if (document.getElementById(`radio-${path[0].id}`)) {
-            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0]);
+            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0], false);
             let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
             elem.checked = true;
           }
@@ -117,7 +114,7 @@ export class RateCardTreeComponent implements OnInit {
     }
   }
 
-  getInnerHTML(data, index) {
+  getInnerHTML(data: any, index: number) {
     var elmnt = document.getElementById("data-search-" + index);
     data.name = data.journeyPathString ? data.journeyPathString : data.name;
     return this.highlight.transform(data, this.searchString, elmnt.offsetWidth, false);
@@ -128,7 +125,7 @@ export class RateCardTreeComponent implements OnInit {
     let params = `?search=${search}&noPagination=true&ordering=level,id&isHidden=false&fields=id,name,level,has_children,rates,isHidden,journeyPathString`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
-    })
+    });
   }
 
   getNodes() {
@@ -141,11 +138,11 @@ export class RateCardTreeComponent implements OnInit {
     this.preselectRateCard(this.rateCardJourney);
   }
 
-  getChildNodes(level, id) {
+  getChildNodes(level: number, id: number) {
     this.search = false;
     let params = `?noPagination=true&ordering=level,id&isHidden=false&level=${level}&fields=id,name,level,has_children,isHidden,rates${id === 0 ? '' : `&parent=${id}`}`;
     return this.service.getRateCardElements(params).then(cards => {
       return cards;
-    })
+    });
   }
 }
