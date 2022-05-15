@@ -72,7 +72,7 @@ export class TicketsComponent implements OnInit {
   ticketClickName: string;
 
   /* Filter Handling */
-  datatableFilterParams = {};
+  datatableFilterParams: any;
   expandTableView = false;
 
   // Mixpanel

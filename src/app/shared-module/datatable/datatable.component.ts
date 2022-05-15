@@ -447,10 +447,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     })
   }
 
-  getUserId() {
-    return this.service.getUserProfileDetails().toPromise().then(result => {
-      return result.id;
-    })
+  getUserDetails() {
+    let data = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userId = data?.id;
+    this.teamId = data?.team;
   }
 
   tableConfig() {
@@ -468,12 +468,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataURL = result.dataURL + this.urlId;
             } else if (this.customConfig) {
               if (result['meta'] && result['meta']['type'] && result['meta']['appendUserId']) {
-                this.getUserId().then(userId => {
-                  this.userId = userId;
-                  this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-                  this.dataURL = result.dataURL + this.userId + '&';
-                  this.fetch(this.offset);
-                })
+                this.getUserDetails();
+                this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                this.dataURL = result.dataURL + this.userId + '&';
+                this.fetch(this.offset);
               } else {
                 this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
                 this.dataURL = this.customConfig['url'];
@@ -1567,6 +1565,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
       document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
     }
+    this.cdr.detectChanges();
   }
   
   // Functions for Mixpanel Tracking
