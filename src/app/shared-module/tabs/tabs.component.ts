@@ -458,46 +458,27 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
         this.externalDatatableFilterParams = Object.assign(this.externalDatatableFilterParams, this.datatableFilterParams);
       }
-      if (this.externalDatatableFilterParams && !element['metaFilters']) {
-        if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-          url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-            return el[0] + '=' + el[1];;
-          }).join('&');
-          this.getTotalCount(element, url, totalTabs, index);
-        }
-      } else if (this.externalDatatableFilterParams && element['metaFilters']) {
+      if (element['metaFilters']) {
         if (element['metaFilters']['useCustomDataConfig']) {
           this.getCountForMetricsTabs(element, totalTabs, index);
-        } else if (element['metaFilters']['appendUserId']) {
-          if (!this.userId) {
-            this.getUserDetails();
-          }
-          url = url + this.userId + '&';
-          if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-            url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-              return el[0] + '=' + el[1];;
-            }).join('&');
-            this.getTotalCount(element, url, totalTabs, index);
-          } else {
-            this.getTotalCount(element, url, totalTabs, index);
-          }
-        } else if (element['metaFilters']['appendTeamId']) {
-          if (!this.teamId) {
-            this.getUserDetails();
-          }
-          url = url + this.teamId + '&';
-          if (Object.keys(this.externalDatatableFilterParams).length > 0) {
-            url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
-              return el[0] + '=' + el[1];;
-            }).join('&');
-            this.getTotalCount(element, url, totalTabs, index);
-          } else {
-            this.getTotalCount(element, url, totalTabs, index);
-          }
+          return;
         }
-      } else {
-        this.getTotalCount(element, url, totalTabs, index);
+        if (!this.teamId) {
+          this.getUserDetails();
+        }
+        if (element['metaFilters']['appendUserId']) {
+          url = url + this.userId + '&';
+        }
+        if (element['metaFilters']['appendTeamId']) {
+          url = url + this.teamId + '&';
+        }
       }
+      if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+        url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
+          return el[0] + '=' + el[1];;
+        }).join('&');
+      }
+      this.getTotalCount(element, url, totalTabs, index);
     } else {
       this.loaded = true;
     }
