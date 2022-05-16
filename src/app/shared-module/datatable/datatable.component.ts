@@ -386,11 +386,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     let screenWidth = window.screen.availWidth;
+    let widthTotal = 0;
     this.columns.forEach(column => {
-      if (column.name == this.lastColumnName) {
-        column['min-width'] = column.width;
-        column.width = '';
-      }
       if (screenWidth >= 1920) {
         column.width = column.width;
       } else if (screenWidth > 1440 && screenWidth < 1920) {
@@ -409,7 +406,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         else
           column.width = column.width * 0.625;
       }
+      widthTotal += column.width;
+      if (column.name == this.lastColumnName) {
+        column['min-width'] = column.width;
+        column.width = '';
+      }
     })
+    this.columns[this.columns.length - 1].width = (screenWidth - 30 - widthTotal);
   }
 
   getUserId() {
