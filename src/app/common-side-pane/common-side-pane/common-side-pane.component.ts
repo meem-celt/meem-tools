@@ -44,7 +44,7 @@ export class CommonSidePaneComponent implements OnInit {
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);
     }
-    this.cdr.detectChanges();
+    // this.cdr.detectChanges();
   }
 
   getEntryLevel(entryLevel: string) {

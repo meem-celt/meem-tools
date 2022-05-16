@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Output, EventEmitter, Input, OnChanges, SimpleChanges, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
@@ -17,7 +17,7 @@ import { filter } from 'rxjs/operators';
   styleUrls: ['./tabs.component.scss'],
   animations: [bottomHalfLoadingAnimation]
 })
-export class TabsComponent implements AfterViewInit, OnChanges {
+export class TabsComponent implements OnInit, OnChanges {
   @Input() id;
   @Input() public pageName;
   @Input() public displayData: any;
@@ -161,7 +161,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       });
   }
 
-  ngAfterViewInit() {
+  ngOnInit() {
     this.urlId = this.route.snapshot.paramMap.get("id");
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
