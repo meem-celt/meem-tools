@@ -1294,7 +1294,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             'key': this.rowAction.key, 'isOpened': true
           });
         } else {
-          this.formUtilService.setCreateEditForm(id, addButtonId);
+          this.formUtilService.setCreateEditForm(id, addButtonId, event?.data?.current_user_permission);
         }
         break;
 
