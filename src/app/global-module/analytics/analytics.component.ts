@@ -9,6 +9,7 @@ import { getTime, getDay } from 'date-fns';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
+declare var hotjarUser: any;
 
 @Component({
   selector: 'app-analytics',
@@ -23,6 +24,7 @@ export class AnalyticsComponent {
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
+  currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -60,8 +62,9 @@ export class AnalyticsComponent {
                 this.service.getUserProfileDetails().subscribe(user => {
                   this.fullStoryUser(preferences, user);
                   this.userPilot(preferences, user);
+                  this.loadHotjar(preferences,user);
                 });
-                this.loadHotjar(preferences);
+               
               }
             });
           } else {
@@ -172,14 +175,21 @@ export class AnalyticsComponent {
     }
   }
     
-  loadHotjar(preferences) {
+  loadHotjar(preferences,users) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
       const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
       if (hotjarId && hotjarEnabled && hotjarSV) {
-        hotjar(hotjarId, hotjarSV);
+        hotjar(hotjarId, hotjarSV);      
       }
+      const userId = users.id || null;
+      const environment = window.location.hostname; 
+      const clientDomain = window.location.hostname;
+
+      hotjarUser(userId,clientDomain);      
+      console.log(userId);      
+      console.log(clientDomain);
     }
   }
 }
