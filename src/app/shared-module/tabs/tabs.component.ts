@@ -473,7 +473,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           url = url + this.teamId + '&';
         }
       }
-      if (Object.keys(this.externalDatatableFilterParams).length > 0) {
+      if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length) {
         url = url + Object.entries(this.externalDatatableFilterParams).map((el) => {
           return el[0] + '=' + el[1];;
         }).join('&');
