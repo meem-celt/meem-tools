@@ -185,7 +185,6 @@ export class AnalyticsComponent {
       const userId = users.id || null;
       const clientDomain = window?.location?.hostname && (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
       hotjarIdentify(userId,clientDomain);
-      console.log(userId,clientDomain);
     }
   }
 }
