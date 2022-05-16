@@ -6,7 +6,8 @@
                 [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state,'sg-color border-0':darkTheme,
                 'error border-right-0': form.get(fields.key).touched && form.get(fields.key).errors}"
                 [placeholder]="fields.placeHolder | clientNameConvention | async" readonly="readonly"  appFieldFocus>
-            <div class="input-group-btn" [ngClass]="darkTheme ? 'sg-color border-0' : ''" [ngClass]="{'error-button':form.get(fields.key).touched && form.get(fields.key).errors }">
+            <div class="input-group-btn"
+            [ngClass]="[form.get(fields.key).touched && form.get(fields.key).errors ?'error-button':'', darkTheme ? 'sg-color border-0' : '']">
                 <button type="button" class="btn btn-default h-100"
                 [ngClass]="{'error-button': form.get(fields.key)?.errors?.customError}">
                     <span
