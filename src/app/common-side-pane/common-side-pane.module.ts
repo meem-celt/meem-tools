@@ -38,8 +38,6 @@ import { CreativeRepositoryPaneComponent } from './creative-repository-pane/crea
 import { PermissionsComponent } from './permissions/permissions.component';
 import { ReattributionComponent } from './reattribution-side-pane/reattribution.component';
 import { FormPaneComponent } from './form-pane/form-pane.component';
-import { ActionItemsComponent } from './form-pane/action-items/action-items.component';
-
 import { GoalPaneComponent } from '../common-side-pane/goal-pane/goal-pane.component';
 import { LineItemPaneComponent } from '../common-side-pane/line-item-pane/line-item-pane.component';
 import { LeadSummaryPaneComponent } from '../common-side-pane/lead-summary-pane/lead-summary-pane.component';
@@ -48,6 +46,8 @@ import { LineItemsListComponent } from '../common-side-pane/lead-summary-pane/le
 import { ApprovalTabComponent } from '../common-side-pane/lead-summary-pane/approval-tab/approval-tab.component';
 import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
+import { ActionItemPaneComponent } from './action-item-pane/action-item-pane.component';
+import { ActionItemsComponent } from './form-pane/action-items/action-items.component';
 
 @NgModule({
   declarations: [
@@ -79,7 +79,8 @@ import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-p
     LineItemsListComponent,
     ApprovalTabComponent,
     TicketPaneComponent,
-    TicketSummaryPaneComponent
+    TicketSummaryPaneComponent,
+    ActionItemPaneComponent
   ],
   imports: [
     CommonModule,

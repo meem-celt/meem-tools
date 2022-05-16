@@ -2,9 +2,9 @@
     <div class="container h-100 pane-container px-0" *ngIf="loader">
         <div class="w-100 bw-color sticky-top">
             <div class="d-flex justify-content-between align-items-start mx-4 py-4">
-                <div class="d-flex flex-column w-75" *ngIf="!isActionItemPane">
+                <div class="d-flex flex-column w-75">
                     <div class="sbh-20 d-color cursor d-flex flex-row text-nowrap">
-                        {{ title  }}
+                        {{ title }}
                         <span *ngIf="editEntityName" class="px-1">|</span>
                         <div *ngIf="editEntityName" style="max-width: 300px;">
                             <div appEllipses placement="left">{{ editEntityName }}</div>
@@ -14,33 +14,17 @@
                         {{ subTitle }}
                     </span>
                 </div>
-                <div  class="sbh-12 d-color d-flex flex-row w-75" *ngIf="isActionItemPane">
-                    <div class="cursor pb-color" style="max-width: 250px;" (click)="closeNav(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');" appEllipses>Action Items
-                    </div>
-                    &nbsp;/&nbsp;
-                    <div class="cursor" style="max-width: 250px;color: #9798AC;" appEllipses>
-                        <span *ngIf="name">{{name}}</span>
-                        <span *ngIf="!name">Create Action Item</span>
-                    </div>
-                </div>
-                <div class="cursor" (click)="closeNav(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');"><span class="icon2-cross l-color ic-12"></span></div>
+                <div class="cursor"
+                    (click)="dialogToClose(); mixpanelWidgetEvent(false, 'SidePaneClosed', id ? id.toString() : '');"><span
+                        class="icon2-cross l-color ic-12"></span></div>
             </div>
-            <div class="pane-tabs mt-0 mx-4 mb-n2" *ngIf="isAnotherTab">
-                <div class="mt-0 t-14 pb-2 d-flex justify-content-start">
-                    <span *ngFor = "let paneTab of tabs">
-                        <span class="cursor ts6 pr-5" [ngClass]="tab === paneTab.type ? 'active': 'cove-gray-color'"
-                        (click)="tab=paneTab.type;formName = !formName ? paneTab.formName : formName">{{ paneTab.name }}</span>
-                    </span>
-                </div>
-            </div>
-            <hr class="my-2 mb-3">
-        </div> 
-        <!--<div *ngIf="!isAnotherTab"><span *ngTemplateOutlet="mainTab"></span></div>-->
-        <div *ngIf="(tab === 'mainTab' || !isAnotherTab)">
+            <app-pane-tabs *ngIf="tabs.length>0" [tabs]="tabs" (changeTab)="changeTab($event)"> </app-pane-tabs>
+        </div>
+        <div *ngIf="(tab === 0 || !isAnotherTab)">
             <div *ngTemplateOutlet="mainTab"></div>
         </div>
-        
-        <div *ngIf="tab === 'actionItems'">
+
+        <div *ngIf="tab === 1" class="pt-2">
             <app-action-items [id]="id" [formName]="formName"></app-action-items>
         </div>
     </div>
@@ -56,97 +40,35 @@
                 {{ errorMessage }}
             </div>
         </div>
-        <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
-            <div class="side-pane-content px-4 pb-0" style="overflow-y: auto;"
-                [style.height]="isSave ? 'calc(100vh - 185px)' : isUpdate && isAnotherTab ? 'calc(100vh - 185px)' :  'calc(100vh - 160px)'">
-                <div *ngIf="isActionItemField">
-                    <span *ngTemplateOutlet="actionItem"></span>
-                    <span *ngTemplateOutlet="actionItemDetails"></span>
-                </div>             
-                <div *ngIf="!isActionItemField">
-                    <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
-                        <app-input-fields [fields]="field" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup" *ngIf="!field['isAdditionalField']"></app-input-fields>
-                    </div>
-                </div>
-                 <div *ngIf="hasAdditionalFields">
-                    <div class="d-flex flex-row align-items-center my-3">
-                        <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">Additional Details</div>
-                        <hr class="my-0 ml-2 line">
-                    </div>
-                    <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
-                        <app-input-fields [fields]="field" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup" *ngIf="field['isAdditionalField']"></app-input-fields>
-                    </div>
-                </div> 
-                <div *ngIf="addMore.length > 0" class="sbh-12 pb-color cursor" (click)="getFormConfigurations(addMore);addMore='';">
-                    + add more</div>
-            </div>
-            <hr class="my-0">
+        <div class="px-4 pt-2 pb-0" style="overflow-y: auto;"
+            [style.height]="isSave ? 'calc(100vh - 185px)' : isUpdate && isAnotherTab ? 'calc(100vh - 185px)' :  'calc(100vh - 160px)'">
+            <app-common-form [id]="id" [formName]="formName" (processedValues)="onSubmit($event)"
+                 [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
+        </div>
 
-            <footer class="footer mx-4 py-3">
-                <div class="d-flex justify-content-end" *ngIf="isSave">
-                    <button type="button"  (click)="isSavePressed=false;onSubmit()"
-                       class="btn btn-link btn-md" style="min-height:40px" *ngIf="!isAnotherButton">Save & Create New</button>
-                   <button type="button"  (click)="isSavePressed=false;onSubmit()"
-                       class="btn btn-link btn-md" style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
-                    <button type="button"  (click)="isRestrictToOne?checkForRestrictions():onSubmit();isSavePressed=true;"
-                        class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
-                </div>
-                <div class="d-flex justify-content-end" *ngIf="isUpdate">
-                    <button type="submit" [disabled]="!checkForValidation() || disabled || isConfigDisabled || permission=='view'" (click)="isSavePressed=true;"
-                        class="btn btn-primary btn-lg btn-block" *ngIf="!isAnotherButton">Update</button>
-               
-                    <button type="button" [disabled]="!checkForValidation() || disabled || permission=='view'" (click)="isSavePressed=false;onSubmit()"
-                        class="btn btn-link btn-md" style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
-                    <button type="button" [disabled]="!checkForValidation() || disabled || permission=='view'" (click)="isSavePressed=true;onSubmit()"
-                        class="btn btn-primary btn-md sbh-14" style="min-height:40px" *ngIf="isAnotherButton"> {{ title }}</button>
-                </div>
-            </footer>
-        </form>
+        <hr class="my-0">
+
+        <footer class="footer mx-4 py-3">
+            <div class="d-flex justify-content-end" *ngIf="isSave">
+                <button type="button" (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md"
+                    style="min-height:40px" *ngIf="!isAnotherButton">Save & Create New</button>
+                <button type="button" (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md"
+                    style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
+                <button type="button" (click)="isRestrictToOne?checkForRestrictions():submitForm();isSavePressed=true;"
+                    class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
+            </div>
+            <div class="d-flex justify-content-end" *ngIf="isUpdate">
+                <button type="submit" [disabled]="disabled || isConfigDisabled || permission=='view'"
+                    (click)="isSavePressed=true;submitForm()" class="btn btn-primary btn-lg btn-block"
+                    *ngIf="!isAnotherButton">Update</button>
+
+                <button type="button" [disabled]="disabled || permission=='view'"
+                    (click)="isSavePressed=false;submitForm()" class="btn btn-link btn-md" style="min-height:40px"
+                    *ngIf="isAnotherButton">{{ buttonTitle }}</button>
+                <button type="button" [disabled]="disabled || permission=='view'"
+                    (click)="isSavePressed=true;submitForm()" class="btn btn-primary btn-md sbh-14"
+                    style="min-height:40px" *ngIf="isAnotherButton"> {{ title }}</button>
+            </div>
+        </footer>
     </div>
 </ng-template>
-
-<ng-template #actionItem>
-    <accordion class="main-row ">
-        <accordion-group [isOpen]="isStateOpen" (isOpenChange)="toggleChevron($event)">
-          <div class="d-flex flex-row align-items-center mb-3" accordion-heading>
-            <div class="text-nowrap px-0 t-14 d-color">Meeting Details</div>
-            <hr class="ml-3 mr-2" [style.width.px] = "350" [style.visibility]="'hidden'">
-            <span class="float-right pull-right ml-3 mr-1">
-              <span [ngClass]="isStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
-            </span>
-   
-          </div>
-               <div *ngFor="let field of fields;let i = index; trackBy: trackByFn">
-                  <div *ngIf="field && field['isActionItemField']">
-                      <app-input-fields [fields]="field" [form]="form"></app-input-fields>
-                  </div>
-              </div> 
-          <div class="mt-3 mr-2 grid-container" *ngIf=" parentEntityData && parentEntityData.length > 0">
-              <div class="grid-item" *ngFor="let data of parentEntityData">
-                  <div class="t-12 d-color" *ngIf="data && data.value">{{ data.value }}</div>
-                  <div class="t-12 d-color" *ngIf="data && !data.value">-</div>
-                  <div class="sbh-10 pt-1 l-color ts6 text-uppercase" *ngIf="data && data.name">{{ data.name }}</div>
-              </div>
-          </div>
-        </accordion-group>
-      </accordion>
- </ng-template>
-  
- <ng-template #actionItemDetails>
-    <accordion>
-        <accordion-group [isOpen]="isDetailsStateOpen" (isOpenChange)="toggleDetailsChevron($event)">
-            <div class="d-flex flex-row align-items-center mb-0" accordion-heading>
-                <div class="text-nowrap px-0 t-14 d-color">Action Item Details</div>
-                <hr class="ml-3 mr-2" [style.width.px] = "330">
-                <span class="float-right pull-right ml-3 mr-1">
-                    <span [ngClass]="isDetailsStateOpen ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
-                </span>
-             </div>
-             <div *ngFor="let field of fields;let i = index; trackBy: trackByFn" class="my-3">
-                <div *ngIf="field && !field['isActionItemField']">
-                    <app-input-fields [fields]="field" [form]="form"></app-input-fields>
-                </div>
-            </div> 
-        </accordion-group>
-    </accordion>
- </ng-template>

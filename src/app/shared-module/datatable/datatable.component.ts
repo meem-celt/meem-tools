@@ -1067,7 +1067,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
           case (DatatableConfig.EDITPANE):
             if (event.row[this.rowAction.id_selector]) {
-              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data':{'id': event.row[this.rowAction.id_selector], 'key': this.rowAction.key}, 'permission': event.row['current_user_permission'] });
+              let options = this.rowAction.key == 'editMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, ...options, 'data':{'id': event.row[this.rowAction.id_selector], 'key': this.rowAction.key}, 'permission': event.row['current_user_permission'] });
             }
             break;
 

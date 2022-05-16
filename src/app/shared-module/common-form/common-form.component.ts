@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges, OnDestroy, ChangeDetectorRef, ElementRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
 import { OrderingState, dynamicSubscription } from 'src/app/_models/orderingState';
@@ -21,6 +21,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() removeKeysFromStorage = new EventEmitter<Object>();
   @Output() formConfig = new EventEmitter<any>();
   @Output() formLoaded = new EventEmitter<boolean>();
+  @Output() formData = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -38,6 +39,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
   @Input() column: boolean = false;
+  fieldsData: any;
   subTitle: any;
   loader = false;
   formConfigurationsLoaded = false;
@@ -54,10 +56,12 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   dynamicSubscriptions: dynamicSubscription[] = [];
   formsLoaded = {};
   firstLoad = true;
-
+  uploadFormGroup: string = '';
+  addFieldsBasedOnValues = [];
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService, private cdr: ChangeDetectorRef, 
-    private util: UtilsService, private el: ElementRef) { }
+    private util: UtilsService, private el: ElementRef,
+    private utilService: UtilsService, private fb: FormBuilder) { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue) {
@@ -75,6 +79,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
         this.values.emit(value);
+        this.formData.emit(this.form);
         let processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue())
         processedValue = this.fieldCS.setCustomFieldsData(processedValue, this.form.getRawValue(), this.customFields);
         this.processedValues.emit(processedValue);
@@ -190,6 +195,15 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.outputFormGroupEmitter();
       this.getEditData(fields['fields'].map((el: any) => el.key), formName, fields['fields']);
     });
+    if (formData && formData[0] && formData[0]['meta']) {
+      if (formData[0]['meta']['hasUploadComponent']) {
+        if (formData[0]['meta']['uploadFormGroup']) {
+          this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
+        } else {
+          this.uploadFormGroup = '';
+        }
+      }
+    }
     this.cdr.detectChanges();
     this.dynamicValueChangeListener(formData);
   }
@@ -263,6 +277,10 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     return this.fields.filter(field => { if (field.metaData && field.metaData['isCustomField']) { return field; } });
   }
 
+  get checkValueToAddOtherField() {
+    return this.fields.filter(field => { if (field.metaData && field.metaData['checkValueToAddOtherField']) { return field; } });
+  }
+
   getEditData(keys: any, formName: string, fields: any) {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
@@ -294,7 +312,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           delete result['customFields'];
         }
         result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
+        this.fieldsData = result;
         this.setDataToExistingForm(result, formName, fields);
+        this.checkForAddingNewField();
       });
     } else if (this.id) {
       if (this.acceptExternalData) {
@@ -319,6 +339,59 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
     });
     return results;
+  }
+
+  checkForAddingNewField() {
+    this.addFieldsBasedOnValues = this.checkValueToAddOtherField;
+    if (this.addFieldsBasedOnValues && this.addFieldsBasedOnValues.length > 0) {
+      this.addFieldsBasedOnValues.forEach(res => {
+        if (res && res['metaData']['checkValueToAddOtherField']) {
+          this.form.controls[res['key']].valueChanges.subscribe(value => {
+            // check if value of field is same as that is needed to add a new field
+            if (value && res['metaData'] && value['name'] === res['metaData']['value']) {
+              // check for metadata
+              if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
+                // check if not exist, then add new control
+                if (!this.form.get(res['metaData']['addForm']['key'])) {
+                  let newForm = Object.assign({}, res['metaData']['addForm']);
+                  this.form.addControl(res['metaData']['addForm']['key'], this.fb.control(newForm));
+                  if (this.fieldsData && this.fieldsData.hasOwnProperty(res['key'])) {
+                    if (this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
+                      const field = res['metaData']['addForm']['key'];
+                      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields=" + field)).subscribe(result => {
+                        if (result && result[field]) {
+                          this.form.controls[res['metaData']['addForm']['key']].setValue(result[field]);
+                        } else {
+                          this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                        }
+                      }, err => {
+                        this.utilService.setErrors(err);
+                        this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                      });
+                    }
+                  } else {
+                    this.form.controls[res['metaData']['addForm']['key']].setValue('');
+                  }
+                  if (res['metaData']['addForm']['orderingNumber']) {
+                    this.fields.splice(parseInt(res['metaData']['addForm']['orderingNumber']), 0, newForm);
+                  } else {
+                    this.fields.push(newForm);
+                  }
+                }
+              }
+            } else {
+              // check if value doesn't match but control exist, then remove new control
+              if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
+                if (this.form.get(res['metaData']['addForm']['key'])) {
+                  this.form.removeControl(res['metaData']['addForm']['key']);
+                  this.fields = this.fields.filter(field => field.key !== res['metaData']['addForm']['key']);
+                }
+              }
+            }
+          });
+        }
+      });
+    }
   }
 
   setFormOrderingState(formData: any, parentKey: string) {

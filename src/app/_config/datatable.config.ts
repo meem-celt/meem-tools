@@ -35,6 +35,7 @@ export namespace DatatableConfig {
     export const PERMISSIONS = 'Permissions';
     export const TICKETPANE = 'TicketPane';
     export const FORMPANE = 'FormPane'
+    export const ACTIONITEM = 'ActionItem'
     export const OUTPUTDATA = 'outputData';
     export const APPROVALPANE = 'Approvals';
     export const SIMULATION = 'Simulation';

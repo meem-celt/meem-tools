@@ -11,4 +11,5 @@
     <app-lead-summary-pane *ngSwitchCase="DatatableConfig.APPROVALPANE" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
     <app-lead-summary-pane *ngSwitchCase="DatatableConfig.LEAD_DETAILS" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
     <app-lead-summary-pane *ngSwitchCase="DatatableConfig.PACKAGES" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
+    <app-action-item-pane *ngSwitchCase="DatatableConfig.ACTIONITEM" [data]="paneData" (closePane)="close()"></app-action-item-pane>
 </div>

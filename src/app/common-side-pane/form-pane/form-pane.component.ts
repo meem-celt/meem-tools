@@ -20,7 +20,6 @@ export class FormPaneComponent implements OnInit {
   @Input() data: any;
   formName: string;
   id: number;
-  isActionItemPane: boolean;
   name: string;
   parentEntityId: string;
   isConfigDisabled: Boolean;
@@ -51,14 +50,10 @@ export class FormPaneComponent implements OnInit {
   hasUploadComponent: boolean = false;
   uploadFormGroup: string = '';
   hasAdditionalFields = false;
-  addActionItemMetaData;
-  isActionItemField = false;
-  isStateOpen = true;
-  isDetailsStateOpen = true;
   isAnotherTab = false;
   parentEntityData = [];
   tabs = [];
-  tab;
+  tab: number = 0;
   isAnotherButton = false;
   buttonTitle;
   editEntityName;
@@ -70,7 +65,9 @@ export class FormPaneComponent implements OnInit {
   errorField: string;
   uploadError: string;
   uploadDocumentRequiredFields = {};
-  
+  resetVal = 0;
+  submit=0;
+  expandSidePane: Boolean = false;
   // Mixpanel
   activityStartTime = 0;
 
@@ -93,9 +90,7 @@ export class FormPaneComponent implements OnInit {
     if (this.data?.data) {
       this.formName = this.data.data['key'];
       this.id = this.data.data['id'];
-      this.isActionItemPane = this.data.data['isActionItemPane'] ? this.data.data['isActionItemPane'] : null;
       this.name = this.data.data['name'];
-      this.parentEntityId = this.data.data['parentEntityId'];
       this.isConfigDisabled = this.data.data['isConfigDisabled'];
       this.errorMessage = this.data.data['errorMessage'];
     }
@@ -111,15 +106,9 @@ export class FormPaneComponent implements OnInit {
     });
   }
 
-  ngAfterViewChecked() {
-    this.checkForAddingNewField();
-    this.checkForActionItemData();
-  }
-
   getFormConfigurations(formName): void {
     this.api.getFormGroupConfiguration(formName).toPromise().then(result => {
       this.loadForm(result.results);
-      this.setFormOrderingState(result.results);
     },(error) => {
       this.utilService.setErrors(error);
     });
@@ -131,22 +120,20 @@ export class FormPaneComponent implements OnInit {
         if (res > 0) {
           this.utilService.setToast(this.restrictMsg + ' ' + this.form.value['content_type']['name'], 'error');
         } else {
-          this.onSubmit()
+          this.submit+=1;
         }
       })
     } else {
-      this.onSubmit()
+      this.submit+=1;
     }
   }
-
+  
   loadForm(formData) {
     formData.forEach(fields => {
       if (!this.initialLoad) {
         this.initialLoad = true;
-        if (this.id === undefined || this.id === null) {
-          this.loader = true;
-          this.dataShare.setLoaderState({ loading: false });
-        }
+        this.loader = true;
+        this.dataShare.setLoaderState({ loading: false });
         this.title = fields.title;
       }
       if (fields.isMainForm) {
@@ -157,10 +144,7 @@ export class FormPaneComponent implements OnInit {
         this.successSnackbarMessage = fields.success_snackbar;
         this.errorSnackbarMessage = fields.error_snackbar;
       }
-      if (fields.showAddMore) {
-        this.addMore = fields.showAddMore;
-      }
-
+      
       // Check if edit
       if (this.formSubmitUrl && this.id && !this.isFormReset) {
         fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
@@ -173,8 +157,9 @@ export class FormPaneComponent implements OnInit {
 
       if (fields.meta && fields.meta['isAnotherTab']) {
         this.isAnotherTab = true;
-        this.tab = "mainTab";
-        this.tabs = fields.meta['tabs'];
+        fields.meta['tabs'].forEach(tab=>{
+          this.tabs.push(tab.name);
+        })
         if (this.isUpdate) {
           if (fields.meta['setTitle'] && fields.meta['getTitleUrl']) {
             this.api.getBaseURL(fields.meta['getTitleUrl'] + this.id + '/?fields=id,name').subscribe(res => {
@@ -191,229 +176,26 @@ export class FormPaneComponent implements OnInit {
         this.isAnotherButton = true;
         this.buttonTitle = fields.meta['buttonTitle'];
       }
-      this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
-      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
-      this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
-      this.getEditData();
-      this.checkForCustomFields();
-      this.checkForAdditionalFields();
     });
     if (formData && formData[0] && formData[0]['meta']) {
       if (formData[0]['meta']['hasUploadComponent']) {
         this.hasUploadComponent = true;
-        if (formData[0]['meta']['uploadFormGroup']) {
-          this.uploadFormGroup = formData[0]['meta']['uploadFormGroup'];
-        } else {
-          this.uploadFormGroup = '';
-        }
-        if(formData[0]['meta']['uploadDocumntRequiredFields']){
-          this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
-          let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
-          this.uploadError = result.errorLabel;
-        } else {
-          this.uploadDocumentRequiredFields = {};
-          this.uploadError = '';
-        }
       } else {
         this.hasUploadComponent = false;
       }
     }
-    this.dynamicValueChangeListener(formData);
-  }
-
-  getEditData() {
-    let dynamicFieldsKey = [];
-    if (this.formSubmitUrl && this.id && !this.isFormReset) {
-      let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
-      for (let i = 0; i < keys.length; i++) {
-        if (this.previousValues.hasOwnProperty(keys[i])) {
-          dynamicFieldsKey.push(keys[i]);
-          delete keys[i];
-        }
-      }
-      keys = keys.filter(el => !(el in dynamicFieldsKey));
-      if (this.fields.some(el => el['metaData'].hasOwnProperty('isCustomField'))) {
-        keys.push('customFields');
-      }
-      const params = {
-        "fields": keys.join(","),
-        "depth": 1
-      };
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-      this.loader = false;
-      this.form['isEditForm'] = true;
-      this.form['recordId'] = this.id;
-      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
-        // Append custom fields to results
-        if (result.hasOwnProperty('customFields')) {
-          Object.assign(result, result['customFields']);
-          delete result['customFields'];
-        }
-        this.fieldsData = result;
-        result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
-        let formFields = this.fieldCS.populateValuesToFormFields(this.fields, result);
-        this.fields = this.fieldCS.toFormFieldObjects(formFields);
-        this.checkForAdditionalFields();
-        setTimeout(() => {
-          this.fieldCS.setValueToFormControl(this.form, this.fields, result);
-        }, 500);
-        setTimeout(() => {
-          this.dataShare.setLoaderState({ loading: false });
-          this.loader = true;
-        }, 1200);
-      },(error) => {
-        this.utilService.setErrors(error);
-      });
+    if(formData[0]['meta']['uploadDocumntRequiredFields']){
+      this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
+      let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
+      this.uploadError = result.errorLabel;
+    } else {
+      this.uploadDocumentRequiredFields = {};
+      this.uploadError = '';
     }
   }
 
-  checkForCustomFields() {
-    this.customFields = this.fields.filter(field => { if (field.metaData && field.metaData['isCustomField']) { return field; } });
-    this.addFieldsBasedOnValues = this.fields.filter(field => { if (field.metaData && field.metaData['checkValueToAddOtherField']) { return field; } });
-    this.addActionItemMetaData = this.fields.filter(field => { if (field.metaData && field.metaData['hasActionItemMetaData']) { return field; } });
-    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
-      this.isActionItemField = true;
-    }
-    if (this.parentEntityId) {
-      this.setActionItemFieldData();
-    }
-  }
-
-  checkForAdditionalFields() {
-    this.fields.filter(field => {
-      if (field.metaData && field.metaData['isAdditionalField']) {
-        this.hasAdditionalFields = true;
-        field['isAdditionalField'] = true;
-      }
-    });
-  }
-
-  checkForAddingNewField() {
-    if (this.addFieldsBasedOnValues && this.addFieldsBasedOnValues.length > 0) {
-      this.addFieldsBasedOnValues.forEach(res => {
-        if (res && res['metaData']['checkValueToAddOtherField']) {
-          this.form.controls[res['key']].valueChanges.subscribe(value => {
-            // check if value of field is same as that is needed to add a new field
-            if (value && res['metaData'] && value['name'] === res['metaData']['value']) {
-              // check for metadata
-              if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
-                // check if not exist, then add new control
-                if (!this.form.get(res['metaData']['addForm']['key'])) {
-                  let newForm = Object.assign({}, res['metaData']['addForm']);
-                  this.form.addControl(res['metaData']['addForm']['key'], this.fb.control(newForm));
-                  if (this.fieldsData && this.fieldsData.hasOwnProperty(res['key'])) {
-                    if (this.fieldsData[res['key']] && this.fieldsData[res['key']].name) {
-                      const field = res['metaData']['addForm']['key'];
-                      this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?&fields=" + field)).subscribe(result => {
-                        if (result && result[field]) {
-                          this.form.controls[res['metaData']['addForm']['key']].setValue(result[field]);
-                        } else {
-                          this.form.controls[res['metaData']['addForm']['key']].setValue('');
-                        }
-                      }, err => {
-                        this.utilService.setErrors(err);
-                        this.form.controls[res['metaData']['addForm']['key']].setValue('');
-                      });
-                    }
-                  } else {
-                    this.form.controls[res['metaData']['addForm']['key']].setValue('');
-                  }
-                  if (res['metaData']['addForm']['orderingNumber']) {
-                    this.fields.splice(parseInt(res['metaData']['addForm']['orderingNumber']), 0, newForm);
-                  } else {
-                    this.fields.push(newForm);
-                  }
-                }
-              }
-            } else {
-              // check if value doesn't match but control exist, then remove new control
-              if (res && res['metaData'] && res['metaData']['addForm'] && res['metaData']['addForm']['key']) {
-                if (this.form.get(res['metaData']['addForm']['key'])) {
-                  this.form.removeControl(res['metaData']['addForm']['key']);
-                  this.fields = this.fields.filter(field => field.key !== res['metaData']['addForm']['key']);
-                }
-              }
-            }
-          });
-        }
-      });
-    }
-  }
-
-  updateDynamicFieldsToNewValues(dynamicFieldsKey, results) {
-    dynamicFieldsKey.forEach(element => {
-      if (this.currentValues.hasOwnProperty(element) && results.hasOwnProperty(element)) {
-        results[element] = this.currentValues[element];
-      } else if (this.currentValues.hasOwnProperty(element)) {
-        Object.assign(results, { [element]: this.currentValues[element] });
-      }
-    });
-    return results;
-  }
-
-  setFormOrderingState(formData) {
-    let maxFormNumber = 0, maxOrderingNumber = 0;
-    if (this.formFieldOrderingState.length > 0) {
-      maxFormNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.formOrder));
-      maxOrderingNumber = Math.max.apply(null, this.formFieldOrderingState.map(el => el.orderingNumber));
-    }
-    formData.forEach(fields => {
-      fields['fields'].forEach(field => {
-        maxOrderingNumber += 1;
-        const t: OrderingState = {
-          key: field['key'],
-          formOrder: maxFormNumber + 1,
-          orderingNumber: maxOrderingNumber
-        }
-        this.formFieldOrderingState.push(t);
-      });
-    });
-  }
-
-  deleteFormOrderingStateUsingFormOrder(formOrder) {
-    this.formFieldOrderingState = this.formFieldOrderingState.filter(el => el.formOrder <= formOrder);
-  }
-
-  dynamicValueChangeListener(formData) {
-    formData.forEach(fields => {
-      fields['fields'].forEach(field => {
-        if (field['isDynamic']) {
-          this.form.controls[field['key']].valueChanges.subscribe(value => {
-            if(!value.hasOwnProperty('id')){
-              let val = { "id": value, "name": value }
-              value = val;
-            }
-            Object.assign(this.currentValues, { [field['key']]: value });
-            if (value && !this.checkIsPreviousSame(field['key'], value) && value.hasOwnProperty('name')) {
-              const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
-              if (currentLevel.length > 0) {
-                const keys = this.formFieldOrderingState.filter(el => el.formOrder > currentLevel[0].formOrder).map(el => el.key);
-                this.deleteFormOrderingStateUsingFormOrder(currentLevel[0].formOrder);
-                this.form = this.fieldCS.removeExistingFormControlUsingKey(this.form, keys);
-                this.fields = this.fieldCS.removeExistingFormObjectsUsingKey(this.fields, keys);
-              }
-              this.addMore = "";
-              const additionalFormName = field['key'].toString().concat('_', value['name'].toString());
-              this.getFormConfigurations(additionalFormName);
-            }
-          });
-        }
-      });
-    });
-  }
-
-
-  checkIsPreviousSame(key, value) {
-    if (this.previousValues && this.previousValues.hasOwnProperty(key)) {
-      if (this.previousValues[key] === value['id']) {
-        return true;
-      } else {
-        this.previousValues[key] = value['id'];
-        return false;
-      }
-    }
-    Object.assign(this.previousValues, { [key]: value['id'] });
-    return false;
+  changeTab(tab){
+    this.tab = tab;
   }
 
   closeNav(id = null) {
@@ -433,7 +215,7 @@ export class FormPaneComponent implements OnInit {
       }
 
       this.dataShare.setLoaderState({ loading: false });
-
+      this.closePane.emit(false);
       // Reload the page.
       this.dataShare.setPageReload(true);
       this.dataShare.setCommonMetaReload(true);
@@ -451,6 +233,7 @@ export class FormPaneComponent implements OnInit {
           }
         } else {
           this.dataShare.setLoaderState({ loading: false });
+          this.closePane.emit(false);
         }
       } else {
         if (this.isSavePressed) {
@@ -459,6 +242,8 @@ export class FormPaneComponent implements OnInit {
             data = { reloadTab: this.formMeta['reloadTab'], 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
           }
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
+        }else{
+          this.closePane.emit(false);
         }
 
         // Reload the page.
@@ -471,7 +256,6 @@ export class FormPaneComponent implements OnInit {
     setTimeout(() => {
       this.dataShare.setUploadModalReset(true);
     }, 2000);
-    this.closePane.emit(false);
   }
 
   dialogToClose() {
@@ -497,16 +281,11 @@ export class FormPaneComponent implements OnInit {
   }
 
   reset() {
-    this.form = this.fieldCS.toFormGroup([]);
-    this.fields = [];
-    this.isFormReset = true;
-    this.formFieldOrderingState = [];
-    this.previousValues = {};
-    this.hasAdditionalFields = false;
-    this.isActionItemField = false;
-    this.parentEntityData = [];
-    this.dataShare.setUploadModalReset(true);
-    this.getFormConfigurations(this.formName);
+    this.resetVal +=1 ;
+    this.formName = '';
+    setTimeout(()=>{
+      this.formName = this.data?.data?.key;
+    },100);
     this.dataShare.setDocumentUploadIndex(0);
   }
 
@@ -527,20 +306,11 @@ export class FormPaneComponent implements OnInit {
       return flag;
   }
 
-  scrollTo(el: Element): void {
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+  submitForm(){
+    this.submit +=1;
   }
 
-  onSubmit() {
-    this.form.markAllAsTouched();
-    let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
-    if(filteredObjects.length>0){
-      const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
-      this.scrollTo(firstElementWithError);
-      return;
-    }
+  onSubmit(values) {
     if (this.hasUploadComponent && this.uploadDocumentRequiredFields) {
       this.disabled = true;
       if (this.uploadDocumentRequired(this.form.value) && this.index <= 0) {
@@ -554,42 +324,14 @@ export class FormPaneComponent implements OnInit {
         this.formValid = true;
       }
     }
-
-    if (this.form.valid && this.formValid) {
+    if (this.formValid) {
       this.disabled = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-      let values;
       let patchData;
-      if (this.id) {
-        let changedFields = [];
-        let disabledfields = [];
-        Object.keys(this.form.getRawValue()).forEach(element => {
-          if (this.form.controls[element].touched || this.form.controls[element].dirty) {
-            changedFields.push(this.fields.find(el => el.key === element));
-          } else if (this.form.controls[element].disabled) {
-            disabledfields.push(element);
-            changedFields.push(this.fields.find(el => el.key === element));
-          }
-        });
-        disabledfields.forEach((element, index) => {
-          const findIndex = changedFields.findIndex(el => el.key === element);
-          const meta = changedFields[findIndex]['metaData'];
-          const metaDisabled = ['disabledOnUpdate', 'lookUp', 'disabled'];
-          if (!metaDisabled.some(el => meta.hasOwnProperty(el))) {
-            changedFields.splice(findIndex, 1);
-          }
-        });
-        values = this.fieldCS.toValues(changedFields, this.form.getRawValue());
-        patchData = this.fieldCS.toFormDataFromJSON(values);
-      } else {
-        values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-        patchData = this.fieldCS.toFormDataFromJSON(values);
-      }
-
-      if (this.customFields) {
-        this.setCustomFieldsData(patchData, values);
-      }
-
+      let customFields = Object.assign({},values['customFields']);
+      delete values['customFields'];
+      patchData = this.fieldCS.toFormDataFromJSON(values);
+      patchData.append('customFields', JSON.stringify(customFields));
       if (this.formMeta && this.formMeta['isExtraParams']) {
         if (!this.formMeta['isSavePressed']) {
           if (!this.isSavePressed) {
@@ -670,142 +412,8 @@ export class FormPaneComponent implements OnInit {
     }
   }
 
-  setCustomFieldsData(patchData, values) {
-    let customFields = {};
-    if (this.customFields && this.customFields.length > 0) {
-      this.customFields.forEach(field => {
-        if (field.key) {
-          if (patchData.get(field.key))
-            if (Array.isArray(values[field.key])) {
-              customFields[field.key] = values[field.key].map(item => item.id);
-            } else {
-              customFields[field.key] = values[field.key];
-            }
-          patchData.delete(field.key);
-        }
-      });
-      patchData.append('customFields', JSON.stringify(customFields));
-    }
-  }
-
   showSnackBar(message: SnackBarMessage) {
     this.utilService.setToast(message.message, 'error', { iconClass: message.icon_class, timeout: message.time_out });
-  }
-
-  checkForValidation() {
-    let isValid = true;
-    if (this.form.errors && Object.keys(this.form.errors).length > 0) {
-      isValid = false;
-    } else {
-      this.fields.some(res => {
-        if (res.required) {
-          if (Array.isArray(this.form.getRawValue()[res.key])) {
-            if (this.form.getRawValue()[res.key].length <= 0) {
-              isValid = false;
-            }
-          } else {
-            if (this.form.getRawValue()[res.key]) {
-              if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-                isValid = false;
-              }
-            } else {
-              isValid = false;
-            }
-          }
-        } else {
-          if (this.form.controls[res.key].errors && Object.keys(this.form.controls[res.key].errors).length > 0) {
-            isValid = false;
-          }
-        }
-      });
-    }
-    return isValid;
-  }
-
-
-  getEntityData(id) {
-    this.form['editEntityId'] = id;
-    this.parentEntityData = [];
-    this.api.getBaseURL('core/dsrmeeting/?id=' + id + '&fields=salesPerson,advertiser__name,brand__name,meetingType__name,meetingDateTime,responseType__name&depth=2').subscribe(res => {
-      if (res && res.results && res.results[0]) {
-        Object.keys(res.results[0]).forEach(el => {
-          let data;
-          if (res.results[0][el]) {
-            if (typeof (res.results[0][el]) === 'object') {
-              if (res.results[0][el].hasOwnProperty('name')) {
-                data = { "name": el.replace(/([A-Z])/g, " $1"), "value": res.results[0][el].name };
-              } else if (res.results[0][el].hasOwnProperty('user')) {
-                data = { "name": el.replace(/([A-Z])/g, " $1"), "value": res.results[0][el].user['username'] };
-              }
-            } else {
-              if (res.results[0][el].includes('T')) {
-                res.results[0][el] = res.results[0][el].split('T')[0];
-                data = { "name": el.replace(/([A-Z])/g, " $1"), "value": format(new Date(res.results[0][el]), "dd MMM' 'yy'") };
-              }
-            }
-          }
-          this.parentEntityData.push(data);
-        });
-      }
-    },(error) => {
-      this.utilService.setErrors(error);
-    });
-  }
-
-  checkForActionItemData() {
-    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
-      this.addActionItemMetaData.forEach(res => {
-        res['isActionItemField'] = true;
-        if (res && res['key']) {
-          if (this.form && this.form.controls[res['key']]) {
-            this.form.controls[res['key']].valueChanges.subscribe(value => {
-              if (value) {
-                if (value['id']) {
-                  if (res['prevValue'] !== value['id']) {
-                    this.getEntityData(value['id']);
-                    res['prevValue'] = value['id'];
-                  } else {
-                    res['prevValue'] = value['id'];
-                  }
-                } else {
-                  res['prevValue'] = value['id'];
-                  this.parentEntityData = [];
-                }
-              }
-            });
-          }
-        }
-      });
-    }
-  }
-
-  setActionItemFieldData() {
-    if (this.addActionItemMetaData && this.addActionItemMetaData.length > 0) {
-      this.addActionItemMetaData.forEach(res => {
-        if (this.form && this.form.controls[res['key']]) {
-          if (!this.form.controls[res['key']].value) {
-            this.api.getBaseURL(res['url'] + '&id=' + this.parentEntityId).subscribe(data => {
-              if (data && data.results) {
-                if (data.results.length > 0) {
-                  this.form.controls[res['key']].setValue(data.results[0]);
-                  this.form.controls[res['key']].disable();
-                }
-              }
-            },(error) => {
-              this.utilService.setErrors(error);
-            });
-          }
-        }
-      });
-    }
-  }
-
-  toggleChevron($event) {
-    this.isStateOpen = $event;
-  }
-
-  toggleDetailsChevron($event) {
-    this.isDetailsStateOpen = $event;
   }
 
   trackByFn(index, field) {
