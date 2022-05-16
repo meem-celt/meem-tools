@@ -9,6 +9,7 @@ import { getTime, getDay } from 'date-fns';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
+declare var hotjarIdentify: any;
 
 @Component({
   selector: 'app-analytics',
@@ -60,8 +61,9 @@ export class AnalyticsComponent {
                 this.service.getUserProfileDetails().subscribe(user => {
                   this.fullStoryUser(preferences, user);
                   this.userPilot(preferences, user);
+                  this.loadHotjar(preferences,user);
                 });
-                this.loadHotjar(preferences);
+                
               }
             });
           } else {
@@ -172,7 +174,7 @@ export class AnalyticsComponent {
     }
   }
     
-  loadHotjar(preferences) {
+  loadHotjar(preferences,users) {
     if (preferences) {
       const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
       const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
@@ -180,6 +182,10 @@ export class AnalyticsComponent {
       if (hotjarId && hotjarEnabled && hotjarSV) {
         hotjar(hotjarId, hotjarSV);
       }
+      const userId = users.id || null;
+      const clientDomain = window?.location?.hostname && (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
+      hotjarIdentify(userId,clientDomain);
+      console.log(userId,clientDomain);
     }
   }
 }
