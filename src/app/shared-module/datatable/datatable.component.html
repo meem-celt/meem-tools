@@ -89,7 +89,7 @@
                     prop="{{column.dataKey}}" [minWidth]="column.width" [maxWidth]="column.width"
                     [sortable]="column.isSortable" [resizeable]="false"
                     [headerClass]="column.width ? '' : 'padding-zero'"
-                    [cellClass]="column.width ? 'myClass' : 'myClass padding-zero' ">
+                    [cellClass]="column.width ? '' : 'myClass padding-zero' ">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"
