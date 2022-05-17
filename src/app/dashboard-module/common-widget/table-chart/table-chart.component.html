@@ -14,7 +14,7 @@
             </div>
             <div *ngFor="let metric of cardData.metrics" [style.width.%]="100 / (cardData.metrics.length + 1)">
                 <span tooltip="{{ row[metric.key + '__sum'] | formatNumberCommas : {'type':'number'} }}" 
-                    placement="top">{{ row[metric.key + '__sum'] | numberFormat }}</span>
+                    placement="left">{{ row[metric.key + '__sum'] | numberFormat }}</span>
             </div>
         </div>
         <div *ngIf="tableValue.length == 0" class="text-center mt-5 pt-5 t-14">
