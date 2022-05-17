@@ -259,7 +259,7 @@ export class RateDetailsComponent implements OnInit {
 
   setBillableMetric() {
     const billableMetricField = this.fields.filter(el => el.key === 'billable_metric');
-    if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && this.form['isEditForm']) {
+    if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && !this.form['isEditForm']) {
       const value = billableMetricField[0].metaData['subLookUp']['value'];
       const url = billableMetricField[0].metaData['subLookUp']['fieldUrl'];
       const index = this.selectedRateCard['path'].findIndex(el => el.name === value || el.name.includes(value));
