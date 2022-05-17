@@ -24,7 +24,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
-  mainValue: string;
+  mainValue: number;
   subValue: number;
   showSubValue: boolean;
   dataSubscription: Subscription;
@@ -70,8 +70,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
       if (result && result[0]) {
         result = result[0];
         currentYearValue = (result[this.cardData.metrics[0].key + '__sum'] ? result[this.cardData.metrics[0].key + '__sum'] : 0);
-        let value = NumberFormat.nFormatter(currentYearValue, 2, this.currencyFormat);
-        this.mainValue = value['value'] + ' ' + value['symbol'];
+        this.mainValue = currentYearValue;
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);
