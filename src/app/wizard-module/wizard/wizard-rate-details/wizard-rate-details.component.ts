@@ -190,8 +190,8 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setBillableMetric() {
-    if(this.fields && Array.isArray(this.fields)) {
-      const billableMetricField = this.fields.filter(el => el.key === 'billable_metric');
+    if(this.fields?.fields && Array.isArray(this.fields.fields)) {
+      const billableMetricField = this.fields.fields.filter(el => el.key === 'billable_metric');
       if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && !this.form['isEditForm']) {
         const value = billableMetricField[0].metaData['subLookUp']['value'];
         const url = billableMetricField[0].metaData['subLookUp']['fieldUrl'];
