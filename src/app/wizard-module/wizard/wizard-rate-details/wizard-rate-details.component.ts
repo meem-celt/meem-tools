@@ -147,6 +147,7 @@ export class WizardRateDetailsComponent implements OnInit {
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
       this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
       this.addActualRateExchangeInformation(this.selectedRateCard);
+      this.setBillableMetric();
       this.cdr.detectChanges();
     }
   }
@@ -185,6 +186,22 @@ export class WizardRateDetailsComponent implements OnInit {
     this.fields = fields;
     if (fields?.meta?.decimalPlaces) {
       this.decimalPlaces = fields.meta['decimalPlaces'];
+    }
+  }
+
+  setBillableMetric() {
+    const billableMetricField = this.fields.filter(el => el.key === 'billable_metric');
+    if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && !this.form['isEditForm']) {
+      const value = billableMetricField[0].metaData['subLookUp']['value'];
+      const url = billableMetricField[0].metaData['subLookUp']['fieldUrl'];
+      const index = this.selectedRateCard['path'].findIndex(el => el.name === value || el.name.includes(value));
+      if(index > -1 && url) {
+        this.service.getBaseURL(url).subscribe(result => {
+          if (result?.results?.[0]) {
+            this.form.get('billable_metric').setValue(result.results[0]);
+          }
+        });
+      }
     }
   }
 
