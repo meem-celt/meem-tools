@@ -73,7 +73,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result && result[0]) {
         result = result[0];
-        currentYearValue = (result[this.cardData.metrics[0].key + '__sum'] ? result[this.cardData.metrics[0].key + '__sum'] : 0);
+        currentYearValue = (result[metricKey] ? result[metricKey] : 0);
         let value = NumberFormat.nFormatter(currentYearValue, 2, this.currencyFormat);
         this.mainValue = value['value'] + ' ' + value['symbol'];
         this.resultsArrived(false);
@@ -95,7 +95,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
       }
       this.dataSubscription2 = this.apiService.postBaseURL(this.cardData.dataURL.data.url, subParams).subscribe(result => {
         result.forEach((row: any) => {
-          previousYearValue += row[this.cardData.metrics[0].key + '__sum'] ? row[this.cardData.metrics[0].key + '__sum'] : 0;
+          previousYearValue += row[metricKey] ? row[metricKey] : 0;
         });
         if (previousYearValue !== 0) {
           this.subValue = parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2));
