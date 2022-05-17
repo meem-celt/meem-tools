@@ -406,13 +406,19 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         else
           column.width = column.width * 0.625;
       }
-      widthTotal += column.width;
       if (column.name == this.lastColumnName) {
         column['min-width'] = column.width;
-        column.width = '';
-      }
+        column.width = null;
+      } 
+      widthTotal += column.width;
     })
-    this.columns[this.columns.length - 1].width = (screenWidth - 30 - widthTotal);
+    if (this.isCheckable) {
+      widthTotal += 32;
+    }
+    const datatableWidth = document.getElementsByClassName("phoenix-datatable");
+    if (datatableWidth.length > 0) {
+      this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
+    }
   }
 
   getUserId() {
