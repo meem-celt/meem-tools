@@ -13,7 +13,7 @@
                 <span class="text-nowrap d-inline-block w-100" appEllipses>{{ row[cardData.dimension] }}</span>
             </div>
             <div *ngFor="let metric of cardData.metrics" [style.width.%]="100 / (cardData.metrics.length + 1)">
-                <span class="d-inline-block w-100" tooltip="{{ row[metric.key + '__sum'] | formatNumberCommas : {'type':'number'} }}" 
+                <span tooltip="{{ row[metric.key + '__sum'] | formatNumberCommas : {'type':'number'} }}" 
                     placement="top">{{ row[metric.key + '__sum'] | numberFormat: 2 }}</span>
             </div>
         </div>
