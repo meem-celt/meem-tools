@@ -66,6 +66,10 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
+    let metricKey = this.cardData.metrics[0].key + '__sum';
+    if (this.cardData.chart_meta?.calculatedMetrics && Object.keys(this.cardData.chart_meta.calculatedMetrics).length) {
+      metricKey = Object.keys(this.cardData.chart_meta.calculatedMetrics)[0];
+    }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result && result[0]) {
         result = result[0];
