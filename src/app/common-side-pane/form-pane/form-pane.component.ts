@@ -27,6 +27,7 @@ export class FormPaneComponent implements OnInit {
   title: string = "";
   subTitle;
   initialLoad = false;
+  initialFormLoad = false;
   loader = false;
   isFormReset = false;
   formSubmitUrl: string;
@@ -60,7 +61,6 @@ export class FormPaneComponent implements OnInit {
   saved = false;
   permission: string;
   formValid = true;
-  formFieldOrderingState: OrderingState[] = [];
   index: any;
   errorField: string;
   uploadError: string;
@@ -177,14 +177,10 @@ export class FormPaneComponent implements OnInit {
         this.buttonTitle = fields.meta['buttonTitle'];
       }
     });
-    if (formData && formData[0] && formData[0]['meta']) {
-      if (formData[0]['meta']['hasUploadComponent']) {
-        this.hasUploadComponent = true;
-      } else {
-        this.hasUploadComponent = false;
-      }
+    if (formData.length > 0 && formData[0]?.meta) {
+      this.hasUploadComponent = formData[0]?.meta?.hasUploadComponent ? true : false;
     }
-    if(formData[0]['meta']['uploadDocumntRequiredFields']){
+    if(formData.length > 0 && formData[0]?.meta?.uploadDocumntRequiredFields){
       this.uploadDocumentRequiredFields = formData[0]['meta']['uploadDocumntRequiredFields'];
       let result = formData[0]['fields'].find( ({ key }) => key === 'documents' );
       this.uploadError = result.errorLabel;
@@ -197,7 +193,7 @@ export class FormPaneComponent implements OnInit {
   changeTab(tab){
     this.tab = tab;
   }
-
+  
   closeNav(id = null) {
     let noRedirection = false;
     if (this.formMeta && this.formMeta.hasOwnProperty('noRedirectUrlCheck')) {
@@ -242,7 +238,6 @@ export class FormPaneComponent implements OnInit {
             data = { reloadTab: this.formMeta['reloadTab'], 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': id, queryParams: this.formMeta['queryParams'] };
           }
           this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
-        }else{
           this.closePane.emit(false);
         }
 
@@ -254,8 +249,14 @@ export class FormPaneComponent implements OnInit {
       this.saved = false;
     }
     setTimeout(() => {
+      this.dataShare.setLoaderState({ loading: false });
       this.dataShare.setUploadModalReset(true);
-    }, 2000);
+      this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+    }, 500);
+  }
+
+  handleFormConfig(formConfig) {
+    !this.initialFormLoad ? this.loadForm(formConfig) : this.initialFormLoad = true;
   }
 
   dialogToClose() {
@@ -273,7 +274,7 @@ export class FormPaneComponent implements OnInit {
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
             this.mixpanelWidgetEvent(false, 'SidePaneClosed', this.id ? this.id.toString() : '');
-            this.closeNav();
+            this.closePane.emit(true);
           }
         }
       ]

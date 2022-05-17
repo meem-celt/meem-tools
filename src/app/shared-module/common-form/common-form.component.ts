@@ -22,6 +22,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() formConfig = new EventEmitter<any>();
   @Output() formLoaded = new EventEmitter<boolean>();
   @Output() formData = new EventEmitter<any>();
+  @Output() formConfiguration = new EventEmitter<any>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -174,6 +175,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         this.formLoaded.emit(true);
       }
       this.loadForm(result.results, (parentKey ? parentKey : formName));
+      this.formConfiguration.emit(result.results);
       this.setFormOrderingState(result.results, parentKey);
       this.cdr.detectChanges();
     });
@@ -280,7 +282,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   get checkValueToAddOtherField() {
     return this.fields.filter(field => { if (field.metaData && field.metaData['checkValueToAddOtherField']) { return field; } });
   }
-
+  
   getEditData(keys: any, formName: string, fields: any) {
     let dynamicFieldsKey = [];
     if (this.externalData && !this.id) {
@@ -305,6 +307,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         this.form['isEditForm'] = false;
       } else {
         this.form['isEditForm'] = true;
+        this.form['recordId'] = this.id;
       }
       this.api.getBaseURL(this.formSubmitUrl.concat(this.id.toString(), "/?", this.api.toQueryParams(params))).subscribe(result => {
         if (result.hasOwnProperty('customFields')) {
