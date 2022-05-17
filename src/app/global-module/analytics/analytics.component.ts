@@ -24,6 +24,7 @@ export class AnalyticsComponent {
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
+  currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -183,8 +184,10 @@ export class AnalyticsComponent {
         hotjar(hotjarId, hotjarSV);
       }
       const userId = users.id || null;
-      const clientDomain = window?.location?.hostname && (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
-      hotjarIdentify(userId,clientDomain);
+      const clientDomain = this.currentDomain;
+      if(userId && clientDomain){
+        hotjarIdentify(userId,clientDomain);
+      }
     }
   }
 }
