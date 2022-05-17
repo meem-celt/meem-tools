@@ -94,8 +94,19 @@ export class BulkWizardValidationService {
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],
                         'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem']
-                    }, extraFields);
+                    }, processed ? this.getProcessedData(extraFields) : extraFields);
             }
         }
     }
+
+    getProcessedData(data) {
+        Object.keys(data).forEach(key => {
+          if (data[key] && data[key].hasOwnProperty("id") && data[key].hasOwnProperty("name")) {
+            data[key] = data[key]['id'];
+          } else if (data[key] && Array.isArray(data[key]) && data[key].length > 0 && data[key][0].hasOwnProperty("id")) {
+            data[key] = data[key].map(el => el.id);
+          }
+        })
+        return data;
+      }
 }
