@@ -41,7 +41,6 @@ export class TicketSummaryPaneComponent implements OnChanges {
       }
       res?.current_user_permission ? this.permission = res.current_user_permission : '';
     });
-    this.dataShare.setPermission('admin');
   }
 
   openEditPaneTrigger() {
