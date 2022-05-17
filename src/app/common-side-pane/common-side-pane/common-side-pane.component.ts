@@ -101,7 +101,7 @@ export class CommonSidePaneComponent implements OnInit {
         let editData = {
           id: this.id
         };
-        this.formUtilService.setCreateEntityForm(config, true, editData, {permission:this.permission});
+        this.formUtilService.setCreateEntityForm(config, true, editData, { permission: this.permission });
       }
 
       setTimeout(() => {
@@ -113,7 +113,7 @@ export class CommonSidePaneComponent implements OnInit {
   openEditPane(event?: any) {
     this.close();
     event?.permission ? this.permission = event.permission : ''
-    this.toggleEdit(event ? event : this.editConfig);
+    this.toggleEdit(this.editConfig);
   }
 
   dialogToClose() {
