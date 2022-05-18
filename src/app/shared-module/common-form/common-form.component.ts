@@ -236,7 +236,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         setTimeout(() => {
           this.formLoad(formName, fields, true);
           this.cdr.detectChanges();
-        }, callExternalData ? 500 : 1000);
+        }, callExternalData ? 500 : 200);
       }, 500);
     } else {
       this.fieldCS.populateValuesToFormFields(this.fields, this.form.value);
@@ -279,7 +279,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           Object.assign(result, result['customFields']);
           delete result['customFields'];
         }
-        result = this.updateDynamicFieldsToNewValues(dynamicFieldsKey, result);
         this.setDataToExistingForm(result, formName, fields);
       });
     } else if (this.id) {
@@ -294,17 +293,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     } else {
       this.formLoad(formName, fields, true);
     }
-  }
-
-  updateDynamicFieldsToNewValues(dynamicFieldsKey, results) {
-    dynamicFieldsKey.forEach(element => {
-      if (this.currentValues.hasOwnProperty(element) && results.hasOwnProperty(element)) {
-        results[element] = this.currentValues[element];
-      } else if (this.currentValues.hasOwnProperty(element)) {
-        Object.assign(results, {[element] : this.currentValues[element]});
-      }
-    });
-    return results;
   }
 
   setFormOrderingState(formData: any, parentKey: string) {
