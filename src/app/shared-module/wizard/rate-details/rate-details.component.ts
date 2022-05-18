@@ -35,6 +35,7 @@ export class RateDetailsComponent implements OnInit {
   type = '';
   initialLoad = true;
   customDuration: number;
+  decimalPlaces = 2;
 
   constructor(
     private fieldCS: FieldControlService,
@@ -126,12 +127,16 @@ export class RateDetailsComponent implements OnInit {
     });
   }
 
+  setOriginalRateValue() {
+    return (this.selectedRateCard['rateCard']['value'].toString()).includes('.') ? this.selectedRateCard['rateCard']['value'].toFixed(this.decimalPlaces) : this.selectedRateCard['rateCard']['value'];
+  }
+
   // Set Form Values Based on rate card selection
   setFormValues() {
     if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.formLoaded) {
-      this.form.get('journey').setValue(this.selectedRateCard['journey']['name']);
-      this.form.get('rateCard').setValue(this.selectedRateCard['rateCard']['id']);
-      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard']['value']);
+      this.form.get('journey').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
+      this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
+      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
       this.addActualRateExchangeInformation(this.selectedRateCard);
     }
   }
@@ -186,6 +191,11 @@ export class RateDetailsComponent implements OnInit {
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.setDisabledInputs();
+      if(fields && fields.meta) {
+        if(fields.meta['decimalPlaces']) {
+          this.decimalPlaces = fields.meta['decimalPlaces'];
+        }
+      }
       if (this.initialLoad) {
         this.updateFormValues();
         this.initialLoad = false;
