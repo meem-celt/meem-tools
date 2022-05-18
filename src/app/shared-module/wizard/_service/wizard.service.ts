@@ -69,7 +69,6 @@ export class WizardService {
                 case 'endTime':
                 case 'name':
                 case 'value':
-                case 'rateCard':
                 case 'original_value':
                 case 'originalRate':
                 case 'quantity':
@@ -77,6 +76,13 @@ export class WizardService {
                 case 'lineitem_type':
                 case 'customDuration':   
                     value[key] = formValue[key];
+                    break;
+                case 'rateCard':
+                    if (typeof formValue[key] == 'object') {
+                        value[key] = formValue[key]['id'];
+                    } else {
+                        value[key] = formValue[key];
+                    }
                     break;
                 default:
                     break;
