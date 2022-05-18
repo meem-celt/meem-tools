@@ -65,6 +65,13 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
         this.isTerminologyComponent = true;
         this.setTerminologyData(this.currentTab.meta['isShowTerminology']);
       }
+
+      if (this.currentTab?.meta?.['extraParamForm']?.['checkForChangeInParam'] && this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
+        const key = this.currentTab.meta['extraParamForm']['paramKey'];
+        const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : '';
+        this.extraParamsForChart[key] = defaultParamValue;
+        this.extraParamsForChartEvent.emit(this.extraParamsForChart);
+      } 
     }
   }
 
@@ -170,12 +177,15 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
             const key = this.currentTab.meta['extraParamForm']['paramKey'];
             const paramType = this.currentTab.meta['extraParamForm']['paramType'];
             const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : '';
-            this.extraParamsForChart = {};
+            let extraParamsForChart = {};
             if(value && value[0] && key && paramType) {
-              this.extraParamsForChart[key] = value?.[0]?.name === 'All' ? defaultParamValue : value.map(el => el[paramType]).join(",");
+              extraParamsForChart[key] = value?.[0]?.name === 'All' ? defaultParamValue : value.map(el => el[paramType]).join(",");
             }
-            this.extraParamsForChartEvent.emit(this.extraParamsForChart);
-            this.getMetricData();
+            if (JSON.stringify(extraParamsForChart) !== JSON.stringify(this.extraParamsForChart)) {
+              this.extraParamsForChart = extraParamsForChart;
+              this.extraParamsForChartEvent.emit(this.extraParamsForChart);
+              this.getMetricData();
+            }  
           }
         });
       }

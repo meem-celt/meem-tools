@@ -173,6 +173,11 @@ export class StackBarChartComponent implements OnInit {
               this.disableNextRangeButton = true;
             }
             this.diffInDateRange = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
+            if (this.currentTab?.meta?.['extraParamForm']?.['checkForChangeInParam'] && this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
+              const key = this.currentTab.meta['extraParamForm']['paramKey'];
+              const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : '';
+              this.extraParamsForChart[key] = defaultParamValue;
+            } 
             this.getMetricData(this.startDateRange, this.endDateRange);
           }
         }
@@ -386,9 +391,9 @@ export class StackBarChartComponent implements OnInit {
   }
 
   setExtraParamsForChart(params) {
-      if(params) {
-        this.extraParamsForChart = params;
-        this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
+    if (params && JSON.stringify(params) !== JSON.stringify(this.extraParamsForChart)) {
+      this.extraParamsForChart = params;
+      this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
     }
   }
 
