@@ -566,7 +566,7 @@ export class ApiService {
   }
 
   getGoalListByLead(id, fields): Observable<any> {
-    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&lineItem__lead=' + id + '&' + fields, { headers: this.headers })
+    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&campaign__lead=' + id + '&' + fields, { headers: this.headers })
   }
 
   getGoalListByCamapign(id, fields): Observable<any> {
