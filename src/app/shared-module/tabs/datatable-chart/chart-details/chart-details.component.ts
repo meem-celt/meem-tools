@@ -167,12 +167,12 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
       if (lookUpKey && event.controls[lookUpKey]) {
         event.controls[lookUpKey].valueChanges.subscribe(value => {
           if (this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
-            const key = this.currentTab?.meta?.['extraParamForm']?.['paramKey'];
-            const paramType = this.currentTab?.meta?.['extraParamForm']?.['paramType'];
-            const defaultParamValue = this.currentTab?.meta?.['extraParamForm']?.['defaultParamValue'];
+            const key = this.currentTab.meta['extraParamForm']['paramKey'];
+            const paramType = this.currentTab.meta['extraParamForm']['paramType'];
+            const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : '';
             this.extraParamsForChart = {};
-            if(value && value[0]) {
-              this.extraParamsForChart[key] = value?.[0]?.name === 'All' && defaultParamValue ? defaultParamValue : value.map(el => el[paramType]).join(",");
+            if(value && value[0] && key && paramType) {
+              this.extraParamsForChart[key] = value?.[0]?.name === 'All' ? defaultParamValue : value.map(el => el[paramType]).join(",");
             }
             this.extraParamsForChartEvent.emit(this.extraParamsForChart);
             this.getMetricData();

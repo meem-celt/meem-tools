@@ -388,7 +388,6 @@ export class StackBarChartComponent implements OnInit {
   setExtraParamsForChart(params) {
       if(params) {
         this.extraParamsForChart = params;
-        this.initialLoad = false;
         this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
     }
   }
