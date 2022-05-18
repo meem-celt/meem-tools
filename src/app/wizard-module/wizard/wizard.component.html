@@ -54,7 +54,7 @@
                                     Next
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
-                                <button *ngIf="!showSummary"  (click)="handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
+                                <button *ngIf="!showSummary" [disabled]="isConfigDisabled" (click)="handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
                             </div>
                         </div>
                     </div>
