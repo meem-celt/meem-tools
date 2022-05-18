@@ -41,7 +41,7 @@
             </div>
         </div>
         <div class="px-4 pt-2 pb-0" style="overflow-y: auto;"
-            [style.height]="isSave ? 'calc(100vh - 185px)' : isUpdate && isAnotherTab ? 'calc(100vh - 185px)' :  'calc(100vh - 160px)'">
+            [style.height]="isSave ? 'calc(100vh - 162px)' : isUpdate && isAnotherTab ? 'calc(100vh - 162px)' :  'calc(100vh - 140px)'">
             <app-common-form [id]="id" [formName]="formName" (formConfiguration)="handleFormConfig($event)" (processedValues)="onSubmit($event)"
                  [reset]="resetVal" [submit]="submit" [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
         </div>
