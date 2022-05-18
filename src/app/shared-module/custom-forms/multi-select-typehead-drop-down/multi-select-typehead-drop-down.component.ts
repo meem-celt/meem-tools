@@ -34,6 +34,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   urlId: any;
   activeUrl: any;
   width = "max-width: 80%;";
+  leftColWidth: string = '';
   subject: Subject<any> = new Subject();
   dropDownOpen = false;
   fetchDropdOwnData = false;
@@ -57,6 +58,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if(this.fields && this.fields.metaData && this.fields.metaData['searchParam']) {
       this.searchParam = this.fields.metaData['searchParam'];
     }
+
   }
 
   ngAfterViewInit() {
@@ -85,6 +87,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
     this.overrideWidth();
     this.setValueFromUrl();
+    this.overrideLeftColWidth();
     this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
@@ -215,6 +218,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   overrideWidth() {
     if (this.fields && this.fields.metaData && this.fields.metaData['width']) {
       this.width = this.fields.metaData['width'];
+    }
+  }
+
+  overrideLeftColWidth() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['leftColWidth']) {
+      this.leftColWidth = this.fields.metaData['leftColWidth'];
     }
   }
 
