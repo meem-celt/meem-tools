@@ -136,7 +136,7 @@ export class RateDetailsComponent implements OnInit {
     if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.formLoaded) {
       this.form.get('journey').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
-      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
+      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0) ? this.setOriginalRateValue() : '');
       this.addActualRateExchangeInformation(this.selectedRateCard);
     }
   }
