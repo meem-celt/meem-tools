@@ -29,6 +29,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   showSubValue: boolean;
   dataSubscription: Subscription;
   dataSubscription2: Subscription;
+  isPercentage: boolean;
 
   // Mixpanel
   startTime: number;
@@ -43,6 +44,9 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
+    if (this.cardData.chart_meta?.isPercentage) {
+      this.isPercentage = true;
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
