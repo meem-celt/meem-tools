@@ -1018,4 +1018,9 @@ export class ApiService {
     return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
   }
 
+  toggleProgrammaticPartnerStatus(data) {
+    let id = data['id'];
+    let params = {"is_active" : !data["is_active"]};
+    return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
+  }
 }

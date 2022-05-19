@@ -1,12 +1,10 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { DatePipe } from '@angular/common';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { ApiService } from 'src/app/_services/api.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -44,10 +42,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig: PageComponentActionsService,
+    private service: ApiService,
     private dataShare: DataShareService,
-    private datePipe: FormatDatePipe,
-    private timePipe: FormatTimePipe,
     private util: UtilsService
     ) { }
 
@@ -351,9 +347,21 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
-  handleToggleEvent(event) {
-    console.log(event, 'abcd');
+  handleToggleEvent() {
+    if (this.cellColumn?.meta?.toggleAPIFunction) {
+      this.service[this.cellColumn.meta.toggleAPIFunction](this.changedData[this.rowIndex]).subscribe(result => {
+        this[this.cellColumn?.meta?.toggleAPIFunctionHandler](result);
+      })
+    }
   }
+
+  toggleIndirectPartnerResponseHandler(result) {
+    if (result["is_active"]) {
+      this.util.setToast(`${result["name"]} has been successfully activated as a yield partner`, 'succcess');
+    } else {
+      this.util.setToast(`${result["name"]} has been successfully inactivated as a yield partner`, 'success');
+    }
+  } 
 
   checkForTooltip(cellColumn) {
     let tooltip = '';
