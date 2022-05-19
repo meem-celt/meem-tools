@@ -46,6 +46,7 @@ export class BaseInputField<T> {
     isDisabledOnUpdate?: boolean,
     custome_display_key?: String;
   } = {}) {
+    this.id = options.id;
     this.value = options.value;
     this.key = options.key || '';
     this.label = options.label || '';
