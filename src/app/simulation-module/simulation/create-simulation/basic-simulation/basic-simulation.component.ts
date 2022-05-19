@@ -36,7 +36,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   activeTab;
   targetingType;
   adServerData = [];
-  submit = false;
+  submit = 0;
+  targetSubmit = 0;
   isFormValid = false;
   isCreateEditSimulation = false;
   currentFormConfig;
@@ -163,7 +164,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       }
       this.targetingInfo.emit(targetingInfo);
       this.initialLoad = true;
-      this.submit = false;
+      this.submit += 1;
       this.dataShare.setLoaderState({ loading: false });
       this.getActiveFormTab.emit(this.activeWizardTab);
     }
@@ -284,7 +285,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
       let wizardProcessed = JSON.parse(sessionStorage.getItem("simulationWizardProcessed"));
       this.saveProcessedData(wizardProcessed);
     } else {
-      this.submit = true;
+      this.submit += 1;
     }
   }
 
@@ -292,14 +293,15 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
     if (prevWizardTab && prevWizardTab.controlType) {
       switch (prevWizardTab.controlType) {
         case ('targetingComponent'):
-          this.submitTargeting.emit(true);
+          this.targetSubmit += 1;
+          this.submitTargeting.emit(this.targetSubmit);
           this.tabToBeSwitch = currentActiveWizard;
           this.currentActiveIndex = i;
           this.isTargetingUpdating = true;
           this.dataShare.setLoaderState({ loading: true, loaderPosition: 23 });
           return;
         default:
-          this.submit = true;
+          this.submit += 1;
           this.isSaveWizardData = true;
           this.tabToBeSwitch = currentActiveWizard;
           this.currentActiveIndex = i;
@@ -446,7 +448,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
                 let wizard = JSON.parse(sessionStorage.getItem("simulationWizard"));
                 let isChangeDataValid = true;
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
-                if (change && change[0] && (wizardProcessed[lookUpKey] !== change[0]) && this.currentFormConfig?.meta) {
+                if (change && change[0] && wizardProcessed && (wizardProcessed[lookUpKey] !== change[0]) && this.currentFormConfig?.meta) {
                   let resetFields = this.currentFormConfig.meta['checkForChangeInValue']['resetFields'];
                   if (resetFields) {
                     resetFields.forEach(async field => {

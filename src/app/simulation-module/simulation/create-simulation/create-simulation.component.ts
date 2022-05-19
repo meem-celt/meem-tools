@@ -143,9 +143,6 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
 
   isTargetingDataSubmit(event) {
     this.isTargetingSubmit = event;
-    setTimeout(res => {
-      this.isTargetingSubmit = false;
-    }, 500);
   }
 
   getUpdatedTargetingData($event) {
