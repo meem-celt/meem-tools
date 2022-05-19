@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatePipe } from '@angular/common';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
+import { HttpClientService } from 'src/app/_services/http-client.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -350,7 +351,11 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   handleToggleEvent() {
     if (this.cellColumn?.meta?.toggleAPIFunction) {
       this.service[this.cellColumn.meta.toggleAPIFunction](this.changedData[this.rowIndex]).subscribe(result => {
-        this[this.cellColumn?.meta?.toggleAPIFunctionHandler](result);
+        if (this.cellColumn?.meta?.toggleAPIFunctionHandler) {
+          this[this.cellColumn?.meta?.toggleAPIFunctionHandler](result);
+        } else {
+          return;
+        }
       })
     }
   }
