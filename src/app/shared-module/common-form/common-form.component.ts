@@ -460,7 +460,7 @@ export class CommonFormComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   trackByFn(index, field) {
-    return field.key;
+    return field.id;
   }
 
   formLoad(formName: string, fields: any, loaded = false) {

@@ -21,7 +21,6 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   @Output() public isOverallTargetingValid = new EventEmitter<boolean>();
   server: string;
   data: any;
-  isTargeting = false;
   dataPickUpKey: string;
   preset: string;
 
@@ -30,23 +29,12 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   
   ngOnInit(): void {
     this.data = JSON.parse(sessionStorage.getItem('simulationWizard'));
-    if (this.data && this.data.hasOwnProperty('server')) {
-      if(this.data['server']['name'] === 'Fixed') {
-         this.isTargeting = false;
-         this.valueUpdated.emit(true);
-         this.targetingLoad.emit(true);
-      } else {
-        this.isTargeting = true;
-        this.server = this.data['server']['name'];
-     }
-    }
+    this.server = this.data['ad_server'] !== 'Invidi' ? 'DFP' : this.data['ad_server'];
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if(changes && changes.submit && changes.submit.currentValue !== undefined) {
-      if(!this.isTargeting) {
-        this.valueUpdated.emit(true);
-      }
+    if (changes && changes.submit && changes.submit.currentValue !== undefined) {
+      this.valueUpdated.emit(true);
     }
     if (changes && changes.tabMeta && changes.tabMeta.currentValue) {
       let data = JSON.parse(sessionStorage.getItem('simulationWizard'));

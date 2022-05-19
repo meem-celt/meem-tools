@@ -1,4 +1,5 @@
 export class BaseInputField<T> {
+  id: number;
   value: T;
   key: string;
   showLabel: boolean;
@@ -22,6 +23,7 @@ export class BaseInputField<T> {
   custome_display_key: String;
 
   constructor(options: {
+    id?: number,
     value?: T,
     key?: string,
     showLabel?: boolean,
