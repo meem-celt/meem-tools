@@ -64,6 +64,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   editEntityName;
   saved = false;
   permission: string;
+  dynamicErrorMsg: Boolean = false;
   formValid = true;
   formFieldOrderingState: OrderingState[] = [];
   index: any;
@@ -93,6 +94,10 @@ export class SidePaneComponent implements OnInit, OnChanges {
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission=>{
         permission ? this.permission = permission : '';
+        if (permission == 'view') {
+          this.isConfigDisabled = this.dynamicErrorMsg = true;
+          this.errorMessage = "You don't have permission to edit this ";
+        }
     });
   }
 

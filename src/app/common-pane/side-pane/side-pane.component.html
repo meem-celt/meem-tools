@@ -53,7 +53,7 @@
         </div>
         <div class="mx-4">
             <div class="t-12 fw-400 p-2 ml-0 mr-3 mb-4 mt-2 font-italic note rounded" *ngIf="errorMessage">
-                {{ errorMessage }}
+                {{ errorMessage }}  <span *ngIf="dynamicErrorMsg"> {{ title.toLowerCase().replace('edit','') }}</span>
             </div>
         </div>
         <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
