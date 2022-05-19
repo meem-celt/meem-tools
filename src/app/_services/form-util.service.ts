@@ -40,7 +40,7 @@ export class FormUtilService {
             id = editData['id'];
             if (extraOptions?.permission && extraOptions['permission'] == 'view') {
                 configDisabled['isConfigDisabled'] = true;
-                configDisabled['errorMessage'] = `You only have permission to view this ${config.name}`;
+                configDisabled['errorMessage'] = `You don't have permission to ${config.name.toLowerCase()}`;
             }
         }
 
