@@ -127,7 +127,7 @@ export class UtilsService {
             "errorsCount": error.errorList.length,
             "lastModified": new Date(),
             "errorDetails": error.errorList,
-            "url": this.getDetailPageUrl(error.type, error.id),
+            "url": this.getDetailPageUrl(error.type, error.id).toString(),
             "errorType": 'errors'
           }
           this.errorsHandling.add(data);
@@ -145,7 +145,7 @@ export class UtilsService {
             "errorsCount": warning.errorList.length,
             "lastModified": new Date(),
             "errorDetails": warning.errorList,
-            "url": this.getDetailPageUrl(warning.type, warning.id),
+            "url": this.getDetailPageUrl(warning.type, warning.id).toString(),
             "errorType": 'warnings'
           }
           this.errorsHandling.add(data);
@@ -182,20 +182,59 @@ export class UtilsService {
     this.errorsHandling.remove(id);
   }
 
-  getDetailPageUrl(type,id) {
-    let coreurl = window.location.protocol + "//" + window.location.host + '/' + environment.base_url +"core/{page}/" + id;
-    let channelurl = window.location.protocol + "//" + window.location.host + '/' +  environment.base_url +"channels/{page}/" + id;
-    switch(type){
-      case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
-      case 'campaignadtarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
-      case 'lead': coreurl = coreurl.replace('{page}','leadDetail'); return coreurl;
-      case 'lineitem': coreurl = coreurl.replace('{page}','lineItemDetail'); return coreurl;
-      case 'proposal': coreurl = coreurl.replace('{page}','proposalDetail'); return coreurl;
-      case 'proposalLineItem': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
-      case 'advertiser': channelurl = channelurl.replace('{page}','advertiser'); return channelurl;
-      case 'brand': channelurl = channelurl.replace('{page}','brand'); return channelurl;
-      case 'agency': channelurl = channelurl.replace('{page}','agency'); return channelurl;
-      case 'goal': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
+  getDetailPageUrl(type: string, id: string, base_url = true) {
+    let url = '{prefix}/{page}/';
+    url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
+    let icon = '';
+    let tooltip = '';
+    switch(type) {
+      case 'campaign': 
+        url = url.replace('{page}', 'campaignDetail');
+        icon = 'icon2-campaign';
+        tooltip = 'Campaign';
+        break;
+      case 'campaignadtarget': 
+      case 'goal': 
+        url = url.replace('{page}', 'goalDetail');
+        break;
+      case 'lead': 
+        url = url.replace('{page}', 'leadDetail');
+        icon = 'icon2-leads';
+        tooltip = 'Lead';
+        break;
+      case 'lineitem': 
+        url = url.replace('{page}', 'lineItemDetail');
+        icon = 'icon2-line-item';
+        tooltip = 'Line Item';
+        break;
+      case 'proposal': 
+        url = url.replace('{page}', 'proposalDetail');
+        break;
+      case 'proposalLineItem': 
+        url = url.replace('{page}', 'proposalLineItemDetail');
+        break;
+      case 'advertiser': 
+        url = url.replace('{page}', 'advertiser');
+        icon = 'icon2-advertiser';
+        tooltip = 'Advertiser';
+        break;
+      case 'brand': 
+        url = url.replace('{page}', 'brand');
+        break;
+      case 'agency': 
+        url = url.replace('{page}', 'agency');
+        break;
+      default:
+        break;
+    }
+    if (base_url) {
+      return window.location.protocol + '//' + window.location.host + '/' + environment.base_url + url + id;
+    } else {
+      return {
+        url: url,
+        icon: icon,
+        tooltip: tooltip
+      };
     }
   }
 
@@ -362,29 +401,35 @@ export class UtilsService {
       Object.entries(configs.dataDict).forEach(([key]) => {
         let metaValue;
 
-        if(configs.dataDict[key].hasOwnProperty('currency')) {
+        if (configs.dataDict[key].hasOwnProperty('currency')) {
           configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
         }
 
-        if(configs.dataDict[key].hasOwnProperty('dependantKey')) {
+        if (configs.dataDict[key].hasOwnProperty('dependantKey')) {
           configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
         }
 
-        if(Array.isArray(configs.dataDict[key].key)) {
+        if (Array.isArray(configs.dataDict[key].key)) {
           metaValue = [];
-          configs.dataDict[key].key.forEach(key => {
+          configs.dataDict[key].key.forEach((key: string) => {
             let value = this.getValueFromInfiniteDepth(key, data);
-            if(value) {
+            if (value) {
               metaValue.push(value);
+            } else {
+              metaValue.push('');
             }
-          })
+          });
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
         } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
           metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe'], config:configs.dataDict[key]});
+        let config = configs.dataDict[key];
+        if (config?.iconsReform) {
+          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false)];
+        }
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], config: config });
         count++;
       });
     }

@@ -3252,6 +3252,10 @@ td > .btn-default {
     border-radius: 2px;
 }
 
+.overflow-x-auto {
+	overflow-x: auto;
+}
+
 .overflow-x-scroll {
 	overflow-x: scroll;
 }
@@ -3266,6 +3270,10 @@ td > .btn-default {
 
 .overflow-y-scroll {
 	overflow-y: scroll;
+}
+
+.overflow-y-hidden {
+	overflow-y: hidden;
 }
 
 .vertical-line {

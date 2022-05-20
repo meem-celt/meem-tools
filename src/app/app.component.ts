@@ -7,6 +7,7 @@ import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { ErrorHandlingService } from './_services/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-root',
@@ -34,14 +35,19 @@ export class AppComponent {
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
-  
+
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private route: ActivatedRoute,
-    private errorsHandling : ErrorHandlingService) {
+    private errorsHandling : ErrorHandlingService,
+    private preferences: PrefrencesService) {
+    if (localStorage.getItem('/cosmetix/global/')) {
+      localStorage.removeItem('/cosmetix/global/');
+      this.preferences.getPreferences().subscribe();
+    }
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationStart) {
         if(this.router.navigated) {

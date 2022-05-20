@@ -32,12 +32,10 @@
                 .sbh-12 {
                     color: $dark-gray;
                 }
-                .number-oval {
-                    background-color: $live-green;
-                }
             }
             &.complete .number-oval {
                 padding: 1px 3px;
+                background-color: $live-green !important;
             }
             .number-oval {
                 height: 16px;

@@ -15,11 +15,12 @@
                 (click)="toggleApprovalPane()"><span arrayExpand>{{ data.value }}</span></a></div>
             <div *ngIf="data.value && data.pipe === 'icons'" class="d-flex flex-row mb-1 t-12" [ngClass]="divItemClass">
               <span *ngIf="data.value.length">
-                <a [routerLink]="iconInfo.url + data.value[i]" *ngFor="let iconInfo of data.config.icons; let i = index">
-                    <span *ngIf="data.value[i]" tooltip="{{iconInfo['tooltip']}}" placement="top" container="body"
-                      [innerHTML]="iconInfo.icon | iconHtml : 'ic-20 icon mr-3 cursor'">
-                    </span>
+                <ng-container *ngFor="let iconInfo of data.config.icons; let i = index">
+                  <a *ngIf="data.value[i]" [routerLink]="iconInfo.url + data.value[i]">
+                    <span tooltip="{{iconInfo['tooltip']}}" placement="top" container="body"
+                      [innerHTML]="iconInfo.icon | iconHtml : 'ic-20 icon mr-3 cursor'"></span>
                   </a>
+                </ng-container>
               </span>
               <span *ngIf="!data.value.length">-</span>
             </div>

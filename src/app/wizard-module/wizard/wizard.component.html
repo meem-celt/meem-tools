@@ -11,7 +11,7 @@
                 </div>
                 <div class="col-1 p-0">
                     <button type="button" class="close ml-auto" (click)="closeModal()">
-                        <span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
+                        <span class="icon2-cross cove-gray-color ic-12"></span>
                     </button>
                 </div>
             </div>
@@ -29,8 +29,8 @@
                         <div class="header sbh-14 d-color row m-0">
                             {{ activeTab?.displayName ? activeTab.displayName : activeTab?.name }}
                         </div>
-                        <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden"
-                            [style.height]="'calc(100% - 112px)'">
+                        <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden" [style.height]="'calc(100% - 112px)'" 
+                            [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}">
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
                                 [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit" 
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
@@ -65,8 +65,8 @@
                             Summary
                         </div>
                         <div class="overflow-y-auto" [style.height]="'calc(100% - 112px)'">
-                            <div class="mx-4">
-                                <div class="row m-0 pt-4">
+                            <div class="mx-4 mb-2">
+                                <div class="row m-0 pt-3">
                                     <div class="col p-0 d-flex">
                                         <span class="ic-20 cg-color mr-1" [ngClass]="summaryIcon"></span>
                                         <span class="t-14 w-color">{{ header }}</span>
@@ -75,7 +75,7 @@
                                 <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
                             </div>
                             <ng-container *ngIf="showTargeting">
-                                <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true"></app-pane-tabs>
+                                <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true" [small]="true"></app-pane-tabs>
                                 <div class="ml-2 mr-3">
                                     <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
                                         [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>

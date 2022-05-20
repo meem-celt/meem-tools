@@ -146,6 +146,12 @@ export class AnalyticsComponent {
   newSuperProperties() {
     this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
       localStorage.setItem('userProfileDetails', JSON.stringify(result));
+      this.service.getBaseURL('core/org_user/?fields=team&id=' + result['id']).subscribe(teamResult => {
+        if (teamResult?.results?.length && teamResult.results[0]?.team) {
+          let newData = Object.assign({}, result, { team: teamResult.results[0].team });
+          localStorage.setItem('userProfileDetails', JSON.stringify(newData));
+        }
+      });
       this.mixpanelService.addSuperProperties();
     });
   }

@@ -67,7 +67,7 @@ export class TicketsComponent implements OnInit {
   ticketsCreatedToday;
 
   /* Filter Handling */
-  datatableFilterParams = {};
+  datatableFilterParams: any;
   expandTableView = false;
 
   // Mixpanel
