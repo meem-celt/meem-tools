@@ -1,7 +1,7 @@
-import { Injectable, Router } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ClientNameConventionService } from './clientNameConvention.service';
 import { ApiService } from './api.service';
-import {  } from '@angular/router';
+import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
