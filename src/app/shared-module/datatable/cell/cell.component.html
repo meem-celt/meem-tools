@@ -158,7 +158,7 @@
         <div class="d-flex flex-row align-items-center"
             tooltip="{{ cellValue | formatNumberCommas : {'type':'currency'} }} ({{(cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
                 cellColumn.value['lookUpColumn']['columnType'] === 'rawText')? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']]: ''}}%)"
-            placement="top" container="body">>
+            placement="top" container="body">
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['showValueColumn']"
                 [ngClass]="endAction ? 'end-date' : ''">{{
                 contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | numberFormat |
