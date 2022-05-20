@@ -40,7 +40,7 @@ import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkb
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingSummaryComponent } from '../core-module/lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
-import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';

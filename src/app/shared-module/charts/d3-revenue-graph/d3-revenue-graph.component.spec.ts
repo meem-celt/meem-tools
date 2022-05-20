@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { D3RevenueGraphComponent } from './d3-revenue-graph.component';
 
@@ -6,7 +6,7 @@ describe('D3RevenueGraphComponent', () => {
   let component: D3RevenueGraphComponent;
   let fixture: ComponentFixture<D3RevenueGraphComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ D3RevenueGraphComponent ]
     })

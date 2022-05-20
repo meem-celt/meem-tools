@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { SingleEntityDeliveryDetailsFormComponent } from './single-entity-delivery-details-form.component';
 
@@ -6,7 +6,7 @@ describe('SingleEntityDeliveryDetailsFormComponent', () => {
   let component: SingleEntityDeliveryDetailsFormComponent;
   let fixture: ComponentFixture<SingleEntityDeliveryDetailsFormComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SingleEntityDeliveryDetailsFormComponent ]
     })

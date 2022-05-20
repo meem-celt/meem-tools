@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { GlobalViewComponent } from './global-view.component';
 
@@ -6,7 +6,7 @@ describe('GlobalViewComponent', () => {
   let component: GlobalViewComponent;
   let fixture: ComponentFixture<GlobalViewComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ GlobalViewComponent ]
     })

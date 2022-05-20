@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { PushHistoryComponent } from './push-history.component';
 
@@ -6,7 +6,7 @@ describe('PushHistoryComponent', () => {
   let component: PushHistoryComponent;
   let fixture: ComponentFixture<PushHistoryComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ PushHistoryComponent ]
     })
