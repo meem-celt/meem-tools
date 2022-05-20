@@ -55,7 +55,7 @@ export class PermissionsComponent implements OnInit {
         this.data['type'] = this.data.data?.content_type_name;
         if (this.data?.permission) {
           this.permission = this.data.permission;
-          this.permissionDataTable = this.permission == 'view' ? 'permission_view_only' : 'permission_datatable';
+          this.permissionDataTable = this.permission == 'view' || this.permission == 'edit' ? 'permission_view_only' : 'permission_datatable';
         }
       }
       setTimeout(() => {
