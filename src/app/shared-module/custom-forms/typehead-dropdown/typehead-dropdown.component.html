@@ -30,7 +30,7 @@
             </div>
             <div class="dropdown-scroller">
                 <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
-                    <div class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValueFromDropdown(opt)"
+                    <div class="dropdown-options cursor w-100" *ngFor="let opt of options" (click)="setValueFromDropdown(opt)"
                         [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">
                         {{ checkForCustomNameField ? (opt[fields.metaData['customNameField']].charAt(0).toUpperCase() +
                         opt[fields.metaData['customNameField']].slice(1) | clientNameConvention | async) :

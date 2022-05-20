@@ -38,7 +38,7 @@ export class RevenueDrillDownComponent implements OnInit {
   reconTab;
   expandTableView = false;
   title = 'Revenue Drill-down';
-
+  paneData: any;
   /* Inputs for loop value on tabs */
   selectedPartners;
   useCurrencyFormat: boolean = true;
@@ -114,6 +114,7 @@ export class RevenueDrillDownComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -125,6 +126,7 @@ export class RevenueDrillDownComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {

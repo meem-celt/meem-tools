@@ -90,6 +90,7 @@ export class AgencyDetailComponent implements OnInit {
         this.changeDetector.detectChanges();
         if (this.agency) {
           this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.agency, 'name': 'Agency' });
+          (this.agency?.current_user_permission) ? this.dataShare.setPermission(this.agency.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Agency Detail', label: this.agency.name, url: this.router.url });
         }
         this.agencyLoaded = true;

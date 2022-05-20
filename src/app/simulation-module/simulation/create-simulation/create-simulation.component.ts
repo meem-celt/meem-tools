@@ -39,7 +39,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   goalClickId: number;
   goalPaneToggle = false;
   isOverallTargetingValid = false;
-
+  paneData: any;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router,
@@ -66,6 +66,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
