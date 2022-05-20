@@ -4,7 +4,11 @@
 
 export const environment = {
   production: false,
+  host: 'https://phoenix-qa.voiro.com/',
   test_user: {
+    'grant_type': 'password',
+    'client_id': 'voiro'
+  },
   base_url: '',
   firebase: {
     apiKey: "AIzaSyDLpoByLWVjKujKdT8wN7pPsFGsu3ovf2I",
