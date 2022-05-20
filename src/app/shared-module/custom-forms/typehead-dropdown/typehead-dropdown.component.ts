@@ -37,7 +37,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     private cdr: ChangeDetectorRef,
     private utilsService: UtilsService,
     private dataShare: DataShareService) {
-      super();
+    super();
   }
 
   ngAfterViewInit() {

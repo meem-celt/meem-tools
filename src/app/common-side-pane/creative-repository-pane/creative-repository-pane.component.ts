@@ -24,8 +24,8 @@ export class CreativeRepositoryPaneComponent implements OnChanges {
   showPreview: boolean = false;
   isVideo: boolean = false;
   isImage: boolean = false
-  creative: any;
-
+  creative: any;  
+  permission: string;
   constructor(
     private dataShare: DataShareService, 
     private router: Router, 
@@ -43,6 +43,7 @@ export class CreativeRepositoryPaneComponent implements OnChanges {
   getData() {
     this.service.getCreative(this.creativeId, {}).subscribe(res => {
       if (res) {
+        this.permission = res?.current_user_permission;
         this.creative = res;
         this.name = res.name;
         this.isVideo = res.type?.key == "video"? true: false;
@@ -62,7 +63,7 @@ export class CreativeRepositoryPaneComponent implements OnChanges {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit();
+    this.openEditPane.emit({ permission: this.permission });
   }
 
   navigateToDetailPage() {

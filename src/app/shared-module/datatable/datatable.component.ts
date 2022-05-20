@@ -36,6 +36,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public filterParams = new EventEmitter<any>();
   @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Output() public selectedRows = new EventEmitter<any>();
+  @Output() public enableSearch = new EventEmitter<Boolean>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: number;
   @Input() public footerTitle: string = 'Total';
@@ -1019,6 +1020,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
+  searchClickOutside() {
+    if (this.searchValue.length === 0) {
+      this.enableSearch.emit(false);
+      this.searchInput = false;
+    } else {
+      this.searchInput = true;
+    }
+  }
+
   duplicateLead(param, config, id) {
     let copy_depth = 0;
 
@@ -1296,7 +1306,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             'key': this.rowAction.key, 'isOpened': true
           });
         } else {
-          this.formUtilService.setCreateEditForm(id, addButtonId);
+          this.formUtilService.setCreateEditForm(id, addButtonId, event?.data?.current_user_permission);
         }
         break;
 
