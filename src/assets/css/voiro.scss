@@ -384,6 +384,10 @@ input[type="number"]::-webkit-outer-spin-button {
   opacity: 0.5;
 }
 
+.dropdown-border {
+  border-top: 1px solid $solitude;
+}
+
 .dropdown-content {
   z-index: 100;
   position: absolute;

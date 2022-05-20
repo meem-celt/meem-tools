@@ -23,8 +23,8 @@ export class CreativeRepositoryPaneComponent implements OnInit {
   showPreview: boolean = false;
   isVideo: boolean = false;
   isImage: boolean = false
-  creative: any;
-
+  creative: any;  
+  permission: string;
   constructor(
     private dataShare: DataShareService, 
     private router: Router, 
@@ -36,6 +36,7 @@ export class CreativeRepositoryPaneComponent implements OnInit {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.service.getCreative(this.creativeId, {}).subscribe(res => {
       if (res) {
+        this.permission = res?.current_user_permission;
         this.creative = res;
         this.name = res.name;
         this.isVideo = res.type?.key == "video"? true: false;
@@ -51,7 +52,7 @@ export class CreativeRepositoryPaneComponent implements OnInit {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit();
+    this.openEditPane.emit({ permission: this.permission });
   }
 
   navigateToDetailPage() {

@@ -15,14 +15,14 @@
         </div>
     </div>
 </div>
-<div class="col-12 pt-2">
-    <app-tabs [pageName]="pageName" [id]="data.id" (changeActiveTab)="setTab($event)" [darkBackground]="false"></app-tabs>
+<div class="pt-2">
+    <app-pane-tabs [tabs]="tabs" (changeTab)="setTab($event)"></app-pane-tabs>
     <hr class="mt-auto">
 </div>
-<div *ngIf="activeTab == 'Permissions'">
+<div *ngIf="activeTab == 0">
     <!-- Top header form -->
 <div class="d-flex flex-column" *ngIf="loaded && data">
-    <div class="row ml-4 mr-4 p-0 align-items-center" *ngIf="permission=='admin'">
+    <div class="row ml-4 mb-2 mr-4 p-0 align-items-center" *ngIf="permission=='admin'">
         <div class="col-9 p-0">
         <app-common-form [formName]="data.formName" (formLoaded)="formLoaded($event)" [column]="true" [reset]="resetVal" [submit]="submit" (processedValues)="onSubmit($event)"
             [loaderPosition]="expandSidePane ? 80 : 85"></app-common-form>
@@ -57,7 +57,7 @@
     </div>
 </div>
 </div>
-<div *ngIf="activeTab == 'permission_history'" class="pl-4 pr-4 permissions overflow-y-auto">
+<div *ngIf="activeTab==1" class="pl-4 pr-4 permissions overflow-y-auto">
     <ng-container *ngIf="historyLog.length>0">
         <accordion *ngFor="let data of historyLog; let i = index;">
             <accordion-group [isOpen]="isAccordianStateOpen[i]" (isOpenChange)="toggleChevron($event, i)">

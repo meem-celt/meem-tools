@@ -8,7 +8,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./goal-pane.component.scss']
 })
 export class GoalPaneComponent implements OnInit {
-  @Output() openEditPane = new EventEmitter<boolean>();
+  @Output() openEditPane = new EventEmitter<any>();
   @Output() closePane = new EventEmitter<boolean>();
   @Input() isEdit: boolean;
   @Input() data: any;
@@ -68,6 +68,6 @@ export class GoalPaneComponent implements OnInit {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit(false);
+    this.openEditPane.emit({ permission: this.permission });
   }
 }

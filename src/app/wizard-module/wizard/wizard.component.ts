@@ -55,10 +55,11 @@ export class WizardComponent implements OnInit {
   firstTimeRevenueChangeListener = true;
   initialValue: any;
   populated = false;
+  dynamicError: Boolean = false;
   modalSubscription: Subscription;
   wizardRedirectionURL: string;
   targetingType: string;
-  
+
   // Mixpanel
   activityStartTime = 0;
 
@@ -83,6 +84,12 @@ export class WizardComponent implements OnInit {
     document.querySelector("body").style.overflow = "hidden";
     this.getTabs(this.name);
     this.activityStartTime = new Date().getTime();
+    this.dataShare.getPermission().subscribe(permission => {
+      if (permission == 'view') {
+        this.isConfigDisabled = this.dynamicError = true;
+        this.errorMessage = "you don't have permission to edit this";
+      }
+    });
   }
 
   getCaptionDetails() {

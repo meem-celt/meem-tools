@@ -10,7 +10,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 })
 
 export class LineItemPaneComponent implements OnInit {
-  @Output() openEditPane = new EventEmitter<boolean>();
+  @Output() openEditPane = new EventEmitter<any>();
   @Output() closePane = new EventEmitter<boolean>();
   @Input() isEdit: boolean;
   @Input() data: any;
@@ -47,6 +47,6 @@ export class LineItemPaneComponent implements OnInit {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit(false);
+    this.openEditPane.emit({permission: this.permission});
   }
 }

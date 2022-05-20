@@ -39,6 +39,10 @@ export class FormUtilService {
         } else {
             activeUrl = 'isEdit';
             id = editData['id'];
+            if (extraOptions?.permission && extraOptions['permission'] == 'view') {
+                configDisabled['isConfigDisabled'] = true;
+                configDisabled['errorMessage'] = `You don't have permission to ${config.name.toLowerCase()}`;
+            }
         }
 
         if (config.meta) {
@@ -139,7 +143,7 @@ export class FormUtilService {
         }
     }
 
-    setCreateEditForm(id: any, url: string) {
+    setCreateEditForm(id: any, url: string, permission?:string) {
         this.pageConfig.getButtonConfig('isEdit').subscribe(async result => {
             if (result) {
                 let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == url)));
@@ -147,7 +151,7 @@ export class FormUtilService {
                     let editData = {
                         id: id
                     };
-                    this.setCreateEntityForm(config, true, editData, {});
+                    this.setCreateEntityForm(config, true, editData, {permission:permission});
                 }
             }
         });

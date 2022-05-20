@@ -60,6 +60,7 @@ export class FormPaneComponent implements OnInit {
   editEntityName;
   saved = false;
   permission: string;
+  dynamicErrorMsg: Boolean = false;
   formValid = true;
   index: any;
   errorField: string;
@@ -103,6 +104,10 @@ export class FormPaneComponent implements OnInit {
     this.activityStartTime = new Date().getTime();
     this.dataShare.getPermission().subscribe(permission => {
       permission ? this.permission = permission : '';
+      if (permission == 'view') {
+        this.isConfigDisabled = this.dynamicErrorMsg = true;
+        this.errorMessage = "You don't have permission to edit this ";
+      }
     });
   }
 
