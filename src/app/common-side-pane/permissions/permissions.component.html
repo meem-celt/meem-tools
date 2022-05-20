@@ -41,18 +41,12 @@
             <button type="button" (click)="submitVal()" class="btn btn-primary btn-md sbh-14"> Save </button>
         </div>
     </div>
-    <div [ngClass]="originalInheritedData.length>0 && originalDirectData.length>0 ? permission=='admin' ? 'permission-dt overflow-y-auto' : 'permission-dt-view overflow-y-auto' : ''">
-        <div class="ml-4 mr-4" *ngIf="loaded && originalDirectData.length>0" id="tabs">
-            <div class="sbh-10 mt-2 text-uppercase ts6 sg-color px-0">
-                Existing user and groups
-            </div>
+    <div [ngClass]="originalDirectData.length>0 && originalInheritedData.length>0 ? permission=='admin' ? 'permission-dt overflow-y-auto' : 'permission-dt-view overflow-y-auto' : ''">
+        <div class="ml-4 mt-2 mr-4" *ngIf="loaded && originalDirectData.length>0" id="tabs">
             <app-tabs [pageName]="permissionDataTable" (searchText)="search($event,'drect')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="directPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
         </div>
         <div class="ml-4 mr-4" *ngIf="loaded && originalInheritedData.length>0" id="tabs">
-            <div class="sbh-10 mt-2 text-uppercase ts6 sg-color px-0">
-                Inherited Permissions
-            </div>
-            <app-tabs [pageName]="'permissions_inherited'" (searchText)="search($event,'inherited')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'permissions'" [externalData]="inheritedPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
+            <app-tabs [pageName]="'permissions_inherited'" (searchText)="search($event,'inherited')" (dropDownActionEmitter)="dropDownActionEmitter($event)" [tableUniqueId]="'InheritedPermissions'" [externalData]="inheritedPermissionData" [darkBackground]="false" [minHeight]="'250px'" [limit]="7"></app-tabs>
         </div>
     </div>
 </div>
@@ -120,4 +114,4 @@
     </ng-container>
     <div *ngIf="historyLog.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
         History To Be Displayed</div>
-</div> 
+</div>
