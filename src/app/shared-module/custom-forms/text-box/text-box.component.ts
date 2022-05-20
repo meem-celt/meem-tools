@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FieldControlService } from '../_service/field-control.service';
 
@@ -20,8 +21,10 @@ export class TextBoxComponent implements AfterViewInit {
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
 
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
-    private route: Router, private utilsService: UtilsService) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService,
+    private dataShare: DataShareService,
+    private route: Router, private utilsService: UtilsService) {
+    }
 
   ngAfterViewInit() {
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
@@ -34,7 +37,13 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.type) {
       this.fields.type = this.fields.metaData.type;
     }
-
+    if (this.fields.metaData && this.fields.metaData.filePreview) {
+      this.dataShare.getUploadDocsInfo().subscribe(result => {
+        if (result.hasOwnProperty('value')) {
+          this.form.controls[this.fields.key].setValue(result['value'].length > 0 ? result['value'][0].name : '');
+        }
+      })
+    }
     if (this.form.controls[this.fields.key].value) {
       if (typeof (this.form.controls[this.fields.key].value) === 'number') {
         if (this.fields.metaData && this.fields.metaData.decimalPlaces) {
@@ -214,7 +223,7 @@ export class TextBoxComponent implements AfterViewInit {
 
   checkToSumUpValuesInOtherField(res) {
     if (this.fields.metaData['checkForSum']) {
-      if (this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
+      if (this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey'] && !isNaN(res)) {
         if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']]) {
           let value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
           this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(0);
@@ -223,7 +232,7 @@ export class TextBoxComponent implements AfterViewInit {
               let sum = 0;
               this.fields.metaData['lookUp']['otherLookUpKeys'].forEach(el => {
                 if (this.form.controls[el] && this.form.controls[el].value) {
-                  if (typeof (this.form.controls[el].value) === 'number') {
+                  if (!isNaN(this.form.controls[el].value)) {
                     sum = sum + Number(this.form.controls[el].value);
                   }
                 }

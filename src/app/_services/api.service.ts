@@ -159,12 +159,12 @@ export class ApiService {
   }
 
   getCampaignSummary(params = {}): Observable<any> {
-    return this.http.get<any>(this.config.campaignSummary + 'getCampaignState/?' + this.toQueryParams(params), { headers: this.headers });
+    return this.http.get<any>(this.config.campaign + 'getCampaignState/?' + this.toQueryParams(params), { headers: this.headers });
   }
 
   getCampaign(url = '', params = {}): Observable<any> {
     params = Object.keys(params).length > 0 ? '?'.concat(this.toQueryParams(params)) : '';
-    return this.http.get<any>(this.config.campaignSummary + url + params, { headers: this.headers });
+    return this.http.get<any>(this.config.campaign + url + params, { headers: this.headers });
   }
 
   getTypeHeadSearch(searchUrl): Observable<any> {
@@ -419,7 +419,7 @@ export class ApiService {
   }
 
   setCampaignTargetingData(data, id) {
-    return this.http.post(this.config.campaignSummary + id + '/create_or_update_targeting/', data, { headers: this.headers });
+    return this.http.post(this.config.campaign + id + '/create_or_update_targeting/', data, { headers: this.headers });
   }
 
   patchCampaign(data, id) {
@@ -565,12 +565,12 @@ export class ApiService {
     return this.http.get<any>(this.config.core + '/billableMetric/?fields=id,name&start=0', { headers: this.headers })
   }
 
-  getGoalListByLead(id): Observable<any> {
-    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&lineItem__lead=' + id, { headers: this.headers })
+  getGoalListByLead(id, fields): Observable<any> {
+    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&campaign__lead=' + id + '&' + fields, { headers: this.headers })
   }
 
-  getGoalListByCamapign(id): Observable<any> {
-    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&campaign=' + id, { headers: this.headers })
+  getGoalListByCamapign(id, fields): Observable<any> {
+    return this.http.get<any>(this.config.goal + '?fields=id,name,revenue,modified_date,isReconciled&campaign=' + id + '&' + fields, { headers: this.headers })
   }
 
   postGenericAttachments(data): Observable<any> {
@@ -796,6 +796,14 @@ export class ApiService {
   getSalesPersonId(userId: string) {
     return this.http.get<any>(this.config.baseUrl + 'core/salesPerson/?fields=id&user=' + userId, { headers: this.headers });
   }
+
+  generateLeadIONumber(leadId: string) {
+    return this.http.get<any>(this.config.lead + leadId + '/generate_lead_io_number/', { headers: new HttpHeaders() });
+  }
+
+  generateCampaignIONumber(campaignId: string) {
+    return this.http.get<any>(this.config.campaign + campaignId + '/generate_campaign_io_number/', { headers: new HttpHeaders() });
+  }
   
   getDashboard(params: string) {
     return this.http.get(this.config.dashboard + '?noPagination=true&' + params, { headers: this.headers });
@@ -1002,7 +1010,12 @@ export class ApiService {
     return this.http.patch<any>(this.config.creativeTracker + id + '/', data, { headers: this.headers });
   }
 
+  autoCreateTicket(data): Observable<any> {
+    return this.http.post<any>(this.config.core + '/ticket/autocreate/', data, { headers: this.headers });
+  }
+
   getMetaData(entityUrl, id, params): Observable<any> {
     return this.http.get<any>(this.config.baseUrl + entityUrl + id + params, { headers: new HttpHeaders() })
   }
+
 }

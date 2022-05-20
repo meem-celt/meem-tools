@@ -37,9 +37,12 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   cellRef: ElementRef;
   reference_period;
   contentTypeValue;
+  decimalPlaces: number = 0;
+  currencyFormat = '';
   currency: string = '';
   rate: number;
   quantity: number;
+  maximumFractionDigits: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
@@ -64,6 +67,14 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage' || this.cellColumn.columnType === 'currencyWithDependentField' || this.cellColumn.columnType === 'statusWithIcon')) {
         this.contentTypeValue = this.changedData[this.rowIndex];
       }
+      if (this.hoverIcons.length > 0) {
+        this.contentTypeValue = this.changedData[this.rowIndex];
+      }
+    }
+
+    if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
+        this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
+        this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
     }
   }
 
@@ -112,6 +123,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       if(this.cellColumn?.meta?.rateLookup) {
         this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup,this.changedData[this.rowIndex]);
       }
+    }
+    if(this.cellColumn?.meta?.maximumFractionDigits) {
+      this.maximumFractionDigits = !isNaN(this.cellColumn.meta.maximumFractionDigits) ? this.cellColumn?.meta?.maximumFractionDigits : 0;
     }
   }
 

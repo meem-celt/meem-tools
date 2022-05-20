@@ -64,6 +64,7 @@ export class DataShareService {
     private targetingTabSelected = new BehaviorSubject<{}>({});
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
+    private commonMetaReload = new Subject<boolean>();
     
     toggleWizardState(state) {
         this.toggleWizard.next(state);
@@ -166,12 +167,6 @@ export class DataShareService {
     }
     getToggleEditPaneState() {
         return this.toggleEditPane.asObservable();
-    }
-    toggleEditTicketPaneState(state) {
-        this.toggleEditTicketPane.next(state);
-    }
-    getToggleEditTicketPaneState() {
-        return this.toggleEditTicketPane.asObservable();
     }
     toggleEditPaneFromDTState(state) {
         this.toggleEditFromDTPane.next(state);
@@ -427,14 +422,6 @@ export class DataShareService {
         return this.approvalPane.asObservable();
     }
 
-    toggleTicketsPane(state) {
-        this.ticketsPane.next(state);
-    }
-
-    getTicketsPane() {
-        return this.ticketsPane.asObservable();
-    }
-
     toggleErrorHandlingVisible(state) {
         this.isErrorHandlingVisible.next(state);
     }
@@ -583,5 +570,13 @@ export class DataShareService {
 
     getReloadCreativePage() {
         return this.reloadCreativePage.asObservable();
+    }
+
+    getCommonMetaReload() {
+        return this.commonMetaReload.asObservable();
+    }
+
+    setCommonMetaReload(state) {
+        this.commonMetaReload.next(state);
     }
 }

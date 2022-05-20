@@ -256,6 +256,8 @@ export class MultiSelectCheckboxDropdownTogglableComponent implements AfterViewI
       }
     }
     this.form.controls[this.fields.key].setValue(values);
+    this.form.controls[this.fields.key].markAsTouched();
+    this.form.controls[this.fields.key].markAsDirty();
   };
 
   setDisableSearch() {
