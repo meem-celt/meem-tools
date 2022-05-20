@@ -1,4 +1,4 @@
-import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, HostListener, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, startWith, pairwise } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
+import { Subscription } from 'rxjs';
 import { addDays, toDate } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -15,7 +16,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './typehead-dropdown.component.html',
   styleUrls: ['./typehead-dropdown.component.scss']
 })
-export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit {
+export class TypeheadDropdownComponent extends ParentComponent implements AfterViewInit, OnDestroy {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() darkTheme: boolean;
@@ -32,6 +33,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   activeUrl: any;
   urlVal: any;
   initialLookUp = false;
+  initialValue;
+  dialogListenerSubscriber : Subscription;
   constructor(private service: ApiService,
     private route: Router,
     private cdr: ChangeDetectorRef,
@@ -60,17 +63,22 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.addParamsInURlByKey();
     this.addDateRangeParamsInUrl();
     this.setDefaultLoggedInOrgUser()
-    if (this.form && !this.form['isEditForm']) {
+    if (this.form) {
       setTimeout(() => {
-        const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields, this.form);
-        value().then(data => {
-          if (data) {
-            if (this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
-              this.form.controls[this.fields.key].setValue(data);
-              this.setValueOnChange();
+        if(!this.form['isEditForm']) {
+          const value = async () => await this.utilsService.setInitialValueFromDropdown(this.fields,this.form);
+          value().then(data => {
+            if(data) {
+              if(this.form && this.form.controls && this.form.controls[this.fields.key] && !this.form.controls[this.fields.key].value) {
+                this.form.controls[this.fields.key].setValue(data);
+                this.setValueOnChange();
+              }
             }
-          }
-        });
+          });
+        } else {
+          this.initialValue = this.form.controls[this.fields.key].value;
+          this.setMandatoryBasedOnFieldData();
+        }
       }, 1000);
     }
     this.form.controls[this.fields.key]
@@ -184,11 +192,11 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     });
   }
 
-  lookUpValueChanger(value) {
+  lookUpValueChanger(value, initialLoad = false) {
     if (!value) {
       this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
     } else {
-      if (!this.initialLookUp && this.form.controls[this.fields.key].value) {
+      if (!this.initialLookUp && this.form.controls[this.fields.key].value && initialLoad) {
         this.initialLookUp = true;
       } else if (value) {
         this.initialLookUp = true;
@@ -200,7 +208,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   setValueIfFieldHasLookUp() {
     if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
       if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
-        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value);
+        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
         this.lookUpValueChanger(value);
@@ -478,7 +486,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
       this.fields.url = url.includes('$urlId') ? url.replace('$urlId', this.urlId) : url;
       this.service.getBaseURL(this.fields.url + this.service.toQueryParams(params)).subscribe(result => {
-        if (result.results && result.results.length > 0) {
+        if (result.results && result.results.length > 0 && JSON.stringify(result.results[0]) !== JSON.stringify(this.valueDropDown)) {
           this.setValue(result.results[0]);
         }
       });
@@ -710,6 +718,21 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     }
   }
 
+  setValueFromDropdown(value) {
+    // Show warning before changing value and check if value selected is not empty plus different from initial value of field
+    if (this.fields && this.fields.metaData && this.fields.metaData['showWarningBeforeEditingData'] && this.form['isEditForm']
+      && (JSON.stringify(value) !== JSON.stringify(this.valueDropDown)) &&
+      (value?.id && this.initialValue && this.initialValue.hasOwnProperty('id') && this.initialValue['id'] !== value['id'])) {
+      this.dialogListenerSubscriber = this.utilsService.showDialogBox(this.fields.metaData['showWarningBeforeEditingData']).subscribe(res => {
+        if (res) {
+          this.setValue(value);
+        }
+      });
+    } else {
+      this.setValue(value);
+    }
+  }
+
   setValue(value, dynamic = false) {
     if (!this.initial_value && this.fields?.metaData?.popupOnChange) {
       this.dataShare.showDialogBox({
@@ -879,12 +902,19 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       const lookUpKey = this.fields.metaData['addParamInUrlByKey']['lookUpKey'];
       const url = this.fields.metaData['addParamInUrlByKey']['url'];
       const valueMappings = this.fields.metaData['addParamInUrlByKey']['valueMappings'];
+      const checkIfParentValueEmpty = this.fields.metaData['addParamInUrlByKey']['checkIfParentValueEmpty'];
+      const parentKey = this.fields.metaData['addParamInUrlByKey']['parentKey'];
       if (lookUpKey && url && valueMappings) {
         if (this.form.controls[lookUpKey]) {
           this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
-            if (value && typeof (value) === 'string') {
+            if (value && typeof (value) === 'string' && valueMappings) {
               this.fields.url = url + valueMappings[value] + '&';
               this.addDateRangeParamsInUrl();
+            }
+            if (checkIfParentValueEmpty && this.form && this.form.controls && this.form.controls[parentKey]) {
+              if (this.form && this.form['isEditForm']) {
+                this.setUrlByOtherField(this.fields.metaData['lookUp'], value && value['id'] ? value['id'] : '');
+              }
             }
           });
         }
@@ -912,6 +942,19 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
           }
         }
       });
+    }
+  }
+
+  setMandatoryBasedOnFieldData() {
+    if (this.fields.metaData && this.fields.metaData['setMandatoryBasedOnFieldData']) {
+      const lookUpKey = this.fields.metaData['setMandatoryBasedOnFieldData']['lookUpKey'];
+      if(lookUpKey && this.form && this.form.controls && this.form.controls[lookUpKey] && this.form['isEditForm']) {
+        const val = this.form.controls[lookUpKey].value;
+        if (val) {
+          this.fields['showIsRequired'] = true;
+          this.fields['required'] = true;
+        }
+      }
     }
   }
 
@@ -956,4 +999,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       })
     }
   }
+
+  ngOnDestroy() {
+    if (this.dialogListenerSubscriber) { this.dialogListenerSubscriber.unsubscribe(); }
+  }
+
 }
