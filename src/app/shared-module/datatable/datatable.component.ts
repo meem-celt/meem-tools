@@ -421,11 +421,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     let screenWidth = window.screen.availWidth;
+    let widthTotal = 0;
     this.columns.forEach(column => {
-      if (column.name == this.lastColumnName) {
-        column['min-width'] = column.width;
-        column.width = '';
-      }
       if (screenWidth >= 1920) {
         column.width = column.width;
       } else if (screenWidth > 1440 && screenWidth < 1920) {
@@ -444,7 +441,21 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         else
           column.width = column.width * 0.625;
       }
+      if (column.name == this.lastColumnName) {
+        column['min-width'] = column.width;
+        column.width = null;
+      } 
+      widthTotal += column.width;
     })
+    if (this.isCheckable) {
+      widthTotal += 32;
+    }
+    setTimeout(() => {
+      const datatableWidth = document.getElementsByClassName("phoenix-datatable");
+      if (datatableWidth.length > 0) {
+        this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
+      }
+    }, 200);
   }
 
   getUserId() {
@@ -461,6 +472,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dataTableId) {
       this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
         if (result && result.columns) {
+          this.table
           if (result.dataURL) {
             // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
             if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
