@@ -261,7 +261,8 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
         if (res && (res.status === 'queued' || res.status === 'Queued' || res.status === 'QUEUED')) {
           this.utilService.setToasterHTML('generating', 'Generating Simulation', 'Dismiss');
         }
-        this.router.navigate(['/simulation'], { state: { currentTabOnLoad: wizard['dimension'] } });
+        const currentTabOnLoad = wizard['dimension'] === 'Campaign' ? 'Goal' : wizard['dimension'];
+        this.router.navigate(['/simulation'], { state: { currentTabOnLoad: currentTabOnLoad } });
       }, err => {
         this.isCreateEditSimulation = false;
         this.mixpanelWidgetEvent(false);
