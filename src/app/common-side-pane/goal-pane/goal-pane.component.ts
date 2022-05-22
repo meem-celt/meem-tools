@@ -20,7 +20,6 @@ export class GoalPaneComponent implements OnInit {
   metaLoaded = false;
   goalSummaryLoaded = false;
   adServer: string;
-  permission: string;
 
   constructor(private utilService: UtilsService, private service: ApiService) { }
 
@@ -30,7 +29,6 @@ export class GoalPaneComponent implements OnInit {
   }
 
   getBaseData() {
-    this.permission = this.data.permission;
     this.id = this.data.id;
     const params = { 'fields': 'id,name,server,revenue,object_state', 'depth': 1 };
     this.service.getGoal(this.id.toString(), params).subscribe(result => {

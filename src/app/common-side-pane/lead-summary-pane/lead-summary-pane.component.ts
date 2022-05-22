@@ -21,7 +21,6 @@ export class LeadSummaryPaneComponent implements OnInit {
   loaded = false;
   tabs: string[] = [];
   leadTab: string;
-  permission: string;
 
   constructor(private service: ApiService, private clientNameService: ClientNameConventionService,
     private utilsService: UtilsService) { }
@@ -32,7 +31,6 @@ export class LeadSummaryPaneComponent implements OnInit {
     this.tab = this.data?.tab;
     this.showLeadSummary = this.data.showLeadSummary;
     this.contextName = this.isPackage ? 'Package' : 'Lead';
-    this.permission = this.data.permission;
     if (this.showLeadSummary) {
       let conventionName = this.contextName;
       this.clientNameService.getClientNameConventions().subscribe(clientNameConventions => {

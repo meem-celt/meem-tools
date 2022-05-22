@@ -15,6 +15,7 @@ export class PaneTabsComponent implements OnChanges {
   @Input() small: boolean;
   activeTabIndex = 0;
 
+  constructor() { }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
       this.activeTabIndex = 0;

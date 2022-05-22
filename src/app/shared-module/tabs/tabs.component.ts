@@ -80,7 +80,7 @@ export class TabsComponent implements OnInit, OnChanges {
   tabReloadSubscription;
   reloadSubscription;
   reloadTabCountSubscription;
-
+  enableSearch: boolean = false;
   /* For Dynamic Tab */
   dynamicTabData = [];
   isDynamicTabExpanded: boolean = false;
@@ -99,7 +99,7 @@ export class TabsComponent implements OnInit, OnChanges {
   entityTabSubscription;
   currentTab: any;
   loadFromSubscription: string;
-  
+  title: string;
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -430,7 +430,7 @@ export class TabsComponent implements OnInit, OnChanges {
         } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('sales-brief')) {
           this.loaded = true;
         } else {
-          element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+          element.countEndPoint = element?.countEndPoint ? element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters))) : '';
         }
       }
     }
@@ -661,7 +661,7 @@ export class TabsComponent implements OnInit, OnChanges {
           this.selectedTabOption = this.dynamicTabData[0];
         }
       } else {
-
+        this.result[0]?.meta?.enableTitle ? this.title = this.result[0].title : '';
         this.data = [];
         // Loop through the loop value and generate tabs
         this.result[0].tab.forEach((value, index) => {

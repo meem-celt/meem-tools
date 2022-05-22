@@ -1,5 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-ticket-summary-pane',
@@ -14,8 +15,9 @@ export class TicketSummaryPaneComponent implements OnChanges {
   loaded = false;
   name: string = '';
   status: string = '';
-
-  constructor(private service:ApiService) {
+  permission: string;
+  constructor(private service:ApiService,
+    private dataShare: DataShareService) {
   }
 
   ngOnChanges(changes) {
@@ -27,7 +29,7 @@ export class TicketSummaryPaneComponent implements OnChanges {
   }
 
   getData() {
-    this.service.getTicket(this.ticketId, { fields: 'content_type__model,object_id,status__name' }).subscribe(res => {
+    this.service.getTicket(this.ticketId, { fields: 'content_type__model,object_id,status__name,current_user_permission' }).subscribe(res => {
       if (res && res.content_type.hasOwnProperty('model')) {
         res.content_type.model === 'lineitem' ? res.content_type.model = 'lineItem' : '';
         this.service.getBaseURL(`core/${res.content_type.model}/${res.object_id}/?fields=name`).subscribe(rslt => {
@@ -37,11 +39,12 @@ export class TicketSummaryPaneComponent implements OnChanges {
           this.loaded = true;
         })
       }
+      res?.current_user_permission ? this.permission = res.current_user_permission : '';
     });
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit();
+    this.openEditPane.emit({ permission: this.permission });
   }
 
   closeNav() {

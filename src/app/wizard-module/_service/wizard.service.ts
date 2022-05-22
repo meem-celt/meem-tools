@@ -48,7 +48,6 @@ export class WizardService {
                     }
                 });
             }
-            console.log(submitFormData)
           } else if (!id || (id && duplicateData)) {
             submitFormData = data;
             fieldsProcessed.push('targetingJSON');
