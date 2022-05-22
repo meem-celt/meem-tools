@@ -42,7 +42,7 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
       if (this.tabMeta.hasOwnProperty('lookUpKey') && this.tabMeta['lookUpKey'] ) {
         const mappingKeys = this.tabMeta['mappingKeys'];
         const lookupKey = this.tabMeta['lookUpKey'];
-        const server  = data?.['ad_server'] ? data['ad_server'] : ''; 
+        const server  = data?.['ad_server']  ? data['ad_server'] === 'GAM' ? 'DFP' : data['ad_server'] : ''; 
         switch (data[lookupKey]) {
           case ('Inventory'):
             this.targetingType = undefined;

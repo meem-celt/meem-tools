@@ -182,10 +182,13 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           this.processedTargetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
+        case 'lineItem_simulation_GAM':
         case 'lineItem_simulation_DFP':
-        case 'lineItem_simulation_Invidi':  
+        case 'lineItem_simulation_Invidi':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
+          this.processedTargetingDataChange.emit(
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
         default:
           break;
@@ -768,7 +771,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.formValues = {};
         this.setActiveTabOnload();
       });
-    } else if(this.preset === 'lineItem_simulation') {
+    } else if(this.preset.includes('lineItem_simulation')) {
       this.targetingData = {};
       this.form = this.fieldCS.toFormGroup([]);
       this.formValues = {};
