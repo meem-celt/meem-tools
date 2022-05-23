@@ -107,7 +107,6 @@ import { ToggleFieldComponent } from './custom-forms/toggle-field/toggle-field.c
 import { AlignValuesRightPipe } from '../_pipes/alignValuesRight/align-values-right.pipe';
 import { RevenueReconciledComponent } from '../revenue-drill-down/revenue-drill-down/revenue-reconciled/revenue-reconciled.component';
 import { RevenueBreakdownWidgetComponent } from './charts/revenue-breakdown-widget/revenue-breakdown-widget.component';
-import { ToggleComponent } from './toggle/toggle.component';
 import { TextAreaComponent } from './custom-forms/text-area/text-area.component';
 import { CreateButtonFormFieldComponent } from './custom-forms/create-button-form-field/create-button-form-field.component';
 import { ContactFieldComponent } from './custom-forms/contact-field/contact-field.component';
@@ -264,7 +263,6 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     ToggleFieldComponent,
     AlignValuesRightPipe,
     RevenueBreakdownWidgetComponent,
-    ToggleComponent,
     TextAreaComponent,
     CreateButtonFormFieldComponent,
     ContactFieldComponent,
@@ -373,7 +371,6 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     SearchFocusDirective,
     UploadModalComponent,
     RevenueBreakdownWidgetComponent,
-    ToggleComponent,
     CommonFormComponent,
     TargetingComponent,
     DoubleClickFieldComponent,
