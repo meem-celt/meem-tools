@@ -101,7 +101,7 @@ export class CommonSidePaneComponent implements OnInit {
     }
   }
 
-  openEditPane(event?: any) {
+  openEditPane() {
     this.close();
     this.toggleEdit(this.editConfig);
   }
