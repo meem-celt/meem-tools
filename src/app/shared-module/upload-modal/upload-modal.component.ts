@@ -204,9 +204,6 @@ export class UploadModalComponent {
       this.dataShare.setDocumentsTab(true);
       this.editMode = false;
     }
-    if (!this.noRedirection) {
-      this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, 'redirectUrl': this.routeURL, 'navigateId': this.navigateId });
-    }
     this.navigateId = '';
     this.routeURL = '';
     this.dataShare.closeDialogBox();
@@ -219,11 +216,15 @@ export class UploadModalComponent {
       this.closedFromPane = false;
       this.currentUploadIndex = this.currentUploadIndex + 1;
       this.dataShare.setDocumentUploadIndex(this.currentUploadIndex);
+      this.dataShare.setLoaderState({ loading: false });
       this.copyOverFields();
     }
   }
 
   editForm() {
+    if(this.checkForErrors()){
+      return;
+    }
     this.dataShare.setLoaderState({ loading: true });
     if (this.isNewRecord) {
       this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
@@ -305,10 +306,16 @@ export class UploadModalComponent {
     }
   }
 
-  submitForm(uploadAfterCreation?: boolean) { 
-    if (!this.insidePane) {
-      this.dataShare.setLoaderState({ loading: true });
+  checkForErrors(){
+    this.overallForm.markAllAsTouched();
+    return this.overallForm.status == 'INVALID' ?  true :  false;
+  }
+
+  submitForm(uploadAfterCreation?: boolean) {
+    if(this.checkForErrors()){
+      return;
     }
+    this.dataShare.setLoaderState({ loading: true });
     let form;
     this.successUpload = 0;
     this.overallForm.setErrors({ 'invalid': true });
@@ -621,6 +628,14 @@ export class UploadModalComponent {
             }
           });
           break;
+        default:
+          this.service.deleteLeadRODoc(this.files[this.deleteId]['id']).subscribe(result => {
+            this.showDeleteSuccessToast();
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
       }
     }
   }
