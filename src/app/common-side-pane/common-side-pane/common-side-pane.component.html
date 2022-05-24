@@ -3,4 +3,5 @@
     <app-history-pane [expandSidePane]="expandSidePane"  *ngSwitchCase="DatatableConfig.HISTORYPANE" (closePane)="close()"></app-history-pane>
     <app-creative-repository-pane *ngSwitchCase="DatatableConfig.CREATIVES_REPOSITORY" [creativeId]="id" (closePane)="close()"></app-creative-repository-pane>
     <app-ticket-summary-pane *ngSwitchCase="DatatableConfig.TICKETPANE" (openEditPane)="openEditPane($event)" [ticketId]="id" (closePane)="close()"></app-ticket-summary-pane>
+    <app-notification-side-pane *ngSwitchCase="DatatableConfig.NOTIFICATIONSPANE" (closePane)="close()"></app-notification-side-pane>
 </div>

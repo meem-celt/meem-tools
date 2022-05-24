@@ -5,6 +5,7 @@ import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
 import { NotificationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { Title } from '@angular/platform-browser';
+import { DatatableConfig } from '../_config/datatable.config';
 
 @Component({
   selector: 'app-top-header',
@@ -233,6 +234,10 @@ export class TopHeaderComponent implements OnInit {
   openReportPane() {
     document.querySelector("body").style.overflow = "hidden";
     this.reportPane = !this.reportPane;
+  }
+
+  openNotificationsPane() {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.NOTIFICATIONSPANE, 'name': 'Notifications' });
   }
 
   ngOnDestroy() {
