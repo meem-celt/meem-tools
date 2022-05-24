@@ -465,10 +465,7 @@ export class FieldControlService {
 
   setDisabledOnUpdate(formFields, flag, permission) {
     formFields.forEach(field => {
-      if (permission == 'view') {
-        field['disabled'] = true;
-      }
-      else if (flag && field.isDisabledOnUpdate) {
+      if (permission == 'view' || (flag && field.isDisabledOnUpdate)) {
         field['disabled'] = true;
       }
     });
