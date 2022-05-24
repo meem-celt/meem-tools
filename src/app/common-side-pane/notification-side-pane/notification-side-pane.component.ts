@@ -1,4 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-notification-side-pane',
@@ -6,10 +7,17 @@ import { Component, EventEmitter, OnInit, Output } from '@angular/core';
   styleUrls: ['./notification-side-pane.component.scss']
 })
 export class NotificationSidePaneComponent implements OnInit {
+  loaded = false;
+  heading = "Notifications";
   @Output() public closePane = new EventEmitter<boolean>();
-  constructor() { }
-
-  ngOnInit(): void {
+  constructor(private service:ApiService) {
   }
 
+  ngOnInit(): void {
+    this.loaded = true;
+  }
+
+  closeNav() {
+    this.closePane.emit(true);
+  }
 }
