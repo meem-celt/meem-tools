@@ -27,6 +27,7 @@ export class TopHeaderComponent implements OnInit {
   reportRead = true;
   icon;
   titleSubscription: any;
+  notificationRead = true;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
