@@ -1,5 +1,5 @@
 <div [formGroup]="form">
     <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder | clientNameConvention | async" [formControlName]="fields.key"
         autocomplete="off" (input)="onInput($event)" appFieldFocus 
-        [ngClass] = "{ 'field-focus-error' : form.get(fields.key).errors?.customError,'error':form.get(fields.key).touched && form.get(fields.key).errors }">
+        [ngClass] = "{ 'field-focus-error' : form.get(fields.key).errors?.customError,'error':form.get(fields.key).touched && form.get(fields.key).errors,'field-disabled':disabled }">
 </div>

@@ -19,16 +19,15 @@ export class TextBoxComponent implements AfterViewInit {
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
-
+  disabled = false;
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
     private route: Router, private utilsService: UtilsService) {
     }
 
   ngAfterViewInit() {
-    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
-      const formArrayName = this.fields.key;
-      this.form.controls[formArrayName].disable();
+    if ((this.fields.metaData && this.fields.metaData.disableByDefault) || this.fields.disabled) {
+      this.disabled = true;
     }
     if (this.fields.metaData.defaultValue) {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);

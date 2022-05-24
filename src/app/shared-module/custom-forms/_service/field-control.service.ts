@@ -463,9 +463,12 @@ export class FieldControlService {
     });
   }
 
-  setDisabledOnUpdate(formFields, flag) {
+  setDisabledOnUpdate(formFields, flag, permission) {
     formFields.forEach(field => {
-      if (flag && field.isDisabledOnUpdate) {
+      if (permission == 'view') {
+        field['disabled'] = true;
+      }
+      else if (flag && field.isDisabledOnUpdate) {
         field['disabled'] = true;
       }
     });

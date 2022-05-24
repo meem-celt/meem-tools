@@ -135,7 +135,7 @@ export class ActionItemPaneComponent implements OnInit {
         fields['fields'] = fields['fields'].filter(field => field['metaData'] && !field['metaData']['hiddenOnEdit']);
       }
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
-      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false);
+      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, this.id ? true : false, this.permission);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.getEditData();
     });

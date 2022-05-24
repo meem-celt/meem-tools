@@ -68,6 +68,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   fieldError: boolean = false;
   errorPresetType: string;
   fieldErrorDetails: any;
+  permission: string;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
@@ -103,7 +104,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     if (this.insideWizard) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
     }
-
+    this.dataShare.getPermission().subscribe(permission => {
+      this.permission = permission;
+    });
     this.initializeData();
   }
 
@@ -404,6 +407,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           this.isFormArray = true;
           this.formArrayName = config.array_name;
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
+          this.formFields = this.fieldCS.setDisabledOnUpdate(this.formFields, false, this.permission);
           if (this.formFields) {
             this.arrayGroup = this.fieldCS.toFormGroup(config.fields);
           }
@@ -423,6 +427,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
             config.field = this.processFormData(config.fields, formName);
           } 
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
+          this.formFields = this.fieldCS.setDisabledOnUpdate(this.formFields, false, this.permission);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
       };

@@ -59,10 +59,15 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   firstLoad = true;
   uploadFormGroup: string = '';
   addFieldsBasedOnValues = [];
+  permission: string;
   constructor(private fieldCS: FieldControlService, private dataShare: DataShareService,
     private api: ApiService, private cdr: ChangeDetectorRef, 
     private util: UtilsService, private el: ElementRef,
-    private utilService: UtilsService, private fb: FormBuilder) { }
+    private utilService: UtilsService, private fb: FormBuilder) { 
+      this.dataShare.getPermission().subscribe(permission=>{
+        this.permission = permission;
+      })
+     }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.id && changes.id.currentValue) {
@@ -167,7 +172,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         this.subTitle = fields.meta.subTitle;
       }
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
-      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false);
+      this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false, this.permission);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
       this.outputFormGroupEmitter();
       this.getEditData(fields['fields'].map((el: any) => el.key), formName, fields['fields']);
