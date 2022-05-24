@@ -20,7 +20,7 @@ export class LineItemPaneComponent implements OnInit {
   currencyFormat: string;
   preset = 'LineItemTargetingPreset';
   targetingData: any = {};
-
+  permission: string;
   constructor (private service: ApiService, private preference: PrefrencesService) { }
 
   ngOnInit(): void {
@@ -32,6 +32,7 @@ export class LineItemPaneComponent implements OnInit {
 
   loadData() {
     this.id = this.data.id;
+    this.permission = this.data.permission;
     this.service.getLineItem(this.id, '?fields=id,name,targetingJSON').subscribe((result: any) => {
       if (result) {
         this.lineItemdata = result;
