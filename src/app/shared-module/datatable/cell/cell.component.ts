@@ -37,6 +37,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   cellRef: ElementRef;
   reference_period;
   contentTypeValue;
+  decimalPlaces: number = 0;
+  currencyFormat = '';
   currency: string = '';
   rate: number;
   quantity: number;
@@ -68,6 +70,11 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       if (this.hoverIcons.length > 0) {
         this.contentTypeValue = this.changedData[this.rowIndex];
       }
+    }
+
+    if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
+        this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
+        this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
     }
   }
 
