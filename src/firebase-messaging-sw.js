@@ -20,7 +20,7 @@ messaging.onBackgroundMessage(function (payload) {
     var notificationTitle = payload.data.customTitle;
     var notificationOptions = {
       body: payload.data.message,
-      icon: "https://firebasestorage.googleapis.com/v0/b/fcm-on-web.appspot.com/o/icons8-notification-96(1).png",
+      icon: "/assets/images/voiro_logo.svg",
       data: payload.data,
     };
 
