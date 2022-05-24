@@ -593,6 +593,7 @@ export class UploadModalComponent {
     } else {
       switch (this.formGroupName) {
         case 'uploadROLeadForm':
+        case 'uploadROLeadFormInsidePane':  
           this.service.deleteLeadRODoc(this.files[this.deleteId]['id']).subscribe(result => {
             this.showDeleteSuccessToast();
           }, error => {

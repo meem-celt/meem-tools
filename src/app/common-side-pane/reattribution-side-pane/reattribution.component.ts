@@ -34,6 +34,7 @@ export class ReattributionComponent {
   readOnly: boolean = true;
   permission: string;
   dialogueValue: string;
+
   constructor(public utilService: UtilsService,
     private api: ApiService,
     public dataShare: DataShareService,

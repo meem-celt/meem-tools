@@ -151,7 +151,7 @@ export class WizardComponent implements OnInit {
       }
       this.service.getBaseURL(url).subscribe(result => {
         if (this.duplicateData && result && result['name']) {
-          result['name'] = result['name'].concat('_copy');
+          result['name'] = 'copy_'.concat(result['name']);
         }
         this.updateData(result);
       });

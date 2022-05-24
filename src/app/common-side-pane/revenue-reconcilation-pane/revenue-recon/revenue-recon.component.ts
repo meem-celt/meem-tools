@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges, EventEmitter, Output } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, EventEmitter, Output, ElementRef, ViewChild } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { Subject } from 'rxjs/internal/Subject';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
@@ -19,7 +19,6 @@ export class RevenueReconComponent implements OnInit {
   @Input() goalId: string;
   @Input() leadName: string;
   pageName;
-  deliveryData = [];
   totalRevenueData;
   monthlyRevenueData;
   goalReconData
@@ -29,6 +28,9 @@ export class RevenueReconComponent implements OnInit {
   currencyFormat: string;
   locale = 'en-US';
   decimalPlaces = 2;
+  api;
+  @ViewChild('reconRevenueRef') reconRevenueRef: ElementRef;
+  revenueReconHeight;
   constructor(private service: ApiService, private preference: PrefrencesService) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
@@ -44,20 +46,18 @@ export class RevenueReconComponent implements OnInit {
         this.service.getLeadReconReport(this.pageId).subscribe(res => {
           this.totalRevenueData = res.totalRevenueData;
           this.monthlyRevenueData = res.monthlyRevenueData;
-          setTimeout(() => {
-            this.revenueDataFetch = true;
-          }, 200);
+          this.revenueDataFetch = true;
+          this.api = 'getGoalListByLead';
         });
-        this.getData(this.pageId,'getGoalListByLead');
-      } else if(this.pageName === 'Campaign'){
+
+      } else if (this.pageName === 'Campaign') {
         this.service.getCampaignReconReport(this.pageId).subscribe(res => {
           this.totalRevenueData = res.totalRevenueData;
           this.monthlyRevenueData = res.monthlyRevenueData;
-          setTimeout(() => {
-            this.revenueDataFetch = true;
-          }, 200);
+          this.revenueDataFetch = true;
+          this.api = 'getGoalListByCamapign';
         });
-        this.getData(this.pageId,'getGoalListByCamapign');
+
       } else {
         this.getGoalReconData(this.pageId);
       }
@@ -75,26 +75,6 @@ export class RevenueReconComponent implements OnInit {
     return max && max.hasOwnProperty('si') ? max['si'] : null;
   }
 
-  getData(id,api) {
-    const queryString = '&'.concat(this.param, '=', id.toString());
-    this.service.getGoalDeliveryData(queryString)
-      this.service[api](id).subscribe(result => {
-        this.deliveryData = result.results.filter(function (el) {
-          if (el && el.revenue && 'left' in el.revenue) {
-            let max = Math.max.apply(null, [el.revenue.left, el.revenue.right]);
-            max = NumberFormat.nFormatter(max, 2, 'en-US');
-            el.revenue.left = Number(NumberFormat.nFormatter(el.revenue.left, 2, 'en-US', max.si)) + ' ' + max.symbol;
-            el.revenue.right = Number(NumberFormat.nFormatter(el.revenue.right, 2, 'en-US', max.si)) + ' ' + max.symbol;
-          }
-          el = ReconReportsTimeConversion.getTimeDifference(el, el.modified_date);
-          return el;
-        });
-        setTimeout(() => {
-         this.goalDetailDataFetch = true;
-        }, 500);
-      });
-  }
-
   getGoalReconData(pageId) {
     this.service.getGoalReconReport(pageId).subscribe(res => {
       if (res) {
@@ -110,7 +90,7 @@ export class RevenueReconComponent implements OnInit {
   }
 
   valueChangeDetect(event) {
-    if(event) {
+    if (event) {
       this.revenueDataFetch = false;
       this.goalDetailDataFetch = false;
       this.getGoalReconData(this.pageId);
@@ -119,5 +99,12 @@ export class RevenueReconComponent implements OnInit {
 
   cancel() {
     this.cancelTrigger.emit(false);
+  }
+
+  setReconHeight() {
+    if(this.reconRevenueRef && this.reconRevenueRef.nativeElement) {
+      let targetStyle = window.getComputedStyle(this.reconRevenueRef.nativeElement, null);
+      this.revenueReconHeight =  parseInt(targetStyle.getPropertyValue("height").split('p')[0]);
+    }
   }
 }

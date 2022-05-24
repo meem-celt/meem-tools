@@ -21,6 +21,7 @@ export class CommonSidePaneComponent implements OnInit {
   paneType: string;
   confirmOnClose: boolean = false;
   permission: string;
+  
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
@@ -43,6 +44,9 @@ export class CommonSidePaneComponent implements OnInit {
     }
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);
+    }
+    if (this.paneData?.permission) {
+      this.permission = this.paneData.permission;
     }
   }
 
@@ -97,9 +101,8 @@ export class CommonSidePaneComponent implements OnInit {
     }
   }
 
-  openEditPane(event?: any) {
+  openEditPane() {
     this.close();
-    event?.permission ? this.permission = event.permission : ''
     this.toggleEdit(this.editConfig);
   }
 
