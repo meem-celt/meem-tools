@@ -17,6 +17,10 @@ export class NotificationSidePaneComponent implements OnInit {
     this.loaded = true;
   }
 
+  setNotificationFilter($event) {
+    
+  }
+
   closeNav() {
     this.closePane.emit(true);
   }
