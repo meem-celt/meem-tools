@@ -1,10 +1,9 @@
 @font-face {
   font-family: 'icomoon';
-  src:  url('./assets/fonts/icomoon-3/icomoon.eot?q3av6s');
-  src:  url('./assets/fonts/icomoon-3/icomoon.eot?q3av6s#iefix') format('embedded-opentype'),
-    url('./assets/fonts/icomoon-3/icomoon.ttf?q3av6s') format('truetype'),
-    url('./assets/fonts/icomoon-3/icomoon.woff?q3av6s') format('woff'),
-    url('./assets/fonts/icomoon-3/icomoon.svg?q3av6s#icomoon') format('svg');
+  src:
+    url('./assets/fonts/icomoon-3/icomoon.ttf?dyzpe') format('truetype'),
+    url('./assets/fonts/icomoon-3/icomoon.woff?dyzpe') format('woff'),
+    url('./assets/fonts/icomoon-3/icomoon.svg?dyzpe#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -25,35 +24,43 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon3-bell:before {
-  content: "\e905";
-}
-.icon3-close-modal:before {
+.icon3-bar-graph:before {
   content: "\e900";
-  color: #8990ad;
+  color: #fff;
 }
-.icon3-upload .path1:before {
+.icon3-line-graph:before {
   content: "\e901";
+  color: #fff;
+}
+.icon3-list-view:before {
+  content: "\e902";
+  color: #838baa;
+}
+.icon3-pie-chart:before {
+  content: "\e904";
+  color: #fff;
+}
+.icon3-Upload .path1:before {
+  content: "\e905";
   color: rgb(228, 241, 255);
 }
-.icon3-upload .path2:before {
-  content: "\e902";
+.icon3-Upload .path2:before {
+  content: "\e906";
   margin-left: -1em;
   color: rgb(108, 116, 153);
 }
-.icon3-upload .path3:before {
-  content: "\e903";
+.icon3-Upload .path3:before {
+  content: "\e907";
   margin-left: -1em;
   color: rgb(108, 116, 153);
 }
-.icon3-upload .path4:before {
-  content: "\e904";
+.icon3-Upload .path4:before {
+  content: "\e908";
   margin-left: -1em;
   color: rgb(108, 116, 153);
 }
 .icon3-back:before {
   content: "\e724";
-  color: #6c7499;
 }
 .icon3-warning-circle .path1:before {
   content: "\e721";
@@ -193,7 +200,6 @@
 }
 .icon3-refresh:before {
   content: "\e690";
-  color: #228cff;
 }
 .icon3-server:before {
   content: "\e689";
