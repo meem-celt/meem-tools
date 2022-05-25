@@ -69,3 +69,9 @@
 .icon-size-48, .ic-48 {
   font-size: 48px;
 }
+
+.icon-size-40, .ic-40 {
+  font-size: 40px;
+  width: 40px;
+  height: 40px;
+}

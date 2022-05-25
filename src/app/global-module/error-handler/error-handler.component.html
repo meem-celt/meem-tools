@@ -1,6 +1,6 @@
 <div class="d-flex container-fluid" id="error" #target (clickOutside)="show = false;">
   <div class="wrapper" *ngIf="errorTable && errorTable.length > 0 && !hide">
-    <div class="cursor rounded-circle icon-error" (click)="show = !show;updateTimeStamp();"
+    <div class="cursor rounded-circle icon2-error ic-40" (click)="show = !show;updateTimeStamp();"
       [ngClass]="!show ? 'd-block' : 'd-none'">
       <img src="./assets/images/icons/Error/Errors.png" />
     </div>
