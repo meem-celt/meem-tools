@@ -8,10 +8,10 @@
         <div *ngIf="resultArrived" class="col-6 d-flex justify-content-end">
             <div class="date-toggler row mr-3" [ngClass]="!isFormValid ? 'dashboard-disable' :'cursor'">
                 <a [ngClass]="lineGraph ? 'active' : ''" (click)="lineGraph = true" class="option t-10">
-                    <span class="ic-12 icon3-line-graph op-5"></span>
+                    <span class="ic-12 icon3-line-graph"></span>
                 </a>
                 <a [ngClass]="lineGraph ? '' : 'active'" (click)="lineGraph = false" class="option t-10">
-                    <span class="ic-12 icon3-bar-graph op-5"></span>
+                    <span class="ic-12 icon3-bar-graph"></span>
                 </a>
             </div>
             <div class="dropdown d-flex align-items-center ml-2 t-12"

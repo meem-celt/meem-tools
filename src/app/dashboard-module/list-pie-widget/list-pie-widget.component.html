@@ -8,10 +8,10 @@
         <div class="col-6 d-flex justify-content-end">
             <div class="date-toggler row mr-3" *ngIf="config['view'] == 'both'">
                 <a [ngClass]="PieGraph ? 'active' : ''" (click)="PieGraph = true" class="option t-10 pie">
-                    <span class="ic-12 icon3-pie-chart op-5"></span>
+                    <span class="ic-12 icon3-pie-chart"></span>
                 </a>
                 <a [ngClass]="PieGraph ? '' : 'active'" (click)="PieGraph = false" class="option t-10">
-                    <span class="ic-12 icon3-list-view op-5"></span>
+                    <span class="ic-12 icon3-list-view"></span>
                 </a>
             </div>
         </div>
