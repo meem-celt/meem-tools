@@ -1,0 +1,36 @@
+<ng-container *ngIf="lineItemdata">
+  <div class="d-flex justify-content-between align-items-start px-4 mt-4">
+    <div class="d-flex flex-column w-80">
+      <div class="sbh-20 d-color ts6 cursor" appEllipses clipboard="{{lineItemdata.name}}" [darkMode]="false">{{ lineItemdata.name }}</div>
+      <div class="sbh-10 d-color text-uppercase op5 mt-2 ts6">LINE ITEM | {{ lineItemdata.id }}</div>
+    </div>
+    <div *ngIf="isEdit" class="cursor mt-1" (click)="openEditPaneTrigger()">
+      <span class="icon2-edit cove-gray-color ic-12"></span>
+    </div>
+    <div class="cursor mt-1" (click)="closeNav()">
+      <span class="icon2-cross cove-gray-color ic-12"></span>
+    </div>
+  </div>
+  <hr>
+
+  <div [style.height]="'calc(100% - 155px)'" class="overflow-y-auto">
+    <div class="mx-4 mt-4 mb-3">
+      <app-meta-data-grid [entityId]="id" [componentName]="'LineItemPaneSummary'"></app-meta-data-grid>
+    </div>
+    <app-pane-tabs [tabs]="['Targeting']" [count]="[lineItemCount]" [small]="true"></app-pane-tabs>
+    <div class="ml-2 mr-3">
+      <app-targeting-summary [summaryData]="targetingData" [preset]="preset" (targetingCount)="lineItemCount = $event"></app-targeting-summary>
+    </div>
+  </div>
+  <footer class="px-4">
+    <a [routerLink]="['/core/lineItemDetail/', lineItemdata.id]">
+      <button type="button" class="btn btn-block btn-link" (click)="closeNav();">View in
+        Detail</button>
+    </a>
+  </footer>
+</ng-container>
+<div *ngIf="lineItemdata" class="d-flex align-items-center justify-content-center h-100">
+  <div class="spinner-border text-primary " role="status" style="width: 3rem; height: 3rem;">
+    <span class="sr-only">Loading...</span>
+  </div>
+</div>

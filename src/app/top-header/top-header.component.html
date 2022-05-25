@@ -26,8 +26,8 @@
                             <span class="icon2-report ic-20 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>
-                    <li>
-                        <app-create-button></app-create-button>
+                    <li *ngIf="permission=='edit' || permission=='admin'">
+                        <app-create-button [permission]="permission"></app-create-button>
                     </li>
                     <li>
                         <a tooltip="Notifications" placement="bottom"  class="cursor pr-0 pl-4 ml-1" container="body" (click)="openNotificationsPane()" *appPageComponentAction="'notificationsPane'">

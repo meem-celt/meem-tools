@@ -1,0 +1,10 @@
+<div *ngIf="wizardTabs.length > 0" class="row wizard-tab-wrapper">
+    <div class="col" *ngFor="let wizardTab of wizardTabs; let i = index">
+        <div class="wizard-tab pl-2" (click)="i !== activeTabIndex && change(i)"
+            [ngClass]="{ 'active' : i === activeTabIndex, 'complete' : (validations.length && validations[i]) || (!validations.length && i < activeTabIndex) }">
+            <span *ngIf="!((validations.length && validations[i]) || (!validations.length && i < activeTabIndex))" class="number-oval">{{ i + 1 }}</span>
+            <span *ngIf="(validations.length && validations[i]) || (!validations.length && i < activeTabIndex)" class="number-oval"><span class="icon2-check"></span></span>
+            <span class="sbh-12">{{ wizardTab.displayName ? wizardTab.displayName : wizardTab.name }}</span>
+        </div>
+    </div>
+</div>

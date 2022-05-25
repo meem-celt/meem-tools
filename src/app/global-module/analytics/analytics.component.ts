@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
 import { getTime, getDay } from 'date-fns';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
@@ -16,13 +17,13 @@ declare var hotjar: any;
   styleUrls: ['./analytics.component.scss']
 })
 export class AnalyticsComponent {
-  mixPanelProjectToken;
   previousPage = '';
   currentPage = '';
   timeSpentOnPageStart1 = 0;
   timeSpentOnPageStart2 = 0;
   timeSpentOnPageEnd = 0;
   initialLoad = true;
+  cacheResetInterval: any;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -30,6 +31,7 @@ export class AnalyticsComponent {
     private dataShare: DataShareService,
     private service: ApiService,
     private preferences: PrefrencesService,
+    private pageConfig: PageComponentActionsService
   ) {
     this.mixpanelService.initializeMixPanel();
 
@@ -53,6 +55,13 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
         } else {
+          if (this.cacheResetInterval) {
+            clearInterval(this.cacheResetInterval);
+          }
+          this.cacheResetCheck();
+          this.cacheResetInterval = setInterval(() => {
+            this.cacheResetCheck();
+          }, 3600000);
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
@@ -137,6 +146,12 @@ export class AnalyticsComponent {
   newSuperProperties() {
     this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
       localStorage.setItem('userProfileDetails', JSON.stringify(result));
+      this.service.getBaseURL('core/org_user/?fields=team&id=' + result['id']).subscribe(teamResult => {
+        if (teamResult?.results?.length && teamResult.results[0]?.team) {
+          let newData = Object.assign({}, result, { team: teamResult.results[0].team });
+          localStorage.setItem('userProfileDetails', JSON.stringify(newData));
+        }
+      });
       this.mixpanelService.addSuperProperties();
     });
   }
@@ -181,5 +196,18 @@ export class AnalyticsComponent {
         hotjar(hotjarId, hotjarSV);
       }
     }
+  }
+
+  cacheResetCheck() {
+    this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
+      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
+        Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+          localStorage.removeItem(key);
+        });
+        localStorage.setItem('configUpdated', new Date().getTime().toString());
+        this.pageConfig.getPagePermissions().subscribe();
+        this.pageConfig.getPageComponentActions().subscribe();
+      }
+    });
   }
 }

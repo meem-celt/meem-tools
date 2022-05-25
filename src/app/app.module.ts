@@ -14,7 +14,7 @@ import { HttpClientService } from './_services/http-client.service';
 import { CacheService } from './_services/cache.service';
 import { DataShareService } from './_services/dataShare.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
-import { WizardService } from './shared-module/wizard/_service/wizard.service';
+import { WizardService } from './wizard-module/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
 import { PageComponentActionsService } from './_services/pageConfig.service';
@@ -28,6 +28,7 @@ import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
 import { GlobalModule } from './global-module/global.module';
+import { WizardModuleModule } from './wizard-module/wizard-module.module';
 
 // chartist for angular
 import { ChartistModule } from 'ng-chartist';
@@ -54,15 +55,10 @@ import { CreateButtonComponent } from './top-header/create-button/create-button.
 import { TitleComponent } from './top-header/title/title.component';
 import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
-import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
-import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
 import { FooterComponent } from './footer/footer.component';
-import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
-import { WizardSingleEntityModule } from './wizard-single-entity/wizard-single-entity.module';
-import { ParentComponent } from './parent/parent.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
@@ -85,11 +81,8 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     TitleComponent,
     GlobalFilterComponent,
     ObjectStatusComponent,
-    DrilldownToggleComponent,
     EditButtonComponent,
     FooterComponent,
-    SidePaneCommonComponent,
-    ParentComponent,
     ChangeHistoryButtonComponent,
     CommentButtonComponent
   ],
@@ -102,6 +95,7 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
+    WizardModuleModule,
     SearchModule,
     BsDatepickerModule.forRoot(),
     TimepickerModule.forRoot(),
@@ -112,9 +106,7 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
     CommonPaneModule,
-    BulkWizardModule,
     CoreModule,
-    WizardSingleEntityModule,
     LoaderModule,
     SimulationModule,
     CommonSidePaneModule,
@@ -139,10 +131,6 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
   ],
   bootstrap: [
     AppComponent
-  ],
-  exports: [
-    SharedModuleModule,
-    ReactiveFormsModule,
   ]
 })
 export class AppModule { }

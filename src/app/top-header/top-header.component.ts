@@ -17,7 +17,6 @@ export class TopHeaderComponent implements OnInit {
   date = new Date();
   dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
   addToggle = false;
-  editPencil = false;
   title: string;
   @ViewChild('titleRef', { static: false }) titleRef: ElementRef;
   tooltip: HTMLElement;
@@ -28,6 +27,7 @@ export class TopHeaderComponent implements OnInit {
   icon;
   titleSubscription: any;
   notificationRead = true;
+  permission: string;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
@@ -48,12 +48,12 @@ export class TopHeaderComponent implements OnInit {
     }
 
   ngOnInit() {
-    this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
-      this.editPencil = result;
-    });
     if (this.titleSubscription) {
       this.titleSubscription.unsubscribe();
     }
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
+    });
     this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if(result['title']) {
         this.titleService.setTitle(result['title']);
