@@ -46,6 +46,7 @@ import { LineItemsListComponent } from '../common-side-pane/lead-summary-pane/le
 import { ApprovalTabComponent } from '../common-side-pane/lead-summary-pane/approval-tab/approval-tab.component';
 import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
+import { NotificationDetailsComponent } from './notification-side-pane/notification-details/notification-details.component';
 
 @NgModule({
   declarations: [
@@ -76,7 +77,8 @@ import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-p
     LineItemsListComponent,
     ApprovalTabComponent,
     TicketPaneComponent,
-    TicketSummaryPaneComponent
+    TicketSummaryPaneComponent,
+    NotificationDetailsComponent
   ],
   imports: [
     CommonModule,

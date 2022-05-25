@@ -1,4 +1,5 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -10,11 +11,36 @@ export class NotificationSidePaneComponent implements OnInit {
   loaded = false;
   heading = "Notifications";
   @Output() public closePane = new EventEmitter<boolean>();
+  tabs = [];
+  count = [];
+  ui_element =  DatatableConfig.NOTIFICATIONSPANE;
+  currentTab;
   constructor(private service:ApiService) {
   }
 
   ngOnInit(): void {
     this.loaded = true;
+    this.getTabsConfig();
+
+  }
+
+  getTabsConfig() {
+    this.service.getTabConfiguration(this.ui_element).subscribe(res => {
+      if(res?.[0]) {
+       this.tabs = res[0]?.tab ? res[0].tab.filter(el => el.displayName) : [];
+       if(this.tabs.length > 0) {
+         this.currentTab = this.tabs[0];
+         this.count = (new Array(this.tabs.length).fill(0));
+       }
+       this.count = [3, 7, 68, 9 , 8, 9]
+      }
+    });
+  }
+
+  getCurrentTab($event) {
+    if(!isNaN($event)) {
+      this.currentTab = this.tabs[$event];
+    }
   }
 
   setNotificationFilter($event) {

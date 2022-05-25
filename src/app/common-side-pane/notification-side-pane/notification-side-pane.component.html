@@ -5,10 +5,11 @@
         </div>
         <div class="d-flex flex-row w-50 justify-content-end alig-items-center">
             <div class="sgt-color sbh-12 fw-400 mt-1 pt-0 mr-2 text-nowrap">Show all unread</div>
-            <app-toggle class="mt-0 mr-4" [on]="false" [className]="'notification-toggle'" (toggled)="setNotificationFilter($event)"></app-toggle>
+            <!-- <app-toggle class="mt-0 mr-4" [on]="false" [className]="'notification-toggle'" (toggled)="setNotificationFilter($event)"></app-toggle> -->
             <div class="cursor mt-1" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span>
             </div>
         </div>
     </div>
-    <hr>
+    <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)"></app-pane-tabs>
+    <app-notification-details [tab]="currentTab" *ngIf="currentTab"></app-notification-details>
 </div>
