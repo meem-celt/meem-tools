@@ -134,7 +134,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
 
   scrollTo(el: Element): void {
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest'});
     }
   }
   
