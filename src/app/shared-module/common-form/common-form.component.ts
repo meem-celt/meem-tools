@@ -107,9 +107,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       }
       this.formAPI = undefined;
       this.formsLoaded[this.formName] = false;
-      setTimeout(() => {
-        this.getFormConfigurations(this.formName);
-      }, 250);
+      this.getFormConfigurations(this.formName);
     }
   }
 
@@ -124,15 +122,17 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   getFormConfigurations(formName: string, parentKey?: string): void {
-    this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
-      this.formConfigurationsLoaded = true;
-      if (!result.results || result.results.length == 0) {
-        this.formLoaded.emit(true);
-      }
-      this.loadForm(result.results, (parentKey ? parentKey : formName));
-      this.setFormOrderingState(result.results, parentKey);
-      this.cdr.detectChanges();
-    });
+    setTimeout(() => {
+      this.formAPI = this.api.getFormGroupConfiguration(formName).subscribe((result) => {
+        this.formConfigurationsLoaded = true;
+        if (!result.results || result.results.length == 0) {
+          this.formLoaded.emit(true);
+        }
+        this.loadForm(result.results, (parentKey ? parentKey : formName));
+        this.setFormOrderingState(result.results, parentKey);
+        this.cdr.detectChanges();
+      });
+    }, 250);
   }
 
   loadForm(formData: any, formName: string) {    
