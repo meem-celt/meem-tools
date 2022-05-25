@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
 import { getTime, getDay } from 'date-fns';
+import { take } from 'rxjs/operators';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
@@ -69,36 +70,46 @@ export class AnalyticsComponent {
           }
           userpilotInitiatorSDK.reload();
         }
+        let url = this.router.url;
+        let title = url;
+        if (!title.includes('dashboard')) {
+          if (title.split('/').length == 4) {
+            let titleArray = title.split('/');
+            titleArray.pop();
+            title = titleArray.join('/');
+          }
+          this.pageLoadedEvent(title);
+        }
       }
     });
-
+    
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result['title']) {
-        this.pageLoadedEvent(result['title']);
-      } else if (result['name']) {
-        this.pageLoadedEvent(result['name']);
-      } else if (result['data']) {
-        let url = this.router.url;
-        if (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail')) {
-          let name = '';
-  
-          if (url.includes('leadDetail')) {
-            name = 'Lead';
-          } else if (url.includes('lineItemDetail')) {
-            name = 'LineItem';
-          } else {
-            name = 'Goal';
-          }
-
-          let obj = {
-            'Entity': name,
-            'ID': result['id'],
-            'Name': result['data']['name'],
-            'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
-          };
-          this.pageLoadedEvent(name + 'Detail');
-          this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
+      let url = this.router.url;
+      let title = url;
+      if (title.includes('dashboard')) {
+        if (result['title']) {
+          title = result['title'];
+        } else {
+          title = 'dashboard';
         }
+        this.pageLoadedEvent(title);
+      }
+      if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
+        let name = '';
+        if (url.includes('leadDetail')) {
+          name = 'Lead';
+        } else if (url.includes('lineItemDetail')) {
+          name = 'LineItem';
+        } else {
+          name = 'Goal';
+        }
+        let obj = {
+          'Entity': name,
+          'ID': result['id'],
+          'Name': result['data']['name'],
+          'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
+        };
+        this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
       }
     });
   }
