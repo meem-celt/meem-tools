@@ -66,6 +66,10 @@
   font-size: 24px;
 }
 
+.icon-size-48, .ic-48 {
+  font-size: 48px;
+}
+
 .icon-line-graph {
   content: url("/assets/images/icons/Line-Graph/line-graph.svg");
 }
