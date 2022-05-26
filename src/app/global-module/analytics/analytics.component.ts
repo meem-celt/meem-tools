@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -128,15 +128,12 @@ export class AnalyticsComponent {
       timeSpentOnPageStart1: this.timeSpentOnPageStart1,
       timeSpentOnPageStart2: this.timeSpentOnPageStart2
     };
-
     sessionStorage.setItem('mixpanelAnalytics', JSON.stringify(obj));
   }
 
   getSessionData() {
     if (sessionStorage.getItem('mixpanelAnalytics')) {
-      let obj;
-      obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
-  
+      let obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
       this.previousPage = obj.previousPage;
       this.currentPage = obj.currentPage;
       this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
@@ -191,5 +188,10 @@ export class AnalyticsComponent {
         hotjar(hotjarId, hotjarSV);
       }
     }
+  }
+
+  @HostListener("window:beforeunload", ["$event"])
+  applicationClose(event: any) {
+    this.pageLoadedEvent('/');
   }
 }
