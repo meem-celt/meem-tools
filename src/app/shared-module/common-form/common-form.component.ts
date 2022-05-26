@@ -23,6 +23,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() formLoaded = new EventEmitter<boolean>();
   @Output() formData = new EventEmitter<any>();
   @Output() formConfiguration = new EventEmitter<any>();
+  @Output() errorFree = new EventEmitter<boolean>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -78,9 +79,12 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         this.form.markAllAsTouched();
         let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
         if(filteredObjects.length>0){
+          this.errorFree.emit(false);
           const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
           this.scrollTo(firstElementWithError);
           return;
+        }else{
+          this.errorFree.emit(true);
         }
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
@@ -134,7 +138,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
 
   scrollTo(el: Element): void {
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'nearest'});
+      el.scrollIntoView({behavior: "smooth", block:"end"});
     }
   }
   

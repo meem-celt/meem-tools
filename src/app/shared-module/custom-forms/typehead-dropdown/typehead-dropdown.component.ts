@@ -278,8 +278,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (this.form && !this.form['isEditForm']) {
           if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
             this.setValue('');
-          } else {
-            this.form.controls[this.fields.key].markAsTouched();
           }
         }
         if (lookUp['url']) {
@@ -511,8 +509,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (!this.form['isEditForm']) {
                 if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
                   this.setValue(null, true);
-                } else {
-                  this.form.controls[this.fields.key].markAsTouched();
                 }
               }
               if (!prevValue && typeof selectedValue === 'object') {
@@ -767,6 +763,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = '';
       this.form.controls[this.fields.key].setValue(null);
+      if(this.fields.required){
+        this.form.controls[this.fields.key].setErrors({ 'required': true });
+      }
     } else if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
