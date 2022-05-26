@@ -33,9 +33,6 @@ export class SimulationTargetingFormComponent implements OnInit, AfterViewInit {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes && changes.submit && changes.submit.currentValue !== undefined) {
-      this.valueUpdated.emit(true);
-    }
     if (changes && changes.tabMeta && changes.tabMeta.currentValue) {
       let data = JSON.parse(sessionStorage.getItem('simulationWizard'));
       this.tabMeta = changes.tabMeta.currentValue;
