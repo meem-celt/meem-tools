@@ -12,11 +12,15 @@ import { Router } from '@angular/router';
 export class NotificationDetailsComponent implements OnInit {
   @Input() tab;
   @Input() clickThroughUrlConfigs: {};
+  @Input() isShowUnread: false;
   notificationDetailDataFetch = false;
   private subject: Subject<any> = new Subject();
   searchText: string = "";
   scrollLoader = false;
   showActionButton = {};
+  params = {
+    'start': 0
+  }
   notificationsData = [
     {
       "name": "Akhil",
@@ -73,6 +77,12 @@ export class NotificationDetailsComponent implements OnInit {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.tab && changes.tab.currentValue !== undefined) {
+    }
+
+    if(changes && changes.isShowUnread && changes.isShowUnread.currentValue !== undefined) {
+      this.params['isShowUnread'] = changes.isShowUnread.currentValue;
+      this.notificationDetailDataFetch = false
+      this.getData();
     }
   }
 

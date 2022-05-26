@@ -16,6 +16,7 @@ export class NotificationSidePaneComponent implements OnInit {
   ui_element = DatatableConfig.NOTIFICATIONSPANE;
   currentTab;
   clickThroughUrlConfigs = {};
+  isShowUnread = false;
   constructor(private service: ApiService) {
   }
 
@@ -46,10 +47,6 @@ export class NotificationSidePaneComponent implements OnInit {
     if (!isNaN($event)) {
       this.currentTab = this.tabs[$event];
     }
-  }
-
-  setNotificationFilter($event) {
-
   }
 
   closeNav() {
