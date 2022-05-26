@@ -11,5 +11,6 @@
         </div>
     </div>
     <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)"></app-pane-tabs>
-    <app-notification-details [tab]="currentTab" *ngIf="currentTab"></app-notification-details>
+    <app-notification-details [tab]="currentTab" [clickThroughUrlConfigs]="clickThroughUrlConfigs" *ngIf="currentTab">
+    </app-notification-details>
 </div>

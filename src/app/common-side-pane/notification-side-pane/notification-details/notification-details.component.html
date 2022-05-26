@@ -1,3 +1,71 @@
-<div class="px-4 mt-3">
-    h
+<div class="mt-3">
+    <div class="d-flex flex-row mx-0 px-0 align-items-center mb-4 pl-4">
+        <div class="w-75 d-flex flex-row m-0 p-0 align-items-center">
+            <div class="search p-2"><span class="icon2-search ic-12 pl-0 sg-color"></span></div>
+            <input class="material-text-field" type="text" placeholder="Search for leads, line items, goals, campaigns"
+                (keyup)="onKeyUp($event)">
+        </div>
+        <div class="ml-3 pb-color sbh-12 cursor">Mark all as read</div>
+    </div>
+    <div *ngIf="notificationsData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
+        Notifications To Be Displayed</div>
+    <div *ngIf="getFilterCount(notificationsData | filter:searchText) === 0 && searchText.length > 0">
+        <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
+        </div>
+    </div>
+    <div class="mt-4" *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData | filter:searchText) > 0"
+        id="notifications-scroll" class="notifications-scroll" (scroll)="scroll()">
+        <div class="py-4 notification pl-4"
+            *ngFor="let notification of notificationsData; filter:searchText;let i=index"
+            (mouseenter)="showActionButton[i] = true" (mouseleave)="showActionButton[i] = false">
+            <div class="d-flex flex-row p-0">
+                <div class="col-1 p-0">
+                    <img class="oval rounded-circle" [src]="notification.logo"
+                        *ngIf="notification.logo && notification.logo !== ''">
+                    <span
+                        class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
+                        [style.background-color]="notification.background_color" *ngIf="notification.logo === ''">{{
+                        notification.name | slice: 0:1 }}</span>
+                </div>
+                <div class="col-8 ml-3 mr-0 p-0">
+                    <div class="d-flex flex-column cursor" (click)="navigateToDetailPage(notification)">
+                        <div class="sbh-14 fw-400 d-color text-wrap">{{ notification.message }}</div>
+                        <div class="sbh-12 fw-400 d-color op-5" *ngIf="notification.contentData">
+                            <span *ngIf="notification.contentData.type" class="text-uppercase">{{
+                                notification.contentData.type }}</span>
+                            <span *ngIf="notification.contentData.id" class="mx-1">| {{ notification.contentData.id
+                                }}</span>
+                            <span *ngIf="notification.contentData.name">| {{ notification.contentData.name }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-0 col-2">
+                    <div class="d-flex flex-column align-items-end position-absolute action-button"
+                        [style.visibility]="!showActionButton[i] ? 'hidden': 'visible'">
+                        <div class="icon2-add ic-12 cursor" *ngIf="!notification.isRead" tooltip="Mark as Read"
+                            placement="left" container="body"
+                            (click)="markAsRead(notification);$event.preventDefault()"></div>
+                    </div>
+                    <div class="d-flex flex-column align-items-end"
+                        [style.visibility]="showActionButton[i] ? 'hidden': 'visible'">
+                        <span [ngClass]="notification.isRead ? '': 'badge-round'"></span>
+                        <div *ngIf="notification.modified_date" class="sbh-12 fw-400 sg-color text-nowrap mt-3">{{
+                            notification.modified_date | formatTimeDifference }}</div>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="notification.comment" class="mt-2 p-0 section col-8">
+                <div class="comment p-2 sbh-10 fw-400 text-wrap mx-3 rounded">
+                    {{ notification.comment }}
+                </div>
+            </div>
+        </div>
+        <div *ngIf="notificationsData && notificationsData.length > 0"
+            class="text-center shb-14 text-uppercase blue-haze-color my-4">
+            <span *ngIf="!scrollLoader">End of the List</span>
+            <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;"
+                *ngIf="scrollLoader">
+            </div>
+        </div>
+    </div>
 </div>
