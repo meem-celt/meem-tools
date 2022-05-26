@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 export class NotificationDetailsComponent implements OnInit {
   @Input() tab;
   @Input() clickThroughUrlConfigs: {};
-  loader = false;
+  notificationDetailDataFetch = false;
   private subject: Subject<any> = new Subject();
   searchText: string = "";
   scrollLoader = false;
@@ -65,10 +65,19 @@ export class NotificationDetailsComponent implements OnInit {
     private router: Router) { }
 
   ngOnInit(): void {
-    console.log(this.clickThroughUrlConfigs)
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
     });
+   this.getData();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes && changes.tab && changes.tab.currentValue !== undefined) {
+    }
+  }
+
+  getData() {
+    this.scrollLoader = true;
     if (this.notificationsData) {
       let x = this.notificationsData[0];
       for (let i = 0; i <= 20; i++) {
@@ -79,13 +88,11 @@ export class NotificationDetailsComponent implements OnInit {
         this.showActionButton[index] = false;
       });
     }
-
-  }
-
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes && changes.tab && changes.tab.currentValue !== undefined) {
-    }
-  }
+    setTimeout(res =>{
+      this.notificationDetailDataFetch = true;
+      this.scrollLoader = false;
+    },2000)
+  }  
 
   onKeyUp(searchTextValue: string) {
     this.subject.next(searchTextValue);
@@ -105,8 +112,13 @@ export class NotificationDetailsComponent implements OnInit {
     // }
   }
 
-  markAsRead(notification) {
+  markAsRead(notification? : '') {
+    if(!notification) {
+      this.notificationDetailDataFetch = false
+      this.getData();
+    } else {
 
+    }
   }
 
   navigateToDetailPage(notification) {

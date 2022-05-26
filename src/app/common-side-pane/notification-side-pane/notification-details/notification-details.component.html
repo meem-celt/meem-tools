@@ -5,8 +5,15 @@
             <input class="material-text-field" type="text" placeholder="Search for leads, line items, goals, campaigns"
                 (keyup)="onKeyUp($event)">
         </div>
-        <div class="ml-3 pb-color sbh-12 cursor">Mark all as read</div>
+        <div class="ml-3 pb-color sbh-12 cursor" (click)="markAsRead()">Mark all as read</div>
     </div>
+</div>
+<div *ngIf="!notificationDetailDataFetch && scrollLoader"
+    class="text-center shb-14 text-uppercase blue-haze-color my-5">
+    <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
+    </div>
+</div>
+<div class="mt-3" *ngIf="notificationDetailDataFetch">
     <div *ngIf="notificationsData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
         Notifications To Be Displayed</div>
     <div *ngIf="getFilterCount(notificationsData | filter:searchText) === 0 && searchText.length > 0">
