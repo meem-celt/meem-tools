@@ -85,7 +85,7 @@
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
                             <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(wizardTabs.length)" class="btn btn-primary"
-                                [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create)' }}</button>
+                                [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }}</button>
                             <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn"
                                 [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
                         </div>
