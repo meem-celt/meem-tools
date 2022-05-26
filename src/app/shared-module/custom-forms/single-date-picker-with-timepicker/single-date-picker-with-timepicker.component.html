@@ -1,4 +1,4 @@
-<div [formGroup]="form" class="dropdown mb-3" (clickOutside)="showDropDown ? form.controls[this.fields.key].markAsTouched():'';showDropDown = false;">
+<div [formGroup]="form" class="dropdown" (clickOutside)="showDropDown ? form.controls[this.fields.key].markAsTouched():'';showDropDown = false;">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
   <div class="input-group" [id]="fields.key" (click)="showDropDown=!showDropDown;">
     <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control"
