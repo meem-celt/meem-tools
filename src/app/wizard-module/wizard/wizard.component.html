@@ -2,9 +2,8 @@
     <ng-container *ngIf="activeTab && loaded; else notLoaded">
         <div class="header">
             <div class="row m-0">
-                <div *ngIf="!id || (id && duplicateData)" class="col-11 p-0 h-24">Create {{ wizardTitle }}</div>
-                <div *ngIf="id && !duplicateData" class="col-11 p-0 h-24">
-                    <span>Edit {{ wizardTitle }}</span>
+                <div class="col-11 p-0 h-24">
+                    <span>{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }} {{ wizardTitle }}</span>
                     <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
                         {{ errorMessage }}
                     </span>
@@ -56,7 +55,7 @@
                                     <span class="ml-1 icon2-chevron-right ic-10"></span>
                                 </button>
                                 <button *ngIf="!showSummary" [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3"
-                                    [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
+                                    [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }} {{ wizardTitle }}</button>
                             </div>
                         </div>
                     </div>
@@ -86,7 +85,7 @@
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
                             <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="handleTabChanged(wizardTabs.length)" class="btn btn-primary"
-                                [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ id && !duplicateData ? 'Edit' : 'Create' }} {{ wizardTitle }}</button>
+                                [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create)' }}</button>
                             <button [disabled]="validations.includes(false) || isConfigDisabled || isProcessing" (click)="createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn"
                                 [ngClass]="validations.includes(false) || isConfigDisabled || isProcessing ? 'op5 cursor-disabled' : 'op1'">Save & Create Another</button>
                         </div>
