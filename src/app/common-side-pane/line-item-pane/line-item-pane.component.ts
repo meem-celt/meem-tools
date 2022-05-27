@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { LineItemMetaData } from 'src/app/_models/lineItem';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-line-item-pane',
@@ -21,7 +22,7 @@ export class LineItemPaneComponent implements OnInit {
   preset = 'LineItemTargetingPreset';
   targetingData: any = {};
 
-  constructor (private service: ApiService, private preference: PrefrencesService) { }
+  constructor (private service: ApiService, private preference: PrefrencesService, private router: Router) { }
 
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
@@ -40,8 +41,12 @@ export class LineItemPaneComponent implements OnInit {
     });
   }
 
-  closeNav() {
+  closeNav(doRedirection: Boolean = false) {
     this.closePane.emit(false);
+    
+    if(doRedirection) {
+      this.router.navigate(['/core/lineItemDetail/', this.id]);
+    }
   }
 
   openEditPaneTrigger() {

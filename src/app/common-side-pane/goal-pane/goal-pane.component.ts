@@ -1,4 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -21,7 +22,7 @@ export class GoalPaneComponent implements OnInit {
   goalSummaryLoaded = false;
   adServer: string;
 
-  constructor(private utilService: UtilsService, private service: ApiService) { }
+  constructor(private utilService: UtilsService, private service: ApiService, private router: Router) { }
 
   ngOnInit(): void {
     this.getBaseData();
@@ -61,8 +62,12 @@ export class GoalPaneComponent implements OnInit {
     return this.utilService.getStrWithoutUnderscores(str);
   }
 
-  closeNav() {
+  closeNav(doRedirection: Boolean = false) {
     this.closePane.emit(false);
+
+    if(doRedirection) {
+      this.router.navigate(['/core/goalDetail/', this.id]);
+    }
   }
 
   openEditPaneTrigger() {
