@@ -72,17 +72,17 @@ export class NotificationDetailsComponent implements OnInit {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
     });
-   this.getData();
+    this.getData();
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.tab && changes.tab.currentValue !== undefined) {
+      this.reloadNotificationsData();
     }
 
-    if(changes && changes.isShowUnread && changes.isShowUnread.currentValue !== undefined) {
+    if (changes && changes.isShowUnread && changes.isShowUnread.currentValue !== undefined) {
       this.params['isShowUnread'] = changes.isShowUnread.currentValue;
-      this.notificationDetailDataFetch = false
-      this.getData();
+      this.reloadNotificationsData();
     }
   }
 
@@ -98,11 +98,11 @@ export class NotificationDetailsComponent implements OnInit {
         this.showActionButton[index] = false;
       });
     }
-    setTimeout(res =>{
+    setTimeout(res => {
       this.notificationDetailDataFetch = true;
       this.scrollLoader = false;
-    },2000)
-  }  
+    }, 2000)
+  }
 
   onKeyUp(searchTextValue: string) {
     this.subject.next(searchTextValue);
@@ -122,10 +122,14 @@ export class NotificationDetailsComponent implements OnInit {
     // }
   }
 
-  markAsRead(notification? : '') {
-    if(!notification) {
-      this.notificationDetailDataFetch = false
-      this.getData();
+  reloadNotificationsData() {
+    this.notificationDetailDataFetch = false
+    this.getData();
+  }
+
+  markAsRead(notification?: '') {
+    if (!notification) {
+      this.reloadNotificationsData();
     } else {
 
     }
