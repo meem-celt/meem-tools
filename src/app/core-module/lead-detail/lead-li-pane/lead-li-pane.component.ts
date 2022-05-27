@@ -63,8 +63,12 @@ export class LeadLIPaneComponent implements OnChanges {
     this.loadTargeting = true;
   }
 
-  closeNav() {
+  closeNav(doRedirection: Boolean = false) {
     this.dataShare.toggleLineItemPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
+    
+    if(doRedirection) {
+      this.router.navigate(['/core/lineItemDetail/', this.id]);
+    }
   }
 
   openEditPaneTrigger() {
