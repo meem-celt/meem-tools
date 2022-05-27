@@ -42,8 +42,12 @@ export class LeadGoalPaneComponent {
       }
     }
 
-  closeNav() {
+  closeNav(doRedirection: Boolean = false) {
     this.dataShare.toggleGoalPane({ 'isOpened': false, 'activeURL': this.router.url, 'id': null });
+    
+    if(doRedirection) {
+      this.router.navigate(['/core/goalDetail/', this.id]);
+    }
   }
 
   getBaseData() {
