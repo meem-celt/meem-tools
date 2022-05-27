@@ -42,8 +42,8 @@
           <app-goal-summary [goalSummary] = "goalSummary" [targetingType] = "'goal'" [adServer] = "adServer" (goalTabCount)="goalSummaryCount = $event;"></app-goal-summary>
     </div>
     <footer>
-      <a>
-        <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav(true);">
+      <a [routerLink]="['/core/goalDetail/', id]">
+        <button type="button" class="btn btn-link btn-block btn-md" (click)="closeNav();">
           View in Detail
         </button>
       </a>
