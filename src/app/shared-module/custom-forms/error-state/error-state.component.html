@@ -1,5 +1,5 @@
 <div *ngIf="fieldControl && fieldControl.invalid && (fieldControl.invalid || fieldControl.disabled)" 
-    [ngClass]="rowForm ? 'position-absolute' : ''" class="text-danger text-capitaliaze t-12" [id]="fields.key">
+    [ngClass]="rowForm ? 'position-absolute' : ''" class="text-danger text-capitaliaze t-12" [id]="fields.key+'_field'">
     <div *ngIf="fieldControl.errors && fieldControl.errors.minlength">
         {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
     </div>

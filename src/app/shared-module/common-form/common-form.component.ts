@@ -77,10 +77,13 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
     if (changes.submit && changes.submit.currentValue !== changes.submit.previousValue) {
       if (this.form && this.fields) {
         this.form.markAllAsTouched();
+        let hiddenObjects = [];
+        this.fields.map(ele => ele?.metaData.hidden == true || ele?.metaData.isHidden == true ? hiddenObjects.push(ele.key) : true);
         let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
+        filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
         if(filteredObjects.length>0){
           this.errorFree.emit(false);
-          const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]);
+          const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]+"_field");
           this.scrollTo(firstElementWithError);
           return;
         }else{

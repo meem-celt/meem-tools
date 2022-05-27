@@ -59,7 +59,7 @@ export class WizardComponent implements OnInit {
   modalSubscription: Subscription;
   wizardRedirectionURL: string;
   targetingType: string;
-
+  disableButton = false;
   // Mixpanel
   activityStartTime = 0;
 
@@ -173,6 +173,7 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
+    setTimeout(() => { this.disableButton = false }, 2000);
     this.isProcessing = true;
     this.changeTabIndex = index;
     this.submit++;
