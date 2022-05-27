@@ -170,6 +170,7 @@ import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-mo
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
+import { SimpleToggleComponent } from './custom-forms/simple-toggle/simple-toggle.component';
 
 @NgModule({
   declarations: [
@@ -319,7 +320,8 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     BulkEditModalComponent,
     NgxOtpInputComponent,
     PatternDirective,
-    RightClickDropdownComponent
+    RightClickDropdownComponent,
+    SimpleToggleComponent
   ],
   imports: [
     CommonModule,
@@ -396,7 +398,8 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     PaneTabsComponent,
     NgxOtpInputComponent,
     FormatNumberCommasPipe,
-    RightClickDropdownComponent
+    RightClickDropdownComponent,
+    SimpleToggleComponent
   ],
   providers: [
     FormatNumberPipe,
