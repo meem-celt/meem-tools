@@ -65,13 +65,6 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
         this.isTerminologyComponent = true;
         this.setTerminologyData(this.currentTab.meta['isShowTerminology']);
       }
-
-      if (this.currentTab?.meta?.['extraParamForm']?.['checkForChangeInParam'] && this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
-        const key = this.currentTab.meta['extraParamForm']['paramKey'];
-        const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : '';
-        this.extraParamsForChart[key] = defaultParamValue;
-        this.extraParamsForChartEvent.emit(this.extraParamsForChart);
-      } 
     }
   }
 
@@ -176,7 +169,7 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
           if (this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
             const key = this.currentTab.meta['extraParamForm']['paramKey'];
             const paramType = this.currentTab.meta['extraParamForm']['paramType'];
-            const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : '';
+            const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : {};
             let extraParamsForChart = {};
             if (value && value[0] && value?.[0]?.name && key && paramType) {
               if (value[0].name === 'All') {

@@ -175,8 +175,8 @@ export class StackBarChartComponent implements OnInit {
             this.diffInDateRange = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
             if (this.currentTab?.meta?.['extraParamForm']?.['checkForChangeInParam'] && this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
               const key = this.currentTab.meta['extraParamForm']['paramKey'];
-              const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : '';
-              this.extraParamsForChart[key] = defaultParamValue;
+              const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : {};
+              this.extraParamsForChart = defaultParamValue;
             } 
             this.getMetricData(this.startDateRange, this.endDateRange);
           }
