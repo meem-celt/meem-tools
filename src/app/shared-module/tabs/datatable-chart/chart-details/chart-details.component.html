@@ -1,7 +1,7 @@
 <app-skelton-loader *ngIf="!initialLoad" height="55" bottom="0" backgroundAnimationColor="#E5E7EF">
 </app-skelton-loader>
 <div id="chart-details" class="bw-color rounded-top" *ngIf="extraKeyMapping && initialLoad">
-    <div class="simulation-form" [ngClass]="!chartTab ? 'simulation-form-datatable' : 'ml-1'" *ngIf="extraParamFormName">
+    <div class="simulation-form" [ngClass]="!chartTab ? 'simulation-form-datatable' : 'ml-1'" *ngIf="extraParamFormName" style="overflow-y: hidden;">
         <app-common-form [formName]="extraParamFormName" (formConfig)="currentFormConfig = $event"
             (outputFormGroup)="outputFormListener($event)"></app-common-form>
     </div>

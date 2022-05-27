@@ -178,14 +178,14 @@ export class ChartDetailsComponent implements OnInit, OnChanges {
             const paramType = this.currentTab.meta['extraParamForm']['paramType'];
             const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : '';
             let extraParamsForChart = {};
-            if(value && value[0] && key && paramType) {
-              extraParamsForChart[key] = value?.[0]?.name === 'All' ? defaultParamValue : value.map(el => el[paramType]).join(",");
+            if (value && value[0] && value?.[0]?.name && key && paramType) {
+              if (value[0].name === 'All') {
+                extraParamsForChart = defaultParamValue;
+              } else {
+                extraParamsForChart[key] = value.map(el => el[paramType]).join(",");
+              }
             }
-            if (JSON.stringify(extraParamsForChart) !== JSON.stringify(this.extraParamsForChart)) {
-              this.extraParamsForChart = extraParamsForChart;
-              this.extraParamsForChartEvent.emit(this.extraParamsForChart);
-              this.getMetricData();
-            }  
+            this.extraParamsForChartEvent.emit(extraParamsForChart);
           }
         });
       }
