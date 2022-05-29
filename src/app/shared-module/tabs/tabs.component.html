@@ -33,7 +33,7 @@
     <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
 </div>
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [title]="title" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
         [datatableFilterParams] = "datatableFilterParams" [filterKeys]="filterKeys" [minHeight]="minHeight" [limit]="limit" 
         [darkBackground]="darkBackground" [externalParams]="externalParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
