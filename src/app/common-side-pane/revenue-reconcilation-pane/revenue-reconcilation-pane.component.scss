@@ -21,13 +21,16 @@
 
 .goal-pane1 {
     height: calc(100vh - 190px);
+    overflow-y: scroll;
  }
  
  .goal-pane2 {
      height: calc(100vh - 250px);
+     overflow-y: scroll;
  }
  
  .recon-pane {
     height: calc(100vh - 110px);
+    overflow-y: hidden;
  }
  

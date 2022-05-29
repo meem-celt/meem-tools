@@ -274,14 +274,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         // set url for brand in lead create/edit
         this.setUrlByOtherField(lookUp, value.id);
       }
-    } else if (typeof(value) === 'string' && value && this.fields?.metaData?.['subLookUp']?.['value'] && this.fields.metaData['subLookUp']['value'] === value
-      && !this.form.controls[this.fields.key].value && this.fields?.metaData?.['subLookUp']?.['fieldUrl']) {
-      const url = this.fields.metaData['subLookUp']['fieldUrl'];
-      this.service.getBaseURL(url).subscribe(result => {
-        if (result?.results?.[0]) {
-          this.setValue(result.results[0], false);
-        }
-      });
     } else {
       if (!this.fields.metaData['disableByDefault']) {
         this.fields.disabled = false;
