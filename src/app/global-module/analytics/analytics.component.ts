@@ -7,6 +7,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
 import { getTime, getDay } from 'date-fns';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { environment } from 'src/environments/environment';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
@@ -55,13 +56,15 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
         } else {
-          if (this.cacheResetInterval) {
-            clearInterval(this.cacheResetInterval);
-          }
-          this.cacheResetCheck();
-          this.cacheResetInterval = setInterval(() => {
+          if (environment.production) {
+            if (this.cacheResetInterval) {
+              clearInterval(this.cacheResetInterval);
+            }
             this.cacheResetCheck();
-          }, 3600000);
+            this.cacheResetInterval = setInterval(() => {
+              this.cacheResetCheck();
+            }, 3600000);
+          }
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
