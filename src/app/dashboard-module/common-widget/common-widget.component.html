@@ -1,8 +1,12 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div *ngIf="chartType != 'custom' && cardData.title" class="loadingAnim row options-row m-0 d-flex justify-content-between">
+    <div *ngIf="chartType != 'custom' && cardData.title" class="row options-row m-0 d-flex justify-content-between">
         <div>
             <span class="pw-color sbh-14">{{ cardData.title }}</span>
+        </div>
+        <div *ngIf="formName && !formBottom" class="flex-grow-1">
+            <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
+                [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>
         <div class="d-flex">
             <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="px-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
@@ -28,6 +32,12 @@
             </div>
         </div>
     </div>
+    <div *ngIf="formName && formBottom" class="row options-row m-0 d-flex">
+        <div class="flex-grow-1">
+            <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
+                [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
+        </div>
+    </div>
     <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
         <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
             <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
@@ -45,20 +55,20 @@
         <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
-            [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-scorecard-chart>
+            [filtersMixpanel]="filtersMixpanel"></dashboard-scorecard-chart>
         <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [cardData]="cardData" 
             (expandEmit)="expandEmit.emit(true)" (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
-            [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-line-bar-chart>
+            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
         <dashboard-donut-pie-chart *ngSwitchCase="['Donut', 'Pie'].includes(chartType)" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [type]="chartType" [params]="params" 
-            [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel"></dashboard-donut-pie-chart>
+            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-donut-pie-chart>
         <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
-            [paramsChanged]="paramsChanged" [globalFilterMixpanel]="globalFilterMixpanel" [searchValue]="searchValue"></dashboard-table-chart>
+            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue"></dashboard-table-chart>
         <dashboard-custom-chart *ngSwitchCase="chartType == 'Custom'" [cardData]="cardData" 
             (expandEmit)="expand()"></dashboard-custom-chart>
     </div>

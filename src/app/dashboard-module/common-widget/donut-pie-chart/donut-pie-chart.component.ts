@@ -19,7 +19,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
   @Input() type: string;
   @Input() params: any;
   @Input() paramsChanged: number;
-  @Input() globalFilterMixpanel: any;
+  @Input() filtersMixpanel: any;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -218,7 +218,7 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
+    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.filtersMixpanel);
   }
 
   ngOnDestroy(): void {

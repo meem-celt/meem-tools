@@ -34,12 +34,16 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     }
   };
   paramsChanged = 0;
-  globalFilterMixpanel = [];
+  filtersMixpanel = [];
   download = 0;
   searchSubject: Subject<string> = new Subject();
   searchSubscription: Subscription;
   searchInput = false;
   searchValue = '';
+  formName: string;
+  formBottom: boolean;
+  subFilter: any;
+  excludedFilters: string[] = [];
 
   constructor(private cdr: ChangeDetectorRef) { }
 
@@ -103,77 +107,138 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         delete this.params.report_parameters['order_by'];
       }
     }
+    this.formName = this.cardData?.sub_filter;
+    this.formBottom = this.cardData.chart_meta?.formBottom;
+    if (this.cardData.chart_meta?.excludedFilters) {
+      this.excludedFilters = this.cardData.chart_meta.excludedFilters;
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.globalFilterChanged) {
-      if (this.globalFilter && this.globalFilter.hasOwnProperty('time') && this.globalFilter.hasOwnProperty(this.globalFilter['time']['label'] + 'Range')) {
-        this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
-        this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
-        this.globalFilterMixpanel = [];
-        this.globalFilterMixpanel.push({ 'Time': this.globalFilter['time']['label'] });
-        let rangeParam = {};
-        rangeParam[this.globalFilter['time']['label'] + 'Range'] = this.globalFilter[this.globalFilter['time']['label'] + 'Range'];
-        this.globalFilterMixpanel.push(rangeParam);
-        this.params.report_parameters.dimension_filters = [];
-        if (this.cardData.chart_meta?.dimensionFilters) {
-          this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
-        }
-        let dimension_filter = {
-          'filters': []
-        };
-        Object.keys(this.globalFilter).forEach(key => {
-          if (key != 'time' && key != (this.globalFilter['time']['label'] + 'Range')) {
-            if (this.globalFilter[key] && this.globalFilter[key].length > 0) {
-              let dimensionParamValue = '';
-              let values = [];
-              this.globalFilter[key].forEach((value: any) => {
-                values.push(value.id);
-                dimensionParamValue += value.name + ',';
-              });
-              dimension_filter.filters.push({
-                'field': key.replace('__name', ''),
-                'include': true,
-                'operator_string': 'in',
-                'value': values
-              });
-              dimensionParamValue = dimensionParamValue.slice(0, -1);
-              let dimensionKey = key.replace('__name', '').split('__');
-              let dimensionParam = {};
-              dimensionParam[dimensionKey[dimensionKey.length - 1]] = dimensionParamValue;
-              this.globalFilterMixpanel.push(dimensionParam);
-            }
-          }
-        });
-        this.params.report_parameters.dimension_filters.push(dimension_filter);
-        if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
-          Object.assign(this.params.report_parameters, {
-            'order_by': [
-              {
-                'field_name': (this.cardData.chart_meta.order_by + '__sum'),
-                'sort_order': 'descending'
-              }
-            ]
-          });
-        } else if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
-          Object.assign(this.params.report_parameters, {
-            'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
-            'order_by': [
-              {
-                'field_name': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year')
-              }
-            ]
-          });
-        } else {
-          if (this.params.report_parameters['time_dimension']) {
-            delete this.params.report_parameters['time_dimension'];
-          }
-          if (this.params.report_parameters['order_by']) {
-            delete this.params.report_parameters['order_by'];
-          }
-        }
+    if (changes.globalFilterChanged && !(changes.globalFilterChanged.firstChange && this.formName)) {
+      if (this.globalFilter && this.globalFilter.hasOwnProperty('monthRange') || this.globalFilter.hasOwnProperty('yearRange')) {
+        this.setParams();
       }
       this.paramsChanged++;
+    }
+  }
+
+  applyFilter(event: any) {
+    this.subFilter = event;
+    this.setParams();
+  }
+
+  setParams() {
+    this.filtersMixpanel = [];
+    if (this.cardData.chart_meta?.timeKey) {
+      this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
+      this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
+      this.filtersMixpanel.push({ 'Time': this.globalFilter['time']['label'] });
+      let rangeParam = {};
+      rangeParam[this.globalFilter['time']['label'] + 'Range'] = this.globalFilter[this.globalFilter['time']['label'] + 'Range'];
+      this.filtersMixpanel.push(rangeParam);
+    }
+    this.params.report_parameters.dimension_filters = [];
+    if (this.cardData.chart_meta?.dimensionFilters) {
+      this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
+    }
+    let dimension_filter = {
+      'filters': []
+    };
+    Object.keys(this.globalFilter).forEach(key => {
+      if (key != 'time' && key != (this.globalFilter['time']['label'] + 'Range')) {
+        if (!this.excludedFilters.includes(key) && this.globalFilter[key].length > 0) {
+          let dimensionParamValue = '';
+          let values = [];
+          this.globalFilter[key].forEach((value: any) => {
+            values.push(value.id);
+            dimensionParamValue += value.name + ',';
+          });
+          dimension_filter.filters.push({
+            'field': key,
+            'include': true,
+            'operator_string': 'in',
+            'value': values
+          });
+          dimensionParamValue = dimensionParamValue.slice(0, -1);
+          let dimensionKey = key.split('__');
+          let dimensionParam = {};
+          dimensionParam[dimensionKey[dimensionKey.length - 1]] = dimensionParamValue;
+          this.filtersMixpanel.push(dimensionParam);
+        }
+      }
+    });
+    if (this.subFilter) {
+      Object.keys(this.subFilter).forEach(key => {
+        if (key == 'time') {
+          let timeKey = this.cardData.chart_meta.timeKey;
+          let value = '';
+          switch(this.subFilter[key]) {
+            case 'Upcoming':
+
+              break;
+            case 'Tomorrow':
+
+              break;
+            case 'Today':
+
+              break;
+            case 'Last Week':
+
+              break;
+          }
+          dimension_filter.filters.push({
+            'field': timeKey,
+            'include': true,
+            'operator_string': 'gte',
+            'value': value.split(',')[0]
+          });
+          dimension_filter.filters.push({
+            'field': timeKey,
+            'include': true,
+            'operator_string': 'lte',
+            'value': value.split(',')[1]
+          });
+        } else {
+          dimension_filter.filters.push({
+            'field': key,
+            'include': true,
+            'operator_string': '=',
+            'value': this.subFilter[key]
+          });
+        }
+        let dimensionKey = key.split('__');
+        let dimensionParam = {};
+        dimensionParam[dimensionKey[dimensionKey.length - 1]] = this.subFilter[key];
+        this.filtersMixpanel.push(dimensionParam);
+      });
+    }
+    this.params.report_parameters.dimension_filters.push(dimension_filter);
+    if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
+      Object.assign(this.params.report_parameters, {
+        'order_by': [
+          {
+            'field_name': (this.cardData.chart_meta.order_by + '__sum'),
+            'sort_order': 'descending'
+          }
+        ]
+      });
+    } else if (!this.cardData.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
+      Object.assign(this.params.report_parameters, {
+        'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
+        'order_by': [
+          {
+            'field_name': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year')
+          }
+        ]
+      });
+    } else {
+      if (this.params.report_parameters['time_dimension']) {
+        delete this.params.report_parameters['time_dimension'];
+      }
+      if (this.params.report_parameters['order_by']) {
+        delete this.params.report_parameters['order_by'];
+      }
     }
   }
 

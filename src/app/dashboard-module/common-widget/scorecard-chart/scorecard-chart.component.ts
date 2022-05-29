@@ -20,7 +20,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   @Input() type: string;
   @Input() params: any;
   @Input() paramsChanged: number;
-  @Input() globalFilterMixpanel: any;
+  @Input() filtersMixpanel: any;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
@@ -49,9 +49,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.cardData.chart_meta?.isPercentage) {
       this.isPercentage = true;
     }
-    if (this.cardData.chart_meta?.subText) {
-      this.subText = this.cardData.chart_meta.subText;
-    }
+    this.subText = this.cardData.chart_meta?.subText;
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -137,7 +135,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
-    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.globalFilterMixpanel);
+    this.mixpanelService.widgetUpdated(this.cardData.title, false, this.startTime, this.endTime, this.filtersMixpanel);
   }
 
   ngOnDestroy(): void {
