@@ -3,11 +3,11 @@
         <creatives-empty-state></creatives-empty-state>
     </div>
     <div *ngIf="files.length > 0" class="creatives-wizard-tabs-well">
-        <app-pane-tabs [tabs]="wizardTabs" [isValid]="isValid" (changeTab)="changeTab($event)" [reset]="hide"></app-pane-tabs>
+        <app-pane-tabs [tabs]="wizardTabs" [isValid]="isValid" [form]="true" [errorFree]="errorFree" (changeTab)="changeTab($event)" [reset]="hide"></app-pane-tabs>
         <div *ngIf="!hide" class="row h-100 m-0 pl-1">
             <div [ngSwitch]="activeTab['controlType']" style="overflow-y: auto;" class="col-6 h-100 py-2">
                 <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="activeTab['formGroup']" 
-                    [externalData]="externalData" [submit]="submit" (values)="saveData($event)"
+                    [externalData]="externalData" (errorFree)="errorFree = $event" [submit]="submit" (values)="saveData($event)"
                     (isFormValid)="setValidation($event, 'form')" (outputFormGroup)="outputFormListener($event)"
                     [acceptExternalData]="true" [showLoader]="!isDatatable"></app-common-form>
             </div>

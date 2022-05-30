@@ -88,6 +88,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           return;
         }else{
           this.errorFree.emit(true);
+          setTimeout(() => { this.errorFree.emit(false) }, 200);
         }
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);

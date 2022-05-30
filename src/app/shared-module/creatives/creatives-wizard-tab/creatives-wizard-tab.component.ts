@@ -31,7 +31,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   formValid = false;
   previewValid = false;
   isValid: Array<boolean> = [];
-
+  errorFree: boolean = false;
   constructor(private dataShare: DataShareService, private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges) {
