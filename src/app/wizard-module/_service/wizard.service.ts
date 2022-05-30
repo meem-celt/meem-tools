@@ -33,6 +33,9 @@ export class WizardService {
         this.duplicateData = duplicateData;
         this.wizardData = wizardData;
         this.createAnotherFunction = createAnotherFunction;
+        this.responseFromApi = null;
+        this.navigationId = null;
+        
         if (wizardData?.url) {
           this.dataShare.setLoaderState({ loading: true });
           let submitFormData: any;
