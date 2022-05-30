@@ -2,13 +2,13 @@
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
     <div class="input-group add-on" *ngIf="!fields.disabled" [ngClass]="horizontalOrientation ? 'horizontal' : ''">
         <input bsDaterangepicker [id]="fields.key" type="text" [placeholder]="fields.placeHolder" class="form-control"
-            [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'dark' : '', horizontalOrientation ? 'horizontal p-0' : '']"
-            [bsConfig]="bsConfig" (onHidden)="closeable(true)" readonly="true" [minDate]="minDate" [maxDate]="maxDate"
+            [ngClass]="{'input-focus-blue' : datepickerOpen, 'dark' : darkTheme, 'horizontal p-0': horizontalOrientation, 'error': form.get(fields.key).touched && form.get(fields.key)?.errors}"
+            [bsConfig]="bsConfig" (onHidden)="closeable(true)" (keypress)="$event.preventDefault()" readonly="true" [minDate]="minDate" [maxDate]="maxDate"
             (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)" #dp="bsDaterangepicker"
             #datePickerRange autocomplete="off" appFieldFocus/>
-        <div [ngClass]="[datepickerOpen ? 'input-focus-blue' : '', darkTheme ? 'dark' : '', horizontalOrientation ? 'horizontal' : '']" 
+        <div [ngClass]="{'input-focus-blue' : datepickerOpen, 'dark' : darkTheme, 'horizontal' : horizontalOrientation, 'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors, 'px-0' : horizontalOrientation}" 
             class="input-group-btn d-flex align-items-center">
-            <button type="button" class="btn btn-default" (click)="datePickerRange.click()" [ngClass]="horizontalOrientation ? 'px-0' : ''">
+            <button type="button" class="btn btn-default" (click)="datePickerRange.click()">
                 <span class="icon2-calendar icon-size-16" [ngClass]="darkTheme ? 'sg-color' : 'd-color'"></span>
             </button>
         </div>
