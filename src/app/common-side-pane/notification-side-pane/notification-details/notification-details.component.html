@@ -49,7 +49,7 @@
                 <div class="p-0 col-2">
                     <div class="d-flex flex-column align-items-end position-absolute action-button"
                         [style.visibility]="!showActionButton[i] ? 'hidden': 'visible'">
-                        <div class="icon2-add ic-12 cursor" *ngIf="!notification.isRead" tooltip="Mark as Read"
+                        <div class="icon2-check ic-16 cursor d-color" *ngIf="!notification.isRead" tooltip="Mark as Read"
                             placement="left" container="body"
                             (click)="markAsRead(notification);$event.preventDefault()"></div>
                     </div>
