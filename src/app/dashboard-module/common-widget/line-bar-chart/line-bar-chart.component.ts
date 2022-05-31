@@ -192,6 +192,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   lineSeries: any;
   barSeries: any;
   dataSubscription: Subscription;
+  decimalsFormat: number;
 
   // Mixpanel
   startTime: number;
@@ -206,6 +207,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
     this.colors = [...this.cardData.colors];
     if (this.cardData.chart_meta) {
@@ -378,7 +380,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         });
       });
       this.maxValue = Math.max.apply(null, allArray);
-      this.maxValue = NumberFormat.nFormatter(this.maxValue, 2, this.currencyFormat);
+      this.maxValue = NumberFormat.nFormatter(this.maxValue, this.decimalsFormat, this.currencyFormat);
       if (this.dimensionAxis) {
         this.totalLength = this.overallData.length;
       } else {
@@ -609,7 +611,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   formatValue(value: number) {
-    return Number(NumberFormat.nFormatter(value, 2, this.currencyFormat, this.maxValue.si));
+    return Number(NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si));
   }
 
   navigate(direction: string) {

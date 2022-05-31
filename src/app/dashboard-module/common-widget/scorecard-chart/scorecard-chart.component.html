@@ -5,8 +5,9 @@
     </div>
     <div class="footer-row m-0 l-color t-12 p-3 w-100 bdf-color">
         <span [ngClass]="showSubValue ? '' : 'op0'">
-            <span [ngClass]="showSubValue ? (subValue >= 0 ? 'success-color' : 'danger-color') : ''">
-                {{ showSubValue ? (subValue >= 0 ? '+' + subValue : subValue) : 0 }}%
+            <span *ngIf="showSubValue" [ngClass]="subValue >= 0 ? 'success-color' : 'danger-color'"
+                tooltip="{{ subValue | formatNumberCommas : {'type':'number'} }}" placement="top">
+                {{ (subValue >= 0 ? '+' : '') + (subValue | numberFormat) }}%
             </span> 
              from previous year
         </span>
