@@ -1,7 +1,6 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 import { toDate, addYears, differenceInMonths } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -12,7 +11,7 @@ import { Subscription } from 'rxjs';
   templateUrl: './scorecard-chart.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
+export class ScorecardChartComponent implements OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -38,12 +37,6 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     private preference: PrefrencesService, 
     private mixpanelService: MixpanelService,
     private cdr: ChangeDetectorRef) { }
-
-  ngOnInit(): void {
-    this.preference.getPreferences().subscribe(result => {
-      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
-    });
-  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.paramsChanged) {
