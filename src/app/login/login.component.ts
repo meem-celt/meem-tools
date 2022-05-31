@@ -355,5 +355,6 @@ export class LoginComponent implements OnInit {
 
   getClientBase() {
     this.client = this.startUpService.startupData;
+    this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
   }
 }
