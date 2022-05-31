@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, HostListener } from '@angular/core';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Router, NavigationEnd, NavigationStart } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -7,6 +7,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
 import { getTime, getDay } from 'date-fns';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { environment } from 'src/environments/environment';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
 declare var hotjar: any;
@@ -55,13 +56,15 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
         } else {
-          if (this.cacheResetInterval) {
-            clearInterval(this.cacheResetInterval);
-          }
-          this.cacheResetCheck();
-          this.cacheResetInterval = setInterval(() => {
+          if (environment.production) {
+            if (this.cacheResetInterval) {
+              clearInterval(this.cacheResetInterval);
+            }
             this.cacheResetCheck();
-          }, 3600000);
+            this.cacheResetInterval = setInterval(() => {
+              this.cacheResetCheck();
+            }, 3600000);
+          }
           if (this.initialLoad) {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
@@ -78,36 +81,46 @@ export class AnalyticsComponent {
           }
           userpilotInitiatorSDK.reload();
         }
+        let url = this.router.url;
+        let title = url;
+        if (!title.includes('dashboard')) {
+          if (title.split('/').length == 4) {
+            let titleArray = title.split('/');
+            titleArray.pop();
+            title = titleArray.join('/');
+          }
+          this.pageLoadedEvent(title);
+        }
       }
     });
-
+    
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if (result['title']) {
-        this.pageLoadedEvent(result['title']);
-      } else if (result['name']) {
-        this.pageLoadedEvent(result['name']);
-      } else if (result['data']) {
-        let url = this.router.url;
-        if (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail')) {
-          let name = '';
-  
-          if (url.includes('leadDetail')) {
-            name = 'Lead';
-          } else if (url.includes('lineItemDetail')) {
-            name = 'LineItem';
-          } else {
-            name = 'Goal';
-          }
-
-          let obj = {
-            'Entity': name,
-            'ID': result['id'],
-            'Name': result['data']['name'],
-            'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
-          };
-          this.pageLoadedEvent(name + 'Detail');
-          this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
+      let url = this.router.url;
+      let title = url;
+      if (title.includes('dashboard')) {
+        if (result['title']) {
+          title = result['title'];
+        } else {
+          title = 'dashboard';
         }
+        this.pageLoadedEvent(title);
+      }
+      if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
+        let name = '';
+        if (url.includes('leadDetail')) {
+          name = 'Lead';
+        } else if (url.includes('lineItemDetail')) {
+          name = 'LineItem';
+        } else {
+          name = 'Goal';
+        }
+        let obj = {
+          'Entity': name,
+          'ID': result['id'],
+          'Name': result['data']['name'],
+          'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
+        };
+        this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
       }
     });
   }
@@ -127,15 +140,12 @@ export class AnalyticsComponent {
       timeSpentOnPageStart1: this.timeSpentOnPageStart1,
       timeSpentOnPageStart2: this.timeSpentOnPageStart2
     };
-
     sessionStorage.setItem('mixpanelAnalytics', JSON.stringify(obj));
   }
 
   getSessionData() {
     if (sessionStorage.getItem('mixpanelAnalytics')) {
-      let obj;
-      obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
-  
+      let obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
       this.previousPage = obj.previousPage;
       this.currentPage = obj.currentPage;
       this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
@@ -209,5 +219,10 @@ export class AnalyticsComponent {
         this.pageConfig.getPageComponentActions().subscribe();
       }
     });
+  }
+  
+  @HostListener("window:beforeunload", ["$event"])
+  applicationClose(event: any) {
+    this.pageLoadedEvent('/');
   }
 }
