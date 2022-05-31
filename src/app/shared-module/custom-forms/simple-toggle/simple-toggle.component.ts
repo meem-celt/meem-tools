@@ -10,6 +10,7 @@ export class SimpleToggleComponent {
   @Input() onText: string;
   @Input() on: boolean;
   @Input() className: string;
+  @Input() small: Boolean = false;
   @Output() toggled: EventEmitter<boolean> = new EventEmitter();
 
   constructor() { }
