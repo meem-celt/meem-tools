@@ -20,10 +20,10 @@
                     <div *ngSwitchCase="'targetingComponent'">
                         <span *ngIf="multiAdserver">Multi Adserver bulk edit is not available</span>
                         <span *ngIf="fixed">This type of goal does not have targeting</span>
-                        <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit"
+                        <!-- <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit"
                             (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset"
                             [presetShowDropDown]="true" [targetingType]="targetingType"
-                            [insideWizard]="'true'" (formLoad)="setValidation($event)"></app-targeting>
+                            [insideWizard]="'true'" (formLoad)="setValidation($event)"></app-targeting> -->
                     </div>
                 </div>
     

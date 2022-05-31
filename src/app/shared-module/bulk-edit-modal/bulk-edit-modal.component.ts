@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, AfterViewInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -10,7 +10,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './bulk-edit-modal.component.html',
   styleUrls: ['./bulk-edit-modal.component.scss']
 })
-export class BulkEditModalComponent implements OnInit, AfterViewInit {
+export class BulkEditModalComponent implements OnInit {
   @Input() selectedRows = [];
   @Input() bulkEditConfig: any = {};
   tabs = [];
@@ -42,9 +42,6 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
 
   ngOnInit(): void {
     this.getTabs();
-  }
-
-  ngAfterViewInit(): void {
     const ids = this.getIds(this.selectedRows);
     this.datatableFilterParams[this.bulkEditConfig?.idField + '__in'] = ids.toString();
     this.checkAdserver();
@@ -57,7 +54,6 @@ export class BulkEditModalComponent implements OnInit, AfterViewInit {
         this.tabs = result[0].tab;
         this.activeTab = this.tabs[this.activeTabIndex];
         this.loaded = true;
-        this.checkAdserver();
       }
     });
   }
