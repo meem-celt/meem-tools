@@ -30,6 +30,7 @@ export class WizardComponent implements OnInit {
   activeTabIndex = 0;
   changeTabIndex = 0;
   submit = 0;
+  submitWithoutErrorField = 0;
   update = 0;
   sessionStorageUpdate = 0;
   tabConfig: any;
@@ -176,7 +177,11 @@ export class WizardComponent implements OnInit {
     setTimeout(() => { this.disableButton = false }, 2000);
     this.isProcessing = true;
     this.changeTabIndex = index;
-    this.submit++;
+    if(this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
+      this.submitWithoutErrorField++;
+    } else {
+      this.submit++;
+    }
   }
 
   closeModal() {

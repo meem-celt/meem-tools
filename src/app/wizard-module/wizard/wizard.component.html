@@ -32,13 +32,15 @@
                         <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden" [style.height]="'calc(100% - 112px)'" 
                             [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}">
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
-                                [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit" 
+                                [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit"
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
                                 (isFormValid)="setValidation($event)" (valueUpdated)="changeTab()"
-                                (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"></wizard-basic-details>
+                                (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"
+                                [submitWithoutErrorField]="submitWithoutErrorField"></wizard-basic-details>
                             <wizard-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)"
                                 [duplicateData]="duplicateData" [submit]="submit" [formName]="activeTab.formGroup" [id]="id"
-                                [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"></wizard-rate-details>
+                                [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"
+                                [submitWithoutErrorField]="submitWithoutErrorField"></wizard-rate-details>
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
                                 [submit]="submit" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
                                 [id]="id" [tabMeta]="activeTab.meta" (valueUpdated)="changeTab()"

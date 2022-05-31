@@ -14,7 +14,7 @@
                     [acceptExternalData]="true" [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
                     (processedValues)="saveProcessedData($event)" (values)="submitForm($event)" 
                     (isFormValid)="isFormValid.emit($event)" (outputFormGroup)="outputFormGroup($event)"
-                    (formConfig)="formConfig($event)"></app-common-form>
+                    (formConfig)="formConfig($event)" [submitWithoutErrorField]="submitWithoutErrorField"></app-common-form>
             </div>
         </div>
         <div class="col-9 rate-card-wrapper">
