@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
 import { differenceInDays } from 'date-fns';
-import { environment } from 'src/environments/environment';
+declare var mixpanelToken: string;
+
 
 @Injectable({
   providedIn: 'root'
@@ -15,11 +16,15 @@ export class MixpanelService {
   tabName: string;
   tabExpand: boolean;
   dataTableFilter: string;
+  mixpanelEnabled = false;
 
   constructor() { }
 
   initializeMixPanel() {
-    mixpanel.init(environment.mixpanelToken);
+    if (mixpanelToken) {
+      this.mixpanelEnabled = true;
+      mixpanel.init(mixpanelToken);
+    }
   }
 
   addSuperProperties() {
@@ -290,6 +295,8 @@ export class MixpanelService {
 
   /***************** MIXPANEL TRACK **************/
   track(name: string, obj: {}) {
-    mixpanel.track(name, { ...this.superProperties, ...obj });
+    if (this.mixpanelEnabled) {
+      mixpanel.track(name, { ...this.superProperties, ...obj });
+    }
   }
 }
