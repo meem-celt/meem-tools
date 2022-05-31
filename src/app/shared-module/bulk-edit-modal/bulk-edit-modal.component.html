@@ -11,8 +11,8 @@
             <div class="col-3 p-0 h-100 border-right">
                 <app-pane-tabs [tabs]="tabs" (changeTab)="handleTabChange($event)"></app-pane-tabs>
     
-                <div [ngSwitch]="activeTab['controlType']" [style.height]="'calc(100% - 120px)'"
-                    class="overflow-x-hidden w-100 pt-3 pb-2">
+                <div [ngSwitch]="activeTab['controlType']" [style.height]="'calc(100% - 119px)'"
+                    class="overflow-x-hidden w-100 pt-3 pb-2 px-3">
                     <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="formGroup"
                         [showLoader]="false" [submit]="submit" [reset]="reset" (formConfig)="getFormConfig($event)"
                         (isFormValid)="setValidation($event)" (processedValues)="saveProcessedData($event)">
