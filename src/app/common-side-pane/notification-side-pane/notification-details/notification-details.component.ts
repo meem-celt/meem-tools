@@ -138,7 +138,9 @@ export class NotificationDetailsComponent implements OnInit {
   navigateToDetailPage(notification) {
     if (notification?.contentData?.type && notification?.contentData?.id && this.clickThroughUrlConfigs[notification.contentData.type]
       && notification?.contentData?.id && !isNaN(Number(notification.contentData.id))) {
-      this.router.navigate([]).then(result => { window.open(this.clickThroughUrlConfigs[notification.contentData.type] + notification.contentData.id, '_blank') });;
+        return this.clickThroughUrlConfigs[notification.contentData.type] + notification.contentData.id;
+    } else {
+      return 'javascript:;'
     }
   }
 

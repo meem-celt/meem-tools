@@ -35,7 +35,7 @@
                         notification.name | slice: 0:1 }}</span>
                 </div>
                 <div class="col-8 ml-3 mr-0 p-0">
-                    <div class="d-flex flex-column cursor" (click)="navigateToDetailPage(notification)">
+                    <a class="d-flex flex-column cursor" href="{{ navigateToDetailPage(notification) }}">
                         <div class="sbh-14 fw-400 d-color text-wrap">{{ notification.message }}</div>
                         <div class="sbh-12 fw-400 d-color op-5" *ngIf="notification.contentData">
                             <span *ngIf="notification.contentData.type" class="text-uppercase">{{
@@ -44,7 +44,7 @@
                                 }}</span>
                             <span *ngIf="notification.contentData.name">| {{ notification.contentData.name }}</span>
                         </div>
-                    </div>
+                    </a>
                 </div>
                 <div class="p-0 col-2">
                     <div class="d-flex flex-column align-items-end position-absolute action-button"
