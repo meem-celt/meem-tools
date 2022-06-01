@@ -45,6 +45,25 @@ label {
     }
 }
 
+.input-group-append {
+    padding: 10px 5px;
+    background-color: transparent;
+    border: solid 1px $slate-gray;
+    border-left: unset;
+    border-bottom-right-radius: 6px;
+    border-top-right-radius: 6px;
+}
+
+.form-control:focus ~ .input-group-append {
+  border: solid 2px $primary-blue;
+  border-left: unset;
+}
+
+
+.password-append {
+    border-right: unset;
+}
+
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
