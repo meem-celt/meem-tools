@@ -23,47 +23,50 @@ export class NotificationDetailsComponent implements OnInit {
   }
   notificationsData = [
     {
-      "name": "Akhil",
-      "message": "Nadia Khan has pushed Goal 1231",
-      "modified_date": "2022-04-29T11:12:51.239212Z",
-      "contentData": {
-        "type": "goal",
-        "id": 8831,
-        "name": "goal_1",
-      },
-      "isRead": false,
-      "comment": "hi how are you ?",
-      "logo": ""
-    },
-    {
-      "name": "Abhishek",
-      "message": "Abhishek has pushed Goal 1231",
-      "modified_date": "2022-04-29T11:12:51.239212Z",
-      "contentData": {
-        "type": "lead",
+      "id": "12321",
+      "created_date": "2022-04-29T11:12:51.239212Z",
+      "message": "Nadia Khan has pushed Frooti_Nov_Sep",
+      "content_type": {
+        "model": "goal",
         "id": 8830,
-        "name": "lead_1",
+        "app_label": "Frooti_Nov_Sep",
       },
-      "isRead": true,
-      "comment": "hi how are you ?",
-      "logo": ""
+      "is_read": false,
+      "html_message": "html",
+      "message3": "hi how are you ?",
+      "content_object": { "name": "Frooti_Nov_Sep", "id": "8830" },
+      "notification_type": ""
     },
     {
-      "name": "Sachin",
+      "id": "12322",
+      "created_date": "2022-04-29T11:12:51.239212Z",
       "message": "Sachin has pushed Goal 1231",
-      "modified_date": "2022-04-29T11:12:51.239212Z",
-      "contentData": {
-        "type": "goal",
+      "content_type": {
+        "model": "goal",
         "id": 8829,
-        "name": "goal_1",
+        "app_label": "Goal 1231",
       },
-      "isRead": false,
-      "comment": "hi how are you ?",
-      "logo": ""
+      "is_read": false,
+      "html_message": "html",
+      "message3": "This is a comment",
+      "content_object": { "name": "Goal 1231", "id": "8829" },
+      "notification_type": ""
+    },
+    {
+      "id": "12321",
+      "created_date": "2022-04-29T11:12:51.239212Z",
+      "message": "Ravi Menon mentioned you in comment",
+      "content_type": {
+        "model": "lead",
+        "id": 8831,
+        "app_label": "lead_1",
+      },
+      "is_read": false,
+      "html_message": "html",
+      "message3": "Team what is update on this lead?",
+      "content_object": { "name": "lead_1", "id": "8828" },
+      "notification_type": ""
     }
-
-
-
   ];
   constructor(private dataShare: DataShareService,
     private router: Router) { }
@@ -94,7 +97,7 @@ export class NotificationDetailsComponent implements OnInit {
         this.notificationsData.push(x)
       }
       this.notificationsData.forEach((notification, index) => {
-        notification['background_color'] = notification?.logo ? '' : this.dataShare.getRandomColor();
+        notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
         this.showActionButton[index] = false;
       });
     }

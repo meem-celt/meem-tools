@@ -37,12 +37,12 @@
                 <div class="col-8 ml-3 mr-0 p-0">
                     <a class="d-flex flex-column cursor" href="{{ navigateToDetailPage(notification) }}">
                         <div class="sbh-14 fw-400 d-color text-wrap">{{ notification.message }}</div>
-                        <div class="sbh-12 fw-400 d-color op-5" *ngIf="notification.contentData">
-                            <span *ngIf="notification.contentData.type" class="text-uppercase">{{
-                                notification.contentData.type }}</span>
-                            <span *ngIf="notification.contentData.id" class="mx-1">| {{ notification.contentData.id
+                        <div class="sbh-12 fw-400 d-color op-5" *ngIf="notification.content_type && notification.content_object">
+                            <span *ngIf="notification.content_type.model" class="text-uppercase">{{
+                                notification.content_type.model }}</span>
+                            <span *ngIf="notification.content_object.id" class="mx-1">| {{ notification.content_object.id
                                 }}</span>
-                            <span *ngIf="notification.contentData.name">| {{ notification.contentData.name }}</span>
+                            <span *ngIf="notification.content_object.name">| {{ notification.content_object.name }}</span>
                         </div>
                     </a>
                 </div>
@@ -56,14 +56,14 @@
                     <div class="d-flex flex-column align-items-end"
                         [style.visibility]="showActionButton[i] ? 'hidden': 'visible'">
                         <span [ngClass]="notification.isRead ? '': 'badge-round'"></span>
-                        <div *ngIf="notification.modified_date" class="sbh-12 fw-400 sg-color text-nowrap mt-3">{{
-                            notification.modified_date | formatTimeDifference }}</div>
+                        <div *ngIf="notification.created_date" class="sbh-12 fw-400 sg-color text-nowrap mt-3">{{
+                            notification.created_date | formatTimeDifference }}</div>
                     </div>
                 </div>
             </div>
-            <div *ngIf="notification.comment" class="mt-2 p-0 section col-8">
+            <div *ngIf="notification.message3" class="mt-2 p-0 section col-8">
                 <div class="comment p-2 sbh-10 fw-400 text-wrap mx-3 rounded">
-                    {{ notification.comment }}
+                    {{ notification.message3 }}
                 </div>
             </div>
         </div>
