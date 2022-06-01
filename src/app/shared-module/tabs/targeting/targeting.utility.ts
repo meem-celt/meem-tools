@@ -451,11 +451,10 @@ export class TargetingUtlity {
                                     if (formWizard) {
                                         values.push(val);
                                     } else {
-                                        if (val.hasOwnProperty('location')) {
-                                            values.push(val['location']);
-                                        }
+                                        values.push(val?.location?.id || val?.id);
                                     }
                                 });
+                                submissionData['targetingJSON'][preset.code][key] = values;
                             }
                         } else {
                             if (currentForm.value[key] && preset.form__name != 'contentTargeting') {
