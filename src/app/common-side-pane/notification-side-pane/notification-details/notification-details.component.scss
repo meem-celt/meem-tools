@@ -1,7 +1,7 @@
 @import 'voiro-color';
 
 .material-text-field {
-    border : 1px solid #D2D5E0 !important;
+    border: 1px solid #D2D5E0 !important;
     border-left: none !important;
     border-top-right-radius: 6px !important;
     border-bottom-right-radius: 6px !important;
@@ -17,7 +17,7 @@
 
 .search {
     height: 36px;
-    border : 1px solid #D2D5E0 !important;
+    border: 1px solid #D2D5E0 !important;
     border-right: none !important;
     border-top-left-radius: 6px !important;
     border-bottom-left-radius: 6px !important;
@@ -28,6 +28,7 @@
     max-width: 40px;
     min-height: 40px;
     max-height: 40px;
+    border: 1px solid #D2D5E0;
 }
 
 .badge-round {
@@ -41,12 +42,12 @@
 }
 
 .comment {
-    border : 1px solid #D2D5E0 !important;
-    color : $wizard-summary-pane-bg-color;
+    border: 1px solid #D2D5E0 !important;
+    color: $wizard-summary-pane-bg-color;
 }
 
 .notifications-scroll {
-    height:calc(100vh - 175px);
+    height: calc(100vh - 175px);
     overflow-y: scroll;
 }
 

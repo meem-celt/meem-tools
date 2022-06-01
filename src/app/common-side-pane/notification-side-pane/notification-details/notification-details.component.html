@@ -30,9 +30,8 @@
                     <img class="oval rounded-circle" [src]="notification.logo"
                         *ngIf="notification.logo && notification.logo !== ''">
                     <span
-                        class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
-                        [style.background-color]="notification.background_color" *ngIf="notification.content_type.model">
-                        <span [innerHTML]="notification.content_type.model | iconHtml : 'ic-14 d-color'" ></span>
+                        class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center" *ngIf="notification.content_type.model">
+                        <span [innerHTML]="notification.content_type.model | iconHtml : 'ic-18 d-color'" ></span>
                     </span>
                 </div>
                 <div class="col-8 ml-3 mr-0 p-0">
