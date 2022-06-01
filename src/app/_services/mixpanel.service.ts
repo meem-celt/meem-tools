@@ -3,7 +3,6 @@ import mixpanel from 'mixpanel-browser';
 import { differenceInDays } from 'date-fns';
 import { environment } from 'src/environments/environment';
 
-
 @Injectable({
   providedIn: 'root'
 })
@@ -16,7 +15,6 @@ export class MixpanelService {
   tabName: string;
   tabExpand: boolean;
   dataTableFilter: string;
-  mixpanelEnabled = false;
 
   constructor() { }
 
