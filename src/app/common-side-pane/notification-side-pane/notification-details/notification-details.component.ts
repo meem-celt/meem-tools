@@ -139,9 +139,9 @@ export class NotificationDetailsComponent implements OnInit {
   }
 
   navigateToDetailPage(notification) {
-    if (notification?.contentData?.type && notification?.contentData?.id && this.clickThroughUrlConfigs[notification.contentData.type]
-      && notification?.contentData?.id && !isNaN(Number(notification.contentData.id))) {
-        return this.clickThroughUrlConfigs[notification.contentData.type] + notification.contentData.id;
+    if (notification?.content_type?.model && notification?.content_object?.id && this.clickThroughUrlConfigs[notification.content_type.model]
+      && notification?.content_object?.id && !isNaN(Number(notification.content_object.id))) {
+        return this.clickThroughUrlConfigs[notification.content_type.model] + notification.content_object.id;
     } else {
       return 'javascript:;'
     }
