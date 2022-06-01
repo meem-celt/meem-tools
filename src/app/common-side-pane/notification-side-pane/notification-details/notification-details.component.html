@@ -5,7 +5,8 @@
             <input class="material-text-field" type="text" placeholder="Search for leads, line items, goals, campaigns"
                 (keyup)="onKeyUp($event)">
         </div>
-        <div class="ml-3 pb-color sbh-12 cursor" (click)="markAsRead()">Mark all as read</div>
+        <div class="ml-3 pb-color sbh-12 cursor" (click)="markAsRead()"
+            [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
     </div>
 </div>
 <div *ngIf="!notificationDetailDataFetch && scrollLoader"
@@ -15,7 +16,7 @@
 </div>
 <div class="mt-3" *ngIf="notificationDetailDataFetch">
     <div *ngIf="notificationsData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
-        Notifications To Be Displayed</div>
+        Notification To Be Displayed</div>
     <div *ngIf="getFilterCount(notificationsData | filter:searchText) === 0 && searchText.length > 0">
         <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
         </div>
@@ -30,27 +31,31 @@
                     <img class="oval rounded-circle" [src]="notification.logo"
                         *ngIf="notification.logo && notification.logo !== ''">
                     <span
-                        class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center" *ngIf="notification.content_type.model">
-                        <span [innerHTML]="notification.content_type.model | iconHtml : 'ic-18 d-color'" ></span>
+                        class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
+                        *ngIf="notification.content_type.model">
+                        <span [innerHTML]="notification.content_type.model | iconHtml : 'ic-18 d-color'"></span>
                     </span>
                 </div>
                 <div class="col-8 ml-3 mr-0 p-0">
                     <a class="d-flex flex-column cursor" href="{{ navigateToDetailPage(notification) }}">
                         <div class="sbh-14 fw-400 d-color text-wrap">{{ notification.message }}</div>
-                        <div class="sbh-12 fw-400 d-color op-5" *ngIf="notification.content_type && notification.content_object">
+                        <div class="sbh-12 fw-400 d-color op-5"
+                            *ngIf="notification.content_type && notification.content_object">
                             <span *ngIf="notification.content_type.model" class="text-uppercase">{{
                                 notification.content_type.model }}</span>
-                            <span *ngIf="notification.content_object.id" class="mx-1">| {{ notification.content_object.id
+                            <span *ngIf="notification.content_object.id" class="mx-1">| {{
+                                notification.content_object.id
                                 }}</span>
-                            <span *ngIf="notification.content_object.name">| {{ notification.content_object.name }}</span>
+                            <span *ngIf="notification.content_object.name">| {{ notification.content_object.name
+                                }}</span>
                         </div>
                     </a>
                 </div>
                 <div class="p-0 col-2">
                     <div class="d-flex flex-column align-items-end position-absolute action-button"
                         [style.visibility]="!showActionButton[i] ? 'hidden': 'visible'">
-                        <div class="icon2-check ic-16 cursor d-color" *ngIf="!notification.isRead" tooltip="Mark as Read"
-                            placement="left" container="body"
+                        <div class="icon2-check ic-16 cursor d-color" *ngIf="!notification.isRead"
+                            tooltip="Mark as Read" placement="left" container="body"
                             (click)="markAsRead(notification);$event.preventDefault()"></div>
                     </div>
                     <div class="d-flex flex-column align-items-end"

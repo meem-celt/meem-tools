@@ -38,7 +38,7 @@ export class NotificationSidePaneComponent implements OnInit {
           this.count = (new Array(this.tabs.length).fill(0));
         }
         this.clickThroughUrlConfigs = res[0].meta?.['clickThroughUrl'] ? res[0].meta['clickThroughUrl'] : {};
-        this.count = [3, 7, 68, 9, 8, 9]
+        this.count = [];
       }
     });
   }
