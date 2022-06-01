@@ -1,9 +1,9 @@
 @font-face {
   font-family: 'icomoon';
   src:
-    url('./assets/fonts/icomoon-3/icomoon.ttf?dyzpe') format('truetype'),
-    url('./assets/fonts/icomoon-3/icomoon.woff?dyzpe') format('woff'),
-    url('./assets/fonts/icomoon-3/icomoon.svg?dyzpe#icomoon') format('svg');
+    url('fonts/icomoon.ttf?3zub0m') format('truetype'),
+    url('fonts/icomoon.woff?3zub0m') format('woff'),
+    url('fonts/icomoon.svg?3zub0m#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -24,6 +24,9 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon3-bell:before {
+  content: "\e903";
+}
 .icon3-bar-graph:before {
   content: "\e900";
   color: #fff;
