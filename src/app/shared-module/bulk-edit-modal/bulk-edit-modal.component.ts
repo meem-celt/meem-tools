@@ -87,7 +87,7 @@ export class BulkEditModalComponent implements OnInit {
     const observableArray = [];
     this.selectedRows.forEach(row => {
       const rowData = this.appendValues(data, row);
-      observableArray.push(this.api.patchFormDataBaseURL(this.formConfig.url, row[this.bulkEditConfig?.idField], rowData))
+      observableArray.push(this.api.patchFormDataBaseURL(this.formConfig.url, row['id'], rowData))
     })
 
     forkJoin(observableArray).subscribe(res => {
@@ -167,8 +167,7 @@ export class BulkEditModalComponent implements OnInit {
   }
 
   getIds(array: any[]) {
-    const id = this.bulkEditConfig.idField;
-    return array.map(el => el[id]);
+    return array.map(el => el['id']);
   }
 
   handleTabChange(tab: number) {
@@ -185,7 +184,7 @@ export class BulkEditModalComponent implements OnInit {
   }
 
   ngOnDestroy() {
-    this.modalService.hide(15);
+    this.modalService.hide(12);
     this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: '0' });
   }
 }

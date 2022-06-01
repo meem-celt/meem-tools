@@ -7,7 +7,7 @@
             </button>
         </div>
     
-        <div class="row bulk-edit-body m-0">
+        <div class="row m-0 overflow-y-hidden" style="height: calc(100% - 65px)">
             <div class="col-3 p-0 h-100 border-right">
                 <app-pane-tabs [tabs]="tabs" (changeTab)="handleTabChange($event)"></app-pane-tabs>
     
@@ -40,7 +40,7 @@
                     <h6 class="position-absolute">
                         {{ selectedRows.length + ' ' + bulkEditConfig.entityName + (selectedRows.length > 1 ? 's' : '') + ' Selected' }}
                     </h6>
-                    <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false"
+                    <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false" [minHeight]="'250px'"
                         [defaultSelectAll]="defaultSelectAll" [datatableFilterParams]="datatableFilterParams"
                         [tableUniqueId]="tableUniqueId" (selectedRows)="onRowSelection($event)" [limit]="7">
                     </app-tabs>
