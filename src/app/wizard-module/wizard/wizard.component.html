@@ -43,7 +43,7 @@
                             <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
                                 [submit]="submit" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
                                 [id]="id" [tabMeta]="activeTab.meta" (valueUpdated)="changeTab()"
-                                [targetingType]="targetingType"></wizard-targeting>
+                                [targetingType]="targetingType" [submitWithoutErrorField]="submitWithoutErrorField"></wizard-targeting>
                         </div>
                         <div class="footer row m-0">
                             <button *ngIf="activeTabIndex != 0" (click)="handleTabChanged(activeTabIndex - 1)" class="btn wizard-btn prev-btn">

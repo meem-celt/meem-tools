@@ -31,6 +31,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() insideWizard: boolean;
   @Input() presetShowDropDown = false;
   @Input() submitTrigger;
+  @Input() submitWithoutErrorField;
   @Input() targetingType;
   @Input() adServer;
   @Input() loaderPosition: number = 50;
@@ -155,10 +156,19 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
         this.getSubmissionData();
     }
+
+    if (changes.submitWithoutErrorField && !changes.submitWithoutErrorField.firstChange 
+      && changes.submitWithoutErrorField.currentValue !== changes.submitWithoutErrorField.previousValue) {
+        this.getSubmissionData(true);
+    }
   }
 
-  getSubmissionData() {
-    this.checkForErrors();
+  getSubmissionData(doNoValidation: boolean = false) {
+    if(doNoValidation) {
+      this.fieldError = false;
+    } else {
+      this.checkForErrors();
+    }
     if (!this.fieldError) {
       switch (this.targetingType || this.preset) {
         case 'goal':
