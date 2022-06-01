@@ -68,6 +68,11 @@ export class TopHeaderComponent implements OnInit {
       this.reportsNotification(value);
       this.isNotificationRead();
     });
+
+    this.notificationShare.getOverallNotifications().subscribe(value => {
+       console.log(value)
+    });
+    
     this.isNotificationRead();
     this.route.queryParams.subscribe(params => {
       if (params['notificationType'] && params['notificationId'] && params['objId']) {
