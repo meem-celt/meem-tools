@@ -38,7 +38,7 @@ export class NotificationDetailsComponent implements OnInit {
 
     if (changes && changes.isShowUnread && changes.isShowUnread.currentValue !== undefined) {
       this.params['isShowUnread'] = changes.isShowUnread.currentValue;
-        this.reloadNotificationsData();
+      this.reloadNotificationsData();
     }
   }
 

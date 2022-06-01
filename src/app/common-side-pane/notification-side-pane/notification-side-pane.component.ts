@@ -16,7 +16,7 @@ export class NotificationSidePaneComponent implements OnInit {
   ui_element = DatatableConfig.NOTIFICATIONSPANE;
   currentTab;
   clickThroughUrlConfigs = {};
-  isShowUnread = false;
+  isShowUnread = true;
   constructor(private service: ApiService) {
   }
 
