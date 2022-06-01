@@ -12,6 +12,6 @@ export class BulkEditBtnComponent {
   constructor(private formUtilService: FormUtilService) { }
 
   openBulkEditModal() {
-    this.formUtilService.setCreateEntityForm(this.bulkEditConfig, true, {}, { selectedRows: this.selectedRows });
+    this.formUtilService.setCreateEntityForm({ type: 'bulkEditModal', ...this.bulkEditConfig }, true, {}, { selectedRows: this.selectedRows });
   }
 }
