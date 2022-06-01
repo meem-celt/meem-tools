@@ -1,6 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { BulkEditModalComponent } from '../../bulk-edit-modal/bulk-edit-modal.component';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'bulk-edit-btn',
@@ -10,12 +9,9 @@ export class BulkEditBtnComponent {
   @Input() selectedRows: any[] = [];
   @Input() bulkEditConfig: any = {};
 
-  constructor(private modalService: BsModalService) { }
+  constructor(private formUtilService: FormUtilService) { }
 
   openBulkEditModal() {
-    this.modalService.show(BulkEditModalComponent, {
-      id: 15, class: 'modal-dialog-centered modal-md bulk-edit-modal-width',
-      ignoreBackdropClick: true, keyboard: false, initialState: {selectedRows: this.selectedRows, bulkEditConfig: this.bulkEditConfig }
-    });
+    this.formUtilService.setCreateEntityForm(this.bulkEditConfig, true, {}, { selectedRows: this.selectedRows });
   }
 }

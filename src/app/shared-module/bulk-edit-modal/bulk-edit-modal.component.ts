@@ -43,7 +43,7 @@ export class BulkEditModalComponent implements OnInit {
   ngOnInit(): void {
     this.getTabs();
     const ids = this.getIds(this.selectedRows);
-    this.datatableFilterParams[this.bulkEditConfig?.idField + '__in'] = ids.toString();
+    this.datatableFilterParams['id__in'] = ids.toString();
     this.checkAdserver();
   }
 
