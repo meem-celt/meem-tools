@@ -526,9 +526,8 @@ export class TabsComponent implements AfterViewInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name", "partner_id"],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "dfp_revenue"],
             "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
               "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
             },
             "meta_in_response": "True"
@@ -562,10 +561,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name"],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
-            "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
-            },
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "dfp_revenue"],
             "meta_in_response": "True"
           }
         }

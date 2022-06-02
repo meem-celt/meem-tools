@@ -231,7 +231,7 @@ export class RevenueDrillDownComponent implements OnInit {
             "end_date": params['date__range'].split(',')[1]
           },
           "metrics": [
-            "revenue"
+            "dfp_revenue"
           ]
         }
       }
@@ -268,7 +268,7 @@ export class RevenueDrillDownComponent implements OnInit {
       })
 
       this.service.getProgrammaticDeliveryDataMetrics(submissionParamsForPipeline, newParams).subscribe(res => {
-        this.pipelineData = res.length > 0 && res[0]['revenue__sum'] ? (res[0]['revenue__sum']).toString() : '0';
+        this.pipelineData = res.length > 0 && res[0]['dfp_revenue__sum'] ? (res[0]['dfp_revenue__sum']).toString() : '0';
       })
     }
   }

@@ -545,7 +545,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             "format_currency_configs": [
               {
                 "headers": [
-                  "revenue__sum", "ecpm"
+                  "dfp_revenue__sum", "ecpm"
                 ],
                 "decimal_places": 2,
                 "append_space_bw_alias": true,
@@ -553,7 +553,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               },
               {
                 "headers": [
-                  "ecpm_in_dollars", "impressions__sum", "inventory__sum", "revenue_in_dollars__sum"
+                  "ecpm_in_dollars", "impressions__sum", "revenue_in_dollars__sum"
                 ],
                 "decimal_places": 2,
                 "locale": "en_US.utf8",
@@ -563,11 +563,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             ],
             "dimensions": ["partner__name", "partner_id"],
             "order_by": [{ "field_name": "-partner__name" }],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "revenue_in_dollars", "dfp_revenue"],
             "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
-              "ecpm": "data.apply(lambda row: min(1, row.revenue__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
-              "ecpm_in_dollars": "data.apply(lambda row: min(1, row.revenue_in_dollars__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
+              "ecpm": "data.apply(lambda row: max(1, row.dfp_revenue__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
+              "ecpm_in_dollars": "data.apply(lambda row: max(1, row.revenue_in_dollars__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
               "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
             },
             "meta_in_response": "True"
@@ -604,7 +603,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             "format_currency_configs": [
               {
                 "headers": [
-                  "revenue__sum", "ecpm"
+                  "dfp_revenue__sum", "ecpm"
                 ],
                 "decimal_places": 2,
                 "append_space_bw_alias": true,
@@ -612,7 +611,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               },
               {
                 "headers": [
-                  "ecpm_in_dollars", "impressions__sum", "inventory__sum", "revenue_in_dollars__sum"
+                  "ecpm_in_dollars", "impressions__sum", "revenue_in_dollars__sum"
                 ],
                 "decimal_places": 2,
                 "locale": "en_US.utf8",
@@ -622,11 +621,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             ],
             "dimensions": ["partner__name"],
             "order_by": [{ "field_name": "day" }],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "revenue_in_dollars", "dfp_revenue"],
             "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
-              "ecpm": "data.apply(lambda row: min(1, row.revenue__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
-              "ecpm_in_dollars": "data.apply(lambda row: min(1, row.revenue_in_dollars__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
+              "ecpm": "data.apply(lambda row: max(1, row.dfp_revenue__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
+              "ecpm_in_dollars": "data.apply(lambda row: max(1, row.revenue_in_dollars__sum/row.impressions__sum) * 1000 if row.impressions__sum > 0 else 0, axis = 1)",
             },
             "meta_in_response": "True"
           }
