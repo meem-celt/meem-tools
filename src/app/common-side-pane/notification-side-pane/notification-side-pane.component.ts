@@ -32,9 +32,6 @@ export class NotificationSidePaneComponent implements OnInit {
         this.tabs = res[0]?.tab ? res[0].tab.filter(el => el.displayName) : [];
         if (this.tabs.length > 0) {
           this.currentTab = this.tabs[0];
-          for (let i = 0; i <= 4; i++) {
-            this.tabs.push(this.tabs[i])
-          }
           this.count = (new Array(this.tabs.length).fill(0));
         }
         this.clickThroughUrlConfigs = res[0].meta?.['clickThroughUrl'] ? res[0].meta['clickThroughUrl'] : {};

@@ -49,4 +49,11 @@ export class PaneTabsComponent implements OnChanges {
       this.rightScrollEnds = false;
     }
   }
+
+  isOverflown() {
+    if(this.paneTab?.nativeElement) {
+      return this.paneTab.nativeElement.scrollWidth > this.paneTab.nativeElement.clientWidth;
+    }
+  }
+
 }
