@@ -67,10 +67,6 @@ export class NotificationDetailsComponent implements OnInit {
   @HostListener('scroll')
   scroll() {
     let obj = document.getElementById('notifications-scroll');
-    // if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
-    //   this.params['start'] = this.startHistory;
-    //   this.getData();
-    // }
   }
 
   reloadNotificationsData() {
