@@ -180,6 +180,7 @@ import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.co
 import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
+import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 @NgModule({
   declarations: [
     CommonDatatableComponent,
@@ -338,7 +339,8 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     BulkEditBtnComponent,
     BulkEditModalComponent,
     NgxOtpInputComponent,
-    PatternDirective
+    PatternDirective,
+    SpecificLoaderComponent
   ],
   imports: [
     CommonModule,
@@ -429,7 +431,8 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
     FormatDatePipe,
     FormatDatePipe,
     NgxOtpInputComponent,
-    FormatNumberCommasPipe
+    FormatNumberCommasPipe,
+    SpecificLoaderComponent
   ],
   providers: [
     FormatNumberPipe,
