@@ -614,7 +614,7 @@ export class ApiService {
   }
 
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=true&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=false' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
   getLIneItemsByLeadId(id, fields) {

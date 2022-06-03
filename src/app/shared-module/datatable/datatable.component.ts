@@ -541,7 +541,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
-            "format_currency": true,
+            "format_currency": false,
             "format_currency_configs": [
               {
                 "headers": [
@@ -599,7 +599,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               "start_date": this.externalDatatableFilterParams['date__range'].split(',')[0],
               "end_date": this.externalDatatableFilterParams['date__range'].split(',')[1]
             },
-            "format_currency": true,
+            "format_currency": false,
             "format_currency_configs": [
               {
                 "headers": [
