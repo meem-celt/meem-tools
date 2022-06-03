@@ -44,7 +44,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   changeListnerSubscription: Subscription;
   wizardData = {};
   isFirstTimeChangeForExistingObject = true;
-
+  currentIndex: number;
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
   }
@@ -350,10 +350,18 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   }
 
   showData(index) {
-    this.tabChanged = true;
-    this.swapTab = index;
     this.submit += 1;
-    this.dataShare.setLoaderState({ loading: true });
+    this.currentIndex = index;
+  }
+
+  errorFree(errorFree) {
+    if (errorFree) {
+      this.tabChanged = true;
+      this.swapTab = this.currentIndex;
+      this.dataShare.setLoaderState({ loading: true });
+    } else {
+      this.dataShare.setLoaderState({ loading: false });
+    }
   }
 
   getFilteredGoalExistingORNot() {
