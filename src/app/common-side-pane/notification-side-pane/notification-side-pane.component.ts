@@ -4,8 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-notification-side-pane',
-  templateUrl: './notification-side-pane.component.html',
-  styleUrls: ['./notification-side-pane.component.scss']
+  templateUrl: './notification-side-pane.component.html'
 })
 export class NotificationSidePaneComponent implements OnInit {
   loaded = false;
