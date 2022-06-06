@@ -18,6 +18,16 @@ import { filter } from 'rxjs/operators';
   animations: [bottomHalfLoadingAnimation]
 })
 export class TabsComponent implements AfterViewInit, OnChanges {
+  @Output() expandTable = new EventEmitter<Boolean>();
+  @Output() displayDataChange = new EventEmitter<any>();
+  @Output() isSummaryPaneHidden = new EventEmitter<Boolean>();
+  @Output() outputData = new EventEmitter<any>();
+  @Output() selectedRows = new EventEmitter<any>();
+  @Output() changeActiveTab = new EventEmitter<any>();
+  @Output() reloadComponent = new EventEmitter<any>();
+  @Output() searchText = new EventEmitter<any>();
+  @Output() filterParams = new EventEmitter<any>();
+  @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() id;
   @Input() public pageName;
   @Input() public displayData: any;
@@ -43,16 +53,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() defaultSelectAll: boolean = false;
   @Input() public filterKeys;
   @Input() tableUniqueId: string = '0';
-  @Output() public expandTable = new EventEmitter<Boolean>();
-  @Output() public displayDataChange = new EventEmitter<any>();
-  @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
-  @Output() public outputData = new EventEmitter<any>();
-  @Output() public selectedRows = new EventEmitter<any>();
-  @Output() public changeActiveTab = new EventEmitter<any>();
-  @Output() public reloadComponent = new EventEmitter<any>();
-  @Output() public searchText = new EventEmitter<any>();
-  @Output() public filterParams = new EventEmitter<any>();
-  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
+  @Input() rowIndicator: boolean;
   isReset = false;
   isUpdate = false;
   isAction = true;

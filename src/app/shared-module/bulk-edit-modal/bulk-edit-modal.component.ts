@@ -81,8 +81,8 @@ export class BulkEditModalComponent implements OnInit {
     this.dataShare.setLoaderState({ loading: true });
     data = this.removeEmptyKeys(data);
     if (this.activeTab['controlType'] == 'basicDetailsComponent') {
-      this.formConfig.filter((el: any) => data.hasOwnProperty(el.key)).forEach((el: any) => {
-        this.mixpanelWidgetEvent(el.label ? el.label : el.key);
+      Object.keys(data).forEach(key => {
+        this.mixpanelWidgetEvent(key);
       });
     }
     const observableArray = [];

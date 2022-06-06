@@ -73,7 +73,7 @@
                 [selected]="selected" (activate)="onActivate($event)" (reorder)="reorderColumn($event)"
                 [selectionType]="selectionType" [selectAllRowsOnPage]="false" [limit]="limit"
                 [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
-                [messages]="{ emptyMessage: emptyMessage }" [ngClass]="darkBackground ? '' : 'arrow'"
+                [messages]="{ emptyMessage: emptyMessage }" [ngClass]="rowIndicator ? 'arrow' : ''"
                 (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
                 class="{{ dataTableHeightClass }}" (tableContextmenu)="onTableContextMenu($event)">
 
