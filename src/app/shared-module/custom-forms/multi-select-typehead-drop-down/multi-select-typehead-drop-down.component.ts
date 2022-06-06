@@ -301,7 +301,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
           let value: any;
           if (lookUp?.customName && lookUp?.customId) {
             value = [];
-            result.results.map(ele => { value.push({ name: ele[lookUp.customName], id: ele[lookUp.customId] }) });
+            result.results.map(ele => { 
+              ele[lookUp.customName] && ele[lookUp.customId] ? value.push({ name: ele[lookUp.customName], id: ele[lookUp.customId] })  : true;
+            })
           } else {
             const lookupKey = lookUp.hasOwnProperty('lookUpKeyValueField') ? lookUp['lookUpKeyValueField'] : this.fields.key;
             value = result['results'][0][lookupKey];
