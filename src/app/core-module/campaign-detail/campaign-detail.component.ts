@@ -45,7 +45,7 @@ export class CampaignDetailComponent implements OnInit {
         isDetailPage: true,
         mixPanelExpanded: false
     };
-
+    paneData: any;
     dataSubscription: any;
 
     // Mixpanel
@@ -62,6 +62,7 @@ export class CampaignDetailComponent implements OnInit {
             if (this.router.url === result['activeURL']) {
                 this.goalPaneToggle = result['isOpened'];
                 this.goalClickId = result['id'];
+                this.paneData = { 'permission': result['permission'] };
                 if (result['isOpened']) {
                     document.querySelector("body").style.overflow = "hidden";
                 } else {
@@ -103,6 +104,7 @@ export class CampaignDetailComponent implements OnInit {
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
+            (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
             this.adServer = result['adServer'] && result['adServer'][0];
             this.campaignTargetingData = result;
             this.loaded = true;

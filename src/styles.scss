@@ -1582,7 +1582,7 @@ a#all_table_next {
 	&:hover {
 		text-decoration: underline !important;
 	}
-	& :disabled {
+	&:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
 	}
@@ -2891,23 +2891,15 @@ ul.dropdown-menu {
 	}
 }
 
-/* Dropzone for uploading docs */
 .upload-component-dropzone-wrapper {
 	margin: 24px;
 	background: #fafaff;
     border: 1px dashed #bcc0d2;
 	border-radius: 6px;
-	.ngx-file-drop__content {
-		height: 88px !important;
-	}	
-}
 
-app-creatives-repository-preview {
-	.upload-component-dropzone-wrapper {
-		.ngx-file-drop__content {
-			height: 250px !important;
-		}	
-	}
+	.ngx-file-drop__content {
+		height: 250px !important;
+	}	
 }
 
 .my-12 {
@@ -3182,12 +3174,6 @@ td > .btn-default {
 .creatives-modal-width, .bulk-edit-modal-width {
 	width: 84%;
 	max-width: none;
-}
-
-.creatives-repository-modal-width {
-	max-width: 1280px;
-	margin-right: 68px !important;
-	margin-left: 140px !important;
 }
 
 .dashwrap {

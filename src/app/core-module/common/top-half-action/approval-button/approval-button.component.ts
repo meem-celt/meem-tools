@@ -45,7 +45,7 @@ export class ApprovalButtonComponent implements OnInit {
   isSidestepAllowed: boolean;
   isShowApprovalButton: boolean;
   context = '';
-
+  permission: string;
   private routeSub: Subscription;
 
   constructor(
@@ -97,6 +97,10 @@ export class ApprovalButtonComponent implements OnInit {
         this.currentUserUsername = result.username;
       }
     });
+
+    this.dataShare.getPermission().subscribe(permission=>{
+      permission ? this.permission = permission : '';
+    })
   }
 
   async checkForLeadApproval() {
