@@ -181,7 +181,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   get isRightAliged() {
-    return this.cellColumn.isRightAliged ? 'text-right' : '';
+    return this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
 
   actionEmitter(event, type, formName?: any) {
