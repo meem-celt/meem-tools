@@ -3,8 +3,6 @@
 .material-text-field {
     border: 1px solid $mischka-color !important;
     border-left: none !important;
-    border-top-right-radius: 6px !important;
-    border-bottom-right-radius: 6px !important;
     height: 36px;
 
     &::placeholder {
@@ -19,8 +17,6 @@
     height: 36px;
     border: 1px solid $mischka-color !important;
     border-right: none !important;
-    border-top-left-radius: 6px !important;
-    border-bottom-left-radius: 6px !important;
 }
 
 .oval {
