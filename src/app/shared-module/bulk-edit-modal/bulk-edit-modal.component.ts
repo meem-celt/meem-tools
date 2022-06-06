@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { forkJoin } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'bulk-edit-modal',
@@ -32,13 +33,8 @@ export class BulkEditModalComponent implements OnInit {
   preset: string;
   targetingType: string;
 
-  constructor(
-    private dataShare: DataShareService,
-    private modalService: BsModalService,
-    private service: ApiService,
-    private api: ApiService,
-    private utilService: UtilsService
-  ) { }
+  constructor(private dataShare: DataShareService, private modalService: BsModalService, private service: ApiService,
+    private api: ApiService, private utilService: UtilsService, private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
     this.getTabs();
@@ -80,15 +76,20 @@ export class BulkEditModalComponent implements OnInit {
     this.selectedRows = event;
   }
 
-  saveProcessedData(data: any) {
+  saveProcessedData(data: object) {
     this.submitBtnDisabled = true;
     this.dataShare.setLoaderState({ loading: true });
     data = this.removeEmptyKeys(data);
+    if (this.activeTab['controlType'] == 'basicDetailsComponent') {
+      this.formConfig.filter((el: any) => data.hasOwnProperty(el.key)).forEach((el: any) => {
+        this.mixpanelWidgetEvent(el.label ? el.label : el.key);
+      });
+    }
     const observableArray = [];
     this.selectedRows.forEach(row => {
       const rowData = this.appendValues(data, row);
       observableArray.push(this.api.patchFormDataBaseURL(this.formConfig.url, row['id'], rowData))
-    })
+    });
 
     forkJoin(observableArray).subscribe(res => {
       this.dataShare.setLoaderState({ loading: false });
@@ -97,53 +98,47 @@ export class BulkEditModalComponent implements OnInit {
       this.dataShare.toggleReloadDatatable({ reload: true, tableUniqueId: this.tableUniqueId });
       this.reset++;
       this.submitBtnDisabled = false;
-    },
-      (error: any) => {
-        this.dataShare.setLoaderState({ loading: false });
-        this.utilService.setToast(this.formConfig.error_snackbar.message, "error");
-        this.submitBtnDisabled = false;
-      })
+    }, (error: any) => {
+      this.dataShare.setLoaderState({ loading: false });
+      this.utilService.setToast(this.formConfig.error_snackbar.message, "error");
+      this.submitBtnDisabled = false;
+    });
   }
 
   setValidation(formValid: boolean) {
     this.isFormValid = formValid;
   }
 
-  getFormConfig(config) {
+  getFormConfig(config: any) {
     this.formConfig = config;
     this.formConfig?.fields.forEach(field => {
       if (field?.metaData?.bulkEdit?.rule == "Append") {
         this.appendingFieldsIds[field.key] = field?.metaData?.bulkEdit?.idField;
       }
-    })
+    });
   }
 
   closeModal() {
-    if (!this.isFormValid || !this.selectedRows.length || this.submitBtnDisabled) {
-      this.ngOnDestroy();
-    } else {
-      this.dataShare.showDialogBox({
-        icon: "icon2-warning",
-        title: "Discard",
-        message: "Are you sure you want to discard changes?",
-        actions: [
-          {
-            text: "Cancel",
-            class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-            onClick: () => {
-              this.dataShare.closeDialogBox();
-            }
-          }, {
-            text: "Discard",
-            class: "btn btn-primary sbh-14 btn-lg",
-            onClick: () => {
-              this.ngOnDestroy();
-            }
+    this.dataShare.showDialogBox({
+      icon: "icon2-warning",
+      title: "Discard",
+      message: "Are you sure you want to discard changes?",
+      actions: [
+        {
+          text: "Cancel",
+          class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+          onClick: () => {
+            this.dataShare.closeDialogBox();
           }
-        ]
-      });
-    }
-    
+        }, {
+          text: "Discard",
+          class: "btn btn-primary sbh-14 btn-lg",
+          onClick: () => {
+            this.ngOnDestroy();
+          }
+        }
+      ]
+    });
   }
 
   removeEmptyKeys(obj) {
@@ -181,6 +176,11 @@ export class BulkEditModalComponent implements OnInit {
       return this.activeTab['formGroup'] + '_multiAdserver';
     }
     return this.activeTab['formGroup'];
+  }
+
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(field: string) {
+    this.mixpanelService.bulkFieldUpdate(this.bulkEditConfig.entityName, field);
   }
 
   ngOnDestroy() {

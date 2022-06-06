@@ -115,6 +115,16 @@ export class MixpanelService {
     this.track('DataTableDownload', obj);
   }
 
+  dataTableActions(action: string, success?: boolean) {
+    let obj = {
+      'PageName': this.currentPage,
+      'DataTableName': this.tabName,
+      'ActionName': action,
+      'Success': success
+    };
+    this.track('DataTableActions', obj);
+  }
+
   /***************** DASHBOARD EVENT **************/
   customDashboard(dashboardName: string, cardName: string) {
     let obj = {
@@ -286,6 +296,15 @@ export class MixpanelService {
       'SimulationID': id
     };
     this.track('SimulationEvent', obj);
+  }
+
+  /***************** POPUP FORM EVENTS **************/
+  bulkFieldUpdate(entity: string, field: string) {
+    let obj = {
+      'entity': entity,
+      'field': field
+    };
+    this.track('BulkFieldUpdate', obj);
   }
 
   /***************** MIXPANEL TRACK **************/
