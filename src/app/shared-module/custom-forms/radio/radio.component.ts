@@ -1,6 +1,7 @@
-import { Component, Input, ViewChild, ElementRef, HostListener, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, AfterViewInit, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-radio',
@@ -10,12 +11,12 @@ import { ApiService } from 'src/app/_services/api.service';
 export class RadioComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-
   options: any[];
   disabled: boolean = false;
   vertical = false;
 
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService,
+    private dataShare: DataShareService) {
   }
 
   ngAfterViewInit() {
@@ -56,6 +57,7 @@ export class RadioComponent implements AfterViewInit {
     } else {
       this.form.controls[this.fields.key].setValue(option.id);
     }
+    
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
   }

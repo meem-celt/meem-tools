@@ -258,7 +258,7 @@ export class RevenueBarDailyComponent {
 
     // Get Dimension Filter Options
     let params = 'label,value,filter_value,plural_form,url_field';
-    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+    this.apiService.getDropdownOptions(params, 'uiElement__name='+this.uiElement__name).subscribe(result => {
       this.dimensionFilterOptions = result;
       if (!this.selectedDimension) {
         this.selectedDimension = this.dimensionFilterOptions[0];

@@ -14,13 +14,14 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
 
 export class LeadLIPaneComponent implements OnChanges {
   @Input() id: number;
+  @Input() data: any;
   addButtonToggle: any;
   loadTargeting: boolean;
   lineItemdata: LineItemMetaData;
   lineItemCount: number;
   currencyFormat: string;
   editConfig: {};
-
+  permission: string;
   constructor(
     private dataShare: DataShareService,
     private router: Router,
@@ -44,6 +45,9 @@ export class LeadLIPaneComponent implements OnChanges {
       this.id = changes.id.currentValue;
       this.loadData();
     }
+    if(changes.data.currentValue){
+      this.permission = changes.data.currentValue.permission;
+    }
   }
 
   loadData() {
@@ -65,6 +69,6 @@ export class LeadLIPaneComponent implements OnChanges {
 
   openEditPaneTrigger() {
     this.closeNav();
-    this.formUtilService.setCreateEditForm(this.id, '/core/lineItemDetail');
+    this.formUtilService.setCreateEditForm(this.id, '/core/lineItemDetail',this.permission);
   }
 }

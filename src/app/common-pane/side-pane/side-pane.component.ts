@@ -24,6 +24,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
   @Input() parentEntityId;
   @Input() isConfigDisabled: Boolean;
   @Input() errorMessage;
+  @Input() externalPermission: string;
   title: string = "";
   subTitle;
   initialLoad = false;
@@ -62,7 +63,8 @@ export class SidePaneComponent implements OnInit, OnChanges {
   buttonTitle;
   editEntityName;
   saved = false;
-
+  permission: string;
+  dynamicErrorMsg: Boolean = false;
   formValid = true;
   formFieldOrderingState: OrderingState[] = [];
   index: any;
@@ -90,6 +92,13 @@ export class SidePaneComponent implements OnInit, OnChanges {
   ngOnInit() {
     this.form = this.fieldCS.toFormGroup([]);
     this.activityStartTime = new Date().getTime();
+    this.dataShare.getPermission().subscribe(permission=>{
+        permission ? this.permission = permission : '';
+        if (permission == 'view') {
+          this.isConfigDisabled = this.dynamicErrorMsg = true;
+          this.errorMessage = "You don't have permission to edit this ";
+        }
+    });
   }
 
   ngAfterViewChecked() {

@@ -1,21 +1,18 @@
-import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { CreativesRepositoryModalComponent } from 'src/app/creatives-repository-module/creatives-repository-modal/creatives-repository-modal.component';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { Subscription } from 'rxjs';
+
 @Component({
   selector: 'app-creative-repository-pane',
   templateUrl: './creative-repository-pane.component.html',
   styleUrls: ['./creative-repository-pane.component.scss']
 })
-export class CreativeRepositoryPaneComponent {
-  @Input() creativeId;
-  @Output() public openEditPane = new EventEmitter<boolean>();
-  @Output() public closePane = new EventEmitter<boolean>();
-
+export class CreativeRepositoryPaneComponent implements OnChanges {
+  @Output() openEditPane = new EventEmitter<any>();
+  @Output() closePane = new EventEmitter<boolean>();
+  @Input() creativeId: string;
   contextName = '';
   loaded = false;
   name: string = '';
@@ -27,22 +24,16 @@ export class CreativeRepositoryPaneComponent {
   showPreview: boolean = false;
   isVideo: boolean = false;
   isImage: boolean = false
-  reloadPageSubscription: Subscription;
-  creative: any;
-
+  creative: any;  
+  permission: string;
   constructor(
-    private dataShare:DataShareService, 
+    private dataShare: DataShareService, 
     private router: Router, 
     private service:ApiService,
-    private modalService: BsModalService,
     private util: UtilsService
-  ) {
-    this.reloadPageSubscription = this.dataShare.getReloadCreativePage().subscribe(result => {
-      this.getData();
-    })
-  }
+  ) { }
 
-  ngOnChanges(changes) {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes && changes.creativeId && changes.creativeId.currentValue !== undefined) {
       this.creativeId = changes.creativeId.currentValue;
       this.getData();
@@ -52,6 +43,7 @@ export class CreativeRepositoryPaneComponent {
   getData() {
     this.service.getCreative(this.creativeId, {}).subscribe(res => {
       if (res) {
+        this.permission = res?.current_user_permission;
         this.creative = res;
         this.name = res.name;
         this.isVideo = res.type?.key == "video"? true: false;
@@ -71,10 +63,7 @@ export class CreativeRepositoryPaneComponent {
   }
 
   openEditPaneTrigger() {
-    this.modalService.show(CreativesRepositoryModalComponent, {
-      id: 12, class: 'modal-dialog-centered modal-md creatives-repository-modal-width',
-      ignoreBackdropClick: true, keyboard: false, initialState: { showHeader: true, creativeType: "", creativeId: this.creativeId}
-  });
+    this.openEditPane.emit({ permission: this.permission });
   }
 
   navigateToDetailPage() {
@@ -107,24 +96,17 @@ export class CreativeRepositoryPaneComponent {
 
   deleteCreative() {
     this.service.deleteCreative(this.creativeId).subscribe(result => {
-        this.dataShare.closeDialogBox();
-        this.closeNav();
-        this.dataShare.toggleReloadDatatable(true);
-        this.util.setToast('Creative deleted successfully.', 'success');
-        }, error => {
-          this.dataShare.closeDialogBox();
-          this.closeNav();
-          if (error) {
-            this.util.setToast('Creative could not be deleted.', 'error');
-          }
-        });
+      this.dataShare.closeDialogBox();
+      this.closeNav();
+      this.dataShare.toggleReloadDatatable(true);
+      this.util.setToast('Creative deleted successfully.', 'success');
+    }, error => {
+      this.dataShare.closeDialogBox();
+      this.util.setToast('Creative could not be deleted.', 'error');
+    });
   }
 
   closeNav() {
     this.closePane.emit(false);
-  }
-
-  ngOnDestroy() {
-    this.reloadPageSubscription.unsubscribe();
   }
 }

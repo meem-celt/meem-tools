@@ -54,7 +54,6 @@ import { CreateButtonComponent } from './top-header/create-button/create-button.
 import { TitleComponent } from './top-header/title/title.component';
 import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
-import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
@@ -85,7 +84,6 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     TitleComponent,
     GlobalFilterComponent,
     ObjectStatusComponent,
-    DrilldownToggleComponent,
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
