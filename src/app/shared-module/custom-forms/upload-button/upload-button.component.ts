@@ -25,7 +25,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   isFilePreview = false;
   docTitle;
   private routeSub: Subscription;
-
+  permission: string;
   loaded: boolean = false;
 
 
@@ -62,6 +62,9 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       this.docTitle = this.fields.metaData['docTitle'] ? this.fields.metaData['docTitle'] : '';
       this.isFilePreview = this.fields.metaData['isFilePreview'] ? true : false;
     }
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = permission;
+    })
     this.getDocsInfo();
   }
 
