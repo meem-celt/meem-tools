@@ -243,7 +243,7 @@ export class TopHeaderComponent implements OnInit {
   }
 
   openNotificationsPane() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.NOTIFICATIONSPANE, 'name': 'Notifications' });
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.NOTIFICATIONSPANE, });
   }
 
   ngOnDestroy() {

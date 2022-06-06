@@ -64,10 +64,6 @@ export class FormatNumberPipe implements PipeTransform {
     if(!locale){
       locale = this.locale;
     }
-    if((number.toString()).includes(',')) {
-      // check if number includes comma and remove it
-      number = Number((number.toString()).replace(/,/g, ''));
-    }
     if('style' in options && options['style'] == 'currency' && (!('currency' in options) || !options['currency'])){
       options['currency'] = this.currency;
     } 

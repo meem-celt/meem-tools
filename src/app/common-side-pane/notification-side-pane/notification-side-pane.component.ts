@@ -16,7 +16,13 @@ export class NotificationSidePaneComponent implements OnInit {
   ui_element = DatatableConfig.NOTIFICATIONSPANE;
   currentTab;
   clickThroughUrlConfigs = {};
-  isShowUnread = true;
+  isShowUnread = false;
+  toggleButtonCSS = {
+    "switch_width" : "40px",
+    "switch_height" : "20px",
+    "slider_width" : "12px",
+    "slider_height" : "12px"
+  }
   constructor(private service: ApiService) {
   }
 

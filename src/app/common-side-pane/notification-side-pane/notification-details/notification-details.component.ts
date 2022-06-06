@@ -77,8 +77,6 @@ export class NotificationDetailsComponent implements OnInit {
   markAsRead(notification?: '') {
     if (!notification) {
       this.reloadNotificationsData();
-    } else {
-
     }
   }
 
