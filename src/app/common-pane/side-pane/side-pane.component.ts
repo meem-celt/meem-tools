@@ -575,6 +575,7 @@ export class SidePaneComponent implements OnInit, OnChanges {
         patchData = this.fieldCS.toFormDataFromJSON(values);
       } else {
         values = this.fieldCS.toValues(this.fields, this.form.getRawValue());
+        values = this.formMeta.hasOwnProperty('combineFields') ? this.fieldCS.combineFieldsIntoSingleField(this.formMeta, this.fields, values) : values;
         patchData = this.fieldCS.toFormDataFromJSON(values);
       }
 
