@@ -15,7 +15,7 @@
     <hr>
     <div class="preview" *ngIf="showPreview">
         <img *ngIf="isImage" [src]="fileUrl" alt="" class="bordered-image">
-        <video *ngIf="isVideo" [src]="fileUrl" class="bordered-image"></video>
+        <video *ngIf="isVideo" [src]="fileUrl" class="bordered-image" controls></video>
     </div>
     <div class="pane-tabs mt-3 mx-4" *ngIf="tabs">
         <div class="mt-4 t-14 pb-2 d-flex justify-content-start">

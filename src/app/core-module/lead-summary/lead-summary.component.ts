@@ -29,7 +29,7 @@ export class LeadSummaryComponent implements OnInit {
   goalPaneToggle: boolean;
   lineItemPaneToggle: boolean;
   lineItemClickId: number;
-
+  paneData: any;
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private clientNameConventionService: ClientNameConventionService,
@@ -57,6 +57,7 @@ export class LeadSummaryComponent implements OnInit {
         this.leadClickId = result['id'];
         this.leadClickName = result['name'];
         this.summaryPaneTab = result['tab'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -69,6 +70,7 @@ export class LeadSummaryComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -81,6 +83,7 @@ export class LeadSummaryComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -106,6 +109,7 @@ export class LeadSummaryComponent implements OnInit {
           this.title = result[index]['value'].toString();
         }
       }
+      this.dataShare.setPermission('admin');
       this.dataShare.setStickyHeaderTitle({ 'page': 'leadSummary', 'title': this.title });
       this.breadcrumbService.addBreadcrumb({ type: 'Lead Summary', label: this.title, url: this.router.url });
     }, error => {

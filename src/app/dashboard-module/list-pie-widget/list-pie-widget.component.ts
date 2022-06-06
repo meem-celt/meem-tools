@@ -435,7 +435,7 @@ export class ListPieWidgetComponent implements OnInit {
           break;
       }
 
-      url = "channels?dtTabName=" + tabName + "&editRightPane=" + formName + "&editId=" + id;
+      url = "channels?dtTabName=" + tabName + "&createRightPane=" + formName + "&editId=" + id;
     }
 
     window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + url);
