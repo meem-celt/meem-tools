@@ -173,6 +173,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) ||
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
         this.searchFilter(searchTextValue);
+        this.mixpanelService.dataTableActions('Search');
       }
     });
     this.getButtonConfigForDatatable();

@@ -107,14 +107,6 @@ export class MixpanelService {
     this.track('DataTableUpdated', obj);
   }
 
-  dataTableDownload(fileName: string, downloadSuccess: boolean) {
-    let obj = {
-      'FileName': fileName,
-      'DownloadSuccess': downloadSuccess
-    };
-    this.track('DataTableDownload', obj);
-  }
-
   dataTableActions(action: string, success?: boolean) {
     let obj = {
       'PageName': this.currentPage,
