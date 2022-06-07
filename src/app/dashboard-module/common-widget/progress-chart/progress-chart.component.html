@@ -1,0 +1,15 @@
+<div class="loadingAnim d-flex flex-column h-100" *ngIf="resultArrived && !resultEmpty">
+    <div *ngIf="barData && !resultEmpty && resultArrived" class="loadingAnim progress_chart_wrapper">
+        <ng-container *ngFor="let value of values; let i = index">
+            <div [style.width.%]="barData.target" [style.zIndex]="10 + i"></div>
+        </ng-container>
+        <div class="arrow-target" #targetArrow></div>
+        <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked" style="z-index: 10;"
+          #booked>
+        </div>
+        <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
+          style="z-index: 10;" #booked></div>
+        <div class="arrow-booked" #bookedArrow></div>
+        <div class="delivered" [style.width.%]="barData.delivered"></div>
+      </div>
+</div>
