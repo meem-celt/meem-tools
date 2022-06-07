@@ -20,11 +20,12 @@
         [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
     </div>
   </div>
-  <div class="d-flex w-100 bottom-half" appBottomHalf>
-    <app-tabs [pageName]="page" [displayData]="targetingData" [ngClass]="expandTableView? 'col-12': 'col-9'"
-      (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
+  <div class="d-flex w-100 bottom-half" appBottomHalf id="tabs">
+    <app-tabs class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
+      [displayData]="goalTargeingData" [adServer]="adServer" [targetingType]="'goal'" (expandTable)="toggleView($event)"
+      (displayDataChange)="valueChangeDetect($event)" (isSummaryPaneHidden)="expandTableView = $event"></app-tabs>
     <app-targeting-summary *ngIf="!expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
-      [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer" 
+      style="margin-top: 52px;" [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer" 
       setRelativeHeight></app-targeting-summary>
   </div>
 </div>
