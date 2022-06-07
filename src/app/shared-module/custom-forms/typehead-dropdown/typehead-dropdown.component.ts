@@ -301,7 +301,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
         if (name) {
           this.fields.disabled = false;
-          url = url + name + '/?fields=id,name&';
+          url += url.includes('/?') ?  name + '&' :  name + '/?fields=id,name&';
         }
         else {
           this.fields.disabled = true;
