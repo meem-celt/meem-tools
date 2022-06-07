@@ -40,9 +40,9 @@
                     <h6 class="position-absolute">
                         {{ selectedRows.length + ' ' + bulkEditConfig.entityName + (selectedRows.length > 1 ? 's' : '') + ' Selected' }}
                     </h6>
-                    <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false" [minHeight]="'250px'"
+                    <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false" [minHeight]="'305px'"
                         [defaultSelectAll]="defaultSelectAll" [datatableFilterParams]="datatableFilterParams"
-                        [tableUniqueId]="tableUniqueId" (selectedRows)="onRowSelection($event)" [limit]="7">
+                        [tableUniqueId]="tableUniqueId" (selectedRows)="onRowSelection($event)" [limit]="8">
                     </app-tabs>
                 </div>
             </div>
