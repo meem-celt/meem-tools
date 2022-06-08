@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -16,12 +16,13 @@ import { toDate, startOfYear, add, format, isSameYear } from 'date-fns';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { addMonths } from 'date-fns';
 import { MixpanelService } from '../../../_services/mixpanel.service';
-import { DashboardUtilService } from '../../dashboard-util.service';
+import { DashboardUtilService } from '../../../_services/dashboard-util.service';
 
 @Component({
   selector: 'app-revenue-line-chart',
   templateUrl: './revenue-line-chart.component.html',
-  styleUrls: ['./revenue-line-chart.component.scss']
+  styleUrls: ['./revenue-line-chart.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenueLineChartComponent {
   type: ChartType = 'Line';
@@ -221,7 +222,7 @@ export class RevenueLineChartComponent {
     this.defaultParams.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
     // Get Dimension Filter Options
     let params = 'label,value,filter_value,plural_form,url_field';
-    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+    this.apiService.getDropdownOptions(params, 'uiElement__name='+this.uiElement__name).subscribe(result => {
       this.dimensionFilterOptions = result;
       if (!this.selectedDimension) {
         this.selectedDimension = this.dimensionFilterOptions[0];
@@ -644,11 +645,11 @@ export class RevenueLineChartComponent {
           "dimension_filters": this.filterForm.controls['name'] ? this.filterForm.controls['name'].value : ''
         }
         this.isResultArrived.emit(selecteParamas);
-        this.cdr.detectChanges();
         setTimeout(res => {
           this.revenueGraphData.series.forEach(series => {
             this.getChartColor(series);
           });
+          this.cdr.detectChanges();
         }, 100);
       }
       this.endTime = new Date().getTime();

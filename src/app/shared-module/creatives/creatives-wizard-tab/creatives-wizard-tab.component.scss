@@ -5,22 +5,27 @@
     .creatives-wizard-tabs-well {
         height: calc(100% - 48px);
         flex-direction: column;
-        .pane-tabs {
-            display: flex;
-            height: 48px;
-            border-bottom: 1px solid $section-border;
-            .pane-tab {
-                cursor: pointer;
-                padding: 16px 24px 8px 24px;
-            }
-            .active {
-                border-bottom: 2px solid $primary-blue;
-                color: $primary-blue;
-                font-weight: 500;
-            }
-        }
     }
     .creatives-wizard-tab-form-well {
         padding: 15px;
+    }
+}
+
+.pane-tabs {
+    display: flex;
+    height: 48px;
+    border-bottom: 1px solid $section-border;
+    .pane-tab {
+        cursor: pointer;
+        padding: 16px 24px 8px 24px;
+    }
+    .active {
+        border-bottom: 2px solid $primary-blue;
+        color: $primary-blue;
+        font-weight: 500;
+
+        &:after { 
+            display: none;
+        }
     }
 }

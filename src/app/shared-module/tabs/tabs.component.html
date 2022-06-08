@@ -1,17 +1,19 @@
-<app-skelton-loader *ngIf="!loaded && darkBackground" class="d-inline-flex justify-content-start ml-2" height="30" width='500'
-    backgroundColor='#2E3146' bottom='0' backgroundAnimationColor='#22263C'>
+<app-skelton-loader *ngIf="!loaded" class="d-inline-flex justify-content-start" height="30" width='500'
+    backgroundColor="{{darkBackground? '#2E3146': '#fff'}}" bottom='0' backgroundAnimationColor="{{darkBackground? '#22263C': '#fff'}}">
 </app-skelton-loader>
-
+<span *ngIf="title && !enableSearch" class="sbh-10 mt-2 d-inline-flex justify-content-start text-uppercase ts6 sg-color px-0">
+    {{title}}
+</span>
 <div [id]="'dynamicTabs' + pageName" class="d-inline-flex justify-content-start" *ngIf="loaded" @bottom-half >
     <a [style.visibility]="!isShowAble? 'hidden': 'visible'" *ngFor="let d of data" class="nav-link loadingAnim"
         [ngClass]="[active == d.name ? 'active': '', darkBackground ? 'nav-link-hover-light' : 'nav-link-hover-dark']"
         id="all-tab" data-toggle="tab" role="tab" aria-controls="all"
         aria-selected="true" (click)="loadTab(d)">
-        {{ d.displayName ? d.displayName : d.name }} {{ getRowCount(d.name, d.countEndPoint) }}
+        {{ (d.displayName ? d.displayName : d.name) | clientNameConvention | async }} {{ getRowCount(d.name, d.countEndPoint) }}
     </a>
     <div dropdown  class="dropdown" *ngIf="dynamicTabData.length > 0">
         <a (click)="loadTab(selectedTabOption, true)" class="nav-link loadingAnim cursor" [ngClass]="active == selectedTabOption.name ? 'active' : ''">
-            {{selectedTabOption.displayName ? selectedTabOption.displayName : selectedTabOption.name}} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
+            {{ (selectedTabOption.displayName ? selectedTabOption.displayName : selectedTabOption.name) | clientNameConvention | async }} {{ getRowCount(selectedTabOption.name, selectedTabOption.countEndPoint) }}
             <span class="ic-14 cursor" (clickOutside)="isDynamicTabExpanded = false" *ngIf="dynamicTabData.length >1"
                 (click)="isDynamicTabExpanded = !isDynamicTabExpanded; $event.stopPropagation()" dropdownToggle
                 [ngClass]="isDynamicTabExpanded ? 'icon2-dropdown-up' : 'icon2-dropdown'"></span>
@@ -19,7 +21,7 @@
         <ul class="dropdown-menu" role="menu" *dropdownMenu>
             <ng-container *ngFor="let option of filterTabs(dynamicTabData, selectedTabOption)">
                 <li role="menuitem" (click)="loadTab(option, true)">
-                    <a class="dropdown-item t-12 py-2">{{ option.displayName ? option.displayName : option.name}} {{ getRowCount(option.name,
+                    <a class="dropdown-item t-12 py-2">{{ (option.displayName ? option.displayName : option.name) | clientNameConvention | async }} {{ getRowCount(option.name,
                         option.countEndPoint) }}</a>
                 </li>
             </ng-container>
@@ -27,14 +29,18 @@
     </div>
 </div>
 
+<div class="loadingAnim" *ngIf="!activeControlType">
+    <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
+</div>
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" 
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
-        [datatableFilterParams] = "datatableFilterParams" [minHeight]="minHeight" [limit]="limit" 
-        [darkBackground]="darkBackground" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
-        (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)" 
-        (searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)"
-        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane"> 
+        [datatableFilterParams] = "datatableFilterParams" [filterKeys]="filterKeys" [minHeight]="minHeight" [limit]="limit" 
+        [darkBackground]="darkBackground" [externalParams]="externalParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
+        (dropDownActionEmitter)="dropDownActionEmitter.emit($event)" (rowCount)="updateCount($event)" (expandTable)="toggleView($event)" (reloadComponent)="reloadComponent.emit($event)" 
+        (enableSearch)="enableSearch=$event"(searchText)="searchText.emit($event)" (filterParams)="filterParams.emit($event)" (selectedRows)="selectedRows.emit($event)"
+        [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" 
+        [tableUniqueId]="tableUniqueId" [defaultSelectAll]="defaultSelectAll"> 
     </app-datatable>
     <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
@@ -47,12 +53,13 @@
     <app-datatable-chart *ngSwitchCase="'chartComponent'" [currentTab]="currentTab" [externalData]="simulationData" (expandTable)="toggleView($event)"></app-datatable-chart>
     <app-datatable-generic-form *ngSwitchCase="'datatableGenericFormComponent'" [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event" [activeConfig]="formGroup"></app-datatable-generic-form>
-    <creatives-modal *ngSwitchCase="'creativesModal'"></creatives-modal>
+    <creatives-modal *ngSwitchCase="'creativesModal'" [isDatatable]="true" [name]="'creatives' + adServer"
+        (rowCount)="updateCount($event)"></creatives-modal>
     <!-- targeting's footer-->
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
         <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')"
-            [disabled]="isTargetingButtonDisabled">Update</button>
+            [disabled]="isTargetingButtonDisabled || permission=='view'">Update</button>
     </div>
     <div *ngSwitchCase="'datatableGenericFormComponent'">
         <span *ngTemplateOutlet="datatable_footer"></span>
@@ -63,6 +70,6 @@
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer"
         [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled">Update</button>
+        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled || permission=='view'">Update</button>
     </div>
 </ng-template>

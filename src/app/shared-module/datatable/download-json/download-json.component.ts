@@ -15,13 +15,17 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 export class DownloadJSONComponent implements OnChanges {
   @Input() tableId: number;
   @Input() params: any;
-  @Input() isMetrics: boolean;
+  @Input() isMetrics: boolean = false;
+  @Input() useExternalDataForDownload: boolean = false;
+  @Input() customColumns: any;
   @Input() downloadUrl: String;
-  @Input() title: String;
+  @Input() title: string;
   @Input() filters;
   @Input() urlId;
-  @Input() simulationData;
   @Input() currentTab;
+  @Input() externalData: any[];
+  @Input() externalParams: any;
+  @Input() customPageHeader: string = '';
   modalRef: BsModalRef;
   message: string;
   showDropDown: boolean = false;
@@ -92,8 +96,13 @@ export class DownloadJSONComponent implements OnChanges {
     let currentDate = format(new Date(), 'ddMMMyy');
     let currentTime = format(new Date(), 'HH:mm:ss');
 
-    this.downloadForm.controls.file_name.setValue(this.pageHeader + '_' + this.title + '_' + currentDate + '_' + currentTime);
-
+    if (this.customPageHeader) {
+      this.dataShare.getHistoryPaneDetails().subscribe(result => {
+        this.downloadForm.controls.file_name.setValue(this.customPageHeader + '_' + result['name'] + '_' + currentDate + '_' + currentTime);
+      })
+    } else {
+      this.downloadForm.controls.file_name.setValue(this.pageHeader + '_' + this.title + '_' + currentDate + '_' + currentTime);
+    }
   }
 
   createForm() {
@@ -137,52 +146,60 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   download() {
-    if (this.simulationData && this.downloadForm.valid && this.currentTab &&
-      this.currentTab['meta'] && this.currentTab['meta']['downloadUrl']) {
-      let params = this.currentTab['meta']['downloadUrl'];
-      this.downloadUrl = params['url'];
-      const value = this.downloadForm.value;
-      this.filters['id'] = this.urlId;
-      this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-        value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe(res => {
-          this.downloadFile(res);
-          this.modalRef.hide();
-        });
-      return;
-    }
     if (this.downloadForm.valid) {
       if (!this.isMetrics) {
-        if (this.urlId) {
-          // get param from url 
-          let downloadUrlArr = this.downloadUrl.split('&');
-          let paramString = this.downloadUrl.split('&').filter(el => el.includes(this.urlId));
-          this.downloadUrl = downloadUrlArr.join('&');
-          if (paramString && paramString[0]) {
-            let param = paramString[0].split('=')[0];
-            if(param.includes('?')) {
-              param = param.slice(param.indexOf('?')+1, param.length);
-            }
-            this.filters[param] = this.urlId;
+        if (this.useExternalDataForDownload) {
+          let result = '';
+          this.customColumns = this.customColumns.sort((a, b) => a.order - b.order);
+
+          // Set column headers
+          for (let col of this.customColumns) {
+            result += col['header'] + ','
           }
-        }
-        if (this.downloadUrl.split('?')[1]){
-          this.datatableURLFilters = "&" + this.downloadUrl.split('?')[1];
-        }
-        this.downloadUrl = this.downloadUrl.split('?')[0];
-        
-        const value = this.downloadForm.value;
-        this.showSnackBar(value.file_name);
+          result += '\n';
+
+          // Set data
+          for (let item of this.externalData) {
+            let row = '';
+            for (let j = 0; j < this.customColumns.length; j++) {
+              row += item[this.customColumns[j]['dataKey']] ? item[this.customColumns[j]['dataKey']] + ',' : ',';
+            }
+            result += row + '\n';
+          }
+          this.downloadFile(result);
+        } else {
+          if (this.urlId) {
+            // get param from url 
+            let downloadUrlArr = this.downloadUrl.split('&');
+            let paramString = this.downloadUrl.split('&').filter(el => el.includes(this.urlId));
+            this.downloadUrl = downloadUrlArr.join('&');
+            if (paramString && paramString[0]) {
+              let param = paramString[0].split('=')[0];
+              if (param?.includes('?')) {
+                param = param.slice(param.indexOf('?') + 1, param.length);
+              }
+              this.filters[param] = this.urlId;
+            }
+          }
+          if (this.downloadUrl.split('?')[1]) {
+            this.datatableURLFilters = "&" + this.downloadUrl.split('?')[1];
+          }
+          this.downloadUrl = this.downloadUrl.split('?')[0];
+
+          const value = this.downloadForm.value;
+          this.showSnackBar(value.file_name);
           this.service.getDataTableDownload(this.downloadUrl + 'datatableDownload/', this.tableId,
-            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters)+ this.datatableURLFilters).subscribe((result) => {
+            value.preference, value.file_name, value.format, this.service.toQueryParams(this.filters) + this.datatableURLFilters).subscribe((result) => {
               this.downloadFile(result);
               this.mixPanelDataTableDownloadEvent(true);
             }, error => {
               this.mixPanelDataTableDownloadEvent(false);
               this.createForm();
             });
+        }
         this.modalRef.hide();
       } else {
-        this.downloadUrl = this.downloadUrl.split('?')[0];
+        this.downloadUrl = this.downloadUrl?.split('?')[0];
         const value = this.downloadForm.value;
         this.showSnackBar(value.file_name);
         let downloadParams = this.params;

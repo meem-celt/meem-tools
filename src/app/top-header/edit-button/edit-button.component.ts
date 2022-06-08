@@ -4,6 +4,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-edit-button',
@@ -15,12 +16,13 @@ export class EditButtonComponent implements AfterViewInit {
   activeUrl;
   isEditDisabled = false;
   isDisabled = false;
-
+  permission: string;
   constructor(private router: Router,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
     private utilService: UtilsService,
-    private formUtilService: FormUtilService) { }
+    private formUtilService: FormUtilService,
+    private dataShare: DataShareService) { }
 
   ngAfterViewInit(): void {
     this.config(this.router.url.split("/").splice(0, this.router.url.split("/").length - 1).join("/"));
@@ -28,6 +30,9 @@ export class EditButtonComponent implements AfterViewInit {
       if (val instanceof NavigationEnd) {
         this.config(val.url.split("/").splice(0, val.url.split("/").length - 1).join("/"));
       }
+    });
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
     });
   }
 
@@ -55,12 +60,12 @@ export class EditButtonComponent implements AfterViewInit {
   async toggleEdit(config) {
     if (!this.isDisabled) {
       this.isDisabled = true;
-      const id = this.utilService.getIdFroRoute();
+      const id = this.utilService.getIdFromRoute();
       if (config && config.type) {
         let editData = {
           id: id
         };
-        this.formUtilService.setCreateEntityForm(config, true, editData, {});
+        this.formUtilService.setCreateEntityForm(config, true, editData, { permission: this.permission });
       }
 
       setTimeout(() => {
@@ -70,7 +75,7 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   setFormType(buttonConfig) {
-    const id = this.utilService.getIdFroRoute();
+    const id = this.utilService.getIdFromRoute();
     const param = buttonConfig[0]['meta']['param'].join(',');
     const url = buttonConfig[0]['meta']['url'] + 'id=' + id + '&fields=' + param + '&';
     this.service.getBaseURL(url).subscribe(result => {

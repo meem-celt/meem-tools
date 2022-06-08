@@ -1,6 +1,6 @@
 // Angular library import
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
@@ -45,20 +45,17 @@ import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireMessagingModule } from '@angular/fire/messaging';
 import { AngularFireModule } from '@angular/fire';
-import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
-import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
+import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
-import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
-import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
@@ -69,7 +66,13 @@ import { LoaderModule } from './loader/loader.module';
 import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
+import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
+import { StartupService } from './_services/startUp.service';
 
+export function startupServiceFactory(startupService: StartupService): Function {
+  return () => startupService.load();
+}
+declare var firebaseConfig:any;
 
 @NgModule({
   declarations: [
@@ -84,8 +87,8 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     TexthighlightPipe,
     CreateButtonComponent,
     TitleComponent,
+    GlobalFilterComponent,
     ObjectStatusComponent,
-    DrilldownToggleComponent,
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
@@ -110,11 +113,9 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
-    AngularFireModule.initializeApp(environment.firebase),
-    DialogBoxModule,
+    AngularFireModule.initializeApp(firebaseConfig),
     CommonPaneModule,
     BulkWizardModule,
-    ErrorsHandlerModule,
     CoreModule,
     WizardSingleEntityModule,
     LoaderModule,
@@ -136,7 +137,16 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
     TruncatePipe,
     MessagingService,
     NotificationShare,
-    PageComponentActionsService
+    PageComponentActionsService,
+    NgxOtpInputService,
+    StartupService,
+    {
+        // Provider for APP_INITIALIZER
+        provide: APP_INITIALIZER,
+        useFactory: startupServiceFactory,
+        deps: [StartupService],
+        multi: true
+    }
   ],
   bootstrap: [
     AppComponent

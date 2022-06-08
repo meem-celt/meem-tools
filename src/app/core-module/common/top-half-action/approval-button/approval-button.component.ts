@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -45,7 +45,7 @@ export class ApprovalButtonComponent implements OnInit {
   isSidestepAllowed: boolean;
   isShowApprovalButton: boolean;
   context = '';
-
+  permission: string;
   private routeSub: Subscription;
 
   constructor(
@@ -97,6 +97,10 @@ export class ApprovalButtonComponent implements OnInit {
         this.currentUserUsername = result.username;
       }
     });
+
+    this.dataShare.getPermission().subscribe(permission=>{
+      permission ? this.permission = permission : '';
+    })
   }
 
   async checkForLeadApproval() {

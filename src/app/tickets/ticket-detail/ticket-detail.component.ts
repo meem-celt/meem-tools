@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { FormGroup } from '@angular/forms';
@@ -22,26 +22,27 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
     class: 'd-flex container-fluid'
   }
 })
-export class TicketDetailComponent implements OnInit {
+export class TicketDetailComponent implements OnInit, OnDestroy {
   routeSub: Subscription;
   dataSubscription: Subscription;
+  reloadSubscription: Subscription;
 
   id: number;
   end = 4;
   page: string;
   ticketDetails: any;
-  paneKey: any;
   loaded: boolean = false;
-  editButtonToggle: boolean = false;
   metaDataLoaded: boolean = false;
   metaData: any;
   entityData: any;
   editObject: any;
-  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type&depth=1';
+  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type,current_user_permission&depth=1';
   isFormValid = false;
   /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
+  assigneesChangeListener;
+  statusChangeListener
 
   //Mixpanel
 	startTime: number;
@@ -61,21 +62,24 @@ export class TicketDetailComponent implements OnInit {
         this.id = params['id'];
       });
       this.page = DatatableConfig.TICKET_DETAILS;
-      this.dataShare.toggleEditPencilTopHeaderState(true);
-      this.dataShare.getToggleEditPaneState().subscribe(result => {
-        if (this.router.url === result['activeURL']) {
-            this.editButtonToggle = result['isOpened'];
-            if (result['isOpened']) {
-              document.querySelector("body").style.overflow = "hidden";
-            } else {
-              document.querySelector("body").style.overflow = "auto";
-            }
-        }
-    });
   }
 
   ngOnInit() {
-    this.getTicketData();
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result) {
+        this.getTicketData();
+        this.getDataDictsForMeta();
+        this.assigneesChangeListener.unsubscribe();
+        this.statusChangeListener.unsubscribe();
+        this.ticketDetailForm.controls['assignees-page-dropdown'].reset();
+        this.getEditObject();
+      }
+    });
+    this.routeSub = this.route.params.subscribe(params => {
+      this.id = params['id'];
+      localStorage.setItem('ticketId', this.id.toString());
+      this.getTicketData();
+    });
     document.documentElement.style.setProperty('--cards-columns-count', '4');
     this.getForm();
     this.getEditObject();
@@ -173,6 +177,7 @@ export class TicketDetailComponent implements OnInit {
           } else {
             this.entityData = result;
           }
+          (this.ticketDetails?.current_user_permission) ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
           this.ticketDetails['name'] = this.entityData['name'];
           this.ticketDetails['id'] = this.id;
@@ -227,6 +232,9 @@ export class TicketDetailComponent implements OnInit {
 	}
 
   ngOnDestroy() {
+    this.routeSub.unsubscribe();
+    this.dataSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
     localStorage.removeItem('ticketId');
   }
 }

@@ -59,6 +59,7 @@
                 background-color: $info_color;
             }
             .impressions-bar,
+            .in-system_booked-bar,
             .booked-bar {
                 position: absolute;
                 height: 100%;
@@ -68,6 +69,7 @@
             }
             .in_progress,
             .impressions,
+            .in-system_booked,
             .booked {
                 position: absolute;
                 height: 100%;
@@ -155,6 +157,7 @@
                 border-top: 5px solid $gainsboro;
             }
             .arrow-in_progress,
+            .arrow-in-system_booked,
             .arrow-booked {
                 position: absolute;
                 bottom: -10px;
@@ -164,6 +167,7 @@
                 border-right: 5px solid transparent;            
                 border-bottom: 5px solid $live-green;
             }
+            .in-system_booked-projection,
             .booked-projection {
                 position: absolute;
                 height: 100%;
@@ -187,6 +191,7 @@
                         );
                 }
             }
+            .target-in-system_booked,
             .target-booked {
                 position: absolute;
                 height: 100%;

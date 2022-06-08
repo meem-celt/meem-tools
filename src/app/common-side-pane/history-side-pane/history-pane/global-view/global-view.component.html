@@ -1,3 +1,5 @@
+<specific-loader *ngIf="!loaded"></specific-loader>
+
 <div class="mr-1 loadingAnim" *ngIf="globalData && globalData.length >= 0 && loaded"
     id="global-history-scroll" class="global-history-scroll" (scroll)="scroll()">
     <div>
@@ -10,7 +12,7 @@
             <div *ngIf="data.name" class="sbh-14 d-color" style="min-width: 250px;" (mouseover)="isNavigationLink=true" (mouseout)="isNavigationLink=false"
               appEllipses>{{ data.name }}</div>
             <div class="sbh-10 d-color mt-2 op-5">
-              <span class="text-uppercase">{{objectType}}</span> |
+              <span class="text-uppercase">{{ objectType | clientNameConvention | async }}</span> |
               <span> {{ data.id }} </span>
             </div>
           </div>
@@ -34,6 +36,7 @@
       </div>
     </div>
     <div *ngIf="globalData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
-      History To Be Displayed</div>
-  </div>
+      History To Be Displayed
+    </div>
+</div>
   

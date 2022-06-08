@@ -32,24 +32,30 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   @Input() public externalData;
   @Input() entityTabType: string;
   @Input() downloadUrl: string;
+  @Input() externalTabConfig:any;
+  @Input() externalParams: any;
   @Input() isTabInSidePane: Boolean;
-  isReset = false;
-  isUpdate = false;
-  isAction = true;
   @Input() public loopValue = [];
+  @Input() public filters: any;
   @Input() public isSimulationTargeting: Boolean = false;
   @Input() public simulationData;
   @Input() public currentTabOnLoad;
-
+  @Input() defaultSelectAll: boolean = false;
+  @Input() public filterKeys;
+  @Input() tableUniqueId: string = '0';
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public displayDataChange = new EventEmitter<any>();
   @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
   @Output() public outputData = new EventEmitter<any>();
+  @Output() public selectedRows = new EventEmitter<any>();
   @Output() public changeActiveTab = new EventEmitter<any>();
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
-
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
+  isReset = false;
+  isUpdate = false;
+  isAction = true;
   data: any;
   active: string;
   activeControlType: string;
@@ -63,7 +69,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   teamId: number;
   loaded = false;
   externalDatatableFilterParams;
-
+  permission: string;
   /* Document URLs */
   roDocUrl = '';
   dealGridUrl = '';
@@ -74,7 +80,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   tabReloadSubscription;
   reloadSubscription;
   reloadTabCountSubscription;
-
+  enableSearch: boolean = false;
   /* For Dynamic Tab */
   dynamicTabData = [];
   isDynamicTabExpanded: boolean = false;
@@ -93,7 +99,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   entityTabSubscription;
   currentTab: any;
   loadFromSubscription: string;
-
+  title: string;
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -157,6 +163,9 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   ngAfterViewInit() {
     this.urlId = this.route.snapshot.paramMap.get("id");
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
+    });
   }
 
   ngAfterViewChecked() {
@@ -184,6 +193,20 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         }
       });
     }
+
+    if(changes.hasOwnProperty('externalTabConfig') && changes.externalTabConfig.currentValue!== undefined) {
+      this.rowCount = {};
+      this.dynamicTabData = [];
+      this.datatableFilterParams = Object.assign({},this.filters);
+      this.result = changes.externalTabConfig.currentValue;
+      this.getTabContainerWidth();
+    }
+
+    if(changes.hasOwnProperty('filters')) {
+      this.datatableFilterParams = Object.assign({},this.filters);
+      this.getTabContainerWidth();
+    }
+
     if (changes.loopValue && changes.loopValue.currentValue !== undefined) {
       this.loopValue = changes.loopValue.currentValue;
       this.getData(this.pageName);
@@ -221,7 +244,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
 
   getTeamId() {
     return this.service.getUserTeamDetails(this.userId).toPromise().then(result => {
-      return (result.results[0].length > 0 && result.results[0]['team']) ? result.results[0]['team'] : '';
+      return (result.results.length > 0 && result.results[0]['team']) ? result.results[0]['team'] : '';
     });
   }
 
@@ -254,20 +277,6 @@ export class TabsComponent implements AfterViewInit, OnChanges {
             url: activeTab.countEndPoint + this.userId,
             name: activeTab.name
           }
-        } else if (activeTab && activeTab['meta'] && activeTab['meta']['chartParams']) {
-          this.activeConfig = activeTab.dataConfig;
-          this.customConfig = null;
-          if (this.simulationData && activeTab['meta']['chartParams']) {
-            let passedParams = activeTab['meta']['chartParams'];
-            const params = passedParams['params'] ? passedParams['params'] : {};
-            this.service.getBaseURL(passedParams['url'] + this.urlId + '&' + this.service.toQueryParams(params)).subscribe(res => {
-              if (res && res.results && res.results[0]) {
-                this.externalData = this.utilService.setSimulationDataBydate(res.results[0], this.simulationData);
-              }
-            }, err => {
-              this.externalData = [];
-            });
-          }
         } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
@@ -285,6 +294,13 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         if (activeTab['meta']) {
           this.documentsGenericMeta = activeTab['meta'];
         }
+        break;
+      case 'datatableGenericFormComponent':
+        if(activeTab?.metaFilters?.type.includes('sales') && activeTab?.metaFilters?.customConfigTypes.includes(this.leadType) && activeTab?.metaFilters?.tabsAdditionalCheck) {
+          this.formGroup = '';
+          this.getUpdatedTabConfigAfterChecks(activeTab['metaFilters']['tabsAdditionalCheck']);
+        }
+        break;
     }
 
     if (this.activeControlType === 'datatableDocuments' || this.activeControlType === 'creativesModal') {      
@@ -296,7 +312,12 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (dynamicTab) {
       this.selectedTabOption = activeTab;
     }
+    
+    if(activeTab && activeTab['meta'] && activeTab['meta']['limit']) {
+      this.limit = !isNaN(activeTab['meta']['limit']) ? activeTab['meta']['limit'] : this.limit;
+    }
 
+    this.cdr.detectChanges();
     this.dataShare.setTabChanged(true);
     this.mixPanelTabClickedEvent(activeTab);
   }
@@ -312,35 +333,61 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     return true;
   }
 
+  getNewTabConfigsBasedOnCount(url, name, tabMode = true) {
+    this.service.getTabCount(url).subscribe(result => {
+      if (result > 0) {
+        this.initialLoaded = false;
+        if (tabMode) {
+          this.getData(name);
+        } else {
+          this.formGroup = name;
+          this.cdr.detectChanges();
+        }
+      }
+    })
+  }
+
   getUpdatedTabConfigAfterChecks(url_checks) {
     url_checks.forEach(el => {
-        let url = DatatableUrlReform.urlReform(el.url + this.urlId);
-        this.service.getTabCount(url).subscribe(result => {
-          if (result > 0) {
-            this.initialLoaded = false;
-            this.getData(el.tabConfigName);
+        let url = '';
+        let tabMode = true;
+        if (el['appendUserId']) {
+          tabMode = false;
+          if (this.userId) {
+            url = el.url + this.userId + '&';
+          } else {
+            this.getUserId().then(result => {
+              this.userId = result;
+              url = el.url + this.userId + '&';
+              this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode);
+            });
           }
-        })
+        } else {
+          url = DatatableUrlReform.urlReform(el.url + this.urlId);
+        }
+        this.getNewTabConfigsBasedOnCount(url, el.tabConfigName, tabMode)
     })
   }
 
   getData(page_name) {
-    this.service.getTabConfiguration(page_name).subscribe((result) => {
-      if (result && result[0] && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
-        this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
-      }
-      if (this.leadType) {
-        let customConfigTypes = result[0]['meta'] && result[0]['meta']['customConfigTypes'] ? result[0]['meta']['customConfigTypes'] : [];
-        if (customConfigTypes.includes(this.leadType)) {
-          this.getData(result[0]['meta']['customTabConfigName']);
-          return;
+    if (page_name) {
+      this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        if (result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
+          this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
         }
-      }
-      this.rowCount = {};
-      this.dynamicTabData = [];
-      this.result = result;
-      this.getTabContainerWidth();
-    });
+        if (this.leadType) {
+          let customConfigTypes = (result.length > 0 && result[0]['meta'] && result[0]['meta']['customConfigTypes']) ? result[0]['meta']['customConfigTypes'] : [];
+          if (customConfigTypes.includes(this.leadType)) {
+            this.getData(result[0]['meta']['customTabConfigName']);
+            return;
+          }
+        }
+        this.rowCount = {};
+        this.dynamicTabData = [];
+        this.result = result;
+        this.getTabContainerWidth();
+      });
+    }
   }
 
   toggleView(event) {
@@ -356,7 +403,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
   }
 
   getTabCountFuncs(element, totalTabs, index) {
-    if (this.id && !element.countEndPoint.includes(this.id)) {
+    if (this.id &&  element.countEndPoint && !element.countEndPoint.includes(this.id)) {
       element.id = this.id;
       element.countEndPoint = DatatableUrlReform.urlReform(element.countEndPoint + this.id);
     }
@@ -370,7 +417,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
       } else if (element.controlType === 'dataTableDocumentsGeneric') {
         element.countEndPoint = element.countEndPoint;
       } else {
-        if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['appendUserId']) {
+        if (element?.metaFilters?.type && element['metaFilters']['appendUserId']) {
           if (this.userId) {
             element.countEndPoint = element.countEndPoint;
           } else {
@@ -379,22 +426,24 @@ export class TabsComponent implements AfterViewInit, OnChanges {
               element.countEndPoint = element.countEndPoint + this.userId + '&';
             });
           }
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isGenericComponent')) {
           element.countEndPoint = element.countEndPoint + this.urlId + '/documentsCount/';
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isScreenShotComponent')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isScreenShotComponent')) {
           if (!element.countEndPoint.includes('campaign')) {
             element.countEndPoint = element.countEndPoint + 'campaign=';
           }
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isChannelsComponent')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isChannelsComponent')) {
           if (element.countEndPoint.includes('/documentsCount/')) {
             element.countEndPoint = element.countEndPoint;
           } else {
             element.countEndPoint = element.countEndPoint + '/documentsCount/';
           }
-        } else if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('tickets-lead')) {
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('tickets-lead')) {
           element.countEndPoint = element.countEndPoint;
+        } else if (element?.metaFilters?.type && element['metaFilters']['type'].includes('sales-brief')) {
+          this.loaded = true;
         } else {
-          element.countEndPoint = element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters)));
+          element.countEndPoint = element?.countEndPoint ? element.countEndPoint.concat('&', this.service.toQueryParams(DtExtraFilterUtils.getMetaFilter(element.metaFilters))) : '';
         }
       }
     }
@@ -411,7 +460,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
         url += this.urlId;
       }
 
-      if (element && element['metaFilters'] && element['metaFilters']['type'] && element['metaFilters']['type'].includes('isGenericComponent')
+      if (element?.metaFilters?.type && element['metaFilters']['type'].includes('isGenericComponent')
         && element['metaFilters']['isGenericDocument']) {
         url = url.slice(0, url.length - this.urlId.length);
       }
@@ -580,13 +629,25 @@ export class TabsComponent implements AfterViewInit, OnChanges {
     if (element.meta && element.meta.type === "widget_tab" && element.meta.appendDate) {
       url = url + format(new Date(), 'yyyy-MM-dd');
     }
-    this.service.getTabCount(url).subscribe(result => {
-      if (totalTabs === index + 1) {
-        this.loaded = true;
-      }
-      this.rowCount[element.name] = (this.externalDatatableFilterParams || (element.metaFilters && element.metaFilters['type'] && element.metaFilters['type'].includes('tickets-lead'))) ? parseInt(result.recordsTotal) : parseInt(result);
-      this.getRowCount(element.name, element.countEndPoint);
-    });
+    if(this.externalParams){
+      url += this.service.toQueryParams(this.filters);
+       this.service.postBaseURL(url, this.externalParams)
+      .subscribe((result) => {
+        if (totalTabs === index + 1) {
+          this.loaded = true;
+        }
+        this.rowCount[element.name] = result.results.length;
+        this.getRowCount(element.name, element.countEndPoint);
+      });
+    } else {
+      this.service.getTabCount(url).subscribe(result => {
+        if (totalTabs === index + 1) {
+          this.loaded = true;
+        }
+        this.rowCount[element.name] = (this.externalDatatableFilterParams || (element.metaFilters && element.metaFilters['type'] && element.metaFilters['type'].includes('tickets-lead'))) ? parseInt(result.recordsTotal) : parseInt(result);
+        this.getRowCount(element.name, element.countEndPoint);
+      });
+    }
   }
 
   getRowCount(name, url) {
@@ -651,7 +712,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
           this.selectedTabOption = this.dynamicTabData[0];
         }
       } else {
-
+        this.result[0]?.meta?.enableTitle ? this.title = this.result[0].title : '';
         this.data = [];
         // Loop through the loop value and generate tabs
         this.result[0].tab.forEach((value, index) => {

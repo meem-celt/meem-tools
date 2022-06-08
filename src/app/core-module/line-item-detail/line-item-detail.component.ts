@@ -56,7 +56,7 @@ export class LineItemDetailComponent implements OnInit {
     isDetailPage: true,
     mixPanelExpanded: false
   };
-
+  paneData: any;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -95,6 +95,7 @@ export class LineItemDetailComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -153,6 +154,7 @@ export class LineItemDetailComponent implements OnInit {
     this.dataSubscription = this.service.getLineItemCaptionData(this.id).subscribe(result => {
       this.data = result;
       this.loaded = true;
+      (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       this.pageConfig.getPageComponentActions().subscribe(pageConfigs => {
         if (this.data['lineitem_type']) {
           const isDisableTargeting = pageConfigs.findIndex(el => el.name === (this.data['lineitem_type'].toLowerCase()).concat('LineItemDisableTargeting'));

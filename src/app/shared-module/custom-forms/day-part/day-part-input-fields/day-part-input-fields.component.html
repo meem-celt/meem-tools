@@ -1,4 +1,5 @@
-<div [formGroup]="form" *ngIf="fields">
+<div [formGroup]="form" *ngIf="fields" class="form-group mt-1">
+    <app-input-label [fields]="fields" [form]="form"></app-input-label>
     <div [ngSwitch]="fields.controlType">
         <app-day-part-select-days *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form"
         (dayChange)= "getdaySelected($event)" (dayRemove)="getRemovedDay($event)"></app-day-part-select-days>

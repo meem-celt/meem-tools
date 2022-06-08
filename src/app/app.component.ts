@@ -5,7 +5,7 @@ import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
-import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from './_services/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { ApiService } from './_services/api.service';
 import { UtilsService } from './_services/utils.service';
@@ -36,7 +36,7 @@ export class AppComponent {
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
-  
+  permission: string;
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
@@ -67,6 +67,13 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.callFCMService();
+        }
+        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (event['url'].includes('/dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
 
         setTimeout(() => {
@@ -110,6 +117,7 @@ export class AppComponent {
         this.editButtonToggle = result['isOpened'];
         this.editID = result['id'];
         this.paneKey = result['key'];
+        this.permission = result['permission'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
         this.setOverflowStyle(result);
@@ -158,13 +166,7 @@ export class AppComponent {
       // create side pane open
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
         setTimeout(() => {
-          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
-        }, 500);
-      }
-      // edit side pane open
-      if (params.hasOwnProperty('editRightPane') && params['editRightPane'] !== null) {
-        setTimeout(() => {
-          this.dataShare.toggleAddState({'isOpened': true, 'key': params['editRightPane'], 'id': params['editId'] });
+          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'], 'id': params['editId'] });
         }, 500);
       }
       // open datatable tab

@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
@@ -11,7 +11,8 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-revenue-pipeline-chart',
   templateUrl: './revenue-pipeline-chart.component.html',
   styleUrls: ['./revenue-pipeline-chart.component.scss'],
-  animations: [topHalfLoadingAnimation]
+  animations: [topHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class RevenuePipelineChartComponent {
   initialLoad: boolean = false;
@@ -58,7 +59,7 @@ export class RevenuePipelineChartComponent {
   endTime: number;
 
   constructor(private service: ApiService, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) {
     // Set start and end dates
     this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
     this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
@@ -119,19 +120,21 @@ export class RevenuePipelineChartComponent {
       this.initialLoad = true;
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
-    })
+      this.cdr.detectChanges();
+      this.setArrowPosition();
+    });
   }
 
   setArrowPosition() {
     if (this.target) {
       let targetStyle = window.getComputedStyle(this.target.nativeElement, null);
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
-      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+      this.targetArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
     }
     if (this.projection) {
       let targetStyle = window.getComputedStyle(this.projection.nativeElement, null);
       let right = parseInt(targetStyle.getPropertyValue("right").split('p')[0]);
-      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 2) + 'px');
+      this.projectionArrow.nativeElement.setAttribute('style', 'right:' + (right - 1) + 'px');
     }
   }
 

@@ -22,6 +22,7 @@ export class FilePreviewComponent {
   @Input() isScreenShotComponent;
   @Input() title = '';
   @Input() isConfigDisabled = false;
+  @Input() permission: string;
   currentDoc = 0;
 
   @ViewChild('filePreviewModal', { static: true }) filePreviewModal;

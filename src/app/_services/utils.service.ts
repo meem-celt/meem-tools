@@ -5,9 +5,11 @@ import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
 import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
-import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
 import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
+import { Observable } from 'rxjs';
+import { AppConfig } from '../app.config';
 
 @Injectable({
   providedIn: 'root'
@@ -18,7 +20,8 @@ export class UtilsService {
     private router: Router,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
-    private errorsHandling: ErrorHandlingService
+    private errorsHandling: ErrorHandlingService,
+    private config: AppConfig
   ) { }
 
   checkForClientNameConvention() {
@@ -64,17 +67,21 @@ export class UtilsService {
     return isPageComponentAction;
   }
 
+  appendURLEntity(name: string) {
+    return name + this.router.url.split('/')[2];
+  }
+
   getToasterTimeout(msgType) {
-    let timeout = 2000;
+    let timeout = 5000;
     let pageComponentActions = this.getPageComponentActions();
     if (pageComponentActions && pageComponentActions.length > 0) {
       if (msgType === 'success') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarSuccessTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
       if (msgType === 'error') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarErrorTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
     }
     return timeout;
@@ -292,7 +299,7 @@ export class UtilsService {
 
   async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
-    const id = entityId ? entityId : this.getIdFroRoute();
+    const id = entityId ? entityId : this.getIdFromRoute();
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
       let meta = buttonConfig['meta']['checkIfHidden'];
       const routerlist = meta['routerList'];
@@ -352,47 +359,26 @@ export class UtilsService {
         let metaValue;
 
         if(configs.dataDict[key].hasOwnProperty('currency')) {
-          let metaKey = configs.dataDict[key]['currency'].split('__');
-          let metaData = data;
-          if(metaKey){
-            let value
-            metaKey.forEach(key => {
-              value = metaData[key]
-              metaData = value;
-            });
-            configs.dataDict[key]['currency'] = value;
-          }
+          configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
+        }
+
+        if(configs.dataDict[key].hasOwnProperty('dependantKey')) {
+          configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
         }
 
         if(Array.isArray(configs.dataDict[key].key)) {
-          let metaData = data;
           metaValue = [];
           configs.dataDict[key].key.forEach(key => {
-            let metaKey = key.split('__');
-            let metaData = data;
-            if(metaKey){
-              let value
-              metaKey.forEach(key => {
-                value = metaData[key]
-                metaData = value;
-              });
-              metaValue.push(value)
-            } else {
-              metaValue.push(metaData[key]);
+            let value = this.getValueFromInfiniteDepth(key, data);
+            if(value) {
+              metaValue.push(value);
             }
           })
         } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
           let arrayKey = configs.dataDict[key].arrayKey.split('__');
           metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
         } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
-          let metaKey = configs.dataDict[key].key.split('__');
-          let metaData = data;
-          if(metaKey){
-            metaKey.forEach(key => {
-              metaValue = metaData[key]
-              metaData = metaValue;
-            });
-          }
+          metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
         }
         metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'] ,pipe: configs.dataDict[key]['pipe'], config:configs.dataDict[key]});
         count++;
@@ -402,7 +388,7 @@ export class UtilsService {
     return [metaData,count];
   }
   
-  getIdFroRoute() {
+  getIdFromRoute() {
     const routes = this.router.url.split('/');
     return routes[routes.length - 1];
   }
@@ -540,23 +526,6 @@ export class UtilsService {
     }
     this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
   }
-
-  setSimulationDataBydate(data, simulationData) {
-    let diffInDateRange = (differenceInCalendarDays(new Date(simulationData['endDate']), new Date(simulationData['startDate'])) + 1);
-    let finalData = [];
-    Object.keys(data).forEach(el => {
-      if (el) {
-        data[el] =  Number(data[el]) % diffInDateRange === 0 ? Number(data[el]) / diffInDateRange  : (Number(data[el]) / diffInDateRange).toFixed(0);
-      }
-    });
-    for (let i = 0; i <= diffInDateRange - 1 ; i++) {
-      let singleRowData = Object.assign({}, data);
-      const nextDate = addDays(toDate(new Date(simulationData['startDate'])), Number(i));
-      singleRowData['day'] = nextDate;
-      finalData.push(singleRowData);
-    }
-    return finalData;
-  }
   
   isFileExtensionMatching(filename, extensions) {
     if(filename) {
@@ -569,8 +538,27 @@ export class UtilsService {
     }
   }
 
-  getcommaSeparatedNumber(value, locale): any {
-    return value.toLocaleString(locale);
+  getUpdatedFieldRelatedInfo(fieldKey, data, formFields, updateFieldMeta?) {  
+    let value;
+    let name;
+    let type;
+    if(data) {
+      if (data[fieldKey]) {
+        value = data[fieldKey];
+      } else if (updateFieldMeta && updateFieldMeta[fieldKey]) {
+        value = data[updateFieldMeta[fieldKey]];
+      }
+    }
+
+    if(formFields && formFields.length >= 0) {
+      name = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['label'] : '-';
+      type = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['controlType'] : '-';
+    }
+    return {'name': name, 'type' : type, 'previousValue' : value};
+  }
+
+  getcommaSeparatedNumber(value, locale, options?): any {
+    return value.toLocaleString(locale, options);
   }
 
   getValueFromInfiniteDepth(key, obj): any {
@@ -587,5 +575,64 @@ export class UtilsService {
       });
   }
     return value;
+  }
+
+  showDialogBox(metaInfo) {
+    const SubscribeObservable = new Observable((observer) => {
+      if (metaInfo) {
+        this.dataShare.showDialogBox({
+          icon: metaInfo['icon'],
+          title: metaInfo['title'],
+          irreversible: metaInfo['irreversible'] ? true : false,
+          isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
+          message: metaInfo['message'] ? metaInfo['message'] : '',
+          actions: [
+            {
+              text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {
+                observer.next(false);
+              }
+            }, {
+              text: metaInfo['submitText'] ? metaInfo['submitText'] : "Yes",
+              class: metaInfo['submitClass'] ? metaInfo['submitClass'] : "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                observer.next(true);
+              }
+            }
+          ]
+        });
+      } else {
+        observer.next(true);
+      }
+    });
+    return SubscribeObservable;
+  }
+  
+  getUrlBasedOnContentType(type) {
+    switch(type) {
+      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
+      case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
+      case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
+      case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
+      case 'default': '';
+    }
+  }
+
+  isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
   }
 }

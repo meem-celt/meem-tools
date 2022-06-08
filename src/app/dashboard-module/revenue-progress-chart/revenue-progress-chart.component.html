@@ -14,13 +14,13 @@
     <div *ngIf="barData.target != barData.booked" class="target" [style.width.%]="barData.target" style="z-index: 11;"
       #target>
     </div>
-    <div class="arrow-target" #targetArrow [style.left.px]="setArrowPosition()"></div>
+    <div class="arrow-target" #targetArrow></div>
     <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked" style="z-index: 10;"
       #booked>
     </div>
     <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
       style="z-index: 10;" #booked></div>
-    <div class="arrow-booked" #bookedArrow [style.left.px]="setArrowPosition()"></div>
+    <div class="arrow-booked" #bookedArrow></div>
     <div class="delivered" [style.width.%]="barData.delivered"></div>
   </div>
   <div *ngIf="resultData && !resultEmpty && resultArrived" class="loadingAnim results-container d-flex flex-column">
@@ -38,9 +38,9 @@
     </div>
   </div>
   <div class="h-100" *ngIf="!resultArrived">
-    <app-dashboard-loader></app-dashboard-loader>
+    <dashboard-loader></dashboard-loader>
   </div>
   <div class="h-100" *ngIf="resultEmpty && resultArrived">
-    <app-dashboard-empty></app-dashboard-empty>
+    <dashboard-empty></dashboard-empty>
   </div>
 </div>

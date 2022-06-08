@@ -13,7 +13,7 @@ export class SidePaneCommonComponent {
   leadClickId: string;
   summaryPaneTab;
   isPackage = false;
-
+  paneData: any;
   constructor(private dataShare: DataShareService,
     private router: Router) {
     this.dataShare.getApprovalPane().subscribe(result => {
@@ -23,6 +23,7 @@ export class SidePaneCommonComponent {
         this.leadClickName = result['name'];
         this.summaryPaneTab = result['tab'];
         this.isPackage = result['isPackage'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {

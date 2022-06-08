@@ -29,6 +29,8 @@
                                     [form]="ticketDetailForm"></app-input-fields>
                             </form>
                             <button type="button" [disabled]="!isFormValid" class="btn btn-lg sbh-14 pb-color update-button" (click)="submit()">Update</button>
+                            <!-- top half hover icons -->
+                            <app-top-half-action class="d-flex align-items-center px-0 pt-4 pl-4 mx-0"></app-top-half-action>
                         </div>
                         <div class="d-flex row mx-0">
                             <app-skelton-loader *ngIf="!metaDataLoaded" width="870" height="240" backgroundColor="#2E3146" bottom="0"
@@ -49,9 +51,4 @@
     <div class="col-4 pl-0 pr-0" >
         <app-ticket-timeline *appPageComponentAction="'ticketsTimeline'" [id]="id" [showHeader]="true" [reloadTimelineSummary]="reloadTimelineSummary"></app-ticket-timeline>
     </div>
-</div>
-
-<!--Edit Tickets Pane -->
-<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [id]="id" [formName]="'editTicket'" *ngIf="editButtonToggle" appPaneClose></app-side-pane>
 </div>

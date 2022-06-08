@@ -9,7 +9,7 @@
     <div class="d-flex flex-row mb-1" *ngIf="data.value.formatting === 'icons'">
       <span *ngFor="let icon of data.value.value" class="{{icon}} ic-20 pw-color mr-3"></span>
     </div>
-    <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">{{ data.value.name }}</div>
+    <div class="d-flex justify-content-start sbh-10 l-color text-uppercase">{{ data.value.name | clientNameConvention | async }}</div>
   </span>
   <span class="rectangle pt-2 pl-1 loadingAnim" *ngIf="!expandMetaData && count > 11">
     <button type="button" (click)="expandView($event)" class="btn btn-link btn-md t-12"> View More

@@ -66,7 +66,7 @@
                     </div>
                     <div class="col-body">
                         <div class="row mx-0 my-3">
-                            <div class="col-5 ml-auto">
+                            <div class="col-5 ml-auto" *ngIf="permission=='edit' || permission=='admin'">
                                 <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
                                         class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span
@@ -105,6 +105,12 @@
                                     <div class="t-12 d-color">{{docs[currentDoc]['created_date'] | date: "dd MMM
                                         '''yy" }}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
+                                </span>
+                            </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{ docs[currentDoc] && docs[currentDoc]['roNumber'] ? docs[currentDoc]['roNumber'] : '-' }}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">RO Number</div>
                                 </span>
                             </div>
                             <div class="meta-empty-box-white w-100 h-100">

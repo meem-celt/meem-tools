@@ -34,6 +34,11 @@ export namespace InputFieldConfig {
     export const booleanCheckbox:string = 'booleanCheckbox';
     export const checkbox:string = 'checkbox';
     export const percentageCalculator = 'percentageCalculator';
+    export const dashboardDropdown = 'dashboardDropdown';
+    export const dashboardMultiSelectDropdown = 'dashboardMultiSelectDropdown';
+    export const yearRangePicker = 'yearRangePicker';
+    export const multiInputFields = 'multiInputFields';
+    export const otp = 'otp';
     export const weekArray = [
         {
           id: 0,

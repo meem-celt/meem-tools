@@ -38,7 +38,7 @@ export class RevenueDrillDownComponent implements OnInit {
   reconTab;
   expandTableView = false;
   title = 'Revenue Drill-down';
-
+  paneData: any;
   /* Inputs for loop value on tabs */
   selectedPartners;
   useCurrencyFormat: boolean = true;
@@ -114,6 +114,7 @@ export class RevenueDrillDownComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -125,6 +126,7 @@ export class RevenueDrillDownComponent implements OnInit {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -137,7 +139,6 @@ export class RevenueDrillDownComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
   showProgrammaticTables(status) {
@@ -282,9 +283,5 @@ export class RevenueDrillDownComponent implements OnInit {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated('Revenue Drilldown', false, this.startTime, this.endTime);
-  }
-
-  ngOnDestroy() {
-    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
   }
 }
