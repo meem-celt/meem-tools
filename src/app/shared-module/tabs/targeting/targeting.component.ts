@@ -49,6 +49,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() loaderPosition: number = 50;
   @Input() isSimulationTargeting: Boolean;
   @Input() isDisableClickOnTargeting = false;
+  @Input() mini = false
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -179,6 +180,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
               this.targetingId, this.activePresetType, this.allFormConfigurations,
               this.form, this.formValues));
         break;
+        case 'lineItemTargetingBulkEditPreset':
         case 'LineItemTargetingPreset':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
@@ -798,6 +800,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           this.targetingId, this.activePresetType, this.allFormConfigurations,
           this.form, this.formValues);
       break;
+      case 'lineItemTargetingBulkEditPreset':
       case 'LineItemTargetingPreset':
       case 'lineItem_simulation':
         targetingData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);

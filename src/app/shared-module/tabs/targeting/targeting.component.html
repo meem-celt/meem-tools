@@ -63,7 +63,6 @@
                     {{ getActiveTab()['description'] }}
                 </div>
             </div>
-            <br *ngIf="presetShowDropDown">
             <hr *ngIf="isSimulationTargeting" class="mt-0">
             <div class="t-10 l-color pt-3" *ngIf="isSimulationTargeting && getActiveTab()['description']">{{ getActiveTab()['description'] }}</div>
             <div [ngClass]="{'overflow-hidden' : isContentTreeTargeting(formFields), 'component-disable' : isDisableClickOnTargeting}" >
@@ -71,7 +70,7 @@
                     <div class="h-100" *ngIf="isFormArray">
                         <div *ngIf="formFields">
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
-                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)"
+                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)" [mini]="mini"
                                 (timeZone)="getTimeZone($event)" (isDayPartTargetingValid)="isFormValid($event)"
                                 *ngIf="formArrayName !== 'keyValueTargeting' && form.get(formArrayName)">
                             </app-form-array>

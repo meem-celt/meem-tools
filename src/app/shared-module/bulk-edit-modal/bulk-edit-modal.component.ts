@@ -31,7 +31,7 @@ export class BulkEditModalComponent implements OnInit {
   multiAdserver = false;
   fixed = false;
   preset: string;
-  targetingType: string;
+  targetingData: any;
 
   constructor(private dataShare: DataShareService, private modalService: BsModalService, private service: ApiService,
     private api: ApiService, private utilService: UtilsService, private mixpanelService: MixpanelService) { }
@@ -50,6 +50,7 @@ export class BulkEditModalComponent implements OnInit {
         this.tabs = result[0].tab;
         this.activeTab = this.tabs[this.activeTabIndex];
         this.loaded = true;
+        this.preset = this.tabConfig?.meta?.preset;
       }
     });
   }

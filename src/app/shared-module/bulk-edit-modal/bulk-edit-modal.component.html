@@ -8,23 +8,24 @@
         </div>
     
         <div class="row m-0 overflow-y-hidden" style="height: calc(100% - 65px)">
-            <div class="col-3 p-0 h-100 border-right">
+            <div class="col-4 p-0 h-100 border-right">
                 <app-pane-tabs [tabs]="tabs" (changeTab)="handleTabChange($event)"></app-pane-tabs>
     
                 <div [ngSwitch]="activeTab['controlType']" [style.height]="'calc(100% - 119px)'"
-                    class="overflow-x-hidden w-100 pt-3 pb-2 px-3">
-                    <app-common-form *ngSwitchCase="'basicDetailsComponent'" [formName]="formGroup"
-                        [showLoader]="false" [submit]="submit" [reset]="reset" (formConfig)="getFormConfig($event)"
-                        (isFormValid)="setValidation($event)" (processedValues)="saveProcessedData($event)">
-                    </app-common-form>
-                    <div *ngSwitchCase="'targetingComponent'">
+                    class="overflow-x-hidden w-100 pt-3 pb-2">
+                    <div class=" px-3" *ngSwitchCase="'basicDetailsComponent'">
+                        <app-common-form [formName]="formGroup" [submit]="submit" [loaderPosition]="23"
+                            [reset]="reset" (formConfig)="getFormConfig($event)" (isFormValid)="setValidation($event)" 
+                            (processedValues)="saveProcessedData($event)"></app-common-form>
+                    </div>
+                    <ng-container *ngSwitchCase="'targetingComponent'">
                         <span *ngIf="multiAdserver">Multi Adserver bulk edit is not available</span>
                         <span *ngIf="fixed">This type of goal does not have targeting</span>
-                        <!-- <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit"
+                        <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit" [mini]="true"
                             (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset"
-                            [presetShowDropDown]="true" [targetingType]="targetingType"
-                            [insideWizard]="'true'" (formLoad)="setValidation($event)"></app-targeting> -->
-                    </div>
+                            [presetShowDropDown]="true" [targetingData]="targetingData" [loaderPosition]="23"
+                            [insideWizard]="'true'" (formLoad)="setValidation($event)"></app-targeting>
+                    </ng-container>
                 </div>
     
                 <footer class="row m-0 footer border-top w-100">
@@ -35,7 +36,7 @@
                 </footer>
             </div>
     
-            <div class="col-9 p-0 h-100">
+            <div class="col-8 p-0 h-100">
                 <div class="m-4">
                     <h6 class="position-absolute">
                         {{ selectedRows.length + ' ' + bulkEditConfig.entityName + (selectedRows.length > 1 ? 's' : '') + ' Selected' }}
