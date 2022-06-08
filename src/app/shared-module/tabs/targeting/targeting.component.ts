@@ -797,17 +797,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         targetingData = TargetingUtlity.getSubmissionDataForGoalTargeting(
           this.targetingId, this.activePresetType, this.allFormConfigurations,
           this.form, this.formValues, this.keyValuesTargeting,
-          this.dayPartTargetingValues, this.timeZoneValue);
+          this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
         break;
-      case 'ad':
-        targetingData = TargetingUtlity.getSubmissionDataForAdTargeting(
-          this.targetingId, this.activePresetType, this.allFormConfigurations,
-          this.form, this.formValues);
-      break;
       case 'lineItemTargetingBulkEditPreset':
       case 'LineItemTargetingPreset':
       case 'lineItem_simulation':
-        targetingData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
+        targetingData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true);
         break;
       default:
         break;
