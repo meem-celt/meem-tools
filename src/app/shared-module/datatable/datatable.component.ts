@@ -475,7 +475,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dataTableId) {
       this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
         if (result && result.columns) {
-          this.table
           if (result.dataURL) {
             // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
             if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
