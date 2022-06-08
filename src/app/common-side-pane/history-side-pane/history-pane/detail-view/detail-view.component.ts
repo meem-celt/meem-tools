@@ -64,7 +64,6 @@ export class DetailViewComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
       this.loaded = false;
       if(!this.associationTab){
         this.associationTab = this.tab ? (this.tab['meta'] ? this.tab['meta']['associationTab'] : '') : '';
@@ -159,9 +158,8 @@ export class DetailViewComponent {
         this.filteredData = this.historyLog;
       }
       this.loaded = true;
-      this.dataShare.setLoaderState({ loading: false });
     }, (error => {
-      this.dataShare.setLoaderState({ loading: false });
+      this.loaded = true;
     }))
   }
 
@@ -191,7 +189,7 @@ export class DetailViewComponent {
 
       if (Object.keys(event).length > 0 && !this.filter) {
         this.filter = true;
-        this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+        this.loaded = false;
         let urlParam, searchUrl='';
         this.prevFilter
         Object.entries(event).forEach(([key, value],index) => {
