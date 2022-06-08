@@ -30,7 +30,9 @@ export namespace DatatableConfig {
     export const GOALS: string = 'goals';
     export const LINEITEM: string = 'lineItem';
     export const REVENUEPANE = 'RevenueDrillDownPane';
+    export const REATTRIBUTE = 'Reattribute';
     export const HISTORYPANE = 'HistoryPane';
+    export const PERMISSIONS = 'Permissions';
     export const TICKETPANE = 'TicketPane';
     export const OUTPUTDATA = 'outputData'
     export const APPROVALPANE = 'Approvals'

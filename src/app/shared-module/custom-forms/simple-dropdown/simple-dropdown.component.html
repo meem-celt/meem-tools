@@ -12,7 +12,7 @@
             </div>
         </div>
         <div class="col-12 dropdown-content" *ngIf="show">
-            <div class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)"
+            <div class="dropdown-options w-100 cursor" *ngFor="let opt of options" (click)="setValue(opt)"
                 [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">{{opt.name}}</div>
         </div>
     </div>

@@ -43,6 +43,7 @@ export class WizardMainComponent implements OnInit {
   title = "";
   isFormValid = false;
   populated = false;
+  dynamicError: Boolean = false;
   wizardData: any;
   dataTableHeight: string;
   targetingType: string;
@@ -81,6 +82,12 @@ export class WizardMainComponent implements OnInit {
     this.dataShare.setReloadtargeting(false);
     this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
     this.activityStartTime = new Date().getTime();
+    this.dataShare.getPermission().subscribe(permission => {
+      if (permission == 'view') {
+        this.isConfigDisabled = this.dynamicError = true;
+        this.errorMessage = "you don't have permission to edit this";
+      }
+    });
   }
 
   openModal() {

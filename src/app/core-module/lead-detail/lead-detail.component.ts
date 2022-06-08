@@ -69,27 +69,18 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
   Utility = Utility;
-
+  paneData: any;
   // Mixpanel
   startTime: number;
   endTime: number;
 
-  @ViewChild('leadOptions') leadOptions: ElementRef;
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService,
-    private mixpanelService: MixpanelService) {
+    private breadcrumbService: BreadcrumbService) {
     this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.toggleCampaignPushAdServerStatus(false);
-    
-    this.dataShare.getLeadMetaDataState().subscribe(result=>{
-      if(result){
-        this.dataShare.setLeadMetaDataState(false);
-      }
-    })
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
@@ -106,6 +97,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       if (this.router.url === result['activeURL']) {
         this.lineItemPaneToggle = result['isOpened'];
         this.lineItemClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -117,6 +109,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       if (this.router.url === result['activeURL']) {
         this.goalPaneToggle = result['isOpened'];
         this.goalClickId = result['id'];
+        this.paneData = { 'permission': result['permission'] };
         if (result['isOpened']) {
           document.querySelector("body").style.overflow = "hidden";
         } else {
@@ -131,6 +124,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
            this.leadClickId = result['id'];
            this.leadClickName = result['name'];
            this.summaryPaneTab = result['tab'];
+           this.paneData = { 'permission': result['permission'] };
            if (result['isOpened']) {
              document.querySelector("body").style.overflow = "hidden";
            } else {
@@ -138,11 +132,11 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
            }
       }
     });
-
-    this.page = DatatableConfig.LEAD_DETAILS;
   }
 
   ngOnInit() {
+    this.dataShare.toggleCampaignPushAdServerStatus(false);
+    this.page = DatatableConfig.LEAD_DETAILS;
     this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
 
@@ -164,6 +158,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       this.loaded = true;
       this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
       this.changeDetector.detectChanges();
+      (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       if (this.data) {
         this.data = result;
         this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url })
