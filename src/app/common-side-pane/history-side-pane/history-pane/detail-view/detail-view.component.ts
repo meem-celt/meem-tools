@@ -114,7 +114,7 @@ export class DetailViewComponent {
         let data: any,val:any=value;
         if(key==='group'){
           if(isNaN(val) && this.checkForDate(val)==='date'){
-            value = new DatePipe('en-US').transform(value, 'medium');
+            value = new DatePipe('en-US').transform(val, 'medium');
           }
           data = {fields__group:value,...item};
         } else {
