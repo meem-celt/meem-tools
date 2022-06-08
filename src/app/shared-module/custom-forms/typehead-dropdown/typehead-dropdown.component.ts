@@ -62,6 +62,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setSearchFilterByLocalStorageKey();
     this.addParamsInURlByKey();
     this.addDateRangeParamsInUrl();
+    this.showErrorIfInitialChanged();
+
     this.setDefaultLoggedInOrgUser()
     if (this.form) {
       setTimeout(() => {
@@ -190,6 +192,26 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.fields.disabled = true;
       }
     });
+  }
+
+  // Show an error if the pre-populated value has been changed by the user.
+  showErrorIfInitialChanged() {
+    if (this.fields.metaData && this.fields.metaData['showErrorIfInitialChanged']) {
+      let initial_value = undefined;
+      this.form.controls[this.fields.key]
+        .valueChanges
+        .pipe(pairwise())
+        .subscribe(([prev, next]) => {
+          if (!initial_value) {
+            initial_value = prev;
+          }
+          if (next['id'] !== initial_value['id']) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData['showErrorIfInitialChanged']['error'] });
+          } else {
+            this.form.controls[this.fields.key].setErrors(null);
+          }
+        })
+    }
   }
 
   lookUpValueChanger(value, initialLoad = false) {
@@ -765,6 +787,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = '';
       this.form.controls[this.fields.key].setValue(null);
+      if (this.fields.required) {
+        this.form.controls[this.fields.key].setErrors({ 'required': true });
+      }
     } else if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
