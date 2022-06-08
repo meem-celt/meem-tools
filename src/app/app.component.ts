@@ -174,6 +174,21 @@ export class AppComponent {
           this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'], 'id': params['editId'] });
         }, 500);
       }
+      // side pane open
+      if (params.hasOwnProperty('sidePane') && params['sidePane'] !== null) {
+        let paneData = Object.assign({}, params);
+        if (params.hasOwnProperty('dtTabName')) {
+          delete paneData['dtTabName'];
+        }
+        if (params.hasOwnProperty('navTabName')) {
+          delete paneData['navTabName'];
+        }
+        let paneType = paneData['sidePane'];
+        delete paneData['sidePane'];
+        setTimeout(() => {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': paneType, ...paneData });
+        }, 1000);
+      }
       // open datatable tab
       if (params.hasOwnProperty('dtTabName') && params['dtTabName'] !== null) {
         setTimeout(() => {
