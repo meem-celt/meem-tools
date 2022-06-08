@@ -1,6 +1,6 @@
 // Angular library import
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
@@ -67,6 +67,11 @@ import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
+import { StartupService } from './_services/startUp.service';
+
+export function startupServiceFactory(startupService: StartupService): Function {
+  return () => startupService.load();
+}
 declare var firebaseConfig:any;
 
 @NgModule({
@@ -133,7 +138,15 @@ declare var firebaseConfig:any;
     MessagingService,
     NotificationShare,
     PageComponentActionsService,
-    NgxOtpInputService
+    NgxOtpInputService,
+    StartupService,
+    {
+        // Provider for APP_INITIALIZER
+        provide: APP_INITIALIZER,
+        useFactory: startupServiceFactory,
+        deps: [StartupService],
+        multi: true
+    }
   ],
   bootstrap: [
     AppComponent
