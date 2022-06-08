@@ -45,7 +45,6 @@ import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireMessagingModule } from '@angular/fire/messaging';
 import { AngularFireModule } from '@angular/fire';
-import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
@@ -73,6 +72,7 @@ import { StartupService } from './_services/startUp.service';
 export function startupServiceFactory(startupService: StartupService): Function {
   return () => startupService.load();
 }
+declare var firebaseConfig:any;
 
 @NgModule({
   declarations: [
@@ -113,7 +113,7 @@ export function startupServiceFactory(startupService: StartupService): Function 
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
-    AngularFireModule.initializeApp(environment.firebase),
+    AngularFireModule.initializeApp(firebaseConfig),
     CommonPaneModule,
     BulkWizardModule,
     CoreModule,
