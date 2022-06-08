@@ -133,8 +133,8 @@ export class WizardRateDetailsComponent implements OnInit {
     if (this.externalData?.rateJourney && this.externalData?.rateCard) {
       this.selectedRateCardJourney = this.externalData.rateJourney;
       this.selectedRateCardId = this.externalData.rateCard;
-      this.setFormValues();
     }
+    this.setFormValues();
   }
 
   setOriginalRateValue() {
@@ -145,8 +145,9 @@ export class WizardRateDetailsComponent implements OnInit {
     if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.form) {
       this.form.get('rate_card_name').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
-      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
+      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0) ? this.setOriginalRateValue() : '');
       this.addActualRateExchangeInformation(this.selectedRateCard);
+      this.setBillableMetric();
       this.cdr.detectChanges();
     }
   }
@@ -185,6 +186,24 @@ export class WizardRateDetailsComponent implements OnInit {
     this.fields = fields;
     if (fields?.meta?.decimalPlaces) {
       this.decimalPlaces = fields.meta['decimalPlaces'];
+    }
+  }
+
+  setBillableMetric() {
+    if(this.fields?.fields && Array.isArray(this.fields.fields)) {
+      const billableMetricField = this.fields.fields.filter(el => el.key === 'billable_metric');
+      if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && !this.form['isEditForm']) {
+        const value = billableMetricField[0].metaData['subLookUp']['value'];
+        const url = billableMetricField[0].metaData['subLookUp']['fieldUrl'];
+        const index = this.selectedRateCard['path'].findIndex(el => el.name === value || el.name.includes(value));
+        if(index > -1 && url) {
+          this.service.getBaseURL(url).subscribe(result => {
+            if (result?.results?.[0]) {
+              this.form.get('billable_metric').setValue(result.results[0]);
+            }
+          });
+        }
+      }
     }
   }
 

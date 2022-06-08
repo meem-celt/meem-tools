@@ -23,8 +23,8 @@ export class CreativeRepositoryPaneComponent implements OnInit {
   showPreview: boolean = false;
   isVideo: boolean = false;
   isImage: boolean = false
-  creative: any;
-
+  creative: any;  
+  
   constructor(
     private dataShare: DataShareService, 
     private router: Router, 
@@ -51,7 +51,7 @@ export class CreativeRepositoryPaneComponent implements OnInit {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit();
+    this.openEditPane.emit(false);
   }
 
   navigateToDetailPage() {

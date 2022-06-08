@@ -6,7 +6,6 @@ import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',

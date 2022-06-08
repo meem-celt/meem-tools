@@ -1,4 +1,4 @@
-import { Component, ViewChild, Input, ChangeDetectorRef } from '@angular/core';
+import { Component, ViewChild, Input, ChangeDetectorRef, OnChanges, SimpleChanges } from '@angular/core';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -7,27 +7,20 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   templateUrl: './rate-matrix-modal.component.html',
   styleUrls: ['./rate-matrix-modal.component.scss']
 })
-export class RateMatrixModalComponent  {
-  modalRef: BsModalRef;
-  loading: boolean = false;
-
+export class RateMatrixModalComponent implements OnChanges {
+  @ViewChild('rateMatrixModal', { static: true }) rateMatrixModal: any;
   @Input() result: any;
   @Input() value: number;
-
-  @ViewChild('rateMatrixModal', { static: true }) rateMatrixModal;
+  modalRef: BsModalRef;
+  loading: boolean = false;
 
   constructor(
     private dataShare: DataShareService,
     private modalService: BsModalService,
     private cdr: ChangeDetectorRef
   ) { }
-
-  closeModal() {
-    this.modalService.hide(25);
-  }
-
-
-  ngOnChanges(changes) {
+  
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes && changes.result) {
       this.result = changes.result.currentValue;
       this.loading = false;
@@ -38,7 +31,6 @@ export class RateMatrixModalComponent  {
     }
   }
 
-  // If rate card is already selected
   setDefaultRateCard() {
     if (this.value && this.result) {
       Object.keys(this.result['rateCards']).forEach(dimension => {
@@ -52,7 +44,7 @@ export class RateMatrixModalComponent  {
     }
   }
 
-  setRateCard(rateCard) {
+  setRateCard(rateCard: any) {
     let obj = {...this.result, rateCard}
     this.dataShare.setRateCardJourney(obj);
     this.closeModal();
@@ -62,5 +54,9 @@ export class RateMatrixModalComponent  {
     this.loading = true;
     this.modalRef = this.modalService.show(this.rateMatrixModal, { id: 25, class: 'modal-dialog-centered modal-fit-content' });
     this.cdr.detectChanges();
+  }
+
+  closeModal() {
+    this.modalService.hide(25);
   }
 }

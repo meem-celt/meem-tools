@@ -148,39 +148,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     return ipRulesTableHTML;
   }
 
-  getUserAgentRules(userAgentRulesDetails: any) {
-    // Creates a display format for the user agent rules
-    let userAgentRulesTableHTML = "";
-    let userAgentsAllowed = [];
-    let userAgentsDenied = [];
-    userAgentRulesDetails.forEach(element => {
-      if (element.access === 'Allow') {
-        let str = `${element.browser.name}(${element.os.name})`
-        userAgentsAllowed.push(str);
-      } else {
-        let str = `${element.browser.name}(${element.os.name})`
-        userAgentsDenied.push(str);
-      }
-    });
-    if (userAgentsAllowed.length > 0) {
-      userAgentRulesTableHTML += `
-      <div class="d-flex my-3">
-        <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOW</div>
-        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${userAgentsAllowed.join(", ")} </div>
-      </div>
-      `;
-    }
-    if (userAgentsDenied.length > 0) {
-      userAgentRulesTableHTML += `
-      <div class="d-flex my-3">
-        <div class="sbh-10 ts6 l-color targeting-sub-title">DENY</div>
-        <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${userAgentsDenied.join(", ")} </div>
-      </div>
-      `;
-    }
-    return userAgentRulesTableHTML;
-  }
-
   getCustomParameterTableData(presetDetails: any) {
     let tableConstruct = "";
     let tableConstructBody = "";
@@ -353,9 +320,9 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           geoTargeting['deniedRegions'] = presetDetails.deniedRegions;
         } else if (key.includes('deniedCities')) {
           geoTargeting['deniedCities'] = presetDetails.deniedCities;
-        } else if (key.includes('include')) {
+        } else if (key.includes('included')) {
           includedPreset = presetDetails[key];
-        } else if (key.includes('exclude')) {
+        } else if (key.includes('excluded')) {
           excludedPreset = presetDetails[key];
         } else if (key === 'allowedAdUnits') {
           allowedAdUnits = presetDetails[key];
@@ -388,7 +355,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       if (includedPreset) {
         let presetList = []
         includedPreset.forEach(element => {
-          presetList.push(element.name)
+          presetList.push(element?.name ? element.name : element)
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
@@ -401,7 +368,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       if (excludedPreset) {
         let presetList = []
         excludedPreset.forEach(element => {
-          presetList.push(element.name)
+          presetList.push(element?.name ? element.name : element)
         });
         if (presetList && presetList.length > 0) {
           tableContructBody += `
@@ -684,17 +651,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         'displayName': this.displayNameMap['trackersUrl']
       });
     }
-    if (trackerDetails?.freeText) {
-      this.table.push({
-        'table': `
-          <div class="d-flex my-3">
-            <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${trackerDetails.freeText} </div>
-          </div>
-          `,
-        'code': 'freeText',
-        'displayName': this.displayNameMap['freeText']
-      });
-    }
     if (trackerDetails.hasOwnProperty('subBrand')) {
       delete trackerDetails.subBrand;
     }
@@ -704,31 +660,42 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
     if (trackerDetails.hasOwnProperty('clickThroughURL')) {
       delete trackerDetails.clickThroughURL;
     }
-    if (trackerDetails.hasOwnProperty('freeText')) {
-      delete trackerDetails.freeText;
-    }
-    // if (trackerDetails?.includedTargetingPresets?.length) {
-
-
-    //   delete trackerDetails.includedTargetingPresets;
-    // }
     return trackerDetails;
+  }
+
+  setSummaryData(targetingDetails: any, type: string) {
+    if (targetingDetails?.[type + 'TargetingPresets']) {
+      targetingDetails[type + 'TargetingPresets'].forEach((el: any) => {
+        if (targetingDetails?.[el.type.code]) {
+          if (!targetingDetails[el.type.code]?.[type]) {
+            targetingDetails[el.type.code][type] = [];
+          }
+        } else {
+          targetingDetails[el.type.code] = {};
+          targetingDetails[el.type.code][type] = [];
+        }
+        targetingDetails[el.type.code][type].push(el.name);
+      });
+
+      delete targetingDetails[type + 'TargetingPresets'];
+    }
+    return targetingDetails;
   }
 
   getSummaryPaneData(targetingDetails: any) {
     this.table = [];
     targetingDetails = this.getTrackerOptionsData(targetingDetails);
-    // this.setSummaryData(this.lineItemDetails.includedTargetingPresets,activePresets,lineItemDetails,'included');
-    // this.setSummaryData(this.lineItemDetails.excludedTargetingPresets,activePresets,lineItemDetails,'excluded');
+    targetingDetails = this.setSummaryData(targetingDetails, 'included');
+    targetingDetails = this.setSummaryData(targetingDetails, 'excluded');
     for (let key in targetingDetails) {
-      // , 'frequencytable'
       if (['frequencyCapping', 'frequencyTargeting', 'lineItemFrequencyCaps'].includes(key)) {
+        let newKey = (key == 'lineItemFrequencyCaps' ? 'frequencytable' : key);
         let frequencyTable = this.getFrequencyTable(targetingDetails[key]);
         if (frequencyTable) {
           this.table.push({
             'table': frequencyTable,
-            'code': key,
-            'displayName': this.displayNameMap[key] ? this.displayNameMap[key] : this.displayNameMap['frequencytable']
+            'code': newKey,
+            'displayName': this.displayNameMap[newKey]
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
@@ -742,16 +709,6 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           });
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
-      } else if (key === 'userAgentRules') {
-        // let userAgentRules = this.getUserAgentRules(targetingDetails[key]);
-        // if (userAgentRules) {
-        //   this.table.push({
-        //     'table': userAgentRules,
-        //     'code': key,
-        //     'displayName': this.displayNameMap[key]
-        //   });
-        // }
-        // this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
       } else if (key === 'custom_parameter_targeting') {
         for (let param in targetingDetails['custom_parameter_targeting']) {
           let temp = this.getCustomParameterTableData(targetingDetails['custom_parameter_targeting'][param]);
@@ -780,6 +737,20 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           this.table.push({
             "table": temp,
             "code": key,
+            "displayName": this.displayNameMap[key]
+          });
+        }
+        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
+      } else if (key === "freeText") {
+        var temp = `
+        <div class="d-flex my-3">
+          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${targetingDetails[key]} </div>
+        </div>
+        `;
+        if (temp) {
+          this.table.push({
+            "table": temp,
+            "code": 'comments',
             "displayName": this.displayNameMap[key]
           });
         }

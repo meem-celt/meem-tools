@@ -260,7 +260,7 @@ export class FieldControlService {
   }
 
   duplicateEntityName(name) {
-    name = name.concat('_copy');
+    name = 'copy_'.concat(name);
     return name;
   }
 
@@ -606,7 +606,7 @@ export class FieldControlService {
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
-            if ('customFieldForPost' in field['metaData'] && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
+            if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
               values[field['key']] = formValue[field['key']]['id'];

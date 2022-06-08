@@ -33,6 +33,9 @@ export class WizardService {
         this.duplicateData = duplicateData;
         this.wizardData = wizardData;
         this.createAnotherFunction = createAnotherFunction;
+        this.responseFromApi = null;
+        this.navigationId = null;
+        
         if (wizardData?.url) {
           this.dataShare.setLoaderState({ loading: true });
           let submitFormData: any;
@@ -53,7 +56,7 @@ export class WizardService {
             fieldsProcessed.push('targetingJSON');
             Object.keys(submitFormData).filter(el => { if (!fieldsProcessed.includes(el)) { delete submitFormData[el] } });
           }
-          this.changeParamForSubmit(submitFormData, wizardData, id);
+          this.changeParamForSubmit(submitFormData, wizardData, id, duplicateData);
           if (wizardData && wizardData['meta'] && wizardData['meta']['api_urls']) {
             let api_urls = wizardData['meta']['api_urls'];
             const apiURLSequence = [... new Set(api_urls.map(el => el.orderingSequence))];
@@ -80,7 +83,7 @@ export class WizardService {
         }
       }
 
-    changeParamForSubmit(formData: any, wizardData: any, id: string) {
+    changeParamForSubmit(formData: any, wizardData: any, id: string, duplicateData: boolean) {
         if (wizardData?.meta?.changeParamForSubmit) {
             wizardData['meta']['changeParamForSubmit'].forEach((el: any) => {
                 if (el['matches']) {
@@ -99,14 +102,17 @@ export class WizardService {
                         }
                     }
                 } else {
-                    formData[el['value']] = this.utilService.getValueFromInfiniteDepth(el['key'], formData);
+                    let newData = this.utilService.getValueFromInfiniteDepth(el['key'], formData);
+                    if (newData) {
+                        formData[el['value']] = newData;
+                    }
                     if (!el['keep']) {
                         delete formData[el['key']];
                     }
                 }
             });
         }
-        if (id && wizardData?.meta?.removeOnEdit) {
+        if (id && !duplicateData && wizardData?.meta?.removeOnEdit) {
             wizardData['meta']['removeOnEdit'].forEach((key: string) => {
                 delete formData[key];
             });

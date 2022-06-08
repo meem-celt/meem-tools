@@ -29,6 +29,7 @@ export class CreativesRepositoryComponent implements OnInit, OnDestroy {
       }
     });
     this.dataShare.setStickyHeaderTitle({ 'page': 'Creatives Repository', 'title': this.title });
+    this.dataShare.setPermission('admin');
     this.breadcrumbService.addBreadcrumb({ type: 'Creatives Repository', label: this.title, url: this.router.url });
   }
 

@@ -12,10 +12,10 @@
             </div>
         </button>
         <div class="positon-absolute pb-1 dropDown-right dropdown-content mt-2" *ngIf="dropDownOptions.length > 0 && show">
-            <ng-container *ngFor="let option of dropDownOptions">
+            <ng-container *ngFor="let option of dropDownOptions;let last=last;">
                     <div class="dropdown-options px-3 py-2 cursor" (click)="dropDownOptionChange(option)" 
-                        [ngClass]="[option.display_name?'dropdown-with-subtext':'',selectedOption && selectedOption == option.label?'text-primary':'']">{{ option.label }}
-                        <span class="t-10 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
+                        [ngClass]="[option.display_name?'dropdown-with-subtext':'',selectedOption && selectedOption == option.label?'text-primary':'',last ? 'dropdown-border':'']">{{ option.label }}
+                        <span class="t-8 text-wrap" *ngIf="option.display_name"> <br>{{ option.display_name }}</span>
                     </div>
             </ng-container>
         </div>
@@ -36,10 +36,10 @@
             <app-column-selection [minSelectionAllowed]="minColumnsShowable" [maxSelectionAllowed]="maxColumnsShowable"
                 [tableId]="dataTableId" (changeSelectionColumn)="columnSelection($event)"></app-column-selection>
         </span>
-        <span (clickOutside)="searchValue.length === 0 ? searchInput = false : searchInput = true"
+        <span (clickOutside)="searchClickOutside()"
             class="d-inline-flex mb-2">
             <span *ngIf="searchShowable">
-                <a href="Javascript:;" (click)="searchInput = !searchInput"> <span class="icon2-search ic-16 pl-0"
+                <a href="Javascript:;" (click)="searchInput = !searchInput;enableSearch.emit(searchInput)"> <span class="icon2-search ic-16 pl-0"
                         [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
             </span>
             <span *ngIf="searchInput" class="pl-0">
@@ -60,7 +60,7 @@
 
 <right-click-dropdown (selectedOption)="handleRightClickSelection($event)"></right-click-dropdown>
 
-<div class="datatable" @bottom-half>
+<div class="datatable phoenix-datatable" @bottom-half>
     <div class="loadingAnim" *ngIf="!loaded">
         <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
     </div>
@@ -107,9 +107,11 @@
                 </ngx-datatable-column>
                 <!-- Checkbox End -->
 
-                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}" prop="{{column.dataKey}}"
-                    [minWidth]="column.width" [maxWidth]="column.width" [sortable]="column.isSortable"
-                    [resizeable]="false" cellClass="myClass">
+                <ngx-datatable-column *ngFor="let column of columns;" name="{{column.name}}"
+                    prop="{{column.dataKey}}" [minWidth]="column.width" [maxWidth]="column.width"
+                    [sortable]="column.isSortable" [resizeable]="false"
+                    [headerClass]="column.width ? '' : 'p-0'"
+                    [cellClass]="column.width ? '' : 'myClass p-0' ">
 
                     <!-- start of header cell call back -->
                     <ng-template let-allRowsSelected="allRowsSelected" let-selectFn="selectFn"

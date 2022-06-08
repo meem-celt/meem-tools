@@ -28,7 +28,7 @@
     </div>
 </div>
 
-<div *ngIf="tab === 1" [ngClass]="{'recon-pane' : contextName === 'Lead' || contextName === 'Campaign', 'goal-pane1' : contextName === 'Goal' && !goalName, 'goal-pane2' : contextName === 'Goal' && goalName}" style="overflow-y: scroll;" >
+<div *ngIf="tab === 1" [ngClass]="{'recon-pane' : contextName === 'Lead' || contextName === 'Campaign', 'goal-pane1' : contextName === 'Goal' && !goalName, 'goal-pane2' : contextName === 'Goal' && goalName}">
     <app-revenue-recon [pageId]="id" [leadName]="leadNameClick ? leadNameClick : data.name" [contextName]="contextName" (cancelTrigger)="close()"></app-revenue-recon>
 </div>
 

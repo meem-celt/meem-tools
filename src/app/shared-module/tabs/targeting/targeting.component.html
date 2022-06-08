@@ -27,7 +27,7 @@
         </div>
     </div>
     <div *ngIf="form" class="px-2 loadingAnim overflow-y" [style.width]="presetShowDropDown || isSimulationTargeting ? '100%' : 'calc(100% - 200px)'"
-        [style.visibility]="formReloaded ? 'visible' : 'hidden'" [style.height]="insideWizard ? '100%' : 'calc(100% - 62px)'" [ngClass]="{'col-9': !presetShowDropDown}">
+        [style.visibility]="formReloaded ? 'visible' : 'hidden'" [style.height]="insideWizard ? '100%' : 'calc(100% - 62px)'" [ngClass]="{ 'col-9': !presetShowDropDown && !isSimulationTargeting }">
         <form [formGroup]="form" autocomplete="off" class="h-100">
             <div class="px-3 py-4" *ngIf="getActiveTab()">
                 <div class="d-flex flex-row justify-content-between">

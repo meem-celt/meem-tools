@@ -1582,7 +1582,7 @@ a#all_table_next {
 	&:hover {
 		text-decoration: underline !important;
 	}
-	& :disabled {
+	&:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
 	}

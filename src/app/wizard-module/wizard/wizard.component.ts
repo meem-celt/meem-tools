@@ -144,7 +144,7 @@ export class WizardComponent implements OnInit {
       }
       this.service.getBaseURL(url).subscribe(result => {
         if (this.duplicateData && result && result['name']) {
-          result['name'] = result['name'].concat('_copy');
+          result['name'] = 'copy_'.concat(result['name']);
         }
         this.updateData(result);
       });
@@ -158,7 +158,6 @@ export class WizardComponent implements OnInit {
 
   updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
     this.validations = Array(this.wizardTabs.length).fill(!!this.id);
     this.setSummaryData();
     this.loaded = true;
@@ -384,6 +383,7 @@ export class WizardComponent implements OnInit {
         this.metaDataService.setcampaignAdTargetDefaults(event, meta, this.id ? true : false);
         setTimeout(() => {
           this.sessionStorageUpdate += 1;
+          this.cdr.detectChanges();
         }, 500);
       }
     }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);

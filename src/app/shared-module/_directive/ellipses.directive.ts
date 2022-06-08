@@ -85,8 +85,10 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
 
   hide() {
     this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-    this.renderer.removeChild(document.body, this.tooltip);
-    this.tooltip = null;
+    if(document.body && this.tooltip) {
+      this.renderer.removeChild(document.body, this.tooltip);
+      this.tooltip = null;
+    }
     window.removeEventListener('scroll', this.scrollEvent, true);
   }
 

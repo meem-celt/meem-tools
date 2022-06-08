@@ -36,6 +36,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public filterParams = new EventEmitter<any>();
   @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Output() public selectedRows = new EventEmitter<any>();
+  @Output() public enableSearch = new EventEmitter<Boolean>();
   @Input() public routerOutlet = '';
   @Input() public dataTableId: string;
   @Input() public footerTitle: string = 'Total';
@@ -423,11 +424,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     let screenWidth = window.screen.availWidth;
+    let widthTotal = 0;
     this.columns.forEach(column => {
-      if (column.name == this.lastColumnName) {
-        column['min-width'] = column.width;
-        column.width = '';
-      }
       if (screenWidth >= 1920) {
         column.width = column.width;
       } else if (screenWidth > 1440 && screenWidth < 1920) {
@@ -446,13 +444,27 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         else
           column.width = column.width * 0.625;
       }
+      if (column.name == this.lastColumnName) {
+        column['min-width'] = column.width;
+        column.width = null;
+      } 
+      widthTotal += column.width;
     })
+    if (this.isCheckable) {
+      widthTotal += 32;
+    }
+    setTimeout(() => {
+      const datatableWidth = document.getElementsByClassName("phoenix-datatable");
+      if (datatableWidth.length > 0) {
+        this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
+      }
+    }, 200);
   }
 
-  getUserId() {
-    return this.service.getUserProfileDetails().toPromise().then(result => {
-      return result.id;
-    })
+  getUserDetails() {
+    let data = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userId = data?.id;
+    this.teamId = data?.team;
   }
 
   tableConfig() {
@@ -463,6 +475,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dataTableId) {
       this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
         if (result && result.columns) {
+          this.table
           if (result.dataURL) {
             // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
             if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
@@ -470,12 +483,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataURL = result.dataURL + this.urlId;
             } else if (this.customConfig) {
               if (result['meta'] && result['meta']['type'] && result['meta']['appendUserId']) {
-                this.getUserId().then(userId => {
-                  this.userId = userId;
-                  this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-                  this.dataURL = result.dataURL + this.userId + '&';
-                  this.fetch(this.offset);
-                })
+                this.getUserDetails();
+                this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                this.dataURL = result.dataURL + this.userId + '&';
+                this.fetch(this.offset);
               } else {
                 this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
                 this.dataURL = this.customConfig['url'];
@@ -1005,6 +1016,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
+  searchClickOutside() {
+    if (this.searchValue.length === 0) {
+      this.enableSearch.emit(false);
+      this.searchInput = false;
+    } else {
+      this.searchInput = true;
+    }
+  }
+
   duplicateLead(param, config, id) {
     let copy_depth = 0;
 
@@ -1066,7 +1086,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             break;
 
           case (DatatableConfig.PANE):
-            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': this.rowAction.key, 'page': this.getReconType(this.rowAction.key) });
+            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': this.rowAction.key, 'page': this.getReconType(this.rowAction.key), 'permission': event.row['current_user_permission'] });
             break;
 
           case (DatatableConfig.EDITPANE):
@@ -1260,7 +1280,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             'key': this.rowAction.key, 'isOpened': true
           });
         } else {
-          this.formUtilService.setCreateEditForm(id, addButtonId);
+          this.formUtilService.setCreateEditForm(id, addButtonId, event?.data?.current_user_permission);
         }
         break;
 
@@ -1571,6 +1591,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
       document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
     }
+    this.cdr.detectChanges();
   }
   
   // Functions for Mixpanel Tracking

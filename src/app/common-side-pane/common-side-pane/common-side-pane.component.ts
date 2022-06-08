@@ -20,7 +20,8 @@ export class CommonSidePaneComponent implements OnInit {
   DatatableConfig = DatatableConfig;
   paneType: string;
   confirmOnClose: boolean = false;
-
+  permission: string;
+  
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
@@ -44,7 +45,9 @@ export class CommonSidePaneComponent implements OnInit {
     if (![DatatableConfig.REPORT, DatatableConfig.REVENUEPANE].includes(this.paneType)) {
       this.config(this.paneType);
     }
-    this.cdr.detectChanges();
+    if (this.paneData?.permission) {
+      this.permission = this.paneData.permission;
+    }
   }
 
   getEntryLevel(entryLevel: string) {
@@ -89,7 +92,7 @@ export class CommonSidePaneComponent implements OnInit {
         let editData = {
           id: this.id
         };
-        this.formUtilService.setCreateEntityForm(config, true, editData, {});
+        this.formUtilService.setCreateEntityForm(config, true, editData, { permission: this.permission });
       }
 
       setTimeout(() => {
@@ -98,9 +101,9 @@ export class CommonSidePaneComponent implements OnInit {
     }
   }
 
-  openEditPane(event?: any) {
+  openEditPane() {
     this.close();
-    this.toggleEdit(event ? event : this.editConfig);
+    this.toggleEdit(this.editConfig);
   }
 
   dialogToClose() {
