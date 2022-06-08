@@ -1,11 +1,7 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
-import { DatePipe } from '@angular/common';
 import { UtilsService } from 'src/app/_services/utils.service';
 ​
 @Component({
@@ -17,6 +13,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
   @Input() rowIndex: number;
   @Input() endKey: number;
@@ -37,17 +34,19 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   cellRef: ElementRef;
   reference_period;
   contentTypeValue;
+  decimalPlaces: number = 0;
+  currencyFormat = '';
   currency: string = '';
   rate: number;
   quantity: number;
+  dropDown: boolean = false;
+  selectedOption: string;
+  permission: string;
   maximumFractionDigits: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private datePipe: FormatDatePipe,
-    private timePipe: FormatTimePipe,
     private util: UtilsService
     ) { }
 
@@ -65,6 +64,14 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage' || this.cellColumn.columnType === 'currencyWithDependentField' || this.cellColumn.columnType === 'statusWithIcon')) {
         this.contentTypeValue = this.changedData[this.rowIndex];
       }
+      if (this.hoverIcons.length > 0) {
+        this.contentTypeValue = this.changedData[this.rowIndex];
+      }
+    }
+
+    if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
+        this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
+        this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
     }
   }
 
@@ -72,6 +79,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     this.preferences.getPreferences().subscribe(result => {
       this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
     });
+    this.dataShare.getPermission().subscribe(permission=>{
+      permission ? this.permission = permission : '';
+    })
   }
 
 
@@ -101,7 +111,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
     if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
       (this.cellColumn.columnType === 'rawTextMultivalues'|| this.cellColumn.columnType === 'multiValues') &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-          this.contentTypeValue = this.changedData[this.rowIndex];
+        this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
+        this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if(this.cellColumn?.meta?.currencyLookup) {
       this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
@@ -141,6 +152,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
         return ''
       }
     }
+  }
+
+  dropDownOptionChange(option) {
+    this.selectedOption = option.value;
+    let currentRowData = this.changedData[this.rowIndex];
+    let data = {rowData: [currentRowData],selectedOption:this.selectedOption};
+    this.dropDownActionEmitter.emit(data);
   }
 
   reCalculateEndAction() {
@@ -364,5 +382,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
     return tooltip;
+  }
+
+  openInNewTab(link) {
+    window.open(link, '_blank');
   }
 }

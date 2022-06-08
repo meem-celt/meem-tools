@@ -129,7 +129,7 @@ export class LoginComponent implements OnInit {
         label: 'EMAIL',
         required: true,
         order: 1,
-        regex: "[a-zA-Z0-9.-_-+]{1,}@[a-zA-Z.-]{2,}[.]{1}[a-zA-Z]{2,}",
+        regex: "[a-zA-Z0-9.-_-+]{1,}@[a-zA-Z0-9.-]{2,}[.]{1}[a-zA-Z]{2,}",
         errorLabel: "Email"
       }),
     ];
@@ -341,7 +341,7 @@ export class LoginComponent implements OnInit {
   }
 
   setUserAfterLogin() {
-    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name').subscribe(result => {            
+    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
       localStorage.setItem('userProfileDetails', JSON.stringify(result));
       this.mixpanelService.addSuperProperties();
       this.mixpanelService.loggedIn();

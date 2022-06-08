@@ -5,8 +5,10 @@ import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
-import { ErrorHandlingService } from './errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from './_services/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
+import { ApiService } from './_services/api.service';
+import { UtilsService } from './_services/utils.service';
 
 @Component({
   selector: 'app-root',
@@ -34,7 +36,7 @@ export class AppComponent {
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
-  
+  permission: string;
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
@@ -84,7 +86,7 @@ export class AppComponent {
         this.modalService.hide(1);
       }
     });
-    this.dataShare.getToggleAddState().subscribe(result => {
+    this.dataShare.getToggleAddState().subscribe((result: any) => {
       if(result) {
         if(result['isActionItemPane']) { 
           this.addActionButtonToggle = result['isOpened'];
@@ -96,7 +98,7 @@ export class AppComponent {
             this.editID = result['id'];
             this.editButtonToggle = result['isOpened'];
           } else {
-            this.addButtonToggle = result['isOpened'];
+              this.addButtonToggle = result['isOpened'];
           }
         }
         this.paneKey = result['key'];
@@ -115,6 +117,7 @@ export class AppComponent {
         this.editButtonToggle = result['isOpened'];
         this.editID = result['id'];
         this.paneKey = result['key'];
+        this.permission = result['permission'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
         this.setOverflowStyle(result);
@@ -163,13 +166,7 @@ export class AppComponent {
       // create side pane open
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
         setTimeout(() => {
-          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
-        }, 500);
-      }
-      // edit side pane open
-      if (params.hasOwnProperty('editRightPane') && params['editRightPane'] !== null) {
-        setTimeout(() => {
-          this.dataShare.toggleAddState({'isOpened': true, 'key': params['editRightPane'], 'id': params['editId'] });
+          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'], 'id': params['editId'] });
         }, 500);
       }
       // open datatable tab

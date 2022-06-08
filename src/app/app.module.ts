@@ -49,17 +49,14 @@ import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
-import { DialogBoxModule } from './dialog-box/dialog-box.module';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
 import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
-import { DrilldownToggleComponent } from './top-header/drilldown-toggle/drilldown-toggle.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { CommonPaneModule } from './common-pane/common-pane.module';
 import { BulkWizardModule } from './bulk-wizard-module/bulk-wizard-module.module';
-import { ErrorsHandlerModule } from './errors-handler/errors-handler/errors-handler.module';
 import { FooterComponent } from './footer/footer.component';
 import { SidePaneCommonComponent } from './side-pane-common/side-pane-common/side-pane-common.component';
 import { CoreModule } from './core-module/core.module';
@@ -92,7 +89,6 @@ export function startupServiceFactory(startupService: StartupService): Function 
     TitleComponent,
     GlobalFilterComponent,
     ObjectStatusComponent,
-    DrilldownToggleComponent,
     EditButtonComponent,
     FooterComponent,
     SidePaneCommonComponent,
@@ -118,10 +114,8 @@ export function startupServiceFactory(startupService: StartupService): Function 
     ModalModule.forRoot(),
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
-    DialogBoxModule,
     CommonPaneModule,
     BulkWizardModule,
-    ErrorsHandlerModule,
     CoreModule,
     WizardSingleEntityModule,
     LoaderModule,
