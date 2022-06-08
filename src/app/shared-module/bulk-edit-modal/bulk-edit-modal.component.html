@@ -14,7 +14,7 @@
                 <div [ngSwitch]="activeTab['controlType']" [style.height]="'calc(100% - 119px)'"
                     class="overflow-x-hidden w-100 pt-3 pb-2">
                     <div class=" px-3" *ngSwitchCase="'basicDetailsComponent'">
-                        <app-common-form [formName]="formGroup" [submit]="submit" [loaderPosition]="23"
+                        <app-common-form [formName]="formGroup" [submit]="submit" [loaderPosition]="20"
                             [reset]="reset" (formConfig)="getFormConfig($event)" (isFormValid)="setValidation($event)" 
                             (processedValues)="saveProcessedData($event)"></app-common-form>
                     </div>
@@ -23,7 +23,7 @@
                         <span *ngIf="fixed">This type of goal does not have targeting</span>
                         <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit" [mini]="true"
                             (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset"
-                            [presetShowDropDown]="true" [targetingData]="targetingData" [loaderPosition]="23"
+                            [presetShowDropDown]="true" [targetingData]="targetingData" [loaderPosition]="20"
                             [insideWizard]="'true'" (formLoad)="setValidation($event)"></app-targeting>
                     </ng-container>
                 </div>

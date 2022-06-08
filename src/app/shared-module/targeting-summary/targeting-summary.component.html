@@ -2,7 +2,7 @@
 <app-skelton-loader *ngIf="!loaded && header && darkMode" height="440" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
 <div *ngIf="loaded" [ngClass]="{ 'modalSummary': isModal, 'w-100': !isModal, 'btr-color': darkMode && !isModal, 'h-100 bw-color': !darkMode }"
   class="w-100 rounded" @bottom-half >
-  <div *ngIf="header" class="py-3 px-2 border-bottom d-flex justify-content-between">
+  <div *ngIf="header" class="py-3 px-2 d-flex justify-content-between header-border" [ngClass]="darkMode ? 'border-g-color' : 'border-sl-color'">
     <span class="ml-2 t-14" [ngClass]="darkMode ? 'w-color' : 'd-color'">{{ header }}</span>
     <span *ngIf="isModal" class="mr-2 icon2-cross cove-gray-color ic-12 align-self-center cursor" (click)="closeSummary()"></span>
   </div>

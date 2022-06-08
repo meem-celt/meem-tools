@@ -813,6 +813,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         break;
     }
 
+    targetingData = targetingData['targetingJSON'];
     this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-dialog-centered modal-fit-content', 
       initialState: { summaryData: targetingData, darkMode: true, header: 'Targeting Summary', preset: this.preset, isModal: true } });
   }
