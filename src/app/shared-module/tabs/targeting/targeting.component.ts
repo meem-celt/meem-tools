@@ -158,6 +158,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       switch (this.targetingType || this.preset) {
         case 'goal':
         case 'proposalLineItemTargetingPreset':
+        case 'goalTargetingBulkEditPreset':
+        case 'proposalLineItemTargetingBulkEditPreset':
         case 'goal_simulation':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForGoalTargeting(
@@ -789,6 +791,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     switch (this.targetingType || this.preset) {
       case 'goal':
       case 'proposalLineItemTargetingPreset':
+      case 'goalTargetingBulkEditPreset':
+      case 'proposalLineItemTargetingBulkEditPreset':
       case 'goal_simulation':
         targetingData = TargetingUtlity.getSubmissionDataForGoalTargeting(
           this.targetingId, this.activePresetType, this.allFormConfigurations,
