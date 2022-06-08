@@ -1,6 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-ticket-summary-pane',
@@ -15,10 +14,8 @@ export class TicketSummaryPaneComponent implements OnChanges {
   loaded = false;
   name: string = '';
   status: string = '';
-  permission: string;
-  constructor(private service:ApiService,
-    private dataShare: DataShareService) {
-  }
+  
+  constructor(private service:ApiService) { }
 
   ngOnChanges(changes) {
     if (changes && changes.ticketId && changes.ticketId.currentValue !== undefined) {
@@ -39,15 +36,14 @@ export class TicketSummaryPaneComponent implements OnChanges {
           this.loaded = true;
         })
       }
-      res?.current_user_permission ? this.permission = res.current_user_permission : '';
     });
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit({ permission: this.permission });
+    this.openEditPane.emit(false);
   }
 
   closeNav() {
-    this.closePane.emit(true);
+    this.closePane.emit(false);
   }
 }

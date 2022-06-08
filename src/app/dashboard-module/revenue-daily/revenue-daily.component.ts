@@ -1,12 +1,11 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 
 @Component({
   selector: 'app-revenue-daily',
   templateUrl: './revenue-daily.component.html',
   styleUrls: ['./revenue-daily.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueDailyComponent implements OnInit {
 

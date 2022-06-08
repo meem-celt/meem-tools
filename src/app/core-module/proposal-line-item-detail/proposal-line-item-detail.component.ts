@@ -53,7 +53,6 @@ export class ProposalLineItemDetailComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef) {
-    this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];
