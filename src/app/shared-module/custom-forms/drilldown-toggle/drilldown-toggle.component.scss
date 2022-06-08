@@ -1,12 +1,17 @@
 @import 'voiro-color';
 
+.dropDown-side-pane {
+    padding: 10px;
+    margin-top: 2px;
+}
+
 .drilldown-toggle {
-    
     border: 1px solid $primary-blue;
     border-radius: 6px;
     width: 120px;
     .dropdown-menu {
         left: -10px !important;
+        min-width: 11rem;
     }
     #button-basic {
         border: none;

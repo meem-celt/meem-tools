@@ -69,6 +69,6 @@ export class LeadLIPaneComponent implements OnChanges {
 
   openEditPaneTrigger() {
     this.closeNav();
-    this.formUtilService.setCreateEditForm(this.id, '/core/lineItemDetail');
+    this.formUtilService.setCreateEditForm(this.id, '/core/lineItemDetail',this.permission);
   }
 }

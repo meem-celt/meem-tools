@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { isDate } from 'date-fns';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
@@ -112,8 +113,8 @@ export class DetailViewComponent {
         Object.entries(item['fields']).forEach(([key,value]) => {
         let data: any,val:any=value;
         if(key==='group'){
-          if(this.checkForDate(val)==='date'){
-            value = new DatePipe('en-US').transform(val, 'medium');
+          if(isNaN(val) && this.checkForDate(val)==='date'){
+            value = new DatePipe('en-US').transform(value, 'medium');
           }
           data = {fields__group:value,...item};
         } else {
@@ -130,11 +131,11 @@ export class DetailViewComponent {
             delete data['fields__old__name'];
           }
 
-          if (this.checkForDate(data['fields__old__name']) === 'date') {
+          if (isNaN(data['fields__old__name']) && this.checkForDate(data['fields__old__name']) === 'date') {
             data['fields__old__name'] = new DatePipe('en-US').transform(data['fields__old__name'], 'medium');
-          } 
+          }
 
-          if (this.checkForDate(data['fields__new__name']) === 'date') {
+          if(isNaN(data['fields__new__name']) && this.checkForDate(data['fields__new__name']) === 'date'){
             data['fields__new__name'] = new DatePipe('en-US').transform(data['fields__new__name'], 'medium');
           }
         }

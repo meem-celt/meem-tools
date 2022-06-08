@@ -1,10 +1,10 @@
 @font-face {
   font-family: 'icomoon';
-  src:  url('../../assets/fonts/icomoon-3/icomoon.eot?b5lnn3');
-  src:  url('../../assets/fonts/icomoon-3/icomoon.eot?b5lnn3#iefix') format('embedded-opentype'),
-    url('../../assets/fonts/icomoon-3/icomoon.ttf?b5lnn3') format('truetype'),
-    url('../../assets/fonts/icomoon-3/icomoon.woff?b5lnn3') format('woff'),
-    url('../../assets/fonts/icomoon-3/icomoon.svg?b5lnn3#icomoon') format('svg');
+  src:  url('../../assets/fonts/icomoon-3/icomoon.eot?oahuv8');
+  src:  url('../../assets/fonts/icomoon-3/icomoon.eot?oahuv8#iefix') format('embedded-opentype'),
+    url('../../assets/fonts/icomoon-3/icomoon.ttf?oahuv8') format('truetype'),
+    url('../../assets/fonts/icomoon-3/icomoon.woff?oahuv8') format('woff'),
+    url('../../assets/fonts/icomoon-3/icomoon.svg?oahuv8#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -25,9 +25,30 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon3-alert:before {
-  content: "\e902";
-  color: #f66;
+.icon3-back:before {
+  content: "\e724";
+}
+.icon3-warning-circle .path1:before {
+  content: "\e721";
+  color: rgb(255, 152, 0);
+}
+.icon3-warning-circle .path2:before {
+  content: "\e722";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-warning-circle .path3:before {
+  content: "\e723";
+  margin-left: -1em;
+  color: rgb(255, 255, 255);
+}
+.icon3-rejected:before {
+  content: "\e720";
+  color: #fd0f36;
+}
+.icon3-warning .path1:before {
+  content: "\e719";
+  color: rgb(255, 82, 82);
 }
 .icon3-switch:before {
   content: "\e900";
@@ -118,9 +139,35 @@
   content: "\e702";
 }
 .icon3-ticket:before {
-  content: "\e703";
+  content: "\e697";
 }
-.icon3-Back:before {
-  content: "\e902";
-  color: #228cff;
+.icon3-switch:before {
+  content: "\e696";
+  color: #8990ad;
+}
+.icon3-clipboard:before {
+  content: "\e695";
+}
+.icon3-ticket-light:before {
+  content: "\e694";
+  color: #6c7499;
+}
+.icon3-comment:before {
+  content: "\e693";
+}
+.icon3-link:before {
+  content: "\e692";
+}
+.icon3-redirect:before {
+  content: "\e691";
+}
+.icon3-refresh:before {
+  content: "\e690";
+}
+.icon3-server:before {
+  content: "\e689";
+}
+.icon3-alert:before {
+  content: "\e688";
+  color: #f66;
 }

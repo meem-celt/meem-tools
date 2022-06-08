@@ -73,7 +73,7 @@ export class LeadGoalPaneComponent {
 
   openEditPaneTrigger() {
     this.closeNav();
-    this.formUtilService.setCreateEditForm(this.id, '/core/goalDetail');
+    this.formUtilService.setCreateEditForm(this.id, '/core/goalDetail', this.permission);
   }
 
   getTitleState(state) {

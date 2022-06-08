@@ -118,6 +118,9 @@ export class CreativesModalComponent {
                         });
                       } else {
                         this.ngOnDestroy();
+                        if (!this.isDatatable) {
+                          this.dataShare.setLoaderState({ loading: false });
+                        }
                         this.utilService.setToast('Advertiser not mapped to DFP', 'error');
                       }
                     });

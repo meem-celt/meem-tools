@@ -129,6 +129,7 @@ export class GoalDetailComponent implements OnInit {
     const params = {"fields": "id,name,goalOptions,widget_data,campaign,object_state,content_type_id,content_type_name,server,current_user_permission", "depth": 3}
     this.service.getGoal(this.goalId, params).subscribe(result => {
       this.leadData = result;
+      this.leadData?.current_user_permission ? this.dataShare.setPermission(this.leadData.current_user_permission) : '';
       this.loaded = true;
       this.leadOptionsCount = result['goalOptions'].length;
       this.goalDetailInfo = { 'page': 'goalDetail', 'id': this.goalId };
@@ -157,7 +158,6 @@ export class GoalDetailComponent implements OnInit {
             'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,'widgetStatus' : this.goalDetails.leadData.widget_data,
             'filterKey': 'lineItem__campaignadtarget'
           });
-          (this.leadData?.current_user_permission) ? this.dataShare.setPermission(this.leadData.current_user_permission) : '';
         }, 300);
       }
     });

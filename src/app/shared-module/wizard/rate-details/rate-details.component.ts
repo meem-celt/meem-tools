@@ -136,8 +136,9 @@ export class RateDetailsComponent implements OnInit {
     if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.formLoaded) {
       this.form.get('journey').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
-      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['value'] ? this.setOriginalRateValue() : '');
+      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0) ? this.setOriginalRateValue() : '');
       this.addActualRateExchangeInformation(this.selectedRateCard);
+      this.setBillableMetric();
     }
   }
 
@@ -254,6 +255,24 @@ export class RateDetailsComponent implements OnInit {
       this.formLoaded = true;
     }, 1200);
     this.setFormValues();
+  }
+
+  setBillableMetric() {
+    if(this.fields && Array.isArray(this.fields)) {
+      const billableMetricField = this.fields.filter(el => el.key === 'billable_metric');
+      if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && !this.form['isEditForm']) {
+        const value = billableMetricField[0].metaData['subLookUp']['value'];
+        const url = billableMetricField[0].metaData['subLookUp']['fieldUrl'];
+        const index = this.selectedRateCard['path'].findIndex(el => el.name === value || el.name.includes(value));
+        if(index > -1 && url) {
+          this.service.getBaseURL(url).subscribe(result => {
+            if (result?.results?.[0]) {
+              this.form.get('billable_metric').setValue(result.results[0]);
+            }
+          });
+        }
+      }
+    }
   }
 
   ngOnDestroy() {

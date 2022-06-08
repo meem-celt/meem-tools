@@ -66,6 +66,6 @@ export class LeadSummaryPaneComponent implements OnInit {
 
   openEditPaneTrigger() {
     this.closeNav();
-    this.formUtilService.setCreateEditForm(this.leadId, '/core/leadDetail');
+    this.formUtilService.setCreateEditForm(this.leadId, '/core/leadDetail',this.permission);
   }
 }
