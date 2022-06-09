@@ -26,7 +26,7 @@ export class BreadcrumbService {
         // Filter erroneous entries
         index = breadcrumbArray.findIndex(crumb => crumb.url === breadcrumb.url);
         typeIndex = breadcrumbArray.findIndex(crumb => crumb.type === breadcrumb.type);
-        typeIndex > -1 ? breadcrumbArray = breadcrumbArray.slice(0, typeIndex) : true;
+        breadcrumbArray = typeIndex > -1 ? breadcrumbArray.slice(0, typeIndex) : breadcrumbArray;
         if (index > -1) {
             breadcrumbArray = breadcrumbArray.slice(0, index);
         }
@@ -76,8 +76,8 @@ export class BreadcrumbService {
                 breadCrumb.push({ type: 'Proposal Detail', label: this.titleData['proposal']['name'], url: 'core/proposalDetail/' + this.titleData['proposal']['id'] });
                 break;
             case (route.includes('campaignDetail')):
+                parentExist = true;
                 if (this.titleData && this.titleData['lead']) {
-                    parentExist = true;
                     breadCrumb.push({ type: 'Lead Detail', url: 'core/leadDetail/' + this.titleData['lead']['id'], label: this.titleData['lead']['name'] });
                 }
                 break;
