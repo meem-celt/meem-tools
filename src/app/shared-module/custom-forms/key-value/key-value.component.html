@@ -5,7 +5,7 @@
             </div>
         </div>
     </div>
-    <div class="mb-2 pl-3 pt-4 mr-5 section">
+    <div class="mb-2 pl-3 pt-4 section" [ngClass]="{'mr-5': !mini}">
         <div class="d-flex flex-row justify-content-between">
             <span class="sbh-12 section-name">Section {{formData.section}}</span>
             <button type="button" (click)="removeSection(formData.id)" class="btn btn-link sbh-12 pr-4 remove-section">

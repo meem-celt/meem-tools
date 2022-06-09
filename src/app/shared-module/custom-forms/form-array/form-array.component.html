@@ -20,7 +20,7 @@
 <div *ngIf="formArrayName == 'keyValueTargeting'">
     <form [formGroup]="form">
         <app-key-value [formFields]="formFields" [form]="form" [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
-            (keyValues)='getKeyValuePair($event)'></app-key-value>
+            (keyValues)='getKeyValuePair($event)' [mini]="mini"></app-key-value>
     </form>
 </div>
 <div *ngIf="formArrayName == 'dayPartTargeting' ">
