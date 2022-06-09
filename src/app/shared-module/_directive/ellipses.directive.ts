@@ -32,8 +32,11 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
   }
 
   calculate() {
-    let parentWidth = parseInt(window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width').replace('px', ''));
-    if (isNaN(parentWidth)) {
+    let parentWidth;
+    if(window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width')?.includes('px')) {
+      parentWidth = parseInt(window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('max-width').replace('px', ''));
+    }
+    else {
       parentWidth = this.cell.nativeElement.offsetWidth;
     }
 
