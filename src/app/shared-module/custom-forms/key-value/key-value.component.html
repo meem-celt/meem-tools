@@ -15,12 +15,12 @@
             <div class="main-form" [formArrayName]="formData.id" *ngFor="let a of formData.data; let i = index">
                 <div [formGroupName]="i">
                     <div class="row d-flex pl-3 align-items-center">
-                        <div [ngClass]="field.controlType === 'simpleDropDown' ? 'col-2 fields' : 'col-4 fields p-0'" *ngFor="let field of formFields">
+                        <div [ngClass]="field.controlType === 'simpleDropDown' ? (mini ? 'col-3' : 'col-2') : 'col-4 p-0'" *ngFor="let field of formFields" class="fields">
                             <app-key-value-input-fields [fields]="field" [form]="a" (keyChanges)='geKey($event)'
                                 (click)=onChange()>
                             </app-key-value-input-fields>
                         </div>
-                        <div class="hover-options-text ml-auto mr-3" (click)="deleteItem(formData.id,i)">
+                        <div class="hover-options-text ml-auto" [ngClass]="{'mr-3': !mini}" (click)="deleteItem(formData.id,i)">
                             <div class="icon2-cross ic-12 mr-4 mt-3 cg-color cursor"></div>
                         </div>
                     </div>
