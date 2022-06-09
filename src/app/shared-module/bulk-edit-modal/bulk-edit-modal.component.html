@@ -8,13 +8,13 @@
         </div>
     
         <div class="row m-0 overflow-y-hidden" style="height: calc(100% - 65px)">
-            <div class="col-4 p-0 h-100 border-right">
+            <div class="col-5 p-0 h-100 border-right">
                 <app-pane-tabs [tabs]="tabs" (changeTab)="handleTabChange($event)"></app-pane-tabs>
     
                 <div [ngSwitch]="activeTab['controlType']" [style.height]="'calc(100% - 119px)'"
                     class="overflow-x-hidden w-100 pt-3 pb-2">
-                    <div class=" px-3" *ngSwitchCase="'basicDetailsComponent'">
-                        <app-common-form [formName]="formGroup" [submit]="submit" [loaderPosition]="20"
+                    <div class="col-7 px-4" *ngSwitchCase="'basicDetailsComponent'">
+                        <app-common-form [formName]="formGroup" [submit]="submit" [loaderPosition]="25"
                             [reset]="reset" (formConfig)="getFormConfig($event)" (isFormValid)="setValidation($event)" 
                             (processedValues)="saveProcessedData($event)"></app-common-form>
                     </div>
@@ -23,7 +23,7 @@
                         <span *ngIf="fixed">This type of goal does not have targeting</span>
                         <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit" [mini]="true"
                             (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset"
-                            [presetShowDropDown]="true" [targetingData]="targetingData" [loaderPosition]="20"
+                            [presetShowDropDown]="true" [targetingData]="targetingData" [loaderPosition]="25"
                             [insideWizard]="'true'" (formLoad)="setValidation($event)"></app-targeting>
                     </ng-container>
                 </div>
@@ -36,7 +36,7 @@
                 </footer>
             </div>
     
-            <div class="col-8 p-0 h-100">
+            <div class="col-7 p-0 h-100">
                 <div class="m-4">
                     <h6 class="position-absolute">
                         {{ selectedRows.length + ' ' + bulkEditConfig.entityName + (selectedRows.length > 1 ? 's' : '') + ' Selected' }}

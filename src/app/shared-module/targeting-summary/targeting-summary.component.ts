@@ -64,7 +64,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       includedContent.forEach(element => {
         presetList.push(element.journeyPathString)
       });
-      if (presetList && presetList.length > 0) {
+      if (presetList?.length) {
         contentTableHTML += `
           <div class="row my-3">
             <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
@@ -80,7 +80,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       excludedContent.forEach(element => {
         presetList.push(element.journeyPathString)
       });
-      if (presetList && presetList.length > 0) {
+      if (presetList?.length) {
         contentTableHTML += `
           <div class="row my-3">
             <div class="col-5 sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
@@ -166,7 +166,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       includedPreset.forEach(element => {
         presetList.push(element['name'] ? element['name'] : element['value'])
       });
-      if (presetList && presetList.length > 0) {
+      if (presetList?.length) {
         tableConstructBody += `
           <div class="d-flex my-3">
             <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
@@ -179,7 +179,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
       excludedPreset.forEach(element => {
         presetList.push(element['name'] ? element['name'] : element['value'])
       });
-      if (presetList && presetList.length > 0) {
+      if (presetList?.length) {
         tableConstructBody += `
           <div class="d-flex my-3">
             <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
@@ -357,7 +357,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         includedPreset.forEach(element => {
           presetList.push(element?.name ? element.name : element)
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">INCLUDED</div>
@@ -370,7 +370,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         excludedPreset.forEach(element => {
           presetList.push(element?.name ? element.name : element)
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">EXCLUDED</div>
@@ -383,7 +383,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         allowedAdUnits.forEach(element => {
           presetList.push(element.name)
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED AD UNITS</div>
@@ -396,7 +396,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         deniedAdUnits.forEach(element => {
           presetList.push(element.name)
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED AD UNITS</div>
@@ -409,7 +409,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         allowedPlacements.forEach(element => {
           presetList.push(element.name)
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED PLACEMENTS</div>
@@ -422,7 +422,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         allowedPreset.forEach(element => {
           presetList.push(element.name)
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">ALLOWED</div>
@@ -435,7 +435,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         deniedPreset.forEach(element => {
           presetList.push(element.name)
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">DENIED</div>
@@ -447,12 +447,14 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         let presetList = []
         videoPositions.forEach(element => {
           let podPositions = element.podPositions;
-          let positionType = element.positionType.name;
-          podPositions.forEach(position => {
-            presetList.push(positionType.toLowerCase() + ' is ' + position.name);
-          });
+          let positionType = element.positionType?.name;
+          if (podPositions && positionType) {
+            podPositions.forEach(position => {
+              presetList.push(positionType.toLowerCase() + ' is ' + position.name);
+            });
+          }
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           let videoPosText = (presetList.join(', ')).split(", ").join(",<br/>");
           tableContructBody += `
             <div class="d-flex my-3">
@@ -487,7 +489,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           }
           presetList.push(sectionList);
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           presetList.map((preset, index) => {
             let section = 'SECTION ' + (index + 1);
             tableContructBody += `<div class="sbh-10 ts6 l-color targeting-sub-title"> ${section} </div>`;
@@ -514,7 +516,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           data.push(days);
           presetList.push(data);
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           presetList.map((preset, index) => {
             let targeting = 'Targeting ' + (index + 1);
             let timeText = preset[0];
@@ -536,7 +538,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
           tagPart[key].forEach(element => {
             presetList.push(element.name)
           });
-          if (presetList && presetList.length > 0) {
+          if (presetList?.length) {
             tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${((key.replace(/([A-Z])/g, " $1")).toUpperCase())}</div>
@@ -576,7 +578,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         includedPreset.forEach(element => {
           presetList.push(element.name)
         });
-        if (presetList && presetList.length > 0) {
+        if (presetList?.length) {
           tableContructBody += `
             <div class="d-flex my-3">
               <div class="sbh-10 ts6 l-color targeting-sub-title">${presetDetails.displayName}</div>

@@ -90,8 +90,8 @@ export class ApprovalTabComponent implements OnInit {
             if (res['user__username'] === this.currentUserUsername) {
               group['isCurrentUser'] = true;
             }
-            if(res['hasApproved'] || res['hasRejected']) {
-              group['approverOrRejector'] = res['user__username'] ? res['user__username'] : '-';
+            if (res['hasApproved'] || res['hasRejected']) {
+              group['approverOrRejector'] = res['user__name'] ? res['user__name'] : (res['user__username'] ? res['user__username'] : '-');
             }
             if (res['timestampOfAction']) {
               group['timestampOfAction'] = res['timestampOfAction'];
