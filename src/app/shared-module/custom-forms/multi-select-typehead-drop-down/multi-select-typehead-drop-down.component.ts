@@ -232,10 +232,10 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if (this.valueDropDown && Array.isArray(this.valueDropDown) && this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
-        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 54;
+        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => (el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name)).join("").length * 6) + 54;
         const index = this.textareaTags.findIndex(v => v.id === el.id);
         if (index == -1) {
-          let name = el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : (el?.name ? el.name : '')
+          let name = el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name
           if (name) {
             const nameLength = (name.length * 4);
             width += nameLength;
