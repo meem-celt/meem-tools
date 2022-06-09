@@ -76,7 +76,7 @@
                             </app-form-array>
                             <app-form-array [formFields]="formFields" [form]="keyValueForm"
                                 [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
-                                (keyValuesTargeting)="getkeyValuesTargeting($event)"
+                                (keyValuesTargeting)="getkeyValuesTargeting($event)" [mini]="mini"
                                 *ngIf="formArrayName === 'keyValueTargeting' && form.get(formArrayName)">
                             </app-form-array>
                         </div>
