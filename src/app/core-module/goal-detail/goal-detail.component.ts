@@ -118,7 +118,6 @@ export class GoalDetailComponent implements OnInit {
     this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
       .subscribe((result: any) => {
         this.goalDetails = result;
-        this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url })
         this.campainId = result.campaign.id;
         this.getData();
         this.counter = '1';
@@ -158,6 +157,7 @@ export class GoalDetailComponent implements OnInit {
             'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,'widgetStatus' : this.goalDetails.leadData.widget_data,
             'filterKey': 'lineItem__campaignadtarget'
           });
+          this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url });
         }, 300);
       }
     });

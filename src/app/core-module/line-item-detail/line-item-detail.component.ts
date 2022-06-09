@@ -181,9 +181,9 @@ export class LineItemDetailComponent implements OnInit {
             'page': 'summary', 'icon': 'icon2-line-item', 'data': this.data, 'id': this.id,
             'filterKey': 'lineItem',content_type_id:this.data['content_type_id']
           });
+          this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url });
         }, 300);
       }
-      this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url })
       // this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
 
     });

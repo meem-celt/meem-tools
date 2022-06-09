@@ -70,6 +70,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   pageReloadSubscription: Subscription;
   Utility = Utility;
   paneData: any;
+  breadCrumbs: any;
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -161,7 +162,12 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
       (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       if (this.data) {
         this.data = result;
-        this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url })
+        this.breadcrumbService.getBreadcrumb().subscribe(details => {
+          this.breadCrumbs = details;
+        })
+        this.breadCrumbs.splice(1);
+        this.breadcrumbService.setArray(this.breadCrumbs);
+        this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url });
         setTimeout(() => {
           this.dataShare.setStickyHeaderTitle({
             'page': 'summary', 'icon': 'icon2-leads', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.leadStatusWidget,

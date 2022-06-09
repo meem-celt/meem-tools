@@ -8,7 +8,7 @@ import { BreadcrumbService } from '../_services/breadcrumb.service';
 })
 export class BreadcrumbComponent {
   breadcrumbs = [];
-
+  loaded = false;
   constructor(
     private breadcrumbService: BreadcrumbService,
   ) {
@@ -16,7 +16,9 @@ export class BreadcrumbComponent {
 
   public ngOnInit(): void {
     this.breadcrumbService.getBreadcrumb().subscribe(result => {
+      this.loaded = false
       this.breadcrumbs = result;
+      setTimeout(()=>{this.loaded=true},300);
     })
     // Breadcrumb array is empty, page refreshed.
     if (this.breadcrumbs && this.breadcrumbs.length === 0) {
