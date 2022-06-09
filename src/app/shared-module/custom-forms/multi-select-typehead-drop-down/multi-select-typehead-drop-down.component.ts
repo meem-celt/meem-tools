@@ -33,7 +33,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   next = 0;
   urlId: any;
   activeUrl: any;
-  width = "max-width: 80%;";
+  width: string;
   leftColWidth: string = '';
   subject: Subject<any> = new Subject();
   dropDownOpen = false;
