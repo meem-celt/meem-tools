@@ -235,8 +235,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 54;
         const index = this.textareaTags.findIndex(v => v.id === el.id);
         if (index == -1) {
-          if (el.hasOwnProperty("name")) {
-            const nameLength = (el.name.length * 4);
+          let name = el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : (el?.name ? el.name : '')
+          if (name) {
+            const nameLength = (name.length * 4);
             width += nameLength;
             if (textareaWidth > width) {
               this.textareaTags.push(el);
