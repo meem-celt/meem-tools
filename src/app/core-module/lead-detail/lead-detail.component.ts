@@ -70,7 +70,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   pageReloadSubscription: Subscription;
   Utility = Utility;
   paneData: any;
-  breadCrumbs: any;
   // Mixpanel
   startTime: number;
   endTime: number;
