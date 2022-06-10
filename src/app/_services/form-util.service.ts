@@ -132,7 +132,7 @@ export class FormUtilService {
                 this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
                 break;
             case 'isGenericComponent':
-                this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true });
+                this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true, 'isScreenShotComponent' : config.meta?.['isScreenShotComponent'] ? config.meta['isScreenShotComponent'] : false });
                 break;
             case 'link':
                 window.open(config.redirectionURL, '_blank');
