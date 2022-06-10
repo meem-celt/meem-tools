@@ -79,18 +79,25 @@ export class BulkEditModalComponent implements OnInit {
   }
 
   saveProcessedData(data: object) {
+    let idField = 'id';
+    if (this.activeTab.meta?.idField) {
+      idField = this.activeTab.meta.idField;
+    }
     this.submitBtnDisabled = true;
     this.dataShare.setLoaderState({ loading: true });
-    data = this.removeEmptyKeys(data);
     if (this.activeTab['controlType'] == 'basicDetailsComponent') {
+      data = this.removeEmptyKeys(data);
       Object.keys(data).forEach(key => {
         this.mixpanelWidgetEvent(key);
       });
+    } else if (this.activeTab['controlType'] == 'targetingComponent') {
+      data = data['targetingJSON'];
+      data = this.removeEmptyKeys(data);
     }
     const observableArray = [];
     this.selectedRows.forEach(row => {
       const rowData = this.appendValues(data, row);
-      observableArray.push(this.api.patchFormDataBaseURL(this.formConfig.url, row['id'], rowData))
+      observableArray.push(this.api.patchFormDataBaseURL(this.activeTab.meta.url, row[idField], rowData));
     });
 
     forkJoin(observableArray).subscribe(res => {
@@ -146,7 +153,7 @@ export class BulkEditModalComponent implements OnInit {
   removeEmptyKeys(obj) {
     let formattedObj = {};
     for (let key in obj) {
-      if (obj[key]) {
+      if (obj[key] && (!Array.isArray(obj[key]) || obj[key].length)) {
         formattedObj[key] = obj[key];
       }
     }
