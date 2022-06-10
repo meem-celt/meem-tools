@@ -85,19 +85,19 @@
                         <app-content-tree-wrapper [insideWizard]="insideWizard" [form]="form"></app-content-tree-wrapper>
                     </div>
                     <div class="" *ngIf="!isFormArray && !isTrackerAndUrl(formFields) && !isContentTreeTargeting(formFields) && !isInvidiGlobalTargeting(formFields)">
-                        <app-input-fields *ngFor="let field of formFields" [isTargeting]="isTargeting" [fields]="field" [form]="form"
+                        <app-input-fields *ngFor="let field of formFields" [isTargeting]="isTargeting" id="{{field.key}}" [fields]="field" [form]="form"
                             (valueChanges)="getExcludingParamsValue($event)"></app-input-fields>
                     </div>
                     <div class="d-flex flex-row" *ngIf="!isFormArray && isTrackerAndUrl(formFields)">
                         <div class="col-5 px-0">
                             <div *ngFor="let field of formFields">
-                                <app-input-fields *ngIf="field.key != 'trackerOption'" [isTargeting]="isTargeting" [fields]="field" [form]="form">
+                                <app-input-fields *ngIf="field.key != 'trackerOption'" id="{{field.key}}" [isTargeting]="isTargeting" [fields]="field" [form]="form">
                                 </app-input-fields>
                             </div>
                         </div>
                         <div class="col-7 ml-5 pl-5">
                             <div *ngFor="let field of formFields">
-                                <app-tracker-part *ngIf="field.key == 'trackerOption'" [fields]="field" [form]="form">
+                                <app-tracker-part *ngIf="field.key == 'trackerOption'" id="{{field.key}}" [fields]="field" [form]="form">
                                 </app-tracker-part>
                             </div>
                         </div>
@@ -107,13 +107,13 @@
                     <div class="d-flex flex-row" *ngIf="!isFormArray && isInvidiGlobalTargeting(formFields)">
                         <div class="col-5 px-0">
                             <div *ngFor="let field of formFields">
-                                <app-input-fields *ngIf="field.key != 'vpOverrideOptions'" [isTargeting]="isTargeting" [fields]="field" [form]="form">
+                                <app-input-fields *ngIf="field.key != 'vpOverrideOptions'" id="{{field.key}}" [isTargeting]="isTargeting" [fields]="field" [form]="form">
                                 </app-input-fields>
                             </div>
                         </div>
                         <div class="col-7 ml-5 pl-5">
                             <div *ngFor="let field of formFields">
-                                <app-input-fields *ngIf="field.key == 'vpOverrideOptions'" [isTargeting]="isTargeting" [fields]="field" [form]="form">
+                                <app-input-fields *ngIf="field.key == 'vpOverrideOptions'" id="{{field.key}}" [isTargeting]="isTargeting" [fields]="field" [form]="form">
                                 </app-input-fields>
                             </div>
                         </div>

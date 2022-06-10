@@ -7,7 +7,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
-import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
+import { ParentComponent } from '../../parent/parent.component';
+
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -42,7 +43,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   selectAllOption: boolean;
   allOptions = [];
   searchParam = 'search';
-
+  isDisabled = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private route: Router,
@@ -58,7 +59,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if(this.fields && this.fields.metaData && this.fields.metaData['searchParam']) {
       this.searchParam = this.fields.metaData['searchParam'];
     }
-
+    if(this.fields.disabled){
+      this.isDisabled = this.fields.disabled;
+    }
   }
 
   ngAfterViewInit() {
@@ -266,6 +269,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+      this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
       this.show = false;
     } else {
       if (!this.show) {

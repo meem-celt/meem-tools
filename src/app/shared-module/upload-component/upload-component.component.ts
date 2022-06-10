@@ -15,7 +15,6 @@ export class UploadComponent implements OnChanges {
   @Input() form: any;
   @Input() initFileIndex: number;
   @Input() inputFilesArray: any;
-  @Input() activeFormIndex: number;
   @Input() copiedFiles;
 
   // Emitter is called whenever there is a change in the files array.

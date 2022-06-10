@@ -35,7 +35,6 @@ export class AppComponent {
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
-  permission: string;
 
   constructor(private router: Router,
     private modalService: BsModalService,
@@ -51,7 +50,6 @@ export class AppComponent {
     }
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationStart) {
-        document.querySelector("body").style.overflow = "auto";
         if(this.router.navigated) {
           this.errorsHandling.clear();
         }
@@ -91,62 +89,22 @@ export class AppComponent {
         this.modalService.hide(1);
       }
     });
-    this.dataShare.getToggleAddState().subscribe((result: any) => {
-      if(result) {
-        if(result['isActionItemPane']) { 
-          this.addActionButtonToggle = result['isOpened'];
-          this.isActionItemPane = result['isActionItemPane'];
-          this.editID = result['id'];
-          this.parentEntityId = result['parentEntityId'];
-        } else {
-          if (result.hasOwnProperty('id') && result['id']) {
-            this.editID = result['id'];
-            this.editButtonToggle = result['isOpened'];
-          } else {
-              this.addButtonToggle = result['isOpened'];
-          }
-        }
-        this.paneKey = result['key'];
-        if(result['navigationUrl']) {
-          this.navigationUrl = result['navigationUrl'];
-        }
-        if(result['navigateId'] && this.navigationUrl && !result['isOpened']) {
-          this.router.navigate([this.navigationUrl, result['navigateId']]);
-          this.navigationUrl = '';
-        }
-        this.setOverflowStyle(result);
-      }
-    });
-    this.dataShare.getToggleEditPaneFomDTState().subscribe(result => {
-      if (result) {
-        this.editButtonToggle = result['isOpened'];
-        this.editID = result['id'];
-        this.paneKey = result['key'];
-        this.permission = result['permission'];
-        this.isConfigDisabled = result['isConfigDisabled'];
-        this.errorMessage = result['errorMessage'];
-        this.setOverflowStyle(result);
-      }
-    });
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (result) {
-        if(result['isActionItemPane']) {
-          this.editActionButtonToggle = result['isOpened'];
-          this.editID = result['id'];
-          this.editName = result['name'];
-          this.paneKey = result['key'];
-          this.isActionItemPane = result['isActionItemPane'];
-        }
-        this.setOverflowStyle(result);
-      }
-    });
     this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
       if (result) {
         document.querySelector("body").style.overflow = result['isOpened'] ? 'hidden' : 'auto';
-        this.expandSidePane = result.hasOwnProperty('expandSidePane')? result['expandSidePane'] :this.getPaneClass(result['paneType']);
-        
+        this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
         if (result['isOpened']) {
           this.paneData = result;
+        } else if (result['reloadTab']) {
+          this.dataShare.setTabReload(result['reloadTab']);
+        } else if (result['redirectUrl']) {
+          setTimeout(() => {
+            if (result['queryParams']) {
+              this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
+            } else {
+              this.router.navigate([result['redirectUrl'], result['navigateId']]);
+            }
+          }, 2000);
         }
         this.commonSidePaneToggle = result['isOpened'];
       }
@@ -171,7 +129,7 @@ export class AppComponent {
       // create side pane open
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
         setTimeout(() => {
-          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'], 'id': params['editId'] });
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'key': params['createRightPane'], 'id': params['editId'] } });
         }, 500);
       }
       // side pane open
@@ -190,15 +148,15 @@ export class AppComponent {
         }, 1000);
       }
       // open datatable tab
-      if (params.hasOwnProperty('dtTabName') && params['dtTabName'] !== null) {
+      if (params['dtTabName']) {
         setTimeout(() => {
           this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
         }, 500);
       }
       // set side nav active
-      if (params.hasOwnProperty('navTabName') && params['navTabName'] !== null) {
+      if (params['navTabName']) {
         setTimeout(() => {
-          this.dataShare.setNavTabReload( params['navTabName'] );
+          this.dataShare.setNavTabReload(params['navTabName']);
         }, 500);
       }
     });

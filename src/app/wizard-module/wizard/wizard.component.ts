@@ -30,6 +30,7 @@ export class WizardComponent implements OnInit {
   activeTabIndex = 0;
   changeTabIndex = 0;
   submit = 0;
+  submitWithoutErrorField = 0;
   update = 0;
   sessionStorageUpdate = 0;
   tabConfig: any;
@@ -55,10 +56,11 @@ export class WizardComponent implements OnInit {
   firstTimeRevenueChangeListener = true;
   initialValue: any;
   populated = false;
+  dynamicError: Boolean = false;
   modalSubscription: Subscription;
   wizardRedirectionURL: string;
   targetingType: string;
-  
+  disableButton = false;
   // Mixpanel
   activityStartTime = 0;
 
@@ -83,6 +85,12 @@ export class WizardComponent implements OnInit {
     document.querySelector("body").style.overflow = "hidden";
     this.getTabs(this.name);
     this.activityStartTime = new Date().getTime();
+    this.dataShare.getPermission().subscribe(permission => {
+      if (permission == 'view') {
+        this.isConfigDisabled = this.dynamicError = true;
+        this.errorMessage = "you don't have permission to edit this";
+      }
+    });
   }
 
   getCaptionDetails() {
@@ -166,9 +174,14 @@ export class WizardComponent implements OnInit {
   }
 
   handleTabChanged(index: number) {
+    setTimeout(() => { this.disableButton = false }, 2000);
     this.isProcessing = true;
     this.changeTabIndex = index;
-    this.submit++;
+    if(this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
+      this.submitWithoutErrorField++;
+    } else {
+      this.submit++;
+    }
   }
 
   closeModal() {
@@ -203,7 +216,13 @@ export class WizardComponent implements OnInit {
 
   changeTab() {
     if (this.changeTabIndex == this.wizardTabs.length) {
-      this.saveWizardItem();
+      const invalidTab = this.validations.indexOf(false);
+      if(invalidTab > -1) {
+        this.activeTabIndex = invalidTab;
+        this.activeTab = this.wizardTabs[this.activeTabIndex];
+      } else {
+        this.saveWizardItem();
+      }
     } else {
       this.setSummaryData();
       this.activeTabIndex = this.changeTabIndex;
