@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DateRangePickerWithTimepickerComponent } from './date-range-picker-with-timepicker.component';
 
@@ -6,7 +6,7 @@ describe('DateRangePickerWithTimepickerComponent', () => {
   let component: DateRangePickerWithTimepickerComponent;
   let fixture: ComponentFixture<DateRangePickerWithTimepickerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DateRangePickerWithTimepickerComponent ]
     })

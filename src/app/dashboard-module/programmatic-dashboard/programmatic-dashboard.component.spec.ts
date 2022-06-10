@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ProgrammaticDashboardComponent } from './programmatic-dashboard.component';
 
@@ -6,7 +6,7 @@ describe('ProgrammaticDashboardComponent', () => {
   let component: ProgrammaticDashboardComponent;
   let fixture: ComponentFixture<ProgrammaticDashboardComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ProgrammaticDashboardComponent ]
     })

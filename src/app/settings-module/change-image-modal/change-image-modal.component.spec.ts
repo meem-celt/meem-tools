@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ChangeImageModalComponent } from './change-image-modal.component';
 
@@ -6,7 +6,7 @@ describe('ChangeImageModalComponent', () => {
   let component: ChangeImageModalComponent;
   let fixture: ComponentFixture<ChangeImageModalComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ChangeImageModalComponent ]
     })

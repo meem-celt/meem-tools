@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { MultiSelectCheckboxComponent } from './multi-select-checkbox.component';
 
@@ -6,7 +6,7 @@ describe('MultiSelectCheckboxComponent', () => {
   let component: MultiSelectCheckboxComponent;
   let fixture: ComponentFixture<MultiSelectCheckboxComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ MultiSelectCheckboxComponent ]
     })
