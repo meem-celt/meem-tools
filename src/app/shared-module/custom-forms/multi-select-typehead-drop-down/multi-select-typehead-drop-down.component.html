@@ -15,7 +15,7 @@
             </span>
         </div>
        
-        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options" [style]="width ? 'width: width' : ''">
+        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options" [style]="width ? ('width: ' + width) : ''">
             <div class="col-12" style="min-height: 280px;" *ngIf="!fetchDropdOwnData">
                 <div class="spinner text-center" style="padding-top: 140px;">
                     <span class="spinner-border text-primary align-middle"></span>
