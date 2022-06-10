@@ -4,9 +4,6 @@ import { NgModule } from '@angular/core';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
-import { NgxFileDropModule } from 'ngx-file-drop';
-import { ImageCropperModule } from 'ngx-image-cropper'
-
 // Services and helper
 import { ApiService } from './_services/api.service';
 import { PrefrencesService } from './_services/preferences.service';
@@ -22,7 +19,6 @@ import { PageComponentActionsService } from './_services/pageConfig.service';
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
-import { HeaderComponent } from './header/header.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
@@ -37,8 +33,6 @@ import { ChartistModule } from 'ng-chartist';
 import { SharedModuleModule } from './shared-module/shared-module.module';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
-import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
-import { TimepickerModule } from 'ngx-bootstrap/timepicker';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -49,7 +43,6 @@ import { AngularFireModule } from '@angular/fire';
 import { environment } from 'src/environments/environment';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
-import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
@@ -57,10 +50,8 @@ import { GlobalFilterComponent } from './top-header/title/global-filter/global-f
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { FooterComponent } from './footer/footer.component';
-import { CoreModule } from './core-module/core.module';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
-import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
@@ -68,13 +59,11 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
 @NgModule({
   declarations: [
     AppComponent,
-    HeaderComponent,
     TopHeaderComponent,
     NotchComponent,
     LoginComponent,
     TruncatePipe,
     BreadcrumbComponent,
-    ChangeProfileModalComponent,
     TexthighlightPipe,
     CreateButtonComponent,
     TitleComponent,
@@ -89,24 +78,18 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     BrowserModule,
     AppRoutingModule,
     HttpClientModule,
-    NgxFileDropModule,
-    ImageCropperModule,
     ReactiveFormsModule,
     ChartistModule,
     SharedModuleModule,
     WizardModuleModule,
     SearchModule,
-    BsDatepickerModule.forRoot(),
-    TimepickerModule.forRoot(),
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.firebase),
-    CoreModule,
     LoaderModule,
-    SimulationModule,
     CommonSidePaneModule,
     GlobalModule
   ],

@@ -71,14 +71,8 @@ import { MultiselectDropdownPositionComponent } from './custom-forms/video-posit
 import { DateRangePipe } from './_pipes/dateRangePipe/dateRange.pipe';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { DateRangeTimePipe } from './_pipes/dateRangeTimePipe/dateRangeTime.pipe';
-import { ReportsDownloadComponent } from './reports-download/reports-download.component';
 import { ComboFormDatepickerComponent } from './custom-forms/combo-form-datepicker/combo-form-datepicker.component';
-import { ShareWithComponent } from './reports-download/share-with/share-with.component';
 import { FocusOnShowDirective } from './_directive/appPrefixFocus/prefix-focus.directive';
-import { ContextualReportsComponent } from './reports-download/contextual-reports/contextual-reports.component';
-import { GlobalReportsComponent } from './reports-download/global-reports/global-reports.component';
-import { ReportsHistoryComponent } from './reports-download/reports-history/reports-history.component';
-import { ReportFormComponent } from './reports-download/report-form/report-form.component';
 import { DropdownDirectionDirective } from './_directive/dropdownDirection/dropdownDirection.directive';
 import { SelectTimeZoneComponent } from './custom-forms/day-part/day-part-input-fields/select-time-zone/select-time-zone.component';
 import { SkeltonLoaderComponent } from './_shared-utility/skelton-loader/skelton-loader.component';
@@ -230,15 +224,9 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     VideoPositionInputFieldsComponent,
     VideoPositionSelectPodComponent,
     MultiselectDropdownPositionComponent,
-    ReportsDownloadComponent,
     ComboFormDatepickerComponent,
     RadioComponent,
-    ShareWithComponent,
     FocusOnShowDirective,
-    ContextualReportsComponent,
-    GlobalReportsComponent,
-    ReportsHistoryComponent,
-    ReportFormComponent,
     DropdownDirectionDirective,
     SelectTimeZoneComponent,
     SkeltonLoaderComponent,
@@ -360,7 +348,6 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     BackdropDirective,
     NumberFormatPipe,
     SetRelativeHeightDirective,
-    ReportsDownloadComponent,
     FocusOnShowDirective,
     DropdownDirectionDirective,
     SkeltonLoaderComponent,

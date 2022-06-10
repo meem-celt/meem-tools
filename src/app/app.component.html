@@ -9,17 +9,19 @@
     </div>
     <app-footer></app-footer>
 </div>
-<app-snackbar></app-snackbar>
-<app-error-handler *ngIf="!isLoginPage"></app-error-handler>
-<dialog-box></dialog-box>
-
-<!-- Upload Modal -->
-<app-upload-modal></app-upload-modal>
-
-<app-common-loader></app-common-loader>
-
-<app-analytics></app-analytics>
 
 <div class="side-pane" [ngClass]="{ 'side-pane-open': commonSidePaneToggle, 'side-pane-close': !commonSidePaneToggle, 'revenue-pane': expandSidePane }">
     <app-common-side-pane [expandSidePane]="expandSidePane" *ngIf="commonSidePaneToggle" [paneData]="paneData"></app-common-side-pane>
 </div>
+
+<app-error-handler *ngIf="!isLoginPage"></app-error-handler>
+
+<app-upload-modal></app-upload-modal>
+
+<app-snackbar></app-snackbar>
+
+<dialog-box></dialog-box>
+
+<app-common-loader></app-common-loader>
+
+<app-analytics></app-analytics>

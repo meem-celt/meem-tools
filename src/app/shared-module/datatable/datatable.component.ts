@@ -134,7 +134,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataURL: any;
   isCreateFromDatatable: boolean = false;
   buttonConfig = [];
-  isConfigDisabled = false;
   activeUrl;
   reloadSubscription: Subscription;
   disableCreateEntity = false;
