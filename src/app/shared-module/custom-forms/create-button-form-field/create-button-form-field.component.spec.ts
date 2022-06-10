@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { CreateButtonFormFieldComponent } from './create-button-form-field.component';
 
@@ -6,7 +6,7 @@ describe('CreateButtonFormFieldComponent', () => {
   let component: CreateButtonFormFieldComponent;
   let fixture: ComponentFixture<CreateButtonFormFieldComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ CreateButtonFormFieldComponent ]
     })

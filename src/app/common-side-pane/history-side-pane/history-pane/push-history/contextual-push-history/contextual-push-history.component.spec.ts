@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ContextualPushHistoryComponent } from './contextual-push-history.component';
 
@@ -6,7 +6,7 @@ describe('ContextualPushHistoryComponent', () => {
   let component: ContextualPushHistoryComponent;
   let fixture: ComponentFixture<ContextualPushHistoryComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ContextualPushHistoryComponent ]
     })

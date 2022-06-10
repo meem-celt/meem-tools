@@ -12,7 +12,7 @@ export class FormatTimePipe implements PipeTransform {
       this.timeZone = index > -1 && result[index] && result[index]['value'] ? result[index]['value'] : 'UTC';
     });
   }
-  transform(value: Date, ...args: unknown[]): unknown {
+  transform(value: any, ...args: unknown[]): Date {
     if(value) {
       if(!isNaN(new Date(value).getTime())) {
         return new Date((typeof value === "string" ? new Date(value) : value).toLocaleString("en-US", {timeZone: this.timeZone}));
