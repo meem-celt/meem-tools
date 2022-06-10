@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ErrorStateComponent } from './error-state.component';
 
@@ -6,7 +6,7 @@ describe('ErrorStateComponent', () => {
   let component: ErrorStateComponent;
   let fixture: ComponentFixture<ErrorStateComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ErrorStateComponent ]
     })

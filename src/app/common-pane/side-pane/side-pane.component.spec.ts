@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { SidePaneComponent } from './side-pane.component';
 
@@ -6,7 +6,7 @@ describe('SidePaneComponent', () => {
   let component: SidePaneComponent;
   let fixture: ComponentFixture<SidePaneComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SidePaneComponent ]
     })

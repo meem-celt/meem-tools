@@ -111,6 +111,7 @@ export class RevenueProgressChartComponent {
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent();
       this.cdr.detectChanges();
+      this.setArrowPosition();
     });
   } 
 

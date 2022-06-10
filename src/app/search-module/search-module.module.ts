@@ -8,21 +8,18 @@ import { TexthighlightPipe } from '../_pipes/highlight/texthighlight.pipe';
 
 
 @NgModule({
-  declarations: [BasicComponent],
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    SharedModuleModule
-  ],
-  exports: [
-    BasicComponent
-  ],
-  entryComponents: [
-    BasicComponent
-  ],
-  providers:[
-    TexthighlightPipe,
-  ]
+    declarations: [BasicComponent],
+    imports: [
+        CommonModule,
+        FormsModule,
+        ReactiveFormsModule,
+        SharedModuleModule
+    ],
+    exports: [
+        BasicComponent
+    ],
+    providers: [
+        TexthighlightPipe,
+    ]
 })
 export class SearchModule { }
