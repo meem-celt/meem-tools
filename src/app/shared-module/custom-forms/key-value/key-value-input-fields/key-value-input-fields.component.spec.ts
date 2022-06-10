@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { KeyValueInputFieldsComponent } from './key-value-input-fields.component';
 
@@ -6,7 +6,7 @@ describe('KeyValueInputFieldsComponent', () => {
   let component: KeyValueInputFieldsComponent;
   let fixture: ComponentFixture<KeyValueInputFieldsComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ KeyValueInputFieldsComponent ]
     })

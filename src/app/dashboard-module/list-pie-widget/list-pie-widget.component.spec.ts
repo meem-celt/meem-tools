@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ListPieWidgetComponent } from './list-pie-widget.component';
 
@@ -6,7 +6,7 @@ describe('ListPieWidgetComponent', () => {
   let component: ListPieWidgetComponent;
   let fixture: ComponentFixture<ListPieWidgetComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ListPieWidgetComponent ]
     })

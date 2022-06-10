@@ -1,6 +1,6 @@
 // Angular library import
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { APP_INITIALIZER, NgModule } from '@angular/core';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 import { ReactiveFormsModule } from '@angular/forms';
 
@@ -43,9 +43,8 @@ import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
-import { AngularFireMessagingModule } from '@angular/fire/messaging';
 import { AngularFireModule } from '@angular/fire';
-import { environment } from 'src/environments/environment';
+import { AngularFireMessagingModule } from '@angular/fire/messaging';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
@@ -68,6 +67,13 @@ import { SimulationModule } from './simulation-module/simulation.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
+import { StartupService } from './_services/startUp.service';
+
+export function startupServiceFactory(startupService: StartupService): Function {
+  return () => startupService.load();
+}
+declare var firebaseConfig:any;
+
 
 @NgModule({
   declarations: [
@@ -108,7 +114,7 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
-    AngularFireModule.initializeApp(environment.firebase),
+    AngularFireModule.initializeApp(firebaseConfig),
     CommonPaneModule,
     BulkWizardModule,
     CoreModule,
@@ -133,7 +139,15 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     MessagingService,
     NotificationShare,
     PageComponentActionsService,
-    NgxOtpInputService
+    NgxOtpInputService,
+    StartupService,
+    {
+        // Provider for APP_INITIALIZER
+        provide: APP_INITIALIZER,
+        useFactory: startupServiceFactory,
+        deps: [StartupService],
+        multi: true
+    }
   ],
   bootstrap: [
     AppComponent

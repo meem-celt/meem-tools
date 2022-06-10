@@ -40,7 +40,7 @@ import { MultiSelectCheckboxComponent } from './custom-forms/multi-select-checkb
 import { ValueRangeComponent } from './custom-forms/value-range/value-range.component';
 import { NonAjaxSearchPipe } from './_pipes/nonAjaxSearch/non-ajax-search.pipe';
 import { LineItemTargetingSummaryComponent } from '../core-module/lead-detail/lead-li-pane/line-item-targeting-summary/line-item-targeting-summary.component';
-import { BsDropdownModule } from 'ngx-bootstrap/dropdown/';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { SimpleDropdownComponent } from './custom-forms/simple-dropdown/simple-dropdown.component';
 import { KeyValueComponent } from './custom-forms/key-value/key-value.component';
 import { RadioComponent } from './custom-forms/radio/radio.component';
@@ -184,6 +184,7 @@ import { BulkEditBtnComponent } from './bulk-edit/bulk-edit-btn/bulk-edit-btn.co
 import { BulkEditModalComponent } from './bulk-edit/bulk-edit-modal/bulk-edit-modal.component';
 import { NgxOtpInputComponent } from './custom-forms/ngx-otp-input/ngx-otp-input.component';
 import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive';
+import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 @NgModule({
   declarations: [
@@ -347,6 +348,7 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     BulkEditModalComponent,
     NgxOtpInputComponent,
     PatternDirective,
+    SpecificLoaderComponent,
     RightClickDropdownComponent
   ],
   imports: [
@@ -434,6 +436,7 @@ import { RightClickDropdownComponent } from './right-click-dropdown/right-click-
     PaneTabsComponent,
     NgxOtpInputComponent,
     FormatNumberCommasPipe,
+    SpecificLoaderComponent,
     RightClickDropdownComponent
   ],
   providers: [

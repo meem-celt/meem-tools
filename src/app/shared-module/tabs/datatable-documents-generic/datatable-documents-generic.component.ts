@@ -1,10 +1,9 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { GENERIC_DOC_UPLOAD } from '../../upload-modal/uploadConstants';
-import { TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
+import { GENERIC_DOC_UPLOAD, TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
 
 @Component({
   selector: 'app-datatable-documents-generic',

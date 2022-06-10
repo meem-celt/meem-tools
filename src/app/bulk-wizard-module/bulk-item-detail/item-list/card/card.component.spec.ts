@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { BulkCardComponent } from './card.component';
 
@@ -6,7 +6,7 @@ describe('BulkCardComponent', () => {
   let component: BulkCardComponent;
   let fixture: ComponentFixture<BulkCardComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ BulkCardComponent ]
     })
