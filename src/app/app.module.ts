@@ -53,6 +53,7 @@ import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { ChartistModule } from 'ng-chartist';
+import { environment } from 'src/environments/environment';
 
 export function startupServiceFactory(startupService: StartupService): Function {
   return () => startupService.load();
@@ -92,7 +93,15 @@ declare var firebaseConfig:any;
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
-    AngularFireModule.initializeApp(firebaseConfig),
+    AngularFireModule.initializeApp(environment.production ? firebaseConfig : {
+      apiKey: "AIzaSyDLpoByLWVjKujKdT8wN7pPsFGsu3ovf2I",
+      authDomain: "voirophoenix-e6030.firebaseapp.com",
+      projectId: "voirophoenix-e6030",
+      storageBucket: "voirophoenix-e6030.appspot.com",
+      messagingSenderId: "766538474685",
+      appId: "1:766538474685:web:63d57326c7564ae49ec3d4",
+      measurementId: "G-EFZZ9WH4GQ"
+    }),
     LoaderModule,
     CommonSidePaneModule,
     GlobalModule

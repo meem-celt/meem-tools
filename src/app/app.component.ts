@@ -1,5 +1,5 @@
 import { Component, HostListener } from '@angular/core';
-import { Router, NavigationStart, NavigationEnd } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
@@ -23,11 +23,6 @@ export class AppComponent {
     private dataShare: DataShareService,
     private messagingService: MessagingService) {
     this.router.events.forEach((event:any) => {
-      // if (event instanceof NavigationStart) {
-      //   if (this.commonSidePaneToggle) {
-      //     this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
-      //   }
-      // }
       if (event instanceof NavigationEnd) {
         if(event['url'] === '/') {
           this.router.navigateByUrl('core');
@@ -37,13 +32,6 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.callFCMService();
-        }
-        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
-        } else if (event['url'].includes('/dashboard')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
-        } else {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
 
         setTimeout(() => {

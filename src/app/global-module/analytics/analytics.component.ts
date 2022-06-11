@@ -28,6 +28,7 @@ export class AnalyticsComponent {
   timeSpentOnPageEnd = 0;
   initialLoad = true;
   cacheResetInterval: any;
+  commonSidePaneToggle = false;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -59,6 +60,9 @@ export class AnalyticsComponent {
         }
         if (this.router.navigated) {
           this.errorsHandling.clear();
+        }
+        if (this.commonSidePaneToggle) {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
         }
       }
       if (event instanceof NavigationEnd) {
@@ -108,6 +112,19 @@ export class AnalyticsComponent {
           }
           this.pageLoadedEvent(title);
         }
+        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (event['url'].includes('/dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        }
+      }
+    });
+
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        this.commonSidePaneToggle = result['isOpened'];
       }
     });
     
