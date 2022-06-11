@@ -13,9 +13,9 @@ export class PaneTabsComponent implements OnChanges {
   @Input() reset: any;
   @Input() darkMode: boolean;
   @Input() small: boolean;
-  //use below varibles if tab has form
   @Input() errorFree: boolean;
   @Input() form: boolean;
+  @Input() icons: Array<string>;
   activeTabIndex = 0;
   currentTab: any;
 

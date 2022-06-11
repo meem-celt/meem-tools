@@ -50,8 +50,8 @@ export class ProposalLineItemDetailComponent implements OnInit, OnDestroy {
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef) { }
     
-  ngOnInit() {  
-    this.route.params.subscribe(params => {
+  ngOnInit() {
+    this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
 
       if (this.id) {
@@ -121,5 +121,6 @@ export class ProposalLineItemDetailComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.dataSubscription.unsubscribe();
+    this.routeSubscription.unsubscribe();
   }
 }
