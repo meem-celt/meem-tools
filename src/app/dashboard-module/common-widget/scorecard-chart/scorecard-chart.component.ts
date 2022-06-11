@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
@@ -9,8 +9,7 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-scorecard-chart',
-  templateUrl: './scorecard-chart.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  templateUrl: './scorecard-chart.component.html'
 })
 export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();

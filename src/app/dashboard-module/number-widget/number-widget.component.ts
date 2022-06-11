@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
@@ -11,8 +11,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-number-widget',
   templateUrl: './number-widget.component.html',
   styleUrls: ['./number-widget.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class NumberWidgetComponent {
   /* Dropdown Metric Options */

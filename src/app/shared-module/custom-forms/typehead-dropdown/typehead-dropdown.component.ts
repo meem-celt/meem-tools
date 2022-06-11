@@ -5,7 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { ParentComponent } from 'src/app/parent/parent.component';
+import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { Subscription } from 'rxjs';
 import { addDays, toDate } from 'date-fns';
@@ -62,6 +62,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.setSearchFilterByLocalStorageKey();
     this.addParamsInURlByKey();
     this.addDateRangeParamsInUrl();
+    this.showErrorIfInitialChanged();
+
     this.setDefaultLoggedInOrgUser()
     if (this.form) {
       setTimeout(() => {
@@ -182,6 +184,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.initial_state = false;
       }
     }
+    this.cdr.detectChanges();
   }
 
   checkIfDisabled() {
@@ -190,6 +193,26 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.fields.disabled = true;
       }
     });
+  }
+
+  // Show an error if the pre-populated value has been changed by the user.
+  showErrorIfInitialChanged() {
+    if (this.fields.metaData && this.fields.metaData['showErrorIfInitialChanged']) {
+      let initial_value = undefined;
+      this.form.controls[this.fields.key]
+        .valueChanges
+        .pipe(pairwise())
+        .subscribe(([prev, next]) => {
+          if (!initial_value) {
+            initial_value = prev;
+          }
+          if (next['id'] !== initial_value['id']) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData['showErrorIfInitialChanged']['error'] });
+          } else {
+            this.form.controls[this.fields.key].setErrors(null);
+          }
+        })
+    }
   }
 
   lookUpValueChanger(value, initialLoad = false) {
@@ -277,8 +300,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (this.form && !this.form['isEditForm']) {
           if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
             this.setValue('');
-          } else {
-            this.form.controls[this.fields.key].markAsTouched();
           }
         }
         if (lookUp['url']) {
@@ -510,8 +531,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (!this.form['isEditForm']) {
                 if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
                   this.setValue(null, true);
-                } else {
-                  this.form.controls[this.fields.key].markAsTouched();
                 }
               }
               if (!prevValue && typeof selectedValue === 'object') {
@@ -629,6 +648,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+      this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
       this.show = false;
     } else {
       if (!this.show) {
@@ -765,6 +785,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (!dynamic && JSON.stringify(value) === JSON.stringify(this.valueDropDown)) {
       this.valueDropDown = '';
       this.form.controls[this.fields.key].setValue(null);
+      if (this.fields.required) {
+        this.form.controls[this.fields.key].setErrors({ 'required': true });
+      }
     } else if ((JSON.stringify(value) !== JSON.stringify(this.valueDropDown))
       || JSON.stringify(value) !== JSON.stringify(this.form.controls[this.fields.key].value)) {
       this.valueDropDown = value;
@@ -935,6 +958,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
                   if (meta['error']) {
                     this.form.controls[this.fields.key].markAsPending();
                     this.form.controls[this.fields.key].setErrors({ 'customError': meta['error'] });
+                    this.cdr.detectChanges();
                   }
                 }
               }
@@ -977,31 +1001,30 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
 
   setDefaultLoggedInOrgUser() {
     if (this.fields && this.fields.metaData && this.fields.metaData['setDefaultLoggedInOrgUser']) {
-
       this.service.getCurrentUserInfo().subscribe(user => {
         if (user && user.id) {
-
           this.service.getUserTeamDetails(user.id).toPromise().then(team => {
             if (team.results && team.results.length) {
               this.service.getSalesPersonId(team.results[0].user).toPromise().then(salesPersonId => {
                 user['salesPersonId'] = salesPersonId.results[0].id;
                 this.form.controls[this.fields.key].setValue(user);
-              })
+                this.cdr.detectChanges();
+              });
 
               this.service.getBaseURL(this.fields?.url).subscribe(dropdownItems => {
                 if (dropdownItems.results.length == 1) {
                   this.form.controls[this.fields.key].disable();
+                  this.cdr.detectChanges();
                 }
-              })
+              });
             }
           });
         }
-      })
+      });
     }
   }
 
   ngOnDestroy() {
     if (this.dialogListenerSubscriber) { this.dialogListenerSubscriber.unsubscribe(); }
   }
-
 }

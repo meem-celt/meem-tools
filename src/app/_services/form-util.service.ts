@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
-import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
+import { BulkWizardComponent } from './../wizard-module/bulk-wizard/bulk-wizard.component';
+import { WizardComponent } from './../wizard-module/wizard/wizard.component';
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { BulkEditModalComponent } from '../shared-module/bulk-edit-modal/bulk-edit-modal.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
@@ -10,6 +11,7 @@ import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
+import { DatatableConfig } from '../_config/datatable.config';
 
 @Injectable({
     providedIn: 'root'
@@ -89,26 +91,27 @@ export class FormUtilService {
                 });
                 break;
             case 'singleEntityFormWizard':
-                this.modalService.show(WizardMainComponent, {
+            case 'lineItemWizard':
+                this.modalService.show(WizardComponent, {
                     id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
                     ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
-            case 'lineItemWizard':
-                this.dataShare.toggleWizardState({ 'open': true, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false, ...editData, ...configDisabled, ...extraOptions });
-                break;
             case 'creativesModal':
                 this.modalService.show(CreativesModalComponent, {
-                  id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
+                  id: 12, class: 'modal-dialog-centered modal-md popup-modal-width',
                   ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
                 });
                 break;
+            case 'bulkEditModal':
+                this.modalService.show(BulkEditModalComponent, {
+                  id: 12, class: 'modal-dialog-centered modal-md popup-modal-width',
+                  ignoreBackdropClick: true, keyboard: false, initialState: { ...extraOptions }
+                });
+                break;
             case 'sidePane':
-                if (!editData || Object.keys(editData).length === 0) {
-                    this.dataShare.toggleAddState({ 'isOpened': true, 'key': config.key, 'navigationUrl': config.redirectionURL, ...configDisabled, ...extraOptions });
-                } else {
-                    this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
-                }
+                let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, ...options, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
                 // this.dataShare.toggleSidePaneState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
                 break;
             case 'popupForm':

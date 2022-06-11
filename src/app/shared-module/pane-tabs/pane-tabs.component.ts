@@ -11,17 +11,28 @@ export class PaneTabsComponent implements OnChanges {
   @Input() count: Array<number>;
   @Input() isValid: Array<boolean>;
   @Input() reset: any;
+  @Input() darkMode: boolean;
+  @Input() small: boolean;
+  @Input() errorFree: boolean;
+  @Input() form: boolean;
+  @Input() icons: Array<string>;
   activeTabIndex = 0;
+  currentTab: any;
 
-  constructor() { }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
       this.activeTabIndex = 0;
     }
+    changes?.errorFree?.currentValue ? this.activeTabIndex = this.currentTab : true;
   }
 
   change(tab: number) {
-    this.activeTabIndex = tab;
-    this.changeTab.emit(tab);
+    this.currentTab = tab;
+    if (this.form) {
+      this.changeTab.emit(tab);
+    } else {
+      this.activeTabIndex = tab;
+      this.changeTab.emit(tab);
+    } 
   }
 }

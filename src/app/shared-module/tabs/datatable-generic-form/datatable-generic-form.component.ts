@@ -17,7 +17,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
   @Output() public formLoad = new EventEmitter<boolean>();
   @Output() public disableUpdate = new EventEmitter<boolean>();
   @Input() isReset;
-  @Input() isUpdate: boolean = false;
+  @Input() isUpdate: number = 0;
   @Input() activeConfig;
   form: FormGroup;
   formFields: any[];
@@ -73,7 +73,7 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
     if (changes?.isReset?.currentValue) {
       this.resetForm();
     }
-    if (changes?.isUpdate?.currentValue) {
+    if (changes?.isUpdate?.currentValue && changes.isUpdate.currentValue !== changes.isUpdate.previousValue) {
       this.onSubmit();
     }
     if (changes?.activeConfig?.currentValue && changes.activeConfig.currentValue !== changes.activeConfig.previousValue) {

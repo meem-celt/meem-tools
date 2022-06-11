@@ -1,9 +1,7 @@
-import { Component, OnInit, Input, SimpleChanges, EventEmitter, Output, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnChanges, Input, SimpleChanges, EventEmitter, Output, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
-import { Subject } from 'rxjs/internal/Subject';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 
 @Component({
@@ -12,7 +10,7 @@ import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/d
   styleUrls: ['./revenue-recon.component.scss'],
   animations: [topHalfLoadingAnimation]
 })
-export class RevenueReconComponent implements OnInit {
+export class RevenueReconComponent implements OnChanges {
   @Output() public cancelTrigger = new EventEmitter<any>();
   @Input() pageId: number;
   @Input() contextName: string;
@@ -31,13 +29,12 @@ export class RevenueReconComponent implements OnInit {
   api;
   @ViewChild('reconRevenueRef') reconRevenueRef: ElementRef;
   revenueReconHeight;
-  constructor(private service: ApiService, private preference: PrefrencesService) {
+
+  constructor(private service: ApiService, private preference: PrefrencesService, private cdr: ChangeDetectorRef) {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
   }
-
-  ngOnInit(): void { }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.contextName && changes.contextName.currentValue) {
@@ -48,6 +45,7 @@ export class RevenueReconComponent implements OnInit {
           this.monthlyRevenueData = res.monthlyRevenueData;
           this.revenueDataFetch = true;
           this.api = 'getGoalListByLead';
+          this.cdr.detectChanges();
         });
 
       } else if (this.pageName === 'Campaign') {
@@ -56,6 +54,7 @@ export class RevenueReconComponent implements OnInit {
           this.monthlyRevenueData = res.monthlyRevenueData;
           this.revenueDataFetch = true;
           this.api = 'getGoalListByCamapign';
+          this.cdr.detectChanges();
         });
 
       } else {
@@ -84,6 +83,7 @@ export class RevenueReconComponent implements OnInit {
         setTimeout(() => {
           this.revenueDataFetch = true;
           this.goalDetailDataFetch = true;
+          this.cdr.detectChanges();
         }, 200);
       }
     });

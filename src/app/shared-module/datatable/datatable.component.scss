@@ -190,10 +190,19 @@
 }
 
 ::ng-deep .ngx-datatable.datatableWithMinHeight .datatable-body .datatable-scroll {
-   min-Height: calc(var(--minHeight));
+   min-height: calc(var(--minHeight));
    overflow-y: auto;
 }
 
 .dropdown-with-subtext {
     line-height: 1rem !important;
+}
+
+::ng-deep .datatableWithMinHeight {
+  min-height: calc(var(--minHeight));
+}
+
+
+::ng-deep .ngx-datatable .datatable-header .datatable-header-cell .sort-btn {
+    display: none !important;
 }

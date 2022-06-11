@@ -1,13 +1,14 @@
-<div [formGroup]="form" class="dropdown mb-3" (clickOutside)="showDropDown = false;">
+<div [formGroup]="form" class="dropdown" (clickOutside)="showDropDown ? form.controls[this.fields.key].markAsTouched():'';showDropDown = false;">
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
-  <div class="input-group" (click)="showDropDown=!showDropDown">
+  <div class="input-group" [id]="fields.key" (click)="showDropDown=!showDropDown;">
     <input *ngIf="!preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control"
-      [placeholder]="fields.placeHolder" appFieldFocus (keypress)="$event.preventDefault()">
+      [placeholder]="fields.placeHolder" appFieldFocus (keypress)="$event.preventDefault()" 
+      [ngClass]="{'error border-right-0': form.get(fields.key).touched && form.get(fields.key).errors}">
     <input *ngIf="preselect" [id]="'singleDateTimePicker' + fields.key" type="text" class="form-control"
       [value]="preselect | dateRangeTimeFormat" style="background: white;" appFieldFocus disabled
-      (keypress)="$event.preventDefault()">
+      (keypress)="$event.preventDefault();" [ngClass]="{'error border-right-0': form.get(fields.key).touched && form.get(fields.key).errors}" >
     <div class="input-group-append input-group-btn"
-      [ngClass]="{'error-button': form.get(fields.key).errors?.customError}">
+      [ngClass]="{'error-button': form.get(fields.key).touched && form.get(fields.key).errors}">
       <button type="button" class="btn btn-default">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>

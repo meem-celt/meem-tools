@@ -1,5 +1,5 @@
 <div class="container-fluid row col mx-0 p-0 ticket-detail">
-    <div class="w-100 col-8 main">
+    <div class="w-100 col-8 pl-0 main">
         <div class="mx-0 p-0">
             <div class="p-0" id="ticket-detail">
                 <div class="caption d-flex w-100" @title>
@@ -33,12 +33,8 @@
                             <app-top-half-action class="d-flex align-items-center px-0 pt-4 pl-4 mx-0"></app-top-half-action>
                         </div>
                         <div class="d-flex row mx-0">
-                            <app-skelton-loader *ngIf="!metaDataLoaded" width="870" height="240" backgroundColor="#2E3146" bottom="0"
-                            backgroundAnimationColor="#22263C">
-                            </app-skelton-loader>
-                            <!-- metadata -->
-                            <metadata [data_dict]="metaData" class="w-100 mr-2" *ngIf="metaDataLoaded && metaData">
-                            </metadata>
+                            <app-meta-data-grid [entityId]="id" [componentName]="'TicketDetailComponent'" 
+                                [metaDataConfig]="metaDataConfig" class="w-80 mr-2"></app-meta-data-grid>
                         </div>
                     </div>
                     <div class="mx-0 p-0 mt-3" appBottomHalf id="tabs">
@@ -48,7 +44,9 @@
             </div>
         </div>
     </div>
-    <div class="col-4 pl-0 pr-0" >
-        <app-ticket-timeline *appPageComponentAction="'ticketsTimeline'" [id]="id" [showHeader]="true" [reloadTimelineSummary]="reloadTimelineSummary"></app-ticket-timeline>
+    <div class="col-4 px-0 mt-5">
+        <div class="mt-4">
+            <app-ticket-timeline *appPageComponentAction="'ticketsTimeline'" [id]="id" [showHeader]="true" [reloadTimelineSummary]="reloadTimelineSummary"></app-ticket-timeline>
+        </div>
     </div>
 </div>

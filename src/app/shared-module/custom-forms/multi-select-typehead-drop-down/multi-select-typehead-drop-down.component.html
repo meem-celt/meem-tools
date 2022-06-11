@@ -1,21 +1,21 @@
 <div [formGroup]="form" class="dropdown" #dropDown dropdownDirection>
-    <div (clickOutside)="show = false;">
+    <div (clickOutside)="show = false;" [id]="fields.key">
         <div id="textarea" (click)="show = !show; search('')" [style]="width"
             class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea
-            [ngClass]="{'error': form && form.get(fields.key) && form.get(fields.key).errors?.customError}">
+            [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors, 'field-disabled': isDisabled }">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
-                class="badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
-                <span class="text" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] && val[fields['custome_display_key']] ? val[fields['custome_display_key']] : val.name }}</span>
+                class="badge-pill badge-primary mt-2 ml-1 mb-2 mr-0 d-flex align-items-center" *ngFor="let val of textareaTags">
+                <span class="text text-nowrap" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] && val[fields['custome_display_key']] ? val[fields['custome_display_key']] : val.name }}</span>
                 <a [ngClass]="fields.metaData['dark'] ? 'w-color' : ''"
                     (click)="$event.stopPropagation();$event.preventDefault();delete(val.id);"
-                    class="ml-2 table-delete-btn"><span class="icon2-cross text"></span></a>
+                    class="ml-2 mb-1 table-delete-btn"><span class="icon2-cross text"></span></a>
             </span>
             <span class="more-text sbh-14 pb-color cursor" *ngIf="valueDropDown.length - textareaTags.length > 0">
                 + {{ valueDropDown.length - textareaTags.length }} more
             </span>
         </div>
        
-        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options" [style]="width">
+        <div class="col dropdown-content d-flex my-2 px-0" *ngIf="show && options" [style]="width ? ('width: ' + width) : ''">
             <div class="col-12" style="min-height: 280px;" *ngIf="!fetchDropdOwnData">
                 <div class="spinner text-center" style="padding-top: 140px;">
                     <span class="spinner-border text-primary align-middle"></span>

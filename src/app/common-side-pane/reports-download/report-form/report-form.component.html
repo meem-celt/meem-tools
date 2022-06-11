@@ -1,0 +1,16 @@
+<form [formGroup]="reportTypeForm" class="mt-4">
+    <app-input-fields *ngFor="let field of dropdownField" [fields]="field" [form]="reportTypeForm"></app-input-fields>
+</form>
+
+<hr class="my-4 mx-0">
+
+<form [formGroup]="reportFilterForm" class="mt-4" *ngIf="reportFields && reportFields.length > 0">
+    <app-input-fields *ngFor="let field of reportFields" [fields]="field" [form]="reportFilterForm"></app-input-fields>
+    <footer class="footer">
+        <hr>
+        <div class="d-flex justify-content-end">
+            <!-- <button type="button" [disabled]="!reportFilterForm.valid" class="btn btn-link btn-lg">Save as template</button> -->
+            <button type="button" class="btn btn-primary btn-block btn-md" (click)="onSubmit()">Generate Report</button>
+        </div>
+    </footer>
+</form>

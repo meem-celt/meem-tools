@@ -7,7 +7,6 @@ import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-lead-detail',
@@ -30,46 +29,20 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   expand = false;
   expandMetaData = false;
   expandDeliveryStatus = false;
-  lineItemPaneToggle: boolean;
-  editButtonToggle: boolean;
-  goalPaneToggle: boolean;
   summaryPaneHidden: boolean;
   expandTableView = false;
   page: string;
-  lineItemClickId: number;
-  goalClickId: number;
   loaded = false;
   metaDataLoaded = false;
-  revenueReconcilationToggle: boolean;
-  revenueReconcilationEditToggle: boolean;
-  leadDetailInfo: any;
-  contextualPageName: string;
-  goalClickName: String;
-  reconEditTab;
-  reconTab;
   metaDataConfig = {
     templateRows: 3,
     isDetailPage: true
   };
-
-  /* Variables for Tickets Pane */
-  ticketPaneToggle: boolean = false;
-  ticketClickId: string;
-  editTicketButtonToggle: boolean = false;
-  isConfigDisabled = false;
-  errorMessage;
-
-  leadApprovalToggle: boolean;
-  paneKey: string;
-  leadClickName:string;
-  leadClickId:string;
-  summaryPaneTab;
-
   dataSubscription: Subscription;
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
   Utility = Utility;
-  paneData: any;
+
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -79,60 +52,7 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     private service: ApiService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService) {
-    this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editButtonToggle = result['isOpened'];
-        this.isConfigDisabled = result['isConfigDisabled'];
-        this.errorMessage = result['errorMessage'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getLineItemPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.lineItemPaneToggle = result['isOpened'];
-        this.lineItemClickId = result['id'];
-        this.paneData = { 'permission': result['permission'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        this.paneData = { 'permission': result['permission'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getApprovalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-           this.leadApprovalToggle = result['isOpened'];
-           this.leadClickId = result['id'];
-           this.leadClickName = result['name'];
-           this.summaryPaneTab = result['tab'];
-           this.paneData = { 'permission': result['permission'] };
-           if (result['isOpened']) {
-             document.querySelector("body").style.overflow = "hidden";
-           } else {
-             document.querySelector("body").style.overflow = "auto";
-           }
-      }
-    });
-  }
+    private breadcrumbService: BreadcrumbService) { }
 
   ngOnInit() {
     this.dataShare.toggleCampaignPushAdServerStatus(false);
@@ -156,7 +76,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
       this.data = result;
       this.loaded = true;
-      this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
       this.changeDetector.detectChanges();
       (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       if (this.data) {
@@ -196,12 +115,15 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
   toggleView(event) {
     this.expandTableView = event;
   }
+
   expandView() {
     this.expand = !this.expand;
   }
 
-  reloadPage(event) {
-    this.getLeadData();
+  reloadComponent(event) {
+    if (event) {
+      this.getLeadData();
+    }
   }
 
   ngOnDestroy() {
@@ -209,11 +131,5 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     this.dataSubscription.unsubscribe();
     this.routeSubscription.unsubscribe();
     this.pageReloadSubscription.unsubscribe();
-  }
-
-  reloadComponent(event) {
-    if(event) {
-      this.getLeadData();
-    }
   }
 }

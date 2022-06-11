@@ -32,17 +32,20 @@
     </div>
     <div class="d-flex w-100 h-100 meta-delivery-comp">
       <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="goalId" [componentName]="'GoalDetailComponent'" [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)"></app-meta-data-grid>
-      <app-goal-delivery-status class="" (expandEvent)="onExpandDeliveryStatus($event)" *ngIf="!expandMetaData"
-        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'">
+      <app-goal-delivery-status *ngIf="!expandMetaData" [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"
+        (expandEvent)="onExpandDeliveryStatus($event)">
       </app-goal-delivery-status>
     </div>
   </div>
   <div class="d-flex w-100 bottom-half" appBottomHalf [ngClass] = "isTargeting === false ? 'white-background px-0 rounded' : ''" id="tabs">
-    <app-tabs [pageName]="page" class="pl-0" (isSummaryPaneHidden)="expandTableView = $event" [ngClass]="expandTableView? 'col-12': 'col-9'" [displayData]="goalTargeingData"
-     (expandTable)="toggleView($event)" (displayDataChange)="valueChangeDetect($event)" [targetingType] = "targetingType"
-     [adServer] = "adServer" *ngIf="isTargeting"></app-tabs>
-    <app-goal-summary setRelativeHeight [change]="counter" [header]="'Goal Targeting Summary'" [goalSummary] = "goalSummary" [adServer] = "adServer" [targetingType] = "targetingType" class="col-3 px-0 rounded scrollClass overflow-hidden"
-          style="margin-top: 52px;" *ngIf="isTargeting && !expandTableView"></app-goal-summary>
-    <div class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px" *ngIf="isTargeting === false">This goal type does not contain targeting</div>      
+    <app-tabs *ngIf="isTargeting" class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
+      [displayData]="goalTargeingData" [adServer]="adServer" [targetingType]="'goal'"
+      (displayDataChange)="valueChangeDetect($event)" (isSummaryPaneHidden)="expandTableView = $event"></app-tabs>
+    <app-targeting-summary *ngIf="isTargeting && !expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
+      style="margin-top: 52px;" [header]="'Goal Targeting Summary'" [summaryData]="goalSummary" [preset]="'targeting_goal_' + adServer" 
+      setRelativeHeight></app-targeting-summary>
+    <div *ngIf="isTargeting === false" class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px">
+      This goal type does not contain targeting
+    </div>      
   </div>
 </div>
