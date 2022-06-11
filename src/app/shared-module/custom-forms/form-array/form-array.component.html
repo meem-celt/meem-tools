@@ -4,7 +4,7 @@
             <div [formGroupName]="i">
                 <div class="row d-flex justify-content-start">
                     <app-input-fields class="col-3 field" *ngFor="let field of formFields" [fields]="field" [form]="a">
-                        [ngClass]="{'pr-0': mini}"></app-input-fields>
+                        [ngClass]="mini ? 'pr-0' : ''"></app-input-fields>
                     <div class="hover-options-text ml-4 cursor" (click)="deleteItem(i)">
                         <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
                     </div>

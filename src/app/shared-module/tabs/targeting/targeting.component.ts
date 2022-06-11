@@ -39,6 +39,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() loaderPosition: number = 50;
   @Input() isSimulationTargeting: Boolean;
   @Input() isDisableClickOnTargeting = false;
+  @Input() mini = false;
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
