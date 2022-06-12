@@ -32,9 +32,6 @@ export class CampaignDetailComponent implements OnInit {
     loaded = false;
     metaDataLoaded = false;
     Utility = Utility;
-
-    goalClickId: number;
-    goalPaneToggle = false;
     editButtonToggle: boolean = false;
     adServer;
     campaignTargetingData;
@@ -56,21 +53,7 @@ export class CampaignDetailComponent implements OnInit {
         private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
-        private breadcrumbService: BreadcrumbService,
-        private mixpanelService: MixpanelService) {
-        this.dataShare.getGoalPane().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.goalPaneToggle = result['isOpened'];
-                this.goalClickId = result['id'];
-                this.paneData = { 'permission': result['permission'] };
-                if (result['isOpened']) {
-                    document.querySelector("body").style.overflow = "hidden";
-                } else {
-                    document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
-
+        private breadcrumbService: BreadcrumbService) {
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.editButtonToggle = result['isOpened'];

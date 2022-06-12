@@ -8,7 +8,6 @@ import { TooltipModule } from 'ngx-bootstrap/tooltip';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { NgxFileDropModule } from 'ngx-file-drop';
-import { CoreModule } from '../core-module/core.module';
 
 import { CommonSidePaneComponent } from './common-side-pane/common-side-pane.component';
 
@@ -18,6 +17,7 @@ import { RevenueReconComponent } from '../common-side-pane/revenue-reconcilation
 import { RevenueReconInfoComponent } from '../common-side-pane/revenue-reconcilation-pane/revenue-recon/revenue-recon-info/revenue-recon-info.component';
 import { ReconHistoryComponent } from '../common-side-pane/revenue-reconcilation-pane/recon-history/recon-history.component';
 import { RevenueReconGoalLevelComponent } from './revenue-reconcilation-pane/revenue-recon/revenue-recon-goal-level/revenue-recon-goal-level.component';
+
 //History-side-pane
 import { HistoryPaneComponent } from '../common-side-pane/history-side-pane/history-pane/history-pane.component';
 import { PushHistoryComponent } from '../common-side-pane/history-side-pane/history-pane/push-history/push-history.component';
@@ -37,9 +37,18 @@ import { GlobalViewComponent } from './history-side-pane/history-pane/global-vie
 import { CreativeRepositoryPaneComponent } from './creative-repository-pane/creative-repository-pane.component';
 import { PermissionsComponent } from './permissions/permissions.component';
 import { ReattributionComponent } from './reattribution-side-pane/reattribution.component';
+import { GoalPaneComponent } from '../common-side-pane/goal-pane/goal-pane.component';
+import { LineItemPaneComponent } from '../common-side-pane/line-item-pane/line-item-pane.component';
+import { LeadSummaryPaneComponent } from '../common-side-pane/lead-summary-pane/lead-summary-pane.component';
+import { LeadPaneComponent } from '../common-side-pane/lead-summary-pane/lead-pane/lead-pane.component';
+import { LineItemsListComponent } from '../common-side-pane/lead-summary-pane/lead-pane/line-items-list/line-items-list.component';
+import { ApprovalTabComponent } from '../common-side-pane/lead-summary-pane/approval-tab/approval-tab.component';
+import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
+import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
 
 @NgModule({
-  declarations: [CommonSidePaneComponent,
+  declarations: [
+    CommonSidePaneComponent,
     RevenueReconGoalLevelComponent,
     RevenueReconcilationPaneComponent,
     RevenueReconComponent,
@@ -58,6 +67,14 @@ import { ReattributionComponent } from './reattribution-side-pane/reattribution.
     CreativeRepositoryPaneComponent,
     PermissionsComponent,
     ReattributionComponent,
+    GoalPaneComponent,
+    LineItemPaneComponent,
+    LeadSummaryPaneComponent,
+    LeadPaneComponent,
+    LineItemsListComponent,
+    ApprovalTabComponent,
+    TicketPaneComponent,
+    TicketSummaryPaneComponent
   ],
   imports: [
     CommonModule,
@@ -69,10 +86,15 @@ import { ReattributionComponent } from './reattribution-side-pane/reattribution.
     AccordionModule.forRoot(),
     NgxFileDropModule,
     ModalModule.forRoot(),
-    CoreModule,
     DashboardModule
   ],
-  exports: [CommonSidePaneComponent,HistoryPaneComponent],
-  providers: [ApiService, FilterPipe, IconHtmlPipe]
+  exports: [
+    CommonSidePaneComponent
+  ],
+  providers: [
+    ApiService, 
+    FilterPipe, 
+    IconHtmlPipe
+  ]
 })
 export class CommonSidePaneModule { }

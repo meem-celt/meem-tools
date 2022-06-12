@@ -1,4 +1,4 @@
-<div class="container-fluid pl-0 pr-0">
+<div *ngIf="initialLoad" class="container-fluid pl-0 pr-0">
     <div class="row col mx-0 p-0">
         <div class="top-half w-100">
             <revenue-recon-widget [internalFilter]="internalFilter" [filters]="filters" [metaData]="metaData">

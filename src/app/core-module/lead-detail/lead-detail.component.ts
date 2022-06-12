@@ -7,7 +7,6 @@ import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-lead-detail',
@@ -80,7 +79,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService) {
-    this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleEditPaneState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.editButtonToggle = result['isOpened'];
@@ -91,45 +89,6 @@ export class LeadDetailComponent implements OnInit, OnDestroy {
         } else {
           document.querySelector("body").style.overflow = "auto";
         }
-      }
-    });
-    this.dataShare.getLineItemPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.lineItemPaneToggle = result['isOpened'];
-        this.lineItemClickId = result['id'];
-        this.paneData = { 'permission': result['permission'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        this.paneData = { 'permission': result['permission'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getApprovalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-           this.leadApprovalToggle = result['isOpened'];
-           this.leadClickId = result['id'];
-           this.leadClickName = result['name'];
-           this.summaryPaneTab = result['tab'];
-           this.paneData = { 'permission': result['permission'] };
-           if (result['isOpened']) {
-             document.querySelector("body").style.overflow = "hidden";
-           } else {
-             document.querySelector("body").style.overflow = "auto";
-           }
       }
     });
   }

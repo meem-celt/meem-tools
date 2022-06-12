@@ -11,6 +11,8 @@ export class PaneTabsComponent implements OnChanges {
   @Input() count: Array<number>;
   @Input() isValid: Array<boolean>;
   @Input() reset: any;
+  @Input() darkMode: boolean;
+  @Input() small: boolean;
   activeTabIndex = 0;
 
   constructor() { }
