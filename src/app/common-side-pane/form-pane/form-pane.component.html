@@ -5,10 +5,12 @@
                 <div class="d-flex flex-column w-75">
                     <div class="sbh-20 d-color cursor d-flex flex-row text-nowrap">
                         {{ title }}
-                        <span *ngIf="editEntityName" class="px-1">|</span>
-                        <div *ngIf="editEntityName" style="max-width: 300px;">
-                            <div appEllipses placement="left">{{ editEntityName }}</div>
-                        </div>
+                        <ng-container *ngIf="editEntityName">
+                            <span class="px-1">|</span>
+                            <div style="max-width: 300px;">
+                                <div appEllipses placement="left">{{ editEntityName }}</div>
+                            </div>
+                        </ng-container>
                     </div>
                     <span class="sbh-10 l-color mt-2 text-uppercase ts6" *ngIf="subTitle">
                         {{ subTitle }}
