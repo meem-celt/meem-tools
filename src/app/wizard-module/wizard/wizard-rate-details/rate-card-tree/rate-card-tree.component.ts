@@ -38,7 +38,8 @@ export class RateCardTreeComponent implements OnInit {
   ) { }
 
   ngOnChanges(changes) {
-    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue && changes.rateCardJourney.currentValue.length > 0) {
+    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue && changes.rateCardJourney.currentValue.length > 0 
+      && (changes.rateCardJourney.previousValue || JSON.stringify(changes.rateCardJourney.previousValue) != JSON.stringify(changes.rateCardJourney.currentValue))) {
       this.preselectRateCard(changes.rateCardJourney.currentValue);
     }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
@@ -63,15 +64,13 @@ export class RateCardTreeComponent implements OnInit {
     this.executed = false;
   }
 
-  handleRadioChange(evt: any, node: any, open = true) {
+  handleRadioChange(evt: any, node: any) {
     if (evt !== undefined) {
       let target = evt['target'];
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
           this.rateCardResult = result;
-          if (open) {
-            this.rateMatrixModal.openModal();
-          }
+          this.rateMatrixModal.openModal();
           this.executed = true;
           this.cdr.detectChanges();
         })
@@ -94,7 +93,6 @@ export class RateCardTreeComponent implements OnInit {
         }
       })
   
-  
       this.treeState = {
         ...this.treeState,
         focusedNodeId: path[0],
@@ -105,7 +103,7 @@ export class RateCardTreeComponent implements OnInit {
         if (!this.executed) {
           this.executed = true;
           if (document.getElementById(`radio-${path[0].id}`)) {
-            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0], false);
+            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0]);
             let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
             elem.checked = true;
           }
