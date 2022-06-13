@@ -85,15 +85,10 @@ export class BulkEditModalComponent implements OnInit {
     }
     this.submitBtnDisabled = true;
     this.dataShare.setLoaderState({ loading: true });
-    if (this.activeTab['controlType'] == 'basicDetailsComponent') {
-      data = this.removeEmptyKeys(data);
-      Object.keys(data).forEach(key => {
-        this.mixpanelWidgetEvent(key);
-      });
-    } else if (this.activeTab['controlType'] == 'targetingComponent') {
-      data = data['targetingJSON'];
-      data = this.removeEmptyKeys(data);
-    }
+    data = this.removeEmptyKeys(data);
+    Object.keys(data).forEach(key => {
+      this.mixpanelWidgetEvent(key);
+    });
     const observableArray = [];
     this.selectedRows.forEach(row => {
       const rowData = this.appendValues(data, row);

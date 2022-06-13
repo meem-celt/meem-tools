@@ -24,6 +24,7 @@ export class DialogComponent implements OnInit {
   formValid:boolean;
   enableMessage:boolean = false;
   enableIcon:boolean = false;
+
   // Mixpanel
   activityStartTime = 0;
   
@@ -47,13 +48,16 @@ export class DialogComponent implements OnInit {
           this.activityStartTime = new Date().getTime();
           this.dialog = dialog;
           this.isSubmit = false;
-          setTimeout(() => {
-            this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
-          }, 50);
+          this.modalRef = this.modalService.show(this.confirmDialog, { id: 22, class: 'modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1052';
+          if ((document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
+            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1052';
+          } else {
+            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1052';
+          }
         }
       }
     });
-    
   }
 
   closeable(isClose) {
@@ -130,6 +134,11 @@ export class DialogComponent implements OnInit {
   }
 
   closeAndDestroy() {
+    if ((document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
+      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+    } else {
+      (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+    }
     this.modalRef.hide();
     this.modalRef = null;
     this.formConfig = null;
