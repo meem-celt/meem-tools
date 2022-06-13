@@ -3,6 +3,7 @@ import { ApiService } from '../../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.component';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-rate-card-tree',
@@ -30,11 +31,13 @@ export class RateCardTreeComponent implements OnInit {
       return this.getChildNodes(node.data.level + 1, node.data.id);
     },
   };
+  initialLoad = true;
 
   constructor(
     private service: ApiService,
     private highlight:  TexthighlightPipe,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService
   ) { }
 
   ngOnChanges(changes) {
@@ -68,6 +71,10 @@ export class RateCardTreeComponent implements OnInit {
       let target = evt['target'];
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
+          if (this.initialLoad) {
+            this.initialLoad = false;
+            this.dataShare.setRateCardJourney(result);
+          }
           this.rateCardResult = result;
           this.rateMatrixModal.openModal();
           this.executed = true;
@@ -107,7 +114,7 @@ export class RateCardTreeComponent implements OnInit {
             elem.checked = true;
           }
         }
-      }, 1500);
+      }, 2500);
     }
   }
 
