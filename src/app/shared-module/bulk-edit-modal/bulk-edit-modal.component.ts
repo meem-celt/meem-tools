@@ -97,7 +97,12 @@ export class BulkEditModalComponent implements OnInit {
     const observableArray = [];
     this.selectedRows.forEach(row => {
       const rowData = this.appendValues(data, row);
-      observableArray.push(this.api.patchFormDataBaseURL(this.activeTab.meta.url, row[idField], rowData));
+      if (this.activeTab.meta?.isPostMethod) {
+        let url = this.activeTab.meta.url.replace('{id}', row[idField]);
+        observableArray.push(this.api.postFormDataBaseURL(url, rowData));
+      } else {
+        observableArray.push(this.api.patchFormDataBaseURL(this.activeTab.meta.url, row[idField], rowData));
+      }
     });
 
     forkJoin(observableArray).subscribe(res => {
