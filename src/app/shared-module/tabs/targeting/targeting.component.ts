@@ -30,6 +30,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isReset;
   @Input() isDuplicateData;
   @Input() isUpdate: number = 0;
+  @Input() reset = 0;
   @Input() insideWizard: boolean;
   @Input() presetShowDropDown = false;
   @Input() submitTrigger;
@@ -154,6 +155,10 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       if(!changes.isUpdate.firstChange){
         this.onSubmit(false);
       }
+    }
+
+    if (changes.reset && changes.reset.currentValue !== changes.reset.previousValue && !changes.reset.firstChange) {
+      this.getSubmissionData();
     }
 
     if (changes.submitTrigger &&
@@ -808,14 +813,18 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
   resetForm() {
     this.formReloaded = false;
+    if (!this.targetingId && !this.targetingData?.lineItem?.id) {
+      this.resetFormData({});
+      if (this.isSimulationTargeting) {
+        this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
+      }
+      return;
+    }
     if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset" || this.targetingType === 'goal_simulation') {
       if (this.targetingId) {
         this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
           this.resetFormData(result);
         });
-      } else if (this.isSimulationTargeting) {
-        this.resetFormData({});
-        this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
       }
     } else if (this.targetingType === 'campaign') {
       let params = {};
@@ -828,12 +837,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.formValues = {};
         this.setActiveTabOnload();
       });
-    } else if(this.preset === 'lineItem_simulation') {
-      this.targetingData = {};
-      this.form = this.fieldCS.toFormGroup([]);
-      this.formValues = {};
-      this.getActivePreset();
-      this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
     } else {
       this.service.getTargetingTabLineItemDetails(this.targetingData.lineItem.id).subscribe(results => {
         if (results && results.lineItemDetails) {
