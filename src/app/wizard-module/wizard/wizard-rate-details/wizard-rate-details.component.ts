@@ -45,6 +45,8 @@ export class WizardRateDetailsComponent implements OnInit {
     if (this.externalData?.rateJourney && this.externalData?.rateCard) {
       this.selectedRateCardJourney = this.externalData.rateJourney;
       this.selectedRateCardId = this.externalData.rateCard;
+    } else {
+      this.treeLoaded = true;
     }
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {

@@ -118,7 +118,7 @@ export class RateCardTreeComponent implements OnInit {
             elem.checked = true;
             this.treeLoaded.emit(true);
           }
-        }, 1500);
+        }, 500);
       }
     }
   }
