@@ -960,4 +960,12 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
   }
 
+  getNotificationsByContent(params): Observable<any> {
+    return this.http.get<any>(this.config.pushNotification + 'message/?' + params, { headers: this.headers });
+  }
+
+  markNotificationAsRead(id, params): Observable<any> {
+    return this.http.patch<any>(this.config.pushNotification + 'message/' + id + '/', params, { headers: this.headers });
+  }
+
 }
