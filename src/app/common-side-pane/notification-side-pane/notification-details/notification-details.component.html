@@ -6,7 +6,7 @@
             <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
                 placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
         </div>
-        <div class="ml-3 pb-color sbh-12 cursor" (click)="markAsRead()"
+        <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead()"
             [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
     </div>
 </div>
@@ -22,8 +22,8 @@
         <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
         </div>
     </div>
-    <div class="mt-4" *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
-        id="notifications-scroll" class="notifications-scroll" (scroll)="scroll()">
+    <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
+        id="notifications-scroll" class="notifications-scroll mt-4 mr-1" (scroll)="scroll()">
         <div class="py-4 notification pl-4" *ngFor="let notification of notificationsData;let i=index"
             (mouseenter)="showActionButton[i] = true" (mouseleave)="showActionButton[i] = false">
             <div class="d-flex flex-row p-0">
@@ -48,12 +48,12 @@
                             <span *ngIf="notification?.object_data?.id" class="mx-1">| {{
                                 notification.object_data.id
                                 }}</span>
-                            <span *ngIf="notification?.object_data?.name">| {{ notification.object_data.name
+                            <span *ngIf="notification?.object_data?.name" appEllipses>| {{ notification.object_data.name
                                 }}</span>
                         </div>
                     </a>
                 </div>
-                <div class="p-0 col-2">
+                <div class="p-0 ml-1 col-2">
                     <div class="d-flex flex-column align-items-end position-absolute action-button"
                         [style.visibility]="!showActionButton[i] ? 'hidden': 'visible'">
                         <div class="icon2-check ic-16 cursor d-color" *ngIf="!notification.is_read"
