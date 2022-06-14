@@ -61,8 +61,13 @@ export class FormatNumberPipe implements PipeTransform {
     var suffix = '';
     var suffixForm = ('suffixForm' in options)?options['suffixForm']:'short';
     var suffixSelected = false;
+    var decimalRegex = /\D00$/;  // regex to find if number includes decimal places as '00'
     if(!locale){
       locale = this.locale;
+    }
+    if((number.toString()).includes(',')) {
+      // check if number includes comma and remove it
+      number = Number((number.toString()).replace(/,/g, ''));
     }
     if('style' in options && options['style'] == 'currency' && (!('currency' in options) || !options['currency'])){
       options['currency'] = this.currency;
@@ -99,7 +104,10 @@ export class FormatNumberPipe implements PipeTransform {
         }
     }
     options['currencyDisplay'] = 'code';
-    return new Intl.NumberFormat(locale, options).format(number) + " " + suffix;
+    if(options?.maximumFractionDigits) {
+      decimalRegex = new RegExp('\\D' + ('0').repeat(Number(options['maximumFractionDigits'])) + '$');
+    }
+    return (new Intl.NumberFormat(locale, options).format(number)).replace(decimalRegex, '') + " " + suffix;
   }
 
 }

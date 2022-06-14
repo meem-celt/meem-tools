@@ -7,7 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
-import { ParentComponent } from 'src/app/parent/parent.component';
+import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -31,8 +31,10 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   isMetaDataId = false;
   metaData = [];
   next = 0;
-
+  urlId: any;
+  activeUrl: any;
   width = "max-width: 80%;";
+  leftColWidth: string = '';
   subject: Subject<any> = new Subject();
   dropDownOpen = false;
   fetchDropdOwnData = false;
@@ -56,9 +58,11 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if(this.fields && this.fields.metaData && this.fields.metaData['searchParam']) {
       this.searchParam = this.fields.metaData['searchParam'];
     }
+
   }
 
   ngAfterViewInit() {
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.route.url.split("?")[0]);
     if (this.form.controls[this.fields.key].value) {
       this.valueDropDown = this.form.controls[this.fields.key].value;
       this.calculateTagsShowAble();
@@ -82,6 +86,8 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }, 2500);
 
     this.overrideWidth();
+    this.setValueFromUrl();
+    this.overrideLeftColWidth();
     this.setValueIfFieldHasLookUp();
     this.setSearchFilterByLocalStorageKey();
     this.setSearchFilterByKey();
@@ -115,6 +121,19 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.cdr.detectChanges();
   }
 
+  setValueFromUrl() {
+    if (this.fields.metaData['setValueFromUrl']) {
+      let url = this.fields.metaData['setValueFromUrl']['url'];
+      let field = this.fields.metaData['setValueFromUrl']['field'];
+      let id = this.route.url.split('/').pop();
+      this.service.getBaseURL(url + id).subscribe(result => {
+        if (result?.results?.[0]?.[field]) {
+          this.form.controls[this.fields.key].setValue(result.results[0][field]);
+        }
+      });
+    }
+  }
+
   setSelectAll() {
     if (this.fields && this.fields.metaData && this.fields.metaData['setSelectAll']) {
       let params = Object.assign({ noPagination: true }, this.params);
@@ -123,6 +142,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result.length > 0) {
           this.selectAllOption = true;
           this.allOptions = result;
+          this.cdr.detectChanges();
         }
       });
     }
@@ -137,9 +157,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
 
   checkIfAppendId() {
     if (this.fields.metaData['appendId']) {
-      let routes = this.route.url.split('/');
-      const pageId = routes[routes.length - 1];
-      this.fields.url += pageId + '&';
+      this.fields.url += this.urlId + '&';
     }
   }
 
@@ -204,6 +222,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     }
   }
 
+  overrideLeftColWidth() {
+    if (this.fields && this.fields.metaData && this.fields.metaData['leftColWidth']) {
+      this.leftColWidth = this.fields.metaData['leftColWidth'];
+    }
+  }
+
   calculateTagsShowAble() {
     if (this.valueDropDown && Array.isArray(this.valueDropDown) && this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
@@ -221,6 +245,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         }
       });
     }
+    this.cdr.detectChanges();
   }
 
   setValueByUrlParams() {
@@ -352,12 +377,21 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     this.checkIfUrlChangedByOtherFields();
     if (this.next !== null) {
       this.params['start'] = this.next;
+      this.fields.url = this.fields.url.includes('$urlId') ? this.fields.url.replace('$urlId', this.urlId) : this.fields.url;
       this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
         if (result.results.length > 0) {
           if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
             if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
               result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
             }
+          }
+          if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('customField')) {
+            let obj = [];
+             result['results'].map(x => { 
+               let data = { id: x[this.fields['metaData']['customField']].id, name: x[this.fields['metaData']['customField']].name };
+               obj.push(data);
+              });
+             result['results'] = obj;
           }
           var index = this.options.findIndex(ele => ele.name === result.results[0].name);
           if (index == -1) {
@@ -389,6 +423,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         } else {
           this.next = null;
         }
+        this.cdr.detectChanges();
       }, (error: HttpErrorResponse) => {
         this.options = [];
         this.next = null;
@@ -502,7 +537,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       val.push(value);
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
-      this.cdr.detectChanges();
       if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }
@@ -560,7 +594,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       val = [...this.allOptions];
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
-      this.cdr.detectChanges();
       if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }

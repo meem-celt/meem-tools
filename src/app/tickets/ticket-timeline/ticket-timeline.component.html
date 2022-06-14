@@ -6,11 +6,13 @@
             Ticket Timeline
         </div>
         <div [ngClass]="showHeader ? 'calc-height' : 'h-100'" class="timeline">
-            <div *ngFor="let node of timeline" class="timeline-node {{node.type}}">
+            <div *ngFor="let node of timeline;let i=index;" class="timeline-node">
+                <span class="{{node.type}}" [ngClass]="node.type=='Error' ? 'icon3-alert' : 'icon2-check' "></span>
                 <div class="timeline-node-content">
-                    <div class="row m-0 d-flex justify-content-between">
-                        <div class="col-10 p-0 t-14 d-color" appEllipses>{{node.leadText}} <span class="sbh-14">{{node.valueText}}</span></div>
-                        <div class="col-2 p-0 text-right t-10 l-color">{{node.timestamp}}</div>
+                    <div class="row m-0 d-flex justify-content-between" [ngClass]="i==0?'pt-1':''">
+                        <div class="col-10 p-0 t-14 d-color" appEllipses>{{node.leadText}} <span
+                                class="sbh-14">{{node.valueText}}</span></div>
+                        <div class="col-2 p-0 text-right t-10 l-color text-nowrap">{{node.timestamp}}</div>
                     </div>
                     <div class="row m-0 mt-2 t-10 l-color">
                         {{node.byline ? 'By ' + node.byline : ''}}

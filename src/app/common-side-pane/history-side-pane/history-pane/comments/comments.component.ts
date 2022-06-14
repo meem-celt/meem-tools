@@ -140,7 +140,7 @@ export class CommentsComponent implements OnInit {
       }
       if (data) {
         this.api.addGenericComment(data).subscribe((result: any) => {
-          result['background_color'] = Utility.convertStrToHexColorCode(result['user_name']);;
+          result['background_color'] = Utility.convertStrToHexColorCode(result['user_name']);
           result['logo'] = result['logo'] ? result['logo'] : this.user['logo'] ? this.user['logo'] : '';
           this.disableScrollDown = false;
           this.reset();

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { KeyPartComponent } from './key-part.component';
 
@@ -6,7 +6,7 @@ describe('KeyPartComponent', () => {
   let component: KeyPartComponent;
   let fixture: ComponentFixture<KeyPartComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ KeyPartComponent ]
     })
