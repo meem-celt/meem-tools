@@ -4,14 +4,14 @@
 <div class="my-0 px-4 flex-row pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small}" *ngIf="vertical">
     <div class="pt-4 pl-1 pr-3 text-center cursor" (click)="scrollLeft()"
         [style.display]="!isOverflown() ? 'none' : 'block'" [ngClass]="leftScrollEnds ? 'op5 cursor-disabled' : 'op1'">
-        <i class="icon2-chevron-left cg-color" [style.opacity]="!leftScrollEnds ? 0.8 : 0.3"></i>
+        <i class="icon2-chevron-left cg-color"></i>
     </div>
     <div #paneTab class="d-flex flex-row m-0 p-0 justify-content-start vertical">
         <span *ngTemplateOutlet="main"></span>
     </div>
     <div class="pt-4 px-3 text-center cursor" (click)="scrollRight()"
         [style.display]="!isOverflown() ? 'none' : 'block'" [ngClass]="rightScrollEnds ? 'op5 cursor-disabled' : 'op1'">
-        <i class="icon2-chevron-right cg-color" [style.opacity]="!rightScrollEnds ? 0.8 : 0.3"></i>
+        <i class="icon2-chevron-right cg-color"></i>
     </div>
 </div>
 

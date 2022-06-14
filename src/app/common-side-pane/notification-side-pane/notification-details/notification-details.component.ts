@@ -71,7 +71,7 @@ export class NotificationDetailsComponent implements OnInit {
 
   setExtraParamsToFetchNotificationData() {
     if (this.isShowUnread) {
-      this.params['is_read'] = this.isShowUnread;
+      this.params['is_read'] = false;
     } else {
       delete this.params['is_read'];
     }
