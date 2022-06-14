@@ -44,10 +44,12 @@ export class WizardRateDetailsComponent implements OnInit {
     this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
-        this.selectedRateCardJourney = result['path'];
-        this.selectedRateCardId = result['rateCard']['id'];
-        this.selectedRateCard = result;
-        this.setFormValues();
+        if (result?.['rateCard']?.['id'] && result?.['path']) {
+          this.selectedRateCardJourney = result['path'];
+          this.selectedRateCardId = result?.['rateCard']?.['id'];
+          this.selectedRateCard = result;
+          this.setFormValues();
+        }
         let type = '';
         
         if (result['rateCardType']) {

@@ -3,6 +3,7 @@ import { ApiService } from '../../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.component';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-rate-card-tree',
@@ -30,11 +31,13 @@ export class RateCardTreeComponent implements OnInit {
       return this.getChildNodes(node.data.level + 1, node.data.id);
     },
   };
+  initialLoad = true;
 
   constructor(
     private service: ApiService,
     private highlight:  TexthighlightPipe,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService
   ) { }
 
   ngOnChanges(changes) {
@@ -63,15 +66,17 @@ export class RateCardTreeComponent implements OnInit {
     this.executed = false;
   }
 
-  handleRadioChange(evt: any, node: any, open = true) {
+  handleRadioChange(evt: any, node: any) {
     if (evt !== undefined) {
       let target = evt['target'];
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
-          this.rateCardResult = result;
-          if (open) {
-            this.rateMatrixModal.openModal();
+          if (this.initialLoad) {
+            this.initialLoad = false;
+            this.dataShare.setRateCardJourney(result);
           }
+          this.rateCardResult = result;
+          this.rateMatrixModal.openModal();
           this.executed = true;
           this.cdr.detectChanges();
         })
@@ -94,7 +99,6 @@ export class RateCardTreeComponent implements OnInit {
         }
       })
   
-  
       this.treeState = {
         ...this.treeState,
         focusedNodeId: path[0],
@@ -105,12 +109,12 @@ export class RateCardTreeComponent implements OnInit {
         if (!this.executed) {
           this.executed = true;
           if (document.getElementById(`radio-${path[0].id}`)) {
-            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0], false);
+            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`).click(), path[0]);
             let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
             elem.checked = true;
           }
         }
-      }, 1500);
+      }, 2500);
     }
   }
 
