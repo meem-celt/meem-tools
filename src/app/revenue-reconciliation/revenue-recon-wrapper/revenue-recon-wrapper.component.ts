@@ -15,44 +15,42 @@ export class RevenueReconWrapperComponent implements OnInit {
   limit: any;
   params: any;
   tabConfig: any;
-  componentSub: Subscription;
-  dataSubscription: Subscription;
   metaData: any;
   filterKeys = [];
   data: any;
   prevFilters: any;
   filters: any;
-
   dataTableId: number;
   internalFilter: boolean = false;
-  constructor(private dataShare: DataShareService,
-    private service: ApiService) {
-      this.dataShare.getGlobalFilter().subscribe(filters => {
-        this.internalFilter = false;
-        let filter = {};
-        if (Object.keys(filters).length > 0) {
-          Object.entries(filters).forEach(([key, value]: any) => {
-            if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
-              filter[key] = value;
-              this.updateParams(value);
-            } else if (!value) {
-              delete filters[key];
-            } else {
-              this.filterKeys.find(ele => {
-                if (ele.key == key) {
-                  filter[key] = value[ele.filter];
-                }
-              });
-            }
-          });
-        }
-        this.filters = Object.assign({},filter);
-      })
-  }
+  initialLoad = false;
+
+  constructor(private dataShare: DataShareService, private service: ApiService) { }
 
   ngOnInit(): void {
+    this.dataShare.getGlobalFilter().subscribe(filters => {
+      this.internalFilter = false;
+      let filter = {};
+      if (Object.keys(filters).length > 0) {
+        this.initialLoad = true;
+        Object.entries(filters).forEach(([key, value]: any) => {
+          if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
+            this.updateParams(value);
+          } else if (!value) {
+            delete filters[key];
+          } else {
+            this.filterKeys.find(ele => {
+              if (ele.key == key) {
+                filter[key] = value[ele.filter];
+              }
+            });
+          }
+        });
+      }
+      this.filters = Object.assign({},filter);
+    });
+
     if (this.componentName) {
-      this.componentSub = this.service.getComponentConfig(this.componentName).subscribe(configs => {
+      this.service.getComponentConfig(this.componentName).subscribe(configs => {
         if (configs.length > 0) {
           this.metaData = configs[0].config;
         }
@@ -89,7 +87,6 @@ export class RevenueReconWrapperComponent implements OnInit {
           this.filterKeys = result[0].meta['filterKeys'];
         }
       }
-      this.filters['month'] = start_date
       this.tabConfig = result;
     });
   }

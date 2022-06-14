@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DebugLogMessageComponent } from './debug-log-message.component';
 
@@ -6,7 +6,7 @@ describe('DebugLogMessageComponent', () => {
   let component: DebugLogMessageComponent;
   let fixture: ComponentFixture<DebugLogMessageComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DebugLogMessageComponent ]
     })

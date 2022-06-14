@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { MonthRangePickerComponent } from './month-range-picker.component';
 
@@ -6,7 +6,7 @@ describe('MonthRangePickerComponent', () => {
   let component: MonthRangePickerComponent;
   let fixture: ComponentFixture<MonthRangePickerComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ MonthRangePickerComponent ]
     })

@@ -33,7 +33,7 @@
     <app-skelton-loader height="465" backgroundAnimationColor='#E5E7EF'></app-skelton-loader>
 </div>
 <span [ngSwitch]="activeControlType">
-    <app-datatable *ngSwitchCase="'datatable'" [title]="title" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
+    <app-datatable *ngSwitchCase="'datatable'" [dataTableId]="activeConfig" [tableUniqueId]="tableUniqueId"
         [customConfig]="customConfig" [footerTitle]="activeConfig && activeConfig['dt_name']"
         [datatableFilterParams] = "datatableFilterParams" [filterKeys]="filterKeys" [minHeight]="minHeight" [limit]="limit" 
         [darkBackground]="darkBackground" [externalParams]="externalParams" [externalData]="externalData" [downloadUrl]="downloadUrl" (outputData)="outputData.emit($event);" 
@@ -56,7 +56,7 @@
     <creatives-modal *ngSwitchCase="'creativesModal'" [isDatatable]="true" [name]="'creatives' + adServer"
         (rowCount)="updateCount($event)"></creatives-modal>
     <!-- targeting's footer-->
-    <div class="d-flex justify-content-end mt-1 p-3 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
+    <div class="d-flex justify-content-end mr-1 p-3 col-9 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
         <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')"
             [disabled]="isTargetingButtonDisabled || permission=='view'">Update</button>

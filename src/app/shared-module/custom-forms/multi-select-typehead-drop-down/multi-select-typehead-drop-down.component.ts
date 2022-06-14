@@ -7,7 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
-import { ParentComponent } from 'src/app/parent/parent.component';
+import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -142,6 +142,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result.length > 0) {
           this.selectAllOption = true;
           this.allOptions = result;
+          this.cdr.detectChanges();
         }
       });
     }
@@ -244,6 +245,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         }
       });
     }
+    this.cdr.detectChanges();
   }
 
   setValueByUrlParams() {
@@ -535,7 +537,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       val.push(value);
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
-      this.cdr.detectChanges();
       if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }
@@ -593,7 +594,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       val = [...this.allOptions];
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
-      this.cdr.detectChanges();
       if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }

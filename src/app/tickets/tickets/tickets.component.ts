@@ -72,7 +72,7 @@ export class TicketsComponent implements OnInit {
   ticketClickName: string;
 
   /* Filter Handling */
-  datatableFilterParams = {};
+  datatableFilterParams: any;
   expandTableView = false;
 
   // Mixpanel
@@ -86,7 +86,6 @@ export class TicketsComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private mixpanelService: MixpanelService
   ) {
-    this.dataShare.toggleEditPencilTopHeaderState(false);
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
   }
 

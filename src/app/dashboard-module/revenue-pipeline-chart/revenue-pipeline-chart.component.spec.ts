@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { RevenuePipelineChartComponent } from './revenue-pipeline-chart.component';
 
@@ -6,7 +6,7 @@ describe('RevenuePipelineChartComponent', () => {
   let component: RevenuePipelineChartComponent;
   let fixture: ComponentFixture<RevenuePipelineChartComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ RevenuePipelineChartComponent ]
     })

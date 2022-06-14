@@ -1,7 +1,6 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -36,8 +35,6 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   basicFormHeight = 0;
   isTargetingHidden = false;
   isDisableClickOnTargeting = false;
-  goalClickId: number;
-  goalPaneToggle = false;
   isOverallTargetingValid = false;
   paneData: any;
   constructor(private dataShare: DataShareService,
@@ -59,19 +56,6 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
         this.simulationTargetingData = wizard['targetingJSON'];
         sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
         sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
-      }
-    });
-
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        this.paneData = { 'permission': result['permission'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
       }
     });
   }
