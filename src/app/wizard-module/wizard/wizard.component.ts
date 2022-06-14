@@ -418,6 +418,7 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
+    this.dataShare.setRateCardJourney({});
     this.populated = false;
     document.querySelector("body").style.overflow = "auto";
     if (this.changeListenerSubscriber) { 

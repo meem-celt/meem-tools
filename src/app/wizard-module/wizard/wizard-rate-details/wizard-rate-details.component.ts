@@ -23,6 +23,7 @@ export class WizardRateDetailsComponent implements OnInit {
   expandAll: boolean = false;
   collapseAll: boolean = false;
   setPrependColor: boolean = false;
+  discountSubscription: Subscription;
   rateCardSubscription: Subscription;
   selectedRateCardId = null;
   selectedRateCard: any;
@@ -36,6 +37,7 @@ export class WizardRateDetailsComponent implements OnInit {
   newFormName: string;
   discount: number;
   treeLoaded = false;
+
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef) { }
 
@@ -112,7 +114,10 @@ export class WizardRateDetailsComponent implements OnInit {
 
   outputFormGroup(event: FormGroup) {
     this.form = event;
-    combineLatest([
+    if (this.discountSubscription) {
+      this.discountSubscription.unsubscribe();
+    }
+    this.discountSubscription = combineLatest([
       this.form.get('rate').valueChanges.pipe(),
       this.form.get('quantity').valueChanges.pipe(),
       this.form.get('originalRate').valueChanges.pipe()
@@ -137,8 +142,9 @@ export class WizardRateDetailsComponent implements OnInit {
         this.discount = (val['originalRate'] - val['rate']) / val['originalRate'];
       }
     });
-
-    this.setFormValues();
+    setTimeout(() => {
+      this.setFormValues();
+    }, 1000);
   }
 
   setOriginalRateValue() {
@@ -216,5 +222,6 @@ export class WizardRateDetailsComponent implements OnInit {
 
   ngOnDestroy() {
     this.rateCardSubscription.unsubscribe();
+    this.discountSubscription.unsubscribe();
   }
 }

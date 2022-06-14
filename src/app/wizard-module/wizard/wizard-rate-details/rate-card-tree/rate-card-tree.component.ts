@@ -19,6 +19,7 @@ export class RateCardTreeComponent implements OnInit {
   @Input() searchString: string;
   @Input() rateCardId: number;
   @Input() rateCardJourney: number;
+  @Input() initialLoad: boolean;
   treeState: ITreeState;
   level = 0;
   parent = 0;
@@ -33,7 +34,6 @@ export class RateCardTreeComponent implements OnInit {
       return this.getChildNodes(node.data.level + 1, node.data.id);
     },
   };
-  initialLoad = true;
 
   constructor(
     private service: ApiService,
@@ -73,8 +73,7 @@ export class RateCardTreeComponent implements OnInit {
       let target = evt['target'];
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
-          if (this.initialLoad) {
-            this.initialLoad = false;
+          if (!this.initialLoad) {
             this.dataShare.setRateCardJourney(result);
           }
           this.rateCardResult = result;
