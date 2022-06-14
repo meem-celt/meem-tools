@@ -18,7 +18,7 @@
         tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency} }}" placement="top"
         container="body" [ngClass]="endAction ? 'end-date' : ''">{{ cellValue | formatNumber: "":{'style':
         'currency','currency': currency, 'suffix':true,'suffixForm': 'short','maximumFractionDigits': (maximumFractionDigits
-        ? maximumFractionDigits : 0)} | formatCurrency: currency }}</span>
+        ? maximumFractionDigits : 0)} }}</span>
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormat'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
     cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
         [ngClass]="endAction ? 'end-date' : ''">{{
@@ -204,11 +204,11 @@
         </div>
     </span>
     <span *ngIf="cellColumn && cellColumn.columnType ==='revenueInPercentage' && contentTypeValue"
-        [ngClass]="endAction ? 'end-date' : ''">
-        <div class="d-flex flex-row align-items-center"
-            tooltip="{{ cellValue | formatNumberCommas : {'type':'currency'} }} ({{(cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
-                cellColumn.value['lookUpColumn']['columnType'] === 'rawText')? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']]: ''}}%)"
-            placement="top" container="body">
+        [ngClass]="endAction ? 'end-date' : ''"
+        tooltip="{{ cellValue | formatNumberCommas : {'type':'currency'} }} ({{(cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && 
+        cellColumn.value['lookUpColumn']['columnType'] === 'rawText')? contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']]: ''}}%)" placement="top"
+        container="body">
+        <div class="d-flex flex-row align-items-center">
             <span *ngIf="cellColumn && cellColumn.value && cellColumn.value['showValueColumn']"
                 [ngClass]="endAction ? 'end-date' : ''">{{
                 contentTypeValue[cellColumn.value['showValueColumn']['columnKey']] ? (cellValue | formatNumber: "":{'style':
