@@ -35,13 +35,17 @@ export class WizardRateDetailsComponent implements OnInit {
   externalData: any = {};
   newFormName: string;
   discount: number;
-
+  treeLoaded = false;
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
+    if (this.externalData?.rateJourney && this.externalData?.rateCard) {
+      this.selectedRateCardJourney = this.externalData.rateJourney;
+      this.selectedRateCardId = this.externalData.rateCard;
+    }
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result['path'];
@@ -130,10 +134,6 @@ export class WizardRateDetailsComponent implements OnInit {
       }
     });
 
-    if (this.externalData?.rateJourney && this.externalData?.rateCard) {
-      this.selectedRateCardJourney = this.externalData.rateJourney;
-      this.selectedRateCardId = this.externalData.rateCard;
-    }
     this.setFormValues();
   }
 

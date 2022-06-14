@@ -12,6 +12,7 @@ export class RateCardTreeComponent implements OnInit {
   @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;
   @ViewChild('tree', { static: false }) treeComponent: TreeComponent;
   @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
+  @Output() treeLoaded = new EventEmitter<boolean>(false);
   @Input() collapseAll: boolean;
   @Input() expandAll: boolean;
   @Input() searchString: string;
@@ -24,6 +25,7 @@ export class RateCardTreeComponent implements OnInit {
   executed: boolean = false;
   rateCardResult = null;
   nodes: any;
+  timer: any;
   options: ITreeOptions = {
     hasChildrenField: 'has_children',
     getChildren: (node) => {
@@ -70,6 +72,7 @@ export class RateCardTreeComponent implements OnInit {
         this.service.getRateCardValues(node.id).subscribe(result => {
           this.rateCardResult = result;
           if (open) {
+            this.treeLoaded.emit(true);
             this.rateMatrixModal.openModal();
           }
           this.executed = true;
@@ -101,16 +104,19 @@ export class RateCardTreeComponent implements OnInit {
         expandedNodeIds
       }
   
-      setTimeout(() => {
-        if (!this.executed) {
-          this.executed = true;
+
+      if (!this.executed) {
+        this.executed = true;
+        this.timer = setInterval(() => {
           if (document.getElementById(`radio-${path[0].id}`)) {
+            clearInterval(this.timer);
             this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0], false);
             let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
             elem.checked = true;
+            this.treeLoaded.emit(true);
           }
-        }
-      }, 1500);
+        }, 1500);
+      }
     }
   }
 
