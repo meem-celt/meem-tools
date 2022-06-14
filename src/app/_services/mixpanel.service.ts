@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
 import { differenceInDays } from 'date-fns';
-import { environment } from 'src/environments/environment';
-
+import { StartupService } from './startUp.service';
 @Injectable({
   providedIn: 'root'
 })
@@ -15,11 +14,16 @@ export class MixpanelService {
   tabName: string;
   tabExpand: boolean;
   dataTableFilter: string;
+  mixpanelEnabled = false;
 
-  constructor() { }
+  constructor(private startUpService: StartupService) { }
 
   initializeMixPanel() {
-    mixpanel.init(environment.mixpanelToken);
+    const base_data = this.startUpService.startupData;
+    if (base_data && base_data.hasOwnProperty('mixpanel') && base_data['mixpanel']) {
+      this.mixpanelEnabled = true;
+      mixpanel.init(base_data['mixpanel']);
+    }
   }
 
   addSuperProperties() {
@@ -30,7 +34,8 @@ export class MixpanelService {
       Environment: window.location['hostname'],
       UserName: this.userDetails['username'],
       UserTeam: this.userDetails['user_team'] ? this.userDetails['user_team']['name'] : '',
-      UserType: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : ''
+      UserType: this.userDetails['user_type'] ? this.userDetails['user_type']['name'] : '',
+      Designation: this.userDetails['designation']
     };
   }
 
@@ -210,6 +215,71 @@ export class MixpanelService {
     };
     this.track('PushEvent', obj);
   }
+  
+  notifyTeamEvent(type: string, success: boolean, error: string, id: string) {
+    let obj = {
+      'NotificationType': type,
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('NotifyTeam', obj);
+  }
+  
+  pushPtpEvent(success: boolean, error: string, id: string) {
+    let obj = {
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('PTP_Push', obj);
+  }
+  
+  initiateVerificationEvent(success: boolean, error: string, id: string) {
+    let obj = {
+      'ID': id,
+      'Success': success,
+      'FailureReason': error
+    };
+    this.track('InitiateVerification', obj);
+  }
+  
+  detailPageActionEvent(action: string, id: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'Action': action,
+      'ID': id
+    };
+    this.track('DetailPageAction', obj);
+  }
+  
+  hoverActionEvent(action: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'DataTableName': this.tabName,
+      'Action': action
+    };
+    this.track('HoverAction', obj);
+  }
+
+  /***************** ERROR COMPONENT EVENTS **************/
+  errorEvent(name: string, id: string, type: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'ID': id,
+      'Name': name,
+      'Type': type
+    };
+    this.track('ErrorEvent', obj);
+  }
+
+  errorTabClickedEvent(type: string) {
+    let obj = {
+      'PageName': this.currentPage,
+      'Type': type
+    };
+    this.track('ErrorTabClicked', obj);
+  }
 
   /***************** SIMULATION EVENTS **************/
   simulationEvent(entity: string, server: string, success: boolean, id: string) {
@@ -224,6 +294,8 @@ export class MixpanelService {
 
   /***************** MIXPANEL TRACK **************/
   track(name: string, obj: {}) {
-    mixpanel.track(name, { ...this.superProperties, ...obj });
+    if (this.mixpanelEnabled) {
+      mixpanel.track(name, { ...this.superProperties, ...obj });
+    }
   }
 }

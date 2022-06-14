@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ProgrammaticBarChartComponent } from './programmatic-bar-chart.component';
 
@@ -6,7 +6,7 @@ describe('ProgrammaticBarChartComponent', () => {
   let component: ProgrammaticBarChartComponent;
   let fixture: ComponentFixture<ProgrammaticBarChartComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ProgrammaticBarChartComponent ]
     })

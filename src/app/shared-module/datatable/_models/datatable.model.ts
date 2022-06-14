@@ -50,6 +50,7 @@ export class DataTableConfirgurations {
     dataURL: string;
     isExpandable: boolean;
     isBulkArchivable: boolean;
+    isBulkEditable: boolean;
     isCheckBox: boolean;
     isDraggable: boolean;
     isActive: boolean;
@@ -67,6 +68,7 @@ export class DataTableConfirgurations {
     metaFilters: DTMeta[];
     meta: any;
     rowAction: RowAction;
+    displayName: string;
 }
 
 // export class DataTableConfirgurations {

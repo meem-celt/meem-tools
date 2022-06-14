@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ValueRangeComponent } from './value-range.component';
 
@@ -6,7 +6,7 @@ describe('ValueRangeComponent', () => {
   let component: ValueRangeComponent;
   let fixture: ComponentFixture<ValueRangeComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ValueRangeComponent ]
     })

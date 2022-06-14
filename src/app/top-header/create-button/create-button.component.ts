@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
@@ -15,6 +15,7 @@ import { FormUtilService } from 'src/app/_services/form-util.service';
   styleUrls: ['./create-button.component.scss']
 })
 export class CreateButtonComponent implements OnInit {
+  @Input() permission: string;
   createConfig = [];
   adserverList = [];
   isConfigDisabled = false;
@@ -61,7 +62,8 @@ export class CreateButtonComponent implements OnInit {
         let buttonConfig = [];
         result.reverse().forEach(el => {
           let isConfigEdit = el['identifier'].findIndex(config => ['isEdit', 'topHalfIcon', 'isDuplicate'].includes(config.name));
-          if (isConfigEdit === -1) {
+          let checkForPermission = el['identifier'].findIndex(permission=> permission.name === this.permission);
+          if (isConfigEdit === -1 && checkForPermission > -1) {
             buttonConfig.push(el);
           }
         });

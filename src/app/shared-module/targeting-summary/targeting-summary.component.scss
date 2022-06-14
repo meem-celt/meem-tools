@@ -1,0 +1,28 @@
+@import 'voiro-color';
+
+.header {
+  border-bottom: 1px solid $solitude; 
+  padding: 0 0.7rem;
+}
+
+::ng-deep .targeting-summary {
+  accordion-group .card {
+    margin-top: unset;
+    margin-bottom: unset;
+    padding-bottom: unset;
+
+    .tag {
+      background-color: $pale-white-background-color;
+      height: max-content;
+      width: fit-content;
+      padding: 5px 8px;
+      border-radius: 2px;
+    }
+  }
+}
+
+.targeting-summary {
+  height: calc(100% - 50px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
