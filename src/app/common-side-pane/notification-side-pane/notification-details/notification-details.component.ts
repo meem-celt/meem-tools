@@ -57,6 +57,7 @@ export class NotificationDetailsComponent implements OnInit {
   }
 
   resetNotificationData() {
+    const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     this.startHistory = 0;
     this.notificationsData = [];
     this.params = {
@@ -65,6 +66,7 @@ export class NotificationDetailsComponent implements OnInit {
       'fields': 'id,is_read,content_type,created_date,content_object,push_notification__parsed_message,object_data',
       'search': ''
     };
+    this.params['user'] = userProfileDetails?.['id'] ? userProfileDetails['id'] : '';
   }
 
   setExtraParamsToFetchNotificationData() {
