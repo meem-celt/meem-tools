@@ -740,19 +740,21 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
         }
         this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
       } else if (key === "freeText") {
-        var temp = `
-        <div class="d-flex my-3">
-          <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${targetingDetails[key]} </div>
-        </div>
-        `;
-        if (temp) {
-          this.table.push({
-            "table": temp,
-            "code": 'comments',
-            "displayName": this.displayNameMap[key]
-          });
+        if (targetingDetails[key]) {
+          var temp = `
+          <div class="d-flex my-3">
+            <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${targetingDetails[key]} </div>
+          </div>
+          `;
+          if (temp) {
+            this.table.push({
+              "table": temp,
+              "code": 'comments',
+              "displayName": this.displayNameMap[key]
+            });
+          }
+          this.isOpenStates[Object.keys(this.isOpenStates).length] = true;
         }
-        this.isOpenStates[Object.keys(this.isOpenStates).length] = true;      
       } else {
         let temp = this.getGenericPresetTableData(key, targetingDetails[key]);
         if (temp) {
