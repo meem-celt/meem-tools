@@ -3,6 +3,7 @@ import { ApiService } from '../../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.component';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-rate-card-tree',
@@ -12,11 +13,13 @@ export class RateCardTreeComponent implements OnInit {
   @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;
   @ViewChild('tree', { static: false }) treeComponent: TreeComponent;
   @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
+  @Output() treeLoaded = new EventEmitter<boolean>(false);
   @Input() collapseAll: boolean;
   @Input() expandAll: boolean;
   @Input() searchString: string;
   @Input() rateCardId: number;
   @Input() rateCardJourney: number;
+  @Input() initialLoad: boolean;
   treeState: ITreeState;
   level = 0;
   parent = 0;
@@ -24,6 +27,7 @@ export class RateCardTreeComponent implements OnInit {
   executed: boolean = false;
   rateCardResult = null;
   nodes: any;
+  timer: any;
   options: ITreeOptions = {
     hasChildrenField: 'has_children',
     getChildren: (node) => {
@@ -34,7 +38,8 @@ export class RateCardTreeComponent implements OnInit {
   constructor(
     private service: ApiService,
     private highlight:  TexthighlightPipe,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService
   ) { }
 
   ngOnChanges(changes) {
@@ -63,15 +68,16 @@ export class RateCardTreeComponent implements OnInit {
     this.executed = false;
   }
 
-  handleRadioChange(evt: any, node: any, open = true) {
+  handleRadioChange(evt: any, node: any) {
     if (evt !== undefined) {
       let target = evt['target'];
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
-          this.rateCardResult = result;
-          if (open) {
-            this.rateMatrixModal.openModal();
+          if (!this.initialLoad) {
+            this.dataShare.setRateCardJourney(result);
           }
+          this.rateCardResult = result;
+          this.rateMatrixModal.openModal();
           this.executed = true;
           this.cdr.detectChanges();
         })
@@ -94,23 +100,25 @@ export class RateCardTreeComponent implements OnInit {
         }
       })
   
-  
       this.treeState = {
         ...this.treeState,
         focusedNodeId: path[0],
         expandedNodeIds
-      }
-  
-      setTimeout(() => {
-        if (!this.executed) {
-          this.executed = true;
+      };
+
+      if (!this.executed) {
+        this.executed = true;
+        this.timer = setInterval(() => {
           if (document.getElementById(`radio-${path[0].id}`)) {
-            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0], false);
+            clearInterval(this.timer);
+            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0]);
             let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
             elem.checked = true;
+            this.treeLoaded.emit(true);
+            this.cdr.detectChanges();
           }
-        }
-      }, 1500);
+        }, 500);
+      }
     }
   }
 
@@ -133,9 +141,10 @@ export class RateCardTreeComponent implements OnInit {
     let params = `?noPagination=true&isHidden=false&ordering=level,id&level=0&fields=id,name,level,has_children,rates,isHidden`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
+      this.executed = false;
+      this.preselectRateCard(this.rateCardJourney);
+      this.cdr.detectChanges();
     });
-    this.executed = false;
-    this.preselectRateCard(this.rateCardJourney);
   }
 
   getChildNodes(level: number, id: number) {

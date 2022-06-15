@@ -754,7 +754,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setValue(value, dynamic = false) {
-    if (!this.initial_value && this.fields?.metaData?.popupOnChange) {
+    if (!this.initial_value && this.form['isEditForm'] && this.fields?.metaData?.popupOnChange) {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
         title:  this.fields?.metaData?.popupTitle,

@@ -10,7 +10,7 @@
                 </div>
             </div>
             <div class="col-12">
-                <app-common-form [formName]="formName" [externalData]="externalData" [submit]="submit" 
+                <app-common-form *ngIf="treeLoaded" [formName]="newFormName" [externalData]="externalData" [submit]="submit" 
                     [acceptExternalData]="true" [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
                     (processedValues)="saveProcessedData($event)" (values)="submitForm($event)" 
                     (isFormValid)="isFormValid.emit($event)" (outputFormGroup)="outputFormGroup($event)"
@@ -40,9 +40,9 @@
                 </div>
             </div>
             <div class="row t-12 tree-wrapper">
-                <app-rate-card-tree [rateCardJourney]="selectedRateCardJourney" [rateCardId]="selectedRateCardId"
-                    [collapseAll]="collapseAll" [expandAll]="expandAll" (resetExpandCollapse)="resetExpandCollapse($event)" [searchString]="searchString">
-                </app-rate-card-tree>
+                <app-rate-card-tree (treeLoaded)="treeLoaded = $event" [rateCardJourney]="selectedRateCardJourney" [rateCardId]="selectedRateCardId"
+                    [collapseAll]="collapseAll" [expandAll]="expandAll" (resetExpandCollapse)="resetExpandCollapse($event)" 
+                    [searchString]="searchString" [initialLoad]="treeLoaded"></app-rate-card-tree>
             </div>
         </div>
     </div>
