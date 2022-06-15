@@ -71,7 +71,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       });
     }
     if (this.cardData.dimension) {
-      dimensions.push(this.cardData.dimension);
+      if (this.cardData.dimension.includes(',')) {
+        dimensions = [...this.cardData.dimension.split(',')];
+      } else {
+        dimensions.push(this.cardData.dimension);
+      }
     }
     if (this.cardData.chart_meta?.calculatedMetrics) {
       this.params.report_parameters['calculated_metrics'] = this.cardData.chart_meta.calculatedMetrics;

@@ -1,0 +1,4 @@
+<div [ngSwitch]="config.columnType">
+    <span *ngSwitchCase="'rawText'" class="text-nowrap d-inline-block w-100" appEllipses>{{ row[config.key] }}</span>
+    <span *ngSwitchCase="'number'" class="d-inline-block w-100">{{ row[config.key] | numberFormat }}</span>
+</div>

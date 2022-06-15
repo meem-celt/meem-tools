@@ -38,6 +38,9 @@
                 [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>
     </div>
+    <div *ngIf="cardData?.chart_meta?.message" class="row m-0 d-flex">
+        <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6">{{ cardData.chart_meta.message }}</span>
+    </div>
     <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
         <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
             <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>

@@ -7,6 +7,7 @@ import { DashboardComponent } from './dashboard.component';
 import { CommonWidgetComponent } from './common-widget/common-widget.component';
 import { CustomChartComponent } from './common-widget/custom-chart/custom-chart.component';
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
+import { ChartCellComponent } from './common-widget/table-chart/chart-cell/chart-cell.component';
 import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
 import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
 import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
@@ -72,6 +73,7 @@ import { NgxEchartsModule } from 'ngx-echarts';
     CommonWidgetComponent,
     CustomChartComponent,
     TableChartComponent,
+    ChartCellComponent,
     DonutPieChartComponent,
     LineBarChartComponent,
     ScorecardChartComponent

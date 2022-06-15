@@ -1,19 +1,18 @@
-<div *ngIf="resultArrived && !resultEmpty && cardData" class="loadingAnim d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
+<div *ngIf="resultArrived && !resultEmpty && cardData && datatableConfig" class="loadingAnim d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
     <div class="table-header-row d-flex align-items-center sb-color bdw-color">
-        <div class="pr-4" [style.width.%]="100 / (cardData.metrics.length + 1)">
-            <span class="d-inline-block w-100">{{ cardData.chart_meta['dimensionHeader'] }}</span>
-        </div>
-        <div *ngFor="let metric of cardData.metrics" [style.width.%]="100 / (cardData.metrics.length + 1)">
-            <span class="d-inline-block w-100">{{ metric.name }}</span>
+        <div *ngFor="let column of columns; let i = index" [style.width.%]="100 / (columns.length + 1)" 
+            [ngClass]="i == 0 ? 'pr-4' : ''">
+            <ng-container *ngIf="column.orderingNumber <= (expanded ? datatableConfig.maxColumnsShowable : datatableConfig.minColumnsShowable)">
+                <span class="d-inline-block w-100">{{ column.displayName }}</span>
+            </ng-container>
         </div>
     </div>
-    <div class="d-flex flex-column overflow-y-auto" [style.height.px]="height" (scroll)="onScroll($event)">
-        <div *ngFor="let row of tableValue; trackBy: trackByFn.bind(this, cardData.dimension)" class="table-row d-flex align-items-center">
-            <div [style.width.%]="100 / (cardData.metrics.length + 1)">
-                <span class="text-nowrap d-inline-block w-100" appEllipses>{{ row[cardData.dimension] }}</span>
-            </div>
-            <div *ngFor="let metric of cardData.metrics" [style.width.%]="100 / (cardData.metrics.length + 1)">
-                <span class="d-inline-block w-100">{{ row[metric.key + '__sum'] | numberFormat }}</span>
+    <div class="d-flex flex-column overflow-y-auto" [style.height.px]="height">
+        <div *ngFor="let row of tableValue" class="table-row d-flex align-items-center">
+            <div *ngFor="let column of columns" [style.width.%]="100 / (columns.length + 1)">
+                <ng-container *ngIf="column.orderingNumber <= (expanded ? datatableConfig.maxColumnsShowable : datatableConfig.minColumnsShowable)">
+                    <dashboard-chart-cell [row]="row" [config]="column"></dashboard-chart-cell>
+                </ng-container>
             </div>
         </div>
         <div *ngIf="tableValue.length == 0" class="text-center mt-5 pt-5 t-14">
