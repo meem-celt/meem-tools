@@ -105,7 +105,6 @@ export class RateCardTreeComponent implements OnInit {
         focusedNodeId: path[0],
         expandedNodeIds
       };
-      this.cdr.detectChanges();
 
       if (!this.executed) {
         this.executed = true;
@@ -141,9 +140,9 @@ export class RateCardTreeComponent implements OnInit {
     let params = `?noPagination=true&isHidden=false&ordering=level,id&level=0&fields=id,name,level,has_children,rates,isHidden`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
+      this.executed = false;
+      this.preselectRateCard(this.rateCardJourney);
     });
-    this.executed = false;
-    this.preselectRateCard(this.rateCardJourney);
   }
 
   getChildNodes(level: number, id: number) {
