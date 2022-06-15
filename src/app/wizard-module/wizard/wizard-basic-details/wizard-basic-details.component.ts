@@ -15,6 +15,7 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   @Input() sessionStorageUpdate: number;
   @Input() loaderPosition: number;
   @Input() summary: boolean;
+  @Input() reset: number;
   externalData: any;
 
   constructor() { }
