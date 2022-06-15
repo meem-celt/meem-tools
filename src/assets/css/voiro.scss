@@ -199,6 +199,13 @@ accordion-group {
   }
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active{
+    background: none;
+}
+
 .active-input-border {
   border: 1px solid $primary-blue !important;
 }
@@ -288,6 +295,10 @@ i.targeting_count_icon {
   border-width: 2px !important;
 }
 
+input:webkit-auto-fill {
+  background: none;
+}
+
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
   -webkit-appearance: none;
@@ -368,7 +379,6 @@ input[type="number"]::-webkit-outer-spin-button {
 .error {
   border: 1px solid $danger_color !important;
   box-sizing: border-box;
-  border-right: none !important;
   border-radius: 6px;
 }
 
