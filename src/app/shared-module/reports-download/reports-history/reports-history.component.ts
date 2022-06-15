@@ -41,7 +41,6 @@ export class ReportsHistoryComponent {
     this.getHistory();
     this.searchObserver();
     this.notificationShare.getReports().subscribe(value => {
-      debugger
       if (value) {
           this.getReportById(value);
        }         
