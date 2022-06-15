@@ -47,6 +47,7 @@ import { ApprovalTabComponent } from '../common-side-pane/lead-summary-pane/appr
 import { TicketPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-pane/ticket-pane.component';
 import { TicketSummaryPaneComponent } from '../common-side-pane/ticket-summary-pane/ticket-summary-pane.component';
 import { NotificationDetailsComponent } from './notification-side-pane/notification-details/notification-details.component';
+import { NotificationPopupComponent } from './notification-side-pane/notification-popup/notification-popup.component';
 
 @NgModule({
   declarations: [
@@ -78,7 +79,8 @@ import { NotificationDetailsComponent } from './notification-side-pane/notificat
     ApprovalTabComponent,
     TicketPaneComponent,
     TicketSummaryPaneComponent,
-    NotificationDetailsComponent
+    NotificationDetailsComponent,
+    NotificationPopupComponent
   ],
   imports: [
     CommonModule,
@@ -93,7 +95,8 @@ import { NotificationDetailsComponent } from './notification-side-pane/notificat
     DashboardModule
   ],
   exports: [
-    CommonSidePaneComponent
+    CommonSidePaneComponent,
+    NotificationPopupComponent
   ],
   providers: [
     ApiService, 

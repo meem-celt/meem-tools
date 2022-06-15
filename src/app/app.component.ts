@@ -8,6 +8,7 @@ import { BreadcrumbService } from './_services/breadcrumb.service';
 import { ErrorHandlingService } from './_services/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { NotificationShare } from './_services/notitificationShare.service';
 
 @Component({
   selector: 'app-root',
@@ -44,7 +45,8 @@ export class AppComponent {
     private breadcrumbService: BreadcrumbService,
     private route: ActivatedRoute,
     private errorsHandling : ErrorHandlingService,
-    private preferences: PrefrencesService) {
+    private preferences: PrefrencesService,
+    private notificationShare: NotificationShare) {
     if (localStorage.getItem('/cosmetix/global/')) {
       localStorage.removeItem('/cosmetix/global/');
       this.preferences.getPreferences().subscribe();
@@ -150,6 +152,12 @@ export class AppComponent {
         }
         this.commonSidePaneToggle = result['isOpened'];
       }
+    });
+    this.notificationShare.getOverallNotifications().subscribe(value => {
+      if(value) {
+        
+      }
+      // code to be ingested
     });
     this.openTabUsingQueryParams();
   }

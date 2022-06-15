@@ -1,4 +1,4 @@
-import { Component, HostListener, Input, OnInit, SimpleChanges } from '@angular/core';
+import { Component, HostListener, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
   templateUrl: './notification-details.component.html',
   styleUrls: ['./notification-details.component.scss']
 })
-export class NotificationDetailsComponent implements OnInit {
+export class NotificationDetailsComponent implements OnInit, OnChanges {
   @Input() tab;
   @Input() clickThroughUrlConfigs: {};
   @Input() isShowUnread: false;
