@@ -104,8 +104,8 @@ export class RateCardTreeComponent implements OnInit {
         ...this.treeState,
         focusedNodeId: path[0],
         expandedNodeIds
-      }
-  
+      };
+      this.cdr.detectChanges();
 
       if (!this.executed) {
         this.executed = true;
