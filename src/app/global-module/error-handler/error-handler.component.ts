@@ -244,7 +244,7 @@ export class ErrorHandlerComponent implements OnInit {
     if (event == 'tabClick') {
       this.mixpanelService.errorTabClickedEvent(type);
     } else {
-      let id = this.utilService.getIdFroRoute();
+      let id = this.utilService.getIdFromRoute();
       this.mixpanelService.errorEvent(this.pageTitle, id, type);
     }
   }

@@ -22,7 +22,6 @@
             "main": "src/main.ts",
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.app.json",
-            "aot": true,
             "assets": [
               "src/favicon.ico",
               "src/assets",
@@ -41,7 +40,13 @@
               "node_modules/chartist/dist/chartist.css",
               "src/styles.scss"
             ],
-            "scripts":[]
+            "scripts":[],
+            "vendorChunk": true,
+            "extractLicenses": false,
+            "buildOptimizer": false,
+            "sourceMap": true,
+            "optimization": false,
+            "namedChunks": true
           },
           "configurations": {
             "production": {
@@ -51,25 +56,10 @@
                   "with": "src/environments/environment.prod.ts"
                 }
               ],
-              "assets": [
-                {
-                  "glob": "firebase-messaging-sw.js",
-                  "input": "src/service-workers/prod",
-                  "output": "/"
-                },
-                {
-                  "glob": "**/*",
-                  "input": "src/assets",
-                  "output": "/assets"
-                },
-                "src/favicon.ico",
-                "src/manifest.json"
-              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "extractLicenses": true,
               "vendorChunk": false,
@@ -94,25 +84,10 @@
                   "with": "src/environments/environment.merge.ts"
                 }
               ],
-              "assets": [
-                {
-                  "glob": "firebase-messaging-sw.js",
-                  "input": "src/service-workers/merge",
-                  "output": "/"
-                },
-                {
-                  "glob": "**/*",
-                  "input": "src/assets",
-                  "output": "/assets"
-                },
-                "src/favicon.ico",
-                "src/manifest.json"
-              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "extractLicenses": true,
               "vendorChunk": false,
@@ -137,25 +112,10 @@
                   "with": "src/environments/environment.dstv.ts"
                 }
               ],
-              "assets": [
-                {
-                  "glob": "firebase-messaging-sw.js",
-                  "input": "src/service-workers/dstv",
-                  "output": "/"
-                },
-                {
-                  "glob": "**/*",
-                  "input": "src/assets",
-                  "output": "/assets"
-                },
-                "src/favicon.ico",
-                "src/manifest.json"
-              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "extractLicenses": true,
               "vendorChunk": false,
@@ -180,25 +140,10 @@
                   "with": "src/environments/environment.voot.ts"
                 }
               ],
-              "assets": [
-                {
-                  "glob": "firebase-messaging-sw.js",
-                  "input": "src/service-workers/voot",
-                  "output": "/"
-                },
-                {
-                  "glob": "**/*",
-                  "input": "src/assets",
-                  "output": "/assets"
-                },
-                "src/favicon.ico",
-                "src/manifest.json"
-              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "extractLicenses": true,
               "vendorChunk": false,
@@ -223,25 +168,10 @@
                   "with": "src/environments/environment.zee5.ts"
                 }
               ],
-              "assets": [
-                {
-                  "glob": "firebase-messaging-sw.js",
-                  "input": "src/service-workers/zee5",
-                  "output": "/"
-                },
-                {
-                  "glob": "**/*",
-                  "input": "src/assets",
-                  "output": "/assets"
-                },
-                "src/favicon.ico",
-                "src/manifest.json"
-              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "extractLicenses": true,
               "vendorChunk": false,
@@ -266,25 +196,10 @@
                   "with": "src/environments/environment.sonyliv.ts"
                 }
               ],
-              "assets": [
-                {
-                  "glob": "firebase-messaging-sw.js",
-                  "input": "src/service-workers/sonyliv",
-                  "output": "/"
-                },
-                {
-                  "glob": "**/*",
-                  "input": "src/assets",
-                  "output": "/assets"
-                },
-                "src/favicon.ico",
-                "src/manifest.json"
-              ],
               "baseHref": "/phoenix/",
               "optimization": true,
               "outputHashing": "all",
               "sourceMap": false,
-              "extractCss": true,
               "namedChunks": false,
               "extractLicenses": true,
               "vendorChunk": false,
@@ -302,7 +217,8 @@
                 }
               ]
             }
-          }
+          },
+          "defaultConfiguration": ""
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
@@ -337,20 +253,6 @@
               "src/styles.scss"
             ],
             "scripts": []
-          }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "tsconfig.app.json",
-              "tsconfig.spec.json",
-              "e2e/tsconfig.json",
-              "tsconfig.worker.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
           }
         },
         "e2e": {

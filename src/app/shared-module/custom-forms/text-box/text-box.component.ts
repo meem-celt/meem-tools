@@ -6,7 +6,6 @@ import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',
@@ -41,6 +40,7 @@ export class TextBoxComponent implements AfterViewInit {
       this.dataShare.getUploadDocsInfo().subscribe(result => {
         if (result.hasOwnProperty('value')) {
           this.form.controls[this.fields.key].setValue(result['value'].length > 0 ? result['value'][0].name : '');
+          this.cdr.detectChanges();
         }
       })
     }
@@ -155,6 +155,7 @@ export class TextBoxComponent implements AfterViewInit {
                 this.fields.metaData['editValue'] = this.fields.value;
                 if (this.form.errors && this.form.errors['customError'] === this.fields.metaData.error) {
                   this.enableFormOnNameMatch();
+                  this.cdr.detectChanges();
                 }
               }
             });
@@ -215,6 +216,7 @@ export class TextBoxComponent implements AfterViewInit {
         } else {
           this.enableFormOnNameMatch();
         }
+        this.cdr.detectChanges();
       }, (error) => {
         this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
       });
@@ -268,6 +270,7 @@ export class TextBoxComponent implements AfterViewInit {
               this.form.controls[this.fields.key].setValue(data.results[0].name);
               this.checkIfAlreadyExist(data.results[0].name);
               this.fields.disabled = true;
+              this.cdr.detectChanges();
             }
           }
         });
@@ -324,6 +327,7 @@ export class TextBoxComponent implements AfterViewInit {
                         if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
                           this.form.controls[this.fields.key].disable();
                         }
+                        this.cdr.detectChanges();
                       }
                     });
                   } else {

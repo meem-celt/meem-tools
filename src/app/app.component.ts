@@ -7,8 +7,7 @@ import { MessagingService } from './_services/messaging.service';
 import { BreadcrumbService } from './_services/breadcrumb.service';
 import { ErrorHandlingService } from './_services/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
-import { ApiService } from './_services/api.service';
-import { UtilsService } from './_services/utils.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-root',
@@ -36,14 +35,20 @@ export class AppComponent {
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
-  
+  permission: string;
+
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
     private messagingService: MessagingService,
     private breadcrumbService: BreadcrumbService,
     private route: ActivatedRoute,
-    private errorsHandling : ErrorHandlingService) {
+    private errorsHandling : ErrorHandlingService,
+    private preferences: PrefrencesService) {
+    if (localStorage.getItem('/cosmetix/global/')) {
+      localStorage.removeItem('/cosmetix/global/');
+      this.preferences.getPreferences().subscribe();
+    }
     this.router.events.forEach((event:any) => {
       if (event instanceof NavigationStart) {
         document.querySelector("body").style.overflow = "auto";
@@ -117,6 +122,7 @@ export class AppComponent {
         this.editButtonToggle = result['isOpened'];
         this.editID = result['id'];
         this.paneKey = result['key'];
+        this.permission = result['permission'];
         this.isConfigDisabled = result['isConfigDisabled'];
         this.errorMessage = result['errorMessage'];
         this.setOverflowStyle(result);
@@ -165,13 +171,7 @@ export class AppComponent {
       // create side pane open
       if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
         setTimeout(() => {
-          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'] });
-        }, 500);
-      }
-      // edit side pane open
-      if (params.hasOwnProperty('editRightPane') && params['editRightPane'] !== null) {
-        setTimeout(() => {
-          this.dataShare.toggleAddState({'isOpened': true, 'key': params['editRightPane'], 'id': params['editId'] });
+          this.dataShare.toggleAddState({'isOpened': true, 'key': params['createRightPane'], 'id': params['editId'] });
         }, 500);
       }
       // open datatable tab

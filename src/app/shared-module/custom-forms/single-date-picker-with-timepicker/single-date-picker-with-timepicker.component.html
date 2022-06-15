@@ -7,7 +7,7 @@
       [value]="preselect | dateRangeTimeFormat" style="background: white;" appFieldFocus disabled
       (keypress)="$event.preventDefault()">
     <div class="input-group-append input-group-btn"
-      [ngClass]="{'error-button': form.get(fields.key).errors?.customError}">
+      [ngClass]="{'error-button': form.get(fields.key)?.errors?.customError}">
       <button type="button" class="btn btn-default">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>

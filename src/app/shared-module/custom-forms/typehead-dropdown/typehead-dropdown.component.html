@@ -7,14 +7,14 @@
                 [placeholder]="fields.placeHolder | clientNameConvention | async" readonly="readonly" appFieldFocus>
             <div class="input-group-btn" [ngClass]="darkTheme ? 'sg-color border-0' : ''">
                 <button type="button" class="btn btn-default h-100"
-                [ngClass]="{'error-button': form.get(fields.key).errors?.customError}">
+                [ngClass]="{'error-button': form.get(fields.key)?.errors?.customError}">
                     <span
                         [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark'],'sg-color':darkTheme}"
                         class=" ic-20"></span>
                 </button>
             </div>
         </div>
-        <div class="form-group" *ngIf="fields.disabled">
+        <div *ngIf="fields.disabled">
             <input type="text" [ngClass]="darkTheme ? 'sg-color border-0' : ''" class="form-control" [value]="getValue()" [id]="fields.key"
                 [placeholder]="fields.placeHolder | clientNameConvention | async" disabled>
         </div>
@@ -30,7 +30,7 @@
             </div>
             <div class="dropdown-scroller">
                 <div id="typehead-dropdown-scroller" class="typehead-dropdown-scroller" (scroll)="scroll()">
-                    <div class="dropdown-options cursor" *ngFor="let opt of options" (click)="setValue(opt)"
+                    <div class="dropdown-options cursor w-100" *ngFor="let opt of options" (click)="setValueFromDropdown(opt)"
                         [ngClass]="isSelect(opt) ?  'pb-color' : 'dark-gray' ">
                         {{ checkForCustomNameField ? (opt[fields.metaData['customNameField']].charAt(0).toUpperCase() +
                         opt[fields.metaData['customNameField']].slice(1) | clientNameConvention | async) :

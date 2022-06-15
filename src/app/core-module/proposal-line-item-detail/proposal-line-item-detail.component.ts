@@ -53,7 +53,6 @@ export class ProposalLineItemDetailComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef) {
-    this.dataShare.toggleEditPencilTopHeaderState(true);
     this.dataShare.getToggleAddState().subscribe(result => {
       if (this.router.url === result['activeURL']) {
         this.addButtonToggle = result['isOpened'];
@@ -91,7 +90,7 @@ export class ProposalLineItemDetailComponent implements OnInit {
   
   getData() {
     const params = {
-      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions,proposal__id,proposal__name,content_type_id,content_type_name",
+      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions,proposal__id,proposal__name,content_type_id,content_type_name,current_user_permission",
       "depth": 3
     };
     this.dataSubscription = this.service.getProposalLineItem(this.id, params).subscribe(result => {
@@ -109,7 +108,8 @@ export class ProposalLineItemDetailComponent implements OnInit {
           });
         }, 300);
       }
-      this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url })
+      this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url });
+      (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       // this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
 
     });

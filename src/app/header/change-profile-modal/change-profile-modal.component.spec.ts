@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ChangeProfileModalComponent } from './change-profile-modal.component';
 
@@ -6,7 +6,7 @@ describe('ChangeProfileModalComponent', () => {
   let component: ChangeProfileModalComponent;
   let fixture: ComponentFixture<ChangeProfileModalComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ChangeProfileModalComponent ]
     })

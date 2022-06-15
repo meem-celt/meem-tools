@@ -36,12 +36,11 @@ export class GlobalViewComponent {
         this.search = true;
       }
       this.globalData = [];
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
+      this.loaded = false;
       this.getGlobalData();
     }
     if(changes.hasOwnProperty('globalSearchTerm') && changes.globalSearchTerm.currentValue){
       this.loaded = false;
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
       this.searchData(changes.globalSearchTerm.currentValue);
     } else if(changes.hasOwnProperty('globalSearchTerm') && changes.globalSearchTerm.currentValue==""){
       this.startHistory = 0;
@@ -51,7 +50,6 @@ export class GlobalViewComponent {
       this.search = false;
       if(changes.globalSearchTerm.previousValue){
         this.loaded = false;
-        this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
         this.getGlobalData();
       }
     }
@@ -134,7 +132,6 @@ export class GlobalViewComponent {
   stopLoading() {
     this.scrollLoader = false;
     this.loaded = true;
-    this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
   }
 
 }
