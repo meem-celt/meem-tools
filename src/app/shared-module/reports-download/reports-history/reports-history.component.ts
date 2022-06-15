@@ -41,11 +41,9 @@ export class ReportsHistoryComponent {
     this.getHistory();
     this.searchObserver();
     this.notificationShare.getReports().subscribe(value => {
+      debugger
       if (value) {
-        //adding a delay of 1 sec as the 'report_status' is still "generating" when FCM is triggered
-        setTimeout(() => {
-          this.getReportById(value)
-        }, 1000);   
+          this.getReportById(value);
        }         
       });
     }
@@ -56,6 +54,7 @@ export class ReportsHistoryComponent {
     let objScrollHeight = Math.round((obj.scrollTop) * 100) / 100;
     if ((objScrollHeight) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
+      this.getHistory();
     }
   }
 
@@ -72,6 +71,7 @@ export class ReportsHistoryComponent {
   }
   
   getReportById(data) {
+    console.log(this.reportHistory);
     const index = this.reportHistory.findIndex(el => el.id.toString() === data.report_id.toString());
     if(index > -1 ) {
     let params = {
