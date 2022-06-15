@@ -115,6 +115,7 @@ export class RateCardTreeComponent implements OnInit {
             let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
             elem.checked = true;
             this.treeLoaded.emit(true);
+            this.cdr.detectChanges();
           }
         }, 500);
       }
@@ -142,6 +143,7 @@ export class RateCardTreeComponent implements OnInit {
       this.nodes = cards;
       this.executed = false;
       this.preselectRateCard(this.rateCardJourney);
+      this.cdr.detectChanges();
     });
   }
 
