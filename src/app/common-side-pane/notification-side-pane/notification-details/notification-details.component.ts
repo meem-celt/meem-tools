@@ -131,14 +131,11 @@ export class NotificationDetailsComponent implements OnInit {
     if (!notificationIndex.toString()) {
       this.reloadNotificationsData();
     } else if (this.notificationsData?.[notificationIndex]?.['id']) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
       this.api.markNotificationAsRead(this.notificationsData[notificationIndex]['id'], { 'is_read': true }).subscribe(res => {
         if (res) {
           this.notificationsData[notificationIndex].is_read = true;
-          this.dataShare.setLoaderState({ loading: false });
         }
       }, err => {
-        this.dataShare.setLoaderState({ loading: false });
       });
     }
   }
