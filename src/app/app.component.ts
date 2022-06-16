@@ -45,8 +45,7 @@ export class AppComponent {
     private breadcrumbService: BreadcrumbService,
     private route: ActivatedRoute,
     private errorsHandling : ErrorHandlingService,
-    private preferences: PrefrencesService,
-    private notificationShare: NotificationShare) {
+    private preferences: PrefrencesService) {
     if (localStorage.getItem('/cosmetix/global/')) {
       localStorage.removeItem('/cosmetix/global/');
       this.preferences.getPreferences().subscribe();
@@ -152,12 +151,6 @@ export class AppComponent {
         }
         this.commonSidePaneToggle = result['isOpened'];
       }
-    });
-    this.notificationShare.getOverallNotifications().subscribe(value => {
-      if(value) {
-        
-      }
-      // code to be ingested
     });
     this.openTabUsingQueryParams();
   }

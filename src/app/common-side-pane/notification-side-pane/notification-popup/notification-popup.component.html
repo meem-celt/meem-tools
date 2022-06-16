@@ -1,5 +1,5 @@
-<div class="d-flex container-fluid" #target *ngIf="notification">
-    <div class="d-flex flex-row bw-color notification-main rounded p-3 mr-2">
+<div class="d-flex container-fluid" #target *ngFor="let notification of notificationArr;let i=index;let last=last">
+    <div class="d-flex flex-row bw-color notification-main rounded p-3 mr-2" *ngIf="notification?.push_notification">
         <div class="d-flex flex-row p-0">
             <div class="col-1 p-0">
                 <img class="oval rounded-circle" [src]="notification.push_notification.logo"
@@ -17,8 +17,7 @@
                         notification.push_notification.parsed_message }}
                     </div>
                     <div class="sbh-10 fw-400 d-color op-5 mt-1" *ngIf="notification.push_notification.content_type">
-                        <span *ngIf="notification?.push_notification?.content_type.model"
-                            class="text-uppercase">{{
+                        <span *ngIf="notification?.push_notification?.content_type.model" class="text-uppercase">{{
                             notification.push_notification.content_type.model }}</span>
                         <span *ngIf="notification?.object_data?.id" class="mx-1">| {{
                             notification.object_data.id
@@ -29,7 +28,7 @@
                     </div>
                 </a>
             </div>
-            <div class="cursor mt-0"><span class="icon2-cross sg-color ic-10" (click)="removeComp()"></span>
+            <div class="cursor mt-0"><span class="icon2-cross sg-color ic-10" (click)="removeComp(i)"></span>
+            </div>
         </div>
     </div>
-</div>
