@@ -797,7 +797,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.show = false;
     }
     this.form.controls[this.fields.key].markAsDirty();
-    this.form.controls[this.fields.key].markAsTouched();
     if (this.fields.metaData && this.fields.metaData.dynamicFormLoading) {
       this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
     }
