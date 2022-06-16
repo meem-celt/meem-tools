@@ -73,7 +73,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     }
     if (this.cardData.dimension) {
       if (this.cardData.dimension.includes(',')) {
-        dimensions = [...this.cardData.dimension.split(',')];
+        dimensions = [...this.cardData.dimension.replaceAll('.', '__').split(',')];
       } else {
         dimensions.push(this.cardData.dimension);
       }
@@ -112,7 +112,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         delete this.params.report_parameters['order_by'];
       }
     }
-    this.formName = this.cardData?.sub_filter;
+    this.formName = this.cardData?.sub_filter_form;
     this.formBottom = this.cardData.chart_meta?.formBottom;
     if (this.cardData.chart_meta?.excludedFilters) {
       this.excludedFilters = this.cardData.chart_meta.excludedFilters;
@@ -131,6 +131,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   applyFilter(event: any) {
     this.subFilter = event;
     this.setParams();
+    this.paramsChanged++;
   }
 
   setParams() {
@@ -176,46 +177,51 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     });
     if (this.subFilter) {
       Object.keys(this.subFilter).forEach(key => {
-        if (key == 'time') {
-          let timeKey = this.cardData.chart_meta.timeKey;
-          let value = '';
-          switch(this.subFilter[key]) {
-            case 'Upcoming':
-              value = format(startOfToday(), 'yyyy-MM-dd');
-              value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
-              break;
-            case 'Tomorrow':
-              value = format(startOfYesterday(), 'yyyy-MM-dd');
-              value += ',' + value;
-              break;
-            case 'Today':
-              value = format(startOfToday(), 'yyyy-MM-dd');
-              value += ',' + value;
-              break;
-            case 'Last Week':
-              value = format(addDays(new Date(), -7), 'yyyy-MM-dd');
-              value += ',' + format(startOfToday(), 'yyyy-MM-dd');
-              break;
+        if (key != 'CustomRange') {
+          if (key == 'time') {
+            let timeKey = this.cardData.chart_meta.timeKey;
+            let value = '';
+            switch(this.subFilter[key]['label']) {
+              case 'Tomorrow':
+                value = format(startOfYesterday(), 'yyyy-MM-dd');
+                value += ',' + value;
+                break;
+              case 'Today':
+                value = format(startOfToday(), 'yyyy-MM-dd');
+                value += ',' + value;
+                break;
+              case 'Next 7 days':
+                value = format(startOfToday(), 'yyyy-MM-dd');
+                value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
+                break;
+              case 'Custom':
+                value = this.subFilter['CustomRange'];
+                break;
+            }
+            if (value?.length) {
+              this.params.report_parameters.date_range.start_date = value.split(',')[0];
+              this.params.report_parameters.date_range.end_date = value.split(',')[1];
+              // dimension_filter.filters.push({
+              //   'field': timeKey,
+              //   'include': true,
+              //   'operator_string': 'gte',
+              //   'value': value.split(',')[0]
+              // });
+              // dimension_filter.filters.push({
+              //   'field': timeKey,
+              //   'include': true,
+              //   'operator_string': 'lte',
+              //   'value': value.split(',')[1]
+              // });
+            }
+          } else {
+            dimension_filter.filters.push({
+              'field': key,
+              'include': true,
+              'operator_string': '=',
+              'value': this.subFilter[key]
+            });
           }
-          dimension_filter.filters.push({
-            'field': timeKey,
-            'include': true,
-            'operator_string': 'gte',
-            'value': value.split(',')[0]
-          });
-          dimension_filter.filters.push({
-            'field': timeKey,
-            'include': true,
-            'operator_string': 'lte',
-            'value': value.split(',')[1]
-          });
-        } else {
-          dimension_filter.filters.push({
-            'field': key,
-            'include': true,
-            'operator_string': '=',
-            'value': this.subFilter[key]
-          });
         }
         let dimensionKey = key.split('__');
         let dimensionParam = {};

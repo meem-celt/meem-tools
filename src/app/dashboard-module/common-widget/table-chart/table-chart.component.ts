@@ -48,7 +48,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       this.expanded = changes.expanded.currentValue;
       this.height = ((this.expanded ? 7 : this.cardData.height) * 108) - 20 - 100 - (this.cardData?.chart_meta?.message ? 50 : 0);
     }
-    if (changes.paramsChanged && this.params.report_parameters.date_range.end_date) {
+    if (changes.paramsChanged && this.params.report_parameters) {
       this.dimension_filters = [];
       if (this.params.report_parameters.dimension_filters.length > 0) {
         this.dimension_filters = [{
@@ -73,8 +73,8 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.apiService.getDataTableConfig(this.cardData.chart_meta.datatable).subscribe(result => {
-      this.datatableConfig = result;
+    this.apiService.getDataTableConfigurations(this.cardData.chart_meta.datatable).subscribe(result => {
+      this.datatableConfig = result.results[0];
       this.columns = this.datatableConfig.columns;
       this.cdr.detectChanges();
     });
@@ -115,8 +115,9 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).subscribe(result => {
       this.tableValue = [...this.tableValue, ...result];
-      // this.tableValue = [...this.tableValue, ...result.results];
-      let nullValue = this.tableValue.findIndex((el: any) => el[this.cardData.dimension] == null);
+      let dimension = this.cardData.dimension.replaceAll('.', '__');
+      dimension = dimension.includes(',') ? dimension.split(',')[0] : dimension;
+      let nullValue = this.tableValue.findIndex((el: any) => el[dimension] == null);
       if (nullValue > -1) {
         let emptyNull = true;
         if (!this.cardData?.chart_meta?.hideOthers) {
@@ -127,7 +128,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
           });
         }
         if (!emptyNull) {
-          this.tableValue[nullValue][this.cardData.dimension] = 'Others';
+          this.tableValue[nullValue][dimension] = 'Others';
         } else {
           this.tableValue.splice(nullValue, 1);
         }

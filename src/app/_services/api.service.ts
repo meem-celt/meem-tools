@@ -51,6 +51,10 @@ export class ApiService {
     return this.cacheHttp.get<DataTableConfirgurations>({ url: this.config.dataTableConfig + id + '/getDatatableConfigurations/', headers: this.headers });
   }
 
+  getDataTableConfigurations(name: string): Observable<any> {
+    return this.cacheHttp.get<any>({ url: this.config.dataTableConfig + '/?name=' + name, headers: this.headers });
+  }
+
   getDataTableRows(endPoint, offset, filters, limit) {
     const url = this.config.baseUrl + endPoint + '&length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters);
     return this.http.get(url, { headers: this.headers });
