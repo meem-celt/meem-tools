@@ -27,7 +27,6 @@ export class RateCardTreeComponent implements OnInit {
   executed: boolean = false;
   rateCardResult = null;
   nodes: any;
-  timer: any;
   options: ITreeOptions = {
     hasChildrenField: 'has_children',
     getChildren: (node) => {
@@ -108,9 +107,9 @@ export class RateCardTreeComponent implements OnInit {
 
       if (!this.executed) {
         this.executed = true;
-        this.timer = setInterval(() => {
+        let timer = setInterval(() => {
           if (document.getElementById(`radio-${path[0].id}`)) {
-            clearInterval(this.timer);
+            clearInterval(timer);
             this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0]);
             let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
             elem.checked = true;
