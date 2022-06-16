@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { addDays, format, startOfToday, startOfYesterday } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
@@ -120,7 +121,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.globalFilterChanged && !(changes.globalFilterChanged.firstChange && this.formName)) {
-      if (this.globalFilter && this.globalFilter.hasOwnProperty('monthRange') || this.globalFilter.hasOwnProperty('yearRange')) {
+      if (this.globalFilter && (this.globalFilter.hasOwnProperty('MonthRange') || this.globalFilter.hasOwnProperty('YearRange'))) {
         this.setParams();
       }
       this.paramsChanged++;
@@ -134,12 +135,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   setParams() {
     this.filtersMixpanel = [];
-    if (this.cardData.chart_meta?.timeKey) {
-      this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
-      this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
-      this.filtersMixpanel.push({ 'Time': this.globalFilter['time']['label'] });
+    let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : 'YearRange';
+    if (!this.cardData.chart_meta?.timeKey) {
+      this.params.report_parameters.date_range.start_date = this.globalFilter[timeLabel].split(',')[0];
+      this.params.report_parameters.date_range.end_date = this.globalFilter[timeLabel].split(',')[1];
+      this.filtersMixpanel.push({ 'Time': timeLabel });
       let rangeParam = {};
-      rangeParam[this.globalFilter['time']['label'] + 'Range'] = this.globalFilter[this.globalFilter['time']['label'] + 'Range'];
+      rangeParam[timeLabel] = this.globalFilter[timeLabel];
       this.filtersMixpanel.push(rangeParam);
     }
     this.params.report_parameters.dimension_filters = [];
@@ -150,8 +152,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       'filters': []
     };
     Object.keys(this.globalFilter).forEach(key => {
-      if (key != 'time' && key != (this.globalFilter['time']['label'] + 'Range')) {
-        if (!this.excludedFilters.includes(key) && this.globalFilter[key].length > 0) {
+      if (key != 'time' && key != (timeLabel)) {
+        if (!this.excludedFilters.includes(key) && this.globalFilter[key]?.length) {
           let dimensionParamValue = '';
           let values = [];
           this.globalFilter[key].forEach((value: any) => {
@@ -179,16 +181,20 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           let value = '';
           switch(this.subFilter[key]) {
             case 'Upcoming':
-
+              value = format(startOfToday(), 'yyyy-MM-dd');
+              value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
               break;
             case 'Tomorrow':
-
+              value = format(startOfYesterday(), 'yyyy-MM-dd');
+              value += ',' + value;
               break;
             case 'Today':
-
+              value = format(startOfToday(), 'yyyy-MM-dd');
+              value += ',' + value;
               break;
             case 'Last Week':
-
+              value = format(addDays(new Date(), -7), 'yyyy-MM-dd');
+              value += ',' + format(startOfToday(), 'yyyy-MM-dd');
               break;
           }
           dimension_filter.filters.push({
@@ -229,10 +235,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       });
     } else if (!this.cardData.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
       Object.assign(this.params.report_parameters, {
-        'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
+        'time_dimension': (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : 'year'),
         'order_by': [
           {
-            'field_name': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year')
+            'field_name': (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : 'year')
           }
         ]
       });

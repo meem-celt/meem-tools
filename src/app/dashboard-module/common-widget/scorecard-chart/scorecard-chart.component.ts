@@ -75,15 +75,14 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     this.metricKeys = this.cardData.metrics.map((metric: any) => metric.key + '__sum');
     let metricKey = this.metricKeys[0];
     if (this.cardData.chart_meta?.calculatedMetrics && Object.keys(this.cardData.chart_meta.calculatedMetrics).length) {
-      this.metricKeys = [];
       this.metricKeys.push(Object.keys(this.cardData.chart_meta.calculatedMetrics)[0]);
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result && result[0]) {
         result = result[0];
         currentYearValue = (result[metricKey] ? result[metricKey] : 0);
-        if (this.metricKeys.length == 2) {
-          let value = NumberFormat.nFormatter(result[this.metricKeys[1]], 2, this.currencyFormat);
+        if (this.subText?.key) {
+          let value = NumberFormat.nFormatter(result[this.subText.key], 2, this.currencyFormat);
           this.subValue = value['value'] + ' ' + value['symbol'];
           this.showSubValue = true;
         }
@@ -96,7 +95,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
     }, error => {
       this.resultsArrived(true);
     });
-    if (this.metricKeys.length == 1) {
+    if (!this.subText?.key) {
       let subParams = Object.assign({}, this.params);
       let start_date = new Date(subParams.report_parameters.date_range.start_date);
       let end_date = new Date(subParams.report_parameters.date_range.end_date);
