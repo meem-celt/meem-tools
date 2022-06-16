@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-notification-side-pane',
@@ -22,25 +23,23 @@ export class NotificationSidePaneComponent implements OnInit {
     "slider_width" : "12px",
     "slider_height" : "12px"
   }
-  constructor(private service: ApiService) {
+  constructor(private service: ApiService,
+    private notificationService: NotificationService) {
   }
 
   ngOnInit(): void {
-    this.loaded = true;
     this.getTabsConfig();
-
   }
 
   getTabsConfig() {
     this.service.getTabConfiguration(this.ui_element).subscribe(res => {
-      if (res?.[0]) {
-        this.tabs = res[0]?.tab ? res[0].tab.filter(el => el.displayName) : [];
-        if (this.tabs.length > 0) {
-          this.currentTab = this.tabs[0];
-          this.count = (new Array(this.tabs.length).fill(0));
-        }
-        this.clickThroughUrlConfigs = res[0].meta?.['clickThroughUrl'] ? res[0].meta['clickThroughUrl'] : {};
-        this.count = [];
+      if (res && res[0]) {
+          this.loaded = true;
+          const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
+          this.tabs = data['tabs'];
+          this.currentTab = data['currentTab'];
+          this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
+          this.count = data['count'];
       }
     });
   }
