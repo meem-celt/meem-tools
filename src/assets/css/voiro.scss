@@ -202,7 +202,11 @@ accordion-group {
 input:-webkit-autofill,
 input:-webkit-autofill:hover, 
 input:-webkit-autofill:focus, 
-input:-webkit-autofill:active{
+input:-webkit-autofill:active,
+input:autofill,
+input:autofill:hover, 
+input:autofill:focus, 
+input:autofill:active {
     background: none;
 }
 
@@ -293,10 +297,6 @@ i.targeting_count_icon {
 .field-focus-error {
   border-color: $danger_color !important;
   border-width: 2px !important;
-}
-
-input:webkit-auto-fill {
-  background: none;
 }
 
 input[type="number"]::-webkit-inner-spin-button,
