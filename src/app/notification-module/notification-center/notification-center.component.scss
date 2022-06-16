@@ -1,0 +1,10 @@
+@import 'voiro-color';
+
+.notification-panel {
+    height: 720px;
+    margin-top: 26px;
+
+    .left-pane {
+        border-right: 1px solid $section-border;
+    }
+}
