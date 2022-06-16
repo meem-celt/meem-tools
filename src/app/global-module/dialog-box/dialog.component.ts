@@ -50,11 +50,11 @@ export class DialogComponent implements OnInit {
           this.isSubmit = false;
           this.initialLoad = true;
           this.modalService.show(this.confirmDialog, { id: 101, class: 'modal-popup modal-dialog-centered modal-md',  backdrop: 'static', keyboard: false });
-          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1052';
+          document.getElementsByClassName('modal-popup')[0].parentElement.style.zIndex = '1054';
           if (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
-            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1052';
+            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1053';
           } else {
-            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1052';
+            (document.getElementsByClassName('modal-popup')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1053';
           }
         }
       }
