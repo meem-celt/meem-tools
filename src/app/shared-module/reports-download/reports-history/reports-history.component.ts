@@ -70,7 +70,6 @@ export class ReportsHistoryComponent {
   }
   
   getReportById(data) {
-    console.log(this.reportHistory);
     const index = this.reportHistory.findIndex(el => el.id.toString() === data.report_id.toString());
     if(index > -1 ) {
     let params = {
