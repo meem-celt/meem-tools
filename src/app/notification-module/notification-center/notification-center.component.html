@@ -9,7 +9,7 @@
                         placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
                 </div>
                 <div class="mx-4 mb-3 sbh-10 sgt-color ts6">CATEGORIES</div>
-                <app-pane-tabs [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)" [vertical]="false">
+                <app-pane-tabs [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)" [position]="'horizontol'">
                 </app-pane-tabs>
             </div>
             <div class="col-6 right-pane px-0 pt-4">
