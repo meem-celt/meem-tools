@@ -1,20 +1,23 @@
-<div class="container-fluid row col mx-0 p-0 bw-color rounded notification-panel">
-    <div class="d-flex flex-row w-100">
-        <div class="col-3 left-pane py-4 m-0 px-0">
-            <div class="d-flex flex-row ml-4 mr-3 mb-4 p-0 align-items-center">
-                <div class="search p-2 rounded-top-left rounded-bottom-left"><span
-                        class="icon2-search ic-12 pl-0 sg-color"></span></div>
-                <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
-                    placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
+<div class="container-fluid row col mx-0 p-0">
+    <div class="w-100 top_bottom_half" id="tabs" appBottomHalf>
+        <div class="d-flex flex-row w-100 bw-color rounded notification-panel">
+            <div class="col-3 left-pane py-4 m-0 px-0">
+                <div class="d-flex flex-row ml-4 mr-3 mb-4 p-0 align-items-center">
+                    <div class="search p-2 rounded-top-left rounded-bottom-left"><span
+                            class="icon2-search ic-12 pl-0 sg-color"></span></div>
+                    <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
+                        placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
+                </div>
+                <div class="mx-4 mb-3 sbh-10 sgt-color ts6">CATEGORIES</div>
+                <app-pane-tabs [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)" [vertical]="false">
+                </app-pane-tabs>
             </div>
-            <div class="mx-4 mb-3 sbh-10 sgt-color ts6">CATEGORIES</div>
-            <app-pane-tabs [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)" [vertical]="false">
-            </app-pane-tabs>
-        </div>
-        <div class="col-6 right-pane px-0 pt-4">
-            <app-notification-details [tab]="currentTab" [clickThroughUrlConfigs]="clickThroughUrlConfigs"
-                [isShowUnread]="isShowUnread" [searchText]="searchText" [isNotificationCenter]="true" *ngIf="currentTab">
-            </app-notification-details>
+            <div class="col-6 right-pane px-0 pt-4">
+                <app-notification-details [tab]="currentTab" [clickThroughUrlConfigs]="clickThroughUrlConfigs"
+                    [isShowUnread]="isShowUnread" [searchText]="searchText" [isNotificationCenter]="true"
+                    *ngIf="currentTab">
+                </app-notification-details>
+            </div>
         </div>
     </div>
 </div>
