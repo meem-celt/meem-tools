@@ -63,9 +63,9 @@ export class NotificationPopupComponent implements OnDestroy {
   setStyleForPopup(type, index) {
     switch (type) {
       case ('width'):
-        return this.getTargetStyle('width') ? Number(this.getTargetStyle('width')) + 16 * index : '';
+        return this.getTargetStyle('width') ? Number(this.getTargetStyle('width')) + 8 * index : '';
       case ('right'):
-        return this.getTargetStyle('right') ? Number(this.getTargetStyle('right')) - (8 * index) : '';
+        return this.getTargetStyle('right') ? Number(this.getTargetStyle('right')) - (4 * index) : '';
       case ('top'):
         return this.getTargetStyle('top') ? Number(this.getTargetStyle('top')) - (8 * index) : '';
       default:
