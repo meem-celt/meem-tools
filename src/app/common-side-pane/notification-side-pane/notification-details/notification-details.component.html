@@ -1,6 +1,8 @@
-<div class="mt-3">
-    <div class="d-flex flex-row mx-0 px-0 align-items-center mb-4 pl-4">
-        <div class="w-75 d-flex flex-row m-0 p-0 align-items-center">
+<div class="mt-3 pl-4">
+    <div class="d-flex flex-row mx-0 px-0 align-items-center mb-4">
+        <div class="sbh-16 d-color w-75" *ngIf="isNotificationCenter">{{ tab?.displayName ? tab.displayName : '' }}
+            Noifications</div>
+        <div class="w-75 d-flex flex-row m-0 p-0 align-items-center" *ngIf="!isNotificationCenter">
             <div class="search p-2 rounded-top-left rounded-bottom-left"><span
                     class="icon2-search ic-12 pl-0 sg-color"></span></div>
             <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
@@ -8,6 +10,11 @@
         </div>
         <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead()"
             [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
+    </div>
+    <div class="d-flex flex-row justify-content-start alig-items-center mt-n3" *ngIf="isNotificationCenter">
+        <div class="sg-color pt-1 sbh-12 fw-400 pt-0 mr-2 text-nowrap">Show all unread</div>
+        <datatable-toggle class="mr-4" [cellValue]="isShowUnread"
+            (valueChanged)="isShowUnread=$event;filterDataBySearchText()"></datatable-toggle>
     </div>
 </div>
 <div *ngIf="!notificationDetailDataFetch && scrollLoader"
@@ -23,7 +30,8 @@
         </div>
     </div>
     <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0" id="notifications-scroll"
-        class="notifications-scroll mt-4 mr-1 pl-4" (scroll)="scroll()">
+        class="mt-4 mr-1 pl-4" (scroll)="scroll()"
+        [ngClass]="isNotificationCenter ? 'horizontol-notifications-scroll' : 'notifications-scroll'">
         <div *ngFor="let notification of notificationsData;let i=index">
             <div class="d-flex flex-row align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase"
                 *ngIf="getLatestNotificationIndex(notification,i)">

@@ -5,6 +5,7 @@ import { NotificationCenterComponent } from './notification-center/notification-
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CoreModule } from '../core-module/core.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
+import { CommonSidePaneModule } from '../common-side-pane/common-side-pane.module';
 
 
 
@@ -17,7 +18,8 @@ import { SharedModuleModule } from '../shared-module/shared-module.module';
     FormsModule,
     ReactiveFormsModule,
     CoreModule,
-    SharedModuleModule
+    SharedModuleModule,
+    CommonSidePaneModule
   ]
 })
 export class NotificationModule { }

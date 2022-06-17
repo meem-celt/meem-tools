@@ -1,5 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
+import { Subject } from 'rxjs';
+import { debounceTime } from 'rxjs/operators';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -21,11 +23,19 @@ export class NotificationCenterComponent implements OnInit {
   ui_element = DatatableConfig.NOTIFICATIONSPANE;
   currentTab;
   clickThroughUrlConfigs = {};
+  searchText: string = "";
+  isShowUnread = false;
+  private subject: Subject<any> = new Subject();
+
   constructor(private dataShare: DataShareService, 
     private router: Router, 
     private breadcrumbService: BreadcrumbService,
     private notificationService: NotificationService,
-    private service:ApiService) { }
+    private service:ApiService) {
+      this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+        this.searchText = searchTextValue.target.value;
+      });
+    }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'notificationCenter', 'title': this.title });
@@ -44,6 +54,20 @@ export class NotificationCenterComponent implements OnInit {
           this.count = data['count'];
       }
     });
+  }
+
+  onKeyUp(searchTextValue: string) {
+    this.subject.next(searchTextValue);
+  }
+
+    getCurrentTab($event) {
+    if (!isNaN($event)) {
+      this.currentTab = this.tabs[$event];
+    }
+  }
+
+  get placeholder() {
+    return this.currentTab?.meta?.placeholder ? this.currentTab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
   }
 
 }

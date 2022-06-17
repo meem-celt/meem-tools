@@ -96,7 +96,8 @@ import { NotificationPopupComponent } from './notification-side-pane/notificatio
   ],
   exports: [
     CommonSidePaneComponent,
-    NotificationPopupComponent
+    NotificationPopupComponent,
+    NotificationDetailsComponent
   ],
   providers: [
     ApiService, 

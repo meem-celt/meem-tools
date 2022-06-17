@@ -7,4 +7,26 @@
     .left-pane {
         border-right: 1px solid $section-border;
     }
+
+    .right-pane {
+        border-right: 1px solid $section-border;
+    }
+}
+
+.material-text-field {
+    border: 1px solid $mischka-color !important;
+    border-left: none !important;
+    height: 36px;
+
+    &::placeholder {
+        color: $slate-gray;
+        opacity: 1;
+        font-size: 10px;
+        padding-left: 8px;
+    }
+}
+.search {
+    height: 36px;
+    border: 1px solid $mischka-color !important;
+    border-right: none !important;
 }

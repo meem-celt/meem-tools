@@ -47,6 +47,11 @@
     overflow-y: scroll;
 }
 
+.horizontol-notifications-scroll {
+    max-height: 600px;
+    overflow-y: scroll;
+}
+
 .notification {
     &:hover {
         background-color: $pale-white-background-color;

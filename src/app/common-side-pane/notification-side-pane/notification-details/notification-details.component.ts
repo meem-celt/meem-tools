@@ -14,9 +14,10 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   @Input() tab;
   @Input() clickThroughUrlConfigs: {};
   @Input() isShowUnread: false;
+  @Input() searchText: string = "";
+  @Input() isNotificationCenter: false;
   notificationDetailDataFetch = false;
   private subject: Subject<any> = new Subject();
-  searchText: string = "";
   scrollLoader = false;
   showActionButton = {};
   params = {};
@@ -30,9 +31,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
-      this.resetParams();
-      this.params['search'] = this.searchText;
-      this.reloadNotificationsData();
+      this.filterDataBySearchText();
     });
   }
 
@@ -45,10 +44,18 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
     }
 
     if (changes && changes.isShowUnread && changes.isShowUnread.currentValue !== undefined && !changes.isShowUnread.firstChange) {
-      this.resetParams();
-      this.params['search'] = this.searchText;
-      this.reloadNotificationsData();
+      this.filterDataBySearchText();
     }
+
+    if (changes && changes.searchText && changes.searchText.currentValue !== undefined) {
+      this.filterDataBySearchText();
+    }
+  }
+
+  filterDataBySearchText() {
+    this.resetParams();
+    this.params['search'] = this.searchText;
+    this.reloadNotificationsData();
   }
 
   resetParams() {
