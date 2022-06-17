@@ -425,7 +425,7 @@ export class UtilsService {
         if (config?.iconsReform) {
           config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false)];
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], config: config });
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], toolTip: configs.dataDict[key].hasOwnProperty('toolTipPos') ? configs.dataDict[key]['toolTipPos'] : 'left', config: config });
         count++;
       });
     }
