@@ -11,9 +11,11 @@ import { NotificationShare } from 'src/app/_services/notitificationShare.service
 export class NotificationPopupComponent implements OnDestroy {
   @Input() notification;
   @ViewChild('target') target: ElementRef;
+  @ViewChild('popupRef') popupRef: ElementRef;
   notificationSubscription: Subscription;
   routeSubscription: Subscription;
   notificationArr = [];
+  widthArr = [];
   constructor(private elementRef: ElementRef,
     private notificationShare: NotificationShare,
     private router: Router) {
@@ -24,7 +26,16 @@ export class NotificationPopupComponent implements OnDestroy {
     });
     this.notificationSubscription = this.notificationShare.getOverallNotifications().subscribe(value => {
       if (value) {
-        this.notificationArr.push(value);
+        if (this.notificationArr.length >= 3) {
+          this.notificationArr.shift();
+          this.notificationArr.push(value);
+        } else {
+          this.notificationArr.push(value);
+        }
+        // remove the last notification after 5 seconds automatically
+        setTimeout(() => {
+          this.removeComp(0);
+        }, 5000);
       }
     });
     document.documentElement.style.setProperty('--margin_right', '0px');
@@ -40,15 +51,33 @@ export class NotificationPopupComponent implements OnDestroy {
         document.documentElement.style.setProperty('--margin_right', margin);
       }
     }
-    // setTimeout(() => {
-    //   this.ngOnDestroy();
-    // }, 3000);
   }
 
+  getTargetStyle(type) {
+    if (this.popupRef) {
+      const targetStyle = window.getComputedStyle(this.popupRef.nativeElement, null);
+      const style = targetStyle.getPropertyValue(type).split('p')[0];
+      return style;
+    }
+  }
+
+  setStyleForPopup(type, index) {
+    switch (type) {
+      case ('width'):
+        return this.getTargetStyle('width') ? Number(this.getTargetStyle('width')) + 16 * index : '';
+      case ('right'):
+        return this.getTargetStyle('right') ? Number(this.getTargetStyle('right')) - (8 * index) : '';
+      case ('top'):
+        return this.getTargetStyle('top') ? Number(this.getTargetStyle('top')) - (8 * index) : '';
+      default:
+        return ''
+    }
+  }
 
   removeComp(index) {
-    if (this.notificationArr?.[index])
-      delete this.notificationArr[index];
+    if (this.notificationArr?.[index]) {
+      this.notificationArr.splice(index, 1);
+    }
   }
 
   ngOnDestroy() {

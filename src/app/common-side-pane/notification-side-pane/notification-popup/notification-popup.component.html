@@ -1,5 +1,7 @@
 <div class="d-flex container-fluid" #target *ngFor="let notification of notificationArr;let i=index;let last=last">
-    <div class="d-flex flex-row bw-color notification-main rounded p-3 mr-2" *ngIf="notification?.push_notification">
+    <div class="d-flex flex-row bw-color notification-main rounded p-3 mr-2" *ngIf="notification?.push_notification"
+        [style.width.px]="setStyleForPopup('width',i)" [style.top.px]="setStyleForPopup('top',i)"
+        [style.right.px]="setStyleForPopup('right',i)" #popupRef>
         <div class="d-flex flex-row p-0">
             <div class="col-1 p-0">
                 <img class="oval rounded-circle" [src]="notification.push_notification.logo"
