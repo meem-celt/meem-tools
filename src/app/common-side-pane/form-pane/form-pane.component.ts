@@ -56,6 +56,7 @@ export class FormPaneComponent implements OnInit {
   tabs = [];
   tab: number = 0;
   isAnotherButton = false;
+  customSubmitButtonName: string = '';
   buttonTitle;
   editEntityName;
   saved = false;
@@ -180,6 +181,9 @@ export class FormPaneComponent implements OnInit {
       if (fields.meta && fields.meta['isAnotherButton']) {
         this.isAnotherButton = true;
         this.buttonTitle = fields.meta['buttonTitle'];
+      }
+      if (fields.meta && fields.meta['customSubmitButtonName']) {
+       this.customSubmitButtonName = fields.meta['customSubmitButtonName'];
       }
     });
     if (formData.length > 0 && formData[0]?.meta) {

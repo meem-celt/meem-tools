@@ -960,4 +960,7 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
   }
 
+  datatableToggleAPI(url: string, params: any) {
+    return this.http.patch<any>(this.config.gethost() + url, params, { headers: this.headers });
+  }
 }
