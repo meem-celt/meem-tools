@@ -167,8 +167,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (!result.results || result.results.length == 0) {
           this.formLoaded.emit(true);
         }
-        this.loadForm(result.results, (parentKey ? parentKey : formName));
         this.formConfiguration.emit(result.results);
+        this.loadForm(result.results, (parentKey ? parentKey : formName));
         this.setFormOrderingState(result.results, parentKey);
         this.cdr.detectChanges();
       });
