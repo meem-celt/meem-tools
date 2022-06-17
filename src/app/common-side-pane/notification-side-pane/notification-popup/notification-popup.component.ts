@@ -16,8 +16,7 @@ export class NotificationPopupComponent implements OnDestroy {
   routeSubscription: Subscription;
   notificationArr = [];
   widthArr = [];
-  constructor(private elementRef: ElementRef,
-    private notificationShare: NotificationShare,
+  constructor(private notificationShare: NotificationShare,
     private router: Router) {
     this.routeSubscription = this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
@@ -83,6 +82,7 @@ export class NotificationPopupComponent implements OnDestroy {
   ngOnDestroy() {
     this.notificationSubscription.unsubscribe();
     this.routeSubscription.unsubscribe();
+    this.notificationArr = [];
   }
 
 }
