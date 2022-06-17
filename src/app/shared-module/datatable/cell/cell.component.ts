@@ -378,9 +378,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.service.datatableToggleAPI(url, params).subscribe(result => {
         this.changedData[this.rowIndex][toggleConfig.field] = result?.[toggleConfig.field];
         if (result?.[toggleConfig.field]) {
-          this.util.setToast(`${result[toggleConfig.nameField]} has been successfully activated`, 'succcess');
+          this.util.setToast(`${result[toggleConfig.nameField]} has been successfully activated as a ${toggleConfig.entity}`, 'succcess');
         } else {
-          this.util.setToast(`${result[toggleConfig.nameField]} has been successfully inactivated`, 'success');
+          this.util.setToast(`${result[toggleConfig.nameField]} has been successfully inactivated as a ${toggleConfig.entity}`, 'success');
         }
       });
     }
