@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { addDays, format, startOfToday, startOfYesterday } from 'date-fns/esm';
+import { addDays, addYears, format, startOfToday, startOfYesterday } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
@@ -137,7 +137,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   setParams() {
     this.filtersMixpanel = [];
     let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : 'YearRange';
-    if (!this.cardData.chart_meta?.timeKey) {
+    if (this.cardData.chart_meta?.timeKey) {
+      this.params.report_parameters.date_range.start_date = format(addYears(startOfToday(), -3), 'yyyy-MM-dd');
+      this.params.report_parameters.date_range.end_date = format(startOfToday(), 'yyyy-MM-dd');
+    } else {
       this.params.report_parameters.date_range.start_date = this.globalFilter[timeLabel].split(',')[0];
       this.params.report_parameters.date_range.end_date = this.globalFilter[timeLabel].split(',')[1];
       this.filtersMixpanel.push({ 'Time': timeLabel });
@@ -199,20 +202,12 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                 break;
             }
             if (value?.length) {
-              this.params.report_parameters.date_range.start_date = value.split(',')[0];
-              this.params.report_parameters.date_range.end_date = value.split(',')[1];
-              // dimension_filter.filters.push({
-              //   'field': timeKey,
-              //   'include': true,
-              //   'operator_string': 'gte',
-              //   'value': value.split(',')[0]
-              // });
-              // dimension_filter.filters.push({
-              //   'field': timeKey,
-              //   'include': true,
-              //   'operator_string': 'lte',
-              //   'value': value.split(',')[1]
-              // });
+              dimension_filter.filters.push({
+                'field': timeKey + '__range',
+                'include': true,
+                'operator_string': '=',
+                'value': value.split(',')
+              });
             }
           } else {
             dimension_filter.filters.push({

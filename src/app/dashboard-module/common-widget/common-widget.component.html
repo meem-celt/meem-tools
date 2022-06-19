@@ -38,7 +38,7 @@
                 [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>
     </div>
-    <div *ngIf="cardData?.chart_meta?.message" class="row m-0 d-flex">
+    <div *ngIf="cardData?.chart_meta?.message" class="row m-0 d-flex note-message">
         <span class="t-12 mx-4 my-2 px-4 py-2 font-italic note dark rounded ts6">{{ cardData.chart_meta.message }}</span>
     </div>
     <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">

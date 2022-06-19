@@ -1,22 +1,26 @@
 <div *ngIf="resultArrived && !resultEmpty && cardData && datatableConfig" class="loadingAnim d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
     <div class="table-header-row d-flex align-items-center sb-color bdw-color">
-        <div *ngFor="let column of columns; let i = index" [style.width.%]="100 / columns.length" 
-            [ngClass]="i == 0 ? 'pr-4' : ''">
-            <ng-container *ngIf="column.orderingNumber <= (expanded ? datatableConfig.maxColumnsShowable : datatableConfig.minColumnsShowable)">
+        <ng-container *ngFor="let column of columns; let i = index">
+            <div *ngIf="column.orderingNumber < (expanded ? datatableConfig.maxColumnsShowable : datatableConfig.minColumnsShowable)"
+                [ngClass]="i == 0 ? 'pr-4' : ''" [style.width.%]="100 / columnsLength">
                 <span class="d-inline-block w-100">{{ column.displayName }}</span>
-            </ng-container>
-        </div>
+            </div>
+        </ng-container>
     </div>
     <div class="d-flex flex-column overflow-y-auto" [style.height.px]="height">
-        <div *ngFor="let row of tableValue" class="table-row d-flex align-items-center">
-            <div *ngFor="let column of columns" [style.width.%]="100 / columns.length">
-                <ng-container *ngIf="column.orderingNumber <= (expanded ? datatableConfig.maxColumnsShowable : datatableConfig.minColumnsShowable)">
+        <div *ngFor="let row of (tableValue | searchTableChart: searchFields : searchValue); trackBy: trackByFn.bind(this)" class="table-row d-flex align-items-center cursor" 
+            (contextmenu)="onContextMenu($event, row)" (click)="rowAction && rowActionEvent(row)">
+            <ng-container *ngFor="let column of columns">
+                <div *ngIf="column.orderingNumber < (expanded ? datatableConfig.maxColumnsShowable : datatableConfig.minColumnsShowable)"
+                    [style.width.%]="100 / columnsLength">
                     <dashboard-chart-cell [row]="row" [config]="column"></dashboard-chart-cell>
-                </ng-container>
-            </div>
+                </div>
+            </ng-container>
         </div>
-        <div *ngIf="tableValue.length == 0" class="text-center mt-5 pt-5 t-14">
+        <div *ngIf="(tableValue | searchTableChart: searchFields : searchValue).length == 0" class="text-center mt-5 pt-5 t-14">
             No results found
         </div>
     </div>
 </div>
+
+<right-click-dropdown (selectedOption)="handleRightClickSelection($event)"></right-click-dropdown>
