@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { CreatedTodayWidgetComponent } from './created-today-widget.component';
 
@@ -6,7 +6,7 @@ describe('CreatedTodayWidgetComponent', () => {
   let component: CreatedTodayWidgetComponent;
   let fixture: ComponentFixture<CreatedTodayWidgetComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ CreatedTodayWidgetComponent ]
     })

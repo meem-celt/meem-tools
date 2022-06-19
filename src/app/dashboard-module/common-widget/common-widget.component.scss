@@ -3,7 +3,7 @@
 .options-row {
     height: 50px;
     border-bottom: 1px solid $dashboard-row-border;
-    padding: 16px 16px;
+    padding: 0 16px;
 }
 
 .series-indicators {
@@ -13,4 +13,8 @@
 .search-cross {
     top: 5px;
     right: 0;
+}
+
+.note-message {
+    border-bottom: 1px solid $dashboard-row-border;
 }

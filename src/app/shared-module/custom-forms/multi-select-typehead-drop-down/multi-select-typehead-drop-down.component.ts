@@ -7,7 +7,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
-import { ParentComponent } from 'src/app/parent/parent.component';
+import { ParentComponent } from '../../parent/parent.component';
+
 
 @Component({
   selector: 'app-multi-select-typehead-drop-down',
@@ -33,7 +34,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   next = 0;
   urlId: any;
   activeUrl: any;
-  width = "max-width: 80%;";
+  width: string;
   leftColWidth: string = '';
   subject: Subject<any> = new Subject();
   dropDownOpen = false;
@@ -42,7 +43,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   selectAllOption: boolean;
   allOptions = [];
   searchParam = 'search';
-
+  isDisabled = false;
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
     private route: Router,
@@ -58,7 +59,9 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if(this.fields && this.fields.metaData && this.fields.metaData['searchParam']) {
       this.searchParam = this.fields.metaData['searchParam'];
     }
-
+    if(this.fields.disabled){
+      this.isDisabled = this.fields.disabled;
+    }
   }
 
   ngAfterViewInit() {
@@ -142,6 +145,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         if (result.length > 0) {
           this.selectAllOption = true;
           this.allOptions = result;
+          this.cdr.detectChanges();
         }
       });
     }
@@ -231,11 +235,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if (this.valueDropDown && Array.isArray(this.valueDropDown) && this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
-        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 54;
+        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => (el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name)).join("").length * 6) + 54;
         const index = this.textareaTags.findIndex(v => v.id === el.id);
         if (index == -1) {
-          if (el.hasOwnProperty("name")) {
-            const nameLength = (el.name.length * 4);
+          let name = el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name
+          if (name) {
+            const nameLength = (name.length * 4);
             width += nameLength;
             if (textareaWidth > width) {
               this.textareaTags.push(el);
@@ -244,6 +249,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
         }
       });
     }
+    this.cdr.detectChanges();
   }
 
   setValueByUrlParams() {
@@ -263,6 +269,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+      this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
       this.show = false;
     } else {
       if (!this.show) {
@@ -535,7 +542,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       val.push(value);
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
-      this.cdr.detectChanges();
       if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }
@@ -593,7 +599,6 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       val = [...this.allOptions];
       const idArr = val.map(el => el[this.fields.metaData.param]);
       let excludedata = { 'filterName': this.fields.key, 'includeControlValues': idArr };
-      this.cdr.detectChanges();
       if (this.scrollBottom) {
         this.scrollBottom.nativeElement.scrollTop = this.scrollBottom.nativeElement.scrollHeight;
       }

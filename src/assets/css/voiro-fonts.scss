@@ -13,10 +13,6 @@
     color: $light-gray !important;
 }
 
-.pb-color {
-    color: $primary-blue !important;
-}
-
 .pure-white-color, .pww-color {
     color: $white-color !important;
 }
@@ -211,6 +207,10 @@
 
 .background-option-white-color, .bow-color {
     background-color: $option-white !important;
+}
+
+.background-transparent-color, .btr-color {
+    background-color: transparent !important;
 }
 
 .submit-button, .sb-button {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
@@ -9,7 +9,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './creative-repository-pane.component.html',
   styleUrls: ['./creative-repository-pane.component.scss']
 })
-export class CreativeRepositoryPaneComponent implements OnChanges {
+export class CreativeRepositoryPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<any>();
   @Output() closePane = new EventEmitter<boolean>();
   @Input() creativeId: string;
@@ -17,15 +17,14 @@ export class CreativeRepositoryPaneComponent implements OnChanges {
   loaded = false;
   name: string = '';
   status: string = '';
-  tabs = [{name: "Basic Details", displayName: "Basic Details"}];
-  tab = "Basic Details";
+  tabs = ['Basic Details'];
   metaData: any;
   fileUrl: string = '';
   showPreview: boolean = false;
   isVideo: boolean = false;
   isImage: boolean = false
   creative: any;  
-  permission: string;
+  
   constructor(
     private dataShare: DataShareService, 
     private router: Router, 
@@ -33,37 +32,26 @@ export class CreativeRepositoryPaneComponent implements OnChanges {
     private util: UtilsService
   ) { }
 
-  ngOnChanges(changes: SimpleChanges): void {
-    if (changes && changes.creativeId && changes.creativeId.currentValue !== undefined) {
-      this.creativeId = changes.creativeId.currentValue;
-      this.getData();
-    }
-  }
-
-  getData() {
+  ngOnInit(): void {
+    this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
     this.service.getCreative(this.creativeId, {}).subscribe(res => {
       if (res) {
-        this.permission = res?.current_user_permission;
         this.creative = res;
         this.name = res.name;
         this.isVideo = res.type?.key == "video"? true: false;
         this.isImage = res.type?.key == "image"? true: false;
-        if(res.file?.file) {
+        if (res.file?.file) {
           this.fileUrl = res.file?.file
           this.showPreview = true;
         }
         this.loaded = true;
+        this.dataShare.setLoaderState({ loading: false });
       }
     });
-   
-  }
-
-  assignTab(tab: any) {
-    this.tab = tab.name;
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit({ permission: this.permission });
+    this.openEditPane.emit(false);
   }
 
   navigateToDetailPage() {

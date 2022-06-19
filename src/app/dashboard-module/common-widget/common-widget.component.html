@@ -1,21 +1,21 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
     <div *ngIf="chartType != 'custom' && cardData.title" class="row options-row m-0 d-flex justify-content-between">
-        <div>
+        <div class="d-flex align-items-center">
             <span class="pw-color sbh-14">{{ cardData.title }}</span>
         </div>
-        <div *ngIf="formName && !formBottom" class="flex-grow-1">
+        <div *ngIf="globalFilter && formName && !formBottom" class="d-flex align-items-center flex-grow-1 pb-1">
             <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
                 [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>
-        <div class="d-flex">
+        <div class="d-flex align-items-center">
             <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="px-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
                 <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
                     <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
                     <span class="t-10 cg-color">{{ metric.name }}</span>
                 </div>
             </div>
-            <div *ngIf="['Line', 'Bar', 'Combine', 'Table'].includes(chartType)" class="d-flex">
+            <div *ngIf="['Line', 'Bar', 'Combine', 'Table'].includes(chartType) && !resultEmpty" class="d-flex">
                 <span *ngIf="chartType == 'Table' && (cardData.card_type_name != 'A2V' || expanded)" class="d-inline-flex ml-3 mr-2" 
                     (clickOutside)="searchInput = (searchValue.length !== 0)">
                     <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
@@ -32,11 +32,14 @@
             </div>
         </div>
     </div>
-    <div *ngIf="formName && formBottom" class="row options-row m-0 d-flex">
+    <div *ngIf="globalFilter && formName && formBottom" class="row options-row m-0 d-flex">
         <div class="flex-grow-1">
             <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
                 [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>
+    </div>
+    <div *ngIf="cardData?.chart_meta?.message" class="row m-0 d-flex note-message">
+        <span class="t-12 mx-4 my-2 px-4 py-2 font-italic note dark rounded ts6">{{ cardData.chart_meta.message }}</span>
     </div>
     <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
         <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">

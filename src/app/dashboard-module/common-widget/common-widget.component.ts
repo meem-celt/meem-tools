@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { addDays, addYears, format, startOfToday, startOfYesterday } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 
@@ -71,7 +72,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       });
     }
     if (this.cardData.dimension) {
-      dimensions.push(this.cardData.dimension);
+      if (this.cardData.dimension.includes(',')) {
+        dimensions = [...this.cardData.dimension.replaceAll('.', '__').split(',')];
+      } else {
+        dimensions.push(this.cardData.dimension);
+      }
     }
     if (this.cardData.chart_meta?.calculatedMetrics) {
       this.params.report_parameters['calculated_metrics'] = this.cardData.chart_meta.calculatedMetrics;
@@ -107,7 +112,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         delete this.params.report_parameters['order_by'];
       }
     }
-    this.formName = this.cardData?.sub_filter;
+    this.formName = this.cardData?.sub_filter_form;
     this.formBottom = this.cardData.chart_meta?.formBottom;
     if (this.cardData.chart_meta?.excludedFilters) {
       this.excludedFilters = this.cardData.chart_meta.excludedFilters;
@@ -116,7 +121,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.globalFilterChanged && !(changes.globalFilterChanged.firstChange && this.formName)) {
-      if (this.globalFilter && this.globalFilter.hasOwnProperty('monthRange') || this.globalFilter.hasOwnProperty('yearRange')) {
+      if (this.globalFilter && (this.globalFilter.hasOwnProperty('MonthRange') || this.globalFilter.hasOwnProperty('YearRange'))) {
         this.setParams();
       }
       this.paramsChanged++;
@@ -126,16 +131,21 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   applyFilter(event: any) {
     this.subFilter = event;
     this.setParams();
+    this.paramsChanged++;
   }
 
   setParams() {
     this.filtersMixpanel = [];
+    let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : 'YearRange';
     if (this.cardData.chart_meta?.timeKey) {
-      this.params.report_parameters.date_range.start_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[0];
-      this.params.report_parameters.date_range.end_date = this.globalFilter[this.globalFilter['time']['label'] + 'Range'].split(',')[1];
-      this.filtersMixpanel.push({ 'Time': this.globalFilter['time']['label'] });
+      this.params.report_parameters.date_range.start_date = format(addYears(startOfToday(), -3), 'yyyy-MM-dd');
+      this.params.report_parameters.date_range.end_date = format(startOfToday(), 'yyyy-MM-dd');
+    } else {
+      this.params.report_parameters.date_range.start_date = this.globalFilter[timeLabel].split(',')[0];
+      this.params.report_parameters.date_range.end_date = this.globalFilter[timeLabel].split(',')[1];
+      this.filtersMixpanel.push({ 'Time': timeLabel });
       let rangeParam = {};
-      rangeParam[this.globalFilter['time']['label'] + 'Range'] = this.globalFilter[this.globalFilter['time']['label'] + 'Range'];
+      rangeParam[timeLabel] = this.globalFilter[timeLabel];
       this.filtersMixpanel.push(rangeParam);
     }
     this.params.report_parameters.dimension_filters = [];
@@ -146,8 +156,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       'filters': []
     };
     Object.keys(this.globalFilter).forEach(key => {
-      if (key != 'time' && key != (this.globalFilter['time']['label'] + 'Range')) {
-        if (!this.excludedFilters.includes(key) && this.globalFilter[key].length > 0) {
+      if (key != 'time' && key != (timeLabel)) {
+        if (!this.excludedFilters.includes(key) && this.globalFilter[key]?.length) {
           let dimensionParamValue = '';
           let values = [];
           this.globalFilter[key].forEach((value: any) => {
@@ -170,42 +180,43 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     });
     if (this.subFilter) {
       Object.keys(this.subFilter).forEach(key => {
-        if (key == 'time') {
-          let timeKey = this.cardData.chart_meta.timeKey;
-          let value = '';
-          switch(this.subFilter[key]) {
-            case 'Upcoming':
-
-              break;
-            case 'Tomorrow':
-
-              break;
-            case 'Today':
-
-              break;
-            case 'Last Week':
-
-              break;
+        if (key != 'CustomRange') {
+          if (key == 'time') {
+            let timeKey = this.cardData.chart_meta.timeKey;
+            let value = '';
+            switch(this.subFilter[key]['label']) {
+              case 'Tomorrow':
+                value = format(startOfYesterday(), 'yyyy-MM-dd');
+                value += ',' + value;
+                break;
+              case 'Today':
+                value = format(startOfToday(), 'yyyy-MM-dd');
+                value += ',' + value;
+                break;
+              case 'Next 7 days':
+                value = format(startOfToday(), 'yyyy-MM-dd');
+                value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
+                break;
+              case 'Custom':
+                value = this.subFilter['CustomRange'];
+                break;
+            }
+            if (value?.length) {
+              dimension_filter.filters.push({
+                'field': timeKey + '__range',
+                'include': true,
+                'operator_string': '=',
+                'value': value.split(',')
+              });
+            }
+          } else {
+            dimension_filter.filters.push({
+              'field': key,
+              'include': true,
+              'operator_string': '=',
+              'value': this.subFilter[key]
+            });
           }
-          dimension_filter.filters.push({
-            'field': timeKey,
-            'include': true,
-            'operator_string': 'gte',
-            'value': value.split(',')[0]
-          });
-          dimension_filter.filters.push({
-            'field': timeKey,
-            'include': true,
-            'operator_string': 'lte',
-            'value': value.split(',')[1]
-          });
-        } else {
-          dimension_filter.filters.push({
-            'field': key,
-            'include': true,
-            'operator_string': '=',
-            'value': this.subFilter[key]
-          });
         }
         let dimensionKey = key.split('__');
         let dimensionParam = {};
@@ -225,10 +236,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       });
     } else if (!this.cardData.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
       Object.assign(this.params.report_parameters, {
-        'time_dimension': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year'),
+        'time_dimension': (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : 'year'),
         'order_by': [
           {
-            'field_name': ((this.globalFilter['time']['label']) == 'Month' ? 'monthly' : 'year')
+            'field_name': (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : 'year')
           }
         ]
       });

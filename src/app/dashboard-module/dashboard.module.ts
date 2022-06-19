@@ -7,6 +7,7 @@ import { DashboardComponent } from './dashboard.component';
 import { CommonWidgetComponent } from './common-widget/common-widget.component';
 import { CustomChartComponent } from './common-widget/custom-chart/custom-chart.component';
 import { TableChartComponent } from './common-widget/table-chart/table-chart.component';
+import { ChartCellComponent } from './common-widget/table-chart/chart-cell/chart-cell.component';
 import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
 import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
 import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
@@ -41,6 +42,7 @@ import { RevenueDailyComponent } from './revenue-daily/revenue-daily.component';
 import { RevenueLineDailyComponent } from './revenue-daily/revenue-line-daily/revenue-line-daily.component';
 import { RevenueBarDailyComponent } from './revenue-daily/revenue-bar-daily/revenue-bar-daily.component';
 import { NgxEchartsModule } from 'ngx-echarts';
+import { SearchTableChartPipe } from '../_pipes/search-table-chart.pipe';
 
 @NgModule({
   declarations: [
@@ -72,9 +74,11 @@ import { NgxEchartsModule } from 'ngx-echarts';
     CommonWidgetComponent,
     CustomChartComponent,
     TableChartComponent,
+    ChartCellComponent,
     DonutPieChartComponent,
     LineBarChartComponent,
-    ScorecardChartComponent
+    ScorecardChartComponent,
+    SearchTableChartPipe
   ],
   imports: [
     SharedModuleModule,
@@ -93,6 +97,6 @@ import { NgxEchartsModule } from 'ngx-echarts';
     FormsModule,
     ReactiveFormsModule,
     DashboardDropdownComponent
-  ]
+  ],
 })
 export class DashboardModule { }

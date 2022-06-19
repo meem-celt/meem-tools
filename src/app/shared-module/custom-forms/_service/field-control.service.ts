@@ -463,9 +463,9 @@ export class FieldControlService {
     });
   }
 
-  setDisabledOnUpdate(formFields, flag) {
+  setDisabledOnUpdate(formFields, flag, permission) {
     formFields.forEach(field => {
-      if (flag && field.isDisabledOnUpdate) {
+      if (permission == 'view' || (flag && field.isDisabledOnUpdate)) {
         field['disabled'] = true;
       }
     });
@@ -517,6 +517,11 @@ export class FieldControlService {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
+        case (InputFieldConfig.singleDatePicker):
+          if (field['key'] && formValue && formValue[field['key']]) {
+            values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          }
+          break;
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
         case (InputFieldConfig.datepickerRangeWithTimepicker):
@@ -606,7 +611,7 @@ export class FieldControlService {
     formFields.forEach((field) => {
       switch (field['controlType']) {
         case (InputFieldConfig.typeheadDropdown):
-            if ('customFieldForPost' in field['metaData'] && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
+            if (field['metaData'].hasOwnProperty('customFieldForPost') && formValue[field['key']] && formValue[field['key']].hasOwnProperty(field['metaData']['customFieldForPost'])) {
               values[field['key']] = formValue[field['key']][field['metaData']['customFieldForPost']]
             } else if (formValue[field['key']] && formValue[field['key']].hasOwnProperty("id")) {
               values[field['key']] = formValue[field['key']]['id'];

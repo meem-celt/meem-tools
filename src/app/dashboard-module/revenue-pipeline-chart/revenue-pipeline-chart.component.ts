@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
@@ -11,8 +11,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-revenue-pipeline-chart',
   templateUrl: './revenue-pipeline-chart.component.html',
   styleUrls: ['./revenue-pipeline-chart.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenuePipelineChartComponent {
   initialLoad: boolean = false;

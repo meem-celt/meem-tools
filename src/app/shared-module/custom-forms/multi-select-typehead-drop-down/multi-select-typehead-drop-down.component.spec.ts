@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { MultiSelectTypeheadDropDownComponent } from './multi-select-typehead-drop-down.component';
 
@@ -6,7 +6,7 @@ describe('MultiSelectTypeheadDropDownComponent', () => {
   let component: MultiSelectTypeheadDropDownComponent;
   let fixture: ComponentFixture<MultiSelectTypeheadDropDownComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ MultiSelectTypeheadDropDownComponent ]
     })

@@ -2,11 +2,10 @@ import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorR
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
-import { addDays, toDate } from 'date-fns';
+import { addDays, toDate, format, subDays } from 'date-fns/esm';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -15,23 +14,21 @@ import { addDays, toDate } from 'date-fns';
 })
 
 export class DateRangePickerComponent implements AfterViewInit {
-  @Output() public isOpened = new EventEmitter<boolean>(false);
+  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
+  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
+  @Output() isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
-
-  @ViewChild('datePickerRange') datePickerRangeRef: ElementRef;
-  @ViewChild('dp') datepicker: BsDaterangepickerDirective;
-
+  @Input() darkTheme = false;
+  @Input() horizontalOrientation = false;
   today = new Date();
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
   appendTime = null;
   maxDate = null;
   minDate = null;
-
   bsConfig: Partial<BsDatepickerConfig>;
-
   disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
@@ -57,6 +54,8 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (!event) {
       this.datepickerOpen = true;
       this.isOpened.next(this.datepickerOpen);
+    } else {
+      this.form.controls[this.fields.key].markAsTouched();
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
@@ -93,6 +92,15 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
     if (this.fields["metaData"]["showPreviousMonth"]) {
       this.bsConfig.showPreviousMonth = true;
+    }
+    if (this.fields.metaData.defaultValue) {
+      if (this.fields.metaData.defaultValue === 'Today') {
+        this.preselect = [new Date(), new Date()];
+      }
+      const startDay = format(new Date(this.preselect[0]), "dd MMM") + '\'' + format(new Date(this.preselect[0]), "yy");
+      const endDay = format(new Date(this.preselect[1]), "dd MMM") + '\'' + format(new Date(this.preselect[1]), "yy");
+      this.datePickerRangeRef.nativeElement.value = `${startDay} - ${endDay}`;
+      this.onValueChange(this.preselect);
     }
   }
 
