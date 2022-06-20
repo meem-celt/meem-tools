@@ -73,20 +73,22 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     this.metricKeys = this.cardData.metrics.map((metric: any) => metric.key + '__sum');
-    let metricKey = this.metricKeys[0];
     if (this.cardData.chart_meta?.calculatedMetrics && Object.keys(this.cardData.chart_meta.calculatedMetrics).length) {
-      this.metricKeys.push(Object.keys(this.cardData.chart_meta.calculatedMetrics)[0]);
+      this.metricKeys.unshift(Object.keys(this.cardData.chart_meta.calculatedMetrics)[0]);
     }
+    let metricKey = this.metricKeys[0];
+    console.log(this.metricKeys);
+    console.log(metricKey);
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result && result[0]) {
         result = result[0];
         currentYearValue = (result[metricKey] ? result[metricKey] : 0);
+        this.mainValue = currentYearValue;
         if (this.subText?.key) {
           let value = NumberFormat.nFormatter(result[this.subText.key], 2, this.currencyFormat);
           this.subValue = value['value'] + ' ' + value['symbol'];
           this.showSubValue = true;
         }
-        this.mainValue = currentYearValue;
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);

@@ -1,7 +1,7 @@
 <div class="loadingAnim dashboard-chart-wrapper d-flex h-100" *ngIf="resultArrived && !resultEmpty">
     <div class="row m-0 w-100" [ngClass]="cardData.card_type_name == 'A2V' ? 'd-flex flex-column justify-content-around' : ''">
         <div class="px-0" [ngClass]="cardData.card_type_name == 'A2V' ? 'w-100' : 'col-6'">
-            <div echarts [options]="chartOption" [style.height.px]="cardData.height * (this.type == 'Donut' ? 60 : 55)"></div>
+            <div echarts [options]="chartOption" [style.height.px]="cardData.height * ((type == 'Donut' ? 60 : 55) - (cardData.card_type_name == 'A2V' ? 10 : 0))"></div>
             <div class="m-0 d-flex justify-content-center" *ngIf="type == 'Pie' && showTotal">
                 <div class="m-0 l-color pt-1" [ngClass]="cardData.card_type_name == 'A2V' ? 't-20' : 't-14'">
                     Total: 
@@ -11,24 +11,22 @@
                 </div>
             </div>
         </div>
-        <div class="px-0 py-0 d-flex justify-content-around" [ngClass]="cardData.card_type_name == 'A2V' ? 'pb-2' : 'flex-column col-6'">
-            <ng-container *ngFor="let value of values | keyvalue; let i = index">
-                <div class="m-0 d-flex flex-column flex-basis-0 flex-grow-1" 
-                    [ngClass]="cardData.card_type_name == 'A2V' ? '' : ((i != 0 ? 'pt-2 ' : '') + 'justify-content-center')">
-                    <div class="m-0 t-14 w-color">
-                        <span class="ml-3" tooltip="{{ value.value | formatNumberCommas : {'type':'number'} }}" 
-                            placement="top">{{ formatValue(value.value) + ' ' + percentage(value.value) }}</span>
+        <div class="px-0 py-0 d-flex flex-wrap justify-content-around" [ngClass]="cardData.card_type_name == 'A2V' ? 'pb-2' : 'flex-column col-6'">
+            <div *ngFor="let value of values | keyvalue; let i = index" class="d-flex flex-column flex-basis-0 flex-grow-1" 
+                [ngClass]="cardData.card_type_name == 'A2V' ? 'm-2' : ((i != 0 ? 'pt-2 ' : '') + 'm-0 justify-content-center')">
+                <div class="m-0 t-14 w-color">
+                    <span class="ml-3" tooltip="{{ value.value | formatNumberCommas : {'type':'number'} }}" 
+                        placement="top">{{ formatValue(value.value) + ' ' + percentage(value.value) }}</span>
+                </div>
+                <div class="d-flex align-items-center">
+                    <div>
+                        <span class="oval mr-2" [style.backgroundColor]="colors[i]"></span>
                     </div>
-                    <div class="d-flex align-items-center">
-                        <div>
-                            <span class="oval mr-2" [style.backgroundColor]="colors[i]"></span>
-                        </div>
-                        <div class="sub-text l-color text-uppercase">
-                            {{ value.key }}
-                        </div>
+                    <div class="sub-text l-color text-uppercase">
+                        {{ value.key }}
                     </div>
                 </div>
-            </ng-container>
+            </div>
         </div>
     </div>
 </div>
