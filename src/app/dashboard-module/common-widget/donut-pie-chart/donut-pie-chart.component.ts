@@ -152,18 +152,34 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
       if (this.dimensionGraph) {
         result = result.filter((row: any) => row[this.cardData.dimension] !== null);
       }
-      if (result.length > 0) {
+      if (result.length) {
         let allArray = [];
         if (this.dimensionGraph) {
+          let dimensions = this.cardData.chart_meta?.dimensions;
           result.forEach((row: any) => {
-            if (!this.cardData.chart_meta?.dimensions || this.cardData.chart_meta?.dimensions.includes(row[this.cardData.dimension])) {
+            if (!dimensions?.length || dimensions.map((el: any) => el.key).includes(row[this.cardData.dimension])) {
+              let name = row[this.cardData.dimension];
+              if (dimensions) {
+                let index = dimensions.findIndex((dimension: any) => dimension.key == name);
+                if (dimensions[index]?.name) {
+                  name = dimensions[index].name;
+                }
+                dimensions.splice(index, 1);
+              }
               let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
-              this.chartOption.series[0].data.push({ 'name': row[this.cardData.dimension], 'value': value });
-              this.values[row[this.cardData.dimension]] = value;
+              this.chartOption.series[0].data.push({ 'name': name, 'value': value });
+              this.values[name] = value;
               allArray.push(value);
               this.total += value;
             }
           });
+          if (dimensions && dimensions.length !== this.chartOption.series[0].data.length) {
+            dimensions.forEach((dimension: any) => {
+              let name = dimension?.name ? dimension.name : dimension.key;
+              this.chartOption.series[0].data.push({ 'name': name, 'value': 0 });
+              this.values[name] = 0;
+            });
+          }
         } else {
           result = result[0];
           this.cardData.metrics.forEach((element: any) => {

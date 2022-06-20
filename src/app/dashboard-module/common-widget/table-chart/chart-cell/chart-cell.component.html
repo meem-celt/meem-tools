@@ -11,7 +11,7 @@
             <span *ngIf="jsonParse(config.value)['lookUpColumn']['columnValues'][0]?.icon" [innerHTML]="jsonParse(config.value)['lookUpColumn']['columnValues'][0].icon | iconHtml : 'ic-12 pr-1'"></span>
             <span [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][0]?.icon ? 'w-90' : 'w-100'" class="text-nowrap d-inline-block" appEllipses>{{ row[jsonParse(config.value)['lookUpColumn']['columnValues'][0].key] }}</span>
         </div>
-        <div class="d-flex w-100" [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][1]?.class">
+        <div class="d-flex w-100 pt-1" [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][1]?.class">
             <span *ngIf="jsonParse(config.value)['lookUpColumn']['columnValues'][1]?.icon" [innerHTML]="jsonParse(config.value)['lookUpColumn']['columnValues'][1].icon | iconHtml : 'ic-12 pr-1'"></span>
             <span [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][1]?.icon ? 'w-90' : 'w-100'" class="text-nowrap d-inline-block" appEllipses>{{ row[jsonParse(config.value)['lookUpColumn']['columnValues'][1].key] }}</span>
         </div>

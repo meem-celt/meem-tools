@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { BsDropdownDirective } from 'ngx-bootstrap/dropdown';
 import { Subscription } from 'rxjs';
 
@@ -16,6 +16,8 @@ export class RightClickDropdownComponent implements OnChanges {
   left: number;
   top: number;
   rightClickSubscription: Subscription;
+
+  constructor(private cdr: ChangeDetectorRef) { }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.rightClickData.currentValue) {
@@ -39,7 +41,7 @@ export class RightClickDropdownComponent implements OnChanges {
     this.data = data['data'];
     data['event'].preventDefault()
     this.options = data['dropdownOptions'];
-    this.processData()
+    this.processData();
     this.getXYCordinates(data);
     this.dropdown.show();
   }
@@ -62,6 +64,7 @@ export class RightClickDropdownComponent implements OnChanges {
     }
 
     this.options = sortedOption;
+    this.cdr.detectChanges();
   }
 
   getXYCordinates(data: any){
