@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
@@ -11,7 +11,7 @@ import { Subscription } from 'rxjs';
   selector: 'dashboard-scorecard-chart',
   templateUrl: './scorecard-chart.component.html'
 })
-export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
+export class ScorecardChartComponent implements OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -23,7 +23,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
-  mainValue: string;
+  mainValue: number;
   subValue: number | string;
   showSubValue: boolean;
   dataSubscription: Subscription;
@@ -86,8 +86,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
           this.subValue = value['value'] + ' ' + value['symbol'];
           this.showSubValue = true;
         }
-        let value = NumberFormat.nFormatter(currentYearValue, 2, this.currencyFormat);
-        this.mainValue = value['value'] + ' ' + value['symbol'];
+        this.mainValue = currentYearValue;
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);
