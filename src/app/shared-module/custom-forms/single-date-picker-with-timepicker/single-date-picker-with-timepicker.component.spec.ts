@@ -1,20 +1,20 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
-import { SingleDatePickerComponent } from './single-date-picker-with-timepicker.component';
+import { SingleDatePickerWithTimePickerComponent } from './single-date-picker-with-timepicker.component';
 
-describe('SingleDatePickerComponent', () => {
-  let component: SingleDatePickerComponent;
-  let fixture: ComponentFixture<SingleDatePickerComponent>;
+describe('SingleDatePickerWithTimePickerComponent', () => {
+  let component: SingleDatePickerWithTimePickerComponent;
+  let fixture: ComponentFixture<SingleDatePickerWithTimePickerComponent>;
 
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      declarations: [ SingleDatePickerComponent ]
+      declarations: [ SingleDatePickerWithTimePickerComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(SingleDatePickerComponent);
+    fixture = TestBed.createComponent(SingleDatePickerWithTimePickerComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
