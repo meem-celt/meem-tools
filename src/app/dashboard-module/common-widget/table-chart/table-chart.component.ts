@@ -98,6 +98,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber);
       this.rowAction = this.datatableConfig?.rowAction;
       this.searchFields = this.datatableConfig?.meta?.searchFields;
+      this.getColumnsLength();
       this.cdr.detectChanges();
     });
   }
