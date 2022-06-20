@@ -21,6 +21,7 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
+  decimalsFormat: number;
   dataSubscription: Subscription;
   metricKeys: string[];
   values: any[];
@@ -40,6 +41,7 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
     this.colors = [...this.cardData.colors];
   }

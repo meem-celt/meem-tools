@@ -23,8 +23,9 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
+  decimalsFormat: number;
   mainValue: number;
-  subValue: number | string;
+  subValue: number;
   showSubValue: boolean;
   dataSubscription: Subscription;
   dataSubscription2: Subscription;
@@ -44,6 +45,7 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
     if (this.cardData.chart_meta?.isPercentage) {
       this.isPercentage = true;
@@ -83,8 +85,7 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
         currentYearValue = (result[metricKey] ? result[metricKey] : 0);
         this.mainValue = currentYearValue;
         if (this.subText?.key) {
-          let value = NumberFormat.nFormatter(result[this.subText.key], 2, this.currencyFormat);
-          this.subValue = value['value'] + ' ' + value['symbol'];
+          this.subValue = result[this.subText.key];
           this.showSubValue = true;
         }
         this.resultsArrived(false);

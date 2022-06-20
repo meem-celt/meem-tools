@@ -10,7 +10,7 @@
   <div class="d-flex flex-column">
     <div *ngFor="let value of values; let i = index" class="d-flex justify-content-between t-12 bottom-divider p-2">
       <span [style.color]="colors[i]">{{ value.name }}</span>
-      <span class="pww-color" tooltip="{{ value.value ? (value.value | formatNumberCommas : { 'type': 'number' }) : '' }}">{{ value.value ? (value.value | numberFormat) : 0 }}</span>
+      <span class="pww-color" tooltip="{{ value.value ? (value.value | formatNumberCommas : { 'type': 'number' }) : '' }}">{{ value.value ? (value.value | numberFormat: decimalsFormat : currencyFormat) : 0 }}</span>
     </div>
   </div>
 </div>

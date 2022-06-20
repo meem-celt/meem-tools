@@ -285,22 +285,15 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   switchChart(chartName: string) {
-    this.service.getBaseURL('cosmetix/card/?depth=1&name=' + chartName).subscribe(result => {
+    this.service.getBaseURL('cosmetix/card/?name=' + chartName).subscribe(result => {
       if (result?.results?.length) {
         this.initialLoad = false;
         this.resultArrived = false;
         this.resultEmpty = false;
+        this.formLoaded = false;
         let cardData = result.results[0];
         cardData['height'] = this.cardData.height;
         cardData['width'] = this.cardData.width;
-        cardData['chart_type_name'] = cardData['chart_type']['name'];
-        delete cardData['chart_type'];
-        cardData['card_type_name'] = cardData['card_type']['name'];
-        delete cardData['card_type'];
-        if (cardData?.sub_filter?.form) {
-          cardData['sub_filter_form'] = cardData['sub_filter']['form'].join(',');
-          delete cardData['sub_filter'];
-        }
         this.cardData = cardData;
         this.setInitialValues();
         if (!cardData?.sub_filter_form) {
