@@ -19,6 +19,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   initialLoad = false;
   resultArrived = false;
   resultEmpty = false;
+  formLoaded = false;
   height = 196;
   chartType: string;
   colors = [];
@@ -129,7 +130,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes.globalFilterChanged && !(changes.globalFilterChanged.firstChange && this.formName)) {
+    if (changes.globalFilterChanged && (!this.formName || this.formLoaded)) {
       if (this.globalFilter && (this.globalFilter.hasOwnProperty('MonthRange') || this.globalFilter.hasOwnProperty('YearRange'))) {
         this.setParams();
       }
@@ -138,6 +139,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   applyFilter(event: any) {
+    this.formLoaded = true;
     this.subFilter = event;
     this.setParams();
     this.paramsChanged++;
@@ -263,8 +265,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   expand() {
-    this.searchValue = '';
-    this.searchInput = false;
     this.expandEmit.emit(true);
     if (this.expanded) {
       this.height = (this.cardData.height * 108) - 20;

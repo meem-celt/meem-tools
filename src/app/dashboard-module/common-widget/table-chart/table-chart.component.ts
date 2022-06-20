@@ -86,17 +86,15 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     if (changes.download && !changes.download.firstChange) {
       this.downloadFile();
     }
-    if (changes.searchValue && !changes.searchValue.firstChange && changes.searchValue.previousValue != changes.searchValue.currentValue && !changes.expanded) {
+    if (changes.searchValue) {
       this.searchValue = changes.searchValue.currentValue;
-      this.tableValue = [];
-      this.getData(true);
     }
   }
 
   ngOnInit(): void {
     this.apiService.getDataTableConfigurations(this.cardData.chart_meta.datatable).subscribe(result => {
       this.datatableConfig = result.results[0];
-      this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber);
+      this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
       this.rowAction = this.datatableConfig?.rowAction;
       this.searchFields = this.datatableConfig?.meta?.searchFields;
       this.getColumnsLength();
@@ -138,7 +136,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).subscribe(result => {
-      this.tableValue = [...this.tableValue, ...result];
+      this.tableValue = [...result];
       let dimension = this.cardData.dimension.replaceAll('.', '__');
       dimension = dimension.includes(',') ? dimension.split(',')[0] : dimension;
       let nullValue = this.tableValue.findIndex((el: any) => el[dimension] == null);
@@ -157,8 +155,24 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
           this.tableValue.splice(nullValue, 1);
         }
       }
-      if (this.tableValue.length > 0 || search) {
-        this.resultsArrived(false, search);
+      if (this.cardData.chart_meta?.filterResult) {
+        this.tableValue.forEach((row: any) => {
+          for (let i = 0; i < this.cardData.chart_meta.filterResult.length; i++) {
+            let filterResult = this.cardData.chart_meta.filterResult[i];
+            if (row[filterResult.labelKey.key] && row[filterResult.valueKey]) {
+              let labelKey = filterResult.labelKey.values.find((value: any) => row[filterResult.labelKey.key].toLowerCase().includes(value.key));
+              if (labelKey) {
+                row[labelKey.name] = row[filterResult.valueKey];
+              }
+            }
+            delete row[filterResult.labelKey.key];
+            delete row[filterResult.valueKey];
+          }
+        });
+        this.tableValue = this.clubArray(this.tableValue);
+      }
+      if (this.tableValue.length > 0) {
+        this.resultsArrived(false);
       } else {
         this.resultsArrived(true);
       }
@@ -167,13 +181,24 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     });
   }
 
-  resultsArrived(empty: boolean, search = false) {
-    if (this.newLoad || search) {
-      this.resultArrived = true;
-      this.resultsArrivedEvent.emit(true);
-    }
+  clubArray(arr: Array<any>) {
+    let idField = this.rowAction.id_selector;
+    return arr.reduce((acc, val, ind) => {
+      const index = acc.findIndex(el => el[idField] === val[idField]);
+      if (index !== -1) {
+        acc[index] = { ...acc[index], ...val };
+      } else {
+        acc.push(val);
+      };
+      return acc;
+    }, []);
+  };
+
+  resultsArrived(empty: boolean) {
     if (this.newLoad) {
       this.newLoad = false;
+      this.resultArrived = true;
+      this.resultsArrivedEvent.emit(true);
       this.resultEmpty = empty;
       this.emptyEvent.emit(empty);
       this.loadedEvent.emit(true);

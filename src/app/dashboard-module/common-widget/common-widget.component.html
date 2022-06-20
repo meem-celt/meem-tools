@@ -9,7 +9,7 @@
                 [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>
         <div class="d-flex align-items-center">
-            <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="px-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
+            <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">
                 <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
                     <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
                     <span class="t-10 cg-color">{{ metric.name }}</span>
@@ -46,7 +46,7 @@
     <div *ngIf="cardData?.chart_meta?.message" class="row m-0 d-flex note-message">
         <span class="t-12 mx-4 my-2 px-4 py-2 font-italic note dark rounded ts6">{{ cardData.chart_meta.message }}</span>
     </div>
-    <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="px-2 py-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
+    <div *ngIf="chartMetrics.length > 0 && legend === 'bottom'" class="p-2 mx-3 mt-3 series-indicators d-flex background-midnight-express-color">
         <div *ngFor="let metric of chartMetrics; let i = index" class="mx-2 d-flex align-items-center">
             <span class="squircle mr-1" [style]="'background-color: ' + colors[i] + ';'"></span>
             <span class="t-10 cg-color">{{ metric.name }}</span>
