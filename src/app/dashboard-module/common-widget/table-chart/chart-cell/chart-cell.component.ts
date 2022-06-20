@@ -27,6 +27,6 @@ export class ChartCellComponent {
   }
 
   iconName() {
-    return JSON.parse(this.config.value)?.eval ? eval(JSON.parse(this.config.value).eval) : this.row[this.config.dataKey];
+    return ((this.config?.value && JSON.parse(this.config.value)?.eval) ? eval(JSON.parse(this.config.value).eval) : this.row[this.config.dataKey]);
   }
 }
