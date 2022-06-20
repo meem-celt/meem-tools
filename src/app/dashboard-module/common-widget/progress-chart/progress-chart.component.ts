@@ -1,16 +1,13 @@
-import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
-import { Utility } from 'src/app/_helper/utils';
-import { toDate, addYears, differenceInMonths } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'dashboard-progress-chart',
   templateUrl: './progress-chart.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./progress-chart.component.scss']
 })
 export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
@@ -29,6 +26,7 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
   values: any[];
   maxValue: number;
   barKey: string;
+  colors: string[];
 
   // Mixpanel
   startTime: number;
@@ -43,9 +41,7 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
     });
-    if (this.cardData?.chart_meta?.barKey) {
-      this.barKey = this.cardData.chart_meta.barKey;
-    }
+    this.colors = [...this.cardData.colors];
   }
 
   ngOnChanges(changes: SimpleChanges): void {

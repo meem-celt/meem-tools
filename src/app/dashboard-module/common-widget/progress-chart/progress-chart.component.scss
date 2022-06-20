@@ -1,0 +1,38 @@
+@import 'voiro-color';
+
+.progress_chart_wrapper {
+    margin: 16px;
+    height: 16px;
+    display: block;
+    position: relative;
+    background-color: $valhalla;
+
+    .bar {
+        position: absolute;
+        height: 100%;
+        left: 0;
+        border-radius: 1px;
+    }
+
+    .subbar {
+        position: absolute;
+        height: 100%;
+        border-radius: 1px;
+        border-left: 1px solid $navbar_bg;
+        border-right: 1px solid $navbar_bg;
+        width: 4px;
+    }
+
+    .arrow {
+        position: absolute;
+        top: -5px;
+        width: 0;
+        height: 0;
+        border-left: 3px solid transparent;
+        border-right: 3px solid transparent;
+    }
+}
+
+.d-flex.justify-content-between {
+    border-bottom: 1px solid $dashboard-row-border;
+}

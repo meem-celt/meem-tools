@@ -1,15 +1,18 @@
-<div class="loadingAnim d-flex flex-column h-100" *ngIf="resultArrived && !resultEmpty">
-    <div *ngIf="barData && !resultEmpty && resultArrived" class="loadingAnim progress_chart_wrapper">
-        <ng-container *ngFor="let value of values; let i = index">
-            <div [style.width.%]="barData.target" [style.zIndex]="10 + i"></div>
-        </ng-container>
-        <div class="arrow-target" #targetArrow></div>
-        <div *ngIf="barData.target != barData.booked" class="booked" [style.width.%]="barData.booked" style="z-index: 10;"
-          #booked>
-        </div>
-        <div *ngIf="barData.target == barData.booked" class="target-delivered" [style.width.%]="barData.booked"
-          style="z-index: 10;" #booked></div>
-        <div class="arrow-booked" #bookedArrow></div>
-        <div class="delivered" [style.width.%]="barData.delivered"></div>
-      </div>
+<div class="d-flex flex-column h-100" *ngIf="resultArrived && !resultEmpty">
+  <div class="progress_chart_wrapper">
+    <ng-container *ngFor="let value of values; let i = index">
+      <div *ngIf="i == 0" class="bar" [style.width.%]="value.value ? ((value.value / maxValue) * 100) : 0"
+        [style.backgroundColor]="colors[i]"></div>
+      <div *ngIf="i != 0" class="subbar" [style.left.%]="value.value ? ((value.value / maxValue) * 100) : 0"
+        [style.backgroundColor]="colors[i]"></div>
+      <div *ngIf="i != 0" class="arrow" [style.left]="'calc(' + (value.value ? ((value.value / maxValue) * 100) : 0) + '% + 2px)'"
+        [style]="'border-bottom: 3px solid ' + colors[i]"></div>
+    </ng-container>
+  </div>
+  <div class="d-flex flex-column">
+    <div *ngFor="let value of values; let i = index" class="d-flex justify-content-between t-12 mx-3 py-3">
+      <span [style.color]="colors[i]">{{ value.name }}</span>
+      <span>{{ value.value ? (value.value | numberFormat) : 0 }}</span>
+    </div>
+  </div>
 </div>
