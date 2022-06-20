@@ -52,7 +52,6 @@ export class DataShareService {
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
-    private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
@@ -493,14 +492,6 @@ export class DataShareService {
 
     setCommonMetaReload(state) {
         this.commonMetaReload.next(state);
-    }
-    
-    setRightClickDropdown(state) {
-        this.rightClickDropdown.next(state);
-    }
-
-    getRightClickDropdown() {
-        return this.rightClickDropdown.asObservable();
     }
 
     setHistoryPaneDetails(state) {

@@ -23,4 +23,4 @@
     </div>
 </div>
 
-<right-click-dropdown (selectedOption)="handleRightClickSelection($event)"></right-click-dropdown>
+<right-click-dropdown [rightClickData]="rightClickData" (selectedOption)="handleRightClickSelection($event)"></right-click-dropdown>

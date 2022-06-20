@@ -43,6 +43,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   rowAction: any;
   searchFields: string[];
   columnsLength: number;
+  rightClickData: any;
 
   // Mixpanel
   startTime: number;
@@ -98,6 +99,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber);
       this.rowAction = this.datatableConfig?.rowAction;
       this.searchFields = this.datatableConfig?.meta?.searchFields;
+      this.getColumnsLength();
       this.cdr.detectChanges();
     });
   }
@@ -268,7 +270,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         'event': event,
         'dropdownOptions': this.datatableConfig?.rightClickDropdownOptions,
       };
-      this.dataShare.setRightClickDropdown(rightClickData);
+      this.rightClickData = rightClickData;
     }
   }
 

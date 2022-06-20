@@ -31,7 +31,7 @@ export class IconHtmlPipe implements PipeTransform {
 
       case "goal":
         html = `
-        <span class="icon2-goals ic-16 ${customClasses ? customClasses : ''}"></span>
+        <span class="icon2-goals ${customClasses ? customClasses : ''}"></span>
         `
         break;
 

@@ -9,8 +9,8 @@
     <div *ngSwitchCase="'rawTextMultivalues'" class="d-flex flex-column">
         <ng-container *ngFor="let column of jsonParse(config.value)['lookUpColumn']['columnValues']">
             <div *ngIf="column.type == 'rawText'" class="d-flex w-100" [ngClass]="column?.class">
-                <span *ngIf="column?.icon" [innerHTML]="column.icon | iconHtml : 'ic-12 pr-2'"></span>
-                <span class="text-nowrap d-inline-block flex-grow-1" appEllipses>{{ row[column.key] }}</span>
+                <span *ngIf="column?.icon" [innerHTML]="column.icon | iconHtml : 'ic-12 pr-1'"></span>
+                <span [ngClass]="column?.icon ? 'w-90' : 'w-100'" class="text-nowrap d-inline-block" appEllipses>{{ row[column.key] }}</span>
             </div>
         </ng-container>
     </div>
