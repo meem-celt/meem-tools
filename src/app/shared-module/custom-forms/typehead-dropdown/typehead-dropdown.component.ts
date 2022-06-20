@@ -710,7 +710,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.options = [];
       }
 
-      if (this.fields?.metaData?.appendData) {
+      if (this.fields?.metaData?.appendField) {
         if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
           result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
         }
