@@ -29,7 +29,7 @@
                 </span>
                 <span class="icon2-download ic-16 l-color ml-3 mr-2 cursor" (click)="download = download + 1"></span>
                 <div *ngIf="chartSwitch?.length" class="date-toggler row ml-3 mr-2">
-                    <a *ngFor="let chart of chartSwitch" [ngClass]="chart.active" class="option t-10" (click)="switch(chart.name)">
+                    <a *ngFor="let chart of chartSwitch" [ngClass]="chart.active" class="option t-10" (click)="switchChart(chart.name)">
                         <span [ngClass]="chart.icon" class="ic-12"></span>
                     </a>
                 </div>
@@ -77,6 +77,10 @@
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue"></dashboard-table-chart>
+        <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" 
+            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
+            (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
+            [filtersMixpanel]="filtersMixpanel"></dashboard-progress-chart>
         <dashboard-custom-chart *ngSwitchCase="chartType == 'Custom'" [cardData]="cardData" 
             (expandEmit)="expand()"></dashboard-custom-chart>
     </div>

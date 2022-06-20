@@ -63,10 +63,14 @@ export class ProgressChartComponent implements OnInit, OnChanges, OnDestroy {
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
       if (result?.length) {
         result = result[0];
+        this.values = [];
         this.cardData.metrics.forEach((metric: any) => {
           this.values.push({ key: metric.key, name: metric.name, value: (result[metric.key + '__sum'] ? result[metric.key + '__sum'] : 0) });
         });
         this.maxValue = Math.max(...this.values.map(value => value.value));
+        this.values.forEach((value: any) => {
+          value['width'] = value.value ? ((value.value / this.maxValue) * 100) : 0;
+        });
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);

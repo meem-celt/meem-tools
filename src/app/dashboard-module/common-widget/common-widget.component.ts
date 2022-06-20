@@ -284,7 +284,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.searchSubject.next(event);
   }
 
-  switch(chartName: string) {
+  switchChart(chartName: string) {
     this.service.getBaseURL('cosmetix/card/?depth=1&name=' + chartName).subscribe(result => {
       if (result?.results?.length) {
         this.initialLoad = false;
