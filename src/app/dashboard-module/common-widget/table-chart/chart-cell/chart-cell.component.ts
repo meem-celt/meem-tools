@@ -1,13 +1,25 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, OnInit } from '@angular/core';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'dashboard-chart-cell',
   templateUrl: './chart-cell.component.html',
   styleUrls: ['./chart-cell.component.scss']
 })
-export class ChartCellComponent {
+export class ChartCellComponent implements OnInit {
   @Input() row: Array<any>;
   @Input() config: any;
+  currencyFormat: string;
+  decimalsFormat: number;
+
+  constructor(private preference: PrefrencesService) { }
+
+  ngOnInit(): void {
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+    });
+  }
 
   progressBarPercentage() {
     let backgroundValue = this.row[JSON.parse(this.config.value)['backgroundKey']];

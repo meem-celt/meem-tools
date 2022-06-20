@@ -11,6 +11,7 @@ import { ChartCellComponent } from './common-widget/table-chart/chart-cell/chart
 import { DonutPieChartComponent } from './common-widget/donut-pie-chart/donut-pie-chart.component';
 import { LineBarChartComponent } from './common-widget/line-bar-chart/line-bar-chart.component';
 import { ScorecardChartComponent } from './common-widget/scorecard-chart/scorecard-chart.component';
+import { ProgressChartComponent } from './common-widget/progress-chart/progress-chart.component'
 import { MultiSelectCheckboxDropdownSmallComponent } from './multi-select-checkbox-dropdown-small/multi-select-checkbox-dropdown-small.component';
 import { RevenueChartComponent } from './revenue-chart/revenue-chart.component';
 import { NumberWidgetComponent } from './number-widget/number-widget.component';
@@ -78,6 +79,7 @@ import { SearchTableChartPipe } from 'src/app/_pipes/search-table-chart.pipe';
     DonutPieChartComponent,
     LineBarChartComponent,
     ScorecardChartComponent,
+    ProgressChartComponent,
     SearchTableChartPipe
   ],
   imports: [
