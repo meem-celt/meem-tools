@@ -8,6 +8,10 @@
     width: 320px;
     min-height: 90px;
     box-shadow: 0px 2px 4px rgba(40, 41, 61, 0.02), 0px 8px 16px rgba(96, 97, 112, 0.08);
+
+    .heading {
+        color: $wizard-summary-pane-bg-color;
+    }
 }
 
 .oval {

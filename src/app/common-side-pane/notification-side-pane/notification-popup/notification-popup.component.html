@@ -1,36 +1,39 @@
 <div class="d-flex container-fluid" #target *ngFor="let notification of notificationArr;let i=index;let last=last">
-    <div class="d-flex flex-row bw-color notification-main rounded p-3 mr-2" *ngIf="notification?.push_notification"
+    <div class="d-flex flex-row bw-color notification-main rounded p-3 mr-2" *ngIf="notification?.data"
         [style.width.px]="setStyleForPopup('width',i)" [style.top.px]="setStyleForPopup('top',i)"
         [style.right.px]="setStyleForPopup('right',i)" #popupRef>
         <div class="d-flex flex-row p-0">
             <div class="col-1 p-0">
-                <img class="oval rounded-circle" [src]="notification.push_notification.logo"
-                    *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''">
+                <img class="oval rounded-circle" [src]="notification.data.logo"
+                    *ngIf="notification?.data?.logo && notification.data.logo !== ''">
                 <span
                     class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
-                    *ngIf="notification?.push_notification?.content_type?.model">
-                    <span
-                        [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-14 d-color'"></span>
+                    *ngIf="notification?.data?.content_type__model">
+                    <span [innerHTML]="notification.data.content_type__model | iconHtml : 'ic-14 d-color'"></span>
                 </span>
             </div>
             <div class="col-9 mx-3 p-0">
                 <a class="d-flex flex-column cursor">
-                    <div class="sbh-12 fw-400 sg-color text-wrap">{{
-                        notification.push_notification.parsed_message }}
+                    <div class="sbh-14 heading text-wrap" *ngIf="notification?.data?.title">{{
+                        notification.data.title }}
                     </div>
-                    <div class="sbh-10 fw-400 d-color op-5 mt-1" *ngIf="notification.push_notification.content_type">
-                        <span *ngIf="notification?.push_notification?.content_type.model" class="text-uppercase">{{
-                            notification.push_notification.content_type.model }}</span>
-                        <span *ngIf="notification?.object_data?.id" class="mx-1">| {{
-                            notification.object_data.id
+                    <div class="sbh-12 fw-400 sg-color text-wrap mt-1" *ngIf="notification?.data?.body">{{
+                        notification.data.body }}
+                    </div>
+                    <div class="sbh-10 fw-400 d-color op-5 mt-1" *ngIf="notification.data.content_type__model">
+                        <span *ngIf="notification?.data?.content_type__model" class="text-uppercase">{{
+                            notification.data.content_type__model }}</span>
+                        <span *ngIf="notification?.data?.content_object__id" class="mx-1">| {{
+                            notification.data.content_object__id
                             }}</span>
-                        <span *ngIf="notification?.object_data?.name" appEllipses>| {{
-                            notification.object_data.name
+                        <span *ngIf="notification?.data?.content_object__name">| {{
+                            notification.data.content_object__name
                             }}</span>
                     </div>
                 </a>
             </div>
-            <div class="cursor m-0 col-2 justify-content-end p-0 pl-2"><span class="icon2-cross sg-color ic-10" (click)="removeComp(i)"></span>
+            <div class="cursor m-0 col-2 justify-content-end p-0 pl-2"><span class="icon2-cross sg-color ic-10"
+                    (click)="removeComp(i)"></span>
             </div>
         </div>
     </div>
