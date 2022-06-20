@@ -29,7 +29,8 @@
         <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
         </div>
     </div>
-    <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0" id="notifications-scroll"
+    <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0" 
+        id="{{ isNotificationCenter ? 'horizontol-notifications-scroll' : 'notifications-scroll' }}"
         class="mt-4 mr-1 pl-4" (scroll)="scroll()"
         [ngClass]="isNotificationCenter ? 'horizontol-notifications-scroll' : 'notifications-scroll'">
         <div *ngFor="let notification of notificationsData;let i=index">
