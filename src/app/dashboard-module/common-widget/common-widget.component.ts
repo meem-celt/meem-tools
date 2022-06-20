@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChange
 import { addDays, addYears, format, startOfToday, startOfYesterday } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'dashboard-common-widget',
@@ -45,14 +46,22 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   formBottom: boolean;
   subFilter: any;
   excludedFilters: string[] = [];
+  chartSwitch: any[];
 
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
   ngOnInit(): void {
     this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
     });
     this.height = (this.cardData.height * 108) - 20;
+    this.setInitialValues();
+  }
+
+  setInitialValues() {
+    if (this.cardData?.chart_meta?.chartSwitch) {
+      this.chartSwitch = this.cardData.chart_meta.chartSwitch;
+    }
     this.chartType = this.cardData.chart_type_name;
     if (this.cardData.colors) {
       this.colors = [...this.cardData.colors];
@@ -273,5 +282,31 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   onSearchValueChanges(event: any) {
     this.searchSubject.next(event);
+  }
+
+  switch(chartName: string) {
+    this.service.getBaseURL('cosmetix/card/?depth=1&name=' + chartName).subscribe(result => {
+      if (result?.results?.length) {
+        this.initialLoad = false;
+        this.resultArrived = false;
+        this.resultEmpty = false;
+        let cardData = result.results[0];
+        cardData['height'] = this.cardData.height;
+        cardData['width'] = this.cardData.width;
+        cardData['chart_type_name'] = cardData['chart_type']['name'];
+        delete cardData['chart_type'];
+        cardData['card_type_name'] = cardData['card_type']['name'];
+        delete cardData['card_type'];
+        if (cardData?.sub_filter?.form) {
+          cardData['sub_filter_form'] = cardData['sub_filter']['form'].join(',');
+          delete cardData['sub_filter'];
+        }
+        this.cardData = cardData;
+        this.setInitialValues();
+        if (!cardData?.sub_filter_form) {
+          this.setParams();
+        }
+      }
+    });
   }
 }

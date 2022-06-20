@@ -18,3 +18,29 @@
 .note-message {
     border-bottom: 1px solid $dashboard-row-border;
 }
+
+.date-toggler {
+    width: 68px;
+    height: 20px;
+    border-radius: 13px;
+    background-color: $toggler-bg;
+    
+    .option {
+        cursor: pointer;
+        color: $light-gray;
+        width: 30px;
+        height: 18px;
+        text-align: center;
+        padding: 2px 0;
+        margin: 2px;
+        opacity: 0.5;
+
+        &.active {
+            color: white;
+            height: 16px;
+            border-radius: 13px;
+            background-color: $toggler-active-bg;
+            opacity: 1;
+        }
+    }
+}
