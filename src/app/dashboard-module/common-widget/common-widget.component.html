@@ -27,9 +27,10 @@
                             (ngModelChange)="onSearchValueChanges($event)" [(ngModel)]="searchValue" appPrefixFocus />
                     </span>
                 </span>
-                <span class="icon2-download ic-16 l-color ml-3 mr-2 cursor" (click)="download = download + 1"></span>
+                <span *ngIf="downloadable" class="icon2-download ic-16 l-color ml-3 mr-2 cursor" (click)="download = download + 1"></span>
                 <div *ngIf="chartSwitch?.length" class="date-toggler row ml-3 mr-2">
-                    <a *ngFor="let chart of chartSwitch" [ngClass]="chart.active" class="option t-10" (click)="switchChart(chart.name)">
+                    <a *ngFor="let chart of chartSwitch" [ngClass]="chart?.active" class="option t-10" 
+                        (click)="chart?.name && switchChart(chart.name)">
                         <span [ngClass]="chart.icon" class="ic-12"></span>
                     </a>
                 </div>
