@@ -156,16 +156,18 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         }
       }
       if (this.cardData.chart_meta?.filterResult) {
-        let filterResult = this.cardData.chart_meta.filterResult;
         this.tableValue.forEach((row: any) => {
-          if (row[filterResult.labelKey.key] && row[filterResult.valueKey]) {
-            let labelKey = filterResult.labelKey.values.find((value: string) => row[filterResult.labelKey.key].toLowerCase().includes(value));
-            if (labelKey) {
-              row[labelKey + '_status'] = row[filterResult.valueKey];
+          for (let i = 0; i < this.cardData.chart_meta.filterResult.length; i++) {
+            let filterResult = this.cardData.chart_meta.filterResult[i];
+            if (row[filterResult.labelKey.key] && row[filterResult.valueKey]) {
+              let labelKey = filterResult.labelKey.values.find((value: any) => row[filterResult.labelKey.key].toLowerCase().includes(value.key));
+              if (labelKey) {
+                row[labelKey.name] = row[filterResult.valueKey];
+              }
             }
+            delete row[filterResult.labelKey.key];
+            delete row[filterResult.valueKey];
           }
-          delete row[filterResult.labelKey.key];
-          delete row[filterResult.valueKey];
         });
         this.tableValue = this.clubArray(this.tableValue);
       }
