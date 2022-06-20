@@ -1,30 +1,26 @@
-import { Component, EventEmitter, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import { BsDropdownDirective } from 'ngx-bootstrap/dropdown';
 import { Subscription } from 'rxjs';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'right-click-dropdown',
   templateUrl: './right-click-dropdown.component.html',
   styleUrls: ['./right-click-dropdown.component.scss']
 })
-export class RightClickDropdownComponent {
-
+export class RightClickDropdownComponent implements OnChanges {
+  @ViewChild('dropdown') dropdown: BsDropdownDirective;
+  @Output() selectedOption = new EventEmitter<any>();
+  @Input() rightClickData: any;
   options: any[] = [];
   data: any;
   left: number;
   top: number;
   rightClickSubscription: Subscription;
 
-  @Output() selectedOption = new EventEmitter<any>();
-  @ViewChild('dropdown') dropdown: BsDropdownDirective;
-
-  constructor(
-    private dataShare: DataShareService,
-  ) {
-    this.rightClickSubscription = this.dataShare.getRightClickDropdown().subscribe(data => {
-      this.setDropdown(data);
-    })
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.rightClickData.currentValue) {
+      this.setDropdown(changes.rightClickData.currentValue);
+    }
   }
 
   onSelect(option) {
