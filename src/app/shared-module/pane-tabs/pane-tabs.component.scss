@@ -53,6 +53,9 @@
 }
 
 .pane-tabs-horizontol {
+    min-height: 550px;
+    max-height: 550px;
+    overflow-x: scroll;
     div {
         padding: 12px 0 12px 32px;
 

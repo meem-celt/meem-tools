@@ -30,3 +30,9 @@
     border: 1px solid $mischka-color !important;
     border-right: none !important;
 }
+
+.pause {
+    border: none;
+    border-top: 1px solid $light-grey-color;
+    padding: 27px 0 23px 32px;
+}
