@@ -20,9 +20,12 @@ module.exports = function (config) {
       reports: ['html', 'lcovonly', 'text-summary'],
       fixWebpackSourcePaths: true
     },
+    angularCli: {
+      environment: 'dev'
+    },
     restartOnFileChange: true,
     reporters: ['progress', 'kjhtml'],
-    port: 9876,
+    port: 9000,
     colors: true,
     logLevel: config.LOG_INFO,
     autoWatch: true,
