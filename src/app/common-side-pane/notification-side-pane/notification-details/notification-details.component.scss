@@ -39,7 +39,6 @@
 
 .comment {
     border: 1px solid $mischka-color !important;
-    color: $wizard-summary-pane-bg-color;
 }
 
 .notifications-scroll {
@@ -65,4 +64,8 @@
 
 hr {
     color: $pale-white-background-color;
+}
+
+.notification-empty-state {
+    min-height: 700px;
 }

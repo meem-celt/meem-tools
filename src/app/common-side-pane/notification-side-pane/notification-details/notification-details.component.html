@@ -23,11 +23,14 @@
     </div>
 </div>
 <div class="mt-3" *ngIf="notificationDetailDataFetch">
-    <div class="d-flex flex-column justify-content-center align-items-center" *ngIf="notificationsData.length ===  0">
-        <img class="w-75" src="./assets/images/notification-empty-state.svg" />
-        <div class="text-center shb-14 text-uppercase blue-haze-color mt-2">
+    <div class="d-flex flex-column justify-content-center align-items-center notification-empty-state" *ngIf="notificationsData.length ===  0">
+        <img src="./assets/images/notification-empty-state.svg" />
+        <div class="text-center t-28 fw-700 text-uppercase mt-4 pt-2 wsp-color">
             {{ getFilterCount(notificationsData) === 0 && searchText.length === 0 ? 'No new Notifications' : 'No
             Notifications Matched' }}</div>
+            <div class="text-center sbh-14 fw-400 text-uppercase mt-4 sgt-color text-wrap mx-5 px-5">
+               There are no notifications to show. We'll let you know when we get good news for you   
+            </div>    
     </div>
     <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
         id="{{ isNotificationCenter ? 'horizontol-notifications-scroll' : 'notifications-scroll' }}"
@@ -92,7 +95,7 @@
                     </div>
                 </div>
                 <div *ngIf="notification?.push_notification?.message3" class="mt-2 p-0 section col-8">
-                    <div class="comment p-2 sbh-10 fw-400 text-wrap mx-3 rounded">
+                    <div class="comment p-2 sbh-10 fw-400 text-wrap mx-3 rounded wsp-color">
                         {{ notification.push_notification.message3 }}
                     </div>
                 </div>
