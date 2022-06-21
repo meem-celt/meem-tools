@@ -34,20 +34,20 @@
     </div>
     <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
         id="{{ isNotificationCenter ? 'horizontol-notifications-scroll' : 'notifications-scroll' }}"
-        class="mt-4 mr-1 pl-4" (scroll)="scroll()"
+        class="mt-4 mr-1 px-0" (scroll)="scroll()"
         [ngClass]="isNotificationCenter ? 'horizontol-notifications-scroll' : 'notifications-scroll'">
         <div *ngFor="let notification of notificationsData;let i=index">
-            <div class="d-flex flex-row align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase"
+            <div class="d-flex flex-row align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase pl-4"
                 *ngIf="getLatestNotificationIndex(notification,i)">
                 <span *ngIf="getLatestNotificationIndex(notification,i)">Today</span>
                 <hr class="ml-3 col-10">
             </div>
-            <div class="d-flex flex-row align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase"
+            <div class="d-flex flex-row align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase pl-4"
                 *ngIf="getOlderNotificationIndex(notification,i)">
                 <span>Older</span>
                 <hr class="ml-3 col-10 op5">
             </div>
-            <div class="py-4 notification" (mouseenter)="showActionButton[i] = true"
+            <div class="py-4 notification pl-4" (mouseenter)="showActionButton[i] = true"
                 (mouseleave)="showActionButton[i] = false">
                 <div class="d-flex flex-row p-0">
                     <div class="col-1 p-0">
@@ -60,7 +60,7 @@
                                 [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-18 d-color'"></span>
                         </span>
                     </div>
-                    <div class="col-8 ml-3 mr-0 p-0 mt-2">
+                    <div class="col-8 mr-0 p-0 mt-2" [ngClass]="isNotificationCenter ? 'ml-1' : 'ml-3'">
                         <a class="d-flex flex-column cursor" [routerLink]="navigateToDetailPage(notification)"
                         (click)="$event.preventDefault();setMarkAsReadOnNav(notification)">
                             <div class="sbh-14 fw-400 d-color text-wrap">{{
