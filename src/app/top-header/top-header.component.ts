@@ -70,6 +70,9 @@ export class TopHeaderComponent implements OnInit {
     });
 
     this.notificationShare.getOverallNotifications().subscribe(value => {
+      if(value) {
+        this.notificationRead = false;
+      }
       // code to be ingested
     });
     
