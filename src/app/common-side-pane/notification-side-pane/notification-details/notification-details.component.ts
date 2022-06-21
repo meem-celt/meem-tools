@@ -4,6 +4,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-notification-details',
@@ -26,7 +27,8 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   placeholder = '';
   constructor(private dataShare: DataShareService,
     private router: Router,
-    private api: ApiService) { }
+    private api: ApiService,
+    private notificationService: NotificationService) { }
 
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
@@ -166,18 +168,13 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   }
 
   navigateToDetailPage(notification) {
-    if (notification?.push_notification?.content_type?.model && notification?.object_data?.id && this.clickThroughUrlConfigs[notification.push_notification.content_type.model]
-      && notification?.object_data?.id && !isNaN(Number(notification.object_data.id))) {
-      return this.clickThroughUrlConfigs[notification.push_notification.content_type.model] + notification.object_data.id;
-    } else {
-      return 'javascript:;'
-    }
+    if (notification?.push_notification?.content_type?.model && notification?.object_data?.id) {
+      return this.notificationService.setURLToDetailPage(this.clickThroughUrlConfigs, notification.push_notification.content_type.model, notification.object_data.id);
+    } 
   }
 
-  setMarkAsReadOnNav(notification, index) {
-    if (notification && this.navigateToDetailPage(notification) && this.navigateToDetailPage(notification) !== 'javascript:;') {
-      this.markAsRead(index);
-    }
+  setMarkAsReadOnNav(notification) {
+     this.notificationService.setMArkAsReadBeforeNavigation(this.navigateToDetailPage(notification), notification, 'id');
   }
 
 }

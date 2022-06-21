@@ -1,6 +1,9 @@
-import { Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { ApiService } from 'src/app/_services/api.service';
+import { NotificationService } from 'src/app/_services/notification.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 
 @Component({
@@ -8,7 +11,7 @@ import { NotificationShare } from 'src/app/_services/notitificationShare.service
   templateUrl: './notification-popup.component.html',
   styleUrls: ['./notification-popup.component.scss']
 })
-export class NotificationPopupComponent implements OnDestroy {
+export class NotificationPopupComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() notification;
   @ViewChild('target') target: ElementRef;
   @ViewChild('popupRef') popupRef: ElementRef;
@@ -16,8 +19,12 @@ export class NotificationPopupComponent implements OnDestroy {
   routeSubscription: Subscription;
   notificationArr = [];
   widthArr = [];
+  clickThroughUrlConfigs = {};
+  ui_element = DatatableConfig.NOTIFICATIONSPANE;
   constructor(private notificationShare: NotificationShare,
-    private router: Router) {
+    private router: Router,
+    private service: ApiService,
+    private notificationService: NotificationService) {
     this.routeSubscription = this.router.events.subscribe(event => {
       if (event instanceof NavigationStart) {
         this.notificationArr = [];
@@ -38,6 +45,14 @@ export class NotificationPopupComponent implements OnDestroy {
       }
     });
     document.documentElement.style.setProperty('--margin_right', '0px');
+  }
+
+  ngOnInit() {
+    this.service.getTabConfiguration(this.ui_element).subscribe(res => {
+      if (res && res[0]) {
+        this.clickThroughUrlConfigs = res[0].meta?.['clickThroughUrl'] ? res[0].meta['clickThroughUrl'] : {};
+      }
+    });
   }
 
   ngAfterViewInit() {
@@ -71,6 +86,14 @@ export class NotificationPopupComponent implements OnDestroy {
       default:
         return ''
     }
+  }
+
+  navigateToDetailPage(notification) {
+   return this.notificationService.setURLToDetailPage(this.clickThroughUrlConfigs, notification.content_type__model, notification.content_object__id);
+  }
+
+  setMarkAsReadOnNav(notification) {
+      this.notificationService.setMArkAsReadBeforeNavigation(this.navigateToDetailPage(notification), notification, 'message_id');
   }
 
   removeComp(index) {

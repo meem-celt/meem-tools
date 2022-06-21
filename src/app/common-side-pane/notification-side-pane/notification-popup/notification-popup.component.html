@@ -13,7 +13,8 @@
                 </span>
             </div>
             <div class="col-9 mx-3 p-0">
-                <a class="d-flex flex-column cursor">
+                <a class="d-flex flex-column cursor" [routerLink]="navigateToDetailPage(notification)"
+                (click)="$event.preventDefault();setMarkAsReadOnNav(notification)">
                     <div class="sbh-14 heading text-wrap" *ngIf="notification?.title">{{
                         notification.title }}
                     </div>
