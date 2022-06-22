@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DayPartSelectDaysComponent } from './day-part-select-days.component';
 
@@ -6,7 +6,7 @@ describe('DayPartSelectDaysComponent', () => {
   let component: DayPartSelectDaysComponent;
   let fixture: ComponentFixture<DayPartSelectDaysComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DayPartSelectDaysComponent ]
     })

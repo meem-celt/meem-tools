@@ -7,16 +7,15 @@ import { ApiService } from 'src/app/_services/api.service';
   styleUrls: ['./ticket-summary-pane.component.scss']
 })
 export class TicketSummaryPaneComponent implements OnChanges {
+  @Output() openEditPane = new EventEmitter<any>();
+  @Output() closePane = new EventEmitter<boolean>();
   @Input() ticketId;
-  @Output() public openEditPane = new EventEmitter<any>();
-  @Output() public closePane = new EventEmitter<boolean>();
   contextName = '';
   loaded = false;
   name: string = '';
   status: string = '';
-
-  constructor(private service:ApiService) {
-  }
+  
+  constructor(private service:ApiService) { }
 
   ngOnChanges(changes) {
     if (changes && changes.ticketId && changes.ticketId.currentValue !== undefined) {
@@ -27,7 +26,7 @@ export class TicketSummaryPaneComponent implements OnChanges {
   }
 
   getData() {
-    this.service.getTicket(this.ticketId, { fields: 'content_type__model,object_id,status__name' }).subscribe(res => {
+    this.service.getTicket(this.ticketId, { fields: 'content_type__model,object_id,status__name,current_user_permission' }).subscribe(res => {
       if (res && res.content_type.hasOwnProperty('model')) {
         res.content_type.model === 'lineitem' ? res.content_type.model = 'lineItem' : '';
         this.service.getBaseURL(`core/${res.content_type.model}/${res.object_id}/?fields=name`).subscribe(rslt => {
@@ -41,10 +40,10 @@ export class TicketSummaryPaneComponent implements OnChanges {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit({ id: this.ticketId, key: 'editTicket', type:'sidePane' });
+    this.openEditPane.emit(false);
   }
 
   closeNav() {
-    this.closePane.emit(true);
+    this.closePane.emit(false);
   }
 }

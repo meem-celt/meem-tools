@@ -53,7 +53,7 @@
         </div>
         <div class="mx-4">
             <div class="t-12 fw-400 p-2 ml-0 mr-3 mb-4 mt-2 font-italic note rounded" *ngIf="errorMessage">
-                {{ errorMessage }}
+                {{ errorMessage }}  <span *ngIf="dynamicErrorMsg"> {{ title.toLowerCase().replace('edit','') }}</span>
             </div>
         </div>
         <form (ngSubmit)="onSubmit()" [formGroup]="form" autocomplete="off">
@@ -84,20 +84,20 @@
 
             <footer class="footer mx-4 py-3">
                 <div class="d-flex justify-content-end" *ngIf="isSave">
-                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
+                    <button type="button" [disabled]="!checkForValidation() || disabled || isConfigDisabled" (click)="isSavePressed=false;onSubmit()"
                        class="btn btn-link btn-md" style="min-height:40px" *ngIf="!isAnotherButton">Save & Create New</button>
-                   <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
+                   <button type="button" [disabled]="!checkForValidation() || disabled || isConfigDisabled" (click)="isSavePressed=false;onSubmit()"
                        class="btn btn-link btn-md" style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
-                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isRestrictToOne?checkForRestrictions():onSubmit();isSavePressed=true;"
+                    <button type="button" [disabled]="!checkForValidation() || disabled || isConfigDisabled" (click)="isRestrictToOne?checkForRestrictions():onSubmit();isSavePressed=true;"
                         class="btn btn-primary btn-md sbh-14" style="min-height:40px"> {{ title }}</button>
                 </div>
                 <div class="d-flex justify-content-end" *ngIf="isUpdate">
                     <button type="submit" [disabled]="!checkForValidation() || disabled || isConfigDisabled" (click)="isSavePressed=true;"
                         class="btn btn-primary btn-lg btn-block" *ngIf="!isAnotherButton">Update</button>
                
-                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=false;onSubmit()"
+                    <button type="button" [disabled]="!checkForValidation() || disabled || isConfigDisabled" (click)="isSavePressed=false;onSubmit()"
                         class="btn btn-link btn-md" style="min-height:40px" *ngIf="isAnotherButton">{{ buttonTitle }}</button>
-                    <button type="button" [disabled]="!checkForValidation() || disabled" (click)="isSavePressed=true;onSubmit()"
+                    <button type="button" [disabled]="!checkForValidation() || disabled || isConfigDisabled" (click)="isSavePressed=true;onSubmit()"
                         class="btn btn-primary btn-md sbh-14" style="min-height:40px" *ngIf="isAnotherButton"> {{ title }}</button>
                 </div>
             </footer>

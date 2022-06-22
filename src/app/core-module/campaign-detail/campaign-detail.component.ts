@@ -32,9 +32,6 @@ export class CampaignDetailComponent implements OnInit {
     loaded = false;
     metaDataLoaded = false;
     Utility = Utility;
-
-    goalClickId: number;
-    goalPaneToggle = false;
     editButtonToggle: boolean = false;
     adServer;
     campaignTargetingData;
@@ -45,7 +42,7 @@ export class CampaignDetailComponent implements OnInit {
         isDetailPage: true,
         mixPanelExpanded: false
     };
-
+    paneData: any;
     dataSubscription: any;
 
     // Mixpanel
@@ -56,20 +53,7 @@ export class CampaignDetailComponent implements OnInit {
         private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
-        private breadcrumbService: BreadcrumbService,
-        private mixpanelService: MixpanelService) {
-        this.dataShare.getGoalPane().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.goalPaneToggle = result['isOpened'];
-                this.goalClickId = result['id'];
-                if (result['isOpened']) {
-                    document.querySelector("body").style.overflow = "hidden";
-                } else {
-                    document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
-
+        private breadcrumbService: BreadcrumbService) {
         this.dataShare.getToggleEditPaneState().subscribe(result => {
             if (this.router.url === result['activeURL']) {
                 this.editButtonToggle = result['isOpened'];
@@ -103,6 +87,7 @@ export class CampaignDetailComponent implements OnInit {
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
+            (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
             this.adServer = result['adServer'] && result['adServer'][0];
             this.campaignTargetingData = result;
             this.loaded = true;

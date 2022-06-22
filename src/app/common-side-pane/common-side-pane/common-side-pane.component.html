@@ -1,6 +1,13 @@
-<div class="h-100" style="overflow: hidden;" [ngSwitch]="paneType" backdrop (clickBackDrop)="close()">
+<div class="h-100" style="overflow: hidden;" [ngSwitch]="paneType" backdrop (clickBackDrop)="confirmOnClose?dialogToClose():close()">
     <app-revenue-reconcilation-pane *ngSwitchCase="DatatableConfig.REVENUEPANE" [parameters]="paneData" (closePane)="close()"></app-revenue-reconcilation-pane>
-    <app-history-pane [expandSidePane]="expandSidePane"  *ngSwitchCase="DatatableConfig.HISTORYPANE" (closePane)="close()"></app-history-pane>
-    <app-creative-repository-pane *ngSwitchCase="DatatableConfig.CREATIVES_REPOSITORY" [creativeId]="id" (closePane)="close()"></app-creative-repository-pane>
-    <app-ticket-summary-pane *ngSwitchCase="DatatableConfig.TICKETPANE" (openEditPane)="openEditPane($event)" [ticketId]="id" (closePane)="close()"></app-ticket-summary-pane>
+    <app-history-pane *ngSwitchCase="DatatableConfig.HISTORYPANE" [expandSidePane]="expandSidePane"  (closePane)="close()"></app-history-pane>
+    <app-creative-repository-pane *ngSwitchCase="DatatableConfig.CREATIVES_REPOSITORY" [creativeId]="id" (openEditPane)="openEditPane()" (closePane)="close()"></app-creative-repository-pane>
+    <app-ticket-summary-pane *ngSwitchCase="DatatableConfig.TICKETPANE" (openEditPane)="openEditPane()" [ticketId]="id" (closePane)="close()"></app-ticket-summary-pane>
+    <app-reattribution *ngSwitchCase="DatatableConfig.REATTRIBUTE" [expandSidePane]="expandSidePane" [data]="paneData" (closePane)="close()"></app-reattribution>
+    <app-goal-pane *ngSwitchCase="DatatableConfig.GOALS" [data]="paneData" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit"></app-goal-pane>
+    <app-line-item-pane *ngSwitchCase="DatatableConfig.LINEITEM" [data]="paneData" (openEditPane)="openEditPane()" (closePane)="close()" [isEdit]="isEdit"></app-line-item-pane>
+    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.APPROVALPANE" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
+    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.LEAD_DETAILS" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
+    <app-lead-summary-pane *ngSwitchCase="DatatableConfig.PACKAGES" [data]="paneData" [isEdit]="isEdit" (openEditPane)="openEditPane()" (closePane)="close()"></app-lead-summary-pane>
+    <app-permissions *ngSwitchCase="DatatableConfig.PERMISSIONS" [data]="paneData" (closePane)="close()"></app-permissions>
 </div>

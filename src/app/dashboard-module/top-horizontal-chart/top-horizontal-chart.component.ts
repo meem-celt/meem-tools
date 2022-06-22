@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -20,8 +20,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-top-horizontal-chart',
   templateUrl: './top-horizontal-chart.component.html',
   styleUrls: ['./top-horizontal-chart.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class TopHorizontalChartComponent implements OnInit {
   type: ChartType = 'Bar';
@@ -229,7 +228,7 @@ export class TopHorizontalChartComponent implements OnInit {
 
     // Get Dimension Filter Options
     let params = 'label,value';
-    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+    this.apiService.getDropdownOptions(params, 'uiElement__name='+this.uiElement__name).subscribe(result => {
       this.dropdownDimensions = result;
       this.selectedDimension = this.dropdownDimensions[0];
       this.dimensionsLoaded = true;

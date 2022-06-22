@@ -7,7 +7,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Subscription } from 'rxjs';
-
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-creatives-repository-detail',
@@ -25,15 +25,20 @@ export class CreativesRepositoryDetailComponent implements OnInit {
   expandTableView = false;
   end = 5;
   count: any;
-  expandRevenue: boolean = false;
   tagEnd = 3;
   expand = false;
   @ViewChild('title', { static: false }) title: ElementRef;
   creativeLoaded = false;
   configs: any;
   componentName = "CreativesDetailComponent";
+  expandMetaData = false;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
   editButtonToggle = false;
   reloadPageSubscription: Subscription;
+  Utility = Utility;
 
   // Mixpanel
   startTime: number;
@@ -47,23 +52,22 @@ export class CreativesRepositoryDetailComponent implements OnInit {
     private router: Router,
     private mixpanelService: MixpanelService,
     private utilsService: UtilsService
-    ) {
-      this.reloadPageSubscription = this.dataShare.getReloadCreativePage().subscribe(result => {
-        this.getCreative( this.configs);
-      })
-  }
+    ) { }
 
   ngOnInit() {
     this.route.params.subscribe(params => {
       this.id = params['id'];
       if (this.componentName) {
         this.service.getComponentConfig(this.componentName).subscribe(configs => {
-          if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
+          if (configs.length > 0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')) {
             this.configs = configs[0].config;
             this.getCreative(configs[0].config);
           }
         });
       }
+    });
+    this.reloadPageSubscription = this.dataShare.getPageReload().subscribe(result => {
+      this.getCreative(this.configs);
     });
   }
 
@@ -73,10 +77,11 @@ export class CreativesRepositoryDetailComponent implements OnInit {
     let metaData: any;
     this.creativeLoaded = false;
     if (this.configs) {
-        this.service.getCreative(this.id).subscribe(data => {
+      this.service.getCreative(this.id).subscribe(data => {
         if(data) {
           this.creative = data;
           this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.creative, 'name': 'Creative', 'id': this.id });
+          (this.creative?.current_user_permission) ? this.dataShare.setPermission(this.creative.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Creative Detail', label: this.creative.name, url: this.router.url });
         }
         this.creativeLoaded = true;
