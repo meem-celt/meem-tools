@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, S
 import { ApiService } from 'src/app/_services/api.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { addMonths, addYears, differenceInMonths, differenceInYears, format } from 'date-fns';
+import { addDays, addMonths, addYears, differenceInDays, differenceInMonths, differenceInYears, format } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
@@ -57,8 +57,10 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         } else {
           if (this.params.report_parameters.time_dimension == 'monthly') {
             title = format(new Date(items[0].name), "MMM '\''") + format(new Date(items[0].name), "yy");
-          } else {
+          } else if (this.params.report_parameters.time_dimension == 'year') {
             title = format(new Date(items[0].name), "yyyy");
+          } else {
+            title = format(new Date(items[0].name), "dd MMM '\''") + format(new Date(items[0].name), "yy");
           }
         }
         let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
@@ -143,8 +145,10 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
           } else {
             if (this.params.report_parameters.time_dimension == 'monthly') {
               return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
-            } else {
+            } else if (this.params.report_parameters.time_dimension == 'year') {
               return format(new Date(value), "yyyy");
+            } else {
+              return format(new Date(value), "dd MMM '\''") + format(new Date(value), "yy");
             }
           }
         }
@@ -397,8 +401,10 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       } else {
         if (this.params.report_parameters.time_dimension == 'monthly') {
           this.totalLength = differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) + 1;
-        } else {
+        } else if (this.params.report_parameters.time_dimension == 'year') {
           this.totalLength = differenceInYears(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) + 1;
+        } else {
+          this.totalLength = differenceInDays(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) + 1;
         }
       }
       this.showNavigation = this.totalLength > this.limit;
@@ -440,7 +446,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       for (let i = this.startIndex; i < this.endIndex; i++) {
         let time = new Date(this.params.report_parameters.date_range.start_date);
-        time = this.timely == 'monthly' ? addMonths(time, i) : addYears(time, i);
+        time = this.timely == 'monthly' ? addMonths(time, i) : (this.timely == 'year' ? addYears(time, i) : addDays(time, i));
         this.chartOption.xAxis.data.push(Utility.toISOLocal(time).split('T')[0]);
       }
     }
@@ -509,12 +515,12 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
             let allValues = [];
             for (let j = 0; j < this.cardData.metrics.length; j++) {
               let key = this.dimensionGraph ? this.cardData.metrics[0].key : this.cardData.metrics[j].key;
-              allValues.push(this.formatValue(value[key + '__sum']));
+              allValues.push((value ? this.formatValue(value[key + '__sum']) : 0));
 
               if (j > 0) {
                 let triangleMarkPoint = {
                   xAxis: i,
-                  yAxis: this.formatValue(value[key + '__sum']),
+                  yAxis: (value ? this.formatValue(value[key + '__sum']) : 0),
                   symbol: 'triangle',
                   symbolSize: [10, 5],
                   symbolRotate: 270,
@@ -525,7 +531,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
                 };
                 let lineMarkPoint = {
                   xAxis: i,
-                  yAxis: this.formatValue(value[key + '__sum']),
+                  yAxis: (value ? this.formatValue(value[key + '__sum']) : 0),
                   symbol: 'rect',
                   symbolSize: [40, 3],
                   itemStyle: {
@@ -539,9 +545,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
             let trailValue: number;
             if (this.dimensionGraph) {
               let dimensionTrailValue = this.overallData.find((el: any) => el[this.timely] == this.chartOption.xAxis.data[i] && el[this.dimension] == this.chartMetrics[0].key);
-              trailValue = Math.max(...allValues) - this.formatValue(dimensionTrailValue[this.cardData.metrics[0].key + '__sum']);
+              trailValue = Math.max(...allValues) - (value ? this.formatValue(dimensionTrailValue[this.cardData.metrics[0].key + '__sum']) : 0);
             } else {
-              trailValue = Math.max(...allValues) - this.formatValue(value[this.cardData.metrics[0].key + '__sum']);
+              trailValue = Math.max(...allValues) - (value ? this.formatValue(value[this.cardData.metrics[0].key + '__sum']) : 0);
             }
             series.data.push(trailValue);
           }

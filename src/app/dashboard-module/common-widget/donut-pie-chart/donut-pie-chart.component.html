@@ -12,7 +12,7 @@
             </div>
         </div>
         <div class="px-0 py-0 d-flex flex-wrap justify-content-around" [ngClass]="cardData.card_type_name == 'A2V' ? 'pb-2' : 'flex-column col-6'">
-            <div *ngFor="let value of values | keyvalue; let i = index" class="d-flex flex-column" 
+            <div *ngFor="let value of values; let i = index" class="d-flex flex-column" 
                 [ngClass]="cardData.card_type_name == 'A2V' ? 'm-2' : ((i != 0 ? 'pt-2 ' : '') + 'm-0 justify-content-center flex-basis-0 flex-grow-1')">
                 <div class="m-0 t-14 w-color">
                     <span class="ml-3" tooltip="{{ value.value | formatNumberCommas : {'type':'number'} }}" 
@@ -23,7 +23,7 @@
                         <span class="oval mr-2" [style.backgroundColor]="colors[i]"></span>
                     </div>
                     <div class="sub-text l-color text-uppercase">
-                        {{ value.key }}
+                        {{ value.name }}
                     </div>
                 </div>
             </div>

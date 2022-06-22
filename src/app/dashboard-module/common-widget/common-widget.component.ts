@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { addDays, addYears, format, startOfToday, startOfYesterday } from 'date-fns/esm';
+import { addDays, addYears, differenceInMonths, format, startOfToday, startOfYesterday } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
@@ -151,7 +151,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
 
   setParams() {
     this.filtersMixpanel = [];
-    let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : 'YearRange';
+    let timeLabel = this.globalFilter.hasOwnProperty('MonthRange') ? 'MonthRange' : (this.globalFilter.hasOwnProperty('YearRange') ? 'YearRange' : 'DayRange');
     if (this.cardData.chart_meta?.timeKey) {
       this.params.report_parameters.date_range.start_date = format(addYears(startOfToday(), -3), 'yyyy-MM-dd');
       this.params.report_parameters.date_range.end_date = format(startOfToday(), 'yyyy-MM-dd');
@@ -249,7 +249,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       });
     }
     this.params.report_parameters.dimension_filters.push(dimension_filter);
-    if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
+    if (this.cardData.chart_meta?.order_by) {
       Object.assign(this.params.report_parameters, {
         'order_by': [
           {
@@ -259,11 +259,18 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         ]
       });
     } else if (!this.cardData.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
+      let time_dimension: string;
+      if (this.cardData.chart_meta?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
+        && differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) == 0) {
+        time_dimension = 'day';
+      } else {
+        time_dimension = (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : timeLabel.replace('Range', '').toLowerCase());
+      }
       Object.assign(this.params.report_parameters, {
-        'time_dimension': (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : 'year'),
+        'time_dimension': time_dimension,
         'order_by': [
           {
-            'field_name': (timeLabel.replace('Range', '') == 'Month' ? 'monthly' : 'year')
+            'field_name': time_dimension
           }
         ]
       });
