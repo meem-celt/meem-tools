@@ -517,6 +517,11 @@ export class FieldControlService {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
+        case (InputFieldConfig.singleDatePicker):
+          if (field['key'] && formValue && formValue[field['key']]) {
+            values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          }
+          break;
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
         case (InputFieldConfig.datepickerRangeWithTimepicker):

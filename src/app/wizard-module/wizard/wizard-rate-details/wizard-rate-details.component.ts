@@ -23,6 +23,7 @@ export class WizardRateDetailsComponent implements OnInit {
   expandAll: boolean = false;
   collapseAll: boolean = false;
   setPrependColor: boolean = false;
+  discountSubscription: Subscription;
   rateCardSubscription: Subscription;
   selectedRateCardId = null;
   selectedRateCard: any;
@@ -35,6 +36,7 @@ export class WizardRateDetailsComponent implements OnInit {
   externalData: any = {};
   newFormName: string;
   discount: number;
+  treeLoaded = false;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef) { }
@@ -42,6 +44,12 @@ export class WizardRateDetailsComponent implements OnInit {
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
     this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
+    if (this.externalData?.rateJourney && this.externalData?.rateCard) {
+      this.selectedRateCardJourney = this.externalData.rateJourney;
+      this.selectedRateCardId = this.externalData.rateCard;
+    } else {
+      this.treeLoaded = true;
+    }
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         if (result?.['rateCard']?.['id'] && result?.['path']) {
@@ -106,7 +114,10 @@ export class WizardRateDetailsComponent implements OnInit {
 
   outputFormGroup(event: FormGroup) {
     this.form = event;
-    combineLatest([
+    if (this.discountSubscription) {
+      this.discountSubscription.unsubscribe();
+    }
+    this.discountSubscription = combineLatest([
       this.form.get('rate').valueChanges.pipe(),
       this.form.get('quantity').valueChanges.pipe(),
       this.form.get('originalRate').valueChanges.pipe()
@@ -131,12 +142,9 @@ export class WizardRateDetailsComponent implements OnInit {
         this.discount = (val['originalRate'] - val['rate']) / val['originalRate'];
       }
     });
-
-    if (this.externalData?.rateJourney && this.externalData?.rateCard) {
-      this.selectedRateCardJourney = this.externalData.rateJourney;
-      this.selectedRateCardId = this.externalData.rateCard;
-    }
-    this.setFormValues();
+    setTimeout(() => {
+      this.setFormValues();
+    }, 1000);
   }
 
   setOriginalRateValue() {
@@ -214,5 +222,6 @@ export class WizardRateDetailsComponent implements OnInit {
 
   ngOnDestroy() {
     this.rateCardSubscription.unsubscribe();
+    this.discountSubscription.unsubscribe();
   }
 }
