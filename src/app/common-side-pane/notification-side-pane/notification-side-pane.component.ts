@@ -25,10 +25,14 @@ export class NotificationSidePaneComponent implements OnInit {
     "slider_height" : "12px"
   }
   showPauseNotification = false;
-  styleCSS = {"top" : "30","left" : "-175"};
+  styleCSS = {"top" : "25","left" : "-175"};
   drodDownItems = [
+    {
+      "name" : "Open Custom",
+      "type" : "api"
+    },
       {
-        "name" : "Pause NOtifications",
+        "name" : "Pause Notifications",
         "type" : "api",
         "subOptions" : [
           {
@@ -37,7 +41,17 @@ export class NotificationSidePaneComponent implements OnInit {
           },
           {
             "name" : "2 hours",
-            "type" : "api"
+            "type" : "api",
+            "subOptions" : [
+              {
+                "name" : "1 hour",
+                "type" : "api"
+              },
+              {
+                "name" : "2 hours",
+                "type" : "api"
+              }
+            ]
           },
           {
             "name" : "Untill Tomorrow",

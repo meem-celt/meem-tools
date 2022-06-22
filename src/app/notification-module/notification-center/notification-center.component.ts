@@ -26,7 +26,7 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = {"left" : "30","top" : "-120"};
+  styleCSS = {"left" : "25","top" : "-150"};
   drodDownItems = [
       {
         "name" : "1 hour",

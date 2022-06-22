@@ -1,44 +1,42 @@
-<!-- <div class="position-absolute dropdown bw-color rounded" [ngStyle]="{'left.px': styleCSS?.left ? styleCSS.left : '', 'top.px': styleCSS?.top ? styleCSS.top : '',
-'right.px': styleCSS?.right ? styleCSS.right : '', 'bottom.px': styleCSS?.bottom ? styleCSS.bottom : ''}">
-    <span *ngFor="let option of drodDownItems">
-        <li role="menuitem" class="">
-            <span class="dropdown-item cursor sbh-12 fw-400 text-capitalize py-2 px-3 wsp-color" (click)="setDroddownValue(option)">{{ option.name }}</span>
-        </li>
-    </span>
-    <li role="menuitem" dropdown triggers="mouseover" placement="left" container="body">
-        <a dropdownToggle class="dropdown-item dropdown-toggle"
-           (click)="false">Hover me for nested dropdown <span class="caret"></span></a>
-        <ul *dropdownMenu class="dropdown-menu" role="menu">
-          <li role="menuitem"><a class="dropdown-item" routerLink="." fragment="nested-dropdowns">Action</a></li>
-          <li role="menuitem"><a class="dropdown-item" routerLink="." fragment="nested-dropdowns">Action1</a></li>
-          <li role="menuitem"><a class="dropdown-item" routerLink="." fragment="nested-dropdowns">Action2</a></li>
-        </ul>
-      </li>
-</div> -->
-
-<div class="position-relative" dropdown  *ngIf="drodDownItems && drodDownItems.length > 1">
-    <div class="d-flex flex-column justify-content-between mr-4 cursor triple-dot mt-1" dropdownToggle>
-        <div class="oval bsg-color"></div>
-        <div class="oval bsg-color"></div>
-        <div class="oval bsg-color"></div>
-    </div> 
-
-    <span class="" id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left"
-        role="menu" aria-labelledby="button-config" [ngStyle]="{'left.px': styleCSS?.left ? styleCSS.left : '', 'top.px': styleCSS?.top ? styleCSS.top : '',
-        'right.px': styleCSS?.right ? styleCSS.right : '', 'bottom.px': styleCSS?.bottom ? styleCSS.bottom : ''}">
+<div class="position-relative" dropdown *ngIf="drodDownItems && drodDownItems.length > 1">
+    <div [innerHTML]="icon | iconHtml : iconClass" *ngIf="icon" dropdownToggle></div>
+    <span class="" id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left" role="menu"
+        aria-labelledby="button-config" [ngStyle]="getStyle()">
         <span *ngFor="let config of drodDownItems">
-            <li role="menuitem" class="">
-                <span class="dropdown-item cursor sbh-12 text-capitalize py-2">{{ config.name }}</span>
+            <!-- level 1 -->
+            <li role="menuitem" class="" *ngIf="!config.subOptions">
+                <span class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{ config.name }}</span>
             </li>
+            <!-- level 1 ends-->
+            <!-- level 2 -->
+            <li role="menuitem" dropdown triggers="mouseover" placement="left" container="body"
+                *ngIf="config.subOptions">
+                <a dropdownToggle class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
+                    (click)="false">{{ config.name }}</a>
+                <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu">
+                    <span *ngFor="let subConfig of config.subOptions">
+                        <li role="menuitem" class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
+                            *ngIf="!subConfig.subOptions">{{
+                            subConfig.name }}
+                        </li>
+                        <!-- level 3 -->
+                        <li role="menuitem" dropdown triggers="mouseover" placement="left" container="body"
+                            *ngIf="subConfig.subOptions">
+                            <a dropdownToggle class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
+                                (click)="false">{{ subConfig.name }}</a>
+                            <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu">
+                                <span *ngFor="let option of subConfig.subOptions">
+                                    <li role="menuitem"
+                                        class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{
+                                        option.name }}</li>
+                                </span>
+                            </ul>
+                        </li>
+                        <!-- level 3 ends -->
+                    </span>
+                </ul>
+            </li>
+            <!-- level 2 ends -->
         </span>
-        <li role="menuitem" dropdown triggers="mouseover" placement="left" container="body">
-            <a dropdownToggle class="dropdown-item dropdown-toggle"
-               (click)="false">Hover me for nested dropdown</a>
-            <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu">
-              <li role="menuitem"><a class="dropdown-item" routerLink="." fragment="nested-dropdowns">Action</a></li>
-              <li role="menuitem"><a class="dropdown-item" routerLink="." fragment="nested-dropdowns">Action1</a></li>
-              <li role="menuitem"><a class="dropdown-item" routerLink="." fragment="nested-dropdowns">Action2</a></li>
-            </ul>
-        </li>
     </span>
 </div>

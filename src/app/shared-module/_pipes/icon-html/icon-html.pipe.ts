@@ -133,10 +133,20 @@ export class IconHtmlPipe implements PipeTransform {
             <span class="icon2-creatives  ${customClasses ? customClasses : ''}"></span>
             `;
         break;
+
+      case 'triple-dot':
+        html = `
+            <div class="d-flex flex-column justify-content-between cursor ${customClasses ? customClasses : ''}" dropdownToggle>
+              <div class="oval bsg-color"></div>
+              <div class="oval bsg-color"></div>
+              <div class="oval bsg-color"></div>
+            </div> 
+              `;
+        break;        
         
       default:
         html = `
-            <div class=" ${customClasses ? customClasses : ''}"></div>
+            <div class="${value ? value : ''} ${customClasses ? customClasses : ''}"></div>
             `
         break;
     }
