@@ -60,7 +60,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
           } else if (this.params.report_parameters.time_dimension == 'year') {
             title = format(new Date(items[0].name), "yyyy");
           } else {
-            title = format(new Date(items[0].name), "dd MMM '\''") + format(new Date(items[0].name), "yy");
+            title = format(new Date(items[0].name), "dd MMM");
           }
         }
         let test = '<div class="m-0 d-flex flex-column"><div class="m-0 t-14 w-color"><span class="ml-3 mb-1">';
@@ -148,7 +148,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
             } else if (this.params.report_parameters.time_dimension == 'year') {
               return format(new Date(value), "yyyy");
             } else {
-              return format(new Date(value), "dd MMM '\''") + format(new Date(value), "yy");
+              return format(new Date(value), "dd MMM");
             }
           }
         }
