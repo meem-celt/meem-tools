@@ -13,8 +13,10 @@
                 </app-pane-tabs>
                 <div class="d-flex flex-row justify-content-between alig-items-center pause">
                     <div class="sbh-12 fw-400 d-color">Pause Notifications</div>
-                    <span class="icon2-chevron-right ic-10 d-color mr-3 op-5 cursor"></span>
+                    <app-common-dropdown [drodDownItems]="drodDownItems" [styleCSS]="styleCSS"></app-common-dropdown>
+                    <!-- <span class="icon2-chevron-right ic-10 d-color mr-3 op-5 cursor" (click)="showPauseNotification=!showPauseNotification"></span>    -->
                 </div>
+                <app-common-dropdown *ngIf="showPauseNotification" [drodDownItems]="drodDownItems" [styleCSS]="styleCSS"></app-common-dropdown>
             </div>
             <div class="col-6 right-pane px-0 pt-4">
                 <app-notification-details [tab]="currentTab" [clickThroughUrlConfigs]="clickThroughUrlConfigs"

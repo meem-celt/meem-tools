@@ -25,6 +25,27 @@ export class NotificationCenterComponent implements OnInit {
   clickThroughUrlConfigs = {};
   searchText: string = "";
   isShowUnread = false;
+  showPauseNotification = false;
+  styleCSS = {"left" : "30","top" : "-120"};
+  drodDownItems = [
+      {
+        "name" : "1 hour",
+        "type" : "api"
+      },
+      {
+        "name" : "2 hours",
+        "type" : "api"
+      },
+      {
+        "name" : "Untill Tomorrow",
+        "type" : "api"
+      },
+      {
+        "name" : "Custom"
+      }
+ 
+
+  ]
   private subject: Subject<any> = new Subject();
 
   constructor(private dataShare: DataShareService, 

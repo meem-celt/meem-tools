@@ -6,11 +6,12 @@
         <div class="d-flex flex-row w-50 justify-content-end alig-items-center mt-1">
             <div class="sgt-color pt-1 sbh-12 fw-400 pt-0 mr-2 text-nowrap">Show all unread</div>
             <datatable-toggle class="mr-4" [cellValue]="isShowUnread" (valueChanged)="isShowUnread=$event" [buttonCSS]="toggleButtonCSS"></datatable-toggle>
-            <div class="d-flex flex-column justify-content-between mr-4 cursor triple-dot mt-1">
+            <!-- <div class="d-flex flex-column justify-content-between mr-4 cursor triple-dot mt-1" (click)="showPauseNotification=!showPauseNotification">
                 <div class="oval bsg-color"></div>
                 <div class="oval bsg-color"></div>
                 <div class="oval bsg-color"></div>
-            </div>
+            </div>  -->
+            <app-common-dropdown [drodDownItems]="drodDownItems" [styleCSS]="styleCSS"></app-common-dropdown>
             <div class="cursor mt-0" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-14"></span>
             </div>
         </div>
