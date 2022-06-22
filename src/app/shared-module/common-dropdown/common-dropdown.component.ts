@@ -10,6 +10,7 @@ export class CommonDropdownComponent implements OnInit {
   @Input() iconClass: string;
   @Input() drodDownItems : [];
   @Input() styleCSS;
+  @Input() dropDownPlacement;
   @Output() public dropdownSelect = new EventEmitter<boolean>();
   constructor() { }
 

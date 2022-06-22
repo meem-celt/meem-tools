@@ -26,24 +26,47 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = {"left" : "25","top" : "-150"};
+  styleCSS = {"left" : "25","top" : "-90"};
   drodDownItems = [
-      {
-        "name" : "1 hour",
-        "type" : "api"
-      },
-      {
-        "name" : "2 hours",
-        "type" : "api"
-      },
-      {
-        "name" : "Untill Tomorrow",
-        "type" : "api"
-      },
-      {
-        "name" : "Custom"
-      }
- 
+    {
+      "name" : "Pause Notifications",
+      "type" : "api",
+      "subOptions" : [
+        {
+          "name" : "1 hour",
+          "type" : "api"
+        },
+        {
+          "name" : "2 hours",
+          "type" : "api",
+          "subOptions" : [
+            {
+              "name" : "1 hour",
+              "type" : "api"
+            },
+            {
+              "name" : "2 hours",
+              "type" : "api"
+            }
+          ]
+        },
+        {
+          "name" : "Untill Tomorrow",
+          "type" : "api"
+        },
+        {
+          "name" : "Custom"
+        }
+      ]
+    },
+    {
+      "name" : "Open Notifications Center",
+      "type" : "api"
+    },
+    {
+      "name" : "Customize Notification",
+      "type" : "api"
+    },
 
   ]
   private subject: Subject<any> = new Subject();

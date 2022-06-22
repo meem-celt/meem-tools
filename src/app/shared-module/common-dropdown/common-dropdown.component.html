@@ -9,22 +9,26 @@
             </li>
             <!-- level 1 ends-->
             <!-- level 2 -->
-            <li role="menuitem" dropdown triggers="mouseover" placement="left" container="body"
+            <li role="menuitem" dropdown triggers="mouseover"
+                placement="{{dropDownPlacement ? dropDownPlacement : 'right'}}" container="body"
                 *ngIf="config.subOptions">
                 <a dropdownToggle class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
                     (click)="false">{{ config.name }}</a>
-                <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu">
+                <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu"
+                    [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
                     <span *ngFor="let subConfig of config.subOptions">
-                        <li role="menuitem" class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
+                        <li role="menuitem" class="dropdown-item  cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
                             *ngIf="!subConfig.subOptions">{{
                             subConfig.name }}
                         </li>
                         <!-- level 3 -->
-                        <li role="menuitem" dropdown triggers="mouseover" placement="left" container="body"
+                        <li role="menuitem" dropdown triggers="mouseover"
+                            placement="{{dropDownPlacement ? dropDownPlacement : 'right'}}" container="body"
                             *ngIf="subConfig.subOptions">
                             <a dropdownToggle class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
                                 (click)="false">{{ subConfig.name }}</a>
-                            <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu">
+                            <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu"
+                                [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
                                 <span *ngFor="let option of subConfig.subOptions">
                                     <li role="menuitem"
                                         class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{

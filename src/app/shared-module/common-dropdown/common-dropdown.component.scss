@@ -10,8 +10,8 @@
         list-style-type: none;
     }
     &:hover {
-        background-color: $primary-blue;
-        color: white;
+        background-color: $primary-blue !important;
+        color: white !important;
     }
 }
 li{
@@ -26,6 +26,7 @@ li{
   //  left: -175px !important;
 }
 
-.sub-dropdown-menu {
-    left: -140px;
+.sub-dropdown-left {
+    left: -140px !important;
+    top: -15px !important;
 }

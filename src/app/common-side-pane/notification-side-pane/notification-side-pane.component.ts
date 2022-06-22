@@ -27,10 +27,6 @@ export class NotificationSidePaneComponent implements OnInit {
   showPauseNotification = false;
   styleCSS = {"top" : "25","left" : "-175"};
   drodDownItems = [
-    {
-      "name" : "Open Custom",
-      "type" : "api"
-    },
       {
         "name" : "Pause Notifications",
         "type" : "api",
@@ -65,7 +61,11 @@ export class NotificationSidePaneComponent implements OnInit {
       {
         "name" : "Open Notifications Center",
         "type" : "api"
-      }
+      },
+      {
+        "name" : "Customize Notification",
+        "type" : "api"
+      },
   ]
   constructor(private service: ApiService,
     private notificationService: NotificationService) {
