@@ -134,7 +134,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataURL: any;
   isCreateFromDatatable: boolean = false;
   buttonConfig = [];
-  isConfigDisabled = false;
   activeUrl;
   reloadSubscription: Subscription;
   disableCreateEntity = false;
@@ -1086,11 +1085,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
           case (DatatableConfig.EDITPANE):
             if (event.row[this.rowAction.id_selector]) {
-              this.dataShare.toggleEditPaneFromDTState({
-                'id': event.row[this.rowAction.id_selector],
-                'key': this.rowAction.key, 'isOpened': true,
-                'permission': event.row['current_user_permission']
-              });
+              let options = this.rowAction.key == 'editMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, ...options, 'data':{'id': event.row[this.rowAction.id_selector], 'key': this.rowAction.key}, 'permission': event.row['current_user_permission'] });
             }
             break;
 
@@ -1270,7 +1266,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       case "edit":
         if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
-          this.dataShare.toggleEditPaneFromDTState({
+          this.dataShare.toggleCommonSidePaneState({
             'id': id,
             'key': this.rowAction.key, 'isOpened': true
           });

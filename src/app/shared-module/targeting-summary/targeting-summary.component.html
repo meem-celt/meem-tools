@@ -3,8 +3,8 @@
   <div *ngIf="header" class="py-3 px-2 border-bottom">
     <span class="ml-2 t-14 d-color">{{ header }}</span>
   </div>
-  <div *ngIf="table && table.length === 0" class="text-uppercase text-center my-4 blue-haze-color">
-    No Targeting Available
+  <div *ngIf="table && table.length === 0" class="text-center my-4 blue-haze-color">
+    No Targeting Selected
   </div>
   <div *ngIf="table && table.length > 0" style="height: calc(100% - 50px)" 
     class="loadingAnim ml-3 overflow-y-auto overflow-x-hidden">

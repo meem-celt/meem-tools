@@ -1,12 +1,9 @@
 @import 'voiro-color';
-/* The container <div> - needed to position the dropdown content */
+
 .dropdown {
   position: relative;
-
-  // display: inline-block;
 }
 
-/* Dropdown Content (Hidden by Default) */
 .dropdown-content {
   z-index: 100;
   position: absolute;
@@ -40,7 +37,3 @@
 .tag {
     border-radius: 2px;
 }
-
-// .active-background {
-//     background-color: rgba($color: $primary-blue, $alpha: 0.05);
-// }

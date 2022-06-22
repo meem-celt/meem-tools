@@ -172,7 +172,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
           } else {
             this.entityData = result;
           }
-          (this.ticketDetails?.current_user_permission) ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
+          this.ticketDetails?.current_user_permission ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
           this.ticketDetails['name'] = this.entityData['name'];
           this.ticketDetails['id'] = this.id;

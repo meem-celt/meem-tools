@@ -35,6 +35,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   tabChanged = false;
   form: FormGroup;
   submit = 0;
+  submitWithoutErrorField = 0;
   hide = false;
   selectGoal = true;
   showTargeting = true;
@@ -44,7 +45,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   changeListnerSubscription: Subscription;
   wizardData = {};
   isFirstTimeChangeForExistingObject = true;
-
+  currentIndex: number;
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
   }
@@ -193,7 +194,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
         if (!this.tabChanged && (this.goalIndex !== this.goalSelection.goalIndex
           || this.adserverSelection !== this.goalSelection.adserver
           || this.existing !== this.goalSelection.existing)) {
-          this.submit += 1;
+          this.submitWithoutErrorField += 1;
           this.changeListnerSubscription = null;
           this.goalTemplateSubscription = null;
           this.isFirstTimeChangeForExistingObject = true;
@@ -352,8 +353,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   showData(index) {
     this.tabChanged = true;
     this.swapTab = index;
-    this.submit += 1;
-    this.dataShare.setLoaderState({ loading: true });
+    this.tab = index;
+    this.submitWithoutErrorField += 1;
   }
 
   getFilteredGoalExistingORNot() {

@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnInit, OnChanges, OnDestroy, ElementRef } from '@angular/core';
 import { FormGroup, FormBuilder, FormArray } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -23,6 +23,20 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Output() public disableUpdate = new EventEmitter<boolean>();
   @Output() public isFormDisplayDataHidden = new EventEmitter<boolean>();
   @Output() public isOverallTargetingValid = new EventEmitter<boolean>();
+  @Input() targetingData: any;
+  @Input() preset: any;
+  @Input() isReset;
+  @Input() isDuplicateData;
+  @Input() isUpdate: number = 0;
+  @Input() insideWizard: boolean;
+  @Input() presetShowDropDown = false;
+  @Input() submitTrigger;
+  @Input() submitWithoutErrorField;
+  @Input() targetingType;
+  @Input() adServer;
+  @Input() loaderPosition: number = 50;
+  @Input() isSimulationTargeting: Boolean;
+  @Input() isDisableClickOnTargeting = false;
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -34,19 +48,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   formLoaded = false;
   formValues: {} = {};
   tempCount = 0;
-  @Input() targetingData: any;
-  @Input() preset: any;
-  @Input() isReset;
-  @Input() isDuplicateData;
-  @Input() isUpdate: boolean = false;
-  @Input() insideWizard: boolean;
-  @Input() presetShowDropDown = false;
-  @Input() submitTrigger;
-  @Input() targetingType;
-  @Input() adServer;
-  @Input() loaderPosition: number = 50;
-  @Input() isSimulationTargeting: Boolean;
-  @Input() isDisableClickOnTargeting = false;
   loaded = false;
   formLoaderCounter = 0;
   formReloaded = true;
@@ -65,14 +66,18 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   isLoadOnce = false;
   isTargeting:boolean = true;
   isTargetingValid = false;
-
+  fieldError: boolean = false;
+  errorPresetType: string;
+  fieldErrorDetails: any;
+  permission: string;
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private router: Router,
     private dataShare: DataShareService,
     private fb: FormBuilder,
     private route: ActivatedRoute,
-    private utilService: UtilsService) {
+    private utilService: UtilsService,
+    private el: ElementRef) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
 
@@ -100,7 +105,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     if (this.insideWizard) {
       this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
     }
-
+    this.dataShare.getPermission().subscribe(permission => {
+      this.permission = permission;
+    });
     this.initializeData();
   }
 
@@ -138,8 +145,9 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.resetForm();
       }
     }
-    if (changes.isUpdate && changes.isUpdate.currentValue) {
-      if (changes.isUpdate.currentValue) {
+
+    if (changes?.isUpdate?.currentValue && changes.isUpdate.currentValue !== changes.isUpdate.previousValue) {
+      if(!changes.isUpdate.firstChange){
         this.onSubmit(false);
       }
     }
@@ -148,9 +156,20 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
         this.getSubmissionData();
     }
+
+    if (changes.submitWithoutErrorField && !changes.submitWithoutErrorField.firstChange 
+      && changes.submitWithoutErrorField.currentValue !== changes.submitWithoutErrorField.previousValue) {
+        this.getSubmissionData(true);
+    }
   }
 
-  getSubmissionData() {
+  getSubmissionData(doNoValidation: boolean = false) {
+    if(doNoValidation) {
+      this.fieldError = false;
+    } else {
+      this.checkForErrors();
+    }
+    if (!this.fieldError) {
       switch (this.targetingType || this.preset) {
         case 'goal':
         case 'proposalLineItemTargetingPreset':
@@ -175,7 +194,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
             TargetingUtlity.getSubmissionDataForAdTargeting(
               this.targetingId, this.activePresetType, this.allFormConfigurations,
               this.form, this.formValues));
-        break;
+          break;
         case 'LineItemTargetingPreset':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
@@ -193,6 +212,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         default:
           break;
       }
+    }
   }
 
   setActiveTabOnload() {
@@ -408,6 +428,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           this.isFormArray = true;
           this.formArrayName = config.array_name;
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
+          this.formFields = this.fieldCS.setDisabledOnUpdate(this.formFields, false, this.permission);
           if (this.formFields) {
             this.arrayGroup = this.fieldCS.toFormGroup(config.fields);
           }
@@ -427,6 +448,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
             config.field = this.processFormData(config.fields, formName);
           } 
           this.formFields = this.fieldCS.toFormFieldObjects(config.fields);
+          this.formFields = this.fieldCS.setDisabledOnUpdate(this.formFields, false, this.permission);
           this.form = this.fieldCS.toExistingGroup(this.form, this.formFields);
         }
       };
@@ -586,81 +608,120 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     this.utilService.setToast(msg, type);
   }
 
+  scrollTo(el: Element): void {
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  checkForErrors() {
+    this.form.markAllAsTouched();
+    this.fieldError = false;
+    let filteredObjects = Object.keys(this.form.controls).filter(control_name => this.form.controls[control_name]['status'] == 'INVALID');
+    if (filteredObjects.length > 0 && this.form && this.form.controls[filteredObjects[0]].hasOwnProperty('controls')) {
+      let controlledObject = this.form.controls[filteredObjects[0]];
+      let errorFields = Object.entries(controlledObject['controls'][0]['controls']).filter(([key, value]) => value['status'] == 'INVALID');
+      errorFields.length > 0 ? filteredObjects[0] = errorFields[0][0] : '';
+    }
+    Object.entries(this.allFormConfigurations).forEach(([menu, form]: any) => {
+      if (form.length > 0) {
+        let index = form[0].fields.findIndex(ele => ele.key == filteredObjects[0]);
+        if (index > -1) {
+          this.fieldErrorDetails = form[0].fields[index];
+          this.fieldError = true;
+          this.errorPresetType = menu;
+          return true;
+        }
+      }
+    });
+    if (this.fieldError) {
+      this.onTabSelect(this.errorPresetType, this.errorPresetType);
+      this.utilService.setToast(this.fieldErrorDetails.label + " is required field !", "error");
+      setTimeout(() => {
+        const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0]);
+        this.scrollTo(firstElementWithError);
+      }, 100);
+    }
+  }
+
   onSubmit(formWizard) {
-    if (this.targetingType === 'goal') {
-      this.disableUpdate.emit(true);
-      let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
-        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
-      this.service.setGoalTargetingData(submissionData['targetingJSON'], this.targetingId).subscribe(result => {
-        if (result) {
-          this.disableUpdate.emit(false);
-          this.targetingDataChange.emit(true);
-          this.setToast('Goal targeting has been updated', 'success');
-        }
-      }, err => {
-        this.disableUpdate.emit(false);
-        this.setToast('Goal targeting has not been updated', 'error');
-      });
-    } else if (this.preset === "proposalLineItemTargetingPreset") {
-      this.disableUpdate.emit(true);
-      let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
-        this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
-      this.service.postProposalLineItemTargeting(this.targetingId, submissionData['targetingJSON']).subscribe(result => {
-        if (result) {
-          this.disableUpdate.emit(false);
-          this.targetingDataChange.emit(true);
-          this.setToast('Proposal LineItem targeting has been updated', 'success');
-        }
-      }, err => {
-        this.disableUpdate.emit(false);
-        this.setToast('Proposal LineItem targeting has not been updated', 'error');
-      });
-    } else if (this.targetingType === 'ad') {
-      this.disableUpdate.emit(true);
-      let submissionData = TargetingUtlity.getSubmissionDataForAdTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
-        this.form, this.formValues, this.insideWizard, this.service);
-      this.service.setAdTargetingData(submissionData['targetingJSON'], this.targetingId).subscribe(result => {
-        if (result) {
-          this.disableUpdate.emit(false);
-          this.targetingDataChange.emit(true);
-          this.setToast('Ad targeting has been updated', 'success');
-        }
-      }, err => {
-        this.disableUpdate.emit(false);
-        this.setToast('Ad targeting has not been updated', 'error');
-      });
-    } else if (this.targetingType === 'campaign') {
-      this.disableUpdate.emit(true);
-      this.service.getCheckboxOptions('vpOverrideOptions').subscribe(result => {
-        if (result) {
-          let submissionData = TargetingUtlity.getSubmissionDataForCampaignTargeting(this.form.value, result.results);
-          this.service.patchCampaign(submissionData, this.targetingId).subscribe(response => {
-            if (response) {
-              this.disableUpdate.emit(false);
-              this.targetingDataChange.emit(true);
-              this.setToast('Campaign targeting has been updated', 'success');
-            }
-          }, err => {
-            this.disableUpdate.emit(false);
-            this.setToast('Campaign targeting has not been updated', 'error');
-          })
-        }
-      })
-    } else {
-      let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
-      if (submissionData && submissionData['targetingJSON'] && this.targetingData.id) {
+    this.checkForErrors();
+    if (!this.fieldError) {
+      if (this.targetingType === 'goal') {
         this.disableUpdate.emit(true);
-        this.service.patchLineItem(this.targetingData.id, submissionData['targetingJSON']).subscribe(result => {
+        let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
+          this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
+        this.service.setGoalTargetingData(submissionData['targetingJSON'], this.targetingId).subscribe(result => {
           if (result) {
             this.disableUpdate.emit(false);
-            this.targetingData = result;
-            this.targetingDataChange.emit(result);
-            this.setToast('Line item targeting has been updated', 'success');
+            this.targetingDataChange.emit(true);
+            this.setToast('Goal targeting has been updated', 'success');
           }
         }, err => {
           this.disableUpdate.emit(false);
-          this.setToast('Line item targeting could not be updated', 'error');
+          this.setToast('Goal targeting has not been updated', 'error');
         });
+      } else if (this.preset === "proposalLineItemTargetingPreset") {
+        this.disableUpdate.emit(true);
+        let submissionData = TargetingUtlity.getSubmissionDataForGoalTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
+          this.form, this.formValues, this.keyValuesTargeting, this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
+        this.service.postProposalLineItemTargeting(this.targetingId, submissionData['targetingJSON']).subscribe(result => {
+          if (result) {
+            this.disableUpdate.emit(false);
+            this.targetingDataChange.emit(true);
+            this.setToast('Proposal LineItem targeting has been updated', 'success');
+          }
+        }, err => {
+          this.disableUpdate.emit(false);
+          this.setToast('Proposal LineItem targeting has not been updated', 'error');
+        });
+      } else if (this.targetingType === 'ad') {
+        this.disableUpdate.emit(true);
+        let submissionData = TargetingUtlity.getSubmissionDataForAdTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
+          this.form, this.formValues, this.insideWizard, this.service);
+        this.service.setAdTargetingData(submissionData['targetingJSON'], this.targetingId).subscribe(result => {
+          if (result) {
+            this.disableUpdate.emit(false);
+            this.targetingDataChange.emit(true);
+            this.setToast('Ad targeting has been updated', 'success');
+          }
+        }, err => {
+          this.disableUpdate.emit(false);
+          this.setToast('Ad targeting has not been updated', 'error');
+        });
+      } else if (this.targetingType === 'campaign') {
+        this.disableUpdate.emit(true);
+        this.service.getCheckboxOptions('vpOverrideOptions').subscribe(result => {
+          if (result) {
+            let submissionData = TargetingUtlity.getSubmissionDataForCampaignTargeting(this.form.value, result.results);
+            this.service.patchCampaign(submissionData, this.targetingId).subscribe(response => {
+              if (response) {
+                this.disableUpdate.emit(false);
+                this.targetingDataChange.emit(true);
+                this.setToast('Campaign targeting has been updated', 'success');
+              }
+            }, err => {
+              this.disableUpdate.emit(false);
+              this.setToast('Campaign targeting has not been updated', 'error');
+            })
+          }
+        })
+      } else {
+        let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
+        if (submissionData && submissionData['targetingJSON'] && this.targetingData.id) {
+          this.disableUpdate.emit(true);
+          this.service.patchLineItem(this.targetingData.id, submissionData['targetingJSON']).subscribe(result => {
+            if (result) {
+              this.disableUpdate.emit(false);
+              this.targetingData = result;
+              this.targetingDataChange.emit(result);
+              this.setToast('Line item targeting has been updated', 'success');
+            }
+          }, err => {
+            this.disableUpdate.emit(false);
+            this.setToast('Line item targeting could not be updated', 'error');
+          });
+        }
       }
     }
   }

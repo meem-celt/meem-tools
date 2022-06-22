@@ -18,6 +18,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   @Input() creativeTypes: any[];
   @Input() maxUploadSize: number = 0;
   @Input() submit: number;
+  @Input() submitWithoutErrorField: number;
   @Input() isDatatable: boolean;
   wizardTabs = [];
   activeTab = {};
@@ -127,7 +128,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
 
   changeTab(index: number) {
     this.nextTab = index;
-    this.submitEmitter.emit();
+    this.submitWithoutErrorField += 1;
     this.cdr.detectChanges();
   }
 

@@ -36,7 +36,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   isTargetingHidden = false;
   isDisableClickOnTargeting = false;
   isOverallTargetingValid = false;
-  paneData: any;
+
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router,
