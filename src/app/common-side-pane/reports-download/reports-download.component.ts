@@ -7,7 +7,7 @@ import { Router } from '@angular/router';
   styleUrls: ['./reports-download.component.scss']
 })
 export class ReportsDownloadComponent implements OnInit {
-  @Output() public closePane = new EventEmitter<boolean>();
+  @Output() closePane = new EventEmitter<boolean>();
   contextualReportsPages = ['leadDetail', 'campaignDetail'];
   isContextualReportPage = false;
   contextualReportParams: any;
@@ -26,6 +26,5 @@ export class ReportsDownloadComponent implements OnInit {
 
   close() {
     this.closePane.emit(false);
-    document.querySelector("body").style.overflow = "auto";
   }
 }

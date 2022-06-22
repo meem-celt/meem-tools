@@ -8,7 +8,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './lead-summary-pane.component.html'
 })
 export class LeadSummaryPaneComponent implements OnInit {
-  @Output() openEditPane = new EventEmitter<boolean>();
+  @Output() openEditPane = new EventEmitter<any>();
   @Output() closePane = new EventEmitter<boolean>();
   @Input() isEdit: boolean;
   @Input() data: any;
@@ -21,11 +21,13 @@ export class LeadSummaryPaneComponent implements OnInit {
   loaded = false;
   tabs: string[] = [];
   leadTab: string;
-
+  permission: string;
+  
   constructor(private service: ApiService, private clientNameService: ClientNameConventionService,
     private utilsService: UtilsService) { }
 
   ngOnInit(): void {
+    this.permission = this.data.permission;
     this.id = this.data.id;
     this.isPackage = this.data.isPackage;
     this.tab = this.data?.tab;
@@ -68,6 +70,6 @@ export class LeadSummaryPaneComponent implements OnInit {
   }
 
   openEditPaneTrigger() {
-    this.openEditPane.emit(false);
+    this.openEditPane.emit({ permission: this.permission });
   }
 }

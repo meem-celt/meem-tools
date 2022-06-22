@@ -1,13 +1,12 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-proposal-detail',
@@ -19,7 +18,7 @@ import { Utility } from 'src/app/_helper/utils';
   }
 })
 
-export class ProposalDetailComponent implements OnInit {
+export class ProposalDetailComponent implements OnInit, OnDestroy {
   @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
@@ -33,8 +32,10 @@ export class ProposalDetailComponent implements OnInit {
     page = DatatableConfig.PROPOSAL_DETAIL;
     loaded = false;
     metaDataLoaded = false;
-    editButtonToggle = false;
-    dataSubscription: any;
+
+    routeSub: Subscription;
+    dataSubscription: Subscription;
+    reloadSubscription: Subscription;
     Utility = Utility;
     metaDataConfig = {
         templateRows: 3,
@@ -47,23 +48,19 @@ export class ProposalDetailComponent implements OnInit {
         private router: Router,
         private dataShare: DataShareService,
         private breadcrumbService: BreadcrumbService) {
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-                if (result['isOpened']) {
-                  document.querySelector("body").style.overflow = "hidden";
-                } else {
-                  document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
     }
 
     ngOnInit() {
-        this.route.params.subscribe(params => {
+        this.routeSub = this.route.params.subscribe(params => {
             this.id = params['id'];
 
             if (this.id) {
+                this.getBaseData();
+            }
+        });
+
+        this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+            if (result) {
                 this.getBaseData();
             }
         });
@@ -97,7 +94,8 @@ export class ProposalDetailComponent implements OnInit {
     }
 
     ngOnDestroy() {
+        this.routeSub.unsubscribe();
         this.dataSubscription.unsubscribe();
+        this.reloadSubscription.unsubscribe();
     }
-
 }

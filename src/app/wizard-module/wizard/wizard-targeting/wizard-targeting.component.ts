@@ -10,6 +10,7 @@ export class WizardTargetingComponent implements OnInit, OnChanges {
   @Output() isFormValid = new EventEmitter<boolean>();
   @Input() tabMeta: any;
   @Input() submit: number;
+  @Input() submitWithoutErrorField: number;
   @Input() id: string;
   @Input() isDuplicateData: boolean;
   @Input() loaderPosition: number;

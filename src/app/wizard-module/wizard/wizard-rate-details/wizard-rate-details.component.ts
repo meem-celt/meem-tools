@@ -15,6 +15,7 @@ export class WizardRateDetailsComponent implements OnInit {
   @Output() isFormValid = new EventEmitter<boolean>();
   @Input() id: number;
   @Input() submit: number;
+  @Input() submitWithoutErrorField: number;
   @Input() formName: string;
   @Input() duplicateData: boolean;
   @Input() loaderPosition: number;

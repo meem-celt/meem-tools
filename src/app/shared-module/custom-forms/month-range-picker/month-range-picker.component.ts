@@ -45,6 +45,8 @@ export class MonthRangePickerComponent implements AfterViewInit {
     this.datepickerOpen = false;
     if (!event) {
       this.datepickerOpen = true;
+    } else {
+      this.form.controls[this.fields.key].markAsTouched();
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
