@@ -136,6 +136,7 @@ export class StackBarChartComponent implements OnInit {
   diffInDateRange;
   resultArrived = false;
   toolTipMetricsDict = {};
+  extraParamsForChart = {};
 
   constructor(private apiService: ApiService,
     private utilsService: UtilsService,
@@ -172,6 +173,11 @@ export class StackBarChartComponent implements OnInit {
               this.disableNextRangeButton = true;
             }
             this.diffInDateRange = (differenceInCalendarDays(new Date(this.endDateRange), new Date(this.startDateRange)) + 1);
+            if (this.currentTab?.meta?.['extraParamForm']?.['checkForChangeInParam'] && this.currentTab?.meta?.['extraParamForm']?.['paramKey']) {
+              const key = this.currentTab.meta['extraParamForm']['paramKey'];
+              const defaultParamValue = this.currentTab.meta['extraParamForm']['defaultParamValue'] ? this.currentTab.meta['extraParamForm']['defaultParamValue'] : {};
+              this.extraParamsForChart = defaultParamValue;
+            } 
             this.getMetricData(this.startDateRange, this.endDateRange);
           }
         }
@@ -189,7 +195,10 @@ export class StackBarChartComponent implements OnInit {
         this.revenueGraphData.series = [];
         this.revenueGraphData.labels = [];
         this.revenueGraphLabels = [];
-        const params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        let params = this.passedParams['params']  ? this.passedParams['params'] : {};
+        if(this.extraParamsForChart) {
+            params  = {...params,...this.extraParamsForChart};
+        }
         let dateRangeCount = (differenceInCalendarDays(new Date(endDateRange), new Date(startDateRange)) + 1);
         let dateRangeParam = {};
         if(this.passedParams['isDateRangeFilter'] && startDateRange && endDateRange) {
@@ -379,6 +388,13 @@ export class StackBarChartComponent implements OnInit {
     this.revenueGraphLabels = [];
     this.resultEmpty = true;
     this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
+  }
+
+  setExtraParamsForChart(params) {
+    if (params && JSON.stringify(params) !== JSON.stringify(this.extraParamsForChart)) {
+      this.extraParamsForChart = params;
+      this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
+    }
   }
 
   ngOnDestroy() {

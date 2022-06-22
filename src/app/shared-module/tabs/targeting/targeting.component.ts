@@ -201,9 +201,13 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           this.processedTargetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
-        case 'lineItem_simulation':
+        case 'lineItem_simulation_GAM':
+        case 'lineItem_simulation_DFP':
+        case 'lineItem_simulation_Invidi':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
+          this.processedTargetingDataChange.emit(
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
         default:
           break;
@@ -233,6 +237,13 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           const preset = presets[i];
           const presetFormId = this.activePresetType.filter(f => f.code === preset)[0].form;
           const presetForm = this.activePresetType.filter(f => f.code === preset)[0].form__name;
+          const presetMeta = this.activePresetType.filter(f => f.code === preset)[0].meta;
+          if(typeof(presetMeta)=== 'object' && presetMeta?.parentKey &&
+            presetMeta?.displayNameKey && this.targetingData?.[presetMeta.parentKey]?.[presetMeta.displayNameKey])  {
+              const value = this.targetingData[presetMeta.parentKey][presetMeta.displayNameKey];
+              this.targetingData[presetMeta.displayNameKey] = value;
+              delete this.targetingData[presetMeta.parentKey];
+          }
           if (preset) {
             this.getFormConfiguration(presetForm, preset, presetFormId, i == lastItem - 1 ? true : false);
           }
@@ -821,7 +832,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.formValues = {};
         this.setActiveTabOnload();
       });
-    } else if(this.preset === 'lineItem_simulation') {
+    } else if(this.preset.includes('lineItem_simulation')) {
       this.targetingData = {};
       this.form = this.fieldCS.toFormGroup([]);
       this.formValues = {};
