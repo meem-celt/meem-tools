@@ -4,7 +4,7 @@
         aria-labelledby="button-config" [ngStyle]="getStyle()">
         <span *ngFor="let config of drodDownItems">
             <!-- level 1 -->
-            <li role="menuitem" class="" *ngIf="!config.subOptions">
+            <li role="menuitem" class="" *ngIf="!config.subOptions" (click)="getData(config)">
                 <span class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{ config.name }}</span>
             </li>
             <!-- level 1 ends-->
@@ -42,5 +42,11 @@
             </li>
             <!-- level 2 ends -->
         </span>
+        <!-- <li class="divider dropdown-divider"></li>
+        <span *ngFor="let config of drodDownItems">
+            <li role="menuitem"><a class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">Separated
+                    link</a>
+            </li>
+        </span> -->
     </span>
 </div>

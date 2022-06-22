@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-common-dropdown',
@@ -12,7 +13,7 @@ export class CommonDropdownComponent implements OnInit {
   @Input() styleCSS;
   @Input() dropDownPlacement;
   @Output() public dropdownSelect = new EventEmitter<boolean>();
-  constructor() { }
+  constructor(private dataShare: DataShareService) { }
 
   ngOnInit(): void {
   }
@@ -27,5 +28,27 @@ export class CommonDropdownComponent implements OnInit {
       'left.px': this.styleCSS?.left ? this.styleCSS.left : '', 'top.px': this.styleCSS?.top ? this.styleCSS.top : '',
       'right.px': this.styleCSS?.right ? this.styleCSS.right : '', 'bottom.px': this.styleCSS?.bottom ? this.styleCSS.bottom : ''
     }
+  }
+
+  getData(config) {
+    this.dataShare.showDialogBox({
+      formName: 'pauseCustomNotifications',
+      title: 'Recieve Notification After',
+      message : 'Choose from when do you want to receive notifications',
+      actions: [
+          {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2"
+          }, {
+              text: "Pause Notifications",
+              closeable: false,
+              class: "btn btn-primary sbh-14 btn-lg",
+              submit: true,
+              onClick: ($event) => {
+                console.log($event)
+              }
+          }
+      ]
+  });
   }
 }
