@@ -30,6 +30,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   isChannelsComponent = false;
   isScreenShotComponent = false;
   docTitle;
+  permission: string;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
     this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
@@ -49,6 +50,9 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
         this.formatMeta();
       }
     });
+    this.dataShare.getPermission().subscribe(permission => {
+      this.permission = permission;
+    })
     this.cdr.detectChanges();
   }
 

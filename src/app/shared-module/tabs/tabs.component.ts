@@ -54,7 +54,7 @@ export class TabsComponent implements OnInit, OnChanges {
   @Output() public filterParams = new EventEmitter<any>();
   @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   isReset = false;
-  isUpdate = false;
+  isUpdate = 0;
   isAction = true;
   data: any;
   active: string;
@@ -622,14 +622,13 @@ export class TabsComponent implements OnInit, OnChanges {
       this.isReset = true;
       this.isAction = true;
     } else {
-      this.isUpdate = true;
+      this.isUpdate += 1;
     }
   }
 
   onFormLoad(event) {
     if (event) {
       this.isReset = false;
-      this.isUpdate = false;
       this.isAction = false;
     } else {
       this.isAction = true;

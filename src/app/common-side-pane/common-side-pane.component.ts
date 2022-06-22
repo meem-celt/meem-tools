@@ -101,8 +101,9 @@ export class CommonSidePaneComponent implements OnInit {
     }
   }
 
-  openEditPane() {
+  openEditPane(event?:any) {
     this.close();
+    event?.permission ? this.permission = event['permission'] : true;
     this.toggleEdit(this.editConfig);
   }
 

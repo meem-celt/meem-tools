@@ -1,5 +1,6 @@
 <app-targeting *ngIf="isTargeting" [targetingData]="targetingJSON" [presetShowDropDown]="false" 
-    [submitTrigger]="submit" [insideWizard]="'true'" (targetingDataChange)="submitForm($event)"
+    [submitTrigger]="submit" [submitWithoutErrorField]="submitWithoutErrorField"
+    [insideWizard]="'true'" (targetingDataChange)="submitForm($event)"
     (formLoad)="isFormValid.emit($event)" [loaderPosition]="loaderPosition" [adServer]="server"
     (processedTargetingDataChange)="saveProcessedData($event)" [isReset]="false"
     [isDuplicateData]="isDuplicateData" [preset]="preset" [targetingType]="targetingType"></app-targeting>
