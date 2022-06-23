@@ -17,13 +17,12 @@
 li{
     list-style-type: none;
 }
-.dropdown-menu-left {
-    // left: -175px !important;
-    // top: 30px !important;
-}
 
-.dropdown-menu-left-175 {
-  //  left: -175px !important;
+.dropdown-menu-main {
+   top: ((var(--dropdown-top))) !important;
+   right: ((var(--dropdown-right))) !important;
+   bottom: ((var(--dropdown-bottom))) !important;
+   left: ((var(--dropdown-left))) !important;
 }
 
 .sub-dropdown-left {

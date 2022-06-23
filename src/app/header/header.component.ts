@@ -85,8 +85,6 @@ export class HeaderComponent implements OnInit {
     this.pageConfig.getButtonConfig('isSideHeader').subscribe(result => {
       if (result) {
         let buttonConfig = result.reverse();
-        let x = {"id":72,"customFields":null,"object_state":[],"serializer_config_data":{"max_depth":3,"default_depth":1,"read_only_fields":null,"disable_update_for_fields":null},"content_type_id":1020,"content_type_name":"Add button config","current_user_permission":"admin","created_date":"2022-03-24T04:57:40.897278Z","modified_date":"2022-03-24T04:57:40.897285Z","is_deleted":false,"name":"Notification Center","key":"notificationCenter","type":"detailPage","formName":"0","sessionStorage":null,"redirectionURL":"/simulation","description":"tool drop down","meta":0,"isFeature":false,"icon_class":null,"icon_class_html":null,"identifier":[{"id":346,"created_date":"2022-03-17T04:36:16.003000Z","modified_date":"2022-03-17T04:36:16.003000Z","is_deleted":false,"name":"toolsSideHeader","description":"toolsSideHeader","parentUIElement":null}]}
-this.toolConfig.push(x)
         if (buttonConfig.length > 0) {
           this.createConfig = buttonConfig;
         } else {

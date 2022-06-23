@@ -26,60 +26,19 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = {"left" : "25","top" : "-90"};
-  drodDownItems = [
-    {
-      "name" : "Pause Notifications",
-      "type" : "api",
-      "subOptions" : [
-        {
-          "name" : "1 hour",
-          "type" : "api"
-        },
-        {
-          "name" : "2 hours",
-          "type" : "api",
-          "subOptions" : [
-            {
-              "name" : "1 hour",
-              "type" : "api"
-            },
-            {
-              "name" : "2 hours",
-              "type" : "api"
-            }
-          ]
-        },
-        {
-          "name" : "Untill Tomorrow",
-          "type" : "api"
-        },
-        {
-          "name" : "Custom"
-        }
-      ]
-    },
-    {
-      "name" : "Open Notifications Center",
-      "type" : "api"
-    },
-    {
-      "name" : "Customize Notification",
-      "type" : "api"
-    },
-
-  ]
+  styleCSS = { "top": "-90px", "left": "25px" };
+  drodDownItems = [];
   private subject: Subject<any> = new Subject();
 
-  constructor(private dataShare: DataShareService, 
-    private router: Router, 
+  constructor(private dataShare: DataShareService,
+    private router: Router,
     private breadcrumbService: BreadcrumbService,
     private notificationService: NotificationService,
-    private service:ApiService) {
-      this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-        this.searchText = searchTextValue.target.value;
-      });
-    }
+    private service: ApiService) {
+    this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.searchText = searchTextValue.target.value;
+    });
+  }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'notificationCenter', 'title': this.title });
@@ -91,11 +50,12 @@ export class NotificationCenterComponent implements OnInit {
   getTabsConfig() {
     this.service.getTabConfiguration(this.ui_element).subscribe(res => {
       if (res) {
-          const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
-          this.tabs = data['tabs'];
-          this.currentTab = data['currentTab'];
-          this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
-          this.count = data['count'];
+        const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
+        this.tabs = data['tabs'];
+        this.currentTab = data['currentTab'];
+        this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
+        this.count = data['count'];
+        this.drodDownItems = res[0]?.meta?.['dropDownItemCenterTab'] ? res[0].meta['dropDownItemCenterTab'] : [];
       }
     });
   }
@@ -104,9 +64,15 @@ export class NotificationCenterComponent implements OnInit {
     this.subject.next(searchTextValue);
   }
 
-    getCurrentTab($event) {
+  getCurrentTab($event) {
     if (!isNaN($event)) {
       this.currentTab = this.tabs[$event];
+    }
+  }
+
+  onDropdownSelect($event) {
+    if ($event) {
+      this.notificationService.actionOnDropdownSelect($event);
     }
   }
 

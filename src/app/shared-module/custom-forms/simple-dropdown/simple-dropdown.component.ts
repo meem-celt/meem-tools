@@ -1,5 +1,6 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-simple-dropdown',
@@ -12,11 +13,15 @@ export class SimpleDropdownComponent implements AfterViewInit {
   options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
   showValue: string = '';
   show = false;
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) { }
 
   ngAfterViewInit() {
-    if (this.fields.metaData['hasCustomOptions']) {
-      this.options = this.fields.metaData['customOptions'];
+    if (this.fields?.metaData?.['hasCustomOptions']) {
+      this.options = this.fields.metaData['customOptions'] ? this.fields.metaData['customOptions'] : [];
+      if(this.fields.metaData['setCustomOptionsByTime']) {
+        this.options = this.utilsService.setDropdownDataByTime();
+      }
       if (this.form['isEditForm']) {
         if (!this.form.controls[this.fields.key].value && this.fields.metaData['defaultOptionOnEdit']) {
           this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
@@ -33,6 +38,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       this.findValue(val);
     });
+    this.checkToSetCustomOptionsByDate();
     this.cdr.detectChanges();
   }
 
@@ -70,5 +76,24 @@ export class SimpleDropdownComponent implements AfterViewInit {
       return true;
     }
     return false;
+  }
+
+   checkToSetCustomOptionsByDate() {
+    // check if date selected is today and remove past time values from dropdown
+    if (this.fields?.metaData?.['setCustomOptionsByDate']?.['lookUpKey']) {
+      const lookUpKey = this.fields.metaData['setCustomOptionsByDate']['lookUpKey'];
+      this.form.controls['date'].valueChanges.subscribe(res => {
+        if (res) {
+          if (new Date().getMonth() === new Date(res).getMonth() && new Date().getDate() === new Date(res).getDate()) {
+            this.setValue('');
+            if (this.fields.metaData['setCustomOptionsByTime']) {
+              this.options = this.utilsService.setDropdownDataByTime(true);
+            }
+          } else {
+            this.options = this.utilsService.setDropdownDataByTime();
+          }
+        }
+      });
+    }
   }
 }

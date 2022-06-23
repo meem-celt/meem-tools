@@ -625,6 +625,7 @@ export class UtilsService {
   }
 
   showDialogBox(metaInfo) {
+    const extraOptions = metaInfo?.options ? metaInfo.options : {};
     const SubscribeObservable = new Observable((observer) => {
       if (metaInfo) {
         this.dataShare.showDialogBox({
@@ -633,6 +634,8 @@ export class UtilsService {
           irreversible: metaInfo['irreversible'] ? true : false,
           isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
           message: metaInfo['message'] ? metaInfo['message'] : '',
+          formName : metaInfo['formName'] ? metaInfo['formName'] : '',
+          ...extraOptions,
           actions: [
             {
               text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
@@ -643,8 +646,10 @@ export class UtilsService {
             }, {
               text: metaInfo['submitText'] ? metaInfo['submitText'] : "Yes",
               class: metaInfo['submitClass'] ? metaInfo['submitClass'] : "btn btn-primary sbh-14 btn-lg",
-              onClick: () => {
-                observer.next(true);
+              closeable: metaInfo['closeable'] ? true : false,
+              submit: metaInfo['submit'] ? true : false,
+              onClick: ($event) => {
+                observer.next(metaInfo['submit'] ? $event : true);
               }
             }
           ]
@@ -681,5 +686,28 @@ export class UtilsService {
       }
     }
     return isEmpty;
+  }
+
+  setDropdownDataByTime(isToday?:Boolean) {
+    let dropdownValues = [];
+    const start = new Date();
+    const end = new Date();
+    let currentHour = Number(start.toLocaleString('en-US', { hour: 'numeric', hour12: false }));
+    let currentMinute = Number(start.toLocaleString('en-US', { minute: 'numeric', hour12: false }));;
+    currentHour = currentMinute >= 30 ? currentHour + 1 : currentHour;
+    isToday ? start.setHours(currentHour, 0, 0) : start.setHours(0, 0, 0); 
+    end.setHours(24, 0, 0); //12 AM
+    let i = 0;
+    while (start <= end) {
+      const time = {};
+      time['id'] = i++;
+      time['name'] = start.toLocaleString('en-US', {hour: '2-digit', minute: '2-digit'});
+      time['value'] = start.setMinutes(start.getMinutes() + 30);
+      dropdownValues.push(time);
+    }
+    if(currentMinute <= 30 && isToday) {
+      dropdownValues.splice(0,1);
+    }
+    return dropdownValues;
   }
 }

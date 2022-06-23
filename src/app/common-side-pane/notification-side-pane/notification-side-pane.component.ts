@@ -25,48 +25,8 @@ export class NotificationSidePaneComponent implements OnInit {
     "slider_height" : "12px"
   }
   showPauseNotification = false;
-  styleCSS = {"top" : "25","left" : "-175"};
-  drodDownItems = [
-      {
-        "name" : "Pause Notifications",
-        "type" : "api",
-        "subOptions" : [
-          {
-            "name" : "1 hour",
-            "type" : "api"
-          },
-          {
-            "name" : "2 hours",
-            "type" : "api",
-            "subOptions" : [
-              {
-                "name" : "1 hour",
-                "type" : "api"
-              },
-              {
-                "name" : "2 hours",
-                "type" : "api"
-              }
-            ]
-          },
-          {
-            "name" : "Untill Tomorrow",
-            "type" : "api"
-          },
-          {
-            "name" : "Custom"
-          }
-        ]
-      },
-      {
-        "name" : "Open Notifications Center",
-        "type" : "api"
-      },
-      {
-        "name" : "Customize Notification",
-        "type" : "api"
-      },
-  ]
+  styleCSS = {"top" : "25px","left" : "-175px"};
+  drodDownItems = [];
   constructor(private service: ApiService,
     private notificationService: NotificationService) {
   }
@@ -84,6 +44,7 @@ export class NotificationSidePaneComponent implements OnInit {
           this.currentTab = data['currentTab'];
           this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
           this.count = data['count'];
+          this.drodDownItems = res[0]?.meta?.['dropDownItemSidePane'] ? res[0].meta['dropDownItemSidePane'] : [];
       }
     });
   }
@@ -91,6 +52,12 @@ export class NotificationSidePaneComponent implements OnInit {
   getCurrentTab($event) {
     if (!isNaN($event)) {
       this.currentTab = this.tabs[$event];
+    }
+  }
+
+  onDropdownSelect($event) {
+    if($event) {
+      this.notificationService.actionOnDropdownSelect($event);
     }
   }
 

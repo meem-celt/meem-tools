@@ -1,10 +1,11 @@
-<div class="position-relative" dropdown *ngIf="drodDownItems && drodDownItems.length > 1">
+<div class="position-relative" id="{{icon}}" dropdown *ngIf="drodDownItems && drodDownItems.length > 1"
+    (isOpenChange)="setStyle()">
     <div [innerHTML]="icon | iconHtml : iconClass" *ngIf="icon" dropdownToggle></div>
-    <span class="" id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-left" role="menu"
-        aria-labelledby="button-config" [ngStyle]="getStyle()">
-        <span *ngFor="let config of drodDownItems">
+    <span class="" id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-main" role="menu"
+        aria-labelledby="button-config">
+        <span *ngFor="let config of drodDownItems" (click)="setDroddownValue(config, 0)">
             <!-- level 1 -->
-            <li role="menuitem" class="" *ngIf="!config.subOptions" (click)="getData(config)">
+            <li role="menuitem" class="" *ngIf="!config.subOptions">
                 <span class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{ config.name }}</span>
             </li>
             <!-- level 1 ends-->
@@ -16,7 +17,7 @@
                     (click)="false">{{ config.name }}</a>
                 <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu"
                     [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
-                    <span *ngFor="let subConfig of config.subOptions">
+                    <span *ngFor="let subConfig of config.subOptions" (click)="setDroddownValue(config, 1)">
                         <li role="menuitem" class="dropdown-item  cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
                             *ngIf="!subConfig.subOptions">{{
                             subConfig.name }}
@@ -29,7 +30,7 @@
                                 (click)="false">{{ subConfig.name }}</a>
                             <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu" role="menu"
                                 [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
-                                <span *ngFor="let option of subConfig.subOptions">
+                                <span *ngFor="let option of subConfig.subOptions" (click)="setDroddownValue(config, 2)">
                                     <li role="menuitem"
                                         class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{
                                         option.name }}</li>
