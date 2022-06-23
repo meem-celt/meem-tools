@@ -23,7 +23,6 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
   @Input() cardData: any;
-  @Input() type: string;
   @Input() params: any;
   @Input() paramsChanged: number;
   @Input() filtersMixpanel: any;
@@ -37,7 +36,6 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   tableValue: any;
   height: number;
   dataSubscription: Subscription;
-  dimension_filters: any[];
   datatableConfig: any;
   columns: any[];
   rowAction: any;
@@ -67,27 +65,21 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       this.height = ((this.expanded ? 7 : this.cardData.height) * 108) - 20 - 100 - (this.cardData?.chart_meta?.message ? 50 : 0);
       if (!changes.expanded.firstChange) {
         this.getColumnsLength();
+        this.resultArrived = false;
+        this.resultsArrivedEvent.emit(false);
+        setTimeout(() => {
+          this.resultArrived = true;
+          this.resultsArrivedEvent.emit(true);
+        }, 250);
       }
     }
     if (changes.paramsChanged && this.params.report_parameters) {
-      this.dimension_filters = [];
-      if (this.params.report_parameters.dimension_filters.length > 0) {
-        this.dimension_filters = [{
-          'filters': []
-        }];
-        this.params.report_parameters.dimension_filters[0]['filters'].forEach((filter: any) => {
-          this.dimension_filters[0]['filters'].push(filter);
-        });
-      }
       this.newLoad = true;
       this.tableValue = [];
       this.getData();
     }
     if (changes.download && !changes.download.firstChange) {
       this.downloadFile();
-    }
-    if (changes.searchValue) {
-      this.searchValue = changes.searchValue.currentValue;
     }
   }
 
@@ -108,30 +100,12 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       this.resultsArrivedEvent.emit(false);
     }
     if (this.newLoad) {
-      this.resultArrived = false;
-      this.resultsArrivedEvent.emit(false);
       this.startTime = new Date().getTime();
     }
     let params = {
       report_parameters: {}
     };
     Object.assign(params.report_parameters, this.params.report_parameters);
-    params.report_parameters['dimension_filters'] = [];
-    if (this.dimension_filters.length > 0) {
-      params.report_parameters['dimension_filters'] = [{
-        'filters': []
-      }];
-      this.dimension_filters[0]['filters'].forEach((filter: any) => {
-        params.report_parameters['dimension_filters'][0]['filters'].push(filter);
-      });
-    }
-    if (this.searchValue && this.searchValue.trim() != '') {
-      if (params.report_parameters['dimension_filters'].length == 0) {
-        params.report_parameters['dimension_filters'] = [{
-          'filters': []
-        }];
-      }
-    }
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
@@ -215,14 +189,6 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     };
     Object.assign(params.report_parameters, this.params.report_parameters);
     params.report_parameters['dimension_filters'] = [];
-    if (this.dimension_filters.length > 0) {
-      params.report_parameters['dimension_filters'] = [{
-        'filters': []
-      }];
-      this.dimension_filters[0]['filters'].forEach((filter: any) => {
-        params.report_parameters['dimension_filters'][0]['filters'].push(filter);
-      });
-    }
     let response = [
       [
         this.cardData.chart_meta['dimensionHeader'],

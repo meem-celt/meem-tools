@@ -49,6 +49,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   excludedFilters: string[] = [];
   chartSwitch: any[];
   downloadable = false;
+  tabs = [];
+  tabIndex: number;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
@@ -321,5 +323,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         }
       }
     });
+  }
+
+  setTabs(tabs: Array<any>) {
+
   }
 }
