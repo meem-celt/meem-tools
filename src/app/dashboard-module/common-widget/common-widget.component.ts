@@ -307,19 +307,21 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   }
 
   switchChart(chartName: string) {
+    this.initialLoad = false;
+    this.resultArrived = false;
+    this.resultEmpty = false;
+    this.formLoaded = false;
     this.service.getBaseURL('cosmetix/card/?name=' + chartName).subscribe(result => {
       if (result?.results?.length) {
-        this.initialLoad = false;
-        this.resultArrived = false;
-        this.resultEmpty = false;
-        this.formLoaded = false;
         let cardData = result.results[0];
         cardData['height'] = this.cardData.height;
         cardData['width'] = this.cardData.width;
+        cardData['card_type_name'] = this.cardData.card_type_name;
         this.cardData = cardData;
         this.setInitialValues();
         if (!cardData?.sub_filter_form) {
           this.setParams();
+          this.cdr.detectChanges();
         }
       }
     });

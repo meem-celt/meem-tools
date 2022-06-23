@@ -252,7 +252,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         grid: {
           left: (this.horizontal ? 125 : 50),
           top: 25,
-          right: 30,
+          right: (this.type == 'Line' ? 45 : 30),
           bottom: 35
         }
       });
@@ -275,9 +275,6 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
           }
         }
       });
-      Object.assign(this.chartOption.xAxis, {
-        boundaryGap: false
-      });
     } else {
       Object.assign(this.chartOption.tooltip, {
         axisPointer: {
@@ -289,6 +286,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
     }
+    Object.assign(this.chartOption.xAxis, {
+      boundaryGap: this.type != 'Line'
+    });
     if (this.horizontal) {
       this.chartOption.xAxis.axisLabel['width'] = 115;
       this.chartOption.xAxis.axisLabel['overflow'] = 'break';
