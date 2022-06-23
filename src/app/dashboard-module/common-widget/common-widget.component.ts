@@ -95,7 +95,15 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       }
     }
     if (this.cardData.chart_meta?.calculatedMetrics) {
-      this.params.report_parameters['calculated_metrics'] = this.cardData.chart_meta.calculatedMetrics;
+      let calculatedMetrics = {};
+      if (Array.isArray(this.cardData.chart_meta.calculatedMetrics)) {
+        this.cardData.chart_meta.calculatedMetrics.forEach((metric: any) => {
+          calculatedMetrics = Object.assign(calculatedMetrics, metric);
+        });
+      } else {
+        calculatedMetrics = Object.assign({}, this.cardData.chart_meta.calculatedMetrics);
+      }
+      this.params.report_parameters['calculated_metrics'] = calculatedMetrics;
     }
     if (this.cardData.chart_meta?.dimensionFilters) {
       this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
