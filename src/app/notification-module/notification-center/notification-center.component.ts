@@ -26,8 +26,8 @@ export class NotificationCenterComponent implements OnInit {
   searchText: string = "";
   isShowUnread = false;
   showPauseNotification = false;
-  styleCSS = { "top": "-90px", "left": "25px" };
-  drodDownItems = [];
+  styleCSS = { "top": "-160px", "left": "25px" };
+  dropDownItems = {};
   private subject: Subject<any> = new Subject();
 
   constructor(private dataShare: DataShareService,
@@ -55,7 +55,7 @@ export class NotificationCenterComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
-        this.drodDownItems = res[0]?.meta?.['dropDownItemCenterTab'] ? res[0].meta['dropDownItemCenterTab'] : [];
+        this.dropDownItems = res[0]?.meta?.['dropDownItemCenterTab'] ? res[0].meta['dropDownItemCenterTab'] : {};
       }
     });
   }

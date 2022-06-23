@@ -10,12 +10,11 @@ import { UtilsService } from 'src/app/_services/utils.service';
 export class CommonDropdownComponent implements OnInit {
   @Input() icon: string;
   @Input() iconClass: string;
-  @Input() drodDownItems: [];
+  @Input() dropDownItems: {};
   @Input() styleCSS;
   @Input() dropDownPlacement;
   @Output() public dropdownSelect = new EventEmitter<boolean>();
-  constructor(private dataShare: DataShareService,
-    private utilsService: UtilsService) { }
+  constructor() { }
 
   ngOnInit(): void {
   }
