@@ -385,6 +385,15 @@ export class FormPaneComponent implements OnInit {
         this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
+
+          if(this.formMeta?.['sequentialRequestConfig']) {
+            const fieldName = this.formMeta['sequentialRequestConfig']?.['url'].match(/{{(.*)}}/).pop();
+            const url = this.formMeta['sequentialRequestConfig']?.['url'].replace('{{'+fieldName+'}}', result[fieldName])
+            
+            this.api.getBaseURL(url).subscribe(result => {
+            });
+          }
+
           if (this.isSavePressed) {
             if (this.formMeta && this.formMeta['storeKeyInLocalStorage']) {
               localStorage.setItem(this.formMeta['storeKeyInLocalStorage'], result.id);
