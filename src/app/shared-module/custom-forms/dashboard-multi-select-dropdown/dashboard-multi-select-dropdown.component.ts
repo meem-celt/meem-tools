@@ -66,6 +66,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     this.searchText = text;
     this.loader = true;
     this.options = [];
+    this.start = -1;
     this.getData();
   }
 
