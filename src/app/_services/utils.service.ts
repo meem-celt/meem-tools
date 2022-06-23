@@ -689,14 +689,13 @@ export class UtilsService {
     return isEmpty;
   }
 
-  setDropdownDataByTime(isToday?:Boolean) {
+  setDropdownDataByTime(start, isToday?:Boolean) {
     let dropdownValues = [];
-    const start = new Date();
     const end = new Date();
     let currentHour = Number(start.toLocaleString('en-US', { hour: 'numeric', hour12: false }));
     let currentMinute = Number(start.toLocaleString('en-US', { minute: 'numeric', hour12: false }));;
     currentHour = currentMinute >= 30 ? currentHour + 1 : currentHour;
-    isToday ? start.setHours(currentHour, 0, 0) : start.setHours(0, 0, 0); 
+    isToday ? start.setHours(currentHour, currentMinute >= 30 ? 0 : 30, 0) : start.setHours(0, 0, 0); 
     end.setHours(24, 0, 0); //12 AM
     let i = 0;
     while (start <= end) {
@@ -705,9 +704,6 @@ export class UtilsService {
       time['name'] = start.toLocaleString('en-US', {hour: '2-digit', minute: '2-digit'});
       time['value'] = start.setMinutes(start.getMinutes() + 30);
       dropdownValues.push(time);
-    }
-    if(currentMinute <= 30 && isToday) {
-      dropdownValues.splice(0,1);
     }
     return dropdownValues;
   }

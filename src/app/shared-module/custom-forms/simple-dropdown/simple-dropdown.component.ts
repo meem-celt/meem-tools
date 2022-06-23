@@ -20,7 +20,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
     if (this.fields?.metaData?.['hasCustomOptions']) {
       this.options = this.fields.metaData['customOptions'] ? this.fields.metaData['customOptions'] : [];
       if(this.fields.metaData['setCustomOptionsByTime']) {
-        this.options = this.utilsService.setDropdownDataByTime();
+        this.options = this.utilsService.setDropdownDataByTime(new Date());
       }
       if (this.form['isEditForm']) {
         if (!this.form.controls[this.fields.key].value && this.fields.metaData['defaultOptionOnEdit']) {
@@ -77,20 +77,37 @@ export class SimpleDropdownComponent implements AfterViewInit {
     }
     return false;
   }
+  
 
-   checkToSetCustomOptionsByDate() {
+  resetOptionsBytime(date) {
+    this.setValue('');
+    if (this.fields.metaData['setCustomOptionsByTime']) {
+      this.options = this.utilsService.setDropdownDataByTime(date, true);
+    }
+  }
+   
+  checkToSetCustomOptionsByDate() {
     // check if date selected is today and remove past time values from dropdown
     if (this.fields?.metaData?.['setCustomOptionsByDate']?.['lookUpKey']) {
       const lookUpKey = this.fields.metaData['setCustomOptionsByDate']['lookUpKey'];
-      this.form.controls['date'].valueChanges.subscribe(res => {
-        if (res) {
+      this.form.controls[lookUpKey].valueChanges.subscribe(res => {
+        let date = new Date();
+        if (new Date(res).toString() !== 'Invalid Date') {
           if (new Date().getMonth() === new Date(res).getMonth() && new Date().getDate() === new Date(res).getDate()) {
-            this.setValue('');
-            if (this.fields.metaData['setCustomOptionsByTime']) {
-              this.options = this.utilsService.setDropdownDataByTime(true);
-            }
+            this.resetOptionsBytime(date);
           } else {
-            this.options = this.utilsService.setDropdownDataByTime();
+            this.options = this.utilsService.setDropdownDataByTime(date);
+          }
+        } else {
+          if (res?.includes(':')) {
+            let hr = Number(res.slice(0, res.indexOf(':')));
+            const min = Number(res.slice(res.indexOf(':') + 1, res.indexOf(' ')));
+            if (!isNaN(hr) && !isNaN(min)) {
+              date = new Date(new Date().setHours(res.includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && res.includes('AM') ? 0 : hr, min, 0));
+              this.resetOptionsBytime(date);
+            } else {
+              this.options = this.utilsService.setDropdownDataByTime(date);
+            }
           }
         }
       });
