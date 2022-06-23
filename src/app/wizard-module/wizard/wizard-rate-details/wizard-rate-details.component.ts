@@ -140,7 +140,7 @@ export class WizardRateDetailsComponent implements OnInit {
         })
       }
       if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
-        this.discount = (val['originalRate'] - val['rate']) / val['originalRate'];
+        this.discount = ((val['originalRate'] - val['rate']) / val['originalRate'])* 100;
       }
     });
     setTimeout(() => {
