@@ -39,4 +39,4 @@
     <app-common-side-pane [expandSidePane]="expandSidePane" *ngIf="commonSidePaneToggle" [paneData]="paneData"></app-common-side-pane>
 </div>
 
-<app-notification-popup></app-notification-popup>
+<app-notification-popup *ngIf="!isLoginPage"></app-notification-popup>
