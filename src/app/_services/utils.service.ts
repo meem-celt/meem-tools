@@ -625,7 +625,7 @@ export class UtilsService {
   }
 
   showDialogBox(metaInfo) {
-    const extraOptions = metaInfo?.options ? metaInfo.options : {};
+    let extraOptions = metaInfo?.options ? metaInfo.options : {};
     const SubscribeObservable = new Observable((observer) => {
       if (metaInfo) {
         this.dataShare.showDialogBox({
@@ -638,6 +638,7 @@ export class UtilsService {
           ...extraOptions,
           actions: [
             {
+              isHidden : metaInfo['isDiscardButtonDisable'] ? metaInfo['isDiscardButtonDisable'] : false,
               text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
               class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
               onClick: () => {
