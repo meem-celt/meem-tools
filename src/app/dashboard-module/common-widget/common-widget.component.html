@@ -35,7 +35,8 @@
                 </span>
                 <span *ngIf="downloadable" class="icon2-download ic-16 l-color ml-3 mr-2 cursor" (click)="download = download + 1"></span>
                 <div *ngIf="chartSwitch?.length" class="date-toggler row ml-3 mr-2">
-                    <a *ngFor="let chart of chartSwitch" [ngClass]="chart?.active" class="option t-10" (click)="switchChart(chart.name)">
+                    <a *ngFor="let chart of chartSwitch" [ngClass]="chart?.active" class="option t-10 op5" 
+                        (click)="!chart?.active && switchChart(chart.name)">
                         <span [ngClass]="chart.icon" class="ic-12"></span>
                     </a>
                 </div>
@@ -71,7 +72,7 @@
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [filtersMixpanel]="filtersMixpanel"></dashboard-scorecard-chart>
         <dashboard-line-bar-chart *ngSwitchCase="['Line', 'Bar', 'Combine'].includes(chartType)" [cardData]="cardData" 
-            (expandEmit)="expandEmit.emit(true)" (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download"
+            (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
@@ -79,19 +80,19 @@
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [type]="chartType" [params]="params" 
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-donut-pie-chart>
-        <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" 
+        <dashboard-table-chart *ngSwitchCase="chartType == 'Table'" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue"></dashboard-table-chart>
-        <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" 
+        <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [filtersMixpanel]="filtersMixpanel"></dashboard-progress-chart>
-        <!-- <dashboard-multi-table-chart *ngSwitchCase="chartType == 'MultiTable'" [cardData]="cardData" (expandEmit)="expandEmit.emit(true)" 
+        <dashboard-multi-table-chart *ngSwitchCase="chartType == 'MultiTable'" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue"
-            (outputTabs)="tabIndex = 0; tabs = $event" [tabIndex]="tabIndex"></dashboard-multi-table-chart> -->
+            (outputTabs)="tabIndex = 0; tabs = $event" [tabIndex]="tabIndex"></dashboard-multi-table-chart>
         <dashboard-custom-chart *ngSwitchCase="chartType == 'Custom'" [cardData]="cardData" 
             (expandEmit)="expand()"></dashboard-custom-chart>
     </div>

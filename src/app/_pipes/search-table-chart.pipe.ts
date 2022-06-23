@@ -9,7 +9,7 @@ export class SearchTableChartPipe implements PipeTransform {
                 return value.filter(row => {
                     let contains = false;
                     for (let i = 0; i < searchFields.length; i++) {
-                        if (row[searchFields[i]].toString().includes(searchValue)) {
+                        if (row[searchFields[i]].toString().toLowerCase().includes(searchValue.toLowerCase())) {
                             contains = true;
                             break;
                         }

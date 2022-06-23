@@ -327,7 +327,6 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
             this.limit = this.cardData.card_type_name == 'A2V' ? 6 : 12;
           }
         }
-
       }
       this.startIndex = 0;
       this.endIndex = this.limit;

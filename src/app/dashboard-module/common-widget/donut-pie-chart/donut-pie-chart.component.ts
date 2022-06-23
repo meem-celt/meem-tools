@@ -177,8 +177,9 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
               let name = dimension?.name ? dimension.name : dimension.key;
               let row = result.find((row: any) => row[this.cardData.dimension] == dimension.key);
               let value = 0;
+              let key = dimension?.metric ? dimension.metric : (this.cardData.metrics[0].key + '__sum');
               if (row) {
-                value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];
+                value = row[key] === null ? 0 : row[key];
               }
               this.chartOption.series[0].data.push({ 'name': name, 'value': value });
               this.values.push({ 'name': name, 'value': value });

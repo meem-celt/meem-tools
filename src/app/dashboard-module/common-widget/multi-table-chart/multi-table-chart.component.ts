@@ -46,6 +46,9 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   rightClickData: any;
   tabs = [];
   activeTab: any;
+  subTabs = [];
+  activeSubTab: any;
+  activeSubTabIndex: number;
 
   // Mixpanel
   startTime: number;
@@ -94,7 +97,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.apiService.getTabConfiguration(this.cardData.chart_meta.tab).subscribe(result => {
-      if (Array.isArray(result) && result.length > 0) {
+      if (Array.isArray(result) && result.length) {
         this.tabs = result[0].tab;
         this.outputTabs.emit(this.tabs);
         this.setCurrentTab(0);
@@ -103,14 +106,39 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   setCurrentTab(tabIndex: number) {
+    this.resultArrived = false;
+    this.resultsArrivedEvent.emit(false);
     this.activeTab = this.tabs[tabIndex];
-    
-    this.apiService.getDataTableConfigurations(this.activeTab.dt_name).subscribe(result => {
+    this.getSubTabs();
+  }
+
+  getSubTabs() {
+    this.subTabs = [];
+    this.activeSubTabIndex = 0;
+    if (this.activeTab.controlType == 'subTab') {
+      this.apiService.getTabConfiguration(this.activeTab.meta.tabs).subscribe(result => {
+        if (Array.isArray(result) && result.length) {
+          this.subTabs = result[0].tab;
+          this.setCurrentSubTab(0);
+        }
+      });
+    } else {
+      this.activeSubTab = Object.assign({}, this.activeTab);
+      this.getDatatableConfig();
+    }
+  }
+
+  setCurrentSubTab(subTabIndex: number) {
+    this.resultArrived = false;
+    this.resultsArrivedEvent.emit(false);
+    this.activeSubTabIndex = subTabIndex;
+    this.activeSubTab = this.subTabs[subTabIndex];
+    this.getDatatableConfig();
+  }
+
+  getDatatableConfig() {
+    this.apiService.getDataTableConfigurations(this.activeSubTab.dt_name).subscribe(result => {
       this.datatableConfig = result.results[0];
-      this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
-      this.rowAction = this.datatableConfig?.rowAction;
-      this.searchFields = this.datatableConfig?.meta?.searchFields;
-      this.getColumnsLength();
       this.newLoad = true;
       this.tableValue = [];
       this.getData();

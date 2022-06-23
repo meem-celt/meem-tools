@@ -33,9 +33,9 @@
         text-align: center;
         padding: 2px 0;
         margin: 2px;
-        opacity: 0.5;
 
         &.active {
+            cursor: default;
             color: white;
             height: 16px;
             border-radius: 13px;

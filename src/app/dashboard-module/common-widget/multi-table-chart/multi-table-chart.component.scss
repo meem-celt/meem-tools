@@ -1,39 +1,9 @@
 @import 'voiro-color';
 
-.table-header-row {
-    height: 50px;
+.col-3 {
+    border-right: 1px solid $dashboard-row-border;
+}
+
+.calculatedValues {
     border-bottom: 1px solid $dashboard-row-border;
-    padding-right: 8px;
-}
-
-.table-row {
-    flex: 0 0 50px;
-
-    &:hover {
-        background-color: $dashboard-widget-bg !important;
-    }
-}
-
-.table-header-row, .table-row {
-    > div {
-        padding-left: 16px;
-    }
-}
-
-.overflow-y-auto {
-    &::-webkit-scrollbar-track {
-        background-color: $dashboard-footer-bg;
-        box-shadow: none;
-    }
-    &::-webkit-scrollbar-thumb {
-        background-color: $slate-gray;
-        box-shadow: none;
-    }
-}
-
-@-moz-document url-prefix() {
-    .overflow-y-auto {
-        scrollbar-color: $slate-gray $dashboard-footer-bg;
-        scrollbar-width: thin;
-    }
 }
