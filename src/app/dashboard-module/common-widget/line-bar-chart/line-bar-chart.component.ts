@@ -47,6 +47,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   timely: string;
   formatValues = true;
   highlight = true;
+  hideAxis = false;
   chartOption: any = {
     tooltip: {
       trigger: 'axis',
@@ -86,7 +87,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
             value = this.overallData.find(el => el[this.timely] == items[0].name);
           }
           let key = this.dimensionGraph ? this.cardData.metrics[0].key : metrics[j].key;
-          test += '<div class="sub-text w-color text-uppercase">' + (value ? this.formatValue(value[key + (metrics[j]?.suffix ? '__sum' : '')]) : 0) + ' ' + (this.formatValues ? this.maxValue.symbol : '') + '</div>';
+          test += '<div class="sub-text w-color text-uppercase">' + (value ? this.formatValue(value[key + (metrics[j]?.suffix ? '__sum' : '')], metrics[j]['isPercentage']) : 0) + ' ' + (metrics[j]['isPercentage'] ? '%' : (this.formatValues ? this.maxValue.symbol : '')) + '</div>';
         }
         test += '</div></div>';
         return test;
@@ -137,6 +138,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       type: 'category',
       axisTick: false,
       data: [],
+      boundaryGap: true,
       axisLabel: {
         fontSize: '10',
         color: '#6C7499',
@@ -177,7 +179,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         color: '#6C7499',
         formatter: (value: string, index: number) => {
           if (index == 0) {
-            return '';
+            return '0';
           } else {
             return value + ' ' + (this.formatValues ? this.maxValue.symbol : '');
           }
@@ -231,6 +233,8 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     this.horizontal = !!this.cardData?.chart_meta?.['horizontal'];
     this.formatValues = !this.cardData?.chart_meta?.['unFormatValues'];
     this.highlight = !!this.cardData?.chart_meta?.['highlight'];
+    this.hideAxis = !!this.cardData?.chart_meta?.['hideAxis'];
+    this.chartOption.yAxis['show'] = !this.hideAxis;
     this.lineSeries = {
       type: 'line',
       smooth: this.smooth,
@@ -242,10 +246,21 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       type: 'bar',
       barMaxWidth: 40
     };
+    if (this.cardData?.chart_meta?.['showLabel']) {
+      this.barSeries['label'] = {
+        show: true,
+        position: [5, '36.5%'],
+        color: '#000',
+        fontWeight: 'bold',
+        formatter: (value: any) => {
+          return value.data.value + ' ' + (this.formatValues ? this.maxValue.symbol : '');
+        }
+      };
+    }
     if (this.cardData.card_type_name == 'A2H') {
       Object.assign(this.chartOption, {
         grid: {
-          left: 45,
+          left: (this.hideAxis ? (this.type == 'Line' ? 40 : 25) : 45),
           top: 15,
           right: (this.type == 'Line' ? 40 : 25),
           bottom: 25
@@ -254,7 +269,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     } else if (this.cardData.card_type_name == 'A2V') {
       Object.assign(this.chartOption, {
         grid: {
-          left: (this.horizontal ? 125 : 50),
+          left: (this.horizontal ? 125 : (this.hideAxis ? (this.type == 'Line' ? 45 : 30) : 50)),
           top: 25,
           right: (this.type == 'Line' ? 45 : 30),
           bottom: 35
@@ -263,7 +278,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     } else {
       Object.assign(this.chartOption, {
         grid: {
-          left: 65,
+          left: (this.hideAxis ? 40 : 65),
           top: 30,
           right: 40,
           bottom: 45
@@ -290,20 +305,17 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
     }
-    Object.assign(this.chartOption.xAxis, {
-      boundaryGap: this.type != 'Line'
-    });
     if (this.horizontal) {
       this.chartOption.xAxis.axisLabel['width'] = 115;
       this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     }
     if (this.cardData.chart_meta?.metrics) {
       this.cardData.chart_meta.metrics.forEach((element: any) => {
-        this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'] });
+        this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], isPercentage: element['isPercentage'] });
       });
     } else {
       this.cardData.metrics.forEach((element: any) => {
-        this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], suffix: true });
+        this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], suffix: true, isPercentage: element['isPercentage'] });
       });
     }
     if (this.cardData.chart_meta && this.cardData.chart_meta.limit) {
@@ -605,7 +617,6 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         this.chartOption.series.push(series);
       }
     });
-    console.log(this.chartOption.series);
     let stacks = [];
     this.chartOption.series.forEach((series: any) => {
       if (series.type == 'bar' && series.stack) {
@@ -654,8 +665,8 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  formatValue(value: number) {
-    return Number(this.formatValues ? NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si) : value.toFixed(this.decimalsFormat));
+  formatValue(value: number, isPercentage = false) {
+    return Number(isPercentage ? value.toFixed(2) : (this.formatValues ? NumberFormat.nFormatter(value, this.decimalsFormat, this.currencyFormat, this.maxValue.si) : value.toFixed(this.decimalsFormat)));
   }
 
   navigate(direction: string) {

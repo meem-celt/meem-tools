@@ -8,11 +8,13 @@
             <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
                 [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>
-        <div *ngIf="tabs?.length" class="date-toggler d-flex align-items-center flex-grow-1 ml-3 mr-2">
-            <a *ngFor="let tab of tabs; let i = index" [ngClass]="i == tabIndex ? 'active' : ''" class="option t-10" 
-                (click)="tabIndex = i">
-                <span class="t-12">{{ tab.displayName }}</span>
-            </a>
+        <div *ngIf="tabs?.length" class="d-flex align-items-center flex-grow-1 p-2">
+            <div class="table-tabs mx-1 py-1">
+                <a *ngFor="let tab of tabs; let i = index" [ngClass]="i == tabIndex ? 'active' : ''" 
+                    class="option py-1 px-2 m-1" (click)="tabIndex = i">
+                    <span class="t-12 px-1">{{ tab.displayName }}</span>
+                </a>
+            </div>
         </div>
         <div class="d-flex align-items-center">
             <div *ngIf="chartMetrics.length > 0 && legend === 'top'" class="p-2 mx-2 series-indicators d-flex background-midnight-express-color justify-content-end">

@@ -1,22 +1,21 @@
-<div class="row h-100 w-100 w-color t-12 position-relative">
-    <div class="col-3">
-        <div *ngFor="let subTab of subTabs; let i = index" class="d-flex flex-column p-2 mt-2 bme-color" style="border-radius: 5px">
-            <span *ngIf="activeSubTabIndex == i" class="py-1 t-12 pww-color">{{ tableValue?.length }}</span>
-            <span class="py-1 t-10 sb-color text-uppercase">{{ subTab.displayName }}</span>
+<div class="row h-100 w-color t-12 position-relative">
+    <div class="col-2 pr-0">
+        <div *ngFor="let subTab of subTabs; let i = index" class="d-flex flex-column p-2 mt-2 mx-2 bme-color subTab" 
+            [ngClass]="activeSubTabIndex == i ? 'active' : 'cursor'" (click)="activeSubTabIndex != i && setCurrentSubTab(i)">
+            <span *ngIf="activeSubTabIndex == i" class="py-1 sbh-14 pww-color">{{ tableValue?.length }}</span>
+            <span class="py-1 sbh-10 sb-color text-uppercase">{{ subTab.displayName }}</span>
         </div>
     </div>
-    <div class="col-9">
-        <div *ngIf="resultArrived && !resultEmpty && cardData && activeTab?.length" class="d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
+    <div class="col-10 pl-0">
+        <div *ngIf="resultArrived && !resultEmpty && cardData && tabs?.length" class="d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
             <!-- <div class="d-flex align-items-center bdw-color p-2 calculatedValues">
                 <div *ngFor="let value of calculatedValues" class="d-flex flex-column">
                     <span class="t-12 sb-color">{{ value.name }}</span>
                     <span class="t-16 pww-color">{{ value.value }}</span>
                 </div>
             </div> -->
-            <dashboard-table-chart [cardData]="cardData" (loadedEvent)="loadedEvent.emit($event)" 
-                (resultsArrivedEvent)="resultsArrivedEvent.emit($event)" (emptyEvent)="emptyEvent.emit($event)" 
-                [expanded]="expanded" [params]="params" [download]="download" [paramsChanged]="paramsChanged" 
-                [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue"></dashboard-table-chart>
+            <dashboard-table-chart [cardData]="cardData" [multi]="true" [expanded]="expanded" [download]="download" 
+                [searchValue]="searchValue" [tableValue]="tableValue" [datatableConfig]="datatableConfig"></dashboard-table-chart>
         </div>
     </div>
 </div>

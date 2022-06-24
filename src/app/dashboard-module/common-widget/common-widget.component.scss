@@ -44,3 +44,21 @@
         }
     }
 }
+
+.table-tabs {
+    border-radius: 13px;
+    background-color: $toggler-bg;
+
+    .option {
+        cursor: pointer;
+        color: $light-gray;
+        text-align: center;
+
+        &.active {
+            cursor: default;
+            color: white;
+            border-radius: 13px;
+            background-color: $toggler-active-bg;
+        }
+    }
+}

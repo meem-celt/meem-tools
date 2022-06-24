@@ -29,14 +29,14 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   @Input() expanded: boolean;
   @Input() download: number;
   @Input() searchValue: string;
-  newLoad = true;
+  @Input() datatableConfig: any;
+  @Input() tableValue: any;
+  @Input() multi = false;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
-  tableValue: any;
   height: number;
   dataSubscription: Subscription;
-  datatableConfig: any;
   columns: any[];
   rowAction: any;
   searchFields: string[];
@@ -74,34 +74,40 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       }
     }
     if (changes.paramsChanged && this.params.report_parameters) {
-      this.newLoad = true;
       this.tableValue = [];
       this.getData();
     }
     if (changes.download && !changes.download.firstChange) {
       this.downloadFile();
     }
-  }
-
-  ngOnInit(): void {
-    this.apiService.getDataTableConfigurations(this.cardData.chart_meta.datatable).subscribe(result => {
-      this.datatableConfig = result.results[0];
-      this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
+    if (changes.datatableConfig?.currentValue) {
+      this.resultArrived = true;
+      this.resultEmpty = false;
+      this.columns = this.datatableConfig.columns;
       this.rowAction = this.datatableConfig?.rowAction;
       this.searchFields = this.datatableConfig?.meta?.searchFields;
       this.getColumnsLength();
       this.cdr.detectChanges();
-    });
+    }
   }
 
-  getData(search = false) {
-    if (this.newLoad || search) {
-      this.resultArrived = false;
-      this.resultsArrivedEvent.emit(false);
+  ngOnInit(): void {
+    if (this.cardData.chart_meta?.datatable) {
+      this.apiService.getDataTableConfigurations(this.cardData.chart_meta.datatable).subscribe(result => {
+        this.datatableConfig = result.results[0];
+        this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
+        this.rowAction = this.datatableConfig?.rowAction;
+        this.searchFields = this.datatableConfig?.meta?.searchFields;
+        this.getColumnsLength();
+        this.cdr.detectChanges();
+      });
     }
-    if (this.newLoad) {
-      this.startTime = new Date().getTime();
-    }
+  }
+
+  getData() {
+    this.resultArrived = false;
+    this.resultsArrivedEvent.emit(false);
+    this.startTime = new Date().getTime();
     let params = {
       report_parameters: {}
     };
@@ -169,16 +175,13 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   };
 
   resultsArrived(empty: boolean) {
-    if (this.newLoad) {
-      this.newLoad = false;
-      this.resultArrived = true;
-      this.resultsArrivedEvent.emit(true);
-      this.resultEmpty = empty;
-      this.emptyEvent.emit(empty);
-      this.loadedEvent.emit(true);
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
-    }
+    this.resultArrived = true;
+    this.resultsArrivedEvent.emit(true);
+    this.resultEmpty = empty;
+    this.emptyEvent.emit(empty);
+    this.loadedEvent.emit(true);
+    this.endTime = new Date().getTime();
+    this.mixpanelWidgetEvent();
     this.cdr.detectChanges();
   }
 
