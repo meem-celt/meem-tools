@@ -112,18 +112,18 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   }
  
   getTimeDifference(date) {
-    return (new Date().getTime() - new Date(date).getTime()) / (1000 * 3600 * 24);
+    return (new Date().toDateString() === new Date(date).toDateString());
   }
 
   getLatestNotificationIndex(notification, i) {
-    if (i === 0 && notification?.created_date && this.getTimeDifference(notification.created_date) < 1) {
+    if (i === 0 && notification?.created_date && this.getTimeDifference(notification.created_date)) {
       return true;
     }
   }
 
   getOlderNotificationIndex(notification, i) {
-    if (notification?.created_date && this.getTimeDifference(notification.created_date) > 1) {
-      if (i === 0 || (this.notificationsData[i - 1]?.created_date && this.getTimeDifference(this.notificationsData[i - 1].created_date) < 1)) {
+    if (notification?.created_date && !this.getTimeDifference(notification.created_date)) {
+      if (i === 0 || (this.notificationsData[i - 1]?.created_date && this.getTimeDifference(this.notificationsData[i - 1].created_date))) {
         return true;
       }
     }
