@@ -73,10 +73,10 @@ export class TopHeaderComponent implements OnInit {
       if(value) {
         this.notificationRead = false;
       }
-      // code to be ingested
     });
     
     this.isNotificationRead();
+    this.getNotificationsCount();
     this.route.queryParams.subscribe(params => {
       if (params['notificationType'] && params['notificationId'] && params['objId']) {
         if (params['notificationType'] === 'reportjob') {
@@ -238,6 +238,16 @@ export class TopHeaderComponent implements OnInit {
         this.utilService.setToast('Report ready for download', 'success', extraOptions);
       });
     }
+  }
+
+  getNotificationsCount() {
+    const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    let params = {'user' : userProfileDetails?.['id'] ? userProfileDetails['id'] : '' };
+    this.api.getNotificationsCount(this.api.toQueryParams(params)).subscribe(res => {
+      if(res && !isNaN(res) && res > 0) {
+        this.notificationRead = false;
+      }
+    });
   }
 
   openReportPane() {
