@@ -39,7 +39,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.tab && changes.tab.currentValue !== undefined) {
-      this.searchText = '';
+      this.searchText = this.isNotificationCenter ? this.searchText : '';
       this.resetParams();
       this.reloadNotificationsData();
       this.placeholder = this.tab?.meta?.placeholder ? this.tab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
@@ -56,7 +56,6 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
 
   filterDataBySearchText() {
     this.resetParams();
-    this.params['search'] = this.searchText;
     this.reloadNotificationsData();
   }
 
@@ -73,7 +72,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       'start': 0,
       'depth': 1,
       'fields': 'id,is_read,content_type,created_date,content_object,push_notification__parsed_message,object_data',
-      'search': ''
+      'search': this.searchText
     };
     this.params['user'] = userProfileDetails?.['id'] ? userProfileDetails['id'] : '';
   }
