@@ -1,6 +1,6 @@
-@import "./assets/css/voiro-icons.css";
-@import "./assets/css/voiro-fonts.scss";
-@import "voiro-color";
+@import 'voiro-fonts';
+@import 'voiro-icons';
+@import 'voiro-color';
 
 .side-pane-closebtn {
   font-size: 36px;
@@ -365,18 +365,15 @@ input[type="number"]::-webkit-outer-spin-button {
   color: $olivetone-color;
   background-color: rgb(255, 215, 64, 0.3);
 }
+
 .error {
-  border: 1px solid $danger_color !important;
-  box-sizing: border-box;
-  border-right: none !important;
-  border-radius: 6px;
+  border-color: $danger_color !important;
 }
 
-.error:focus {
+.error:focus + .error-button {
   border: 2px solid $danger_color !important;
-  box-sizing: border-box !important;
-  border-radius: 6px;
 }
+
 .error-button {
   border: 1px solid $danger_color !important;
   border-left: none !important;

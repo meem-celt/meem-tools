@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core'
-import { HttpClient } from '@angular/common/http'
+import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { CacheService } from './cache.service'
 import { Observable, of } from 'rxjs'
 import { switchMap } from 'rxjs/operators'
+import { environment } from 'src/environments/environment';
 
 export enum Verbs {
     GET = 'GET',
@@ -36,41 +37,35 @@ export class HttpClientService {
     }
 
     private httpCall<T>(verb: Verbs, options: HttpOptions): Observable<T> {
+        options.body = options.body || null;
+        const data = this._cacheService.load(options.url);
 
-        // Setup default values
-        options.body = options.body || null
-        options.cacheMins = options.cacheMins || 0
-
-        if (options.cacheMins > 0) {
-            // Get data from cache
-            const data = this._cacheService.load(options.url)
-            // Return data from cache
-            if (data !== null) {
-                return of<T>(data)
-            }
+        if (data !== null) {
+            return of<T>(data);
         }
 
-        return this.http.request<T>(verb, options.url, {
+        let apiBody = {
             body: options.body
-        })
-            .pipe(
-                switchMap(response => {
-                    if (options.cacheMins > 0) {
-                        // Data will be cached
-                        this._cacheService.save({
-                            key: options.url,
-                            data: response,
-                            expirationMins: options.cacheMins
-                        })
-                    }
-                    return of<T>(response)
-                })
-            )
+        };
+
+        if (options.headers) {
+            apiBody['headers'] = options.headers;
+        }
+
+        return this.http.request<T>(verb, options.url, apiBody).pipe(switchMap(response => {
+            if (environment.production) {
+                this._cacheService.save({
+                    key: options.url,
+                    data: response
+                });
+            }
+            return of<T>(response);
+        }));
     }
 }
 
 export class HttpOptions {
-    url: string
-    body?: any
-    cacheMins?: number
+    url: string;
+    body?: any;
+    headers?: HttpHeaders;
 }

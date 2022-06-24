@@ -16,7 +16,6 @@ export class TopHeaderComponent implements OnInit {
   date = new Date();
   dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
   addToggle = false;
-  editPencil = false;
   title: string;
   @ViewChild('titleRef', { static: false }) titleRef: ElementRef;
   tooltip: HTMLElement;
@@ -47,9 +46,6 @@ export class TopHeaderComponent implements OnInit {
     }
 
   ngOnInit() {
-    this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
-      this.editPencil = result;
-    });
     if (this.titleSubscription) {
       this.titleSubscription.unsubscribe();
     }
@@ -235,8 +231,7 @@ export class TopHeaderComponent implements OnInit {
   }
 
   openReportPane() {
-    document.querySelector("body").style.overflow = "hidden";
-    this.reportPane = !this.reportPane;
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report' });
   }
 
   ngOnDestroy() {

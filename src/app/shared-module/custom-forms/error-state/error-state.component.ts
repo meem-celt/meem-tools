@@ -15,4 +15,8 @@ export class ErrorStateComponent {
   get fieldControl() {
     return this.form.get(this.fields.key);
   }
+
+  formatText(text){
+    return text.charAt(0).toUpperCase() + text.slice(1).toLowerCase();
+  }
 }

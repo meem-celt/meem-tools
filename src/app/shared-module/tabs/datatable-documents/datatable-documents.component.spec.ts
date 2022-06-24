@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DatatableDocumentsComponent } from './datatable-documents.component';
 
@@ -6,7 +6,7 @@ describe('DatatableDocumentsComponent', () => {
   let component: DatatableDocumentsComponent;
   let fixture: ComponentFixture<DatatableDocumentsComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DatatableDocumentsComponent ]
     })

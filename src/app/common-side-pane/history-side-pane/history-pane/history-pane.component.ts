@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   selector: 'app-history-pane',
   templateUrl: './history-pane.component.html',
 })
-export class HistoryPaneComponent {
+export class HistoryPaneComponent implements AfterViewInit {
   @Output() public closePane = new EventEmitter<boolean>();
   @Input() expandSidePane: boolean;
   search: Subject<any> = new Subject();
@@ -23,7 +23,6 @@ export class HistoryPaneComponent {
   activeUrl: string;
   urlId: string;
   globalName: string;
-  //search
   dataTableSearch = false;
   searchUrl: string;
   darkBackground = false;
@@ -32,6 +31,7 @@ export class HistoryPaneComponent {
   searchFields: string = '';
   searchInput = false;
   globalSearchTerm: string = '';
+
   constructor(private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
@@ -43,7 +43,7 @@ export class HistoryPaneComponent {
     });
   }
 
-  ngAfterContentChecked() {
+  ngAfterViewInit(): void {
     this.cdr.detectChanges();
   }
 

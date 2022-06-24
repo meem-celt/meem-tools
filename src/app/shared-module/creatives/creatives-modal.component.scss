@@ -29,25 +29,6 @@
     }
 
     &.datatable-height {
-        height: 440px;
-    }
-}
-
-.pane-tabs {
-    display: flex;
-    height: 36px;
-    border-bottom: 1px solid $section-border;
-    .pane-tab {
-        cursor: pointer;
-        padding: 8px 20px 4px 20px;
-    }
-    .active {
-        border-bottom: 2px solid $primary-blue;
-        color: $primary-blue;
-        font-weight: 500;
-
-        &:after { 
-            display: none;
-        }
+        height: 437px;
     }
 }
