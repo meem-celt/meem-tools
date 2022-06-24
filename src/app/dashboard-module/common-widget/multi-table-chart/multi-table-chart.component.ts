@@ -154,7 +154,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
       this.params.report_parameters['initial_dimension_filters'] = [{
         'filters': []
       }];
-      this.params.report_parameters['initial_dimension_filters'][0]['filters'].push(this.activeSubTab.meta.dimension_filter);
+      this.params.report_parameters['initial_dimension_filters'][0]['filters'].push(this.activeSubTab.meta.initial_dimension_filter);
     }
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
