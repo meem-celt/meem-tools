@@ -99,6 +99,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         this.rowAction = this.datatableConfig?.rowAction;
         this.searchFields = this.datatableConfig?.meta?.searchFields;
         this.getColumnsLength();
+        this.height = ((this.expanded ? 7 : this.cardData.height) * 108) - 20 - 100 - (this.cardData?.chart_meta?.message ? 50 : 0) - (this.multi ? 75 : 0);
         this.cdr.detectChanges();
       });
     }

@@ -8,14 +8,20 @@
     </div>
     <div class="col-10 pl-0">
         <div *ngIf="resultArrived && !resultEmpty && cardData && tabs?.length" class="d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
-            <!-- <div class="d-flex align-items-center bdw-color p-2 calculatedValues">
-                <div *ngFor="let value of calculatedValues" class="d-flex flex-column">
-                    <span class="t-12 sb-color">{{ value.name }}</span>
-                    <span class="t-16 pww-color">{{ value.value }}</span>
+            <div class="d-flex align-items-center bdw-color py-3 calculatedValues">
+                <div *ngFor="let value of calculatedValues" class="d-flex flex-column pr-4">
+                    <span class="sbh-12 sb-color text-uppercase pb-1">{{ value.name }}</span>
+                    <span class="sbh-24 pww-color">
+                        {{ value.format ? (value.format == 'percentage' ? (value.value.tofixed(2) + '%') : value.value) : (value.value | numberFormat: decimalsFormat : currencyFormat) }}
+                    </span>
                 </div>
-            </div> -->
+            </div>
             <dashboard-table-chart [cardData]="cardData" [multi]="true" [expanded]="expanded" [download]="download" 
                 [searchValue]="searchValue" [tableValue]="tableValue" [datatableConfig]="datatableConfig"></dashboard-table-chart>
         </div>
+        <div *ngIf="!resultArrived" class="h-100 justify-content-center align-items-center">
+            <dashboard-loader></dashboard-loader>
+        </div>
+        <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
     </div>
 </div>

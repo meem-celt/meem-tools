@@ -205,11 +205,12 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     });
     if (this.subFilter) {
       Object.keys(this.subFilter).forEach(key => {
-        if (key != 'CustomRange') {
+        let filter = this.subFilter.hasOwnProperty('value') ? this.subFilter['value'] : this.subFilter['label'];
+        if (key != 'CustomRange' && filter) {
           if (key == 'time') {
             let timeKey = this.cardData.chart_meta.timeKey;
             let value = '';
-            switch(this.subFilter[key]['label']) {
+            switch(filter) {
               case 'Tomorrow':
                 value = format(startOfYesterday(), 'yyyy-MM-dd');
                 value += ',' + value;
@@ -235,7 +236,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
               });
             }
           } else if (key == 'dimension') {
-            let value = this.subFilter[key]['value'];
+            let value = filter;
             let dimensions = [];
             if (value.includes(',')) {
               dimensions = [...value.split(',')];
@@ -245,10 +246,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             this.params.report_parameters.dimensions = [...dimensions];
           } else {
             dimension_filter.filters.push({
-              'field': key,
+              'field': filter == 'null' ? (key + '__isnull') : key,
               'include': true,
               'operator_string': '=',
-              'value': this.subFilter[key]
+              'value': filter == 'null' ? true : filter
             });
           }
         }

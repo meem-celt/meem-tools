@@ -6,6 +6,11 @@
 
 .calculatedValues {
     border-bottom: 1px solid $dashboard-row-border;
+    height: 75px;
+
+    > div {
+        padding-left: 16px;
+    }
 }
 
 .subTab {

@@ -12,6 +12,7 @@ import { format } from 'date-fns/esm';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { StringDecoder } from 'string_decoder';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'dashboard-multi-table-chart',
@@ -20,8 +21,6 @@ import { StringDecoder } from 'string_decoder';
 })
 export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
-  @Output() resultsArrivedEvent = new EventEmitter<any>();
-  @Output() emptyEvent = new EventEmitter<any>();
   @Output() outputTabs = new EventEmitter<any>();
   @Input() cardData: any;
   @Input() params: any;
@@ -42,6 +41,9 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   subTabs = [];
   activeSubTab: any;
   activeSubTabIndex: number;
+  calculatedValues = [];
+  currencyFormat: string;
+  decimalsFormat: number;
 
   // Mixpanel
   startTime: number;
@@ -50,7 +52,8 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   constructor(
     private apiService: ApiService, 
     private mixpanelService: MixpanelService, 
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private preference: PrefrencesService
   ) { }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -75,6 +78,10 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.preference.getPreferences().subscribe(result => {
+      this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
+    });
     this.apiService.getTabConfiguration(this.cardData.chart_meta.tabs).subscribe(result => {
       if (Array.isArray(result) && result.length) {
         this.tabs = result[0].tab;
@@ -86,7 +93,6 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
 
   setCurrentTab(tabIndex: number) {
     this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
     this.activeTab = this.tabs[tabIndex];
     this.params.report_parameters.dimensions = [...this.activeTab.meta.dimensions];
     this.getSubTabs();
@@ -109,12 +115,13 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   setCurrentSubTab(subTabIndex: number) {
-    this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
     this.activeSubTabIndex = subTabIndex;
     this.activeSubTab = this.subTabs[subTabIndex];
+    this.resultArrived = false;
     this.cdr.detectChanges();
-    this.getDatatableConfig();
+    setTimeout(() => {
+      this.getDatatableConfig();
+    }, 250);
   }
 
   getDatatableConfig() {
@@ -126,8 +133,6 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   getData() {
-    this.resultArrived = false;
-    this.resultsArrivedEvent.emit(false);
     this.startTime = new Date().getTime();
     let params = {
       report_parameters: {}
@@ -179,6 +184,27 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
           this.tableValue.splice(nullValue, 1);
         }
       }
+      this.calculatedValues = [];
+      if (this.activeTab.meta?.calculatedValues) {
+        this.activeTab.meta.calculatedValues.forEach((calculation: any) => {
+          let calculatedValue = {
+            name: calculation.name,
+            value: 0,
+            format: calculation?.format
+          }
+          if (calculation.type == 'sum') {
+            calculatedValue['value'] = this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0);
+            this.calculatedValues.push(calculatedValue);
+          } else if (calculation.type == 'average') {
+            calculatedValue['value'] = this.tableValue.length ? Number((this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0) / this.tableValue.length).toFixed(2)) : 0;
+            this.calculatedValues.push(calculatedValue);
+          } else if (calculation.type == 'api') {
+
+          } else if (calculation.type == 'preference') {
+
+          }
+        });
+      }
       if (this.tableValue.length) {
         if (this.activeTab.meta?.useDimensions) {
           let tableValue = [];
@@ -214,9 +240,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
 
   resultsArrived(empty: boolean) {
     this.resultArrived = true;
-    this.resultsArrivedEvent.emit(true);
     this.resultEmpty = empty;
-    this.emptyEvent.emit(empty);
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();

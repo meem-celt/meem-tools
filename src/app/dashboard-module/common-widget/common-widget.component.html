@@ -61,12 +61,10 @@
             <span class="t-10 cg-color">{{ metric.name }}</span>
         </div>
     </div>
-    <div *ngIf="!resultArrived" class="dashboard-chart-wrapper justify-content-center align-items-center">
+    <div *ngIf="!resultArrived" class="h-100 justify-content-center align-items-center">
         <dashboard-loader></dashboard-loader>
     </div>
-    <div *ngIf="resultArrived && resultEmpty" class="dashboard-chart-wrapper">
-        <dashboard-empty></dashboard-empty>
-    </div>
+    <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
     <div [ngSwitch]="true" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'"
         class="flex-grow-1 flex-shrink-1">
         <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [cardData]="cardData" 
@@ -90,10 +88,9 @@
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [filtersMixpanel]="filtersMixpanel"></dashboard-progress-chart>
-        <dashboard-multi-table-chart *ngSwitchCase="chartType == 'MultiTable'" [cardData]="cardData" 
-            (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
-            (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue"
+        <dashboard-multi-table-chart *ngSwitchCase="chartType == 'MultiTable'" [cardData]="cardData"  [expanded]="expanded"
+            (loadedEvent)="emitFunction('initialLoad', $event); emitFunction('resultArrived', $event)" [download]="download"
+            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" [params]="params"
             (outputTabs)="tabIndex = 0; tabs = $event" [tabIndex]="tabIndex"></dashboard-multi-table-chart>
         <dashboard-custom-chart *ngSwitchCase="chartType == 'Custom'" [cardData]="cardData" 
             (expandEmit)="expand()"></dashboard-custom-chart>
