@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { VideoPositionComponent } from './video-position.component';
 
@@ -6,7 +6,7 @@ describe('VideoPositionComponent', () => {
   let component: VideoPositionComponent;
   let fixture: ComponentFixture<VideoPositionComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ VideoPositionComponent ]
     })

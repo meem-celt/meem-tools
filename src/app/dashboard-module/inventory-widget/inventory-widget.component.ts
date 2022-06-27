@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { IChartistData, IPieChartOptions } from 'chartist';
@@ -14,8 +14,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-inventory-widget',
   templateUrl: './inventory-widget.component.html',
   styleUrls: ['./inventory-widget.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class InventoryWidgetComponent {
   type: ChartType = 'Pie';

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { CommonDatatableComponent } from './datatable.component';
 
@@ -6,7 +6,7 @@ describe('DatatableComponent', () => {
   let component: CommonDatatableComponent;
   let fixture: ComponentFixture<CommonDatatableComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ CommonDatatableComponent ]
     })

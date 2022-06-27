@@ -12,6 +12,7 @@ import { ApiService } from '../_services/api.service';
 import { MixpanelService } from '../_services/mixpanel.service';
 import { DataShareService } from './../_services/dataShare.service';
 import { NgxOtpField } from '../shared-module/custom-forms/ngx-otp-input/ngx-otp-field';
+import { StartupService } from '../_services/startUp.service';
 
 @Component({
   selector: 'app-login',
@@ -51,7 +52,8 @@ export class LoginComponent implements OnInit {
     private messagingService: MessagingService,
     private service: ApiService,
     private dataShare: DataShareService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService,
+    private startUpService: StartupService) {
   } 
 
   ngOnInit() {
@@ -66,7 +68,7 @@ export class LoginComponent implements OnInit {
           this.createLoginForm();
         }
     });
-    this.getClientLogo();
+    this.getClientBase();
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
     document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
@@ -127,7 +129,7 @@ export class LoginComponent implements OnInit {
         label: 'EMAIL',
         required: true,
         order: 1,
-        regex: "[a-zA-Z0-9.-_-+]{1,}@[a-zA-Z.-]{2,}[.]{1}[a-zA-Z]{2,}",
+        regex: "[a-zA-Z0-9.-_-+]{1,}@[a-zA-Z0-9.-]{2,}[.]{1}[a-zA-Z]{2,}",
         errorLabel: "Email"
       }),
     ];
@@ -351,12 +353,8 @@ export class LoginComponent implements OnInit {
     });
   }
 
-  getClientLogo() {
-    this.service.getBaseURL('core/base/').subscribe(result => {
-      this.mfaEnabled = result?.enable_two_factor_authentication || false;
-      if (result && result.hasOwnProperty('client_logo') && result.hasOwnProperty('client_id')) {
-        this.client = result;
-      }
-    });
+  getClientBase() {
+    this.client = this.startUpService.startupData;
+    this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
   }
 }

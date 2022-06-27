@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
+import { isDate } from 'date-fns';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
@@ -63,7 +64,6 @@ export class DetailViewComponent {
   }
 
   ngOnChanges(changes: SimpleChanges) {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: this.expandSidePane? 80 : 85 });
       this.loaded = false;
       if(!this.associationTab){
         this.associationTab = this.tab ? (this.tab['meta'] ? this.tab['meta']['associationTab'] : '') : '';
@@ -112,8 +112,8 @@ export class DetailViewComponent {
         Object.entries(item['fields']).forEach(([key,value]) => {
         let data: any,val:any=value;
         if(key==='group'){
-          if(this.checkForDate(val)==='date'){
-            value = new DatePipe('en-US').transform(value, 'medium');
+          if(isNaN(val) && this.checkForDate(val)==='date'){
+            value = new DatePipe('en-US').transform(val, 'medium');
           }
           data = {fields__group:value,...item};
         } else {
@@ -130,11 +130,11 @@ export class DetailViewComponent {
             delete data['fields__old__name'];
           }
 
-          if (this.checkForDate(data['fields__old__name']) === 'date') {
+          if (isNaN(data['fields__old__name']) && this.checkForDate(data['fields__old__name']) === 'date') {
             data['fields__old__name'] = new DatePipe('en-US').transform(data['fields__old__name'], 'medium');
-          } 
+          }
 
-          if (this.checkForDate(data['fields__new__name']) === 'date') {
+          if(isNaN(data['fields__new__name']) && this.checkForDate(data['fields__new__name']) === 'date'){
             data['fields__new__name'] = new DatePipe('en-US').transform(data['fields__new__name'], 'medium');
           }
         }
@@ -158,9 +158,8 @@ export class DetailViewComponent {
         this.filteredData = this.historyLog;
       }
       this.loaded = true;
-      this.dataShare.setLoaderState({ loading: false });
     }, (error => {
-      this.dataShare.setLoaderState({ loading: false });
+      this.loaded = true;
     }))
   }
 
@@ -190,7 +189,7 @@ export class DetailViewComponent {
 
       if (Object.keys(event).length > 0 && !this.filter) {
         this.filter = true;
-        this.dataShare.setLoaderState({ loading: true, loaderPosition: 80 });
+        this.loaded = false;
         let urlParam, searchUrl='';
         this.prevFilter
         Object.entries(event).forEach(([key, value],index) => {
