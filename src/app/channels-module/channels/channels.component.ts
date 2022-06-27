@@ -35,23 +35,12 @@ export class ChannelsComponent {
 
   constructor(private dataShare: DataShareService, private mixpanelService: MixpanelService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
+    this.dataShare.setPermission('admin');
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.getAdvertiser();
     this.getBrand();
     this.getAgency();
-    this.createButton();
-  }
-
-  createButton() {
-    if (this.router.url === '/channels') {
-      this.dataShare.getToggleAddState().subscribe(result => {
-        if (this.router.url === result['activeURL']) {
-          this.createOpened = result['isOpened'];
-          this.activePaneKey = result['key'];
-        }
-      });
-    }
   }
 
   toggleView(event) {
@@ -64,7 +53,7 @@ export class ChannelsComponent {
       this.advertisers = result;
       this.advertiserLoaded = true;
       this.advertisers.result.forEach(element => {
-        element['logo'] = "";
+        element['logo'] = element && element['advertiser__logoImage'] ? element['advertiser__logoImage'] : '';
       });
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Advertisers');
@@ -103,7 +92,7 @@ export class ChannelsComponent {
     let idKey = channelsType.concat('__id');
      data.forEach(res => {
       res['name'] =  res[namekey];
-      res['logo'] =  '';
+      res['logo'] =  res[logoKey] ? res[logoKey] : '';
       res['id'] =  res[idKey] ? res[idKey] : '';
     });
   }

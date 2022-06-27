@@ -29,7 +29,7 @@
                         </div>
                     </div>
                     <div id="tabs" class="mx-0 p-0 mt-3" appBottomHalf>
-                        <app-tabs 
+                        <app-tabs *ngIf="datatableFilterParams"
                             [datatableFilterParams]="datatableFilterParams"
                             (expandTable)="toggleView($event)"
                             [pageName]="page">
@@ -39,9 +39,4 @@
             </div>
         </div>
     </div>
-</div>
-
-<!--- Tickets Summary Pane -->
-<div class="side-pane" [ngClass]="ticketPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-ticket-summary-pane [ticketId]="ticketClickId" (openEditPane)="openEditPane()" *ngIf="ticketPaneToggle"></app-ticket-summary-pane>
 </div>

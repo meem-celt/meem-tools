@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { HeaderCellComponent } from './header-cell.component';
 
@@ -6,7 +6,7 @@ describe('HeaderCellComponent', () => {
   let component: HeaderCellComponent;
   let fixture: ComponentFixture<HeaderCellComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ HeaderCellComponent ]
     })
