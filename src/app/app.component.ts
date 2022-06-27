@@ -1,7 +1,7 @@
 import { Component, HostListener } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { BasicComponent } from './search-module/basic/basic.component';
+import { SearchComponent } from './global-module/search/search.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
 import { DatatableConfig } from './_config/datatable.config';
@@ -82,7 +82,7 @@ export class AppComponent {
         this.modalService.hide(55);
       }
       setTimeout(() => {
-        this.modalService.show(BasicComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
+        this.modalService.show(SearchComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });
       }, 100);
     }
   }

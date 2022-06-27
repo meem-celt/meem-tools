@@ -37,17 +37,14 @@ import { SharedModuleModule } from './shared-module/shared-module.module';
 import { TruncatePipe } from './_pipes/truncate/truncate.pipe';
 import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
-import { SearchModule } from './search-module/search-module.module';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { AngularFireModule } from '@angular/fire';
 import { AngularFireMessagingModule } from '@angular/fire/messaging';
-import { TexthighlightPipe } from './_pipes/highlight/texthighlight.pipe';
 import { CreateButtonComponent } from './top-header/create-button/create-button.component';
 import { TitleComponent } from './top-header/title/title.component';
 import { GlobalFilterComponent } from './top-header/title/global-filter/global-filter.component';
 import { ObjectStatusComponent } from './top-header/object-status/object-status.component';
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
-import { FooterComponent } from './footer/footer.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
@@ -69,13 +66,11 @@ declare var firebaseConfig:any;
     LoginComponent,
     TruncatePipe,
     BreadcrumbComponent,
-    TexthighlightPipe,
     CreateButtonComponent,
     TitleComponent,
     GlobalFilterComponent,
     ObjectStatusComponent,
     EditButtonComponent,
-    FooterComponent,
     ChangeHistoryButtonComponent,
     CommentButtonComponent
   ],
@@ -86,7 +81,6 @@ declare var firebaseConfig:any;
     ReactiveFormsModule,
     SharedModuleModule,
     WizardModule,
-    SearchModule,
     ChartistModule,
     BrowserAnimationsModule,
     BsDropdownModule.forRoot(),

@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { ReactiveFormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { SnackbarComponent } from './snackbar/snackbar.component';
@@ -10,9 +11,13 @@ import { ErrorHandlerComponent } from './error-handler/error-handler.component';
 import { DialogComponent } from './dialog-box/dialog.component';
 import { HeaderComponent } from './header/header.component';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
+import { FooterComponent } from './footer/footer.component';
+import { SearchComponent } from './search/search.component';
 
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+
+import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -30,11 +35,15 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     ErrorHandlerComponent,
     DialogComponent,
     HeaderComponent,
-    ChangeProfileModalComponent
+    ChangeProfileModalComponent,
+    FooterComponent,
+    SearchComponent,
+    TexthighlightPipe
   ],
   imports: [
     CommonModule,
     RouterModule,
+    ReactiveFormsModule,
     BrowserAnimationsModule,
     SharedModuleModule,
     AccordionModule.forRoot(),
@@ -49,11 +58,13 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     SnackbarComponent,
     ErrorHandlerComponent,
     DialogComponent,
-    HeaderComponent
+    HeaderComponent,
+    FooterComponent
   ],
   providers: [
     MixpanelService,
-    ErrorHandlingService
+    ErrorHandlingService,
+    TexthighlightPipe
   ]
 })
 export class GlobalModule { }
