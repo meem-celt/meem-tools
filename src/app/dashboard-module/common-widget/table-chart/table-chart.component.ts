@@ -162,9 +162,17 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   clubArray(arr: Array<any>) {
-    let idField = this.rowAction.id_selector;
     return arr.reduce((acc, val, ind) => {
-      const index = acc.findIndex(el => el[idField] === val[idField]);
+      const index = acc.findIndex((el: any) => {
+        let same = true;
+        for (let i = 0; i < this.datatableConfig.meta.filterId.length; i++) {
+          if (el[this.datatableConfig.meta.filterId[i]] != val[this.datatableConfig.meta.filterId[i]]) {
+            same = false;
+            break;
+          }
+        }
+        return same;
+      });
       if (index !== -1) {
         acc[index] = { ...acc[index], ...val };
       } else {

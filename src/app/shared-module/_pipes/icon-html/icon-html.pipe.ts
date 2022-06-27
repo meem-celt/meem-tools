@@ -46,7 +46,6 @@ export class IconHtmlPipe implements PipeTransform {
 
       case "LineItem":
       case "Line Item":
-      case "icon2-line-item":
         html = `
         <span class="icon2-line-item ${customClasses ? customClasses : ''}"></span>
         `
@@ -100,7 +99,6 @@ export class IconHtmlPipe implements PipeTransform {
             `
         break; 
         
-          
       case "Inventory Not Available":
       case "Goal Not Available":
         html = `
@@ -108,21 +106,13 @@ export class IconHtmlPipe implements PipeTransform {
             `
         break;       
         
-
       case "lead":
-      case "icon2-leads":
       case "Brief":
       case "I/O":
           html = `
               <span class="icon2-leads  ${customClasses ? customClasses : ''}"></span>
               `
           break;
-
-      case "icon2-campaign":
-        html = `
-            <span class="icon2-campaign  ${customClasses ? customClasses : ''}"></span>
-            `
-        break;
 
       case 'Ad':
       case 'Vast Redirect Creative':
@@ -134,11 +124,10 @@ export class IconHtmlPipe implements PipeTransform {
         
       default:
         html = `
-            <div class=" ${customClasses ? customClasses : ''}"></div>
+            <span class="${value} ${customClasses ? customClasses : ''}"></span>
             `
         break;
     }
     return this.sanitized.bypassSecurityTrustHtml(html);
   }
-
 }

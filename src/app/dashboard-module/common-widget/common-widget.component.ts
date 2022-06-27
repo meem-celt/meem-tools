@@ -189,6 +189,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             values.push(value.id);
             dimensionParamValue += value.name + ',';
           });
+          if (this.cardData.chart_meta?.replaceGlobalFilter) {
+            this.cardData.chart_meta.replaceGlobalFilter.forEach((filter: any) => {
+              if (filter.key == key) {
+                key = filter.replaceKey;
+              }
+            });
+          }
           dimension_filter.filters.push({
             'field': key,
             'include': true,

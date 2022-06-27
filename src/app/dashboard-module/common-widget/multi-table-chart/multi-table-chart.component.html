@@ -1,12 +1,13 @@
 <div class="row h-100 w-color t-12 position-relative">
-    <div class="col-2 pr-0">
-        <div *ngFor="let subTab of subTabs; let i = index" class="d-flex flex-column p-2 mt-2 mx-2 bme-color subTab" 
-            [ngClass]="activeSubTabIndex == i ? 'active' : 'cursor'" (click)="activeSubTabIndex != i && setCurrentSubTab(i)">
+    <div class="pr-0" [ngClass]="expanded || cardData.card_type_name == 'A3H' ? 'col-2' : 'col-3'">
+        <div *ngFor="let subTab of subTabs; let i = index" class="d-flex flex-column p-2 bme-color subTab" 
+            [ngClass]="[(activeSubTabIndex == i ? 'active' : 'cursor'), (expanded || cardData.card_type_name == 'A3H' ? 'mt-2 mx-2' : 'mt-3 mx-3')]" 
+            (click)="activeSubTabIndex != i && setCurrentSubTab(i)">
             <span *ngIf="activeSubTabIndex == i" class="py-1 sbh-14 pww-color">{{ tableValue?.length }}</span>
             <span class="py-1 sbh-10 sb-color text-uppercase">{{ subTab.displayName }}</span>
         </div>
     </div>
-    <div class="col-10 pl-0">
+    <div class="pl-0" [ngClass]="expanded || cardData.card_type_name == 'A3H' ? 'col-10' : 'col-9'">
         <div *ngIf="resultArrived && !resultEmpty && cardData && tabs?.length" class="d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
             <div class="d-flex align-items-center bdw-color py-3 calculatedValues">
                 <div *ngFor="let value of calculatedValues" class="d-flex flex-column pr-4">
@@ -19,9 +20,9 @@
             <dashboard-table-chart [cardData]="cardData" [multi]="true" [expanded]="expanded" [download]="download" 
                 [searchValue]="searchValue" [tableValue]="tableValue" [datatableConfig]="datatableConfig"></dashboard-table-chart>
         </div>
-        <div *ngIf="!resultArrived" class="h-100 justify-content-center align-items-center">
-            <dashboard-loader></dashboard-loader>
+        <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="h-100 justify-content-center align-items-center">
+            <dashboard-loader *ngIf="!resultArrived"></dashboard-loader>
+            <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
         </div>
-        <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
     </div>
 </div>

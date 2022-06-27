@@ -124,7 +124,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
 
   getDatatableConfig() {
     setTimeout(() => {
-      this.apiService.getDataTableConfig(this.activeSubTab.dataConfig).subscribe(result => {
+      this.apiService.getDataTableConfig(this.activeSubTab?.dataConfig || this.activeTab?.dataConfig).subscribe(result => {
         this.datatableConfig = result;
         this.tableValue = [];
         this.getData();
@@ -134,6 +134,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
 
   getData() {
     this.startTime = new Date().getTime();
+    this.resultArrived = false;
     let params = {
       report_parameters: {}
     };
@@ -190,7 +191,10 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
           } else if (calculation.type == 'api') {
 
           } else if (calculation.type == 'preference') {
-
+            this.preference.getPreferences().subscribe(result => {
+              this.calculatedValues.push(result.filter(el => el['name'] == calculation.key)[0]['value']);
+              this.cdr.detectChanges();
+            });
           }
         });
       }

@@ -38,12 +38,21 @@ export class ChartCellComponent implements OnInit {
     return JSON.parse(data);
   }
 
-  iconName() {
-    if (this.config?.value && JSON.parse(this.config.value)?.values) {
-      let values = JSON.parse(this.config.value)?.values;
-      return this.row[values[0]] ? this.row[values[0]] : this.row[values[1]];
+  icon(type: string) {
+    this.nearestElementValue(this.config?.meta?.[type]);
+  }
+
+  nearestElementValue(keys: string[]): string {
+    if (keys?.length) {
+      for (let i = 0; i < keys.length; i++) {
+        if (this.row[keys[i]]) {
+          return this.row[keys[i]];
+        }
+      }
+
+      return '';
     } else {
-      return this.row[this.config.dataKey];
+      return '';
     }
   }
 }

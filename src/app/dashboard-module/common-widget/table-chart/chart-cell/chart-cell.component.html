@@ -28,5 +28,5 @@
             <span tooltip="{{ row[jsonParse(config.value)['backgroundKey']] | formatNumberCommas : {'type':'number'} }}">{{ row[jsonParse(config.value)['backgroundKey']] | numberFormat: decimalsFormat : currencyFormat }}</span>
         </div>
     </div>
-    <div *ngSwitchCase="'icon'" class="d-inline-block w-100"><span [innerHTML]="iconName() | iconHtml"></span> {{ iconName() }}</div>
+    <div *ngSwitchCase="'icon'" class="d-inline-block w-100"><span [innerHTML]="icon('icons') | iconHtml"></span> {{ icon('values') }}</div>
 </div>

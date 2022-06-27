@@ -61,10 +61,10 @@
             <span class="t-10 cg-color">{{ metric.name }}</span>
         </div>
     </div>
-    <div *ngIf="!resultArrived" class="h-100 justify-content-center align-items-center">
-        <dashboard-loader></dashboard-loader>
+    <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="flex-grow-1 justify-content-center align-items-center">
+        <dashboard-loader *ngIf="!resultArrived"></dashboard-loader>
+        <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
     </div>
-    <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
     <div [ngSwitch]="true" [ngClass]="initialLoad && resultArrived && !resultEmpty ? 'd-block' : 'd-none'"
         class="flex-grow-1 flex-shrink-1">
         <dashboard-scorecard-chart *ngSwitchCase="chartType == 'Scorecard'" [cardData]="cardData" 
