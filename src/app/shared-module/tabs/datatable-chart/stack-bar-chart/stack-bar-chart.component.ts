@@ -236,11 +236,12 @@ export class StackBarChartComponent implements OnInit {
                 const dataIndex = res.results.findIndex(el => el && el['date'] === label);
                 if(dataIndex > -1) {
                   let metricsData = Object.assign({}, res.results[dataIndex] ? res.results[dataIndex] : {});
+                  this.setMaxMinData(this.passedParams['maxKey'], this.passedParams['minKey'], metricsData, 'chart');
                   metricsData["day"] = label;
                   this.metricsArr.forEach((metric, metricIndex) => {
                     if(res.results[dataIndex] && res.results[dataIndex][metric]) {
                       metricsData[metric] = metricsData[metric];
-                      const data = { meta: metricsData, value: Number(res.results[dataIndex][metric]), 'extraData': metricsData };
+                      const data = { meta: metricsData, value: Number(metricsData[metric]), 'extraData': metricsData };
                       revenueGraphList[metricIndex][graphIndex] = data;
                     }
                   });
@@ -325,6 +326,7 @@ export class StackBarChartComponent implements OnInit {
       if (meta && meta.includes('&quot')) {
         meta = JSON.parse(meta.replace(/&quot;/g, '"'));
         meta = meta && meta['data'] ? meta['data'] : meta;
+        this.setMaxMinData(this.passedParams['maxKey'], this.passedParams['minKey'], meta, 'tooltip');
       }
       let metricHTML = '';
       this.metricsArr.forEach(metric => {
@@ -394,6 +396,13 @@ export class StackBarChartComponent implements OnInit {
     if (params && JSON.stringify(params) !== JSON.stringify(this.extraParamsForChart)) {
       this.extraParamsForChart = params;
       this.getMetricData(this.currentStartDateRange, this.currentEndDateRange);
+    }
+  }
+
+  setMaxMinData(maxKey, minKey, metricsData, type) {
+    if (maxKey && minKey && !isNaN(metricsData[maxKey]) && !isNaN(metricsData[minKey])) {
+      metricsData[maxKey] = type === 'chart' ? Number(metricsData[maxKey]) - Number(metricsData[minKey]) : Number(metricsData[maxKey]) + Number(metricsData[minKey]);
+      return metricsData;
     }
   }
 
