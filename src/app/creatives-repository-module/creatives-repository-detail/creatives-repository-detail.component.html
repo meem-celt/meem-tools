@@ -1,4 +1,4 @@
-<div class="container-fluid row col mx-0 p-0">
+<div class="container-fluid row col mx-0 p-0 pt-4">
     <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
             <div class="caption d-flex w-100" @title>
@@ -10,12 +10,13 @@
             </div>
             <div class="d-flex col flex-column p-0">
                 <div class="top-half">
-                    <div class="row mx-0">
-                        <div class="col-6 p-0" *ngIf="creativeMetaData && !expandRevenue">
-                            <app-metadata [metaData]="creativeMetaData" [expandRevenue]="expandRevenue" [count]="count" [end]="end"
-                            [metaLoaded]="creativeLoaded" [hidePerformanceRecordSection]="true"></app-metadata>
+                    <div class="row mx-0" *ngIf="creative && creativeMetaData">
+                        <div class="col-6 p-0">
+                            <app-meta-data-grid [ngClass]="expandMetaData ? Utility.calculateMetadataTableWidth(count) : 'w-54'" [componentName]="'CreativesRepoPaneComponent'"
+                                [metaDataConfig]="metaDataConfig" [data]="creative" (expandEvent)="expandMetaData = $event"></app-meta-data-grid>
                         </div>
-                        <div *ngIf="creative.type.key == 'image' || creative.type.key == 'video'" class="col-6 p-0 card rounded preview-card">
+                        <div *ngIf="!expandMetaData && (creative.type.key == 'image' || creative.type.key == 'video')" 
+                            class="col-6 p-0 card rounded preview-card d-flex justify-content-center align-items-center">
                             <img *ngIf="creative.type.key == 'image'" [src]="creative.file.file" alt="" class="bordered-image">
                             <video *ngIf="creative.type.key == 'video'" [src]="creative.file.file" class="bordered-image"></video>
                         </div>

@@ -1,8 +1,8 @@
 <div [formGroup]="form" class="dropdown" #dropDown dropdownDirection>
-    <div (clickOutside)="show = false;">
+    <div (clickOutside)="show = false;" [id]="fields.key">
         <div id="textarea" (click)="show = !show; search('')" [style]="width"
             class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea
-            [ngClass]="{'error': form && form.get(fields.key) && form.get(fields.key).errors?.customError}">
+            [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors, 'field-disabled': isDisabled }">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
                 class="badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
                 <span class="text" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] && val[fields['custome_display_key']] ? val[fields['custome_display_key']] : val.name }}</span>

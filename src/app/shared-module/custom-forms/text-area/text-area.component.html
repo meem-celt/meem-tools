@@ -1,4 +1,4 @@
 <div [formGroup]="form">
-    <textarea class="form-control" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
+    <textarea class="form-control" [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors }" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
         autocomplete="off" (input)="onInput($event)" rows="5" appFieldFocus></textarea>
 </div>

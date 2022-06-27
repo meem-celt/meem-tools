@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ApprovalButtonComponent } from './approval-button.component';
 
@@ -6,7 +6,7 @@ describe('ApprovalButtonComponent', () => {
   let component: ApprovalButtonComponent;
   let fixture: ComponentFixture<ApprovalButtonComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ApprovalButtonComponent ]
     })

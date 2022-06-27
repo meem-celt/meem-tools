@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { SkeltonLoaderComponent } from './skelton-loader.component';
 
@@ -6,7 +6,7 @@ describe('SkeltonLoaderComponent', () => {
   let component: SkeltonLoaderComponent;
   let fixture: ComponentFixture<SkeltonLoaderComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ SkeltonLoaderComponent ]
     })

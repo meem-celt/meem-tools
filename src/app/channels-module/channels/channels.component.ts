@@ -35,23 +35,12 @@ export class ChannelsComponent {
 
   constructor(private dataShare: DataShareService, private mixpanelService: MixpanelService,
     private api: ApiService,private breadcrumbService: BreadcrumbService, private router: Router) {
+    this.dataShare.setPermission('admin');
     this.dataShare.setStickyHeaderTitle({ 'page': 'allChannel', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({type: 'Channels', label: this.title, url: this.router.url });
     this.getAdvertiser();
     this.getBrand();
     this.getAgency();
-    this.createButton();
-  }
-
-  createButton() {
-    if (this.router.url === '/channels') {
-      this.dataShare.getToggleAddState().subscribe(result => {
-        if (this.router.url === result['activeURL']) {
-          this.createOpened = result['isOpened'];
-          this.activePaneKey = result['key'];
-        }
-      });
-    }
   }
 
   toggleView(event) {

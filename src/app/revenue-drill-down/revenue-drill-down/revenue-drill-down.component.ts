@@ -25,15 +25,10 @@ export class RevenueDrillDownComponent implements OnInit {
   datatableFilterParams = {};
   revenueReconcilationToggle: boolean;
   revenueReconcilationEditToggle: boolean;
-  lineItemClickId: number;
-  goalClickId: number;
-  lineItemPaneToggle: boolean;
   editButtonToggle: boolean;
-  goalPaneToggle: boolean;
   leadDetailInfo: any;
   leadInfoAtGoalLevel: any;
   contextualPageName: string;
-  goalClickName: String;
   reconEditTab;
   reconTab;
   expandTableView = false;
@@ -109,30 +104,7 @@ export class RevenueDrillDownComponent implements OnInit {
 
   constructor(private preferences: PrefrencesService, private service: ApiService, 
     private dataShare: DataShareService, private router: Router, 
-    private breadcrumbService: BreadcrumbService, private mixpanelService: MixpanelService) {
-    this.dataShare.getLineItemPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.lineItemPaneToggle = result['isOpened'];
-        this.lineItemClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-  }
+    private breadcrumbService: BreadcrumbService, private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
