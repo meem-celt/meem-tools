@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ColumnSelectionComponent } from './column-selection.component';
 
@@ -6,7 +6,7 @@ describe('ColumnSelectionComponent', () => {
   let component: ColumnSelectionComponent;
   let fixture: ComponentFixture<ColumnSelectionComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ColumnSelectionComponent ]
     })

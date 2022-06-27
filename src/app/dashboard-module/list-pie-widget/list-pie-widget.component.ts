@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ElementRef, ViewChild, HostListener, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Input, ElementRef, ViewChild, HostListener, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { IChartistData, IPieChartOptions } from 'chartist';
 import { ChartType } from 'ng-chartist';
@@ -12,8 +12,7 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   selector: 'app-list-pie-widget',
   templateUrl: './list-pie-widget.component.html',
   styleUrls: ['./list-pie-widget.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class ListPieWidgetComponent implements OnInit {
   @ViewChild('scroller') scroller: ElementRef;
@@ -435,7 +434,7 @@ export class ListPieWidgetComponent implements OnInit {
           break;
       }
 
-      url = "channels?dtTabName=" + tabName + "&editRightPane=" + formName + "&editId=" + id;
+      url = "channels?dtTabName=" + tabName + "&createRightPane=" + formName + "&editId=" + id;
     }
 
     window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + url);

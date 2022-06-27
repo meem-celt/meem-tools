@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -25,18 +25,23 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
   isFilePreview = false;
   docTitle;
   private routeSub: Subscription;
-
+  permission: string;
   loaded: boolean = false;
 
 
   constructor(private dataShare: DataShareService,
     private service: ApiService,
-    private route: ActivatedRoute,) {
+    private route: ActivatedRoute,private cdr: ChangeDetectorRef) {
     this.dataShare.getUploadDocsInfo().subscribe(result => {
       if (result['type']) {
         switch (result['type']) {
           case ('getDocsInfo'):
             this.uploadDocsInfo = result['value'];
+            if (this.uploadDocsInfo.length > 0) {
+              this.form.controls[this.fields.key].setErrors(null);
+            } else {
+              (this.fields?.required) ? this.form.controls[this.fields.key].setErrors({ required: true }) : '';
+            }
             break;
           case ('reloadUpload'):
             this.getDocsInfo();
@@ -57,6 +62,9 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       this.docTitle = this.fields.metaData['docTitle'] ? this.fields.metaData['docTitle'] : '';
       this.isFilePreview = this.fields.metaData['isFilePreview'] ? true : false;
     }
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.permission = permission;
+    })
     this.getDocsInfo();
   }
 
@@ -103,9 +111,11 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
     } else {
       this.loaded = true;
     }
+    this.cdr.detectChanges();
   }
 
   openUploadModal() {
+    this.form.controls[this.fields.key].markAsTouched();
     this.dataShare.setUploadModal({
       'isOpened': true,
       'formGroupName': this.uploadFormGroup,

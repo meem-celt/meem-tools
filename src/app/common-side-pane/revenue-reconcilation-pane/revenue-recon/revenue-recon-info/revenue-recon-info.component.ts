@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, OnInit, Input, SimpleChanges, OnChanges, HostListener } from '@angular/core';
 import { Subject } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { debounceTime } from 'rxjs/operators';
@@ -6,6 +6,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
 import {  bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { NumberFormat } from 'src/app/_utility/NumberFormat';
+import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 
 @Component({
   selector: 'app-revenue-recon-info',
@@ -16,8 +18,9 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 export class RevenueReconInfoComponent implements OnInit, OnChanges {
   @Input() pageId: number;
   @Input() leadName: number;
-  @Input() deliveryData;
   @Input() pageName;
+  @Input() api;
+  @Input() revenueReconHeight;
   originalOrder = (): number => { return 0; }
   bookedRevenue = 0;
   deliveredRevenue = 0;
@@ -31,21 +34,56 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   private subject: Subject<any> = new Subject();
   filters = {};
   data;
-  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router) { }
+  deliveryData = [];
+  goalDetailDataFetch = false;
+  scrollLoader = false;;
+  startHistory = 0;
+  params = {
+    'start': 0
+  }
+  locale = 'en-US';
+  decimalPlaces = 2;
+  constructor(private service: ApiService, private dataShare: DataShareService, private router: Router) {
+    document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - 300px)`);
+   }
 
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchText = searchTextValue.target.value;
-      // this.searchFilter(searchTextValue);
+       this.searchText = searchTextValue.target.value;
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.deliveryData && changes.deliveryData.currentValue) {
-      this.count = changes.deliveryData.currentValue.length;
+    if (changes.revenueReconHeight && changes.revenueReconHeight.currentValue) {
+      document.documentElement.style.setProperty('--reconInfoPaneHeight', `calc(100vh - ${changes.revenueReconHeight.currentValue + 250}px)`);
+    }
+
+    if (changes.api && changes.api.currentValue) {
+      this.getData();
     }
   }
 
+  getData() {
+    if (this.startHistory !== null && this.service?.[this.api] && this.pageId) {
+      this.scrollLoader = true;
+      this.service[this.api](this.pageId,this.service.toQueryParams(this.params)).subscribe(result => {
+        this.count = result?.recordsTotal ? result.recordsTotal : 0;
+        if (result && result.results && result.results.length > 0) {
+          this.deliveryData = this.deliveryData.concat(result.results);
+          this.startHistory += result.results.length;
+        } else {
+          this.startHistory = null;
+        }
+        setTimeout(() => {
+         this.goalDetailDataFetch = true;
+        this.scrollLoader = false;
+        }, 500);
+      },err => {
+        this.goalDetailDataFetch = true;
+        this.scrollLoader = false;
+      });
+    }  
+  }
 
   onKeyUp(searchTextValue: string) {
     this.subject.next(searchTextValue);
@@ -66,8 +104,28 @@ export class RevenueReconInfoComponent implements OnInit, OnChanges {
   }
 
   getFilterCount(filterData) {
-    const length = filterData[0] !== -1 ? filterData.length : 0;
+    const length = !this.searchText ? this.count : filterData[0] !== -1   ? filterData.length : 0;
     return length;
+  }
+
+  @HostListener('scroll')
+  scroll() {
+    let obj = document.getElementById('recon-goal-scroll');
+    if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {  
+      this.params['start'] = this.startHistory;
+      this.getData();
+    }
+  }
+
+  isNaN(data) {
+    return isNaN(data) ? true : false;
+  }
+
+  getMaxCurrency(data) {
+    let max;
+    max = Math.max.apply(null, [data.revenue.left, data.revenue.right]);
+    max = NumberFormat.nFormatter(max, this.decimalPlaces ? this.decimalPlaces : 2, this.locale);
+    return max && max.hasOwnProperty('si') ? max['si'] : null;
   }
 
 }

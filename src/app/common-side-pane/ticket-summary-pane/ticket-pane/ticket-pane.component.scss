@@ -1,0 +1,47 @@
+@import 'voiro-color';
+
+.status-badge {
+    font-size: 10px;
+    font-weight: 500;
+    color: $dark-gray;
+    line-height: 12px;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: #E3E7F5;
+    height: 20px;
+}
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 28%;
+    min-width: 400px;
+    background-color: $white-color;
+    padding: 1rem 0 1rem 0;
+    margin-top: 30px;
+}
+
+button{
+  border-radius: 6px;
+  border: solid 1px $primary-blue;
+}
+
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+        &::after {
+            width: 110%;
+            height: 2px;
+            border-radius: 1px;
+            background-color: $primary-blue;
+            content: "";
+            position: relative;
+            bottom: -7px;
+            left: -3px;
+        }
+    }
+}

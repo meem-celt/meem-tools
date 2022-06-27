@@ -6,20 +6,11 @@ import { DialogModel } from "../_models/dialog.modal";
 @Injectable()
 export class DataShareService {
     private toggleCommonSidePane = new BehaviorSubject<{}>(null);
-    private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditTicketPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
-    private toggleWizard = new BehaviorSubject<{}>({ 'open': false, 'id': null, 'item': '' });
     private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
-    private toggleEditPencilTopHeader = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
     private stickyHeaderTitle = new BehaviorSubject<{}>({});
     private toggleDialogFormModal = new BehaviorSubject<{}>({ 'isOpened': false, 'editObject': null, 'formGroupName': null });
-    private toggleCommentSidePane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private lineItemPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private goalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private datepickerClose = new BehaviorSubject<boolean>(true);
     private tabChanged = new BehaviorSubject<boolean>(true);
     private resetUploadModal = new BehaviorSubject<boolean>(true);
@@ -28,11 +19,8 @@ export class DataShareService {
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
     private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
-    private approvalPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
-    private ticketsPane = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null });
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
-    private wizardId = new BehaviorSubject<number>(null);
     private wizardRightClick = new BehaviorSubject<{}>({ 'currentIndex': 0, 'nextIndex': 0 });
     private selectedRateCardJourney = new BehaviorSubject<{}>({});
     private selectedDrilldown = new BehaviorSubject<{}>({ label: 'Regular', value: 'regular' });
@@ -55,7 +43,6 @@ export class DataShareService {
     private entityTab = new BehaviorSubject<{}>(null);
     private entityTabReload = new BehaviorSubject<{}>(null);
     private loader = new BehaviorSubject<{}>({ loading: false });
-    public leadMetaData = new BehaviorSubject<boolean>(false);
     private bulkUploadValidationReady = new Subject<boolean>();
     private snackbar = new BehaviorSubject<any>(null);
     private debugLogToggle = new BehaviorSubject<{}>({});
@@ -65,24 +52,17 @@ export class DataShareService {
     private creativeList = new Subject<boolean>();
     private reloadCreativePage = new Subject<boolean>();
     private commonMetaReload = new Subject<boolean>();
-    
-    toggleWizardState(state) {
-        this.toggleWizard.next(state);
-    }
-    getWizardState() {
-        return this.toggleWizard.asObservable();
-    }
+    private rightClickDropdown = new Subject<boolean>();
+    private historyPaneDetails = new BehaviorSubject<{}>({});
+    private permission = new BehaviorSubject<string>('');
+    private multiInputAttributes = new BehaviorSubject<{}>({});
+    private rightClickEntityDetails = new BehaviorSubject<{}>({});
+
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
     }
     setFilePreviewModalState(state) {
         this.toggleFilePreviewModal.next(state);
-    }
-    setWizardId(state) {
-        this.wizardId.next(state)
-    }
-    getWizardId() {
-        return this.wizardId.asObservable();
     }
     getNotificationPermission() {
         return this.hasNotificationPermissions.asObservable();
@@ -156,37 +136,6 @@ export class DataShareService {
     getUploadDocsAfterCreate() {
         return this.uploadDocsAfterCreate.asObservable();
     }
-    toggleAddState(state) {
-        this.toggleAdd.next(state);
-    }
-    getToggleAddState() {
-        return this.toggleAdd.asObservable();
-    }
-    toggleEditPaneState(state) {
-        this.toggleEditPane.next(state);
-    }
-    getToggleEditPaneState() {
-        return this.toggleEditPane.asObservable();
-    }
-    toggleEditTicketPaneState(state) {
-        this.toggleEditTicketPane.next(state);
-    }
-    getToggleEditTicketPaneState() {
-        return this.toggleEditTicketPane.asObservable();
-    }
-    toggleEditPaneFromDTState(state) {
-        this.toggleEditFromDTPane.next(state);
-    }
-    getToggleEditPaneFomDTState() {
-        return this.toggleEditFromDTPane.asObservable();
-    }
-    toggleEditPencilTopHeaderState(state) {
-        this.toggleEditPencilTopHeader.next(state);
-    }
-
-    getToggleEditPencilTopHeaderState() {
-        return this.toggleEditPencilTopHeader.asObservable();
-    }
 
     toggleIsDirectiveClose(state) {
         this.toggleIsPaneClosedable.next(state);
@@ -194,18 +143,6 @@ export class DataShareService {
 
     getToggleIsDirectiveClose() {
         return this.toggleIsPaneClosedable.asObservable();
-    }
-
-    toggleCommentPane(state) {
-        this.toggleCommentSidePane.next(state);
-    }
-
-    gettoggleCommentPane() {
-        return this.toggleCommentSidePane.asObservable();
-    }
-
-    toggleLineItemPane(state) {
-        this.lineItemPane.next(state);
     }
 
     setTabChanged(status) {
@@ -222,18 +159,6 @@ export class DataShareService {
 
     getDrilldown() {
         return this.selectedDrilldown.asObservable();
-    }
-
-    getLineItemPane() {
-        return this.lineItemPane.asObservable();
-    }
-
-    toggleGoalPane(state) {
-        this.goalPane.next(state);
-    }
-
-    getGoalPane() {
-        return this.goalPane.asObservable();
     }
 
     toggleCloseDatePicker(state) {
@@ -262,6 +187,7 @@ export class DataShareService {
 
     toggleReloadDatatable(state) {
         this.reloadDatatable.next(state);
+        setTimeout(() => { this.reloadDatatable.next(false); }, 3000);
     }
 
     getToggleReloadDatatable() {
@@ -420,22 +346,6 @@ export class DataShareService {
         return this.isShowDropDown.asObservable();
     }
 
-    toggleApprovalPane(state) {
-        this.approvalPane.next(state);
-    }
-
-    getApprovalPane() {
-        return this.approvalPane.asObservable();
-    }
-
-    toggleTicketsPane(state) {
-        this.ticketsPane.next(state);
-    }
-
-    getTicketsPane() {
-        return this.ticketsPane.asObservable();
-    }
-
     toggleErrorHandlingVisible(state) {
         this.isErrorHandlingVisible.next(state);
     }
@@ -517,14 +427,6 @@ export class DataShareService {
     getLoaderState() {
         return this.loader.asObservable();
     }
-
-    setLeadMetaDataState(state) {
-        this.leadMetaData.next(state);
-    }
-
-    getLeadMetaDataState() {
-        return this.leadMetaData.asObservable();
-    }
     
     setBulkUploadValidationReady(state) {
         this.bulkUploadValidationReady.next(state);
@@ -585,12 +487,51 @@ export class DataShareService {
     getReloadCreativePage() {
         return this.reloadCreativePage.asObservable();
     }
-
     getCommonMetaReload() {
         return this.commonMetaReload.asObservable();
     }
 
     setCommonMetaReload(state) {
         this.commonMetaReload.next(state);
+    }
+    
+    setRightClickDropdown(state) {
+        this.rightClickDropdown.next(state);
+    }
+
+    getRightClickDropdown() {
+        return this.rightClickDropdown.asObservable();
+    }
+
+    setHistoryPaneDetails(state) {
+        this.historyPaneDetails.next(state);
+    }
+
+    getHistoryPaneDetails() {
+        return this.historyPaneDetails.asObservable();
+    }
+    
+    setPermission(state) {
+        this.permission.next(state);
+    }
+
+    getPermission() {
+        return this.permission.asObservable();
+    }
+
+    setReadOnlyMultiInput(state) {
+        this.multiInputAttributes.next(state);
+    }
+
+    getReadOnlyMultiInput() {
+        return this.multiInputAttributes.asObservable();
+    }
+    
+    setRightClickEntityDetails(state) {
+        this.rightClickEntityDetails.next(state);
+    }
+
+    getRightClickEntityDetails() {
+        return this.rightClickEntityDetails.asObservable();
     }
 }

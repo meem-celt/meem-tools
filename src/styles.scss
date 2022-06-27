@@ -1523,7 +1523,7 @@ a#all_table_next {
 
 				transform: translate(3px, 3.8076923077px) rotate(-45deg);
 				width: $md-checkmark-size;
-				height: $md-checkmark-size / 2;
+				height: calc($md-checkmark-size / 2);
 
 				border: $md-checkmark-width solid $md-checkmark-color;
 				border-top-style: none;
@@ -1582,7 +1582,7 @@ a#all_table_next {
 	&:hover {
 		text-decoration: underline !important;
 	}
-	& :disabled {
+	&:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
 	}
@@ -2891,23 +2891,15 @@ ul.dropdown-menu {
 	}
 }
 
-/* Dropzone for uploading docs */
 .upload-component-dropzone-wrapper {
 	margin: 24px;
 	background: #fafaff;
     border: 1px dashed #bcc0d2;
 	border-radius: 6px;
-	.ngx-file-drop__content {
-		height: 88px !important;
-	}	
-}
 
-app-creatives-repository-preview {
-	.upload-component-dropzone-wrapper {
-		.ngx-file-drop__content {
-			height: 250px !important;
-		}	
-	}
+	.ngx-file-drop__content {
+		height: 250px !important;
+	}	
 }
 
 .my-12 {
@@ -3179,16 +3171,9 @@ td > .btn-default {
 	max-width: 720px !important;
 }
 
-.creatives-modal-width {
-	max-width: 1280px;
-	margin-right: 68px !important;
-	margin-left: 68px !important;
-}
-
-.creatives-repository-modal-width {
-	max-width: 1280px;
-	margin-right: 68px !important;
-	margin-left: 140px !important;
+.creatives-modal-width, .bulk-edit-modal-width {
+	width: 84%;
+	max-width: none;
 }
 
 .dashwrap {
@@ -3204,6 +3189,27 @@ td > .btn-default {
 
 .modal-open .modal {
 	overflow-y: hidden;
+}
+
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+
+        &::after {
+            content: "";
+            position: relative;
+            left: -4%;
+            bottom: -7px;
+            height: 2px;
+            width: 110%;
+            border-radius: 1px;
+            background-color: $primary-blue;
+        }
+    }
 }
 
 .w-slider-dot {
@@ -3246,12 +3252,28 @@ td > .btn-default {
     border-radius: 2px;
 }
 
+.overflow-x-auto {
+	overflow-x: auto;
+}
+
 .overflow-x-scroll {
 	overflow-x: scroll;
 }
 
+.overflow-x-hidden {
+	overflow-x: hidden;
+}
+
 .overflow-y-auto {
 	overflow-y: auto;
+}
+
+.overflow-y-scroll {
+	overflow-y: scroll;
+}
+
+.overflow-y-hidden {
+	overflow-y: hidden;
 }
 
 .vertical-line {
@@ -3261,4 +3283,9 @@ td > .btn-default {
 
 .op0 {
 	opacity: 0;
+}
+
+.field-disabled {
+	background-color: $graywhite-color;
+	pointer-events: none;
 }

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { GoalDetailComponent } from './goal-detail.component';
 
@@ -6,7 +6,7 @@ describe('GoalDetailComponent', () => {
   let component: GoalDetailComponent;
   let fixture: ComponentFixture<GoalDetailComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ GoalDetailComponent ]
     })

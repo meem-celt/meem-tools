@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { CreativesWizardTabComponent } from './creatives-wizard-tab.component';
 
@@ -6,7 +6,7 @@ describe('CreativesWizardTabComponent', () => {
   let component: CreativesWizardTabComponent;
   let fixture: ComponentFixture<CreativesWizardTabComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ CreativesWizardTabComponent ]
     })

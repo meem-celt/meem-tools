@@ -1,0 +1,24 @@
+@import "voiro-color";
+
+.image-preview-wrapper {
+    border: 1px solid $section-border;
+    border-radius: 6px;
+    height: 250px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    
+    .image-icon {
+        font-size: 96px;
+    }
+}
+
+img, video {
+    max-width: 85%;
+    max-height: 85%;
+}
+
+ngx-file-drop {
+    width: 100%;
+}

@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DashboardEmptyComponent } from './dashboard-empty.component';
 
@@ -6,7 +6,7 @@ describe('DashboardEmptyComponent', () => {
   let component: DashboardEmptyComponent;
   let fixture: ComponentFixture<DashboardEmptyComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DashboardEmptyComponent ]
     })

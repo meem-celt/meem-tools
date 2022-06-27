@@ -4,8 +4,8 @@ import { Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',
@@ -19,14 +19,15 @@ export class TextBoxComponent implements AfterViewInit {
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
-
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
-    private route: Router, private utilsService: UtilsService) { }
+  disabled = false;
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService,
+    private dataShare: DataShareService,
+    private route: Router, private utilsService: UtilsService) {
+    }
 
   ngAfterViewInit() {
-    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
-      const formArrayName = this.fields.key;
-      this.form.controls[formArrayName].disable();
+    if ((this.fields.metaData && this.fields.metaData.disableByDefault) || this.fields.disabled) {
+      this.disabled = true;
     }
     if (this.fields.metaData.defaultValue) {
       this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
@@ -34,7 +35,15 @@ export class TextBoxComponent implements AfterViewInit {
     if (this.fields.metaData && this.fields.metaData.type) {
       this.fields.type = this.fields.metaData.type;
     }
-
+    if (this.fields.metaData && this.fields.metaData.filePreview) {
+      this.dataShare.getUploadDocsInfo().subscribe(result => {
+        if (result.hasOwnProperty('value')) {
+          this.form.controls[this.fields.key].markAsTouched();
+          this.form.controls[this.fields.key].setValue(result['value'].length > 0 ? result['value'][0].name : '');
+          this.cdr.detectChanges();
+        }
+      })
+    }
     if (this.form.controls[this.fields.key].value) {
       if (typeof (this.form.controls[this.fields.key].value) === 'number') {
         if (this.fields.metaData && this.fields.metaData.decimalPlaces) {
@@ -54,10 +63,12 @@ export class TextBoxComponent implements AfterViewInit {
     }, 0);
 
     this.form.controls[this.fields.key].valueChanges.pipe(debounceTime(500)).subscribe(res => {
-      if (res !== undefined || res !== null) {
+      if (res) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
         this.checkForParentAndSetErrors(res);
+      }else{
+        this.fields.required ? this.form.controls[this.fields.key].setErrors({'required': true}) : true;
       }
     });
     this.addFilterParams();
@@ -146,6 +157,7 @@ export class TextBoxComponent implements AfterViewInit {
                 this.fields.metaData['editValue'] = this.fields.value;
                 if (this.form.errors && this.form.errors['customError'] === this.fields.metaData.error) {
                   this.enableFormOnNameMatch();
+                  this.cdr.detectChanges();
                 }
               }
             });
@@ -159,7 +171,7 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   checkForParentAndSetErrors(value) {
-    if (value !== undefined && value !== null) {
+    if (value) {
       if (this.fields.metaData['checkForParentAndSetErrors']) {
         let parentValue = this.form.get([this.fields.metaData['checkForParentAndSetErrors']['lookUp']['lookUpKey']]).value;
         if (parentValue) {
@@ -175,7 +187,7 @@ export class TextBoxComponent implements AfterViewInit {
   }
 
   checkForValueAndSetErrors(value) {
-    if (value !== undefined && value !== null && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
+    if (value && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
       let url = this.fields.url + encodeURIComponent(value);
 
       if (this.fields.metaData.hasOwnProperty("iexactLookUpField") && this.fields.metaData.hasOwnProperty("iexactLookUpKey")) {
@@ -206,6 +218,7 @@ export class TextBoxComponent implements AfterViewInit {
         } else {
           this.enableFormOnNameMatch();
         }
+        this.cdr.detectChanges();
       }, (error) => {
         this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
       });
@@ -259,6 +272,7 @@ export class TextBoxComponent implements AfterViewInit {
               this.form.controls[this.fields.key].setValue(data.results[0].name);
               this.checkIfAlreadyExist(data.results[0].name);
               this.fields.disabled = true;
+              this.cdr.detectChanges();
             }
           }
         });
@@ -315,6 +329,7 @@ export class TextBoxComponent implements AfterViewInit {
                         if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
                           this.form.controls[this.fields.key].disable();
                         }
+                        this.cdr.detectChanges();
                       }
                     });
                   } else {

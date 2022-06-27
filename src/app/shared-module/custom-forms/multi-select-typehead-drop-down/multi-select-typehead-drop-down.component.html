@@ -1,8 +1,8 @@
 <div [formGroup]="form" class="dropdown" #dropDown dropdownDirection>
-    <div (clickOutside)="show = false;">
+    <div (clickOutside)="show = false;" [id]="fields.key">
         <div id="textarea" (click)="show = !show; search('')" [style]="width"
             class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea
-            [ngClass]="{'error': form && form.get(fields.key) && form.get(fields.key).errors?.customError}">
+            [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors, 'field-disabled': isDisabled }">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
                 class="badge-pill badge-primary mt-2 ml-2 mb-2 mr-0" *ngFor="let val of textareaTags">
                 <span class="text" *ngIf="fields.key != 'days'">{{ fields['custome_display_key'] && val[fields['custome_display_key']] ? val[fields['custome_display_key']] : val.name }}</span>
@@ -21,7 +21,7 @@
                     <span class="spinner-border text-primary align-middle"></span>
                 </div>
             </div>
-            <div class="col-5 border-right" *ngIf="fetchDropdOwnData">
+            <div [ngClass]="leftColWidth ? leftColWidth : 'col-5'" class="border-right" *ngIf="fetchDropdOwnData">
                 <div class="input-group inside mb-2 mt-3">
                     <div class="input-group-prepend">
                         <span class="input-group-text">
@@ -66,7 +66,7 @@
                         class="t-12 d-color text-center p-2"> No Results Found</div>
                 </div>
             </div>
-            <div class="col-7 my-3" *ngIf="fetchDropdOwnData">
+            <div class="col my-3" *ngIf="fetchDropdOwnData">
                 <div class="text-uppercase l-color sbh-10 ls6 mb-2">Selected Items ({{ valueDropDown.length }})</div>
                 <div style="height: 240px; overflow-y: auto;" #scrollBottom>
                     <span class="tag badge badge-pill badge-primary mt-2 mr-2" *ngFor="let val of valueDropDown">
