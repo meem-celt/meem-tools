@@ -23,16 +23,8 @@
             </div>
           </div>
         </div>
-        <!-- <div class="col-6 hover-options loadingAnim">
-          <div class="d-flex flex-row justify-content-end align-items-center pb-3">
-            <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
-                  class="icon2-duplicate duplicate-icon icon-size-16 mr-2 align-middle"></span>
-                <span class="align-middle">Duplicate</span></a></div>
-            <div class="mr-4"><a href="Javascript:;" class="text-12 text-icon"><span
-                  class="icon2-delete delete-icon icon-size-16 mr-2 align-middle"></span>
-                <span class="align-middle">Delete</span></a></div>
-          </div>
-        </div> -->
+        <!-- top half hover icons -->
+        <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action> 
       </div>
       <div class="row mx-0">
         <div class="col-5 p-0" *ngIf="agencyMetaData && !expandRevenue">
@@ -57,8 +49,4 @@
       </div>
     </div>
   </div>
-</div>
-
-<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-  <app-side-pane [formName]="'editAgency'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
 </div>

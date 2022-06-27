@@ -1,4 +1,4 @@
-import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -21,8 +21,7 @@ import { DashboardUtilService } from '../../../_services/dashboard-util.service'
   selector: 'app-revenue-bar-daily',
   templateUrl: './revenue-bar-daily.component.html',
   styleUrls: ['./revenue-bar-daily.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class RevenueBarDailyComponent {
 
@@ -258,7 +257,7 @@ export class RevenueBarDailyComponent {
 
     // Get Dimension Filter Options
     let params = 'label,value,filter_value,plural_form,url_field';
-    this.apiService.getDropdownOptions(params, this.uiElement__name).subscribe(result => {
+    this.apiService.getDropdownOptions(params, 'uiElement__name='+this.uiElement__name).subscribe(result => {
       this.dimensionFilterOptions = result;
       if (!this.selectedDimension) {
         this.selectedDimension = this.dimensionFilterOptions[0];

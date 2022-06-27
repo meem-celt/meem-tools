@@ -34,7 +34,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   @Input() supportingDocsUrl = '';
 
   uploadFormGroup: string = '';
-
+  permission: string;
   isConfigDisabled = false;
   typeRo = false;
 
@@ -60,6 +60,9 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.disabledConfig();
     this.loaded = true;
+    this.dataShare.getPermission().subscribe(permission=>{
+      permission ? this.permission = permission : '';
+    });
   }
 
   disabledConfig() {

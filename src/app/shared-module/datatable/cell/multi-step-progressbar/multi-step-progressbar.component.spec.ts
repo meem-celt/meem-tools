@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { MultiStepProgressbarComponent } from './multi-step-progressbar.component';
 
@@ -6,7 +6,7 @@ describe('MultiStepProgressbarComponent', () => {
   let component: MultiStepProgressbarComponent;
   let fixture: ComponentFixture<MultiStepProgressbarComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ MultiStepProgressbarComponent ]
     })

@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 import { ApiService } from '../../_services/api.service';
 import { Utility } from '../../_helper/utils';
@@ -10,8 +10,7 @@ import { PrefrencesService } from '../../_services/preferences.service';
   selector: 'app-fill-rate-widget',
   templateUrl: './fill-rate-widget.component.html',
   styleUrls: ['./fill-rate-widget.component.scss'],
-  animations: [topHalfLoadingAnimation],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  animations: [topHalfLoadingAnimation]
 })
 export class FillRateWidgetComponent implements OnInit {
   resultArrived: boolean = false;

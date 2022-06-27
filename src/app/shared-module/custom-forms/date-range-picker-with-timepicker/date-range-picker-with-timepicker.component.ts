@@ -58,6 +58,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     if (!event) {
       this.datepickerOpen = true;
       this.isOpened.next(this.datepickerOpen);
+    } else {
+      this.form.controls[this.fields.key].markAsTouched();
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }

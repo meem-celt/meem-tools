@@ -1,5 +1,5 @@
  
-import { Component, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -22,8 +22,7 @@ import { DashboardUtilService } from '../../_services/dashboard-util.service';
 @Component({
   selector: 'app-revenue-chart-line',
   templateUrl: './revenue-chart-line.component.html',
-  styleUrls: ['./revenue-chart-line.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./revenue-chart-line.component.scss']
 })
 export class RevenueChartLineComponent {
   type: ChartType = 'Line';

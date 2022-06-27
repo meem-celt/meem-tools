@@ -5,6 +5,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-meta-data-grid',
@@ -15,6 +16,9 @@ import { UtilsService } from 'src/app/_services/utils.service';
   }
 })
 export class MetaDataGridComponent implements OnInit, OnChanges {
+  @HostBinding('style.min-width') minWidth: any;
+  @HostBinding('style.max-width') maxWidth: any;
+  @Output() expandEvent = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
@@ -26,10 +30,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'templateRows': 2,
     'mixPanelExpanded': false,
   };
-  @Output() public expandEvent = new EventEmitter<any>();
-
-  @HostBinding('style.min-width') minWidth: any;
-  @HostBinding('style.max-width') maxWidth: any;
   data_dict: any[] = [];
   count = 0;
   metaCountDisplay = 6;
@@ -210,10 +210,8 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     }
   }
 
-  toggleApprovalPane(event, data) {
-    if(data?.config?.page) {
-      this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': this.entityId, 'page': data.config.page , 'tab': 'approvalPane'});
-    }
+  toggleApprovalPane() {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': this.entityId, 'paneType': DatatableConfig.APPROVALPANE, 'showLeadSummary': false, 'tab': 'Approvals' });
   }
 
   mixpanelWidgetEvent(title) {
