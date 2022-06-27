@@ -11,7 +11,7 @@
             <div class="d-flex align-items-center bdw-color py-3 calculatedValues">
                 <div *ngFor="let value of calculatedValues" class="d-flex flex-column pr-4">
                     <span class="sbh-12 sb-color text-uppercase pb-1">{{ value.name }}</span>
-                    <span class="sbh-24 pww-color">
+                    <span class="sbh-24 pww-color" [tooltip]="!value.format ? (value.value | formatNumberCommas : {'type':'number'}) : ''">
                         {{ value.format ? (value.format == 'percentage' ? (value.value.tofixed(2) + '%') : value.value) : (value.value | numberFormat: decimalsFormat : currencyFormat) }}
                     </span>
                 </div>

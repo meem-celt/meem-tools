@@ -109,7 +109,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
         }
       });
     } else {
-      this.activeSubTab = Object.assign({}, this.activeTab);
+      this.activeSubTab = {};
       this.getDatatableConfig();
     }
   }
@@ -119,17 +119,17 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
     this.activeSubTab = this.subTabs[subTabIndex];
     this.resultArrived = false;
     this.cdr.detectChanges();
-    setTimeout(() => {
-      this.getDatatableConfig();
-    }, 250);
+    this.getDatatableConfig();
   }
 
   getDatatableConfig() {
-    this.apiService.getDataTableConfig(this.activeSubTab.dataConfig).subscribe(result => {
-      this.datatableConfig = result;
-      this.tableValue = [];
-      this.getData();
-    });
+    setTimeout(() => {
+      this.apiService.getDataTableConfig(this.activeSubTab.dataConfig).subscribe(result => {
+        this.datatableConfig = result;
+        this.tableValue = [];
+        this.getData();
+      });
+    }, 250);
   }
 
   getData() {
@@ -147,20 +147,9 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
         this.params.report_parameters['dimension_filters'][0]['filters'].push(filter);
       });
     }
-    if (this.activeTab.meta?.dimension_filter) {
-      if (!this.dimension_filters.length) {
-        this.params.report_parameters['dimension_filters'] = [{
-          'filters': []
-        }];
-      }
-      this.params.report_parameters['dimension_filters'][0]['filters'].push(this.activeTab.meta.dimension_filter);
-    }
-    if (this.activeSubTab.meta?.initial_dimension_filter) {
-      this.params.report_parameters['initial_dimension_filters'] = [{
-        'filters': []
-      }];
-      this.params.report_parameters['initial_dimension_filters'][0]['filters'].push(this.activeSubTab.meta.initial_dimension_filter);
-    }
+    this.addFilter('activeTab', 'dimension_filter');
+    this.addFilter('activeSubTab', 'dimension_filter');
+    this.addFilter('activeSubTab', 'initial_dimension_filter');
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
@@ -245,6 +234,17 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();
     this.cdr.detectChanges();
+  }
+
+  addFilter(tabType: string, filterType: string) {
+    if (this[tabType]?.meta?.[filterType]) {
+      if (!this?.[filterType + 's']?.length) {
+        this.params.report_parameters[filterType + 's'] = [{
+          'filters': []
+        }];
+      }
+      this.params.report_parameters[filterType + 's'][0]['filters'].push(this[tabType].meta[filterType]);
+    }
   }
 
   // Function for Mixpanel Tracking
