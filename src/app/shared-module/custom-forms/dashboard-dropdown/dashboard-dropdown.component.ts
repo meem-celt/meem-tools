@@ -15,12 +15,16 @@ export class DashboardDropdownComponent implements OnInit {
   options = [];
   selectedOption = {};
   labelField = 'name';
+  icon: string;
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
-    if (this.fields.metaData && this.fields.metaData['labelField']) {
-      this.labelField = this.fields.metaData['labelField'];
+    if (this.fields.metaData?.labelField) {
+      this.labelField = this.fields.metaData.labelField;
+    }
+    if (this.fields.metaData?.icon) {
+      this.icon = this.fields.metaData.icon;
     }
     this.getOptions();
   }

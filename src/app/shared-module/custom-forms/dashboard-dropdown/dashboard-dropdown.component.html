@@ -1,7 +1,9 @@
 <div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
     <button id="button-basic" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap"
         (clickOutside)="isExpanded = false" (click)="isExpanded = !isExpanded" aria-controls="dropdown-basic">
-        {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
+        <span *ngIf="icon" [ngClass]="icon" class="icon toggle-icon mr-1"></span>
+        {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} 
+        <span [ngClass]="isExpanded ? 'icon2-chevron-up' : 'icon2-chevron-down'" class="icon toggle-icon"></span>
     </button>
     <ul id="dropdown-basic" *dropdownMenu class="dropdown-menu" role="menu" aria-labelledby="button-basic">
         <ng-container *ngFor="let option of options">

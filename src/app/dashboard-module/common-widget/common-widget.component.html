@@ -1,7 +1,7 @@
 <div [style.height.px]="height" class="d-flex flex-column">
     <app-skelton-loader *ngIf="!initialLoad" [height]="height" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
-    <div *ngIf="chartType != 'custom' && cardData.title" class="row options-row m-0 d-flex justify-content-between">
-        <div class="d-flex align-items-center">
+    <div *ngIf="!(chartType != 'custom' && cardData.title && !expanded)" class="row options-row m-0 d-flex justify-content-between">
+        <div *ngIf="searchInput && cardData.card_type_name == 'A2V'" class="d-flex align-items-center">
             <span class="pw-color sbh-14">{{ cardData.title }}</span>
         </div>
         <div *ngIf="globalFilter && formName && !formBottom" class="d-flex align-items-center flex-grow-1 pb-1">
@@ -24,7 +24,7 @@
                 </div>
             </div>
             <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType) && !resultEmpty" class="d-flex">
-                <span *ngIf="chartType == 'Table' && (cardData.card_type_name != 'A2V' || expanded)" class="d-inline-flex ml-3 mr-2" 
+                <span *ngIf="['Table', 'MultiTable'].includes(chartType)" class="d-inline-flex ml-3 mr-2" 
                     (clickOutside)="searchInput = (searchValue.length !== 0)">
                     <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
                         [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
