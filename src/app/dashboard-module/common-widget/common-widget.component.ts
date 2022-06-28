@@ -66,9 +66,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     if (this.cardData.chart_meta?.chartSwitch) {
       this.chartSwitch = this.cardData.chart_meta.chartSwitch;
     }
-    if (this.cardData.cahrt_meta?.downloadFields) {
-      this.downloadable = true;
-    }
     this.chartType = this.cardData.chart_type_name;
     if (this.cardData.colors) {
       this.colors = [...this.cardData.colors];
@@ -212,7 +209,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     });
     if (this.subFilter) {
       Object.keys(this.subFilter).forEach(key => {
-        let filter = this.subFilter.hasOwnProperty('value') ? this.subFilter['value'] : this.subFilter['label'];
+        let filter = this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label'];
         if (key != 'CustomRange' && filter) {
           if (key == 'time') {
             let timeKey = this.cardData.chart_meta.timeKey;

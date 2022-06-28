@@ -38,8 +38,8 @@ export class ChartCellComponent implements OnInit {
     return JSON.parse(data);
   }
 
-  icon(type: string) {
-    this.nearestElementValue(this.config?.meta?.[type]);
+  icon(type: string): string {
+    return this.nearestElementValue(this.config?.meta?.[type]);
   }
 
   nearestElementValue(keys: string[]): string {

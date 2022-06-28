@@ -19,6 +19,7 @@ import { StringDecoder } from 'string_decoder';
   styleUrls: ['./table-chart.component.scss']
 })
 export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
+  @Output() downloadable = new EventEmitter<any>();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -98,6 +99,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
         this.rowAction = this.datatableConfig?.rowAction;
         this.searchFields = this.datatableConfig?.meta?.searchFields;
+        this.downloadable.emit(!!this.datatableConfig.meta?.downloadFields);
         this.getColumnsLength();
         this.cdr.detectChanges();
       });
@@ -165,8 +167,8 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     return arr.reduce((acc, val, ind) => {
       const index = acc.findIndex((el: any) => {
         let same = true;
-        for (let i = 0; i < this.datatableConfig.meta.filterId.length; i++) {
-          if (el[this.datatableConfig.meta.filterId[i]] != val[this.datatableConfig.meta.filterId[i]]) {
+        for (let i = 0; i < this.cardData.chart_meta.filterId.length; i++) {
+          if (el[this.cardData.chart_meta.filterId[i]] != val[this.cardData.chart_meta.filterId[i]]) {
             same = false;
             break;
           }
@@ -195,20 +197,11 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
 
   downloadFile() {
     this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
-    let params = {
-      report_parameters: {}
-    };
-    Object.assign(params.report_parameters, this.params.report_parameters);
-    params.report_parameters['dimension_filters'] = [];
     let response = [
-      [
-        this.cardData.chart_meta['dimensionHeader'],
-        ...this.cardData.metrics.map((el: any) => el.key)
-      ],
-      ...this.tableValue.map(item => {
+      ...this.datatableConfig.meta.downloadFields.map((field: any) => field.name),
+      ...this.tableValue.map((row: any) => {
         let output = [];
-        output.push(item[this.cardData.dimension]);
-        this.cardData.metrics.forEach((el: any) => output.push(item[el.key + '__sum']));
+        this.datatableConfig.meta.downloadFields.forEach((field: any) => output.push(row[field.key]));
         return output;
       })
     ].map(e => e.join(",")).join("\n");

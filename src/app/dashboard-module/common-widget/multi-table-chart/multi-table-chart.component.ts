@@ -1,17 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnInit, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { UtilsService } from 'src/app/_services/utils.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormUtilService } from 'src/app/_services/form-util.service';
-import { environment } from 'src/environments/environment';
-import { format } from 'date-fns/esm';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { Utility } from 'src/app/_helper/utils';
-import { StringDecoder } from 'string_decoder';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
@@ -20,6 +10,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   styleUrls: ['./multi-table-chart.component.scss']
 })
 export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
+  @Output() downloadable = new EventEmitter<any>();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() outputTabs = new EventEmitter<any>();
   @Input() cardData: any;
@@ -234,6 +225,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   resultsArrived(empty: boolean) {
     this.resultArrived = true;
     this.resultEmpty = empty;
+    this.downloadable.emit(this.datatableConfig.meta?.downloadFields && !empty);
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();

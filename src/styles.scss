@@ -2835,8 +2835,12 @@ main::after {
 	color: $primary-blue !important;
 }
 
-.form-control:disabled, .form-control[readonly] {
+.form-control:not(.dark):disabled, .form-control:not(.dark)[readonly] {
 	background: #EEEFF6;
+}
+
+.form-control.dark:disabled, .form-control.dark[readonly] {
+	background: transparent !important;
 }
 
 .my-12 {

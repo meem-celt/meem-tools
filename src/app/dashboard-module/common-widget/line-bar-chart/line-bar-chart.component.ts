@@ -2,7 +2,7 @@ import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, S
 import { ApiService } from 'src/app/_services/api.service';
 import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
-import { addDays, addMonths, addYears, differenceInDays, differenceInMonths, differenceInYears, format, isSameMonth, isThisMonth } from 'date-fns/esm';
+import { addDays, addMonths, addYears, differenceInDays, differenceInMonths, differenceInYears, format, isSameMonth } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Subscription } from 'rxjs';
@@ -14,6 +14,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   styleUrls: ['./line-bar-chart.component.scss']
 })
 export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
+  @Output() downloadable = new EventEmitter<any>();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -333,6 +334,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.params.report_parameters.date_range.end_date) {
       this.getData();
     }
+    this.downloadable.emit(!!this.cardData.chart_meta?.downloadFields);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -683,106 +685,39 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
 
   downloadFile() {
     this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
-      let overallData = [...result];
-      if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
-        let deleteIndex = [];
-        overallData.forEach((el, index) => {
-          if (el[this.dimension] == null) {
-            let emptyNull = true;
-            this.cardData.metrics.forEach((element: any) => {
-              if (el[element.key + '__sum']) {
-                emptyNull = false;
-              }
-            });
-            if (!emptyNull) {
-              el[this.dimension] = 'Others';
-            } else {
-              deleteIndex.push(index);
-            }
-          }
-        });
-        overallData = overallData.filter((el, index) => !deleteIndex.includes(index));
-      }
-      let responseHeader = [];
-      if (this.dimensionAxis) {
-        responseHeader.push(this.cardData.chart_meta['dimensionHeader']);
-      } else if (this.params.report_parameters.time_dimension == 'monthly') {
-        responseHeader.push('Month');
+    let time_dimension = this.timely ? (this.timely.substring(0, 1) + this.timely.substring(1).replace('ly', '')) : '';
+    let response = [
+      ...this.cardData.chart_meta.downloadFields.map((field: any) => field.name == 'time_dimension' ? time_dimension : field.name),
+      ...this.overallData.map((row: any) => {
+        let output = [];
+        this.cardData.chart_meta.downloadFields.forEach((field: any) => output.push(this.formatDownloadData(row[field.key == 'time_dimension' ? this.timely : field.key], field?.type)));
+        return output;
+      })
+    ].map(e => e.join(",")).join("\n");
+    let csvContent = "data:text/csv;charset=utf-8,";
+    csvContent += response;
+    let encodedUri = encodeURI(csvContent);
+    let link = document.createElement('a');
+    link.setAttribute('href', encodedUri);
+    link.setAttribute('download', this.cardData.title + '.csv');
+    link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    this.utilService.clearToast();
+    this.utilService.setToast(this.cardData.title + ' downloaded successfully', 'success');
+  }
+
+  formatDownloadData(value: any, type: string) {
+    if (!type) {
+      return value;
+    }
+    if (type == 'time_dimension') {
+      if (this.timely == 'monthly') {
+        return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
+      } else if (this.timely == 'year') {
+        return format(new Date(value), "yyyy");
       } else {
-        responseHeader.push('Year');
+        return format(new Date(value), "dd MMM");
       }
-      responseHeader = [
-        ...responseHeader,
-        ...this.chartMetrics.map((el: any) => el.name)
-      ];
-      if (!this.dimensionAxis) {
-        overallData.reverse();
-      }
-      let responseData = [];
-      if (this.dimensionGraph) {
-        let dataTitle = [];
-        if (this.params.report_parameters.time_dimension == 'monthly') {
-          dataTitle = overallData.map(el => el['monthly']);
-        } else {
-          dataTitle = overallData.map(el => el['year']);
-        }
-        dataTitle = [...new Set(dataTitle)];
-        dataTitle.forEach(el => {
-          let output = [];
-          if (this.params.report_parameters.time_dimension == 'monthly') {
-            output.push(format(new Date(el), "MMM '\''") + format(new Date(el), "yy"));
-          } else {
-            output.push(format(new Date(el), "yyyy"));
-          }
-          responseData.push(output);
-        });
-        responseData.forEach(response => {
-          this.chartMetrics.forEach(metric => {
-            let output = overallData.filter(overall => {
-              let value: string;
-              if (this.params.report_parameters.time_dimension == 'monthly') {
-                value = format(new Date(overall['monthly']), "MMM '\''") + format(new Date(overall['monthly']), "yy");
-              } else {
-                value = format(new Date(overall['year']), "yyyy");
-              }
-              return value == response[0] && overall[this.dimension] == metric.key;
-            });
-            if (output.length > 0) {
-              response.push(output[0][this.cardData.metrics[0]['key'] + '__sum']);
-            } else {
-              response.push(0);
-            }
-          });
-        });
-      } else {
-        overallData.forEach(el => {
-          let output = [];
-          if (this.dimensionAxis) {
-            output.push(el[this.dimension]);
-          } else if (this.params.report_parameters.time_dimension == 'monthly') {
-            output.push(format(new Date(el['monthly']), "MMM '\''") + format(new Date(el['monthly']), "yy"));
-          } else {
-            output.push(format(new Date(el['year']), "yyyy"));
-          }
-          this.cardData.metrics.forEach((metric: any) => output.push(el[metric.key + '__sum']));
-          responseData.push(output);
-        });
-      }
-      let response = [
-        [...responseHeader],
-        ...responseData
-      ].map(e => e.join(",")).join("\n");
-      let csvContent = "data:text/csv;charset=utf-8,";
-      csvContent += response;
-      let encodedUri = encodeURI(csvContent);
-      let link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
-      link.setAttribute('download', this.cardData.title + '.csv');
-      link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
-      this.utilService.clearToast();
-      this.utilService.setToast(this.cardData.title + ' downloaded successfully', 'success');
-    });
+    }
   }
 
   // Function for Mixpanel Tracking
