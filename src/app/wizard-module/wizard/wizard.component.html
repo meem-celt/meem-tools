@@ -85,7 +85,7 @@
                         </div>
                         <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
                             <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }}</button>
-                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn">Save & Create Another</button>
+                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn pl-0">Save & Create Another</button>
                         </div>
                     </div>
                 </div>

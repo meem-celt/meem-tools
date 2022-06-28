@@ -78,8 +78,8 @@ export class AppComponent {
   @HostListener('window:keydown', ['$event'])
   onKeyPress(event: KeyboardEvent) {
     if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
-      if (this.modalService.getModalsCount() > 0) {
-        this.modalService.hide(55);
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
       }
       setTimeout(() => {
         this.modalService.show(SearchComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });

@@ -25,7 +25,6 @@ export class FormPaneComponent implements OnInit {
   title: string = "";
   subTitle;
   initialLoad = false;
-  initialFormLoad = false;
   loader = false;
   isFormReset = false;
   formSubmitUrl: string;
@@ -244,10 +243,6 @@ export class FormPaneComponent implements OnInit {
       this.dataShare.setUploadModalReset(true);
       this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
     }, 500);
-  }
-
-  handleFormConfig(formConfig) {
-    !this.initialFormLoad ? this.loadForm(formConfig) : this.initialFormLoad = true;
   }
 
   dialogToClose() {

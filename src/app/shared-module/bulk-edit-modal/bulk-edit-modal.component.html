@@ -24,7 +24,7 @@
                         <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit" [mini]="true"
                             (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset"
                             [presetShowDropDown]="true" [targetingData]="targetingData" [loaderPosition]="25"
-                            [insideWizard]="'true'" (formLoad)="setValidation($event)"></app-targeting>
+                            [insideWizard]="'true'" (formLoad)="setValidation($event)" [isReset]="reset"></app-targeting>
                     </ng-container>
                 </div>
     
