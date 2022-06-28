@@ -198,10 +198,10 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   downloadFile() {
     this.utilService.setToast('', 'success', { html: '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div><span class="ml-2 d-color sbh-14">The data is being downloaded &nbsp;&nbsp;</span><span class="t-14 l-color">' + this.cardData.title + '</span>' });
     let response = [
-      ...this.datatableConfig.meta.downloadFields.map((field: any) => field.name),
+      this.datatableConfig.meta.downloadFields.map((field: any) => field.name),
       ...this.tableValue.map((row: any) => {
         let output = [];
-        this.datatableConfig.meta.downloadFields.forEach((field: any) => output.push(row[field.key]));
+        this.datatableConfig.meta.downloadFields.forEach((field: any) => output.push(this.formatDownloadData(row[field.key], field.type)));
         return output;
       })
     ].map(e => e.join(",")).join("\n");
