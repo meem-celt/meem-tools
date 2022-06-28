@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
@@ -12,6 +12,8 @@ import { ApiService } from 'src/app/_services/api.service';
 export class DashboardMutliSelectDropdownComponent implements OnInit {
   @Input() fields: any;
   @Input() form: FormGroup;
+  @ViewChild('dropdownList') dropdownList: ElementRef;
+
   isExpanded = false;
   data: any;
   allOptions = [];
@@ -24,15 +26,15 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   start = 0;
   loader = false;
   selectAll: boolean;
-  leftAlign = false;
+  rightAlign = false;
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.setSelectAll();
     this.getData();
-    if (this.fields.metaData?.leftAlign) {
-      this.leftAlign = this.fields.metaData.leftAlign;
+    if (this.fields.metaData?.rightAlign) {
+      this.rightAlign = this.fields.metaData.rightAlign;
     }
   }
 
@@ -64,6 +66,16 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.loader = false;
       this.cdr.detectChanges();
     });
+  }
+
+  onDropDownClick(event) {
+    this.isExpanded = !this.isExpanded;
+    const top = event?.clientY + 6 + 'px';
+    const left = this.rightAlign?  event?.clientX + 'px': event?.clientX - 300 + 'px';
+    const insetString =`inset: ${top} auto auto ${left}`;
+    setTimeout(() => { // Settimeout is added for the bootstrap dropdown animation to work
+      this.dropdownList.nativeElement.style = insetString;      
+    }, 10);
   }
 
   search(text: string) {
