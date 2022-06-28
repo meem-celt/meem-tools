@@ -24,12 +24,16 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   start = 0;
   loader = false;
   selectAll: boolean;
+  leftAlign = false;
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
     this.setSelectAll();
     this.getData();
+    if (this.fields.metaData?.leftAlign) {
+      this.leftAlign = this.fields.metaData.leftAlign;
+    }
   }
 
   setSelectAll() {
