@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { BreadcrumbService } from '../_services/breadcrumb.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 @Component({
   selector: 'breadcrumb',

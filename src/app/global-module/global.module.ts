@@ -7,9 +7,11 @@ import { AnalyticsComponent } from './analytics/analytics.component';
 import { ErrorsComponent } from './error-handler/errors/errors.component';
 import { ErrorHandlerComponent } from './error-handler/error-handler.component';
 import { DialogComponent } from './dialog-box/dialog.component';
+import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
@@ -20,7 +22,8 @@ import { ModalModule } from 'ngx-bootstrap/modal';
     SnackbarComponent,
     ErrorsComponent,
     ErrorHandlerComponent,
-    DialogComponent
+    DialogComponent,
+    BreadcrumbComponent
   ],
   imports: [
     CommonModule,
@@ -32,11 +35,13 @@ import { ModalModule } from 'ngx-bootstrap/modal';
     AnalyticsComponent,
     SnackbarComponent,
     ErrorHandlerComponent,
-    DialogComponent
+    DialogComponent,
+    BreadcrumbComponent
   ],
   providers: [
     MixpanelService,
-    ErrorHandlingService
+    ErrorHandlingService,
+    BreadcrumbService
   ]
 })
 export class GlobalModule { }

@@ -13,7 +13,6 @@ import { PrefrencesService } from './_services/preferences.service';
 import { HttpClientService } from './_services/http-client.service';
 import { CacheService } from './_services/cache.service';
 import { DataShareService } from './_services/dataShare.service';
-import { BreadcrumbService } from './_services/breadcrumb.service';
 import { WizardService } from './shared-module/wizard/_service/wizard.service';
 import { AppConfig } from './app.config';
 import { JwtInterceptor } from './_helper/jwt.interceptor';
@@ -23,7 +22,6 @@ import { PageComponentActionsService } from './_services/pageConfig.service';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { HeaderComponent } from './header/header.component';
-import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { TopHeaderComponent } from './top-header/top-header.component';
 import { NotchComponent } from './top-header/notch/notch.component';
 import { LoginComponent } from './login/login.component';
@@ -77,7 +75,6 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     NotchComponent,
     LoginComponent,
     TruncatePipe,
-    BreadcrumbComponent,
     ChangeProfileModalComponent,
     TexthighlightPipe,
     CreateButtonComponent,
@@ -124,7 +121,6 @@ import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/n
     HttpClientService,
     CacheService,
     DataShareService,
-    BreadcrumbService,
     WizardService,
     AppConfig,
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },
