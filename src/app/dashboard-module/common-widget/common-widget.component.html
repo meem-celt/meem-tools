@@ -46,11 +46,9 @@
             </div>
         </div>
     </div>
-    <div *ngIf="globalFilter && formName && formBottom" class="row options-row m-0 d-flex">
-        <div class="flex-grow-1">
-            <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
-                [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
-        </div>
+    <div *ngIf="globalFilter && formName && formBottom" class="row options-row m-0 d-flex align-items-center">
+        <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
+            [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
     </div>
     <div *ngIf="cardData?.chart_meta?.message" class="row m-0 d-flex note-message">
         <span class="t-12 mx-4 my-2 px-4 py-2 font-italic note dark rounded ts6">{{ cardData.chart_meta.message }}</span>

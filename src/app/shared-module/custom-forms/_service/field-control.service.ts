@@ -884,7 +884,7 @@ export class FieldControlService {
     } else if (field['controlType'] === InputFieldConfig.radio) {
       additionalFormName += value.toString().replaceAll(' ', '');
     } else if (field['controlType'] === InputFieldConfig.dashboardDropdown) {
-      additionalFormName += value[field['metaData']['labelField']].toString();
+      additionalFormName += value[field?.['metaData']?.['labelField'] || 'name'].toString();
     } else {
       additionalFormName += value.toString();
     }

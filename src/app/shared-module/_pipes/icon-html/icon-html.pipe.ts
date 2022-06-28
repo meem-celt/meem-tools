@@ -80,10 +80,41 @@ export class IconHtmlPipe implements PipeTransform {
         
       case "Failed":
       case "failed":
-      case "FAILED":          
+      case "FAILED": 
+      case "Rejected":         
         html = `
-            <span class="icon3-rejected  ${customClasses ? customClasses : ''}"></span>
+            <span class="icon3-rejected ${customClasses ? customClasses : ''}"></span>
             `
+        break;
+
+      case "Pending Approval":
+      html = `
+          <span class="icon2-pending ${customClasses ? customClasses : ''}"></span>
+          `
+        break;
+
+      case "Approved":
+      html = `
+          <span class="icon-approved ${customClasses ? customClasses : ''}"></span>
+          `
+        break;
+
+      case "Pending Push":
+      html = `
+          <span class="icon2-pending-pushed ${customClasses ? customClasses : ''}"></span>
+          `
+        break;
+
+      case "Partially Pushed":
+      html = `
+          <span class="icon2-partially-pushed ${customClasses ? customClasses : ''}"></span>
+          `
+        break;
+
+      case "Pushed":
+      html = `
+          <span class="icon2-pushed ${customClasses ? customClasses : ''}"></span>
+          `
         break;
 
       case "Ready":
@@ -124,7 +155,14 @@ export class IconHtmlPipe implements PipeTransform {
         
       default:
         html = `
-            <span class="${value} ${customClasses ? customClasses : ''}"></span>
+            <span class="${value} ${customClasses ? customClasses : ''}">
+              <span class="path1"></span>
+              <span class="path2"></span>
+              <span class="path3"></span>
+              <span class="path4"></span>
+              <span class="path5"></span>
+              <span class="path6"></span>
+            </span>
             `
         break;
     }

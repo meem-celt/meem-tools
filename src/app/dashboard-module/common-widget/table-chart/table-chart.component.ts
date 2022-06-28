@@ -216,6 +216,17 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     this.utilService.setToast(this.cardData.title + ' downloaded successfully', 'success');
   }
 
+  formatDownloadData(value: any, type: string) {
+    if (!type) {
+      return value;
+    }
+    if (type == 'percentage') {
+      return Number(value.toFixed(2)) + ' %'
+    } else if (type == 'date') {
+      return format(new Date(value), "dd MMM '\''") + format(new Date(value), "yy");
+    }
+  }
+
   trackByFn(index: number, field: any) {
     return field[this.rowAction.id_selector];
   }

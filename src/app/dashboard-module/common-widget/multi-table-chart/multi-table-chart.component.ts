@@ -126,6 +126,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   getData() {
     this.startTime = new Date().getTime();
     this.resultArrived = false;
+    this.tableValue = [];
     let params = {
       report_parameters: {}
     };

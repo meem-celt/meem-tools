@@ -209,58 +209,60 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     });
     if (this.subFilter) {
       Object.keys(this.subFilter).forEach(key => {
-        let filter = this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label'];
-        if (!['dimensionType', 'CustomRange'].includes(key) && filter) {
-          if (key == 'time') {
-            let timeKey = this.cardData.chart_meta.timeKey;
-            let value = '';
-            switch(filter) {
-              case 'Tomorrow':
-                value = format(startOfYesterday(), 'yyyy-MM-dd');
-                value += ',' + value;
-                break;
-              case 'Today':
-                value = format(startOfToday(), 'yyyy-MM-dd');
-                value += ',' + value;
-                break;
-              case 'Next 7 days':
-                value = format(startOfToday(), 'yyyy-MM-dd');
-                value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
-                break;
-              case 'Custom':
-                value = this.subFilter['CustomRange'];
-                break;
-            }
-            if (value?.length) {
+        if (this.subFilter[key]) {
+          let filter = this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label'];
+          if (!['dimensionType', 'CustomRange'].includes(key) && filter) {
+            if (key == 'time') {
+              let timeKey = this.cardData.chart_meta.timeKey;
+              let value = '';
+              switch(filter) {
+                case 'Tomorrow':
+                  value = format(startOfYesterday(), 'yyyy-MM-dd');
+                  value += ',' + value;
+                  break;
+                case 'Today':
+                  value = format(startOfToday(), 'yyyy-MM-dd');
+                  value += ',' + value;
+                  break;
+                case 'Next 7 days':
+                  value = format(startOfToday(), 'yyyy-MM-dd');
+                  value += ',' + format(addDays(new Date(), 6), 'yyyy-MM-dd');
+                  break;
+                case 'Custom':
+                  value = this.subFilter['CustomRange'];
+                  break;
+              }
+              if (value?.length) {
+                dimension_filter.filters.push({
+                  'field': timeKey + '__range',
+                  'include': true,
+                  'operator_string': '=',
+                  'value': value.split(',')
+                });
+              }
+            } else if (key == 'dimension') {
+              let value = filter;
+              let dimensions = [];
+              if (value.includes(',')) {
+                dimensions = [...value.split(',')];
+              } else {
+                dimensions.push(value);
+              }
+              this.params.report_parameters.dimensions = [...dimensions];
+            } else {
               dimension_filter.filters.push({
-                'field': timeKey + '__range',
+                'field': filter == 'null' ? (key + '__isnull') : key,
                 'include': true,
                 'operator_string': '=',
-                'value': value.split(',')
+                'value': filter == 'null' ? true : filter
               });
             }
-          } else if (key == 'dimension') {
-            let value = filter;
-            let dimensions = [];
-            if (value.includes(',')) {
-              dimensions = [...value.split(',')];
-            } else {
-              dimensions.push(value);
-            }
-            this.params.report_parameters.dimensions = [...dimensions];
-          } else {
-            dimension_filter.filters.push({
-              'field': filter == 'null' ? (key + '__isnull') : key,
-              'include': true,
-              'operator_string': '=',
-              'value': filter == 'null' ? true : filter
-            });
           }
+          let dimensionKey = key.split('__');
+          let dimensionParam = {};
+          dimensionParam[dimensionKey[dimensionKey.length - 1]] = this.subFilter[key];
+          this.filtersMixpanel.push(dimensionParam);
         }
-        let dimensionKey = key.split('__');
-        let dimensionParam = {};
-        dimensionParam[dimensionKey[dimensionKey.length - 1]] = this.subFilter[key];
-        this.filtersMixpanel.push(dimensionParam);
       });
     }
     this.params.report_parameters.dimension_filters.push(dimension_filter);
