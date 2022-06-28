@@ -210,7 +210,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     if (this.subFilter) {
       Object.keys(this.subFilter).forEach(key => {
         let filter = this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label'];
-        if (key !== this.subFilter?.['dimensionType']?.['value'] && key != 'CustomRange' && filter) {
+        if (!['dimensionType', 'CustomRange'].includes(key) && filter) {
           if (key == 'time') {
             let timeKey = this.cardData.chart_meta.timeKey;
             let value = '';
