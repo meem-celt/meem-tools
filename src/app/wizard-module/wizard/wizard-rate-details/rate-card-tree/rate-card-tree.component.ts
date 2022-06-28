@@ -42,7 +42,8 @@ export class RateCardTreeComponent implements OnInit {
   ) { }
 
   ngOnChanges(changes) {
-    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue && changes.rateCardJourney.currentValue.length > 0) {
+    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue 
+      && changes.rateCardJourney.currentValue.length > 0 && !changes.initialLoad) {
       this.preselectRateCard(changes.rateCardJourney.currentValue);
     }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
@@ -74,10 +75,11 @@ export class RateCardTreeComponent implements OnInit {
         this.service.getRateCardValues(node.id).subscribe(result => {
           if (!this.initialLoad) {
             this.dataShare.setRateCardJourney(result);
+            this.treeLoaded.emit(true);
+          } else {
+            this.rateCardResult = result;
+            this.rateMatrixModal.openModal();
           }
-          this.rateCardResult = result;
-          this.rateMatrixModal.openModal();
-          this.executed = true;
           this.cdr.detectChanges();
         })
       } else {
@@ -108,15 +110,13 @@ export class RateCardTreeComponent implements OnInit {
       if (!this.executed) {
         this.executed = true;
         let timer = setInterval(() => {
-          if (document.getElementById(`radio-${path[0].id}`)) {
+          let element = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
+          if (element) {
             clearInterval(timer);
-            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0]);
-            let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
-            elem.checked = true;
-            this.treeLoaded.emit(true);
+            element.click();
             this.cdr.detectChanges();
           }
-        }, 500);
+        }, 750);
       }
     }
   }
