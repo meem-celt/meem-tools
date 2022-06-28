@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { addDays, addYears, differenceInMonths, format, startOfToday, startOfYesterday } from 'date-fns/esm';
+import { addDays, addYears, differenceInMonths, format, startOfToday, startOfTomorrow } from 'date-fns/esm';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { ApiService } from 'src/app/_services/api.service';
@@ -217,7 +217,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
               let value = '';
               switch(filter) {
                 case 'Tomorrow':
-                  value = format(startOfYesterday(), 'yyyy-MM-dd');
+                  value = format(startOfTomorrow(), 'yyyy-MM-dd');
                   value += ',' + value;
                   break;
                 case 'Today':
