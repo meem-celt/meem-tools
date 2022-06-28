@@ -91,4 +91,5 @@ export class AppConfig {
     public readonly genericComments = this.gethost() + 'core/genericComment/';
     public readonly voodoo = this.gethost() + 'inventory_forecasting/';
     public readonly pushNotification = this.gethost() + 'push_notification/';
+    public readonly preferences = this.gethost() + 'core/api/preferences/user/';
 }

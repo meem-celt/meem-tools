@@ -972,4 +972,12 @@ export class ApiService {
     return this.http.get<any>(this.config.pushNotification + 'message/count/?' + params, { headers: this.headers });
   }
 
+  getPauseNotification(): Observable<any> {
+    return this.http.get<any>(this.config.preferences + 'push_notification__dnd_configuration/', { headers: this.headers });
+  }
+
+  setPauseNotification(data): Observable<any> {
+    return this.http.post<any>(this.config.pushNotification + 'push_notification__dnd_configuration/', data, { headers: this.headers });
+  }
+
 }
