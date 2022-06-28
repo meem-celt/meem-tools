@@ -38,16 +38,17 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
   editObject: any;
   fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type,current_user_permission&depth=1';
   isFormValid = false;
-  /* For Assignee and Status */
   ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
-  assigneesChangeListener;
-  statusChangeListener
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
+  reloadTimelineSummary: Boolean = false;
 
   //Mixpanel
 	startTime: number;
 	endTime: number;
-  reloadTimelineSummary: Boolean = false;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
@@ -57,20 +58,14 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     private changeDetector: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService) {
-      this.routeSub = this.route.params.subscribe(params => {
-        this.id = params['id'];
-      });
-      this.page = DatatableConfig.TICKET_DETAILS;
-  }
+    private mixpanelService: MixpanelService) { }
 
   ngOnInit() {
+    this.page = DatatableConfig.TICKET_DETAILS;
     this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result) {
         this.getTicketData();
         this.getDataDictsForMeta();
-        this.assigneesChangeListener.unsubscribe();
-        this.statusChangeListener.unsubscribe();
         this.ticketDetailForm.controls['assignees-page-dropdown'].reset();
         this.getEditObject();
       }

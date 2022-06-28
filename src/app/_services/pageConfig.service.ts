@@ -12,17 +12,16 @@ export class PageComponentActionsService {
         private config: AppConfig
     ) { }
 
-    getPageComponentActions(cached: number = 2): Observable<PageComponentActions[]> {
-        return this._http.get<PageComponentActions[]>({ url: this.config.pageComponentActions, cacheMins: cached });
+    getPageComponentActions(): Observable<PageComponentActions[]> {
+        return this._http.get<PageComponentActions[]>({ url: this.config.pageComponentActions });
     }
 
-    getPagePermissions(cached: number = 2): Observable<PageComponentActions[]> {
-        return this._http.get<PageComponentActions[]>({ url: this.config.pagePermission, cacheMins: cached });
+    getPagePermissions(): Observable<PageComponentActions[]> {
+        return this._http.get<PageComponentActions[]>({ url: this.config.pagePermission });
     }
 
-    getButtonConfig(name: string, cached?: number): Observable<CreateButtonConfig[]> {
-        cached = 2;
-        return this._http.get<CreateButtonConfig[]>({ url: this.config.addbuttonconfig + name, cacheMins: cached });
+    getButtonConfig(name: string): Observable<CreateButtonConfig[]> {
+        return this._http.get<CreateButtonConfig[]>({ url: this.config.addbuttonconfig + name });
     }
 }
 
@@ -49,4 +48,4 @@ export class CreateButtonConfig {
     sessionStorage: string;
     redirectionURL: string;
     button_url: UiElement[]
-} 
+}

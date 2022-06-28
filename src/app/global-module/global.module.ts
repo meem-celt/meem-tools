@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
+import { RouterModule } from '@angular/router';
+import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { SnackbarComponent } from './snackbar/snackbar.component';
 import { AnalyticsComponent } from './analytics/analytics.component';
@@ -13,8 +14,14 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
+import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { BsDropdownModule } from 'ngx-bootstrap/dropdown';
+import { NgxFileDropModule } from 'ngx-file-drop';
+import { ImageCropperModule } from 'ngx-image-cropper';
+import { HeaderComponent } from './header/header.component';
 
 @NgModule({
   declarations: [
@@ -27,16 +34,23 @@ import { ModalModule } from 'ngx-bootstrap/modal';
   ],
   imports: [
     CommonModule,
+    RouterModule,
+    BrowserAnimationsModule,
     SharedModuleModule,
     AccordionModule.forRoot(),
-    ModalModule.forRoot()
+    ModalModule.forRoot(),
+    TooltipModule.forRoot(),
+    BsDropdownModule.forRoot(),
+    NgxFileDropModule,
+    ImageCropperModule
   ],
   exports: [
     AnalyticsComponent,
     SnackbarComponent,
     ErrorHandlerComponent,
     DialogComponent,
-    BreadcrumbComponent
+    BreadcrumbComponent,
+    HeaderComponent
   ],
   providers: [
     MixpanelService,

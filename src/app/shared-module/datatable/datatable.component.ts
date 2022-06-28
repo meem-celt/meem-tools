@@ -38,7 +38,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public selectedRows = new EventEmitter<any>();
   @Output() public enableSearch = new EventEmitter<Boolean>();
   @Input() public routerOutlet = '';
-  @Input() public dataTableId: number;
+  @Input() public dataTableId: string;
   @Input() public footerTitle: string = 'Total';
   @Input() public datatableFilterParams;
   @Input() public customConfig;
@@ -134,7 +134,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataURL: any;
   isCreateFromDatatable: boolean = false;
   buttonConfig = [];
-  isConfigDisabled = false;
   activeUrl;
   reloadSubscription: Subscription;
   disableCreateEntity = false;
@@ -459,10 +458,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }, 200);
   }
 
-  getUserId() {
-    return this.service.getUserProfileDetails().toPromise().then(result => {
-      return result.id;
-    })
+  getUserDetails() {
+    let data = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userId = data?.id;
+    this.teamId = data?.team;
   }
 
   tableConfig() {
@@ -473,7 +472,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dataTableId) {
       this.tableConfigAPI = this.service.getDataTableConfig(this.dataTableId).subscribe((result) => {
         if (result && result.columns) {
-          this.table
           if (result.dataURL) {
             // If you do not need urlId to be appended to the table API URL, add detachUrlId to meta of DT Config.
             if (this.urlId && !(result['meta'] && result['meta']['detachUrlId'])) {
@@ -481,12 +479,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataURL = result.dataURL + this.urlId;
             } else if (this.customConfig) {
               if (result['meta'] && result['meta']['type'] && result['meta']['appendUserId']) {
-                this.getUserId().then(userId => {
-                  this.userId = userId;
-                  this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-                  this.dataURL = result.dataURL + this.userId + '&';
-                  this.fetch(this.offset);
-                })
+                this.getUserDetails();
+                this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                this.dataURL = result.dataURL + this.userId + '&';
+                this.fetch(this.offset);
               } else {
                 this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
                 this.dataURL = this.customConfig['url'];
@@ -978,11 +974,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   endAction(event) {
     let id = this.getRowId(event.id);
     let url = this.getEndActionUrl();
+    
     switch (event.type) {
-
-      case (DatatableConfig.COMMENT):
-        this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
-        break;
       case (DatatableConfig.ARCHIVE):
       case (DatatableConfig.DELETE):
       case (DatatableConfig.UNARCHIVE):
@@ -998,7 +991,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           break;
 
       case (DatatableConfig.APPROVALPANE):
-        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'Approvals' });
         break;
       
       case (DatatableConfig.DUPLICATE):
@@ -1006,13 +999,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.TICKETPANE):
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '', 'activeURL': this.router.url });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '' });
         break;
-      // default:
-      //   this.header="Default";
-      //   this.instructions="Default";
-      //   break;
     }
+
     if ([DatatableConfig.LEADRECON, DatatableConfig.GOALRECON, DatatableConfig.CAMPAIGNRECON].includes(event.type)) {
       this.mixpanelHoverAction(DatatableConfig.REVENUEPANE);
     } else {
@@ -1090,45 +1080,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             break;
 
           case (DatatableConfig.PANE):
-            if (this.rowAction.key === DatatableConfig.GOALS) {
-              this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'permission': event.row['current_user_permission'] });
-            } else if (this.rowAction.key === DatatableConfig.LINEITEM) {
-              this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'permission': event.row['current_user_permission'] });
-            } else if (this.rowAction.key === DatatableConfig.LEAD_DETAILS) {
-              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'permission': event.row['current_user_permission'] });
-            } else if (this.rowAction.key === DatatableConfig.PACKAGES) {
-              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'isPackage': true, 'permission': event.row['current_user_permission'] });
-            } else if (this.rowAction.key === DatatableConfig.TICKETPANE) {
-              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'permission': event.row['current_user_permission'] });
-            } else if (this.rowAction.key === DatatableConfig.REVENUEPANE) {
-                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'page': this.getReconType(this.rowAction.key), 'permission': event.row['current_user_permission'] });
-            } else if (this.rowAction.key === DatatableConfig.CREATIVES_REPOSITORY) {
-              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event?.row?.id, 'paneType': DatatableConfig.CREATIVES_REPOSITORY, 'permission': event.row['current_user_permission']});
-            }
-
+            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': this.rowAction.key, 'page': this.getReconType(this.rowAction.key), 'permission': event.row['current_user_permission'] });
             break;
 
           case (DatatableConfig.EDITPANE):
             if (event.row[this.rowAction.id_selector]) {
-              this.dataShare.toggleEditPaneFromDTState({
-                'id': event.row[this.rowAction.id_selector],
-                'key': this.rowAction.key, 'isOpened': true,
-                'permission': event.row['current_user_permission']
-              });
+              let options = this.rowAction.key == 'editMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, ...options, 'data':{'id': event.row[this.rowAction.id_selector], 'key': this.rowAction.key}, 'permission': event.row['current_user_permission'] });
             }
             break;
 
           case (DatatableConfig.REVENUEPANE):
-            if (this.footerTitle.toLowerCase().includes('goal')) {
-              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
-              if (id) {
-                this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
-              }
-            } else {
-              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
-              if (id) {
-                this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
-              }
+            const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
+            if (id) {
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': (this.footerTitle.toLowerCase().includes('goal') ? DatatableConfig.GOALS : DatatableConfig.LINEITEM) });
             }
             break;
 
@@ -1301,7 +1266,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
       case "edit":
         if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
-          this.dataShare.toggleEditPaneFromDTState({
+          this.dataShare.toggleCommonSidePaneState({
             'id': id,
             'key': this.rowAction.key, 'isOpened': true
           });
@@ -1341,7 +1306,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case "viewApprovals":
-        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'page': event.option?.meta?.pageName, 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'Approvals' });
         break;
 
       case "viewHistory":
@@ -1617,6 +1582,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
       document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
     }
+    this.cdr.detectChanges();
   }
   
   // Functions for Mixpanel Tracking

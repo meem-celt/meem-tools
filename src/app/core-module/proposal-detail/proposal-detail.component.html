@@ -37,13 +37,5 @@
     </div>
     <div class="bottom-half d-flex w-100" id="tabs" appBottomHalf>
         <app-tabs class="w-100" [pageName]="page" (expandTable)="expandTableView=$event;"></app-tabs>
-  </div>
-</div>
-
-<div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane *ngIf="goalPaneToggle" [id]="goalClickId" [data]="paneData" appPaneClose></app-lead-goal-pane>
-</div>
-
-<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [formName]="'editProposal'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
+    </div>
 </div>

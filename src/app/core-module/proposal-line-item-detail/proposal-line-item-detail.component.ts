@@ -26,8 +26,6 @@ export class ProposalLineItemDetailComponent implements OnInit {
   expand = false;
   expandMetaData = false;
   expandDeliveryStatus = false;
-  addButtonToggle: boolean;
-  editButtonToggle: boolean;
   isSubmitted: boolean = false;
   expandTableView = false;
   header = "Proposal Line Item Targeting Summary";
@@ -52,23 +50,9 @@ export class ProposalLineItemDetailComponent implements OnInit {
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
-    private changeDetector: ChangeDetectorRef) {
-    this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.getToggleAddState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.addButtonToggle = result['isOpened'];
-      }
-    });
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editButtonToggle = result['isOpened'];
-      }
-    });
-    document.documentElement.style.setProperty('--cards-columns-count', '4');
-  }
-
-  ngOnInit() {
+    private changeDetector: ChangeDetectorRef) { }
     
+  ngOnInit() {  
     this.route.params.subscribe(params => {
       this.id = params['id'];
 
