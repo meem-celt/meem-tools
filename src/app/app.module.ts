@@ -55,7 +55,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { StartupService } from './_services/startUp.service';
-import { environment } from 'src/environments/environment';
 
 export function startupServiceFactory(startupService: StartupService): Function {
   return () => startupService.load();
@@ -95,7 +94,7 @@ declare var firebaseConfig:any;
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
-    AngularFireModule.initializeApp(environment.firebase),
+    AngularFireModule.initializeApp(firebaseConfig),
     LoaderModule,
     CommonSidePaneModule,
     GlobalModule
