@@ -10,10 +10,9 @@ import { ApiService } from 'src/app/_services/api.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardMutliSelectDropdownComponent implements OnInit {
+  @ViewChild('dropdownList') dropdownList: ElementRef;
   @Input() fields: any;
   @Input() form: FormGroup;
-  @ViewChild('dropdownList') dropdownList: ElementRef;
-
   isExpanded = false;
   data: any;
   allOptions = [];
@@ -31,6 +30,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngOnInit(): void {
+    this.setDefaultCurrentUser();
     this.setSelectAll();
     this.getData();
     if (this.fields.metaData?.rightAlign) {
@@ -38,13 +38,34 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     }
   }
 
+  setDefaultCurrentUser() {
+    if (this.fields.metaData?.setDefaultCurrentUser) {
+      let userData = JSON.parse(localStorage.getItem('userProfileDetails'));
+      this.api.getSalesPersonId(userData['id']).subscribe(salesPerson => {
+        if (salesPerson.results?.length) {
+          this.selectedOptions = [...salesPerson.results];
+          this.applyChanges();
+        }
+        this.cdr.detectChanges();
+      });
+    }
+  }
+
   setSelectAll() {
     if (this.fields && this.fields.metaData && this.fields.metaData['selectAll']) {
       this.api.getTypeHeadSearch(this.fields.url + 'noPagination=true').subscribe((result) => {
-        if (result.length > 0) {
+        if (result?.results) {
+          result = result.results;
+        }
+        if (result.length) {
+          if (this.fields.metaData?.customIdField) {
+            result = result.map((row: any) => { return { id: row[this.fields.metaData.customIdField], name: row['name'] } } );
+          }
           this.selectAll = true;
           this.allOptions = [...result];
-          this.selectedOptions = [...result];
+          if (!(this.fields.metaData?.setDefaultCurrentUser && this.selectedOptions.length)) {
+            this.selectedOptions = [...result];
+          }
           this.cdr.detectChanges();
         }
       });
@@ -61,6 +82,9 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.api.getBaseURL(url).subscribe(result => {
+      if (this.fields.metaData?.customIdField) {
+        result.results = result.results.map((row: any) => { return { id: row[this.fields.metaData.customIdField], name: row['name'] } } );
+      }
       this.options = [...this.options, ...result.results];
       this.start = result.next ? (this.start + 10) : -1;
       this.loader = false;
@@ -68,12 +92,13 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     });
   }
 
-  onDropDownClick(event) {
+  onDropDownClick(event: any) {
     this.isExpanded = !this.isExpanded;
-    const top = event?.clientY + 6 + 'px';
-    const left = this.rightAlign?  event?.clientX + 'px': event?.clientX - 300 + 'px';
+    const top = (event.clientY + 6) + 'px';
+    const left = (event.clientX - (this.rightAlign ? 0 : 300)) + 'px';
     const insetString =`inset: ${top} auto auto ${left}`;
-    setTimeout(() => { // Settimeout is added for the bootstrap dropdown animation to work
+
+    setTimeout(() => {
       this.dropdownList.nativeElement.style = insetString;      
     }, 10);
   }
