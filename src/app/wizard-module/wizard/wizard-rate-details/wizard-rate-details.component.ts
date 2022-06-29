@@ -132,15 +132,15 @@ export class WizardRateDetailsComponent implements OnInit {
               this.form.get('original_value').setValue((this.form.get('originalRate').value * val['quantity']) / this.selectedRateCard['divider']);
             }
             if (val['rate']) {
-              this.form.get('value').setValue(((val['rate'] * val['quantity']) / this.selectedRateCard['divider']).toFixed(this.decimalPlaces));
+              this.form.get('value').setValue(Number(((val['rate'] * val['quantity']) / this.selectedRateCard['divider']).toFixed(this.decimalPlaces)));
             } else {
-              this.form.get('value').setValue(((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']).toFixed(this.decimalPlaces));
+              this.form.get('value').setValue(Number(((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']).toFixed(this.decimalPlaces)));
             }
           }
         })
       }
       if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
-        this.discount = ((val['originalRate'] - val['rate']) / val['originalRate'])* 100;
+        this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
       }
     });
     setTimeout(() => {
