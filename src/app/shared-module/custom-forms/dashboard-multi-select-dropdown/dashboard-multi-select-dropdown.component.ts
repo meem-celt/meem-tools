@@ -66,6 +66,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
           if (!(this.fields.metaData?.setDefaultCurrentUser && this.selectedOptions.length)) {
             this.selectedOptions = [...result];
           }
+          this.applyChanges();
           this.cdr.detectChanges();
         }
       });
@@ -153,7 +154,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   applyChanges() {
-    if (this.selectAll && this.allOptions.length == this.selectedOptions.length) {
+    if (this.selectAll && this.allOptions.length == this.selectedOptions.length && !this.fields.metaData?.setAll) {
       this.form.controls[this.fields.key].setValue([]);
     } else {
       this.form.controls[this.fields.key].setValue(this.selectedOptions);
