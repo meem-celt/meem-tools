@@ -209,7 +209,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     });
     if (this.subFilter) {
       Object.keys(this.subFilter).forEach(key => {
-        if (this.subFilter[key]) {
+        let exists = dimension_filter.filters.findIndex(filter => filter.field == key);
+        if (exists > -1) {
+          dimension_filter.filters.splice(exists, 1);
+        }
+        if (this.subFilter[key] && (!Array.isArray(this.subFilter[key]) || (Array.isArray(this.subFilter[key]) && this.subFilter[key].length))) {
           let filter = this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label'];
           if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(this.subFilter[key]))) {
             if (key == 'time') {
