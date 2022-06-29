@@ -8,7 +8,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { ParentComponent } from 'src/app/shared-module/parent/parent.component';
 import { Utility } from 'src/app/_helper/utils';
 import { Subscription } from 'rxjs';
-import { addDays, toDate } from 'date-fns';
+import { addDays, differenceInCalendarDays, toDate } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
@@ -313,6 +313,22 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         }
         // set url for brand in lead create/edit
         this.setUrlByOtherField(lookUp, value.id);
+      }
+    } else if (value && this.fields?.metaData?.lookUp?.dateRangeLookUp) {
+      let days;
+      if (this.fields.metaData['lookUp']['startDate']) {
+        days = differenceInCalendarDays(new Date(), value[0]);
+      } else if (this.fields.metaData['lookUp']['endDate']) {
+        days = differenceInCalendarDays(new Date(), value[1]);
+      } 
+      if (days == 0 && this.fields?.metaData?.lookUp?.['setValueForToday']) {
+        this.setValue(this.fields?.metaData?.lookUp?.setValueForToday?.value);
+      } else if (days > 0 && this.fields?.metaData?.lookUp?.['setValueForPastDate']) {
+        this.setValue(this.fields?.metaData?.lookUp?.setValueForPastDate?.value);
+      } else if (days < 0 && this.fields?.metaData?.lookUp?.['setValueForFuture']) {
+        this.setValue(this.fields?.metaData?.lookUp?.setValueForFuture?.value);
+      } else {
+        this.setValue(null);
       }
     } else {
       if (!this.fields.metaData['disableByDefault']) {
