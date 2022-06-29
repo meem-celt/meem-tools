@@ -43,6 +43,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { TextboxEditorField } from '../text-box-editor/textBoxEditor-field';
 import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
 import { Utility } from 'src/app/_helper/utils';
+import { DatatableToggleField } from '../../datatable/cell/datatable-toggle/datatable-toggle.field';
 
 @Injectable()
 export class FieldControlService {
@@ -232,6 +233,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.multiInputFields):
         control = new MultiInputFieldsField(field);
+        break;
+      case (InputFieldConfig.datatableToggle):
+        control = new DatatableToggleField(field);
         break;
       default:
         control = null;
