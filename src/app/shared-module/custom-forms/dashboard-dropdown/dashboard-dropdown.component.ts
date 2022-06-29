@@ -17,6 +17,7 @@ export class DashboardDropdownComponent implements OnInit {
   selectedOption = {};
   labelField = 'name';
   icon: string;
+  initialLoad = false;
 
   constructor(private api: ApiService, private cdr: ChangeDetectorRef) { }
 
@@ -34,6 +35,7 @@ export class DashboardDropdownComponent implements OnInit {
     this.api.getBaseURL(this.fields.url).subscribe(result => {
       if (result) {
         this.options = [...result]
+        this.initialLoad = true;
         this.setDefaultValue();
       }
     });

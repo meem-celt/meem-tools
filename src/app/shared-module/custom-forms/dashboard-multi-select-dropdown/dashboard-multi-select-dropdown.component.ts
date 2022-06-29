@@ -23,7 +23,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   dataSubscription: Subscription;
   displayText = 'All';
   start = 0;
-  loader = false;
+  loader = true;
   selectAll: boolean;
   rightAlign = false;
 

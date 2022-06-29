@@ -1,5 +1,5 @@
 <div [formGroup]="form" class="btn-group dashboard-dropdown" dropdown>
-    <button id="button-basic" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap"
+    <button *ngIf="initialLoad" id="button-basic" dropdownToggle type="button" class="btn t-12 sg-color p-0 ml-1 text-nowrap"
         (clickOutside)="isExpanded = false" (click)="onDropDownClick($event)" aria-controls="dropdown-basic">
         <span *ngIf="icon" [ngClass]="icon" class="icon toggle-icon mr-1"></span>
         {{ selectedOption && selectedOption[labelField] ? selectedOption[labelField] : '' }} 
