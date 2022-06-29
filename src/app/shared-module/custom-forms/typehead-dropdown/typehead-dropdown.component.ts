@@ -771,7 +771,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             class: "btn btn-primary sbh-14 btn-lg",
             onClick: () => {
               if(value){
-                Object.keys(value).length > 0 ? this.setAfterConfirm(value) : this.setAfterConfirm(null);
+                this.setAfterConfirm(value && Object.keys(value).length>0 ? value : null);
               }
             }
           }
@@ -779,7 +779,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       });
     } else {
       if(value){
-        Object.keys(value).length > 0 ? this.setAfterConfirm(value) : this.setAfterConfirm(null);
+        this.setAfterConfirm(value && Object.keys(value).length>0 ? value : null);
       }
     }
   }
