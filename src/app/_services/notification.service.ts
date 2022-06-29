@@ -45,10 +45,14 @@ export class NotificationService {
   }
 
   actionOnDropdownSelect(value) {
+    const data = {'value' : ""};
     if (value) {
       switch (value.type) {
         case ("api"):
-
+          data['value'] = value?.value ? value.value : '';
+          this.service.setPauseOrDNDNotification('pause', data).subscribe(res => {
+            console.log(res);
+          });
           break;
 
         case ("form"):
