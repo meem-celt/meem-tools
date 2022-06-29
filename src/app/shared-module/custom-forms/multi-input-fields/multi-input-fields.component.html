@@ -2,7 +2,7 @@
     <div *ngFor="let a of form.get(fields.key)['controls']; let i = index" [formArrayName]="fields.key">
         <div [formGroupName]="i">
             <div class="row m-0 d-flex justify-content-start" style="width: max-content;" [ngClass]="noLabel?'':'align-items-center'">
-                <app-input-fields *ngFor="let field of formFields;let i=index;" [ngClass]="i%2!=0 ? 'ml-2' :'' " [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
+                <app-input-fields *ngFor="let field of formFields;let i=index;" [ngClass]="[i%2!=0 ? 'ml-2' :'',field?.metaData?.extraCSS ? field.metaData.extraCSS : '']" [fields]="field" [form]="a" [rowForm]="true"></app-input-fields>
                 <div class="hover-options-text ml-2 cursor" (click)="deleteItem(i)">
                     <div class="icon2-cross ic-12 mr-2 mt-3 cg-color"></div>
                 </div>
