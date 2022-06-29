@@ -1,6 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
+import { addDays, addHours, toDate } from 'date-fns';
 import { ApiService } from './api.service';
 import { UtilsService } from './utils.service';
 
@@ -44,30 +45,57 @@ export class NotificationService {
     }
   }
 
-  actionOnDropdownSelect(value) {
-    const data = {'value' : ""};
-    if (value) {
-      switch (value.type) {
+  getWeekend(date, difference: number) {
+    const lastday = date.getDate() - (date.getDay() - 1) + difference;
+    return new Date(date.setDate(lastday));
+  }
+
+  setPostDataForNotification(value) {
+    let data = { "option": value };
+    switch (value) {
+      case ("1 hour"):
+        data['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 1) };
+        break;
+
+      case ("2 hours"):
+        data['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 2) };
+        break;
+
+      case ("Weekend"):
+        data['value'] = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
+        break;
+      case ("Untill Tomorrow"):
+        data['value'] = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
+        break;
+    }
+    return data
+  }
+
+
+  actionOnDropdownSelect(data) {
+    let postData = {};
+    if (data) {
+      switch (data.type) {
         case ("api"):
-          data['value'] = value?.value ? value.value : '';
-          this.service.setPauseOrDNDNotification('pause', data).subscribe(res => {
-            console.log(res);
+          postData = this.setPostDataForNotification(data.value);
+          this.service.setPauseOrDNDNotification('pause', postData).subscribe(res => {
+
           });
           break;
 
         case ("form"):
-          if (value.formData) {
-            this.utilsService.showDialogBox(value.formData).subscribe(res => {
+          if (data.formData) {
+            this.utilsService.showDialogBox(data.formData).subscribe(res => {
               if (res) {
-                console.log(res)
+
               }
             });
           }
           break;
 
         case ("link"):
-          if (value.link) {
-            this.router.navigateByUrl(value.link);
+          if (data.link) {
+            this.router.navigateByUrl(data.link);
           }
           break;
 
