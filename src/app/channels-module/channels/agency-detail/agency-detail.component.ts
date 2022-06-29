@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -6,8 +6,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { UtilsService } from 'src/app/_services/utils.service';
 import { Subscription } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-agency-detail',
@@ -15,7 +15,7 @@ import { Subscription } from 'rxjs';
   styleUrls: ['./agency-detail.component.scss'],
   animations: [titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation]
 })
-export class AgencyDetailComponent implements OnInit {
+export class AgencyDetailComponent implements OnInit, OnDestroy {
   id: string;
   agency;
   agencyMetaData = [];
@@ -65,9 +65,11 @@ export class AgencyDetailComponent implements OnInit {
       }
       this.getAgencySummary();
     });
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-          this.editButtonToggle = result['isOpened'];
+    document.documentElement.style.setProperty('--cards-columns-count', '3');
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result) {
+        this.getAgency(this.configs);
+        this.getAgencySummary();
       }
     });
   }
@@ -89,7 +91,6 @@ export class AgencyDetailComponent implements OnInit {
         this.changeDetector.detectChanges();
         if (this.agency) {
           this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.agency, 'name': 'Agency' });
-          (this.agency?.current_user_permission) ? this.dataShare.setPermission(this.agency.current_user_permission) : '';
           this.breadcrumbService.addBreadcrumb({ type: 'Agency Detail', label: this.agency.name, url: this.router.url });
         }
         this.agencyLoaded = true;
@@ -122,17 +123,15 @@ export class AgencyDetailComponent implements OnInit {
     this.expand = !this.expand;
   }
 
-  reloadPage(event) {
-    this.getAgency(this.configs);
-    this.getAgencySummary();
-  }
-
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {
+    this.routeSub.unsubscribe();
     this.dataSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
+    this.componentSub.unsubscribe();
   }
 }

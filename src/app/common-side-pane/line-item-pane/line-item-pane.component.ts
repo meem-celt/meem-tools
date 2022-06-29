@@ -11,7 +11,7 @@ import { Router } from '@angular/router';
 })
 
 export class LineItemPaneComponent implements OnInit {
-  @Output() openEditPane = new EventEmitter<boolean>();
+  @Output() openEditPane = new EventEmitter<any>();
   @Output() closePane = new EventEmitter<boolean>();
   @Input() isEdit: boolean;
   @Input() data: any;

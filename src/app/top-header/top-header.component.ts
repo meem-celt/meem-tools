@@ -231,8 +231,7 @@ export class TopHeaderComponent implements OnInit {
   }
 
   openReportPane() {
-    document.querySelector("body").style.overflow = "hidden";
-    this.reportPane = !this.reportPane;
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report' });
   }
 
   ngOnDestroy() {

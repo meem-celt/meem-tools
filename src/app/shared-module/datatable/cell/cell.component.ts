@@ -41,7 +41,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   quantity: number;
   dropDown: boolean = false;
   selectedOption: string;
-  permission: string;
+  grantPermission: boolean;
   maximumFractionDigits: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
@@ -80,7 +80,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
     });
     this.dataShare.getPermission().subscribe(permission=>{
-      permission ? this.permission = permission : '';
+      this.grantPermission = (permission=='edit' || permission=='admin') ? true : false;
     })
   }
 
@@ -189,7 +189,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   get isRightAliged() {
-    return this.cellColumn.isRightAliged ? 'text-right' : '';
+    return this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
 
   actionEmitter(event, type, formName?: any) {

@@ -88,6 +88,11 @@ export class UtilsService {
   }
 
   setToast(msg: any, msgType: string, extraOptions?: any) {
+    if(extraOptions?.checkForNonFieldErrors){
+      if (msg?.error) {
+        msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
+      }
+    }
     this.dataShare.setSnackbar({action : 'add', data: {
       msg: msg,
       action: [

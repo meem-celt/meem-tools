@@ -1,9 +1,9 @@
-import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, Input, OnChanges, SimpleChanges, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
-import { BaseInputField } from '../../custom-forms/base-input-field';
-import { FieldControlService } from '../../custom-forms/_service/field-control.service';
+import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
+import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
-import { TypeheadDropdownField } from '../../custom-forms/typehead-dropdown/typehead-dropdown-field';
+import { TypeheadDropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
@@ -34,7 +34,8 @@ export class ReportFormComponent implements OnInit, OnChanges {
   constructor(private api: ApiService,
     private fieldCS: FieldControlService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService) { }
+    private mixpanelService: MixpanelService,
+    private el: ElementRef) { }
 
   ngOnInit() {
     this.baseForm();
@@ -126,7 +127,23 @@ export class ReportFormComponent implements OnInit, OnChanges {
     });
   }
 
+  scrollTo(el: Element): void {
+    if (el) {
+      el.scrollIntoView({behavior: "smooth", block:"end"});
+    }
+  }
+
   onSubmit() {
+    this.reportFilterForm.markAllAsTouched();
+    let hiddenObjects = [];
+    this.reportFields.map(ele => ele?.metaData.hidden == true || ele?.metaData.isHidden == true ? hiddenObjects.push(ele.key) : true);
+    let filteredObjects = Object.keys(this.reportFilterForm.controls).filter(control_name => this.reportFilterForm.controls[control_name]['status'] == 'INVALID');
+    filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
+    if (filteredObjects.length > 0) {
+      const firstElementWithError = this.el.nativeElement.querySelector('#' + filteredObjects[0] + "_field");
+      this.scrollTo(firstElementWithError);
+      return;
+    }
     if (this.reportFilterForm.valid) {
       this.sumbitted = true;
       let params = {};

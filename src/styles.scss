@@ -3213,3 +3213,8 @@ td > .btn-default {
 .op0 {
 	opacity: 0;
 }
+
+.field-disabled {
+	background-color: $graywhite-color;
+	pointer-events: none;
+}

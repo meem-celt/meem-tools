@@ -1,15 +1,15 @@
 import { Component, ViewChild, ElementRef, OnInit } from '@angular/core';
-import { AuthenticationService } from '../_services/authentication.service';
+import { AuthenticationService } from 'src/app/_services/authentication.service';
 import { Router } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
-import { BasicComponent } from '../search-module/basic/basic.component';
-import { AppConfig } from '../app.config';
+import { BasicComponent } from 'src/app/search-module/basic/basic.component';
+import { AppConfig } from 'src/app/app.config';
 import { ChangeProfileModalComponent } from './change-profile-modal/change-profile-modal.component';
-import { ApiService } from '../_services/api.service';
-import { DataShareService } from '../_services/dataShare.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
-import { PageComponentActionsService } from '../_services/pageConfig.service';
-import { FormUtilService } from '../_services/form-util.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { FormUtilService } from 'src/app/_services/form-util.service';
 
 @Component({
   selector: 'app-header',

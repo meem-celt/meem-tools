@@ -49,9 +49,4 @@
       </app-campaign-summary-pane>
     </div>
   </div>
-
-  <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [formName]="'editLead'" [id]="id" [isConfigDisabled]="isConfigDisabled" [errorMessage]="errorMessage" *ngIf="editButtonToggle" (closed)="reloadPage($event)"
-      appPaneClose></app-side-pane>
-  </div>
 </div>

@@ -104,6 +104,7 @@ export class KeyPartComponent {
     this.service.getTypeHeadSearch(this.fields.url.concat(this.service.toQueryParams(params))).subscribe((result) => {
       this.fetchDropdOwnData = true;
       this.options = result.results;
+      this.cdr.detectChanges();
     });
   }
 
@@ -128,6 +129,7 @@ export class KeyPartComponent {
             if (!found) { this.options.push(o); }
           });
         }
+        this.cdr.detectChanges();
       });
     }
   }

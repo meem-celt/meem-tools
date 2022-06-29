@@ -376,17 +376,15 @@ input[type="number"]::-webkit-outer-spin-button {
   color: $olivetone-color;
   background-color: rgb(255, 215, 64, 0.3);
 }
+
 .error {
-  border: 1px solid $danger_color !important;
-  box-sizing: border-box;
-  border-radius: 6px;
+  border-color: $danger_color !important;
 }
 
-.error:focus {
+.error:focus + .error-button {
   border: 2px solid $danger_color !important;
-  box-sizing: border-box !important;
-  border-radius: 6px;
 }
+
 .error-button {
   border: 1px solid $danger_color !important;
   border-left: none !important;
