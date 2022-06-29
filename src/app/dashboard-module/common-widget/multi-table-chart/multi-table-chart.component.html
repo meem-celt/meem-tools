@@ -3,7 +3,7 @@
         <div *ngFor="let subTab of subTabs; let i = index" class="d-flex flex-column p-2 bme-color subTab" 
             [ngClass]="[(activeSubTabIndex == i ? 'active' : 'cursor'), (expanded || cardData.card_type_name == 'A3H' ? 'mt-2 mx-2' : 'mt-3 mx-3')]" 
             (click)="activeSubTabIndex != i && setCurrentSubTab(i)">
-            <span *ngIf="activeSubTabIndex == i" class="py-1 sbh-14 pww-color">{{ tableValue?.length }}</span>
+            <span *ngIf="resultArrived && activeSubTabIndex == i" class="py-1 sbh-14 pww-color">{{ tableValue?.length }}</span>
             <span class="py-1 sbh-10 sb-color text-uppercase">{{ subTab.displayName }}</span>
         </div>
     </div>

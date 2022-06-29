@@ -211,7 +211,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       Object.keys(this.subFilter).forEach(key => {
         if (this.subFilter[key]) {
           let filter = this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label'];
-          if (!['dimensionType', 'CustomRange'].includes(key) && filter) {
+          if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(this.subFilter[key]))) {
             if (key == 'time') {
               let timeKey = this.cardData.chart_meta.timeKey;
               let value = '';
@@ -249,6 +249,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                 dimensions.push(value);
               }
               this.params.report_parameters.dimensions = [...dimensions];
+            } else if (Array.isArray(this.subFilter[key])) {
+              dimension_filter.filters.push({
+                'field': key,
+                'include': true,
+                'operator_string': 'in',
+                'value': this.subFilter[key].map((value: any) => value.id)
+              });
             } else {
               dimension_filter.filters.push({
                 'field': filter == 'null' ? (key + '__isnull') : key,

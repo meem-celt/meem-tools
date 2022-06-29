@@ -186,6 +186,10 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
               allArray.push(value);
               this.total += value;
             });
+            if (this.total == 0) {
+              this.resultsArrived(true);
+              return;
+            }
           } else {
             result.forEach((row: any) => {
               let value = row[this.cardData.metrics[0].key + '__sum'] === null ? 0 : row[this.cardData.metrics[0].key + '__sum'];

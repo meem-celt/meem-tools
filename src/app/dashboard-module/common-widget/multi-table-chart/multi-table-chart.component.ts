@@ -63,7 +63,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
         this.getData();
       }
     }
-    if (changes.tabIndex?.currentValue) {
+    if (changes.tabIndex?.currentValue !== undefined) {
       this.setCurrentTab(changes.tabIndex.currentValue);
     }
   }
@@ -114,13 +114,11 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   getDatatableConfig() {
-    setTimeout(() => {
-      this.apiService.getDataTableConfig(this.activeSubTab?.dataConfig || this.activeTab?.dataConfig).subscribe(result => {
-        this.datatableConfig = result;
-        this.tableValue = [];
-        this.getData();
-      });
-    }, 250);
+    this.apiService.getDataTableConfig(this.activeSubTab?.dataConfig || this.activeTab?.dataConfig).subscribe(result => {
+      this.datatableConfig = result;
+      this.tableValue = [];
+      this.getData();
+    });
   }
 
   getData() {
@@ -131,18 +129,18 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
       report_parameters: {}
     };
     Object.assign(params.report_parameters, this.params.report_parameters);
-    this.params.report_parameters['dimension_filters'] = [];
+    params.report_parameters['dimension_filters'] = [];
     if (this.dimension_filters.length > 0) {
-      this.params.report_parameters['dimension_filters'] = [{
+      params.report_parameters['dimension_filters'] = [{
         'filters': []
       }];
       this.dimension_filters[0]['filters'].forEach((filter: any) => {
-        this.params.report_parameters['dimension_filters'][0]['filters'].push(filter);
+        params.report_parameters['dimension_filters'][0]['filters'].push(filter);
       });
     }
-    this.addFilter('activeTab', 'dimension_filter');
-    this.addFilter('activeSubTab', 'dimension_filter');
-    this.addFilter('activeSubTab', 'initial_dimension_filter');
+    this.addFilter(params, 'activeTab', 'dimension_filter');
+    this.addFilter(params, 'activeSubTab', 'dimension_filter');
+    this.addFilter(params, 'activeSubTab', 'initial_dimension_filter');
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
@@ -165,30 +163,6 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
         } else {
           this.tableValue.splice(nullValue, 1);
         }
-      }
-      this.calculatedValues = [];
-      if (this.activeTab.meta?.calculatedValues) {
-        this.activeTab.meta.calculatedValues.forEach((calculation: any) => {
-          let calculatedValue = {
-            name: calculation.name,
-            value: 0,
-            format: calculation?.format
-          }
-          if (calculation.type == 'sum') {
-            calculatedValue['value'] = this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0);
-            this.calculatedValues.push(calculatedValue);
-          } else if (calculation.type == 'average') {
-            calculatedValue['value'] = this.tableValue.length ? Number((this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0) / this.tableValue.length).toFixed(2)) : 0;
-            this.calculatedValues.push(calculatedValue);
-          } else if (calculation.type == 'api') {
-
-          } else if (calculation.type == 'preference') {
-            this.preference.getPreferences().subscribe(result => {
-              this.calculatedValues.push(result.filter(el => el['name'] == calculation.key)[0]['value']);
-              this.cdr.detectChanges();
-            });
-          }
-        });
       }
       if (this.tableValue.length) {
         if (this.activeTab.meta?.useDimensions) {
@@ -214,6 +188,40 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
           });
           this.tableValue = [...tableValue];
         }
+        this.calculatedValues = [];
+        if (this.activeTab.meta?.calculatedValues) {
+          this.activeTab.meta.calculatedValues.forEach((calculation: any) => {
+            let calculatedValue = {
+              name: calculation.name,
+              value: 0,
+              format: calculation?.format
+            }
+            if (calculation.type == 'sum') {
+              calculatedValue['value'] = this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0);
+              this.calculatedValues.push(calculatedValue);
+            } else if (calculation.type == 'average') {
+              calculatedValue['value'] = this.tableValue.length ? Number((this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0) / this.tableValue.length).toFixed(2)) : 0;
+              this.calculatedValues.push(calculatedValue);
+            } else if (calculation.type == 'api') {
+              let apiParams = {
+                report_parameters: {}
+              };
+              Object.assign(apiParams.report_parameters, params.report_parameters);
+              apiParams.report_parameters['dimensions'] = [];
+              this.apiService.postBaseURL(this.cardData.dataURL.data.url, apiParams).subscribe(result => {
+                calculatedValue['value'] = result?.[0]?.[calculation.key] ? result[0][calculation.key] : 0;
+                this.calculatedValues.push(calculatedValue);
+                this.cdr.detectChanges();
+              })
+            } else if (calculation.type == 'preference') {
+              this.preference.getPreferences().subscribe(result => {
+                calculatedValue['value'] = result.filter(el => el['name'] == calculation.key)[0]['value'];
+                this.calculatedValues.push(calculatedValue);
+                this.cdr.detectChanges();
+              });
+            }
+          });
+        }
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);
@@ -233,14 +241,14 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  addFilter(tabType: string, filterType: string) {
+  addFilter(params: any, tabType: string, filterType: string) {
     if (this[tabType]?.meta?.[filterType]) {
       if (!this?.[filterType + 's']?.length) {
-        this.params.report_parameters[filterType + 's'] = [{
+        params.report_parameters[filterType + 's'] = [{
           'filters': []
         }];
       }
-      this.params.report_parameters[filterType + 's'][0]['filters'].push(this[tabType].meta[filterType]);
+      params.report_parameters[filterType + 's'][0]['filters'].push(this[tabType].meta[filterType]);
     }
   }
 
