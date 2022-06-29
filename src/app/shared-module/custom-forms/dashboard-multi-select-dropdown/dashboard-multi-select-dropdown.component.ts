@@ -94,7 +94,7 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
 
   onDropDownClick(event: any) {
     this.isExpanded = !this.isExpanded;
-    const top = (event.clientY + 6) + 'px';
+    const top = (event.clientY + 10) + 'px';
     const left = (event.clientX - (this.rightAlign ? 0 : 300)) + 'px';
     const insetString =`inset: ${top} auto auto ${left}`;
 
