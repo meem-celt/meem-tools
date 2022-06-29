@@ -1,4 +1,4 @@
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ElementRef } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter } from '@angular/core';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
 
 @Component({
@@ -17,8 +17,9 @@ export class RevenueChartComponent implements OnInit {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'booked_revenue' },
-    { label: 'Delivered', value: 'delivered_revenue' }
+    { label: 'In-System Booked', value: 'booked_revenue' },
+    { label: 'Net Delivered', value: 'delivered_revenue' },
+    { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
 
   selectedMetric = this.dropdownMetrics[2];

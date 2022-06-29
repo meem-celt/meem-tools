@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
+import { OnInit, ChangeDetectorRef, Component, ElementRef, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -16,7 +16,7 @@ import { Utility } from 'src/app/_helper/utils';
     class: 'd-flex container-fluid'
   }
 })
-export class ProposalLineItemDetailComponent {
+export class ProposalLineItemDetailComponent implements OnInit {
 
   id: number;
   data: any;
@@ -26,11 +26,8 @@ export class ProposalLineItemDetailComponent {
   expand = false;
   expandMetaData = false;
   expandDeliveryStatus = false;
-  addButtonToggle: boolean;
-  editButtonToggle: boolean;
   isSubmitted: boolean = false;
   expandTableView = false;
-  data_dict: {};
   header = "Proposal Line Item Targeting Summary";
   formData: any;
   targetingData: any = {};
@@ -38,37 +35,32 @@ export class ProposalLineItemDetailComponent {
   counter = 1;
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
-  metaDataLoaded = false;
   preset = 'proposalLineItemTargetingPreset';
   dataSubscription: any;
   Utility = Utility;
   summaryData;
+  adServer: string;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
 
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
     private breadcrumbService: BreadcrumbService,
     private dataShare: DataShareService,
-    private changeDetector: ChangeDetectorRef) {
-    this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.getToggleAddState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.addButtonToggle = result['isOpened'];
-      }
-    });
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editButtonToggle = result['isOpened'];
-      }
-    });
+    private changeDetector: ChangeDetectorRef) { }
     
+  ngOnInit() {  
     this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getData();
-      this.getMetaData();
-      this.getTargetingDetail();
+
+      if (this.id) {
+        this.getData();
+        this.getTargetingDetail();
+      }
     });
-    document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
 
   getTargetingDetail() {
@@ -83,11 +75,12 @@ export class ProposalLineItemDetailComponent {
   
   getData() {
     const params = {
-      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions",
+      "fields": "id,name,server,object_state,widget_data,proposal__lead,proposalLineItemOptions,proposal__id,proposal__name,content_type_id,content_type_name,current_user_permission",
       "depth": 3
     };
     this.dataSubscription = this.service.getProposalLineItem(this.id, params).subscribe(result => {
       this.data = result;
+      this.adServer = this.data?.server?.name;
       this.loaded = true;
       this.changeDetector.detectChanges();
 
@@ -105,16 +98,6 @@ export class ProposalLineItemDetailComponent {
 
     });
   }
-  getMetaData() {
-    this.service.getProposalLineItem(this.id.toString().concat('/get_meta/'), {}).subscribe(result => {
-      this.data_dict = result;
-      this.metaDataLoaded = true;
-      this.count = Object.keys(this.data_dict).length;
-    },
-      error => { this.data_dict = []; }
-    );
-  }
-
 
   onExpandMetadata(event) {
     this.expandMetaData = event;

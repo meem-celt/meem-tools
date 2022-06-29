@@ -1,7 +1,8 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -12,6 +13,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
   @Input() rowIndex: number;
   @Input() endKey: number;
@@ -19,7 +21,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @Input() cellColumn: any;
   @Input() hoverIcons: any;
   @Input() hoverIcon: any;
-  @Input() changed: any;
+  @Input() changedData: any;
   @Input() pageComponentActions = [];
 
 
@@ -31,14 +33,45 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   isUpdated = false;
   cellRef: ElementRef;
   reference_period;
+  contentTypeValue;
+  decimalPlaces: number = 0;
+  currencyFormat = '';
+  currency: string = '';
+  rate: number;
+  quantity: number;
+  dropDown: boolean = false;
+  selectedOption: string;
+  grantPermission: boolean;
+  maximumFractionDigits: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig :PageComponentActionsService) { }
+    private dataShare: DataShareService,
+    private util: UtilsService
+    ) { }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes.changed) {
+    if (changes.changedData) {
       this.isUpdated = false;
+    }
+
+    if (this.rowIndex >= 0) {
+      this.getLookUpValues();
+    }
+
+    if (changes.rowIndex) {
+      if (changes.rowIndex.currentValue >= 0 && this.cellColumn && this.cellColumn.columnType &&
+        (this.cellColumn.columnType === 'contentType' || this.cellColumn.columnType === 'revenueInPercentage' || this.cellColumn.columnType === 'currencyWithDependentField' || this.cellColumn.columnType === 'statusWithIcon')) {
+        this.contentTypeValue = this.changedData[this.rowIndex];
+      }
+      if (this.hoverIcons.length > 0) {
+        this.contentTypeValue = this.changedData[this.rowIndex];
+      }
+    }
+
+    if (changes.cellColumn && changes.cellColumn.currentValue && changes.cellColumn.currentValue !== undefined) {
+        this.decimalPlaces = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('decimalPlaces') ? Number(this.cellColumn.meta['decimalPlaces']) : 0;
+        this.currencyFormat = this.cellColumn.meta && this.cellColumn.meta.hasOwnProperty('currencyFormat') ? this.cellColumn.meta['currencyFormat'] : '';
     }
   }
 
@@ -46,7 +79,11 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     this.preferences.getPreferences().subscribe(result => {
       this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
     });
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.grantPermission = (permission=='edit' || permission=='admin') ? true : false;
+    })
   }
+
 
   ngAfterViewChecked() {
     if (this.cellColumn.value !== null && this.cellColumn.value
@@ -65,6 +102,32 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @HostListener('window:resize', ['$event'])
   onResize(event) {
     this.isUpdated = false;
+  }
+
+  getLookUpValues() {
+    if(this.cellColumn.columnType && (this.cellColumn.columnType === 'rawTextMultivalues' || this.cellColumn.columnType === 'multiValues') 
+    && typeof this.cellColumn.value == 'string'){
+      this.cellColumn.value = JSON.parse(this.cellColumn.value);
+    }
+    if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
+      (this.cellColumn.columnType === 'rawTextMultivalues'|| this.cellColumn.columnType === 'multiValues') &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
+        this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
+        this.contentTypeValue = this.changedData[this.rowIndex];
+    }
+    if(this.cellColumn?.meta?.currencyLookup) {
+      this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
+    }
+    if(this.cellColumn?.columnType==='rateByQuantity') {
+      if(this.cellColumn?.meta?.quantityLookup) {
+        this.quantity = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.quantityLookup,this.changedData[this.rowIndex]);
+      }
+      if(this.cellColumn?.meta?.rateLookup) {
+        this.rate = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.rateLookup,this.changedData[this.rowIndex]);
+      }
+    }
+    if(this.cellColumn?.meta?.maximumFractionDigits) {
+      this.maximumFractionDigits = !isNaN(this.cellColumn.meta.maximumFractionDigits) ? this.cellColumn?.meta?.maximumFractionDigits : 0;
+    }
   }
 
   getArrayCellValue(value) {
@@ -90,7 +153,14 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
   }
-​
+
+  dropDownOptionChange(option) {
+    this.selectedOption = option.value;
+    let currentRowData = this.changedData[this.rowIndex];
+    let data = {rowData: [currentRowData],selectedOption:this.selectedOption};
+    this.dropDownActionEmitter.emit(data);
+  }
+
   reCalculateEndAction() {
     this.endAction = false;
     if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
@@ -119,46 +189,46 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   get isRightAliged() {
-    return this.cellColumn.isRightAliged ? 'text-right' : '';
+    return this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
 
-  actionEmitter(event, type) {
+  actionEmitter(event, type, formName?: any) {
     event.stopPropagation();
-    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex });
+    this.endActionEmitter.emit({ 'type': type, 'id': this.rowIndex, 'formName': formName });
   }
 
   updateText() {
     const parentWidth = this.cell.nativeElement.offsetWidth;
     if (this.cellColumn.columnType === 'rawText') {
       this.cell.nativeElement.innerHTML = this.cellValue;
-    } else {  
+    } else {
       this.cell.nativeElement.innerHTML = this.getArrayCellValue(this.cellValue);
     }
     if (parentWidth !== 0) {
       if (this.cellColumn.columnType === 'rawText') {
         this.text = this.cellValue;
-      } else {  
+      } else {
         this.text = this.cellValue.map(el => el.name).join(', ');
       }
-      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');      
+      let fontSize = window.getComputedStyle(this.cell.nativeElement, null).getPropertyValue('font-size');
       let element = document.createElement('canvas');
       let context = element.getContext("2d");
       context.font = `${fontSize} sans-serif`;
       let wordLength = context.measureText(this.text).width;
       let textLength = this.text.toString().length;
       if (textLength > 10 && parentWidth !== 0 && parentWidth < wordLength) {
-        let length = Math.round((parentWidth)/6 - 10) - 3;
+        let length = Math.round((parentWidth) / 6 - 10) - 3;
         if (this.cellColumn.columnType !== 'array') {
-          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength -3, textLength);
+          this.truncatedText = this.text.toString().substring(0, length) + '...' + this.text.toString().substring(textLength - 3, textLength);
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         } else {
           let txt = this.getArrayCellValue(this.cellValue);
           textLength = txt.toString().length;
-          this.truncatedText = txt.toString().substring(0, length) + '...' + txt.toString().substring(textLength -3, textLength);
+          this.truncatedText = txt.toString().substring(0, length) + '...' + txt.toString().substring(textLength - 3, textLength);
           this.renderer.setProperty(this.cell.nativeElement, 'innerText', this.truncatedText);
         }
       } else {
-        this.cell.nativeElement.innerHTML = this.text;
+        this.cell.nativeElement.innerHTML = this.text.toString() ? this.text : '-';
         this.truncatedText = undefined;
       }
       this.isUpdated = true;
@@ -195,7 +265,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   create() {
-    this.tooltip = this.renderer.createElement('span');​
+    this.tooltip = this.renderer.createElement('span');
     this.renderer.appendChild(
       this.tooltip,
       this.renderer.createText(this.text) // textNode
@@ -256,6 +326,18 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
+
+  getContentValue(content,size:number = 15) {
+    let currentValue: any,truncatedText: string;
+    currentValue = content;
+    if (currentValue && currentValue.length > size) {
+       truncatedText = currentValue.toString().substring(0, size-5) + '...' + currentValue.toString().substring(currentValue.length - 3, currentValue.length);
+    } else {
+      truncatedText = undefined;
+    }
+    return truncatedText ? truncatedText : currentValue;
+  }
+
   getStyleColor(data) {
     if (data === 'High Performance') {
       return '#19D27E';
@@ -275,5 +357,34 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     } else {
       this.endAction = true;
     }
+  }
+
+  goToDebugLog(cellValue) {
+    if (this.rowIndex >= 0 && this.changedData) {
+      let data = this.changedData[this.rowIndex];
+      this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
+    }
+  }
+
+  checkForTooltip(cellColumn) {
+    let tooltip = '';
+    if (this.contentTypeValue && cellColumn && cellColumn.value && cellColumn.value['lookUpColumn'] && cellColumn.value['lookUpColumn']['columnType'] === 'toolTip'
+      && cellColumn.value['lookUpColumn']['columnKey']) {
+      if (this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']] && typeof (cellColumn.value['lookUpColumn']['columnKey']) === 'string') {
+        tooltip = this.contentTypeValue[cellColumn.value['lookUpColumn']['columnKey']];
+      } else if (Array.isArray(cellColumn.value['lookUpColumn']['columnKey'])) {
+        cellColumn.value['lookUpColumn']['columnKey'].some(tooltipKey => {
+          if (this.contentTypeValue[tooltipKey]) {
+            tooltip = this.contentTypeValue[tooltipKey];
+            return tooltip;
+          }
+        });
+      }
+    }
+    return tooltip;
+  }
+
+  openInNewTab(link) {
+    window.open(link, '_blank');
   }
 }

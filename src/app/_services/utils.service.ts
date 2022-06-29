@@ -1,31 +1,27 @@
 import { Injectable } from '@angular/core';
 import { ClientNameConventionService } from './clientNameConvention.service';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { ApiService } from './api.service';
 import { Router } from '@angular/router';
 import { DataShareService } from './dataShare.service';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { WizardComponent } from '../wizard-module/wizard/wizard.component';
-import { BulkWizardComponent } from '../bulk-wizard-module/bulk-wizard/bulk-wizard.component';
-import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
 import { PageComponentActionsService } from './pageConfig.service';
-import { WizardMainComponent } from '../wizard-single-entity/wizard-main/wizard-main.component';
 import { VoiroUtility } from '../_utility/voiro.utility';
-import { ErrorHandlingService } from '../errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
+import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
+import { Observable } from 'rxjs';
+import { AppConfig } from '../app.config';
 
 @Injectable({
   providedIn: 'root'
 })
 export class UtilsService {
   constructor(private clientNameService: ClientNameConventionService,
-    private snackbarService: SnackbarService,
     private service: ApiService,
     private router: Router,
     private dataShare: DataShareService,
-    private modalService: BsModalService,
     private pageConfig: PageComponentActionsService,
-    private errorsHandling: ErrorHandlingService
+    private errorsHandling: ErrorHandlingService,
+    private config: AppConfig
   ) { }
 
   checkForClientNameConvention() {
@@ -61,41 +57,62 @@ export class UtilsService {
     return pageConfig;
   }
 
+  isPageComponentActions(action) {
+    let isPageComponentAction = false;
+    const pageComponentActions = this.getPageComponentActions();
+    let index = pageComponentActions.findIndex(el => el.name.includes(action));
+    if(index > -1) {
+      isPageComponentAction = true;
+    }
+    return isPageComponentAction;
+  }
+
+  appendURLEntity(name: string) {
+    return name + this.router.url.split('/')[2];
+  }
+
   getToasterTimeout(msgType) {
-    let timeout = 2000;
+    let timeout = 5000;
     let pageComponentActions = this.getPageComponentActions();
     if (pageComponentActions && pageComponentActions.length > 0) {
       if (msgType === 'success') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarSuccessTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
       if (msgType === 'error') {
         let index = pageComponentActions.findIndex(el => el.name.includes("isSnackbarErrorTimeout"));
-        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 2000;
+        timeout = index > -1 ? Number(pageComponentActions[index].name.split('=')[1]) : 5000;
       }
     }
     return timeout;
   }
 
-  setToast(msg,msgType) {
-    this.snackbarService.add({
+  setToast(msg: any, msgType: string, extraOptions?: any) {
+    if(extraOptions?.checkForNonFieldErrors){
+      if (msg?.error) {
+        msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
+      }
+    }
+    this.dataShare.setSnackbar({action : 'add', data: {
       msg: msg,
       action: [
         {
           text: "Close",
-          onClick: (snack) => {
-            this.snackbarService.remove(snack);
+          onClick: (snack: any) => {
+            this.clearToast(snack.id);
           }
-        }],
-      timeout: this.getToasterTimeout(msgType)
-    });
+        }
+      ],
+      timeout: this.getToasterTimeout(msgType),
+      ...extraOptions
+    }});
   }
 
   clearToast(id?: string) {
     if (id) {
-      this.snackbarService.remove(id);
+      this.dataShare.setSnackbar({ action: 'remove', id: id });
     } else {
-      this.snackbarService.clear();
+      this.dataShare.setSnackbar({ action: 'clear' });
     }
   }
 
@@ -111,7 +128,7 @@ export class UtilsService {
             "errorsCount": error.errorList.length,
             "lastModified": new Date(),
             "errorDetails": error.errorList,
-            "url": this.getDetailPageUrl(error.type, error.id),
+            "url": this.getDetailPageUrl(error.type, error.id).toString(),
             "errorType": 'errors'
           }
           this.errorsHandling.add(data);
@@ -129,7 +146,7 @@ export class UtilsService {
             "errorsCount": warning.errorList.length,
             "lastModified": new Date(),
             "errorDetails": warning.errorList,
-            "url": this.getDetailPageUrl(warning.type, warning.id),
+            "url": this.getDetailPageUrl(warning.type, warning.id).toString(),
             "errorType": 'warnings'
           }
           this.errorsHandling.add(data);
@@ -166,54 +183,105 @@ export class UtilsService {
     this.errorsHandling.remove(id);
   }
 
-  getDetailPageUrl(type,id) {
-    let coreurl = window.location.protocol + "//" + window.location.host + '/' + environment.base_url +"core/{page}/" + id;
-    let channelurl = window.location.protocol + "//" + window.location.host + '/' +  environment.base_url +"channels/{page}/" + id;
-    switch(type){
-      case 'campaign': coreurl = coreurl.replace('{page}','campaignDetail'); return coreurl;
-      case 'campaignadtarget': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
-      case 'lead': coreurl = coreurl.replace('{page}','leadDetail'); return coreurl;
-      case 'lineitem': coreurl = coreurl.replace('{page}','lineItemDetail'); return coreurl;
-      case 'proposal': coreurl = coreurl.replace('{page}','proposalDetail'); return coreurl;
-      case 'proposalLineItem': coreurl = coreurl.replace('{page}','proposalLineItemDetail'); return coreurl;
-      case 'advertiser': channelurl = channelurl.replace('{page}','advertiser'); return channelurl;
-      case 'brand': channelurl = channelurl.replace('{page}','brand'); return channelurl;
-      case 'agency': channelurl = channelurl.replace('{page}','agency'); return channelurl;
-      case 'goal': coreurl = coreurl.replace('{page}','goalDetail'); return coreurl;
+  getDetailPageUrl(type: string, id: string, base_url = true) {
+    let url = '{prefix}/{page}/';
+    url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
+    let icon = '';
+    let tooltip = '';
+    switch(type) {
+      case 'campaign': 
+        url = url.replace('{page}', 'campaignDetail');
+        icon = 'icon2-campaign';
+        tooltip = 'Campaign';
+        break;
+      case 'campaignadtarget': 
+      case 'goal': 
+        url = url.replace('{page}', 'goalDetail');
+        break;
+      case 'lead': 
+        url = url.replace('{page}', 'leadDetail');
+        icon = 'icon2-leads';
+        tooltip = 'Lead';
+        break;
+      case 'lineitem': 
+        url = url.replace('{page}', 'lineItemDetail');
+        icon = 'icon2-line-item';
+        tooltip = 'Line Item';
+        break;
+      case 'proposal': 
+        url = url.replace('{page}', 'proposalDetail');
+        break;
+      case 'proposalLineItem': 
+        url = url.replace('{page}', 'proposalLineItemDetail');
+        break;
+      case 'advertiser': 
+        url = url.replace('{page}', 'advertiser');
+        icon = 'icon2-advertiser';
+        tooltip = 'Advertiser';
+        break;
+      case 'brand': 
+        url = url.replace('{page}', 'brand');
+        break;
+      case 'agency': 
+        url = url.replace('{page}', 'agency');
+        break;
+      default:
+        break;
+    }
+    if (base_url) {
+      return window.location.protocol + '//' + window.location.host + '/' + environment.base_url + url + id;
+    } else {
+      return {
+        url: url,
+        icon: icon,
+        tooltip: tooltip
+      };
     }
   }
 
   async disableCreateorEditButton(buttonConfig, activeUrl, entityId ?: any) {
-    let isDisabled = false;
+    let returnDisabled = {
+      'isDisabled': false,
+      'snackbarMessage': '',
+      'open': false
+    };
     const activeRoute = this.router.url.split('/');
     const id = entityId ? entityId : activeRoute[activeRoute.length - 1];
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfCreateOrEditDisabled']) {
       let meta = buttonConfig['meta']['checkIfCreateOrEditDisabled'];
       const routerlist = meta['routerList'];
       if (routerlist) {
-        let matchRoute = activeUrl === 'editFromSidePane' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
+        let matchRoute = activeUrl === 'isEdit' ? routerlist : routerlist.filter(route => activeUrl === route['routeUrl']);
         if (matchRoute && matchRoute.length > 0) {
           await this.service.getBaseURL(matchRoute[0]['apiURL'] + id).toPromise().then(async res => {
             if (res && res.results) {
-              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField']) && !res.results[0]) {
-                isDisabled = true;
-                if (meta['snackbarMessage']) {
-                  await this.setClientNameConventionForSentence(meta['snackbarMessage']).then(msg => {
-                    buttonConfig['snackbarMessage'] = msg ? msg : meta['snackbarMessage'];
-                  });
+              if ((meta['checkField'] && res.results[0] && !res.results[0][meta['checkField']]) || (!meta['checkField'] && !res.results[0])) {
+                returnDisabled['isDisabled'] = true;
+                returnDisabled['open'] = activeUrl === 'isEdit' && !(meta['open'] === false);
+                if (meta['snackbarUrl'] && meta['snackbarUrl']['field']) {
+                  if (res.results[0][meta['snackbarUrl']['field']]) {
+                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage1'];
+                  } else {
+                    returnDisabled['snackbarMessage'] = meta['snackbarUrl']['snackbarMessage2'];
+                  }
+                } else if (meta['snackbarMessage']) {
+                  returnDisabled['snackbarMessage'] = meta['snackbarMessage'];
                 }
+                await this.setClientNameConventionForSentence(returnDisabled['snackbarMessage']).then((sentence) => {
+                  returnDisabled['snackbarMessage'] = sentence;
+                });
               }
-              return isDisabled;
+              return returnDisabled;
             }
           }, err => {
             if (err) {
-              isDisabled = false;
+              returnDisabled['isDisabled'] = false;
             }
           });
         }
       }
     }
-    return isDisabled;
+    return returnDisabled;
   }
 
   async setClientNameConventionForSentence(error) {
@@ -253,109 +321,29 @@ export class UtilsService {
     return error;
   }
 
-  setCreateEntityForm(config) {
-    switch (config.type) {
-      case 'bulkWizard':
-        localStorage.removeItem(config.sessionStorage);
-        this.modalService.show(BulkWizardComponent, {
-          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-        });
-        break;
-      case 'singleEntityFormWizard':
-        localStorage.removeItem(config.sessionStorage);
-        this.modalService.show(WizardMainComponent, {
-          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-        });
-        break;
-      case 'formWizard':
-        localStorage.removeItem(config.sessionStorage);
-        this.modalService.show(WizardComponent, {
-          id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-          ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key }
-        });
-        break;
-      case 'sidePane':
-        this.dataShare.toggleAddState({ 'isOpened': true, 'activeURL': this.router.url, 'key': config.key, 'navigationUrl': config.redirectionURL });
-        break;
-      case 'lineItemWizard':
-        localStorage.removeItem(config.sessionStorage);
-        this.dataShare.toggleWizardState({ 'open': true, 'id': null, 'type': config.formName, 'title': config.name, 'createAnother': true, 'customDisplayData': false });
-        break;
-      case 'documentUpload':
-        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
-        break;
-      case 'isGenericComponent':
-        this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true });
-        break;
-      default:
-        break;
-    }
-  }
+  checkRouteToIncludeIcon(pageComponents) {
+    let enableIcons = [];
+    let topHalfIcons = {};
+    let index = pageComponents.findIndex(el => el.name.includes("topHalfIcons"));
 
-  setCreateEditForm(id, url, form) {
-    this.pageConfig.getButtonConfig('isEdit').subscribe(async result => {
-      if (result) {
-        let buttonConfig = [];
-        let editConfig = {};
-        let isConfigDisabled = false;
-
-        result.reverse().filter(el => el['identifier'].filter(config => { if (config.name === url) { buttonConfig.push(el) } }));
-        if (buttonConfig.length > 0) {
-          editConfig = buttonConfig[0];
-        } else {
-          editConfig = null;
-        }
-
-        if (editConfig && editConfig['type']) {
-          await this.disableCreateorEditButton(editConfig, 'editFromSidePane', id).then(isDisabled => {
-            if (isDisabled) {
-              isConfigDisabled = isDisabled;
-            } else {
-              editConfig['snackbarMessage'] = '';
-            }
-          });
-          switch (editConfig['type']) {
-            case 'bulkWizard':
-              this.modalService['data'] = {id: 12,name: editConfig['key']};
-              localStorage.removeItem(editConfig['sessionStorage']);
-              this.modalService.show(BulkWizardComponent, {
-                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
-              });
-              break;
-            case 'singleEntityFormWizard':
-              localStorage.removeItem(editConfig['sessionStorage']);
-              this.modalService.show(WizardMainComponent, {
-                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage']}
-              });
-              break;
-            case 'formWizard':
-              localStorage.removeItem(editConfig['sessionStorage']);
-              this.modalService.show(WizardComponent, {
-                id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-                ignoreBackdropClick: true, keyboard: false, initialState: { name: editConfig['key'], id: id, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] }
-              });
-              break;
-            case 'lineItemWizard':
-              this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': editConfig['formName'], 'title': editConfig['name'], 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
-              break;
-            case 'sidePane':
-              this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'key': form, 'isConfigDisabled': isConfigDisabled, 'errorMessage': editConfig['snackbarMessage'] });
-              break;
-            default:
-              break;
+    if (index > -1) {
+      topHalfIcons = JSON.parse(pageComponents[index].name);
+      let icons = Object.keys(topHalfIcons['topHalfIcons']);
+      icons.forEach(icon => {
+        topHalfIcons['topHalfIcons'][icon].forEach(route => {
+          if (this.router.url.includes(route)) {
+            enableIcons.push(icon);
           }
-        }
-      }
-    });
+        });
+      });
+    }
+
+    return enableIcons;
   }
 
   async isCreateButtonHidden(buttonConfig, activeUrl, entityId ?: any) {
     let isDisabled = false;
-    const id = entityId ? entityId : this.getIdFroRoute();
+    const id = entityId ? entityId : this.getIdFromRoute();
     if (!isNaN(Number(id)) && buttonConfig && buttonConfig['meta'] && buttonConfig['meta']['checkIfHidden']) {
       let meta = buttonConfig['meta']['checkIfHidden'];
       const routerlist = meta['routerList'];
@@ -407,8 +395,50 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
+  getMetaDataConfigsFormat(configs:any,data:any): [any[], number] {
+    let metaData = [],count=0;
+    if (configs && data) {
+      Object.entries(data).filter(([key, value]) => value === null).map(([key]) => data[key] = '');
+      Object.entries(configs.dataDict).forEach(([key]) => {
+        let metaValue;
+
+        if (configs.dataDict[key].hasOwnProperty('currency')) {
+          configs.dataDict[key]['currency'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['currency'], data);
+        }
+
+        if (configs.dataDict[key].hasOwnProperty('dependantKey')) {
+          configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
+        }
+
+        if (Array.isArray(configs.dataDict[key].key)) {
+          metaValue = [];
+          configs.dataDict[key].key.forEach((key: string) => {
+            let value = this.getValueFromInfiniteDepth(key, data);
+            if (value) {
+              metaValue.push(value);
+            } else {
+              metaValue.push('');
+            }
+          });
+        } else if (configs.dataDict[key].hasOwnProperty('array') && configs.dataDict[key]['array'] && data[configs.dataDict[key].key].length > 0) {
+          let arrayKey = configs.dataDict[key].arrayKey.split('__');
+          metaValue = data[configs.dataDict[key].key].map(el => arrayKey[1] ? el[arrayKey[0]][arrayKey[1]] : el[arrayKey[0]]).join(", ");
+        } else if (configs.dataDict[key].hasOwnProperty('array') && !configs.dataDict[key]['array']) {
+          metaValue = this.getValueFromInfiniteDepth(configs.dataDict[key].key, data);
+        }
+        let config = configs.dataDict[key];
+        if (config?.iconsReform) {
+          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false)];
+        }
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], config: config });
+        count++;
+      });
+    }
+    metaData.sort((a, b) => a.pos - b.pos);
+    return [metaData,count];
+  }
   
-  getIdFroRoute() {
+  getIdFromRoute() {
     const routes = this.router.url.split('/');
     return routes[routes.length - 1];
   }
@@ -478,5 +508,183 @@ export class UtilsService {
     }
 
     return list;
+  }
+
+  setMetricParamsForSimulation(passedParams, externalData) {
+    let report_parameters = {};
+    report_parameters = passedParams['report_parameters'];
+    if (passedParams && report_parameters) {
+      if (report_parameters['date_range']) {
+        report_parameters['date_range']['start_date'] = externalData['startDate'];
+        report_parameters['date_range']['end_date'] = externalData['endDate'];
+      }
+      if (report_parameters['dimension_filters'] && Array.isArray(report_parameters['dimension_filters'])) {
+        report_parameters['dimension_filters'] = [];
+        let filterDict = {'filters' : []};
+        let filter = {
+          'field': 'dimension__name',
+          'value': '',
+          'operator_string': '=',
+          'include': true
+        }
+
+        if(externalData['dimension'] && externalData['dimension']['name']) {
+          filter['value'] = externalData['dimension']['name'];
+        } else {
+          filter['value'] = externalData['dimension'] === 'Inventory' ? 'LineItem' : externalData['dimension'];
+        }
+
+        filterDict['filters'].push(filter);
+        report_parameters['dimension_filters'].push(filterDict);
+      }
+    }
+    return {'report_parameters' : report_parameters};
+  }
+  replaceDictKeys(data, mappingKeys) {
+    let obj = {};
+    Object.keys(data).forEach(key => {
+      if (data.hasOwnProperty(key)
+        && data[key] !== null
+        && data[key] !== undefined
+       ) {
+        if (mappingKeys && mappingKeys.length > 0) {
+          if (mappingKeys.indexOf(key) > -1) {
+            obj[key] = data[key];
+          }
+        } else {
+          obj[key] = data[key];
+        }
+      }
+    });
+    return obj;
+  }
+  
+  setToasterHTML(status, text , closeButtonText) {
+    let spinner = '';
+    switch(status) {
+      case('success'):
+           spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
+       break;
+       case('generating'):
+         spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+       break;
+       case('warning'):
+         spinner = '<div class="icon3-info fs-16 text-primary" role="status"></div>';
+     break;
+       default:
+         break;
+    }
+    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+  }
+  
+  isFileExtensionMatching(filename, extensions) {
+    if(filename) {
+      const regexString = new RegExp(extensions.replace(/,/g,'|') + "$/i");
+      if (!filename.match(regexString)) {
+        return false;
+      } else {
+        return true;
+      }
+    }
+  }
+
+  getUpdatedFieldRelatedInfo(fieldKey, data, formFields, updateFieldMeta?) {  
+    let value;
+    let name;
+    let type;
+    if(data) {
+      if (data[fieldKey]) {
+        value = data[fieldKey];
+      } else if (updateFieldMeta && updateFieldMeta[fieldKey]) {
+        value = data[updateFieldMeta[fieldKey]];
+      }
+    }
+
+    if(formFields && formFields.length >= 0) {
+      name = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['label'] : '-';
+      type = formFields.filter(el => el.key === fieldKey)[0] ? formFields.filter(el => el.key === fieldKey)[0]['controlType'] : '-';
+    }
+    return {'name': name, 'type' : type, 'previousValue' : value};
+  }
+
+  getcommaSeparatedNumber(value, locale, options?): any {
+    return value.toLocaleString(locale, options);
+  }
+
+  getValueFromInfiniteDepth(key: string, obj: any): any {
+    let value = '';
+    if (obj && Object.keys(obj).length) {
+      let keyArray = key.split('__');
+      if (keyArray) {
+        keyArray.forEach(key => {
+          if (obj[key]) {
+            value = obj[key];
+            obj = value;
+          } else {
+            obj = {};
+          }
+        });
+      }
+    }
+    return value;
+  }
+
+  showDialogBox(metaInfo) {
+    const SubscribeObservable = new Observable((observer) => {
+      if (metaInfo) {
+        this.dataShare.showDialogBox({
+          icon: metaInfo['icon'],
+          title: metaInfo['title'],
+          irreversible: metaInfo['irreversible'] ? true : false,
+          isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
+          message: metaInfo['message'] ? metaInfo['message'] : '',
+          actions: [
+            {
+              text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
+              class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => {
+                observer.next(false);
+              }
+            }, {
+              text: metaInfo['submitText'] ? metaInfo['submitText'] : "Yes",
+              class: metaInfo['submitClass'] ? metaInfo['submitClass'] : "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                observer.next(true);
+              }
+            }
+          ]
+        });
+      } else {
+        observer.next(true);
+      }
+    });
+    return SubscribeObservable;
+  }
+  
+  getUrlBasedOnContentType(type) {
+    switch(type) {
+      case 'Lead' : return this.config.lead.replace(this.config.baseUrl,'');
+      case 'Campaign' : return this.config.campaign.replace(this.config.baseUrl,'');
+      case 'Line item' : return this.config.lineItem.replace(this.config.baseUrl,'');
+      case 'Proposal' : return this.config.proposal.replace(this.config.baseUrl,'');
+      case 'Proposal line item' : return this.config.proposalLineItem.replace(this.config.baseUrl,'');
+      case 'Campaign ad target': return this.config.goal.replace(this.config.baseUrl,'');
+      case 'Advertiser': return this.config.advertiser.replace(this.config.baseUrl,'');
+      case 'Brand': return this.config.brand.replace(this.config.baseUrl,'');
+      case 'Agency': return this.config.agency.replace(this.config.baseUrl,'');
+      case 'Ticket': return this.config.ticket.replace(this.config.baseUrl,'');
+      case 'default': '';
+    }
+  }
+
+  isObjectEmpty(obj: any): boolean {
+    let isEmpty = true;
+    for(let key in obj) {
+      if(obj[key]) {
+        isEmpty = false;
+        break;
+      }
+    }
+    return isEmpty;
   }
 }

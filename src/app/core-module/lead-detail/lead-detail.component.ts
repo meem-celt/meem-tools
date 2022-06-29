@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
@@ -7,7 +7,6 @@ import { DataShareService } from '../../_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-lead-detail',
@@ -19,9 +18,8 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   }
 })
 
-export class LeadDetailComponent implements OnInit {
+export class LeadDetailComponent implements OnInit, OnDestroy {
   @ViewChild('title') title: ElementRef;
-  private routeSub: Subscription;
   id: number;
   data: any;
   data_dict: {};
@@ -31,14 +29,9 @@ export class LeadDetailComponent implements OnInit {
   expand = false;
   expandMetaData = false;
   expandDeliveryStatus = false;
-  lineItemPaneToggle: boolean;
-  editButtonToggle: boolean;
-  goalPaneToggle: boolean;
   summaryPaneHidden: boolean;
   expandTableView = false;
   page: string;
-  lineItemClickId: number;
-  goalClickId: number;
   loaded = false;
   metaDataLoaded = false;
   revenueReconcilationToggle: boolean;
@@ -48,6 +41,10 @@ export class LeadDetailComponent implements OnInit {
   goalClickName: String;
   reconEditTab;
   reconTab;
+  metaDataConfig = {
+    templateRows: 3,
+    isDetailPage: true
+  };
 
   /* Variables for Tickets Pane */
   ticketPaneToggle: boolean = false;
@@ -62,163 +59,46 @@ export class LeadDetailComponent implements OnInit {
   leadClickId:string;
   summaryPaneTab;
 
-  dataSubscription: any;
+  dataSubscription: Subscription;
+  routeSubscription: Subscription;
+  pageReloadSubscription: Subscription;
   Utility = Utility;
 
   // Mixpanel
   startTime: number;
   endTime: number;
 
-  @ViewChild('leadOptions') leadOptions: ElementRef;
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
-    private breadcrumbService: BreadcrumbService,
-    private mixpanelService: MixpanelService) {
-    this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.toggleCampaignPushAdServerStatus(false);
-
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editButtonToggle = result['isOpened'];
-        this.isConfigDisabled = result['isConfigDisabled'];
-        this.errorMessage = result['errorMessage'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getLineItemPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.lineItemPaneToggle = result['isOpened'];
-        this.lineItemClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationToggle = result['isOpened'];
-        this.reconTab = result['tab'];
-        this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getTicketsPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.ticketPaneToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getToggleEditTicketPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editTicketButtonToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationEditToggle = result['isOpened'];
-        this.goalClickName = result['name'];
-        this.reconEditTab = result['tab'];
-        this.leadDetailInfo = { 'name': result['name'], 'id': result['id'], 'leadName': result['leadName'], 'leadId': result['leadId'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-      if (result['id']) {
-        this.goalClickId = result['id'].toString();
-      }
-    });
-
-    this.dataShare.getApprovalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-           this.leadApprovalToggle = result['isOpened'];
-           this.leadClickId = result['id'];
-           this.leadClickName = result['name'];
-           this.summaryPaneTab = result['tab'];
-           if (result['isOpened']) {
-             document.querySelector("body").style.overflow = "hidden";
-           } else {
-             document.querySelector("body").style.overflow = "auto";
-           }
-      }
-    });
-
-    this.page = DatatableConfig.LEAD_DETAILS;
-  }
+    private breadcrumbService: BreadcrumbService) { }
 
   ngOnInit() {
-    this.routeSub = this.route.params.subscribe(params => {
+    this.dataShare.toggleCampaignPushAdServerStatus(false);
+    this.page = DatatableConfig.LEAD_DETAILS;
+    this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getLeadData();
+
+      if (this.id) {
+        this.getLeadData();
+      }
+    });
+    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result && this.id) {
+        this.getLeadData();
+      }
     });
     document.documentElement.style.setProperty('--cards-columns-count', '4');
   }
 
-  openTicketEditPane() {
-    let id = this.ticketClickId;
-    this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditTicketPaneState({ 'isOpened': true, 'activeURL': this.router.url, id: id });
-  }
-
-  getMetaData() {
-    this.startTime = new Date().getTime();
-    this.service.getLeadMetadata(this.id).subscribe(result => {
-      this.metaDataLoaded = true;
-      this.data_dict = result;
-      this.count = Object.keys(this.data_dict).length;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent('Metadata');
-    },
-    error => {
-      this.data_dict = [];
-    });
-  }
   getData() {
     this.dataSubscription = this.service.getLeadCaptionData(this.id).subscribe(result => {
       this.data = result;
       this.loaded = true;
-      this.leadDetailInfo = { 'page': 'leadDetail', 'id': this.id };
       this.changeDetector.detectChanges();
+      (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
       if (this.data) {
         this.data = result;
         this.breadcrumbService.addBreadcrumb({ type: 'Lead Detail', label: this.data.name, url: this.router.url })
@@ -238,7 +118,6 @@ export class LeadDetailComponent implements OnInit {
 
   getLeadData() {
     this.getData();
-    this.getMetaData();
   }
 
   onExpandMetadata(event) {
@@ -257,32 +136,21 @@ export class LeadDetailComponent implements OnInit {
   toggleView(event) {
     this.expandTableView = event;
   }
+
   expandView() {
     this.expand = !this.expand;
-  }
-
-  reloadPage(event) {
-    this.getLeadData();
-  }
-
-  toggleRevenueReconcilation() {
-    this.dataShare.toggleRevenueReconcilationPane({ 'isOpened': true, 'activeURL': this.router.url });
   }
 
   ngOnDestroy() {
     localStorage.removeItem('leadId');
     this.dataSubscription.unsubscribe();
+    this.routeSubscription.unsubscribe();
+    this.pageReloadSubscription.unsubscribe();
   }
 
   reloadComponent(event) {
     if(event) {
-      this.metaDataLoaded = false;
-      this.getMetaData();
+      this.getLeadData();
     }
-  }
-
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(title) {
-    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 }

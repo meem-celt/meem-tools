@@ -1,55 +1,68 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { WizardComponent } from './wizard/wizard.component';
-import { SharedModuleModule } from '../shared-module/shared-module.module';
-import { WizardTabComponent } from './wizard-tab/wizard-tab.component';
-import { ModalModule } from 'ngx-bootstrap/modal';
-import { WizardService } from './_service/wizard.service';
-import { BasicDetailFormComponent } from './basic-detail-form/basic-detail-form.component';
-import { BulkGoalCreationComponent } from './bulk-goal-creation/bulk-goal-creation.component';
-import { LineItemsComponent } from './bulk-goal-creation/line-items/line-items.component';
-import { CardComponent } from './bulk-goal-creation/line-items/card/card.component';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+
+import { TreeModule } from '@circlon/angular-tree-component';
 import { NgxFileDropModule } from 'ngx-file-drop';
-import { GoalListingComponent } from './bulk-goal-creation/goal-listing/goal-listing.component';
-import { GoalDetailComponent } from './bulk-goal-creation/goal-detail/goal-detail.component';
-import { DatatableSummaryComponent } from './datatable-summary/datatable-summary.component';
-import { SummaryComponent } from './datatable-summary/summary/summary.component';
-import { CoreModule } from '../core-module/core.module';
-import { MetaGridComponent } from './datatable-summary/meta-grid/meta-grid.component';
-import { DeliveryDetailsFormComponent } from './delivery-details-form/delivery-details-form.component';
-import { SnackbarModule } from '../snackbar/snackbar.module';
-import { GoalStatusComponent } from './bulk-goal-creation/goal-listing/goal-status/goal-status.component';
-import { TargetingComponent } from './targeting/targeting.component';
-import { GoalNameComponent } from './bulk-goal-creation/goal-listing/goal-name/goal-name.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
+import { ModalModule, BsModalRef } from 'ngx-bootstrap/modal';
+import { SharedModuleModule } from './../shared-module/shared-module.module';
+
+import { WizardComponent } from './wizard/wizard.component';
+import { WizardTabsComponent } from './wizard/wizard-tabs/wizard-tabs.component';
+import { WizardBasicDetailsComponent } from './wizard/wizard-basic-details/wizard-basic-details.component';
+import { WizardRateDetailsComponent } from './wizard/wizard-rate-details/wizard-rate-details.component';
+import { RateCardTreeComponent } from './wizard/wizard-rate-details/rate-card-tree/rate-card-tree.component';
+import { RateMatrixModalComponent } from './wizard/wizard-rate-details/rate-card-tree/rate-matrix-modal/rate-matrix-modal.component';
+import { WizardTargetingComponent } from './wizard/wizard-targeting/wizard-targeting.component';
+
+import { BulkWizardComponent } from './bulk-wizard/bulk-wizard.component';
+import { BulkGoalCreationComponent } from './bulk-wizard/bulk-goal-creation/bulk-goal-creation.component';
+import { GoalDetailComponent } from './bulk-wizard/bulk-goal-creation/goal-detail/goal-detail.component';
+import { GoalListingComponent } from './bulk-wizard/bulk-goal-creation/goal-listing/goal-listing.component';
+import { GoalNameComponent } from './bulk-wizard/bulk-goal-creation/goal-listing/goal-name/goal-name.component';
+import { GoalStatusComponent } from './bulk-wizard/bulk-goal-creation/goal-listing/goal-status/goal-status.component';
+import { LineItemsComponent } from './bulk-wizard/bulk-goal-creation/line-items/line-items.component';
+import { CardComponent } from './bulk-wizard/bulk-goal-creation/line-items/card/card.component';
+import { DatatableSummaryComponent } from './bulk-wizard/datatable-summary/datatable-summary.component';
+import { SummaryComponent } from './bulk-wizard/datatable-summary/summary/summary.component';
+import { OverallLoaderComponent } from './bulk-wizard/datatable-summary/overall-loader/overall-loader.component';
+import { BulkWizardService } from './_service/bulk-wizard.service';
 
 @NgModule({
   declarations: [
     WizardComponent,
-    WizardTabComponent,
-    BasicDetailFormComponent,
+    WizardTabsComponent,
+    WizardBasicDetailsComponent,
+    WizardRateDetailsComponent,
+    RateCardTreeComponent,
+    RateMatrixModalComponent,
+    WizardTargetingComponent,
+    BulkWizardComponent,
     BulkGoalCreationComponent,
+    GoalDetailComponent,
+    GoalListingComponent,
+    GoalNameComponent,
+    GoalStatusComponent,
     LineItemsComponent,
     CardComponent,
-    GoalListingComponent,
-    GoalDetailComponent,
     DatatableSummaryComponent,
     SummaryComponent,
-    MetaGridComponent,
-    DeliveryDetailsFormComponent,
-    GoalStatusComponent,
-    TargetingComponent,
-    GoalNameComponent
+    OverallLoaderComponent
   ],
   imports: [
     CommonModule,
+    FormsModule,
+    ReactiveFormsModule,
     SharedModuleModule,
-    SnackbarModule,
     ModalModule.forRoot(),
+    TreeModule,
     NgxFileDropModule,
-    CoreModule
+    TooltipModule.forRoot()
   ],
-  providers: [WizardService],
-  exports: [WizardComponent,
-    BasicDetailFormComponent]
+  providers: [
+    BsModalRef,
+    BulkWizardService
+  ],
 })
-export class WizardModule { }
+export class WizardModuleModule { }

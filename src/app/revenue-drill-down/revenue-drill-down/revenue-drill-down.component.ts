@@ -25,15 +25,10 @@ export class RevenueDrillDownComponent implements OnInit {
   datatableFilterParams = {};
   revenueReconcilationToggle: boolean;
   revenueReconcilationEditToggle: boolean;
-  lineItemClickId: number;
-  goalClickId: number;
-  lineItemPaneToggle: boolean;
   editButtonToggle: boolean;
-  goalPaneToggle: boolean;
   leadDetailInfo: any;
   leadInfoAtGoalLevel: any;
   contextualPageName: string;
-  goalClickName: String;
   reconEditTab;
   reconTab;
   expandTableView = false;
@@ -72,13 +67,13 @@ export class RevenueDrillDownComponent implements OnInit {
   ]
   regularWidgetMappings = [
     {
-      label: 'Delivered',
+      label: 'Net Delivered',
       isMain: false,
       isBar: true,
       value: 'total_delivered_revenue'
     },
     {
-      label: 'Booked',
+      label: 'In-System Booked',
       isMain: false,
       isBar: false,
       value: 'total_booked_revenue'
@@ -109,67 +104,11 @@ export class RevenueDrillDownComponent implements OnInit {
 
   constructor(private preferences: PrefrencesService, private service: ApiService, 
     private dataShare: DataShareService, private router: Router, 
-    private breadcrumbService: BreadcrumbService, private mixpanelService: MixpanelService) {
-    this.dataShare.getLineItemPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.lineItemPaneToggle = result['isOpened'];
-        this.lineItemClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getRevenueReconcilationPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationToggle = result['isOpened'];
-        this.reconTab = result['tab'];
-        this.leadDetailInfo = { 'page': result['page'], 'id': result['id'], 'name': result['name'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-
-    this.dataShare.getRevenueReconcilationEditPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.revenueReconcilationEditToggle = result['isOpened'];
-        this.goalClickName = result['name'];
-        this.reconEditTab = result['tab'];
-        this.leadInfoAtGoalLevel = { 'name': result['name'], 'id': result['id'], 'leadName': result['leadName'], 'leadId': result['leadId'] };
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-          this.goalClickName = '';
-          this.reconEditTab = '';
-          this.leadInfoAtGoalLevel = {};
-        }
-      }
-      if (result['id']) {
-        this.goalClickId = result['id'].toString();
-      }
-    });
-  }
+    private breadcrumbService: BreadcrumbService, private mixpanelService: MixpanelService) { }
 
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'revenueDrillDown', 'title': this.title });
     this.breadcrumbService.addBreadcrumb({ type: this.title, label: this.title, url: this.router.url });
-    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
   }
 
   showProgrammaticTables(status) {
@@ -224,7 +163,7 @@ export class RevenueDrillDownComponent implements OnInit {
       this.widgetMappings = this.regularWidgetMappings;
       this.revenueReconciledHeader = {
         title: 'Revenue',
-        subtitle: 'Delivered'
+        subtitle: 'Net Delivered'
       }
       this.service.getdrillDownTotal(this.service.toQueryParams(params)).subscribe(res => {
         this.summaryData = res;
@@ -314,9 +253,5 @@ export class RevenueDrillDownComponent implements OnInit {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent() {
     this.mixpanelService.widgetUpdated('Revenue Drilldown', false, this.startTime, this.endTime);
-  }
-
-  ngOnDestroy() {
-    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
   }
 }

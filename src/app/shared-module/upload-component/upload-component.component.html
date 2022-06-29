@@ -31,14 +31,13 @@
                 <div *ngIf="file['title']" style="max-width: 135px;" class="d-color t-14 mb-2" appEllipses>{{ file.title }}</div>
                 <div *ngIf="!editMode" class="cg-color t-10">{{ file.size | fileSize }}</div>
                 <div *ngIf="editMode" class="cg-color t-10">{{ (file.documentSize || file.size) | fileSize }}</div>
-                <div *ngIf="editMode && form && form['controls'][i]" class="mt-3 t-10 cg-color">
+                <div *ngIf="editMode && form && form['controls'][i]" class="mt-2 align-items-start t-10 cg-color">
                     <span *ngIf="form['controls'][i]['valid']"><span class="ic-10 icon2-check mr-1 badge-complete"></span>Complete</span>
                     <span *ngIf="!form['controls'][i]['valid']"><span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
                 </div>
-
-                <div *ngIf="!editMode && copiedFiles && form && form['controls'][i]" class="mt-3 t-10 cg-color">
-                    <span *ngIf="form['controls'][i + copiedFiles.length]['valid']"><span class="ic-10 icon2-check mr-1 badge-complete"></span>Complete</span>
-                    <span *ngIf="!form['controls'][i + copiedFiles.length]['valid']"><span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
+                <div *ngIf="!editMode && copiedFiles && form && form['controls'][i]" class="mt-2 align-items-start t-10 cg-color">
+                    <span *ngIf="form['controls'][i + copiedFiles.length] && form['controls'][i + copiedFiles.length]['valid']"><span class="ic-10 icon2-check mr-1 badge-complete"></span>Complete</span>
+                    <span *ngIf="form['controls'][i + copiedFiles.length] && !form['controls'][i + copiedFiles.length]['valid']"><span class="ic-10 icon2-fail mr-1 badge-incomplete"></span>Details Incomplete</span>
                 </div>
             </div>
         </div>

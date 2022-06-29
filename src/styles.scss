@@ -1523,7 +1523,7 @@ a#all_table_next {
 
 				transform: translate(3px, 3.8076923077px) rotate(-45deg);
 				width: $md-checkmark-size;
-				height: $md-checkmark-size / 2;
+				height: calc($md-checkmark-size / 2);
 
 				border: $md-checkmark-width solid $md-checkmark-color;
 				border-top-style: none;
@@ -1582,7 +1582,7 @@ a#all_table_next {
 	&:hover {
 		text-decoration: underline !important;
 	}
-	& :disabled {
+	&:disabled {
 		opacity: 0.4;
 		cursor: not-allowed;
 	}
@@ -1914,9 +1914,10 @@ i.icon.negotiation {
 // 	left: 10px !important;
 // }
 
-// .bs-tooltip-bottom {
-// 	top: 10px !important;
-// }
+.bs-tooltip-bottom {
+	// top: 10px !important;
+	max-width: 50%;
+}
 
 // .bs-tooltip-left {
 // 	left: -10px !important;
@@ -2137,6 +2138,10 @@ i.icon.negotiation {
 	-moz-transition: 0.5s;
 	-o-transition:0.5s;
 	transition: 0.5s ; /* 0.5 second transition effect to slide in the sidenav */
+	
+	&.revenue-pane {
+		width: 576px;
+	}
 }
 
 .b-none {
@@ -2155,8 +2160,7 @@ i.icon.negotiation {
 .revenue-recon-side-pane-open {
 	width: 576px;
 	right : 0;
-	}	
-
+}
 
 label {
     font-size: 10px;
@@ -2168,13 +2172,32 @@ label {
 
 .form-control {
 	font-size: 12px;
-	color: #2f325a;
 	background-color: transparent;
-    border-radius: 6px;
-    border: solid 1px #838baa;
-	height: 40px;
+
+	&:not(.dark) {
+		color: $dark-gray;
+		border-radius: 6px;
+		border: solid 1px $light-gray;
+		height: 40px;
+	}
+
+	&.dark {
+		color: $slate-gray;
+		border: none;
+	}
 }
 
+.success-row {
+    border: 1px solid $success_color !important;
+}
+
+.rejected-row {
+    border: 1px solid $danger_color !important;
+}
+
+.pending-row {
+    border: 1px solid #228CFF !important;
+}
 
 .form-control::placeholder {
 	color: $slate-gray !important;
@@ -2495,6 +2518,18 @@ main::after {
 			fill: $barbie-pink;
 		}
 	}
+	.ct-chart-pie {
+		transform: scale(1.005,1.005);
+		.ct-series.purpley .ct-slice-pie {
+			fill: $purpley;
+		}
+		.ct-series.ash-gray .ct-slice-pie {
+			fill: $ash-gray;
+		}
+		.ct-series.barbie-pink .ct-slice-pie {
+			fill: $barbie-pink;
+		}
+	}
 	.bar-series-0 {
 		.ct-series-a .ct-bar {
 			stroke: $live-green;
@@ -2520,6 +2555,59 @@ main::after {
 		}
 		.ct-series-a .ct-bar-top {
 			fill: $light-gray;	
+		}
+	}
+}
+
+.stack-bar-chart-wrapper {
+	padding: 10px 15px;
+	display: block;
+	flex-grow: 1;
+    .ct-grid {
+		stroke-width: 1px;
+		stroke-linecap: round;
+		stroke: #444968;
+		stroke-dasharray: 1, 8;
+	}
+	.ct-grid.ct-horizontal {
+		opacity: 0.3;
+	}
+    .ct-label {
+		font-size: 10px;
+		font-weight: normal;
+		font-stretch: normal;
+		font-style: normal;
+		line-height: normal;
+		letter-spacing: normal;
+		color: #6c7499;
+	}
+	.ct-label.ct-vertical.ct-start {
+		width: 35px !important;
+	}
+	.ct-chart .ct-label.ct-horizontal {
+		text-anchor: middle;
+	}
+	.ct-chart-bar {
+		.ct-series-a .ct-bar {
+			stroke: var(--firstColor);
+			stroke-width: 22px;
+		}
+		.ct-series-a .ct-bar-top {
+			fill: var(--firstColor);
+		}
+		.ct-series-b .ct-bar {
+			stroke: var(--secondColor);
+			stroke-width: 22px;
+		}
+		.ct-series-b .ct-bar-top {
+			fill: var(--secondColor);
+		}
+		.ct-series-c .ct-bar {
+			stroke: $light-gray;
+			stroke-width: 22px;
+		}
+		.ct-series-c .ct-bar-top {
+			fill: $light-gray;
 		}
 	}
 }
@@ -2561,6 +2649,18 @@ main::after {
 			fill: $live-green;
 		}
 	}
+	.ct-chart-pie {
+		transform: scale(1.005,1.005);
+		.ct-series.failed .ct-slice-pie {
+			fill: $failed;
+		}
+		.ct-series.orange-peel .ct-slice-pie {
+			fill: $orange-peel;
+		}
+		.ct-series.live-green .ct-slice-pie {
+			fill: $live-green;
+		}
+	}
 }
 
 .top-horizontal-chart {
@@ -2582,6 +2682,7 @@ main::after {
 	height: 0;
 	font-size: 12px;
 	color: $white-color;
+	z-index: 1000 !important
 }
 
 .db-tooltip-text-class, .prog-db-tooltip-text-class {
@@ -2716,6 +2817,7 @@ main::after {
     background-color: black;
     opacity: 0.5;
     z-index: 2000;
+	transition: 0.5s ease-in-out;
 }
 
 .pane-container {
@@ -2748,9 +2850,35 @@ main::after {
 	}
 }
 
-ul.dropdown-menu > div:last-child {
-	max-height: 45vh;
-	overflow-y: auto;
+ul.dropdown-menu {
+	> div:last-child {
+		max-height: calc(50vh - 5.75rem);
+		overflow-y: auto;
+	}
+
+	.dropdown-item {
+		color: $dark-gray;
+		&:hover, &.open-nested {
+			background-color: $pale-white-background-color;
+		}
+		&.active {
+			color: $white-color;
+			&:hover {
+				color: $dark-gray;
+			}
+		}
+	}
+
+	&.nested-dropdown {
+		.dropdown-item:hover {
+			color: $white-color;
+			background-color: $nav_menu_item_hover;
+		}
+
+		+ .dropdown-item {
+			color: red;
+		}
+	}
 }
 
 /* Dropzone for changing image */
@@ -2763,14 +2891,14 @@ ul.dropdown-menu > div:last-child {
 	}
 }
 
-/* Dropzone for uploading docs */
 .upload-component-dropzone-wrapper {
 	margin: 24px;
 	background: #fafaff;
     border: 1px dashed #bcc0d2;
 	border-radius: 6px;
+
 	.ngx-file-drop__content {
-		height: 88px !important;
+		height: 250px !important;
 	}	
 }
 
@@ -3043,6 +3171,11 @@ td > .btn-default {
 	max-width: 720px !important;
 }
 
+.creatives-modal-width, .bulk-edit-modal-width {
+	width: 84%;
+	max-width: none;
+}
+
 .dashwrap {
     padding-right: 20px !important;
 }
@@ -3058,6 +3191,27 @@ td > .btn-default {
 	overflow-y: hidden;
 }
 
+.pane-tabs {
+    border-bottom: 1px solid #e2e4ec;
+
+    .active {
+        display: grid;
+        color: $primary-blue;
+        font-weight: 500;
+
+        &::after {
+            content: "";
+            position: relative;
+            left: -4%;
+            bottom: -7px;
+            height: 2px;
+            width: 110%;
+            border-radius: 1px;
+            background-color: $primary-blue;
+        }
+    }
+}
+
 .w-slider-dot {
     width: 25px;
     height: 25px;
@@ -3067,4 +3221,71 @@ td > .btn-default {
 		background-color: rgb(56, 181, 185);
 		color: white;
 	}
+}
+
+[hidden] {
+	display: none !important;
+}
+
+.component-disable {
+	pointer-events: none !important;
+	cursor:not-allowed !important;
+}
+
+.flex-basis-0 {
+    flex-basis: 0;
+}
+
+.oval, .squircle {
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+}
+
+.oval {
+    height: 8px;
+    border-radius: 50%;
+}
+
+.squircle {
+	height: 4px;
+    border-radius: 2px;
+}
+
+.overflow-x-auto {
+	overflow-x: auto;
+}
+
+.overflow-x-scroll {
+	overflow-x: scroll;
+}
+
+.overflow-x-hidden {
+	overflow-x: hidden;
+}
+
+.overflow-y-auto {
+	overflow-y: auto;
+}
+
+.overflow-y-scroll {
+	overflow-y: scroll;
+}
+
+.overflow-y-hidden {
+	overflow-y: hidden;
+}
+
+.vertical-line {
+	width: 1px;
+	height: 30px;
+}
+
+.op0 {
+	opacity: 0;
+}
+
+.field-disabled {
+	background-color: $graywhite-color;
+	pointer-events: none;
 }

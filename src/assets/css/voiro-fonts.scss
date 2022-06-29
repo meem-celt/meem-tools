@@ -1,6 +1,5 @@
 @import './voiro-color.scss';
 
-
 // Color attribute 
 .dark-gray, .d-color {
     color: $dark-gray;
@@ -49,11 +48,7 @@
     color: $ship-cove !important;
 }
 
-.slate-gray-color, .sg-color {
-    color: $slate-gray !important;
-}
-
-.shadow-blue-color {
+.shadow-blue-color, .sb-color {
     color: $shadow-blue-color !important;
 }
 
@@ -116,6 +111,18 @@
 .live-green-color, .lgr-color {
     color: $live-green !important;
 }
+
+.warning-color, .wn-color {
+    color: $warning_color !important;
+}
+
+.midnight-express-color, .me-color {
+    color: $midnight-express !important;
+}
+
+.option-white-color, .ow-color {
+    color: $option-white !important;
+}
  
 // background-color
 .background-dark-gray, .bd-color {
@@ -154,7 +161,7 @@
     background-color: $primary-blue !important;
 }
 
-.background-live-green {
+.background-live-green, .blgr-color {
     background-color: $live-green !important;
 }
 
@@ -180,6 +187,34 @@
 
 .background-valhalla-light , .vhl-color {
     background-color: $valhalla-light  !important;
+}
+
+.background-warning-color, .bwn-color {
+    background-color: $warning_color !important;
+}
+
+.background-midnight-express-color, .bme-color {
+    background-color: $midnight-express !important;
+}
+
+.background-dashboard-footer-color, .bdf-color {
+    background-color: $dashboard-footer-bg !important;
+}
+
+.background-dashboard-row-color, .bdr-color {
+    background-color: $dashboard-row-bg !important;
+}
+
+.background-dashboard-widget-color, .bdw-color {
+    background-color: $dashboard-widget-bg !important;
+}
+
+.background-option-white-color, .bow-color {
+    background-color: $option-white !important;
+}
+
+.background-transparent-color, .btr-color {
+    background-color: transparent !important;
 }
 
 .submit-button, .sb-button {
@@ -356,6 +391,15 @@
     letter-spacing: normal;
 }
 
+.text-42, .t-42 {
+    font-size: 42px;
+    font-weight: normal;
+    font-stretch: normal;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: normal;
+}
+
 .sub-text {
     font-size: 10px;
     font-weight: 500;
@@ -436,4 +480,8 @@
 
 .fw-400 {
     font-weight: 400 !important;
+}
+
+.fw-700 {
+    font-weight: 700 !important;
 }

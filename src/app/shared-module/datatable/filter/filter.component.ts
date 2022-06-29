@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener } from '@angular/core';
+import { Component, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
 import { FormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
@@ -36,12 +36,14 @@ export class FilterComponent implements OnChanges {
   constructor(private service: ApiService,
     private fieldCS: FieldControlService,
     private dataShare: DataShareService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef) {
 
     this.dataShare.getToggleIsDirectiveClose().subscribe((result) => {
       this.isCloseable = result;
     })
   }
+  
   ngOnChanges(changes: SimpleChanges) {
     this.form = this.fieldCS.toFormGroup([]);
     if (changes.tableId && changes.tableId.currentValue !== undefined) {
@@ -64,6 +66,7 @@ export class FilterComponent implements OnChanges {
       this.key_mapping[i] = this.fieldCS.toFormFieldObjectsSingle(this.datatable_filters[i].field_config);
       this.form = this.fieldCS.toExistingGroupSingle(this.form, this.key_mapping[i]);
     }
+    this.cdr.detectChanges();
   }
 
   datatable_filters_show_hide(event, datatable_filter, i) {
@@ -146,8 +149,13 @@ export class FilterComponent implements OnChanges {
       this.overallFilters[key] = value.map(el => el["name"]);
       this.filterList[datatable_filter.name] = value.map(el => el.name);
     } else if (Array.isArray(value)) {
-      this.filters[key] = value.map(el => el["id"]);
-      this.overallFilters[key] = value.map(el => el["id"]);
+      if(datatable_filter['field_config']['controlType'] === InputFieldConfig.valueRange) {
+        this.filters[key] = value.map(el => el);
+        this.overallFilters[key] = value.map(el => el);        
+      } else {
+        this.filters[key] = value.map(el => el["id"]);
+        this.overallFilters[key] = value.map(el => el["id"]);
+      }
       this.filterList[datatable_filter.name] = value.map(el => el.name);
     } else {
       this.filters[key] = value;

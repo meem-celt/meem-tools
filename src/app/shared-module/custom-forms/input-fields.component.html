@@ -1,33 +1,50 @@
-<div [formGroup]="form" *ngIf="fields">
-    <div [ngSwitch]="fields.controlType">
+<div *ngIf="fields && !isRemoved" [ngClass]="horizontalOrientation ? 'flex-row ml-1 mr-3 align-items-center' : 'w-100 form-group flex-column mt-1 mb-3 align-items-start'"
+    [formGroup]="form" [hidden]="isHidden" class="d-flex">
+    <div *ngIf="horizontalOrientation && darkTheme" class="bsg-color mr-3 vertical-line"></div>
+    <app-input-label *ngIf="!['toggle', 'uploadButton', 'imageUpload'].includes(fields.controlType)" [fields]="fields" 
+        [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"
+        [ngClass]="horizontalOrientation ? '' : 'w-100'"></app-input-label>
+    <div [ngSwitch]="fields.controlType" [ngClass]="horizontalOrientation ? '' : 'w-100'">
         <app-text-box *ngSwitchCase="'textbox'" [fields]="fields" [form]="form"></app-text-box>
+        <app-contact-field *ngSwitchCase="'contact'" [fields]="fields" [form]="form"></app-contact-field>
+        <app-discount-calculator *ngSwitchCase="'discountCalculator'" [fields]="fields" [form]="form"></app-discount-calculator>
+        <app-percentage-calculator *ngSwitchCase="'percentageCalculator'" [fields]="fields" [form]="form"></app-percentage-calculator>
+        <app-text-area *ngSwitchCase="'textArea'" [fields]="fields" [form]="form"></app-text-area>
+        <app-text-box-editor *ngSwitchCase="'textboxEditor'" [reset]="reset" [fields]="fields" [form]="form"></app-text-box-editor>
+        <app-radio *ngSwitchCase="'radio'" [fields]="fields" [form]="form"></app-radio>
+        <app-checkbox *ngSwitchCase="'checkbox'" [fields]="fields" [form]="form"></app-checkbox>
+        <app-boolean-checkbox *ngSwitchCase="'booleanCheckbox'" [fields]="fields" [form]="form"></app-boolean-checkbox>
+        <app-toggle-field *ngSwitchCase="'toggle'" [isTargeting]="isTargeting" [fields]="fields" [form]="form"></app-toggle-field>
+        <app-basic-dropdown *ngSwitchCase="'basicDropdown'" [fields]="fields" [form]="form"></app-basic-dropdown>
+        <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
+        <app-dashboard-dropdown *ngSwitchCase="'dashboardDropdown'" [fields]="fields" [form]="form"></app-dashboard-dropdown>
+        <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [darkTheme]="darkTheme" [fields]="fields" [form]="form"></app-typehead-dropdown>
+        <app-multi-select-typehead-drop-down *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form" (valueChange)='getExcludingParams($event)'></app-multi-select-typehead-drop-down>
+        <app-multi-select-checkbox *ngSwitchCase="'multiSelectCheckbox'" [fields]="fields" [form]="form"></app-multi-select-checkbox>
+        <app-multi-select-checkbox-options *ngSwitchCase="'multiSelectCheckboxOption'" [fields]="fields" [form]="form"></app-multi-select-checkbox-options>
         <app-multi-select-checkbox-dropdown *ngSwitchCase="'multiSelectCheckboxDropdown'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown>
+        <app-multi-select-checkbox-dropdown-small *ngSwitchCase="'multiSelectCheckboxDropdownSmall'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown-small>
         <app-multi-select-checkbox-dropdown-togglable *ngSwitchCase="'multiSelectCheckboxDropdownTogglable'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown-togglable>
-        <app-typehead-dropdown *ngSwitchCase="'typeheadDropdown'" [fields]="fields" [form]="form"></app-typehead-dropdown>
-        <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
-        <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
+        <app-dashboard-multi-select-dropdown *ngSwitchCase="'dashboardMultiSelectDropdown'" [fields]="fields" [form]="form"></app-dashboard-multi-select-dropdown>
         <app-single-date-picker *ngSwitchCase="'singleDatePicker'" [fields]="fields" [form]="form"></app-single-date-picker>
         <app-single-date-picker-with-timepicker *ngSwitchCase="'singleDatePickerWithTimePicker'" [fields]="fields" [form]="form"></app-single-date-picker-with-timepicker>
-        <app-progress-chips *ngSwitchCase="'progressChips'" [fields]="fields" [form]="form"></app-progress-chips>
-        <app-tags *ngSwitchCase="'tag'" [fields]="fields" [form]="form"></app-tags>
-        <app-multi-select-typehead-drop-down *ngSwitchCase="'multiSelectDropDown'" [fields]="fields" [form]="form"
-         (valueChange)='getExcludingParams($event)'></app-multi-select-typehead-drop-down>
-        <app-multi-select-checkbox *ngSwitchCase="'multiSelectCheckbox'" [fields]="fields" [form]="form"></app-multi-select-checkbox>
-        <app-value-range *ngSwitchCase="'valueRange'" [fields]="fields" [form]="form"></app-value-range>
-        <app-simple-dropdown *ngSwitchCase="'simpleDropDown'" [fields]="fields" [form]="form"></app-simple-dropdown>
-        <app-multi-select-checkbox-options *ngSwitchCase="'multiSelectCheckboxOption'" [fields]="fields" [form]="form"></app-multi-select-checkbox-options>
-        <app-multi-select-checkbox-dropdown-small *ngSwitchCase="'multiSelectCheckboxDropdownSmall'" [fields]="fields" [form]="form"></app-multi-select-checkbox-dropdown-small>
-        <app-combo-form-datepicker *ngSwitchCase="'comboFormDatepicker'" [fields]="fields" [form]="form"></app-combo-form-datepicker>
-        <app-radio *ngSwitchCase="'radio'" [fields]="fields" [form]="form"></app-radio>
-        <app-month-picker *ngSwitchCase="'monthPicker'" [fields]="fields" [form]="form"></app-month-picker>
-        <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form"></app-month-range-picker>
-        <app-basic-dropdown *ngSwitchCase="'basicDropdown'" [fields]="fields" [form]="form"></app-basic-dropdown>
-        <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form"></app-image-upload>
-        <app-toggle-field *ngSwitchCase="'toggle'" [fields]="fields" [form]="form"></app-toggle-field>
-        <app-discount-calculator *ngSwitchCase="'discountCalculator'" [fields]="fields" [form]="form"></app-discount-calculator>
-        <app-upload-button *ngSwitchCase="'uploadButton'" [fields]="fields" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup"></app-upload-button>
+        <app-date-range-picker *ngSwitchCase="'datepickerRange'" [fields]="fields" [form]="form"></app-date-range-picker>
         <app-date-range-picker-with-timepicker *ngSwitchCase="'datepickerRangeWithTimepicker'" [fields]="fields" [form]="form"></app-date-range-picker-with-timepicker>
-        <app-text-area *ngSwitchCase="'textArea'" [fields]="fields" [form]="form"></app-text-area>
-        <app-contact-field *ngSwitchCase="'contact'" [fields]="fields" [form]="form"></app-contact-field>
+        <app-month-picker *ngSwitchCase="'monthPicker'" [preselect]="preselect" [fields]="fields" [form]="form" [darkTheme]="darkTheme"></app-month-picker>
+        <app-month-range-picker *ngSwitchCase="'monthRangePicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-month-range-picker>
+        <app-year-range-picker *ngSwitchCase="'yearRangePicker'" [fields]="fields" [form]="form" [darkTheme]="darkTheme" [horizontalOrientation]="horizontalOrientation"></app-year-range-picker>
+        <app-combo-datepicker *ngSwitchCase="'comboDatepicker'" [fields]="fields" [form]="form"></app-combo-datepicker>
+        <app-combo-form-datepicker *ngSwitchCase="'comboFormDatepicker'" [fields]="fields" [form]="form"></app-combo-form-datepicker>
+        <app-value-range *ngSwitchCase="'valueRange'" [fields]="fields" [form]="form"></app-value-range>
+        <app-tags *ngSwitchCase="'tag'" [fields]="fields" [form]="form"></app-tags>
+        <app-progress-chips *ngSwitchCase="'progressChips'" [fields]="fields" [form]="form"></app-progress-chips>
+        <app-upload-button *ngSwitchCase="'uploadButton'" [fields]="fields" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup"></app-upload-button>
+        <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form"></app-image-upload>
+        <app-multi-input-fields *ngSwitchCase="'multiInputFields'" [fields]="fields" [form]="form" [formName]="formName"></app-multi-input-fields>
+        <ngx-otp-input *ngSwitchCase="'otp'" [fields]="fields" [form]="form"></ngx-otp-input>
+    </div>
+    <div *ngIf="!horizontalOrientation" class="d-flex flex-column justify-content-between w-100 mt-2">
+        <app-error-state [fields]="fields" [form]="form" [rowForm]="rowForm"></app-error-state>
+        <app-create-button-form-field [fields]="fields" [form]="form"></app-create-button-form-field>
     </div>
 </div>

@@ -1,0 +1,42 @@
+<app-skelton-loader *ngIf="!initialLoad" height="695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
+</app-skelton-loader>
+<form [formGroup]="form" class="rounded revenue h-100" *ngIf="initialLoad" [ngClass]="{'component-disable': isAutopopulatingDataInProcess || isSwitchingTabInProcess}">
+    <div class="pane-tabs d-flex flex-row px-3 pt-3 mx-0">
+        <div class="pb-2 mx-3 sbh-14 text-nowrap" *ngFor="let tab of wizardTabs; let i = index">
+            <span class="cursor" [ngClass]="activeTab === tab.name ? 'active': 'cove-gray-color'"
+                (click)="updateDataOnTabsSwitch(activeWizardTab,tab,i);">{{tab.displayName}}</span>
+        </div>
+    </div>
+    <app-skelton-loader *ngIf="!currentFormConfig" height="550" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
+    </app-skelton-loader>
+    <div *ngIf="activeWizardTab" class="wizard">
+        <div class="h-100 p-3" [ngSwitch]="activeWizardTab.controlType">
+            <div *ngSwitchCase="'basicDetailsComponent'" [ngClass]="{'component-disable': id && isDisableClickOnTargeting}">
+                <div class="t-12 fw-400 text-wrap warning font-italic mb-2 px-3 py-2 rounded" 
+                *ngIf="activeWizardTab && activeWizardTab['meta'] && activeWizardTab['meta']['warning'] && currentFormConfig">
+                    {{ activeWizardTab['meta']['warning'] }}
+                </div>
+                <app-common-form [formName]="activeWizardTab.formGroup" [form]="form" [submit]="submit"
+                    [externalData]="simulationDetailsData" (processedValues)="saveProcessedData($event)"
+                    (values)="submitForm($event)" (isFormValid)="checkIfFormValid($event)"
+                    (outputFormGroup)="outputFormListener($event)" (formConfig)="currentFormConfig = $event"
+                    [dataManagedExternal]="dataManagedExternal" [showLoader]="false"></app-common-form>
+            </div>
+            <app-simulation-targeting *ngSwitchCase="'targetingComponent'"
+                [targetingType]="targetingType" [tabMeta]="activeWizardTab['meta']"
+                [simulationTargetingData]="simulationTargetingData" [id]="id"></app-simulation-targeting>
+        </div>
+    </div>
+    <footer class="footer" [ngClass]="currentFormConfig && !id ? 'footer-top-border' : ''" *ngIf="activeWizardTab && activeWizardTab.controlType">
+        <div class="d-flex justify-content-end" style="bottom:0;right: 0;left: 0;">
+            <button type="button" 
+            [disabled]="!isFormValid || isCreateEditSimulation || checkIfTargetingValid() || checkIfDateRangeValid()" 
+            *ngIf="currentFormConfig && !id"
+            class="btn btn-primary btn-block btn-md sbh-14" (click)="onSubmit()">Create Simulation</button>
+                <!-- Simulation Hidden for Now -->
+            <!-- <button *ngIf="currentFormConfig && id" type="button" [disabled]="currentFormConfig && currentFormConfig.touched"
+                class="btn btn-primary btn-block btn-md sbh-14 mx-4 mb-3 px-2" (click)="onSubmit()">Update
+                Simulation</button> -->
+        </div>
+    </footer>
+</form>

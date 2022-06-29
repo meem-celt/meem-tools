@@ -1,68 +1,92 @@
 @import 'voiro-color';
 
-::ng-deep .wizard {
-    .modal-content {
-        width: 100% !important;
-        height: 100% !important;
-    }
-
-    .modal-body {
-        height: calc(100% - 140px);
-    }
-}
-
-.wizard-bg {
-    background-color: $wizard-background;
-}
-
-.footer {
-    height: 56px;
-    padding: 12px 24px;
-    border-top: 1px solid $section-border;
-    .wizard-btn {
-        min-width: 80px;
-        height: 32px;
-        font-size: 14px;
-        font-weight: 500;
-        border-radius: 6px;
-        border: 1px solid $primary-blue;
-        color: $primary-blue;
-        &:hover {
-            background-color: $primary-blue;
-            color: $white-color;
-            .btn-icon {
-                color: $white-color;
-            }
-        }
-    } 
-    .prev-btn {
-        padding: 0;
-        color: $cove-gray;
-        border: 1px solid $cove-gray;
-        &:hover {
-            background-color: $cove-gray;
-            color: $white-color;
-            .btn-icon {
-                color: $white-color;
-            }
-        }
-    }
-}
-  
 .wizard-modal {
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
     .header {
-        padding: 24px 10px 0px 24px;
-        .wizard-tab-wrapper {
-            margin: 0;
-            margin-top: 12px;
+        margin: 24px;
+        margin-bottom: 0;
+        .close {
+            position: relative;
+            bottom: 2px;
+            color: $gainsboro;
+            opacity: 1;
         }
     }
-  
     .modal-body {
-        margin: 16px 24px;
+        padding: 16px 24px;
+        background-color: #e9eaef;
+        height: calc(100vh - 136px);
+
+        > .row {
+            overflow-y: scroll;
+        }
     }
 }
 
-button:disabled, button[disabled]{
-    cursor:not-allowed !important;
+.wizard-form-pane {
+    .header {
+        height: 56px;
+        padding: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid $section-border;
+    }
+    .footer {
+        height: 56px;
+        padding: 12px 24px;
+        border-top: 1px solid $section-border;
+        .wizard-btn {
+            min-width: 80px;
+            height: 32px;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 6px;
+            border: 1px solid $primary-blue;
+            color: $primary-blue;
+            &:hover {
+                background-color: $primary-blue;
+                color: $white-color;
+                .btn-icon {
+                    color: $white-color;
+                }
+            }
+        }
+        .prev-btn {
+            padding: 0;
+            width: 100px;
+            color: $cove-gray;
+            border: 1px solid $cove-gray;
+            &:hover {
+                background-color: $cove-gray;
+                color: $white-color;
+                .btn-icon {
+                    color: $white-color;
+                }
+            }
+        }
+    }
+}
+
+.wizard-summary-pane {
+    background-color: $wizard-summary-pane-bg-color;
+    .header {
+        height: 56px;
+        padding: 24px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #4a5070;
+    }
+    .footer {
+        height: 56px;
+        padding: 12px 24px;
+        align-self: flex-end;
+        border-top: 1px solid #4a5070;
+    }
+}
+
+.transform-icon::before {
+    content: "";
+    display: inline-block;
+    transform: rotate(180deg);       
 }

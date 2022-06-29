@@ -35,6 +35,23 @@ export class Utility {
     }
   }
 
+  static getUrlasciiEnoded(url: string) {
+    return decodeURI(url.replace(/\(/g, "%5C%28").replace(/\)/g, "%5C%29").replace(/\%5B/g, "%5C%5B").replace(/\%5D/g, "%5C%5D").replace(/\%7B/g, "%5C%7B").replace(/\%7D/g, "%5C%7D").replace(/\./g, "%5C%2E"));
+  }
+
+  static convertStrToHexColorCode(str: string) {
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = str.charCodeAt(i) + ((hash << 5) - hash);
+    }
+    let colour = '#';
+    for (let i = 0; i < 3; i++) {
+      var value = (hash >> (i * 8)) & 0xFF;
+      colour += ('00' + value.toString(16)).substr(-2);
+    }
+    return colour;
+  }
+
   static calculateMetadataTableWidth(count) {
     let width = 'pl-0 ';
     if (count >= 12 && count <= 14) {
@@ -138,6 +155,23 @@ export class Utility {
     }
   }
 
+  static yearFormatting(date: any) {
+    if (date) {
+      let dates = [];
+      date = date.split(',');
+      if (date.length == 2 || date.length == 1) {
+        date.forEach(date => {
+          if (new Date(date)) {
+            dates.push(format(new Date(date), "yyyy"));
+          }
+        });
+        return dates.join(" - ")
+      } else {
+        return null;
+      }
+    }
+  }
+
 
   static dateFormattingToDjangoStyle(date) {
     return new Date(date).toISOString().split('T')[0];
@@ -158,7 +192,7 @@ export class Utility {
       Object.keys(keysConfig).forEach(key => {
         if (key.includes("__")) {
           newData[keysConfig[key]] = this.byString(data, key.replace('__', '.'));
-        } else if (data.hasOwnProperty(key) && data[key] && keysConfig[key]) {
+        } else if (data && data.hasOwnProperty(key) && keysConfig[key]) {
           newData[keysConfig[key]] = data[key];
         }
       });
@@ -235,8 +269,27 @@ export class Utility {
     return (x && y && typeof x === 'object' && typeof y === 'object') ?
       (Object.keys(x).length === Object.keys(y).length) &&
         Object.keys(x).reduce(function(isEqual, key) {
-          return isEqual && this.deepEqual(x[key], y[key]);
+          return isEqual && Utility.deepEqual(x[key], y[key]);
         }, true) : (x === y);
   }
 
+  
+  static listFilterUsingParams(list, params) {
+    return list.filter(function(item) {
+      for (var key in params) {
+          if (item[key] === undefined ||  item[key]['id'] != params[key])
+              return false;
+      }
+      return true;
+  });
+  }
+
+  static getIdFromObject(value) {
+    if (Number.isInteger(value)) {
+      return value;
+    } else if (value && value.hasOwnProperty("id")) {
+      return value["id"]
+    }
+    return null;
+  }
 }

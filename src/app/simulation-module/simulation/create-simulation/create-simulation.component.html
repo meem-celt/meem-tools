@@ -1,0 +1,37 @@
+<div class="container-fluid row col mx-0 p-0">
+    <div class="w-100 main">
+        <div class="row mx-0 col-12 p-0">
+            <div #basicFormRef setRelativeHeight class="col-3 px-0 simulation-form" [style.display]="expandTable ? 'none' : 'block'">
+                <app-basic-simulation [buttonConfig]="buttonConfig" style="display:block;background-color: white;"
+                    (getActiveFormTab)="getActiveFormTab($event)" [simulationTargetingData]="simulationTargetingData"
+                    [simulationTargetingWizardProcessed]="simulationTargetingWizardProcessed"
+                    [simulationDetailsData]="simulationDetailsData" (targetingInfo)="getTargetingInfo($event)"
+                    (submitTargeting)="isTargetingDataSubmit($event)" [id]="id" class="px-0 rounded h-100"
+                    [style.left.px]="setWidthTargetingForm()" [isDisableClickOnTargeting]="isDisableClickOnTargeting"
+                    (enableClickOnTargeting)="isDisableClickOnTargeting=$event" [isOverallTargetingValid]="isOverallTargetingValid">
+                </app-basic-simulation>
+            </div>
+            <app-simulation-targeting-form *ngIf="isTargetingComponent"
+                [tabMeta]="activeWizardTab && activeWizardTab['meta']" [targetingData]="simulationTargetingData"
+                [isSimulationTargeting]="true" (targetingDataChange)="submitForm($event)"
+                (valueUpdated)="getUpdatedTargetingData($event)" class="col-8 targeting mx-0 px-0"
+                [style.display]="expandTable ? 'none' : 'block'" [submit]="isTargetingSubmit"
+                [style.left.px]="basicFormWidth" [style.height.px]="basicFormHeight"
+                [isDisableClickOnTargeting]="isDisableClickOnTargeting"
+                (isTargetingDisplayDataHidden)="checkIfTargetingHidden($event)" [ngClass]="{'hide-targeting d-none': isTargetingHidden}"
+                (isOverallTargetingValid)="onTargetingLoad($event)">
+            </app-simulation-targeting-form>
+            <div class="pr-0 col-9 simulation-tab" appBottomHalf [ngClass]="expandTable ? 'col-12' : 'col-9'" *ngIf="page" id="revenue-drilldown">
+                <div class="d-flex col flex-column pr-0" >
+                    <div id="tabs" class="mx-0 p-0 mt-4 h-100" appBottomHalf>
+                        <app-tabs [pageName]="page" [limit]="10" [simulationData]="simulationDetailsData"
+                        [minHeight]="'550px'" (expandTable)="toggleView($event)">
+                        </app-tabs>
+                    </div>
+                </div>
+            </div>
+            <button (click)="discardSimulationCreate()"
+                class="position-absolute right-0 btn btn-lg sbh-14 pb-color discard-button"> {{ id ? 'Back to Simulation tab' : 'Cancel' }} </button>
+        </div>
+    </div>
+</div>

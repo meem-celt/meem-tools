@@ -3,10 +3,9 @@ import { FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
-import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { FieldControlService } from '../_service/field-control.service';
 
 @Component({
   selector: 'app-text-box',
@@ -16,32 +15,44 @@ import { FieldControlService } from '../_service/field-control.service';
 export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
-  isValueExist = false;
   params = {};
   changeListnerSubscriberForText: Subscription;
-
-  constructor(private cdr: ChangeDetectorRef, private service: ApiService, private fieldCS: FieldControlService,
-    private route: Router,private utilsService: UtilsService) { }
+  decimalPlaces = 2;
+  numberPattern = "/\d+/g";
+  disabled = false;
+  constructor(private cdr: ChangeDetectorRef, private service: ApiService,
+    private dataShare: DataShareService,
+    private route: Router, private utilsService: UtilsService) {
+    }
 
   ngAfterViewInit() {
-    if (this.fields.metaData && this.fields.metaData.disableByDefault) {
-      const formArrayName = this.fields.key;
-      this.form.controls[formArrayName].disable();
-      if (this.fields.metaData.defaultValue) {
-        this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
-      }
+    if ((this.fields.metaData && this.fields.metaData.disableByDefault) || this.fields.disabled) {
+      this.disabled = true;
+    }
+    if (this.fields.metaData.defaultValue) {
+      this.form.controls[this.fields.key].setValue(this.fields.metaData.defaultValue);
     }
     if (this.fields.metaData && this.fields.metaData.type) {
       this.fields.type = this.fields.metaData.type;
     }
-
+    if (this.fields.metaData && this.fields.metaData.filePreview) {
+      this.dataShare.getUploadDocsInfo().subscribe(result => {
+        if (result.hasOwnProperty('value')) {
+          this.form.controls[this.fields.key].markAsTouched();
+          this.form.controls[this.fields.key].setValue(result['value'].length > 0 ? result['value'][0].name : '');
+          this.cdr.detectChanges();
+        }
+      })
+    }
     if (this.form.controls[this.fields.key].value) {
       if (typeof (this.form.controls[this.fields.key].value) === 'number') {
+        if (this.fields.metaData && this.fields.metaData.decimalPlaces) {
+          this.decimalPlaces = this.fields.metaData.decimalPlaces;
+        }
         //checking if value has decimal value or not
-        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(2);
+        const value = this.form.controls[this.fields.key].value % 1 === 0 ? this.form.controls[this.fields.key].value : (this.form.controls[this.fields.key].value).toFixed(this.decimalPlaces);
         this.form.controls[this.fields.key].setValue(value);
       }
-
     }
 
     //set email validator
@@ -55,34 +66,32 @@ export class TextBoxComponent implements AfterViewInit {
       if (res) {
         this.checkIfAlreadyExist(res);
         this.checkToSumUpValuesInOtherField(res);
+        this.checkForParentAndSetErrors(res);
+      }else{
+        this.fields.required ? this.form.controls[this.fields.key].setErrors({'required': true}) : true;
       }
     });
     this.addFilterParams();
-    this.changeLabelBasedOnLeadCurrency();
-    if (this.form && this.form['isEditForm']) { this.checkIfAlreadyExist();}
+    if (this.form && this.form['isEditForm']) {
+      this.checkIfAlreadyExist();
+    } else if (this.form && this.form['isDuplicateEntity']) {
+      this.checkIfAlreadyExist(this.fields.value);
+    }
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
     this.checkIfAlreadyExistWithinParentEntiy();
+    this.setDisableBasedOnOtherFields();
     this.cdr.detectChanges();
     this.disableOnUpdate();
   }
 
   disableOnUpdate() {
-    if(this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
+    if (this.form['isEditForm'] && this.fields.isDisabledOnUpdate) {
       this.form.controls[this.fields.key].disable();
     }
   }
 
   onInput(event) {
-    if (this.fields.metaData && this.fields.metaData.type) {
-      switch (this.fields.metaData.type) {
-        case 'number':
-          this.form.controls[this.fields.key].setValue(Number(event.target.value));
-          break;
-      }
-    } else {
-      this.form.controls[this.fields.key].setValue(event.target.value);
-    }
     this.form.controls[this.fields.key].markAsTouched();
   }
 
@@ -121,15 +130,20 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
+  enableFormOnNameMatch() {
+    this.form.setErrors(null);
+    this.form.controls[this.fields.key].setErrors(null);
+  }
+
   checkIfAlreadyExist(value?) {
     if (this.form && this.form['isEditForm']) {
       // check if form is opened in edit state
-      this.fields.metaData['editValue'] = this.fields.value;
+      if (this.fields.metaData && this.fields.metaData.hasOwnProperty('checkForExistingValue') && this.fields.metaData['checkForExistingValue']) {
+        this.fields.metaData['editValue'] = this.fields.value;
+      }
       if (this.fields.metaData && this.fields.metaData.editValue) {
-        if (this.fields.metaData.editValue && value === this.fields.metaData.editValue) {
-          this.isValueExist = false;
-          this.form.setErrors(null);
-          this.form.controls[this.fields.key].setErrors(null);
+        if (this.fields.metaData.editValue && value && value.toString().toLowerCase() === this.fields.metaData.editValue.toString().toLowerCase()) {
+          this.enableFormOnNameMatch();
         } else {
           this.checkForValueAndSetErrors(value);
         }
@@ -141,10 +155,9 @@ export class TextBoxComponent implements AfterViewInit {
             this.service.getAssociationsCount(this.fields.metaData['name'], this.params).subscribe(res => {
               if (res > 0) {
                 this.fields.metaData['editValue'] = this.fields.value;
-                this.isValueExist = false;
-                if (this.form.errors && this.form.errors['incorrect'] === true) {
-                  this.form.setErrors(null);
-                  this.form.controls[this.fields.key].setErrors(null);
+                if (this.form.errors && this.form.errors['customError'] === this.fields.metaData.error) {
+                  this.enableFormOnNameMatch();
+                  this.cdr.detectChanges();
                 }
               }
             });
@@ -157,21 +170,29 @@ export class TextBoxComponent implements AfterViewInit {
     }
   }
 
-  disableFormOnNameMatch() {
-    this.isValueExist = true;
-    this.form.setErrors({ 'incorrect': true });
-    this.form.controls[this.fields.key].setErrors({ 'incorrect': true });
-  }
-
-  enableFormOnNameMatch() {
-    this.isValueExist = false;
-    this.form.setErrors(null);
-    this.form.controls[this.fields.key].setErrors(null);
+  checkForParentAndSetErrors(value) {
+    if (value) {
+      if (this.fields.metaData['checkForParentAndSetErrors']) {
+        let parentValue = this.form.get([this.fields.metaData['checkForParentAndSetErrors']['lookUp']['lookUpKey']]).value;
+        if (parentValue) {
+          let opt = this.fields.metaData['checkForParentAndSetErrors']['errors'].find(item => item.key === (parentValue['name'] ? parentValue['name'] : parentValue));
+          if (value < opt['min'] || value > opt['max']) {
+            this.form.controls[this.fields.key].setErrors({ 'customError': opt['error'] });
+          } else {
+            this.enableFormOnNameMatch();
+          }
+        }
+      }
+    }
   }
 
   checkForValueAndSetErrors(value) {
-    if (value !== undefined && value !== null && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
-      let url = this.fields.url + value;
+    if (value && this.fields.metaData && this.fields.metaData['checkForExistingValue']) {
+      let url = this.fields.url + encodeURIComponent(value);
+
+      if (this.fields.metaData.hasOwnProperty("iexactLookUpField") && this.fields.metaData.hasOwnProperty("iexactLookUpKey")) {
+        url += '&' + this.fields.metaData['iexactLookUpKey'] + '=' + this.form.controls[this.fields.metaData['iexactLookUpField']].value;
+      }
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]['value']) {
           if (this.fields.metaData['customParentField']) {
@@ -190,21 +211,23 @@ export class TextBoxComponent implements AfterViewInit {
       if (this.fields.metaData.hasOwnProperty("filtersParams")) {
         url += '&' + this.service.toQueryParams(this.params);
       }
+      this.form.setErrors({ 'incorrect': true });
       this.service.getBaseURL(url).subscribe(result => {
         if ((result && typeof (result) === 'boolean') || (result && typeof (result) === 'object' && result.results && result.results.length > 0)) {
-          this.disableFormOnNameMatch();
+          this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
         } else {
           this.enableFormOnNameMatch();
         }
+        this.cdr.detectChanges();
       }, (error) => {
-        this.disableFormOnNameMatch();
+        this.form.controls[this.fields.key].setErrors({ 'customError': this.fields.metaData.error });
       });
     }
   }
 
   checkToSumUpValuesInOtherField(res) {
     if (this.fields.metaData['checkForSum']) {
-      if (this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']) {
+      if (this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey'] && !isNaN(res)) {
         if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']]) {
           let value = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value;
           this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].setValue(0);
@@ -213,7 +236,7 @@ export class TextBoxComponent implements AfterViewInit {
               let sum = 0;
               this.fields.metaData['lookUp']['otherLookUpKeys'].forEach(el => {
                 if (this.form.controls[el] && this.form.controls[el].value) {
-                  if (typeof (this.form.controls[el].value) === 'number') {
+                  if (!isNaN(this.form.controls[el].value)) {
                     sum = sum + Number(this.form.controls[el].value);
                   }
                 }
@@ -226,17 +249,6 @@ export class TextBoxComponent implements AfterViewInit {
           }
         }
       }
-    }
-  }
-
-  changeLabelBasedOnLeadCurrency() {
-    const lead = Utility.getLeadFromMetaFieldForCurrencyExchange(this.fields, this.form);
-    if (lead) {
-      this.service.getLead(lead.toString(), { 'fields': 'display_currency_exchange' }).subscribe(result => {
-        if (result && result.hasOwnProperty('display_currency_exchange') && result['display_currency_exchange']) {
-          this.fields.label += " (".concat(result['display_currency_exchange']['shortForm'].toString(), ")");
-        }
-      });
     }
   }
 
@@ -260,6 +272,7 @@ export class TextBoxComponent implements AfterViewInit {
               this.form.controls[this.fields.key].setValue(data.results[0].name);
               this.checkIfAlreadyExist(data.results[0].name);
               this.fields.disabled = true;
+              this.cdr.detectChanges();
             }
           }
         });
@@ -286,6 +299,7 @@ export class TextBoxComponent implements AfterViewInit {
             .subscribe(async (change) => {
               if (change) {
                 let isChangeDataValid = true;
+                const isDisableAutopopulateOnEdit = this.fields.metaData['setValueBasedOnKeysValue']['isDisableAutopopulateOnEdit'];
                 change.some(el => { if (!el) { isChangeDataValid = false; return isChangeDataValid } });
                 if (this.fields.metaData['setValueBasedOnKeysValue']['setRoRevenueValue']) {
                   const value = await this.utilsService.getRORevenueValue(isChangeDataValid, lookUpKeys, this.form, this.fields);
@@ -293,9 +307,62 @@ export class TextBoxComponent implements AfterViewInit {
                     this.form.controls[this.fields.key].setValue(value);
                   }
                 }
+                if (this.form['isEditForm'] && isDisableAutopopulateOnEdit) {
+                  return;
+                }
+                if (this.fields.metaData['setValueBasedOnKeysValue']['setValueUsingUrl']) {
+                  const url = this.fields.metaData['setValueBasedOnKeysValue']['url'];
+                  const id = change && change[0] && change[0].hasOwnProperty("id") ? change[0]['id'] : '';
+                  if (url && id) {
+                    this.service.getBaseURL(url + id).subscribe(res => {
+                      if (res && res.results) {
+                        const data = res.results;
+                        let autoPopulateValue;
+                        if (this.fields.metaData['setValueBasedOnKeysValue']['setTextValue']) {
+                          autoPopulateValue = res.results[0] && res.results[0].hasOwnProperty(this.fields.key) ? res.results[0][this.fields.key] : '';
+                        } else {
+                          if (data.hasOwnProperty('name')) {
+                            autoPopulateValue = data.results[0].name;
+                          }
+                        }
+                        this.form.controls[this.fields.key].setValue(autoPopulateValue);
+                        if (this.fields.metaData['setValueBasedOnKeysValue']['disable']) {
+                          this.form.controls[this.fields.key].disable();
+                        }
+                        this.cdr.detectChanges();
+                      }
+                    });
+                  } else {
+                    this.form.controls[this.fields.key].setValue(null);
+                    this.form.controls[this.fields.key].disable();
+                  }
+                }
               }
             });
         }
+      }
+    }
+  }
+
+  setDisableBasedOnOtherFields() {
+    if(this.fields && this.fields.metaData && this.fields.metaData['disableBasedOnOtherFieldValues']) {
+      const lookUpKey = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
+      const lookUpValue = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
+      if(this.form && this.form.controls && this.form.controls.hasOwnProperty(lookUpKey)) {
+        this.form.controls[lookUpKey].valueChanges.subscribe((value) => { 
+              if(value && value.hasOwnProperty('name') && value['name'] === lookUpValue) {
+                this.form.controls[this.fields.key].reset();
+                if(this.fields.metaData['disableBasedOnOtherFieldValues']['value']) {
+                  const value = this.fields.metaData['disableBasedOnOtherFieldValues']['value'];
+                  this.form.controls[this.fields.key].setValue(value);
+                }
+                if(this.fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
+                  this.form.controls[this.fields.key].disable();
+                } 
+              } else {
+                this.form.controls[this.fields.key].enable();
+              }
+        });
       }
     }
   }

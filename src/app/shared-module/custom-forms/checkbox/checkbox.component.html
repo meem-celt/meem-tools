@@ -1,0 +1,10 @@
+<div [formGroup]="form">
+    <div class="md-checkbox my-3 d-flex flex-row justify-content-start" *ngFor="let option of options">
+        <input class="cursor" type="checkbox" id="item{{option.id}}" (change)="setValue(option)"
+        [checked]="this.selectedOptions.includes(option.name)">
+        <label class="align-items-center d-flex cursor t-12 dropdown-options text-nowrap pl-4 pt-1"
+            for="item{{option.id}}">
+            {{option.label}}
+        </label>
+    </div>
+</div>

@@ -1,9 +1,9 @@
 import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
 import { DataShareService } from '../_services/dataShare.service';
+import { UtilsService } from '../_services/utils.service';
 import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
 import { NotificationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
-import { SnackbarService } from '../snackbar/service/snackbar.service';
 import { Title } from '@angular/platform-browser';
 
 @Component({
@@ -16,7 +16,6 @@ export class TopHeaderComponent implements OnInit {
   date = new Date();
   dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
   addToggle = false;
-  editPencil = false;
   title: string;
   @ViewChild('titleRef', { static: false }) titleRef: ElementRef;
   tooltip: HTMLElement;
@@ -26,14 +25,15 @@ export class TopHeaderComponent implements OnInit {
   reportRead = true;
   icon;
   titleSubscription: any;
+  permission: string;
 
   constructor(private dataShare: DataShareService,
+    private utilService: UtilsService,
     private router: Router,
     private renderer: Renderer2,
     private notificationShare: NotificationShare,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
-    private snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private titleService: Title) {
       router.events.forEach((event) => {
@@ -46,12 +46,12 @@ export class TopHeaderComponent implements OnInit {
     }
 
   ngOnInit() {
-    this.dataShare.getToggleEditPencilTopHeaderState().subscribe(result => {
-      this.editPencil = result;
-    });
     if (this.titleSubscription) {
       this.titleSubscription.unsubscribe();
     }
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
+    });
     this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
       if(result['title']) {
         this.titleService.setTitle(result['title']);
@@ -89,9 +89,9 @@ export class TopHeaderComponent implements OnInit {
   @HostListener("window:scroll", [])
   onWindowScroll() {
     this.sticky = window.pageYOffset >= 20;
-    this.dataShare.toggleSticky(this.sticky);
     if (this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.hide(); }
   }
+
   @HostListener('mouseenter') onMouseEnter() {
     if (!this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.show(); }
   }
@@ -195,41 +195,43 @@ export class TopHeaderComponent implements OnInit {
         'fields': 'id,name,alias,start_date,end_date,report_file,author'
       };
       this.api.getReportsJob(data['report_id'], report).subscribe(result => {
-        let html;
+        let html: string;
         if (result['author'].toLowerCase() == 'you') {
           html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">Report ready for download</span><span class="t-14 l-color ml-3">' + result['alias'] + '</span>';
         } else {
           html = '<span class="icon2-download w-color rounded-circle background-live-green p-2 mr-3"></span><span class="ml-2 d-color sbh-14">' + result['author'] + 'has shared a report with you.</span><span class="t-14 l-color ml-3"></span>';
         }
-        this.dataShare.setSnackbarShow({
-          msg: 'Report ready for download',
+        let extraOptions = {
           html: html,
           action: [
             {
-              text: "Close"
+              text: "Close",
+              onClick: (snack: any) => {
+                this.utilService.clearToast(snack.id);
+              }
             },
             {
-            text: 'Download',
-            color: '#228cff',
-            onClick: (snack)=> {
-              let a = document.createElement("a");
-              document.body.appendChild(a);
-              a.href = result['report_file'];
-              a.click();
-              document.body.removeChild(a);
-              this.isNotificationRead();
-              this.snackbarService.remove(snack.id);
+              text: 'Download',
+              color: '#228cff',
+              onClick: (snack: any) => {
+                let a = document.createElement("a");
+                document.body.appendChild(a);
+                a.href = result['report_file'];
+                a.click();
+                document.body.removeChild(a);
+                this.isNotificationRead();
+                this.utilService.clearToast(snack.id);
+              }
             }
-          }],
-          timeout: 5000
-        });
+          ]
+        };
+        this.utilService.setToast('Report ready for download', 'success', extraOptions);
       });
     }
   }
 
   openReportPane() {
-    document.querySelector("body").style.overflow = "hidden";
-    this.reportPane = !this.reportPane;
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report' });
   }
 
   ngOnDestroy() {

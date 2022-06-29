@@ -1,463 +1,451 @@
-import { Component, HostListener, Input, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, Input, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { WizardService } from '../_service/wizard.service';
+import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
+import { debounceTime, startWith } from 'rxjs/operators';
+import { combineLatest, Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
-  selector: 'wizard',
+  selector: 'app-wizard',
   templateUrl: './wizard.component.html',
   styleUrls: ['./wizard.component.scss'],
-  host: {
-    class: 'h-100'
-  }
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class WizardComponent implements OnInit {
   @Input() name: string;
-  @Input() id;
-  @Input() isConfigDisabled:Boolean;
-  @Input() errorMessage;
-
-  wizardTitle: string;
-  wizardTabs: any;
-  initialValue: any;
-  wizardRedirectionURL: string;
-  displayData: any;
-  activeWizardTab: any;
-  server: string = '';
-  activeTabIndex: number = 0;
-  jump: number = 0;
-  caption: string = "Enter Details";
+  @Input() id: string;
+  @Input() duplicateData: boolean;
+  @Input() isConfigDisabled: boolean;
+  @Input() errorMessage: string;
+  dataObj = {};
+  caption = '';
+  captionIcon: string;
+  wizardTabs = [];
+  wizardTitle: string
+  activeTab: any;
+  activeTabIndex = 0;
+  changeTabIndex = 0;
   submit = 0;
-  title = "";
-  isFormValid = false;
+  submitWithoutErrorField = 0;
+  update = 0;
+  sessionStorageUpdate = 0;
+  tabConfig: any;
+  loaded = false;
+  isProcessing = false;
+  targetingCount = 0;
+  targetingData: any;
+  metaData: any;
+  metaDataConfig: any = {
+    mode: 'dark'
+  };
+  showSummary: boolean;
+  summaryIcon: string
+  showTargeting: boolean;
+  preset: string;
+  headerKey: string;
+  header: string;
+  component: string;
+  loaderPosition: number;
+  validations: Array<boolean>;
+  createAnother = false;
+  changeListenerSubscriber: Subscription;
+  firstTimeRevenueChangeListener = true;
+  initialValue: any;
   populated = false;
-  wizardData: any;
-  dataTableHeight: string;
+  dynamicError: Boolean = false;
+  modalSubscription: Subscription;
+  wizardRedirectionURL: string;
   targetingType: string;
-  isFormSubmitted = false;
-  tabChangeFlag  = true;
-  changeTabFlag = 0;
-  sessionStorageUpdate = false;
-  modalSubscription;
+  disableButton = false;
+  reset = 0;
+  
+  // Mixpanel
+  activityStartTime = 0;
 
-  constructor(private modalService: BsModalService,
-    private router: Router,
+  constructor(
+    private modalService: BsModalService,
     private service: ApiService,
-    private utilService: UtilsService,
-    private dataShare: DataShareService) {
-      this.dataShare.setLoaderState({ loading: true });
-      this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
-        if (result['isOpened']) {
-          this.dataShare.showDialogBox({
-            icon: "icon2-warning",
-            title: "Populate from Line Item",
-            message: "Would you like to populate the associated Line Item Metadata and Targeting?",
-            actions: [
-              {
-                text: "Cancel",
-                class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-                onClick: () => {}
-              }, {
-                text: "Populate",
-                class: "btn btn-primary sbh-14 btn-lg",
-                onClick: () => {
-                  this.populateFromMetadataHandler({ 'id': result['id'], 'key': result['key'] });
-                }
-              }
-            ]
-          });
-        }
-      },(error)=>{
-        this.utilService.setErrors(error);
-      });
-  }
+    private dataShare: DataShareService,
+    private mixpanelService: MixpanelService,
+    private wizardService: WizardService,
+    private cdr: ChangeDetectorRef,
+    private metaDataService: MetaDataAutoPopulateService,
+    private utilsService: UtilsService
+  ) { }
 
   ngOnInit(): void {
+    this.modalSubscription = this.dataShare.getPopulateMetadataModal().subscribe(result => {
+      if (result['isMetaDataSet']) {
+        this.dataShare.closeDialogBox();
+        this.populateFromMetadataHandler(result['value']);
+      }
+    });
+    document.querySelector("body").style.overflow = "hidden";
     this.getTabs(this.name);
-    this.dataTableHeight = document.documentElement.style.getPropertyValue('--height');
+    this.activityStartTime = new Date().getTime();
+    this.dataShare.getPermission().subscribe(permission => {
+      if (permission == 'view') {
+        this.isConfigDisabled = this.dynamicError = true;
+        this.errorMessage = "you don't have permission to edit this";
+      }
+    });
   }
 
-  openModal() {
+  getCaptionDetails() {
+    this.captionIcon = this.tabConfig.meta.caption.icon;
+    let url = this.tabConfig.meta.caption.url;
+    this.service.getBaseURL(url + this.id).subscribe(results => {
+      if (results?.results?.length) {
+        let result = results.results[0];
+        this.tabConfig.meta.caption.keys.forEach((key: string) => {
+          let value = this.utilsService.getValueFromInfiniteDepth(key, result);
+          if (value) {
+            this.caption += ` | ${this.utilsService.getValueFromInfiniteDepth(key, result)}`;
+          }
+        });
+      }
+    });
+  }
+
+  getTabs(pageName: string) {
+    this.service.getTabConfiguration(pageName).subscribe((result) => {
+      if (Array.isArray(result) && result.length > 0) {
+        this.tabConfig = result[0];
+        this.wizardTabs = result[0].tab;
+        this.wizardTitle = result[0]['title'];
+        this.activeTab = this.wizardTabs[this.activeTabIndex];
+        this.wizardRedirectionURL = result[0].redirectionURL;
+        this.targetingType = result[0]?.meta?.type ? result[0]['meta']['type'] : '';
+        this.setWizardData();
+      }
+    });
+  }
+
+  setWizardData() {
+    if (this.tabConfig?.meta) {
+      if (this.tabConfig.meta?.summary) {
+        this.showSummary = true;
+        if (this.tabConfig.meta.summary?.targeting) {
+          this.showTargeting = true;
+        }
+        if (this.tabConfig.meta.summary?.icon) {
+          this.summaryIcon = this.tabConfig.meta.summary.icon;
+        }
+        if (this.tabConfig.meta.summary?.header) {
+          this.headerKey = this.tabConfig.meta.summary.header;
+        }
+        if (this.tabConfig.meta.summary?.component) {
+          this.component = this.tabConfig.meta.summary.component;
+        }
+      }
+      if (this.tabConfig.meta?.preset) {
+        this.preset = this.tabConfig.meta.preset;
+      }
+    }
+    this.loaderPosition = this.showSummary ? 40 : 50;
+    if (this.id) {
+      let url = `${this.tabConfig['url']}${this.id}/?show_all_fields=true&depth=1`;
+      if (this.tabConfig['meta'] && this.tabConfig['meta']['customGetURL']) {
+        url = `${this.tabConfig['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`;
+      }
+      this.service.getBaseURL(url).subscribe(result => {
+        if (this.duplicateData && result && result['name']) {
+          result['name'] = 'copy_'.concat(result['name']);
+        }
+        this.updateData(result);
+      });
+      if (this.tabConfig.meta?.caption) {
+        this.getCaptionDetails();
+      }
+    } else {
+      this.updateData({});
+    }
+  }
+
+  updateData(result: any) {
+    sessionStorage.setItem("wizard", JSON.stringify(result));
+    this.validations = Array(this.wizardTabs.length).fill(!!this.id);
+    this.setSummaryData();
+    this.loaded = true;
+    this.cdr.detectChanges();
+    this.initialValue = this.metaDataService.initializeMetadataHandler(this.initialValue, this.activeTab, this.populated, this.id);
+  }
+
+  handleTabChanged(index: number) {
+    setTimeout(() => { this.disableButton = false }, 2000);
+    this.isProcessing = true;
+    this.changeTabIndex = index;
+    if(this.activeTabIndex > index) { //when going to previous tab, no error field validation is required
+      this.submitWithoutErrorField++;
+    } else {
+      this.submit++;
+    }
+  }
+
+  closeModal() {
     this.dataShare.showDialogBox({
       icon: "icon2-warning",
       title: "Discard",
-      message: "Are you sure you want to discard changes?",
+      message: "Are you sure you want to discard this Line Item?",
       actions: [
         {
           text: "Cancel",
           class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-          onClick: () => {}
+          onClick: () => { }
         }, {
           text: "Discard",
           class: "btn btn-primary sbh-14 btn-lg",
           onClick: () => {
-            this.closeWizard();
+            this.mixpanelWidgetEvent(false, 'WizardClosed', this.id ? this.id.toString() : '');
+            this.ngOnDestroy();
           }
         }
       ]
     });
   }
 
-  getTabs(pageName) {
-    this.service.getTabConfiguration(pageName).subscribe((result) => {
-      if (Array.isArray(result) && result.length > 0) {
-        this.wizardData = result[0];
-        this.wizardTitle = result[0]['title'];
-        this.wizardTabs = result[0].tab;
-        this.wizardRedirectionURL = result[0].redirectionURL;
-        this.targetingType = result[0]['meta'] && result[0]['meta']['type'] ? result[0]['meta']['type'] : ''
-        this.changeTab(true);
-        this.setWizardData();
+  setValidation(status: boolean) {
+    if (this.validations[this.activeTabIndex] !== status) {
+      this.validations[this.activeTabIndex] = status;
+      this.cdr.detectChanges();
+    }
+    this.isProcessing = false;
+  }
+
+  changeTab() {
+    if (this.changeTabIndex == this.wizardTabs.length) {
+      const invalidTab = this.validations.indexOf(false);
+      if(invalidTab > -1) {
+        this.activeTabIndex = invalidTab;
+        this.activeTab = this.wizardTabs[this.activeTabIndex];
+      } else {
+        this.saveWizardItem();
       }
-    },(error)=>{
-      this.utilService.setErrors(error);
+    } else {
+      this.setSummaryData();
+      this.activeTabIndex = this.changeTabIndex;
+      this.activeTab = this.wizardTabs[this.activeTabIndex];
+    }
+  }
+  
+  getDynamicFormName() {
+    if (this.activeTab?.meta?.formGroup) {
+      let wizardData = JSON.parse(sessionStorage.getItem("wizard"));
+      return eval(this.activeTab.meta.formGroup);
+    }
+    return this.activeTab['formGroup'];
+  }
+
+  saveWizardItem() {
+    this.isProcessing = true;
+    this.dataShare.setLoaderState({ loading: true });
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, (this.createAnother ? { 'key': this.name, 'type': 'lineItemWizard' } : null), { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(() => {
+      this.reset++;
+      this.createAnother = false;
+      this.dataShare.setRateCardJourney({});
+      this.cdr.detectChanges();
     });
   }
 
-  setWizardData() {
-    if (this.id) {
-      if (this.wizardData['meta'] && this.wizardData['meta']['customGetURL']) {
-        this.service.getBaseURL(`${this.wizardData['meta']['customGetURL']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
-          sessionStorage.setItem("wizard", JSON.stringify(result));
-          sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
-          this.sessionStorageUpdate = true;
-        },(error)=>{
-          this.utilService.setErrors(error);
-        });
-      } else {
-        this.service.getBaseURL(`${this.wizardData['url']}${this.id}/?show_all_fields=true&depth=1`).subscribe(result => {
-          sessionStorage.setItem("wizard", JSON.stringify(result));
-          sessionStorage.setItem("wizardProcessed", JSON.stringify(result));
-          this.sessionStorageUpdate = true;
-        },(error)=>{
-          this.utilService.setErrors(error);
-        });
-      }
+  createAnotherFunction() {
+    this.loaded = false;
+    this.id = null;
+    this.caption = '';
+    this.changeTabIndex = 0;
+    sessionStorage.removeItem('wizard');
+    sessionStorage.removeItem('wizardProcessed');
+    sessionStorage.removeItem("fieldsProcessed");
+    sessionStorage.removeItem("lineItem");
+    sessionStorage.removeItem("fixedValue");
+    this.populated = false;
+    this.updateData({});
+    this.changeTab();
+  }
+
+  setSummaryData() {
+    this.metaData = JSON.parse(sessionStorage.getItem('wizard'));
+    if (this.showSummary && this.headerKey && this.metaData && this.metaData[this.headerKey]) {
+      this.header = this.metaData[this.headerKey];
     } else {
-      sessionStorage.setItem("wizard", JSON.stringify({}));
-      sessionStorage.setItem("wizardProcessed", JSON.stringify({}));
-      this.sessionStorageUpdate = true;
+      this.header = '';
     }
-    this.updateDisplayData();
-    setTimeout(() => {
-      this.dataShare.setLoaderState({ loading: false });
-      this.initializeMetadataHandler();
-    }, 1000);
+    this.targetingData = this.metaData?.targetingJSON;
   }
 
-  handleTabChanged(jump) {
-    this.changeTabFlag = jump;
-    this.submit += 1;
-    this.jump += jump;
-    setTimeout(() => {
-      this.changeTabFlag = 0;
-    }, 1500);
-  }
-
-  initializeMetadataHandler() {
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated && this.id) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      if (wizard && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]) {
-        if (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id']) {
-          this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-        } else {
-          this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']];
-        }
+  populateFromMetadataHandler(value: any) {
+    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+    const lookUpKey = this.activeTab && this.activeTab.meta ? this.activeTab.meta['populateMetadataModal']['key'] : '';
+    if (wizard && Object.keys(wizard).length > 0 && this.activeTab && this.activeTab.meta) {
+      switch (value['key']) {
+        case 'lineItem':
+        case lookUpKey:
+          this.initialValue = wizard && wizard[this.activeTab.meta['populateMetadataModal']['key']] ? wizard[this.activeTab.meta['populateMetadataModal']['key']]['id'] : null;
+          this.setSummaryData();
+          this.checkMetadataValueChange();
+          this.sessionStorageUpdate++;
+          break;
+        default:
+          this.initialValue = wizard ? wizard[this.activeTab.meta['populateMetadataModal']['key']]['id'] : '';
+          this.setSummaryData();
+          this.sessionStorageUpdate++;
+          break;
       }
     }
-  }
-
-  populateFromMetadataHandler(value) {
-    let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-
-    switch (value['key']) {
-      case 'lineItem':
-        this.service.getLineItem(value['id'], `?depth=1&server_id=${wizard['server']['id']}&show_all_fields=true`).subscribe(result => {
-          let formattedResult = {};
-          let obj = {};
-          Object.keys(result).forEach(key => {
-            if (result.hasOwnProperty(key) 
-                  && result[key] !== null 
-                  && result[key] !== undefined
-                  && key !== 'name') {
-              obj[key] = result[key];
-            }
-          });
-          formattedResult = {...formattedResult, ...obj};
-          delete formattedResult['id'];
-          wizard = { ...wizard, ...formattedResult };
-          wizardProcessed = { ...wizardProcessed, ...formattedResult };
-          sessionStorage.setItem("wizard", JSON.stringify(wizard));
-          sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
-
-          // move tabs
-          this.changeTab(true);
-          this.jump = this.jump - 1;
-          this.handleTabChanged(1);
-        },(error)=>{
-          this.utilService.setErrors(error);
-        });
-        break;
-      default:
-        this.jump = this.jump - 1;
-        break;
-    }
-
-    this.initialValue = wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'];
-    this.updateDisplayData();
+    this.cdr.detectChanges();
   }
 
   checkMetadataValueChange() {
     let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal")) {
-      if (this.initialValue === (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']] && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'])) {
+    if (this.activeTab && this.activeTab.hasOwnProperty("meta") && this.activeTab.meta && this.activeTab.meta.hasOwnProperty("populateMetadataModal")) {
+      if (this.initialValue === (wizard[this.activeTab.meta['populateMetadataModal']['key']] && wizard[this.activeTab.meta['populateMetadataModal']['key']]['id'])) {
         this.populated = true;
-      } else if (this.initialValue === (wizard[this.activeWizardTab.meta['populateMetadataModal']['key']] && wizard[this.activeWizardTab.meta['populateMetadataModal']['key']])) {
+      } else if (this.initialValue === (wizard[this.activeTab.meta['populateMetadataModal']['key']] && wizard[this.activeTab.meta['populateMetadataModal']['key']])) {
         this.populated = true;
       } else {
         this.populated = false;
       }
-    }  
+    }
   }
 
-  changeTab($event) {
-    this.checkMetadataValueChange();
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("populateMetadataModal") && !this.populated) {
-      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
-      this.dataShare.setPopulateMetadataModal({ 'isOpened': true, 'id': wizard[this.activeWizardTab.meta['populateMetadataModal']['key']]['id'], 'key': this.activeWizardTab.meta['populateMetadataModal']['key'] });
-      this.populated = true;
+  checkForMetaDataPopulate(change, wizard, wizardProcessed, lookUpKey, isMetaPopulate?) {
+    wizard = { ...wizard, ...change };
+    wizardProcessed = { ...wizardProcessed, ...change };
+    sessionStorage.setItem("wizard", JSON.stringify(wizard));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+    if (isMetaPopulate) {
+      if(change[lookUpKey]) {
+        this.metaDataService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'id': change[lookUpKey]['id'], 'key': this.activeTab.meta['populateMetadataModal']['key'], 'meta': this.activeTab.meta, 'lookUpKey': lookUpKey });
+      }
     } else {
-      if (this.activeTabIndex === (this.wizardTabs.length - 1) && this.changeTabFlag === 1) {
-        this.submitWizard();
-      } else {
-        this.tabChangeFlag = false;
-        this.dataShare.setLoaderState({ loading: true });
-        this.changeTabFlag = 0;
-        this.activeTabIndex = this.jump;
-        this.activeWizardTab = this.wizardTabs[this.activeTabIndex];
-        if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty("meta") && this.activeWizardTab.meta && this.activeWizardTab.meta.hasOwnProperty("title")) {
-          this.title = this.activeWizardTab.meta['title'];
-        } else {
-          this.title = null;
-        }
+      this.metaDataService.getPopulateMetadataModal({ 'isOpened': isMetaPopulate, 'key': this.activeTab.meta['populateMetadataModal']['key'], 'meta': this.activeTab.meta, 'lookUpKey': lookUpKey });
+    }
+  }
 
-        setTimeout(() => {
-          this.tabChangeFlag = true;
-          this.dataShare.setLoaderState({ loading: false });
+  checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey) {
+    if (this.id && !this.duplicateData && wizard[lookUpKey] && change[0]['id'] === wizard[lookUpKey].id) {
+      event.value[lookUpKey] = null;
+      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+    } else {
+      this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
+    }
+  }
+
+  listenForChange(event: any) {
+    if (this.activeTab && this.activeTab.meta && this.activeTab.meta['populateMetadataModal']) {
+      const lookUpKeys = this.activeTab.meta['populateMetadataModal']['lookUpKeys'];
+      const lookUpKey = this.activeTab.meta['populateMetadataModal']['key'];
+      let isListnerFormValid = true;
+      if (lookUpKeys && lookUpKeys.length > 0) {
+        let lookUpkeysChangeListner = [];
+        lookUpkeysChangeListner = lookUpKeys.map(el => {
+          if (el && event && event.controls && event.controls[el]) {
+            if (event.controls[el].value) {
+              return event.controls[el].valueChanges.pipe(startWith(event.controls[el].value));
+            }
+            return event.controls[el].valueChanges.pipe(startWith(""));
+          }
         });
+        lookUpKeys.some(el => {
+          if (el && event && event.controls && !event.controls.hasOwnProperty(el)) {
+            isListnerFormValid = false;
+            return isListnerFormValid;
+          }
+        });
+        if (event && isListnerFormValid) {
+          // Subscribe to form changes to set rates.
+          this.changeListenerSubscriber = combineLatest(lookUpkeysChangeListner)
+            .pipe(debounceTime(500))
+            .subscribe((change) => {
+              if (change.some(el => el === "" || el === null || el === undefined)) {
+                return; 
+              }
+              let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+              let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+              if (wizard) {
+                if (Object.keys(wizard).length === 0) {
+                  this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, true);
+                } else {
+                  switch (change.length) {
+                    case (2):
+                      if (change[0] && change[1] && (JSON.stringify(wizard[lookUpKey]) !== JSON.stringify(change[0]) || JSON.stringify(wizard['server']) !== JSON.stringify(change[1]))) {
+                        this.checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey);
+                      } else {
+                        if (change[0] === null && change[1]) {
+                          this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+                        }
+                      }
+                      break;
+                    case (1):
+                      if (change[0] && (JSON.stringify(wizard[lookUpKey]) !== JSON.stringify(change[0]))) {
+                        this.checkValueForMetaPopulate(event, change, wizard, wizardProcessed, lookUpKey);
+                      } else {
+                        if (change[0] === null) {
+                          this.checkForMetaDataPopulate(event.value, wizard, wizardProcessed, lookUpKey, false);
+                        }
+                      }
+                      break;
+                  }
+                }
+              }
+            });
+        }
       }
     }
-    this.updateDisplayData();
   }
 
-  updateDisplayData() {
-    this.displayData = JSON.parse(sessionStorage.getItem('wizard'));
+  listenForDeliveryDetailsChange(event) {
+    setTimeout(() => {
+      if (this.activeTab && this.activeTab.meta && this.activeTab.meta['setcampaignAdTargetDefaults']) {
+        this.firstTimeRevenueChangeListener = false;
+        const meta = this.activeTab.meta['setcampaignAdTargetDefaults'];
+        this.metaDataService.setcampaignAdTargetDefaults(event, meta, this.id ? true : false);
+        setTimeout(() => {
+          this.sessionStorageUpdate += 1;
+          this.cdr.detectChanges();
+        }, 500);
+      }
+    }, this.firstTimeRevenueChangeListener && !this.id ? 0 : 1000);
   }
 
   get getFormGroup() {
-    if (this.wizardData && this.wizardData.meta && this.wizardData.meta.dynamicFormLoading
-      && this.activeWizardTab.formGroup.includes(this.wizardData.meta.dynamicFormLoading.formGroup)) {
-      let dynamicFormLoading = this.wizardData.meta.dynamicFormLoading;
+    if (this.tabConfig?.meta?.dynamicFormLoading && this.activeTab['formGroup'].includes(this.tabConfig.meta.dynamicFormLoading.formGroup)) {
+      let dynamicFormLoading = this.tabConfig.meta.dynamicFormLoading;
       if (dynamicFormLoading.storageType && dynamicFormLoading.storageType === "sessionStorage") {
         let storageKey = JSON.parse(sessionStorage.getItem(dynamicFormLoading.storageKey));
         let formGroup = dynamicFormLoading.formGroup + '_' + storageKey[dynamicFormLoading.key].name.toLowerCase() + '_' + dynamicFormLoading.key.toLowerCase();
-        this.activeWizardTab.formGroup = formGroup.split(' ').join('_');
-        return this.activeWizardTab.formGroup;
-      } else {
-        return this.activeWizardTab.formGroup;
-      }
-    } else {
-      return this.activeWizardTab.formGroup;
-    }
-  }
-
-  get keyValue() {
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getkey')) {
-      const key = this.activeWizardTab['meta']['getKey'];
-      const data = JSON.parse(sessionStorage.getItem("wizard"));
-      if (data && data.hasOwnProperty(key)) {
-        return data[key];
+        this.activeTab['formGroup'] = formGroup.split(' ').join('_');
       }
     }
-    if (this.activeWizardTab && this.activeWizardTab.hasOwnProperty('meta') && this.activeWizardTab['meta'].hasOwnProperty('getProcessedkey')) {
-      const key = this.activeWizardTab['meta']['getProcessedkey'];
-      const data = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-      if (data && data.hasOwnProperty(key)) {
-        return data[key];
-      }
-    }
-    return undefined;
+    
+    return this.getDynamicFormName();
   }
 
-  overrideSubmitURL(event) {
-    if (this.wizardData && this.wizardData.hasOwnProperty('url')) {
-      this.wizardData['url'] = event;
-    }
+  // Function for Mixpanel Tracking
+  mixpanelWidgetEvent(success: boolean, error: string, id: string) {
+    let type = (this.duplicateData ? 'Duplicate' : (this.id ? 'Update' : 'Create'));
+    let timeTaken = new Date().getTime() - this.activityStartTime;
+    this.mixpanelService.wizardEvent(this.wizardTitle, type, success, error, id, timeTaken);
   }
 
-  submitWizard() {
-    if (this.wizardData && this.wizardData['url']) {
-      this.isFormSubmitted = true;
-      this.dataShare.setLoaderState({ loading: true });
-      let url = this.wizardData['url'];
-      const data = JSON.parse(sessionStorage.getItem('wizardProcessed'));
-      if (this.id) {
-        // Pass ID as parameter in body
-        let putFormData = {id: parseInt(this.id, 0)};
-
-        let fieldsProcessed = JSON.parse(sessionStorage.getItem("fieldsProcessed"));
-        fieldsProcessed.push('targetingJSON');
-        if(fieldsProcessed && Array.isArray(fieldsProcessed) && fieldsProcessed.length > 0) {
-          fieldsProcessed.forEach(key => {
-              if(data.hasOwnProperty(key)) {
-                putFormData[key] = data[key];
-              }
-          });
-        }
-        // let putFormData = JSON.parse(data);
-        // putFormData = { ...putFormData, id: parseInt(this.id, 0) };
-        
-        // include id in url
-        if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['includeParamsInUrl']) {
-          url = url + this.id;
-        }
-
-        // if(this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['isExcludeParams']) {
-        //   this.removeKeyValueFromPatchData(putFormData);
-        // }
-  
-        if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
-          this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
-            if (el['matches']) {
-              let id;
-              if (typeof putFormData[el['matches']['key']] === 'object') {
-                id = putFormData[el['matches']['key']]['id']
-              } else {
-                id = putFormData[el['matches']['key']]
-              }
-              if (el['matches']['value'] === id) {
-                if (el['value']) {
-                  putFormData[el['value']] = putFormData[el['key']]
-                  delete putFormData[el['key']];
-                } else {
-                  delete putFormData[el['key']];
-                }
-              }
-            } else {
-              putFormData[el['value']] = putFormData[el['key']]
-              delete putFormData[el['key']];
-            }
-          })
-
-          // If you need to use patch API for update, pass this in meta.
-          if (this.wizardData['meta']['usePatchForEdit']) {
-            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-                this.submitSuccess(result.id);
-              }
-            }, (error) => this.submitFailure(error));
-          } else {
-            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-                this.submitSuccess(result.id);
-              }
-            }, (error) => this.submitFailure(error));
-          }
-        } else {
-          if (this.wizardData['meta']['usePatchForEdit']) {
-            this.service.patchFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-                this.submitSuccess(result.id);
-              }
-            }, (error) => this.submitFailure(error));
-          } else {
-            this.service.putFormDataBaseURL(url, '', putFormData).subscribe(result => {
-              if (result) {
-                this.submitSuccess(result.id);
-              }
-            }, (error) => this.submitFailure(error));
-          }
-        }
-      } else {
-        let postFormData = data;
-        if (this.wizardData && this.wizardData['meta'] && this.wizardData['meta']['changeParamForSubmit']) {
-          this.wizardData['meta']['changeParamForSubmit'].forEach(el => {
-            if (el['matches']) {
-              let id;
-              if (typeof postFormData[el['matches']['key']] === 'object') {
-                id = postFormData[el['matches']['key']]['id']
-              } else {
-                id = postFormData[el['matches']['key']]
-              }
-              if (el['matches']['value'] === postFormData[el['matches']['key']]) {
-                if (el['value']) {
-                  postFormData[el['value']] = postFormData[el['key']]
-                  delete postFormData[el['key']];
-                } else {
-                  delete postFormData[el['key']];
-                }
-              }
-            } else {
-              postFormData[el['value']] = postFormData[el['key']]
-              delete postFormData[el['key']];
-            }
-          })
-          this.service.postBaseURL(url, postFormData).subscribe(result => {
-            if (result) {
-              this.submitSuccess(result.id);
-            }
-          }, (error) => this.submitFailure(error));
-        } else {
-          this.service.postBaseURL(url, postFormData).subscribe(result => {
-            if (result) {
-              this.submitSuccess(result.id);
-            }
-          }, (error) => this.submitFailure(error));
-        }
-      }
-    }
-  }
-
-  submitSuccess(id) {
-    this.closeWizard();
-    this.dataShare.setLoaderState({ loading: false });
-    this.utilService.setToast(this.wizardTitle + (this.id ? ' updated' : ' created') + ' successfully.','success');
-
-    if (this.wizardRedirectionURL && id) {
-      this.router.navigate([this.wizardRedirectionURL, id]);
-    }
-  }
-
-  submitFailure(error) {
-    this.utilService.setErrors(error);
-    this.dataShare.setLoaderState({ loading: false });
-    this.isFormSubmitted = false;
-    this.utilService.setToast(this.wizardTitle + ' could not be' + (this.id ? ' updated' : ' created') + '.','error');
-  }
-
-  closeWizard() {
-    document.documentElement.style.setProperty('--height', this.dataTableHeight);
-    sessionStorage.removeItem("wizard");
-    sessionStorage.removeItem("wizardProcessed");
-    sessionStorage.removeItem("fieldsProcessed");
-    this.dataShare.setTabChanged(true);
+  ngOnDestroy() {
     this.modalService.hide(12);
-  }
-
-  removeKeyValueFromPatchData(putFormData) {
-    if (this.wizardData['meta']['params']) {
-      this.wizardData['meta']['params'].forEach(param => {
-        delete putFormData[param];
-      });
+    sessionStorage.removeItem('wizard');
+    sessionStorage.removeItem('wizardProcessed');
+    sessionStorage.removeItem("fieldsProcessed");
+    sessionStorage.removeItem("lineItem");
+    sessionStorage.removeItem("fixedValue");
+    this.dataShare.setRateCardJourney({});
+    this.populated = false;
+    document.querySelector("body").style.overflow = "auto";
+    if (this.changeListenerSubscriber) { 
+      this.changeListenerSubscriber.unsubscribe(); 
     }
-    return putFormData;
-  }
-
-  @HostListener('contextmenu', ['$event'])
-  onRightClick(event) {
-    event.preventDefault();
+    if (this.modalSubscription) { 
+      this.modalSubscription.unsubscribe(); 
+    }
   }
 }

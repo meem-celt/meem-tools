@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -6,6 +6,8 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Subscription } from 'rxjs';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-brand-detail',
@@ -13,7 +15,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   styleUrls: ['./brand-detail.component.scss'],
   animations: [titleLoadingAnimation,topHalfLoadingAnimation,bottomHalfLoadingAnimation]
 })
-export class BrandDetailComponent implements OnInit {
+export class BrandDetailComponent implements OnInit, OnDestroy {
   id: string;
   brand;
   brandMetaData = [];
@@ -21,7 +23,7 @@ export class BrandDetailComponent implements OnInit {
   page = DatatableConfig.BRAND;
   expandTableView = false;
   end = 5;
-  count = 0;
+  count: any;
   field = 'brand__id';
   expandRevenue: boolean = false;
   filters = {};
@@ -32,10 +34,12 @@ export class BrandDetailComponent implements OnInit {
   brandLoaded = false;
   revenueLoaded = false;
   summaryLoaded = false;
-  metaDataParams = { 'fields': 'id,name,logoImage,tags,object_state', 'depth': '1' };
-  channelsMetaParams = { 'fields': 'advertiser,salesPerson', 'depth': '1' };
-
-  dataSubscription: any;
+  configs: any;
+  componentName = "BrandDetailComponent";
+  dataSubscription: Subscription;
+  reloadSubscription: Subscription;
+  routeSub: Subscription;
+  componentSub: Subscription;
   editButtonToggle = false;
 
   // Mixpanel
@@ -45,57 +49,59 @@ export class BrandDetailComponent implements OnInit {
   constructor(private route: ActivatedRoute, private service: ApiService,
     private dataShare: DataShareService, private changeDetector : ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService, private router: Router,
-    private mixpanelService: MixpanelService) { 
+    private mixpanelService: MixpanelService, private utilsService: UtilsService) { 
   }
 
   ngOnInit() {
-    this.route.params.subscribe(params => {
+    this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getBrand();
+      if (this.componentName) {
+       this.componentSub = this.service.getComponentConfig(this.componentName).subscribe(configs => {
+          if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
+            this.configs = configs[0].config;
+            this.getBrand(configs[0].config);
+          }
+        });
+      }
       this.getBrandSummary();
     });
     document.documentElement.style.setProperty('--cards-columns-count', '3');
-    this.dataShare.toggleEditPencilTopHeaderState(true);
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-          this.editButtonToggle = result['isOpened'];
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result) {
+       this.reloadPage();
       }
     });
   }
 
-  getBrand() {
+  getBrand(configs: any) {
     this.startTime = new Date().getTime();
     this.count = 0;
-    this.brandMetaData = [];
+    let metaData: any;
     this.brandLoaded = false;
-    this.dataSubscription = this.service.getChannelsBrandMetaDataById(this.id,this.service.toQueryParams(this.metaDataParams)).subscribe(data => {
-      this.brand = data;
-      if(this.brand.tags) {
-        this.tagCount = this.brand.tags.length;
-      }
-      if (!this.brand.logoImage) {
-        this.brand['background_color'] = this.dataShare.getRandomColor();
-      }
-      this.changeDetector.detectChanges();
-      if(this.brand) {
-        this.dataShare.setStickyHeaderTitle({'page':'channel','data':this.brand, 'name':'Brand'});
-        this.breadcrumbService.addBreadcrumb({type: 'Brand Detail', label: this.brand.name, url: this.router.url });
-      }
-    });
-
-    this.service.getChannelsMetaData('brand', this.id, this.service.toQueryParams(this.channelsMetaParams)).subscribe(res => {
-      this.brandLoaded = true;
-      let metaDataKeys = Object.keys(res);
-      for (let key of metaDataKeys) {
-        this.brandMetaData.push({ name: key.split(/(?=[A-O,Q-Z])/).join(' '), value: res[key] });
-        this.count++;
-      }
-      this.end = this.count > 3 ? 5 : 2;
-      this.end = this.count > 3 ? 5 : 2;
-      this.endTime = new Date().getTime();
-    }, error => {
-    this.brandMetaData = [];
-    });
+    if (this.configs) {
+      this.dataSubscription = this.service.getChannelsBrandMetaDataById(this.id, this.service.toQueryParams(configs.url)).subscribe(data => {
+        this.brand = data;
+        if (this.brand.tags) {
+          this.tagCount = this.brand.tags.length;
+        }
+        if (!this.brand.logoImage) {
+          this.brand['background_color'] = this.dataShare.getRandomColor();
+        }
+        this.changeDetector.detectChanges();
+        if (this.brand) {
+          this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.brand, 'name': 'Brand' });
+          this.breadcrumbService.addBreadcrumb({ type: 'Brand Detail', label: this.brand.name, url: this.router.url });
+        }
+        this.brandLoaded = true;
+        [metaData, this.count] = this.utilsService.getMetaDataConfigsFormat(configs, this.brand);
+        this.brandMetaData = metaData;
+        this.end = this.count > 3 ? 5 : 2;
+        this.endTime = new Date().getTime();
+        this.mixpanelWidgetEvent('Metadata');
+      }, error => {
+        this.brandMetaData = [];
+      });
+    }
   }
 
   getBrandSummary() {
@@ -116,17 +122,20 @@ export class BrandDetailComponent implements OnInit {
     this.expand = !this.expand;
   }
 
-  reloadPage(event) {
-    this.getBrand();
+  reloadPage() {
+    this.getBrand(this.configs);
     this.getBrandSummary();
   }
-
+  
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
   }
 
   ngOnDestroy() {
+    this.routeSub.unsubscribe();
     this.dataSubscription.unsubscribe();
+    this.reloadSubscription.unsubscribe();
+    this.componentSub.unsubscribe();
   }
 }

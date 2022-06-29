@@ -1,0 +1,21 @@
+@import 'voiro-color';
+
+.creatives-links {
+    height: 53px;
+    padding: 10px 14px;
+    border: 1px solid $section-border;
+    border-left: 0;
+    border-bottom: 0;
+}
+
+.add-banner {
+    color: #838baa;
+    font-weight: bold;
+    font-size: 12px;
+    border-right: 1px solid #838baa;
+}
+
+.btn-block {
+    border-radius: 6px;
+    border: solid 1px $nav_menu_item_hover;
+}

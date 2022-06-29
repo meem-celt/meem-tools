@@ -1,19 +1,21 @@
-<app-skelton-loader *ngIf="!revenueDataLoaded || count < 3" height="100%" backgroundColor="#2E3146" bottom="0" mClass="ml-3"
-backgroundAnimationColor="#22263C">
+<app-skelton-loader *ngIf="!revenueDataLoaded || count < 3" height="100%" backgroundColor="#2E3146" bottom="0"
+  mClass="ml-3" backgroundAnimationColor="#22263C">
 </app-skelton-loader>
 <div class="d-flex flex-row" *ngIf="revenueDataLoaded && count >= 3">
   <div class="row d-flex flex-row outer-rectangle mr-0 pr-0 py-0" [ngClass]="expand ? 'col-2' : 'col-3'"
     [ngStyle]="{'padding-left': expand ? '0px' : '15px'}">
     <div class="rectangle d-flex flex-column overall">
       <div class="d-flex pw-color text-nowrap text-12 mb-2 t-12">
-        {{channelRevenueData.overall | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
+        {{channelRevenueData.overall | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits':2} }}
       </div>
-      <div class="d-flex l-color text-nowrap mb-2 sbh-10 ts6">TOTAL
-        REVENUE (ALL TIME)</div>
+      <div class="d-flex l-color text-nowrap mb-2 sbh-10 ts6">
+        REVENUE - FY {{currentYear -2 }} - {{currentYear - 1}}
+      </div>
     </div>
     <div class="rectangle d-flex flex-column yearly-reveneue">
       <div class="d-flex pw-color text-nowrap  text-12 mb-2 t-12">
-        {{channelRevenueData.current_year | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
+        {{channelRevenueData.current_year | formatNumber: "":{'suffix':true, 'suffixForm': 'short',
+        'maximumFractionDigits': 2} }}
       </div>
       <div class="d-flex l-color text-nowrap  mb-2 sbh-10 ts6">
         REVENUE - {{currentYear }} (YTD)
@@ -21,7 +23,8 @@ backgroundAnimationColor="#22263C">
     </div>
     <div class="rectangle d-flex flex-column revenue">
       <div class="d-flex pw-color text-nowrap text-12 mb-2 t-12">
-        {{channelRevenueData.current_month | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits': 2} }}
+        {{channelRevenueData.current_month | formatNumber: "":{'suffix':true, 'suffixForm': 'short',
+        'maximumFractionDigits': 2} }}
       </div>
       <div class="d-flex l-color text-nowrap mb-2 text-uppercase sbh-10 ts6">
         REVENUE - {{currentMonth | slice: 0:3 }} (MTD)
@@ -42,7 +45,7 @@ backgroundAnimationColor="#22263C">
           <div class="legends t-10 mr-3">
             <span class="mr-3 font-italic t-10 ts6">*Units In {{ " " | formatCurrency }}</span>
             <span class="legend delivered mr-3"></span>
-            <span class="mr-3 text-capitalize t-10 ts6">Delivered</span>
+            <span class="mr-3 text-capitalize t-10 ts6">Net Delivered</span>
 
             <span class="legend booked mr-3"></span>
             <span class="mr-3 text-capitalize t-10 ts6">booked</span>

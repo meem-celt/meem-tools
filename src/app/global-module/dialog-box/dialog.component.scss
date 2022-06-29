@@ -1,0 +1,13 @@
+.dropdown-divider {
+    background-color: #e9e9eb;
+    margin: 0 -14px;
+}
+
+.container {
+    border-radius: 4px;
+    box-shadow: 0 2px 8px 8px rgba(0, 0, 0, 0.08);
+}
+
+::ng-deep .modal-content {
+    margin-bottom: 0;
+}

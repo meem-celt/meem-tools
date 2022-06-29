@@ -11,7 +11,7 @@ import { BrandDetailComponent } from './channels/brand-detail/brand-detail.compo
 import { ChannelsCampaignSummaryPaneComponent } from './channels/channels-campaign-summary-pane/channels-campaign-summary-pane.component';
 import { ChannelsRevenueGraphComponent } from './channels/channels-revenue-graph/channels-revenue-graph.component';
 import { ChannelsRevenueComponent } from './channels/channels-revenue/channels-revenue.component';
-import { CommonPaneModule } from '../common-pane/common-pane.module';
+import { MetadataComponent } from './channels/metadata/metadata.component';
 
 
 @NgModule({
@@ -23,13 +23,16 @@ import { CommonPaneModule } from '../common-pane/common-pane.module';
     BrandDetailComponent,
     ChannelsCampaignSummaryPaneComponent,
     ChannelsRevenueGraphComponent,
-    ChannelsRevenueComponent
+    ChannelsRevenueComponent,
+    MetadataComponent
   ],
   imports: [
     CommonModule,
     ChannelsRouting,
-    SharedModuleModule,
-    CommonPaneModule
+    SharedModuleModule
+  ],
+  exports: [
+    MetadataComponent
   ]
 })
 export class ChannelsModule { }

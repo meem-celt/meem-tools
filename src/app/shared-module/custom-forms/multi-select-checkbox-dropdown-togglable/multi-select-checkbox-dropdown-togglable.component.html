@@ -1,26 +1,23 @@
-<div [formGroup]="form" class="dropdown form-group has-feedback" #dropDown>
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel" class="ts6 text-uppercase d-flex justify-content-between">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-    </label>
+<div [formGroup]="form" class="dropdown has-feedback" #dropDown>
     <div (clickOutside)="show = false;">
-        <div class="input-group add-on input-field" (click)="show = !show; search('');" *ngIf="!fields.disabled">
+        <div class="input-group add-on input-field" (click)="show = !show; search('');" *ngIf="!disable">
             <input             
-            [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state, 'error': form.controls[fields.key]['errors']}"
+            [ngClass]="{'w-color': fields.metaData['dark'], 'placeholder-color': initial_state}"
             class="form-control cursor" [id]="fields.key" [value]="getValue()"
             [placeholder]="fields.placeHolder"
-                [formControlName]="fields.key" readonly="readonly" appFieldFocus>
+                readonly="readonly" appFieldFocus>
             <div class="input-group-btn">
                 <button class="btn btn-default h-100">
                     <span [ngClass]="{'icon2-dropdown-up': show, 'icon2-dropdown': !show, 'w-color': fields.metaData['dark']}" class=" ic-20"></span>
                 </button>
             </div>
         </div>
-        <div class="form-group" *ngIf="fields.disabled">
-            <input type="text" class="form-control" [value]="fields.value.name" [id]="fields.key"
+        <div class="form-group" *ngIf="disable">
+            <input type="text" class="form-control" [value]="getValue()" [id]="fields.key"
                 [placeholder]="fields.placeHolder" disabled>
         </div>
         <div class="col-12 dropdown-content" *ngIf="show">
-            <div class="input-group inside h32">
+            <div class="input-group inside h32" *ngIf="!disableSearch">
                 <div class="input-group-prepend h-100">
                     <span class="input-group-text" id="basic-addon1" style="border-right: none;">
                         <i class="icon icon2-search"></i>
@@ -38,7 +35,7 @@
                     <div class="custom-control custom-checkbox my-2 d-flex"
                         *ngFor="let option of options; let i = index;">
                         <input class="custom-control-input" type="checkbox" id="item{{option.id}}{{fields.key}}" (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
-                        <label class="align-items-center d-flex custom-control-label t-12 d-color"
+                        <label class="align-items-center d-flex custom-control-label t-12 d-color cursor"
                             for="item{{option.id}}{{fields.key}}">
                             {{option.name}}
                         </label>

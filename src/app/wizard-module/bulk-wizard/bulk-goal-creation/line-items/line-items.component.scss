@@ -1,0 +1,15 @@
+@import 'voiro-color';
+
+::ng-deep .wizard-line-item {
+    .ngx-file-drop__content {
+        height: 100px !important;
+    }
+}
+
+.list-wrapper {
+    padding: 8px 24px;
+}
+
+.active {
+    background-color: $option-white;
+}

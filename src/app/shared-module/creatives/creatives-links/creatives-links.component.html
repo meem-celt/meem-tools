@@ -1,0 +1,17 @@
+<div *ngIf="isDatatable" class="creatives-links row m-0 d-flex justify-content-between">
+    <button class="btn btn-block btn-link hover-state" type="button" (click)="openModal()">
+        Add Creatives
+    </button>
+</div>
+
+<div *ngIf="!isDatatable" class="creatives-links row m-0 d-flex justify-content-around">
+    <ng-container *ngIf="!hide">
+        <button *ngIf="showLink" (click)="handleLinkClick('videoVastURL')" type="button" class="btn btn-link p-0 shadow-none">
+            <span class="add sbh-14">+ Add Link</span>
+        </button>
+        <button *ngIf="showFile" (click)="file1.click()" type="button" class="btn btn-link p-0 shadow-none">
+            <span class="add sbh-14">+ Add File</span>
+        </button>
+        <input (change)="handleFileUpload(file1)" [hidden]="true" type="file" multiple accept="*" #file1 [accept]=acceptedFileFormats>
+    </ng-container>
+</div>

@@ -3,11 +3,9 @@ import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { AppConfig } from '../app.config';
-
-import { LoginModel } from '../login/login';
+import { LoginModel } from '../_models/login';
 import { PageComponentActionsService } from './pageConfig.service';
 import { MessagingService } from './messaging.service';
-
 
 @Injectable({ providedIn: 'root' })
 export class AuthenticationService {
@@ -42,6 +40,26 @@ export class AuthenticationService {
         }));
     }
 
+    loginMFAStep1(data) {
+        const starttime = new Date().getTime();
+        return this.http.post<any>(this.config.mfaLoginStep1, data);
+    }
+
+    loginMFAStep2(data) {
+        const starttime = new Date().getTime();
+        return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(map(user => {
+        // store user details and jwt token in local storage to keep user logged in between page refreshes
+        Object.assign(user, { "expire": starttime + user.expires_in });
+        localStorage.clear();
+        sessionStorage.clear();
+        localStorage.setItem('currentUser', JSON.stringify(user));
+        this.currentUserSubject.next(user);
+        this.pageConfig.getPagePermissions().subscribe();
+        this.pageConfig.getPageComponentActions().subscribe();
+        return user;
+        }));
+    }
+
     refreshToken(data) {
         const starttime = new Date().getTime();
         return this.http.post<any>(this.config.login, data).pipe(tap((user: LoginModel) => {
@@ -59,7 +77,7 @@ export class AuthenticationService {
 
     logout() {
         // remove user from local storage to log user out
-        localStorage.clear();
+        localStorage.removeItem('currentUser');
         sessionStorage.clear();
         this.currentUserSubject.next(null);
     }

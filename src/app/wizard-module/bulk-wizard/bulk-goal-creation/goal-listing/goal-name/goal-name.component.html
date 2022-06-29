@@ -1,0 +1,17 @@
+<div class="goal" [ngClass]="editMode ? '' : 'd-flex align-items-center justify-content-between'">
+    <div class="d-flex flex-column">
+        <double-click-field [value]="goalName" [editMode]="editMode" (emitEditMode)="editMode=$event" (valueChanges)="updateName($event);">
+        </double-click-field>
+        <wizard-goal-status [status]="goal"></wizard-goal-status>
+    </div>
+    
+    <div class="d-flex align-items-center" *ngIf="!editMode">
+        <a (click)="editMode=true;$event.preventDefault();$event.stopPropagation();" 
+                class="cursor d-color ic-16 d-color mr-3 delete-btn"><span class="icon2-edit"></span></a>
+        <a (click)="delete();$event.preventDefault();$event.stopPropagation();" *ngIf="!existing"
+                class="cursor d-color ic-16 d-color mr-3 delete-btn"><span class="icon2-delete"></span></a>
+        <div *ngIf="isSelected"
+            class="icon2-chevron-right ic-10 d-color d-flex align-items-center justify-content-center">
+        </div>
+    </div>
+</div>

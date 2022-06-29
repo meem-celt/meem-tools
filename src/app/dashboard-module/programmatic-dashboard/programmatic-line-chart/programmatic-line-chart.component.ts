@@ -80,6 +80,7 @@ export class ProgrammaticLineChartComponent {
   revenueGraphOptions: ILineChartOptions = {
     height: '265px',
     width: '100%',
+    low: 0,
     lineSmooth: false,
     axisX: {
       showGrid: true,
@@ -352,6 +353,7 @@ export class ProgrammaticLineChartComponent {
               }
             });
           }
+          this.cdr.detectChanges();
         });
       } else {
         let params = Object.assign({}, this.defaultParams);
@@ -424,6 +426,7 @@ export class ProgrammaticLineChartComponent {
             }
           });
         }
+        this.cdr.detectChanges();
       });
     }
   }
@@ -635,8 +638,8 @@ export class ProgrammaticLineChartComponent {
             this.revenueGraphData.series.forEach(series => {
               this.getChartColor(series);
             });
+            this.cdr.detectChanges();
           },100);
-          this.cdr.detectChanges();
         }
       });
       this.endTime = new Date().getTime();

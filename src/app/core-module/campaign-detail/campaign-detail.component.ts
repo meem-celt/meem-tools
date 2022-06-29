@@ -1,4 +1,4 @@
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
@@ -7,8 +7,7 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { UtilsService } from 'src/app/_services/utils.service';
+import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-campaign-detail',
@@ -19,7 +18,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
         class: 'd-flex container-fluid'
     }
 })
-export class CampaignDetailComponent {
+export class CampaignDetailComponent implements OnInit, OnDestroy {
     @ViewChild('title') title: ElementRef;
     id: number;
     data: any;
@@ -35,11 +34,21 @@ export class CampaignDetailComponent {
     metaDataLoaded = false;
     Utility = Utility;
 
+    routeSub: Subscription;
+    dataSubscription: Subscription;
+    reloadSubscription: Subscription;
     goalClickId: number;
     goalPaneToggle = false;
-
-    dataSubscription: any;
-    editButtonToggle = false;
+    editButtonToggle: boolean = false;
+    adServer;
+    campaignTargetingData;
+    targetingType = "campaign";
+    isTargeting = true;
+    metaDataConfig = {
+        templateRows: 3,
+        isDetailPage: true,
+        mixPanelExpanded: false
+    };
     
     // Mixpanel
     startTime: number;
@@ -49,75 +58,42 @@ export class CampaignDetailComponent {
         private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
-        private breadcrumbService: BreadcrumbService,
-        private mixpanelService: MixpanelService,
-        private preferences: PrefrencesService,
-        private utilService: UtilsService) {
-        this.route.params.subscribe(params => {
+        private breadcrumbService: BreadcrumbService) {
+    }
+
+    ngOnInit() {
+        this.routeSub = this.route.params.subscribe(params => {
             this.id = params['id'];
-            this.getBaseData();
-            this.getMetaData();
-        });
 
-        this.dataShare.getGoalPane().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.goalPaneToggle = result['isOpened'];
-                this.goalClickId = result['id'];
-                if (result['isOpened']) {
-                  document.querySelector("body").style.overflow = "hidden";
-                } else {
-                  document.querySelector("body").style.overflow = "auto";
-                }
+            if (this.id) {
+                this.getBaseData();
             }
         });
 
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
-                if (result['isOpened']) {
-                    document.querySelector("body").style.overflow = "hidden";
-                } else {
-                    document.querySelector("body").style.overflow = "auto";
-                }
-            }
-        });
-        this.dataShare.getToggleEditPaneState().subscribe(result => {
-            if (this.router.url === result['activeURL']) {
-                this.editButtonToggle = result['isOpened'];
+        this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+            if (result) {
+                this.getBaseData();
             }
         });
     }
 
     getBaseData() {
         let params = {};
-        params['fields'] = 'id,name,adServer,object_state,lead,campaignOptions,widget_data';
+        params['show_all_fields'] = 'true';
         params['depth'] = 2;
         this.dataSubscription = this.service.getCampaign(this.id.toString() + '/', params).subscribe(result => {
             this.data = result;
+            (this.data?.current_user_permission) ? this.dataShare.setPermission(this.data.current_user_permission) : '';
+            this.adServer = result['adServer'] && result['adServer'][0];
+            this.campaignTargetingData = result;
             this.loaded = true;
             setTimeout(() => {
                 this.dataShare.setStickyHeaderTitle({
-                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id,'widgetStatus' : this.data.widget_data,
+                    'page': 'summary', 'icon': 'icon2-campaign', 'data': this.data, 'id': this.id, 'widgetStatus': this.data.widget_data,
                     'filterKey': 'id'
                 });
                 this.breadcrumbService.addBreadcrumb({ type: 'Campaign Detail', label: this.data.name, url: this.router.url })
             }, 500);
-        });
-    }
-
-    getMetaData() {
-        this.startTime = new Date().getTime();
-        const url = this.id.toString().concat('/get_meta/');
-        this.service.getCampaign(url).subscribe(result => {
-            this.metaData = result;
-            this.metaDataLoaded = true;
-            this.count = this.metaData.length;
-            this.endTime = new Date().getTime();
-            this.mixpanelWidgetEvent('Metadata');
-        }, (error) => {
-            this.metaData = [];
-            this.metaDataLoaded = true;
-            this.count = 0;
         });
     }
 
@@ -127,15 +103,11 @@ export class CampaignDetailComponent {
 
     reloadPage(event) {
         this.getBaseData();
-        this.getMetaData();
-    }
-    
-    // Function for Mixpanel Tracking
-    mixpanelWidgetEvent(title) {
-        this.mixpanelService.widgetUpdated(title, this.expandMetaData, this.startTime, this.endTime);
     }
 
     ngOnDestroy() {
+        this.routeSub.unsubscribe();
         this.dataSubscription.unsubscribe();
+        this.reloadSubscription.unsubscribe();
     }
 }

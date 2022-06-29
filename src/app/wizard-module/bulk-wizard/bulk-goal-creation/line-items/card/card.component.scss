@@ -1,0 +1,32 @@
+@import 'voiro-color';
+
+.sub-title {
+    color: $wizard-sub-title;
+}
+
+.error-icon {
+    color: $failed;
+}
+
+.badge-complete {
+    font-weight: bold;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background-color: $live-green;
+    color: $white-color;
+    padding: 3px 2px;
+}
+.badge-incomplete {
+    font-weight: bold;
+    height: 20px;
+    width: 20px;
+    border-radius: 50%;
+    background-color: $warning_color;
+    color: $white-color;
+    padding: 2px 7px;
+}
+
+.wizard-outline {
+    border: 1px solid #B5B9CB;
+}

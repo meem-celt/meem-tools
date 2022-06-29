@@ -1,18 +1,15 @@
-<div [formGroup]="form" class="form-group has-feedback">
+<div [formGroup]="form" class="has-feedback" [ngClass]="horizontalOrientation ? 'mt-1' : ''">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
-    <label [attr.for]="fields.key" *ngIf="fields.showLabel && !preselect" class="ts6 text-uppercase d-flex justify-content-between">
-        <span>{{ fields.label }}<span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></span>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
-    <div class="input-group add-on" *ngIf="!fields.disabled">
-        <input class="form-control" [ngClass]="datepickerOpen ? 'input-focus-blue' : ''"
-            [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDaterangepicker
-            [bsConfig]="bsConfig" (onHidden)="closeable(true)"
+    <div class="input-group add-on" *ngIf="!fields.disabled" [ngClass]="horizontalOrientation ? 'horizontal' : ''">
+        <input bsDaterangepicker [id]="fields.key" type="text" [placeholder]="fields.placeHolder" class="form-control"
+            [ngClass]="{'input-focus-blue' : datepickerOpen, 'dark' : darkTheme, 'horizontal p-0': horizontalOrientation, 'error': form.get(fields.key).touched && form.get(fields.key)?.errors}"
+            [bsConfig]="bsConfig" (onHidden)="closeable(true)" (keypress)="$event.preventDefault()" readonly="true" [minDate]="minDate" [maxDate]="maxDate"
             (onShown)="closeable(false)" (bsValueChange)="onValueChange($event)" #dp="bsDaterangepicker"
             #datePickerRange autocomplete="off" appFieldFocus/>
-        <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center" >
+        <div [ngClass]="{'input-focus-blue' : datepickerOpen, 'dark' : darkTheme, 'horizontal' : horizontalOrientation, 'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors, 'px-0' : horizontalOrientation}" 
+            class="input-group-btn d-flex align-items-center">
             <button type="button" class="btn btn-default" (click)="datePickerRange.click()">
-                <span class="icon2-calendar icon-size-16 d-color"></span>
+                <span class="icon2-calendar icon-size-16" [ngClass]="darkTheme ? 'sg-color' : 'd-color'"></span>
             </button>
         </div>
     </div>

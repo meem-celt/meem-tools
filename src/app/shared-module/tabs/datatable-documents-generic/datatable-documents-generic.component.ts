@@ -1,10 +1,9 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { bottomHalfLoadingAnimation } from '../../../shared-module/_shared-utility/dataLoadingAnimations';
-import { GENERIC_DOC_UPLOAD } from '../../upload-modal/uploadConstants';
-import { TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ActivatedRoute } from '@angular/router';
+import { GENERIC_DOC_UPLOAD, TICKETS_UPLOAD } from '../../upload-modal/uploadConstants';
 
 @Component({
   selector: 'app-datatable-documents-generic',
@@ -31,6 +30,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   isChannelsComponent = false;
   isScreenShotComponent = false;
   docTitle;
+  permission: string;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
     this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
@@ -50,6 +50,9 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
         this.formatMeta();
       }
     });
+    this.dataShare.getPermission().subscribe(permission => {
+      this.permission = permission;
+    })
     this.cdr.detectChanges();
   }
 
@@ -81,7 +84,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
           this.documents.push(obj);
         });
       } else if (obj.isChannelsComponent) {
-        return this.service.getBaseURL(url + this.urlId + '/documents/').subscribe(result => {
+        return this.service.getBaseURL(url + this.urlId + '/documents/?depth=1').subscribe(result => {
           obj.docs = [...result['results']];
           this.documents.push(obj);
         });

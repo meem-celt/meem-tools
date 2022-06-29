@@ -1,0 +1,10 @@
+<div [formGroup]="form">
+  <div class="custom-control custom-checkbox mb-2 d-flex">
+    <input [formControlName]="fields.key" class="custom-control-input cursor" type="checkbox" [id]="fields.key"
+      (change)="setValue()" [checked]="selected">
+    <label class="align-items-center d-flex cursor custom-control-label t-12 d-color dropdown-options"
+      [attr.for]="fields.key">
+      {{fields.label}}
+    </label>
+  </div>
+</div>

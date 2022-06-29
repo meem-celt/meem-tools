@@ -19,13 +19,11 @@ export class TodayComponent implements OnInit {
   // Mixpanel
   startTime: number;
   endTime: number;
-  date: Date;
   today: string;
   widgets = [];
   constructor(private service: ApiService,  private utils: UtilsService,
     private mixpanelService: MixpanelService) { 
-    this.date = new Date();
-    this.today = format(this.date, 'yyyy-MM-dd');
+    this.today = format(new Date(), 'yyyy-MM-dd');
   }
 
   ngOnInit() {
@@ -39,7 +37,7 @@ export class TodayComponent implements OnInit {
       widget.forEach(today => {
         let info = {};
         if (today.countEndPoint.includes('dateRange')) {
-          today.countEndPoint = today.countEndPoint.replace('{dateRange}', this.today);
+          today.countEndPoint = today.countEndPoint.replaceAll('{dateRange}', this.today);
         }
         this.service.getWidgetCount(today.countEndPoint).subscribe(res => {
           info['key'] = today.name;

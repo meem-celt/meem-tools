@@ -1,5 +1,5 @@
-<div [formGroup]="form" class="dropdown form-group" #dropDown>
-  <div class="input-group inside h32" [ngClass]="setHeight">
+<div [formGroup]="form" class="dropdown" #dropDown>
+  <div class="input-group inside h32" [ngClass]="setHeight" *ngIf="!singleCheckbox">
     <div class="input-group-prepend h-100">
       <span class="input-group-text" id="basic-addon1">
         <i class="icon ic-12 icon2-search"></i>
@@ -11,7 +11,8 @@
     <input type="hidden" [formControlName]="fields.key" appFieldFocus />
   </div>
 
-  <div #scrollMe (scroll)="onScroll($event)" class="overflow-auto text-12 d-color scrollable-menu p-2">
+  <div #scrollMe (scroll)="!singleCheckbox && onScroll($event)" class="overflow-auto text-12 d-color scrollable-menu"
+    [ngClass]="singleCheckbox ? 'ml-4' : 'p-2'">
     <div class="custom-control custom-checkbox my-2 d-flex" *ngFor="let option of options; let i = index;">
       <input class="custom-control-input" type="checkbox" id="item{{option.id}}{{fields.key}}"
         (change)="updateSelection($event, option.id)" [checked]="checkIfAlreadySelected(option.id)">
@@ -23,9 +24,8 @@
       *ngIf="options.length == 0 && !loading">
       No Results Found.
     </div>
-    <div class="spinner text-center" *ngIf="loading">
+    <div class="spinner text-center" *ngIf="!singleCheckbox && loading">
       <span class="spinner-border text-primary align-middle"></span>
     </div>
   </div>
-
 </div>

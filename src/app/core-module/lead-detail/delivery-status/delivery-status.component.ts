@@ -3,7 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { Router } from '@angular/router';
-import { ErrorHandlingService } from 'src/app/errors-handler/errors-handler/service/error-handling.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { Utility } from 'src/app/_helper/utils';
@@ -22,6 +22,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	loaded = false;
 	initialCall: boolean = true;
 	deliveryData = {};
+	nonFormattedDeliveryData = {};
 	stateData = { "On Track": 0, "Over Performing": 0, "At Risk": 0 };
 	originalOrder = (): number => { return 0; }
 	expandDeliveryStatus = false;
@@ -36,6 +37,8 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 	//Mixpanel
 	startTime: number;
 	endTime: number;
+	pushInitial = true;
+	trackedData = [];
 
 	constructor(private service: ApiService, private dataShare: DataShareService,
 		private router: Router, private errorsHandling: ErrorHandlingService, public utils: UtilsService,
@@ -58,7 +61,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.isCampaign = true;
 				this.context = 'campaign';
 			}
-			if (this.routeMatch) {
+			if (this.routeMatch && this.context) {
 				this.id = changes.id.currentValue;
 				this.refreshPushStatus();
 			} else {
@@ -70,6 +73,7 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 
 	ngAfterViewInit() {
 		this.dataShare.getCampaignPushAdServerStatus().subscribe(result => {
+			this.trackedData = [];
 			this.includePushAdServer.forEach(route => {
 				if (this.router.url.includes(route)) {
 					this.routeMatch = true;
@@ -139,6 +143,14 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 							})
 						});
 					}
+					if(result.goals && Array.isArray(result.goals)) {
+						this.nonFormattedDeliveryData['total_delivered'] = 0;
+						this.nonFormattedDeliveryData['total_booked'] = 0;
+						result.goals.forEach(goal => {
+							this.nonFormattedDeliveryData['total_delivered'] += goal.deliveredRevenue;
+							this.nonFormattedDeliveryData['total_booked'] += goal.bookedRevenue							
+						});
+					}
 					this.deliveryData = result;
 					this.loaded = true;
 					this.endTime = new Date().getTime();
@@ -206,6 +218,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.errorsHandling.add(data);
 			}
 			this.goalPushProgress = Math.round((proposalData.successCount / (proposalData['proposal_li_count'])) * 100) + '%';
+			if (!this.pushInitial) {
+				this.mixpanelPushEvent('Proposal Line Item', proposalLI);
+			} else {
+				this.pushInitial = false;
+			}
 		});
 		if (proposalData['proposal_push_status'] === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
@@ -239,6 +256,11 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 				this.errorsHandling.add(data);
 			}
 			this.goalPushProgress = Math.round((campaignData.successCount / (campaignData.goalsCount)) * 100) + '%';
+			if (!this.pushInitial) {
+				this.mixpanelPushEvent('Goal', goal);
+			} else {
+				this.pushInitial = false;
+			}
 		});
 		if (campaignData.campaignPushStatus === 'SUCCESS' && !initialCall) {
 			this.utils.setToast(Utility.camelCaseToSentenceCase(this.context) + ' has been pushed to Adserver', 'success');
@@ -254,4 +276,14 @@ export class DeliveryStatusComponent implements OnChanges, AfterViewInit {
 		this.mixpanelService.widgetUpdated(this.componentStatus, this.expandDeliveryStatus, this.startTime, this.endTime);
 	}
 
+	mixpanelPushEvent(type: string, data: any) {
+		if (['SUCCESS', 'FAILED'].includes(data.status) && !this.trackedData.includes(data.id)) {
+			if (data.status == 'FAILED') {
+				this.mixpanelService.pushEvent(type, false, data.error, data.id);
+			} else {
+				this.mixpanelService.pushEvent(type, true, ['NA'], data.id);
+			}
+			this.trackedData.push(data.id);
+		}
+	}
 }

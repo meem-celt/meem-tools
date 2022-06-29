@@ -6,6 +6,7 @@ import subDays from 'date-fns/subDays';
 import { Utility } from 'src/app/_helper/utils';
 import { InputFieldConfig } from '../../_config/input-field.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { addDays, toDate } from 'date-fns';
 
 @Component({
   selector: 'app-date-range-picker',
@@ -27,11 +28,11 @@ export class DateRangePickerComponent implements AfterViewInit {
   tempDate = subDays(this.today, 7).toISOString().split('T')[0].concat(',', this.today.toISOString().split('T')[0]);
   appendTime = null;
   maxDate = null;
+  minDate = null;
 
   bsConfig: Partial<BsDatepickerConfig>;
 
-
-  disabledValue: string;
+  disabledValue = '';
   setHeight: string = 'h40';
   isDatePickerRange = false;
 
@@ -56,6 +57,8 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (!event) {
       this.datepickerOpen = true;
       this.isOpened.next(this.datepickerOpen);
+    } else {
+      this.form.controls[this.fields.key].markAsTouched();
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }
@@ -75,6 +78,19 @@ export class DateRangePickerComponent implements AfterViewInit {
         case "today":
           this.maxDate = new Date();
           break;
+        case Number(this.fields["metaData"]["maxDate"]):
+            this.maxDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["maxDate"]));
+            break;  
+      }
+    }
+    if (this.fields["metaData"]["minDate"]) {
+      switch (this.fields["metaData"]["minDate"]) {
+        case "today":
+          this.minDate = new Date();
+          break;
+        case Number(this.fields["metaData"]["minDate"]):
+          this.minDate = addDays(toDate(new Date()), Number(this.fields["metaData"]["minDate"]));
+          break;    
       }
     }
     if (this.fields["metaData"]["showPreviousMonth"]) {
@@ -91,10 +107,11 @@ export class DateRangePickerComponent implements AfterViewInit {
       this.fields["queryOperator"] = "__range";
     }
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
-      if (val === null) {
+      if (val === null && this.datePickerRangeRef) {
         this.datePickerRangeRef.nativeElement.value = null;
         this.preselect = null;
       }
+      this.setDisabledValue();
     });
     this.dataShare.getToggleCloseDatePicker().subscribe(event => {
       if (this.datepicker) {
@@ -108,8 +125,10 @@ export class DateRangePickerComponent implements AfterViewInit {
       if (res && !this.datepickerOpen) {
         this.datepicker.hide();
       }
-     });
+    });
     this.setByDefaultValue();
+    this.disableFieldOnUpdate();
+    this.checkIfTimeSelectedAlreadyPast();
     this.cdr.detectChanges();
   }
 
@@ -151,6 +170,21 @@ export class DateRangePickerComponent implements AfterViewInit {
     }
   }
 
+  // Function to populate date range values from another field.
+  setValueIfFieldHasLookUp() {
+    if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+        if (value) {
+          let lookUp = this.fields.metaData['lookUp'];
+          let params = `?fields=${lookUp['range_keys']['start_date']},${lookUp['range_keys']['end_date']}`;
+          this.service.getBaseURL(lookUp['lookUpUrl'] + value.id.toString() + '/' + params).subscribe(result => {
+            this.onValueChange([new Date(result[lookUp['range_keys']['start_date']]), new Date(result[lookUp['range_keys']['end_date']])]);
+          })
+        }
+      });
+    }
+  }
+
   onValueChange(event) {
     if (this.datepickerOpen) {
       this.form.controls[this.fields.key].markAsTouched();
@@ -184,7 +218,7 @@ export class DateRangePickerComponent implements AfterViewInit {
   }
 
   checkIfDisabled() {
-    if(this.fields && this.fields.metaData && this.fields.metaData['isDisabled']) {
+    if (this.fields && this.fields.metaData && this.fields.metaData['isDisabled']) {
       this.setDisabledValue();
       this.fields.disabled = true;
       this.form.controls[this.fields.key].disable();
@@ -196,17 +230,49 @@ export class DateRangePickerComponent implements AfterViewInit {
       let meta = this.fields.metaData['setDefaultData'];
       if (this.form.controls[meta['lookUpKey']]) {
         this.form.controls[meta['lookUpKey']].valueChanges.subscribe(val => {
-          if (val && !this.form.controls[this.fields.key].value) {
+          if (val) {
             const lookUpId = this.form.controls[meta['lookUpKey']].value.id;
             this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
               if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {
                 this.form.controls[this.fields.key].setValue(res.results[0][meta['range_keys']['start_date']] + "," + res.results[0][meta['range_keys']['end_date']]);
-                this.getDateValue();
                 this.checkIfDisabled();
               }
             });
           } else {
-            this.form.controls[this.fields.key].setValue(null);
+            this.fields.disabled = false;
+            this.form.controls[this.fields.key].enable();
+            this.form.controls[this.fields.key].setValue(null); 
+          }
+        });
+      }
+    }
+  }
+
+  disableFieldOnUpdate() {
+    this.form.controls[this.fields.key].statusChanges.subscribe(res => {
+      if (res === 'DISABLED') {
+        this.fields.disabled = true;
+        this.setDisabledValue();
+      }
+    });
+  }
+
+  checkIfTimeSelectedAlreadyPast() {
+    if (this.fields.metaData && this.fields.metaData['checkIfTimeSelectedAlreadyPast']) {
+      const meta = this.fields.metaData['checkIfTimeSelectedAlreadyPast'];
+      const lookUpKey = this.fields.metaData['checkIfTimeSelectedAlreadyPast']['lookUpKey'];
+      if (lookUpKey) {
+        this.form.controls[lookUpKey].valueChanges.subscribe((value) => {
+          const val = this.form.controls[this.fields.key].value;
+          if (val) {
+            const startDate = val.split(',')[0];
+            if (meta['checkIfStartDateInPast'] && this.form['isEditForm']) {
+              if (new Date().getTime() - new Date(startDate).getTime() >= 0) {
+                this.form.controls[this.fields.key].setErrors({ 'incorrect': true, 'customError': meta['errorMessage'] });
+              } else {
+                this.form.controls[this.fields.key].setErrors(null);
+              }
+            }
           }
         });
       }

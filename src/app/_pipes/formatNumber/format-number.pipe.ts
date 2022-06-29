@@ -60,18 +60,25 @@ export class FormatNumberPipe implements PipeTransform {
     var suffix = '';
     var suffixForm = ('suffixForm' in options)?options['suffixForm']:'short';
     var suffixSelected = false;
+    var decimalRegex = /\D00$/;  // regex to find if number includes decimal places as '00'
     if(!locale){
       locale = this.locale;
     }
-    if('style' in options && options['style'] == 'currency' && !('currency' in options)){
-      options['currency'] = this.currency;
-    } else {
-      options['currency'] = 'INR';
+    if((number.toString()).includes(',')) {
+      // check if number includes comma and remove it
+      number = Number((number.toString()).replace(/,/g, ''));
     }
+    if('style' in options && options['style'] == 'currency' && (!('currency' in options) || !options['currency'])){
+      options['currency'] = this.currency;
+    } 
     if ('suffix' in options && options['suffix']) {
         var absNumber = Math.abs(number)
         if (!(locale in this.locales)) {
             locale = 'en-IN';
+        }
+         
+        if((options['currency'] && options['currency'] != 'INR')) {
+          locale = 'en-US';
         }
         let localeDict = this.locales[locale]
         if ('suffixType' in options && options['suffixType'] in localeDict) {
@@ -95,7 +102,10 @@ export class FormatNumberPipe implements PipeTransform {
         }
     }
     options['currencyDisplay'] = 'code';
-    return new Intl.NumberFormat(locale, options).format(number) + " " + suffix;
+    if(options?.maximumFractionDigits) {
+      decimalRegex = new RegExp('\\D' + ('0').repeat(Number(options['maximumFractionDigits'])) + '$');
+    }
+    return (new Intl.NumberFormat(locale, options).format(number)).replace(decimalRegex, '') + " " + suffix;
   }
 
 }

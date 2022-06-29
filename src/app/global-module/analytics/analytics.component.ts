@@ -1,0 +1,228 @@
+import { Component, HostListener } from '@angular/core';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { Router, NavigationEnd, NavigationStart } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import * as FullStory from '@fullstory/browser';
+import { getTime, getDay } from 'date-fns';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { environment } from 'src/environments/environment';
+declare var userpilotSettings: any;
+declare var userpilotInitiatorSDK: any;
+declare var hotjar: any;
+
+@Component({
+  selector: 'app-analytics',
+  templateUrl: './analytics.component.html',
+  styleUrls: ['./analytics.component.scss']
+})
+export class AnalyticsComponent {
+  previousPage = '';
+  currentPage = '';
+  timeSpentOnPageStart1 = 0;
+  timeSpentOnPageStart2 = 0;
+  timeSpentOnPageEnd = 0;
+  initialLoad = true;
+  cacheResetInterval: any;
+
+  constructor(
+    private mixpanelService: MixpanelService,
+    private router: Router,
+    private dataShare: DataShareService,
+    private service: ApiService,
+    private preferences: PrefrencesService,
+    private pageConfig: PageComponentActionsService
+  ) {
+    this.mixpanelService.initializeMixPanel();
+
+    this.router.events.subscribe((event: any) => {
+      if (event instanceof NavigationStart) {
+        this.timeSpentOnPageEnd = new Date().getTime();
+        if (!this.mixpanelService.superProperties) {
+          if (localStorage.getItem('userProfileDetails')) {
+            this.mixpanelService.addSuperProperties();
+          } else if (localStorage.getItem('currentUser')) {
+            this.newSuperProperties();
+          }
+          this.getSessionData();
+        }
+      }
+      if (event instanceof NavigationEnd) {
+        this.timeSpentOnPageStart2 = this.timeSpentOnPageStart1;
+        this.timeSpentOnPageStart1 = new Date().getTime();
+
+        if (event['url'].includes('/login') || event['urlAfterRedirects'].includes('/login')) {
+          this.pageLoadedEvent("Login");
+          this.initialLoad = true;
+        } else {
+          if (environment.production) {
+            if (this.cacheResetInterval) {
+              clearInterval(this.cacheResetInterval);
+            }
+            this.cacheResetCheck();
+            this.cacheResetInterval = setInterval(() => {
+              this.cacheResetCheck();
+            }, 3600000);
+          }
+          if (this.initialLoad) {
+            this.initialLoad = false;
+            this.preferences.getPreferences().subscribe(preferences => {
+              if (preferences) {
+                this.service.getUserProfileDetails().subscribe(user => {
+                  this.fullStoryUser(preferences, user);
+                  this.userPilot(preferences, user);
+                });
+                this.loadHotjar(preferences);
+              }
+            });
+          } else {
+            userpilotInitiatorSDK.init();
+          }
+          userpilotInitiatorSDK.reload();
+        }
+        let url = this.router.url;
+        let title = url;
+        if (!title.includes('dashboard')) {
+          if (title.split('/').length == 4) {
+            let titleArray = title.split('/');
+            titleArray.pop();
+            title = titleArray.join('/');
+          }
+          this.pageLoadedEvent(title);
+        }
+      }
+    });
+    
+    this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      let url = this.router.url;
+      let title = url;
+      if (title.includes('dashboard')) {
+        if (result['title']) {
+          title = result['title'];
+        } else {
+          title = 'dashboard';
+        }
+        this.pageLoadedEvent(title);
+      }
+      if (result['data'] && (url.includes('leadDetail') || url.includes('lineItemDetail') || url.includes('goalDetail'))) {
+        let name = '';
+        if (url.includes('leadDetail')) {
+          name = 'Lead';
+        } else if (url.includes('lineItemDetail')) {
+          name = 'LineItem';
+        } else {
+          name = 'Goal';
+        }
+        let obj = {
+          'Entity': name,
+          'ID': result['id'],
+          'Name': result['data']['name'],
+          'LoadTime': this.timeSpentOnPageStart1 - this.timeSpentOnPageEnd,
+        };
+        this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
+      }
+    });
+  }
+  
+  pageLoadedEvent(currentPage: string) {
+    this.previousPage = this.currentPage;
+    this.currentPage = currentPage;
+    let timeSpentOnPage = this.timeSpentOnPageStart2 == 0 ? 0 : (this.timeSpentOnPageEnd - this.timeSpentOnPageStart2);
+    this.mixpanelService.pageLoaded(this.previousPage, this.currentPage, timeSpentOnPage);
+    this.setSessionData();
+  }
+
+  setSessionData() {
+    let obj = {
+      previousPage: this.previousPage,
+      currentPage: this.currentPage,
+      timeSpentOnPageStart1: this.timeSpentOnPageStart1,
+      timeSpentOnPageStart2: this.timeSpentOnPageStart2
+    };
+    sessionStorage.setItem('mixpanelAnalytics', JSON.stringify(obj));
+  }
+
+  getSessionData() {
+    if (sessionStorage.getItem('mixpanelAnalytics')) {
+      let obj = JSON.parse(sessionStorage.getItem('mixpanelAnalytics'));
+      this.previousPage = obj.previousPage;
+      this.currentPage = obj.currentPage;
+      this.timeSpentOnPageStart1 = obj.timeSpentOnPageStart1;
+      this.timeSpentOnPageStart2 = obj.timeSpentOnPageStart2;
+    }
+  }
+
+  newSuperProperties() {
+    this.service.getBaseURL('core/users/me/?depth=2&fields=id,username,date_joined,last_login,user_team__name,user_type__name,designation').subscribe(result => {            
+      localStorage.setItem('userProfileDetails', JSON.stringify(result));
+      this.service.getBaseURL('core/org_user/?fields=team&id=' + result['id']).subscribe(teamResult => {
+        if (teamResult?.results?.length && teamResult.results[0]?.team) {
+          let newData = Object.assign({}, result, { team: teamResult.results[0].team });
+          localStorage.setItem('userProfileDetails', JSON.stringify(newData));
+        }
+      });
+      this.mixpanelService.addSuperProperties();
+    });
+  }
+
+  fullStoryUser(preferences,users) {
+    if (preferences) {
+      const fullStoryKey = preferences[preferences.findIndex(x => x['name'] === "fullStoryKey")]['value'];
+      const fullStoryEnabled = preferences[preferences.findIndex(x => x['name'] === "fullStoryEnabled")]['value'];
+      if (fullStoryEnabled && fullStoryKey && users) {
+          FullStory.init({ orgId: fullStoryKey });
+          FullStory.identify(users.email, {
+            displayName: users.username,
+            email: users.email,
+            lastLogin: users.last_login,
+            dayOfWeek: getDay(new Date(users.last_login)),
+            timeOfDay: getTime(new Date(users.last_login))
+          });
+      }
+    }
+  }
+
+  userPilot(preferences, users) {
+    if (preferences && users) {
+      const userPiloKey = preferences[preferences.findIndex(x => x['name'] === "userPilotKey")]['value'];
+      const UserPilotEnabled = preferences[preferences.findIndex(x => x['name'] === "userPilotEnabled")]['value'];
+      if (userPiloKey && UserPilotEnabled) {
+        userpilotSettings = { token: userPiloKey };
+        userpilotInitiatorSDK.init();
+        userpilotInitiatorSDK.identify(users.id, { name: users.first_name, email: users.email, created_at: users.last_login });
+      } else {
+        userpilotSettings = { token: undefined };
+      }
+    }
+  }
+    
+  loadHotjar(preferences) {
+    if (preferences) {
+      const hotjarId = preferences[preferences.findIndex(x => x['name'] === "hotjarId")]['value'];
+      const hotjarEnabled = preferences[preferences.findIndex(x => x['name'] === "hotjarEnabled")]['value'];
+      const hotjarSV = preferences[preferences.findIndex(x => x['name'] === "hotjarSV")]['value'];
+      if (hotjarId && hotjarEnabled && hotjarSV) {
+        hotjar(hotjarId, hotjarSV);
+      }
+    }
+  }
+
+  cacheResetCheck() {
+    this.service.getBaseURL('cosmetix/configUpdated/?noPagination=true').subscribe(result => {
+      if (!localStorage.getItem('configUpdated') || !result?.[0]?.time || new Date(parseInt(localStorage.getItem('configUpdated'))) < new Date(result[0]['time'])) {
+        Object.keys(localStorage).filter(key => key.includes('cosmetix')).forEach(key => {
+          localStorage.removeItem(key);
+        });
+        localStorage.setItem('configUpdated', new Date().getTime().toString());
+        this.pageConfig.getPagePermissions().subscribe();
+        this.pageConfig.getPageComponentActions().subscribe();
+      }
+    });
+  }
+  
+  @HostListener("window:beforeunload", ["$event"])
+  applicationClose(event: any) {
+    this.pageLoadedEvent('/');
+  }
+}

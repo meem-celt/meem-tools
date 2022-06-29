@@ -6,8 +6,8 @@
                 <div class="col-8 p-0">
                     <div *ngIf="docs[currentDoc]['documentName']" style="height: 96%;">
                         <ngx-doc-viewer *ngIf="!checkIfImage(docs[currentDoc]['documentName'])"
-                            [url]="docs[currentDoc]['document']" [disableContent]="'popout'" viewer="google"
-                            class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
+                            [url]="docs[currentDoc]['document']? docs[currentDoc]['document']: docs[currentDoc]['file']" 
+                            [disableContent]="'popout'" viewer="google" class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
                         <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
                             class="viewer-wrapper image-preview-wrapper" style="height: 96%">
                             <img class="w-100" [src]="docs[currentDoc]['document']"
@@ -28,15 +28,19 @@
                     <div class="row m-0">
                         <div class="col-12 text-center">
                             <span *ngIf="docs[currentDoc]['title']" style="width: 200px" appEllipses
-                            class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['title']}}</span>
+                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</span>
                             <span *ngIf="!docs[currentDoc]['title']" style="width: 200px" appEllipses
-                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name']}}</span>
-                            &bull;
-                            <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
-                                Size</a>
-                            &bull;
-                            <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [href]="docs[currentDoc]['document']" [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
-                            <a *ngIf="checkIfImage(docs[currentDoc]['documentName'])"  (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">Download</a>
+                                class="sbh-10 d-color text-nowrap">{{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</span>
+                            <span *ngIf="docs && docs[currentDoc] && docs[currentDoc]['document']">
+                                &bull;
+                                <a (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">View Full
+                                    Size</a>
+                                &bull;
+                                <a *ngIf="!checkIfImage(docs[currentDoc]['documentName'])" [href]="docs[currentDoc]['document']"
+                                    [download]="docs[currentDoc]['documentName']" class="link-btn sbh-10">Download</a>
+                                <a *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
+                                    (click)="viewFullSize(docs[currentDoc]['document'])" class="link-btn sbh-10">Download</a>
+                            </span>
                         </div>
                     </div>
                 </div>
@@ -44,9 +48,9 @@
                     <div class="header">
                         <div class="row m-0">
                             <div *ngIf="docs[currentDoc]['title']" style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
-                                {{docs[currentDoc]['title']}}</div>
+                                {{docs[currentDoc]['title'] ? docs[currentDoc]['title'] : '-'}}</div>
                             <div *ngIf="!docs[currentDoc]['title']" style="width: 250px" appEllipses class="sbh-14 d-color text-nowrap">
-                                {{docs[currentDoc]['name']}}</div>
+                                {{docs[currentDoc]['name'] ? docs[currentDoc]['name'] : '-'}}</div>
                             <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
                                 <img src="./assets/icons/ModalCross.svg" />
                             </button>
@@ -55,16 +59,21 @@
                             <span class="sbh-10 l-color text-uppercase">{{title}} | {{docs[currentDoc]['id']}}</span>
                         </div>
                     </div>
+                    <div class="mx-4">
+                        <div class="t-12 fw-400 p-2 ml-2 mt-2 font-italic note rounded" *ngIf="isConfigDisabled">
+                            Approvals need to be revoked to edit this document
+                        </div>
+                    </div>
                     <div class="col-body">
-                        <div class="row m-0">
-                            <div class="col-5 ml-auto">
+                        <div class="row mx-0 my-3">
+                            <div class="col-5 ml-auto" *ngIf="permission=='edit' || permission=='admin'">
                                 <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
                                         class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span
                                         class="icon2-delete ic-12 cg-color mr-1"></span>Delete</a>
                             </div>
                         </div>
-                        <div *ngIf="docFormGroup === 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                        <div *ngIf="docFormGroup === 'uploadROLeadForm'" class="ml-2 grid-container">
                             <div class="grid-item">
                                 <span>
                                     <div class="t-12 d-color">{{docs[currentDoc]['roDate'] | date: "dd MMM '''yy" }}
@@ -87,7 +96,7 @@
                             </div>
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">-</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['source'] && docs[currentDoc]['source']['name'] ? docs[currentDoc]['source']['name'] : '-'}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
                                 </span>
                             </div>
@@ -98,13 +107,19 @@
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded on</div>
                                 </span>
                             </div>
+                            <div class="grid-item">
+                                <span>
+                                    <div class="t-12 d-color">{{ docs[currentDoc] && docs[currentDoc]['roNumber'] ? docs[currentDoc]['roNumber'] : '-' }}</div>
+                                    <div class="sbh-10 pt-1 l-color ts6 text-uppercase">RO Number</div>
+                                </span>
+                            </div>
                             <div class="meta-empty-box-white w-100 h-100">
                             </div>
                         </div>
-                        <div *ngIf="docFormGroup !== 'uploadROLeadForm'" class="ml-2 mt-4 grid-container">
+                        <div *ngIf="docFormGroup !== 'uploadROLeadForm'" class="ml-2 grid-container">
                             <div class="grid-item">
                                 <span>
-                                    <div class="t-12 d-color">-</div>
+                                    <div class="t-12 d-color">{{docs[currentDoc]['source'] && docs[currentDoc]['source']['name'] ? docs[currentDoc]['source']['name'] : '-'}}</div>
                                     <div class="sbh-10 pt-1 l-color ts6 text-uppercase">Uploaded By</div>
                                 </span>
                             </div>

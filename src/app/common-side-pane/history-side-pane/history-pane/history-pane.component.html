@@ -1,0 +1,72 @@
+<div class="h-100" style="overflow: hidden;" backdrop (clickBackDrop)="closeNav()" *ngIf="loaded">
+    <div class="d-flex flex-row justify-content-between px-4 mt-4" *ngIf="isGlobal">
+        <div class="sbh-20 d-color ts6 cursor" [ngStyle]="{'max-width': expandSidePane ? '500px' : '400px'}">{{title}}
+        </div>
+        <div class="d-flex flex-row justify-content-end align-items-center">
+            <div *ngIf="searchShowable">
+                <span (clickOutside)="globalSearchTerm.length === 0 ? searchInput = false : searchInput = true"
+                    class="d-inline-flex mt-1 mr-4 ml-2">
+                    <span>
+                        <a href="Javascript:;" (click)="searchInput = !searchInput"> <span
+                                class="icon2-search ic-16 pl-0"
+                                [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
+                    </span>
+                    <span *ngIf="searchInput" class="pl-0 d-flex flex-row">
+                        <!-- (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')" -->
+                        <input class="material-text-field" type="text" placeholder="Search"
+                            [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (input)="onValueChanges($event)"
+                            appPrefixFocus>
+                        <span *ngIf="globalSearchTerm.length > 0" (click)="globalSearchTerm = '';"
+                            class="icon2-cross mt-2 ic-10 l-color cursor">
+                        </span>
+                    </span>
+                </span>
+            </div>
+            <span class="cursor icon2-cross fs-16 cove-gray-color ic-14" (click)="closeNav()"></span>
+        </div>
+    </div>
+    <!-- BreadCrumb -->
+    <div *ngIf="!isGlobal && detailsData">
+        <div class="d-flex justify-content-between align-items-start my-4 px-0 mx-4">
+            <div class="sbh-12 d-color d-flex flex-row" [ngStyle]="{'max-width': expandSidePane ? '500px' : '400px'}">
+                <div class="cursor pb-color" *ngIf="detailsData.globalName" style="max-width: '100px';"
+                    (click)="isGlobal=true;">
+                    {{ detailsData.globalName }}
+                </div>
+                <span>&nbsp;/&nbsp;</span>
+                <div *ngFor="let breadCrumb of detailsData.breadCrumb;let i = index" class="d-flex flex-row">
+                    <span *ngIf="i > 0">&nbsp;/&nbsp;</span>
+                    <div *ngIf="breadCrumb.name" class="d-inline-block text-truncate"
+                        (click)="detailsData.breadCrumb.length>1 && i>=0? setCurrentData(i) : false "
+                        [ngClass]="{'pb-color cursor':(detailsData.breadCrumb.length>1 && i>=0 && i<detailsData.breadCrumb.length-1),'manatee-color':i == detailsData.breadCrumb.length-1}"
+                        [ngStyle]="expandSidePane?{'max-width':'150px','min-width':'100%'}:{'max-width':'100px','min-width':'100%'}"
+                        appEllipses>{{ breadCrumb.name }}</div>
+                </div>
+            </div>
+            <div class="cursor" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-12"></span></div>
+        </div>
+        <hr>
+    </div>
+    <!-- Detail Header -->
+    <div *ngIf="!isGlobal && detailsData" class="ml-4">
+        <div class="d-flex justify-content-between align-items-start">
+            <div class="d-flex flex-row align-items-center">
+                <span *ngIf="detailsData && detailsData.type"
+                    [innerHTML]=" detailsData.type | iconHtml : 'ic-24 w-color px-2'"></span>
+                <div class="row d-flex flex-column mx-2">
+                    <div class="sbh-20 d-color text-nowrap" *ngIf="detailsData.name"
+                        [ngStyle]="expandSidePane?{'width':'500px'}:{'width':'350px'}" appEllipses>
+                        {{ detailsData.name }}
+                    </div>
+                    <div class="sbh-10 d-color mt-2 op-5">
+                        <span class="text-uppercase">{{ detailsData.type | clientNameConvention | async }} | {{ detailsData.id }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <app-history-tabs [globalSearchTerm]="globalSearchTerm" (globalSearch)="enableGlobalSearch($event)" [breadCrumbTitle]="globalName" [expandSidePane]="expandSidePane" (pop)="goBack()"
+        [activeUrl]="activeUrl" [urlId]="urlId" [currentBreadCrumb]="currentBreadCrumb" [buttonConfig]="buttonConfigs"
+        [isGlobal]="isGlobal" (detailData)="setDetailsData($event)"></app-history-tabs>
+</div>

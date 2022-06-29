@@ -31,25 +31,21 @@
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
     </div>
     <div class="d-flex w-100 h-100 meta-delivery-comp">
-      <app-skelton-loader class="w-54" *ngIf="!metaDataLoaded" height="100%" backgroundColor="#2E3146" backgroundAnimationColor="#22263C"></app-skelton-loader>
-      <metadata [data_dict]="metaData" class="" *ngIf="!expandDeliveryStatus && metaDataLoaded && metaData"
-        (expandEvent)="onExpandMetadata($event)" [ngClass]="expandMetaData? Utility.calculateMetadataTableWidth(count): 'w-54 mr-2'">
-      </metadata>
-      <app-goal-delivery-status class="" (expandEvent)="onExpandDeliveryStatus($event)" *ngIf="!expandMetaData"
-        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'">
+      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="goalId" [componentName]="'GoalDetailComponent'" [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)"></app-meta-data-grid>
+      <app-goal-delivery-status *ngIf="!expandMetaData" [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"
+        (expandEvent)="onExpandDeliveryStatus($event)">
       </app-goal-delivery-status>
     </div>
   </div>
   <div class="d-flex w-100 bottom-half" appBottomHalf [ngClass] = "isTargeting === false ? 'white-background px-0 rounded' : ''" id="tabs">
-    <app-tabs [pageName]="page" class="pl-0" [ngClass]="expandTableView? 'col-12': 'col-9'" [displayData]="goalTargeingData"
-     (expandTable)="toggleView($event)" (displayDataChange)="valueChangeDetect($event)" [targetingType] = "targetingType"
-     [adServer] = "adServer" *ngIf="isTargeting"></app-tabs>
-    <app-goal-summary setRelativeHeight [change]="counter" [header]="'Goal Targeting Summary'" [goalSummary] = "goalSummary" class="col-3 px-0 rounded scrollClass overflow-hidden"
-          style="margin-top: 52px;" *ngIf="isTargeting"></app-goal-summary>
-    <div class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px" *ngIf="isTargeting === false">This goal type does not contain targeting</div>      
-  </div>
-  <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;"
-    [parameters]="goalDetailInfo" *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
+    <app-tabs *ngIf="isTargeting" class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
+      [displayData]="goalTargeingData" [adServer]="adServer" [targetingType]="'goal'" (expandTable)="toggleView($event)"
+      (displayDataChange)="valueChangeDetect($event)" (isSummaryPaneHidden)="expandTableView = $event"></app-tabs>
+    <app-targeting-summary *ngIf="isTargeting && !expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
+      style="margin-top: 52px;" [header]="'Goal Targeting Summary'" [summaryData]="goalSummary" [preset]="'targeting_goal_' + adServer" 
+      setRelativeHeight></app-targeting-summary>
+    <div *ngIf="isTargeting === false" class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px">
+      This goal type does not contain targeting
+    </div>      
   </div>
 </div>

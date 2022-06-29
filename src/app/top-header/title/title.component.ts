@@ -1,8 +1,9 @@
-import { Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NavigationStart, Router } from '@angular/router';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 
 @Component({
   selector: 'app-title',
@@ -21,19 +22,18 @@ export class TitleComponent {
   appObjectState = false;
   widgetStatus : any;
   result: any;
-  // Options for Revenue Drilldown Dropdown 
   drilldownOptions = [
     { label: 'Direct', value: 'direct' },
     { label: 'Indirect', value: 'programmatic' }
   ]
-
+  showGlobalFilter = false;
   selectedDrilldown = this.drilldownOptions[0];
   objectState: any;
   isActive = false;
   status: any;
 
-  constructor(private dataShare: DataShareService,private router: Router,
-    private utilService: UtilsService, private mixpanelService: MixpanelService) { 
+  constructor(private dataShare: DataShareService,private router: Router, private pageConfig: PageComponentActionsService,
+    private utilService: UtilsService, private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) { 
     this.setLoaderState();
     router.events.forEach((event) => {
       if (event instanceof NavigationStart) {
@@ -71,6 +71,16 @@ export class TitleComponent {
         this.getTitleState(this.pageDetails.data.object_state);
       }
     }
+    this.showGlobalFilter = false;
+    this.pageConfig.getButtonConfig('globalFilter').subscribe(result => {
+      if (result && result.length > 0) {
+        let config = result.reverse().filter(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == this.pageDetails.title)));
+        if (config && config.length > 0) {
+          this.showGlobalFilter = true;
+        }
+      }
+    });
+    this.cdr.detectChanges();
   }
 
   changeDrilldown(event) {

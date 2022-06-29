@@ -4,19 +4,14 @@ import { Injectable } from "@angular/core";
 
 @Injectable()
 export class AppConfig {
-
     gethost() {
         return environment.host;
-        // let host = '';
-        // if (environment.production) {
-        //     host = window.location.hostname;
-        // } else {
-        //     host = environment.host;
-        // }
-        // return host;
     }
+    
     public readonly baseUrl = this.gethost();
     public readonly login = this.gethost() + 'o/token/';
+    public readonly mfaLoginStep1 = this.gethost() + 'auth/login/'
+    public readonly mfaLoginStep2 = this.gethost() + 'accounts/generate_token/'
 
     public readonly core = this.gethost() + 'core';
     public readonly todaySection = this.gethost() + 'core/today-section-data/';
@@ -37,6 +32,7 @@ export class AppConfig {
     public readonly ticket = this.gethost() + 'core/ticket/';
     public readonly salesxLineItemUrl = this.gethost() + 'salesx/lineItem/';
     public readonly radioButtonOptions = this.gethost() + 'cosmetix/radioButtonOptions/';
+    public readonly checkboxOptions = this.gethost() + 'cosmetix/checkboxOptions/';
     public readonly dropdownOptions = this.gethost() + 'cosmetix/dropdownOptions/';
     public readonly formGroupConfiguration = this.gethost() + 'cosmetix/formGroupConfiguration/';
     public readonly tabConfiguration = this.gethost() + 'cosmetix/elementTabConfigurations/?noPagination=true&uiElement__name=';
@@ -51,15 +47,21 @@ export class AppConfig {
     public readonly agency = this.gethost() + 'core/agency/';
     public readonly brand = this.gethost() + 'core/brand/';
     public readonly ad = this.gethost() + 'core/ad/';
+    public readonly creatives = this.gethost() + 'creatives/creative/';
+    public readonly creativeTypes = this.gethost() + 'creatives/creative_type/';
+    public readonly creativeAsset = this.gethost() + 'creatives/asset/';
+    public readonly creativeTracker = this.gethost() + 'creatives/ad_tracker/'; 
+
     public readonly dealType = this.gethost() + 'core/dealType/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    public readonly base_api = this.gethost() + 'core/base/';
     public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';
-    public readonly independentMetrics = this.gethost() + 'core/independentMetrics/metrics/';
+    public readonly independentMetrics = this.gethost() + 'core/independentMetrics/';
     public readonly dailyMetrics = this.gethost() + 'core/dailyMetrics/metrics/';
     public readonly channelsSummaryPane = this.gethost() + 'core/campaign/';
-    public readonly campaignSummary = this.gethost() + 'core/campaign/';
+    public readonly campaign = this.gethost() + 'core/campaign/';
     public readonly users = this.gethost() + 'core/users/';
     public readonly reportsJob = this.gethost() + 'reports/report_job/';
     public readonly notificationsDevices = this.gethost() + 'notifications/devices/';
@@ -75,6 +77,7 @@ export class AppConfig {
     public readonly pagePermission = this.gethost() + 'cosmetix/pageAccessibilityPermissions/?noPagination=true';
     public readonly genericAttachments = this.gethost() + 'core/genericAttachments/';
     public readonly addbuttonconfig = this.gethost() + 'cosmetix/addButtonConfigs/?noPagination=true&identifier__name=';
+    public readonly componentConfig = this.gethost() + 'cosmetix/componentConfig/?noPagination=true&component_name=';
     public readonly weekDays = this.gethost() + 'targeting/weekDaysDFP/?noPagination=true&fields=id,name&'
     public readonly clientNameConventions = this.gethost() + 'cosmetix/clientNameConventions/?noPagination=true';
     public readonly proposal = this.gethost() + 'core/proposal/';
@@ -85,4 +88,7 @@ export class AppConfig {
     public readonly dashboard = this.gethost() + 'cosmetix/dashboard/';
     public readonly vpShare = this.gethost() + 'core/vp_share/';
     public readonly widgetTabConfig = this.gethost() + 'cosmetix/tabConfig/';
+    public readonly bigbrother = this.gethost() + 'bigbrother/';
+    public readonly genericComments = this.gethost() + 'core/genericComment/';
+    public readonly voodoo = this.gethost() + 'inventory_forecasting/';
 }

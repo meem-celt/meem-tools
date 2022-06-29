@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { ApiService } from '../../_services/api.service';
 import { PrefrencesService } from '../../_services/preferences.service';
 import { topHalfLoadingAnimation } from '../../shared-module/_shared-utility/skelton-loader/dataLoadingAnimations';
@@ -13,12 +13,13 @@ import { MixpanelService } from '../../_services/mixpanel.service';
   styleUrls: ['./number-widget.component.scss'],
   animations: [topHalfLoadingAnimation]
 })
-export class NumberWidgetComponent implements OnInit {
+export class NumberWidgetComponent {
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
-    { label: 'Booked', value: 'booked_revenue' },
-    { label: 'Delivered', value: 'delivered_revenue' }
+    { label: 'In-System Booked', value: 'booked_revenue' },
+    { label: 'Net Delivered', value: 'delivered_revenue' },
+    { label: 'Gross Delivered', value: 'gross_delivered_revenue' }
   ]
 
   selectedMetric = this.dropdownMetrics[1];
@@ -45,7 +46,7 @@ export class NumberWidgetComponent implements OnInit {
   endTime: number;
 
   constructor(private apiService: ApiService, private preference: PrefrencesService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService, private cdr: ChangeDetectorRef) {
     this.changeDateRange(false);
     this.getData();
     this.preference.getPreferences().subscribe(result => {
@@ -55,9 +56,6 @@ export class NumberWidgetComponent implements OnInit {
     // Set start and end dates
     this.params.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(startOfMonth(new Date()))).split('T')[0];
     this.params.report_parameters.date_range.end_date = new Date().toISOString().split('T')[0];
-  }
-
-  ngOnInit() {
   }
 
   changeDateRange(isYearly) {
@@ -107,6 +105,7 @@ export class NumberWidgetComponent implements OnInit {
         this.resultArrived = true;
         this.endTime = new Date().getTime();
         this.mixpanelWidgetEvent();
+        this.cdr.detectChanges();
       });
     }, 500);
   }

@@ -1,12 +1,10 @@
 import { AfterViewInit, Component, OnInit } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
-import { BsModalService } from 'ngx-bootstrap/modal';
-import { WizardComponent } from 'src/app/wizard-module/wizard/wizard.component';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { WizardMainComponent } from 'src/app/wizard-single-entity/wizard-main/wizard-main.component';
+import { FormUtilService } from 'src/app/_services/form-util.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-edit-button',
@@ -18,13 +16,13 @@ export class EditButtonComponent implements AfterViewInit {
   activeUrl;
   isEditDisabled = false;
   isDisabled = false;
-
+  permission: string;
   constructor(private router: Router,
-    private modalService: BsModalService,
-    private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService,
+    private formUtilService: FormUtilService,
+    private dataShare: DataShareService) { }
 
   ngAfterViewInit(): void {
     this.config(this.router.url.split("/").splice(0, this.router.url.split("/").length - 1).join("/"));
@@ -32,6 +30,9 @@ export class EditButtonComponent implements AfterViewInit {
       if (val instanceof NavigationEnd) {
         this.config(val.url.split("/").splice(0, val.url.split("/").length - 1).join("/"));
       }
+    });
+    this.dataShare.getPermission().subscribe(permission => {
+      permission ? this.permission = permission : '';
     });
   }
 
@@ -59,40 +60,12 @@ export class EditButtonComponent implements AfterViewInit {
   async toggleEdit(config) {
     if (!this.isDisabled) {
       this.isDisabled = true;
-      const id = this.utilService.getIdFroRoute();
-      let isConfigDisabled = false;
+      const id = this.utilService.getIdFromRoute();
       if (config && config.type) {
-        await this.utilService.disableCreateorEditButton(config, this.activeUrl).then(isDisabled => {
-          if (isDisabled) {
-            isConfigDisabled = isDisabled;
-          } else {
-            config['snackbarMessage'] = '';
-          }
-        });
-        switch (config.type) {
-          case 'singleEntityFormWizard':
-            localStorage.removeItem(config.sessionStorage);
-            this.modalService.show(WizardMainComponent, {
-              id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-              ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
-            });
-            break;
-          case 'formWizard':
-            localStorage.removeItem(config.sessionStorage);
-            this.modalService.show(WizardComponent, {
-              id: 12, class: 'modal-lg m-0 w-100 h-100 mw-100 wizard',
-              ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, id: id , 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage']}
-            });
-            break;
-          case 'lineItemWizard':
-            this.dataShare.toggleWizardState({ 'open': true, 'id': id, 'type': config.formName, 'title': config.name, 'createAnother': false, 'customDisplayData': false, 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
-            break;
-          case 'sidePane':
-            this.dataShare.toggleEditPaneState({ 'isOpened': true, 'activeURL': this.router.url, 'isConfigDisabled': isConfigDisabled, 'errorMessage': config['snackbarMessage'] });
-            break;
-          default:
-            break;
-        }
+        let editData = {
+          id: id
+        };
+        this.formUtilService.setCreateEntityForm(config, true, editData, { permission: this.permission });
       }
 
       setTimeout(() => {
@@ -102,7 +75,7 @@ export class EditButtonComponent implements AfterViewInit {
   }
 
   setFormType(buttonConfig) {
-    const id = this.utilService.getIdFroRoute();
+    const id = this.utilService.getIdFromRoute();
     const param = buttonConfig[0]['meta']['param'].join(',');
     const url = buttonConfig[0]['meta']['url'] + 'id=' + id + '&fields=' + param + '&';
     this.service.getBaseURL(url).subscribe(result => {

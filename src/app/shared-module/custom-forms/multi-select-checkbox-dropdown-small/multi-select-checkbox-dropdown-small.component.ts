@@ -28,8 +28,10 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
 
 
   ngOnChanges(changes: SimpleChanges) {
-    this.firstOption = changes.fields.currentValue.options;
-    this.maxCheckAble = changes.fields.currentValue.maxCheckAble;
+    if(changes.fields?.currentValue) {
+      this.firstOption = changes.fields?.currentValue?.options;
+    }
+    this.maxCheckAble = changes.fields?.currentValue?.maxCheckAble;
     this.searchTerm = '';
     this.options = [];
     if (this.inputField) {
@@ -61,6 +63,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
 
   getData() {
     if (this.searchTerm) {
+      this.searchTerm = encodeURIComponent(this.searchTerm);
       this.service.getTypeHeadSearch(this.fields.url + 'search=' + this.searchTerm + '&limit=10&start=' + this.offset).subscribe((result) => {
         if (this.offset === 0) {
           this.options = [];
@@ -95,8 +98,10 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   isChecked(id) {
     if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
       const data = this.form.controls[this.fields.key].value;
-      if (data.findIndex(x => x.id === id) !== -1) {
-        return true;
+      if(data?.length) {
+        if (data.findIndex(x => x.id === id) !== -1) {
+          return true;
+        }
       }
     }
     return false;

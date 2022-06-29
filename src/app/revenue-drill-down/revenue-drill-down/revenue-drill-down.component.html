@@ -1,7 +1,7 @@
 <div class="container-fluid row col mx-0 p-0" >
     <div class="w-100 main">
         <div class="row mx-0 col-12 p-0">
-             <app-revenue-filters 
+            <app-revenue-filters 
                 class="col-3 px-0 rounded" 
                 style="background-color: white; "
                 (selectedPartners)="setSelectedPartners($event)"
@@ -9,9 +9,9 @@
                 (displayDataChange)="valueChangeDetect($event)" 
                 setRelativeHeight>
             </app-revenue-filters>
-             <div class="col-9 pr-0" >  
-                 <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
-                     <div class="d-flex row top-half" *ngIf="!expandTableView">
+            <div class="col-9 pr-0" >  
+                <div class="d-flex col flex-column pr-0" id="revenue-drilldown">
+                    <div class="d-flex row top-half" *ngIf="!expandTableView">
                         <div class="col-8" >
                             <app-revenue-breakdown-widget 
                                 [useCurrencyFormat]="useCurrencyFormat"
@@ -28,31 +28,12 @@
                                 [pipelineData]="pipelineData">
                             </app-revenue-reconciled>
                         </div>
-                     </div>
-                     <div id="tabs" class="mx-0 p-0 mt-3" appBottomHalf>
+                    </div>
+                    <div id="tabs" class="mx-0 p-0 mt-3" appBottomHalf>
                         <app-tabs [pageName]="page" [loopValue]="selectedPartners" [limit]="10" [datatableFilterParams]="datatableFilterParams" (expandTable)="toggleView($event)"></app-tabs>
                     </div>
-                 </div>
+                </div>
              </div>
-
         </div>  
     </div>
-</div>
-
-<div class="side-pane" [ngClass]="lineItemPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-li-pane [id]="lineItemClickId" appPaneClose *ngIf="lineItemPaneToggle" ></app-lead-li-pane>
-  </div>
-  
-  <div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle"></app-lead-goal-pane>
-  </div>
-
-  <div class="side-pane" [ngClass]="revenueReconcilationToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-    <app-revenue-reconcilation-pane (name)="contextualPageName=$event;"
-    [parameters]="leadDetailInfo" [reconTab] = "reconTab" *ngIf="revenueReconcilationToggle"></app-revenue-reconcilation-pane>
-</div>
-
-<div class="side-pane" [ngClass]="revenueReconcilationEditToggle ? 'revenue-recon-side-pane-open' : 'side-pane-close'">
-  <app-revenue-reconcilation-edit-pane [leadDetailInfo] = "leadInfoAtGoalLevel" [name]="goalClickName"
-   [goalId]="goalClickId" [reconEditTab] = "reconEditTab" *ngIf="revenueReconcilationEditToggle"></app-revenue-reconcilation-edit-pane>
 </div>

@@ -66,13 +66,8 @@ export class TicketsComponent implements OnInit {
   };
   ticketsCreatedToday;
 
-  /* Variables for Tickets Pane */
-  ticketPaneToggle: boolean = false;
-  ticketClickId: string;
-  ticketClickName: string;
-
   /* Filter Handling */
-  datatableFilterParams = {};
+  datatableFilterParams: any;
   expandTableView = false;
 
   // Mixpanel
@@ -86,20 +81,7 @@ export class TicketsComponent implements OnInit {
     private breadcrumbService: BreadcrumbService,
     private mixpanelService: MixpanelService
   ) {
-    this.dataShare.toggleEditPencilTopHeaderState(false);
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
-
-    this.dataShare.getTicketsPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.ticketPaneToggle = result['isOpened'];
-        this.ticketClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
   }
 
   getUserId() {
@@ -108,17 +90,11 @@ export class TicketsComponent implements OnInit {
     })
   }
 
-  openEditPane() {
-    let id = this.ticketClickId;
-    this.dataShare.toggleTicketsPane({ 'isOpened': false, 'activeURL': this.router.url, id: null });
-    this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, id: id, 'key': 'editTicket' });
-  }
-
   ngOnInit(): void {
     this.dataShare.setStickyHeaderTitle({ 'page': 'tickets', 'title': this.title });
+    this.dataShare.setPermission('admin');
     this.breadcrumbService.addBreadcrumb({ type: 'Tickets', label: this.title, url: this.router.url });
     localStorage.removeItem('ticketId');
-    document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%,#181A27,#181A27)';
     this.getDataForWidgets();
   }
 
@@ -226,9 +202,5 @@ export class TicketsComponent implements OnInit {
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(title) {
     this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
-  }
-
-  ngOnDestroy() {
-    document.getElementsByTagName('body')[0].style.backgroundColor = 'radial-gradient(circle at 100% 100%,#2B2E43,#181A27)';
   }
 }

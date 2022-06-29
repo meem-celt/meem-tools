@@ -1,11 +1,5 @@
-<div [hidden]="fields.metaData.hidden" [formGroup]="form" class="form-group">
-    <label [id]="fields.key+'label'" class="text-uppercase ts6">
-        <div class="d-flex align-items-center">{{ fields.label }}<app-label-tooltip [fields]="fields" [form]="form">
-            </app-label-tooltip><span class="px-1 danger-color" *ngIf="fields.showIsRequired">*</span></div>
-        <span *ngIf="fields.showIsOptional">OPTIONAL</span>
-    </label>
-    <input [type]="fields.type" class="form-control input-field" [id]="fields.key" [placeholder]="fields.placeHolder" [formControlName]="fields.key"
-     autocomplete="off" (input)="onInput($event)" appFieldFocus [ngClass] = "isValueExist ? 'field-focus-error' : '' ">
-     <div class="danger-color t-12 mt-2 fields-error" *ngIf="(isValueExist || form.get(fields.key)?.errors?.email) && fields.metaData && fields.metaData.error">{{ fields.metaData.error }}</div>
-     <app-error-state [fields]= "fields" [form] = "form"></app-error-state>
+<div [formGroup]="form">
+   <input [type]="fields.type" [id]="fields.key" class="form-control input-field" [placeholder]="fields.placeHolder | clientNameConvention | async" [formControlName]="fields.key"
+        autocomplete="off" (input)="onInput($event)" appFieldFocus 
+        [ngClass] = "{ 'field-focus-error' : form.get(fields.key).errors?.customError,'error':form.get(fields.key).touched && form.get(fields.key).errors,'field-disabled':disabled }">
 </div>

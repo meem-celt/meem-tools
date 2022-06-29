@@ -21,15 +21,15 @@
                 <div class="target" [style.width.%]="barData.target"
                     style="z-index: 11;" #target>
                 </div>
-                <div class="arrow-target" #targetArrow [style.left.px]= "setArrowPosition()"></div>
+                <div class="arrow-target" #targetArrow></div>
                 <div class="projection" [style.width.%]="barData.projection" style="z-index:12;" #projection></div>
-                <div class="arrow-projection" #projectionArrow [style.left.px]= "setArrowPosition()"></div>
+                <div class="arrow-projection" #projectionArrow></div>
                 <div class="booked" [style.width.%]="barData.booked"></div>
             </div>
             <div class="chart-labels row w-color t-12">
                 <div class="col-4 d-flex">
                     <span class="chart-indicator booked"></span>
-                    Booked
+                    In-System Booked
                     <br>
                     {{ resultData.booked_revenue__sum }}
                 </div>
@@ -49,6 +49,6 @@
         </div>
     </div>
     <div *ngIf="resultEmpty" class="pipeline-chart-wrapper">
-        <app-dashboard-empty></app-dashboard-empty>
+        <dashboard-empty></dashboard-empty>
     </div>
 </div>

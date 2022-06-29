@@ -1,0 +1,130 @@
+@import 'voiro-color';
+
+.main-row {
+  overflow-y: scroll;
+  overflow-x: hidden;
+}
+
+hr {
+    border:none;
+  //  margin: 0 -15px 0 -15px;
+    background-color:#8990AD;;
+    height: 1px;
+}
+
+
+::ng-deep div.panel-body {
+    .targeting-sub-title {
+      min-width: 140px;
+    }
+  }
+  
+  ::ng-deep accordion-group {
+    .card {
+      width: 100%;
+      background-clip: unset; 
+      border: unset;
+      border-radius: 0;
+    //  border-bottom: 1px solid #e2e4ec;
+      margin-top: 0.7rem;
+      margin-bottom: 0.7rem;
+      background-color: unset;
+      .card-header {
+        margin-left: 0.7rem;
+        margin-right: 0.7rem;
+        padding: 0; 
+        background-color: unset;
+        border-bottom: unset;
+      }
+      .card-body {
+        padding: 0;
+        margin-left: 0.7rem;
+        margin-right: 0.7rem;
+        div {
+          margin-bottom: 0px;
+        }
+      }
+    }
+  }
+
+  .grid-container {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 0.5px solid rgba($color: $dark-gray, $alpha: 0.2);
+    grid-column-gap: 1px;
+    grid-row-gap: 1px;
+    background-color: rgba($color: $dark-gray, $alpha: 0.2);
+    overflow: hidden;
+    border-radius: 6px;
+}
+
+.grid-item {
+    padding: 20px;
+    background-color: $white-color;
+}
+
+.recon-form {
+  border: 0.5px solid rgba($color: $dark-gray, $alpha: 0.2);
+}
+
+.locker {
+  max-height : 40px;
+  border-radius: 6px;
+  margin-top: 25px
+}
+
+.revenueLock {
+  border: 1px solid #F40932;
+  background-color:rgba(244, 9, 50, 0.1);
+}
+
+.revenueUnlock {
+  border: 1px solid #19D27E;
+  background-color: rgba(25, 210, 126, 0.1);;
+}
+
+.spinner {
+  top: 50%;
+  left: 210px;
+}
+
+.recon-button {
+  position: fixed !important; right: 0; bottom: 0;
+}
+
+::ng-deep .main-row {
+  accordion-group .card .card-header {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  accordion-group .card .card-body {
+    margin-left: 0;
+    margin-right: 0;
+  }
+  accordion-group .card .panel-body {
+    margin-left: 0px;
+    margin-right: 12px;
+  }
+}
+
+.goal-recon {
+  height: calc(100vh - 400px);
+}
+
+.col-7-5 {
+  flex: 0 0 60%;
+  max-width: 60%;
+  position: relative;
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 7px;
+}
+
+.col-4-5 {
+  flex: 0 0 40%;
+  max-width: 40%;
+  position: relative;
+  width: 100%;
+  padding-right: 7px;
+  padding-left: 15px;
+}
