@@ -1,4 +1,4 @@
-import { DateRange } from "./DateRange";
+import { differenceInCalendarDays } from "date-fns/esm";
 
 export class VoiroUtility {
     public static rateCalcForGoal(data, revenueTypes=[]) {
@@ -39,9 +39,7 @@ export class VoiroUtility {
             if (data.hasOwnProperty('endDate')) {
                 endDate = data['endDate'];
             }
-            startDate = new Date(startDate);
-            endDate = new Date(endDate);
-            const days = DateRange.getDaysBetweenTowDates(startDate, endDate);
+            const days = differenceInCalendarDays(new Date(endDate), new Date(startDate)) + 1;
             if (quantity > 0) {
                 original_value = (calculated_rate * (quantity / 100.0));
             }
@@ -55,9 +53,7 @@ export class VoiroUtility {
             if (data.hasOwnProperty('endDate')) {
                 endDate = data['endDate'];
             }
-            startDate = new Date(startDate);
-            endDate = new Date(endDate);
-            const days = DateRange.getDaysBetweenTowDates(startDate, endDate);
+            const days = differenceInCalendarDays(new Date(endDate), new Date(startDate)) + 1;
             if (days > 0) {
                 original_value = calculated_rate * days;
             }
