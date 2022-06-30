@@ -100,8 +100,9 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
     const insetString =`inset: ${top} auto auto ${left}`;
 
     setTimeout(() => {
-      this.dropdownList.nativeElement.style = insetString;      
-    }, 10);
+      this.dropdownList.nativeElement.style = insetString;
+      this.cdr.detectChanges();
+    }, 50);
   }
 
   search(text: string) {
