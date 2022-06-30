@@ -52,8 +52,12 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
   }
 
   setSelectAll() {
-    if (this.fields && this.fields.metaData && this.fields.metaData['selectAll']) {
-      this.api.getTypeHeadSearch(this.fields.url + 'noPagination=true').subscribe((result) => {
+    if (this.fields?.metaData?.selectAll) {
+      let url = this.fields.url;
+      if (!this.fields.metaData?.isCustomApi) {
+        url += 'noPagination=true';
+      }
+      this.api.getTypeHeadSearch(url).subscribe((result) => {
         if (result?.results) {
           result = result.results;
         }
@@ -75,8 +79,10 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
 
   getData() {
     let params = {};
-    params['length'] = 10;
-    params['start'] = this.start;
+    if (!this.fields?.metaData?.isCustomApi) {
+      params['length'] = 10;
+      params['start'] = this.start;
+    }
     params['search'] = this.searchText;
     let url = this.fields.url.concat(this.api.toQueryParams(params)) + '&';
     if (this.dataSubscription) {
