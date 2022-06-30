@@ -20,9 +20,6 @@
             </ng-container>
         </div>
     </span>
-    <span class="dropdown" *ngIf="(selected.length > 0 && isBulkEditable)">
-        <bulk-edit-btn [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
-    </span>
     <span id="menus" *ngIf="(selected.length==0 || (selected.length > 0 && !isBulkArchivable)) && loaded">
         <span class="dropdown" *ngIf="filterAble">
             <app-filter [tableId]="dataTableId" [filters]="filters" (reloadDatatable)="reloadDataTable($event);">
@@ -54,10 +51,9 @@
             </span>
         </span>
     </span>
-    <span *ngIf="(selected.length > 0 && isBulkArchivable && loaded)" class="mr-2">
-        <a class="table-archive-btn" (click)="bulkAction('archive')">
-            <span class="icon2-archive ic-16 sg-color cursor"></span>
-        </a>
+    <span *ngIf="selected.length > 0" class="mr-2">
+        <bulk-edit-btn *ngIf="isBulkEditable" [selectedRows]="selected" [bulkEditConfig]="dataTableMeta?.bulkEditConfig"></bulk-edit-btn>
+        <span *ngIf="isBulkArchivable" class="icon2-archive ic-16 sg-color cursor" (click)="bulkAction('archive')"></span>
         <!-- <a class="table-delete-btn" (click)="actionEmitter($event, 'delete')"><span class="icon-table-delete"></span></a> -->
     </span>
 </div>
@@ -78,7 +74,7 @@
                 [selected]="selected" (activate)="onActivate($event)" (reorder)="reorderColumn($event)"
                 [selectionType]="selectionType" [selectAllRowsOnPage]="false" [limit]="limit"
                 [scrollbarH]="scrollBarHorizontal" [sortType]="'multi'" [rowIdentity]="getId"
-                [messages]="{ emptyMessage: emptyMessage }" [ngClass]="darkBackground ? '' : 'arrow'"
+                [messages]="{ emptyMessage: emptyMessage }" [ngClass]="rowIndicator ? 'arrow' : ''"
                 (select)="onSelect($event)" (click)="createEntity($event)" style="min-height:10px !important"
                 class="{{ dataTableHeightClass }}" (tableContextmenu)="onTableContextMenu($event)">
 

@@ -1,14 +1,12 @@
 import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
 import { ActivatedRoute, Router } from '@angular/router';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
+import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
 import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-goal-detail',
@@ -43,21 +41,14 @@ export class GoalDetailComponent implements OnInit {
     isDetailPage: true,
     mixPanelExpanded: false
   };
-
   @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
   metaDataLoaded = false;
-  revenueReconcilationToggle: boolean;
-  goalDetailInfo: any;
-  contextualPageName: string;
-
   dataSubscription: Subscription;
   routeSubscription: Subscription;
   pageReloadSubscription: Subscription;
   reloadSubscription: Subscription;
   tabLoadSubscription: Subscription;
-  revenueReconcileSubscription: Subscription;
-
   Utility = Utility;
   
   // Mixpanel
@@ -129,7 +120,6 @@ export class GoalDetailComponent implements OnInit {
       this.leadData?.current_user_permission ? this.dataShare.setPermission(this.leadData.current_user_permission) : '';
       this.loaded = true;
       this.leadOptionsCount = result['goalOptions'].length;
-      this.goalDetailInfo = { 'page': 'goalDetail', 'id': this.goalId };
       this.changeDetector.detectChanges();
       this.adServer = result['server']['name'];
         this.pageConfig.getPageComponentActions().subscribe(result => {
@@ -171,13 +161,6 @@ export class GoalDetailComponent implements OnInit {
     });
    }
   }
-  
-  toggleView($event) {
-  }
-
-  setElementCount(count) {
-    this.count = count;
-  }
 
   onExpandMetadata(event) {
     this.expandMetaData = event;
@@ -202,8 +185,5 @@ export class GoalDetailComponent implements OnInit {
     this.dataSubscription.unsubscribe();
     this.tabLoadSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
-    if (this.revenueReconcileSubscription) {
-      this.revenueReconcileSubscription.unsubscribe();
-    }
   }
 }

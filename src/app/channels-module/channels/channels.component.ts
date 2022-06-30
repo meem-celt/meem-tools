@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { Router } from '@angular/router';
-import { MixpanelService } from '../../_services/mixpanel.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-channels',
@@ -18,16 +18,12 @@ export class ChannelsComponent {
   title = 'Channels';
   page = DatatableConfig.CHANNELS;
   expandDatatable = false;
-
   advertisers: any;
   agency: any;
   brands: any;
   advertiserLoaded = false;
   brandLoaded = false;
   agencyLoaded = false;
-
-  createOpened = false;
-  activePaneKey: string;
 
   // Mixpanel
   startTime: number;

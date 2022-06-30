@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy, OnInit, SimpleChanges } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -66,6 +66,7 @@ export class UploadButtonComponent implements AfterViewInit, OnDestroy {
       this.permission = permission;
     })
     this.getDocsInfo();
+    this.cdr.detectChanges();
   }
 
   getDocsInfo() {
