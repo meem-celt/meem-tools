@@ -2,13 +2,13 @@
   <input class="form-control" type="hidden" [formControlName]="fields.key" />
   <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled">
     <input class="form-control h-100"
-      [ngClass]="{'input-focus-blue' : datepickerOpen, 'error': form.get(fields.key)?.errors?.customError}"
+      [ngClass]="{'input-focus-blue' : datepickerOpen, 'error': form.get(fields.key).touched && form.get(fields.key)?.errors}"
       [placeholder]="fields.placeHolder" type="text" [id]="fields.key" bsDatepicker [minDate]="minDate"
       [(bsValue)]="preselect" [bsConfig]="bsConfig" (onHidden)="closeable(true)" (onShown)="closeable(false)"
       (bsValueChange)="onValueChange($event)" #singleDatePicker #dp="bsDatepicker" autocomplete="off"
       (keypress)="$event.preventDefault()"/>
-    <div [ngClass]="datepickerOpen ? 'input-focus-blue' : ''" class="input-group-btn d-flex align-items-center h-100"
-      [ngClass]="{'error-button':form.get(fields.key)?.errors?.customError }">
+    <div class="input-group-btn d-flex align-items-center h-100"
+      [ngClass]="{'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors, 'input-focus-blue' : datepickerOpen }">
       <button type="button" class="btn btn-default" (click)="singleDatePicker.click()">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>
@@ -17,9 +17,9 @@
 
   <div class="input-group add-on" *ngIf="fields.disabled">
     <input type="text" class="form-control" [value]="disabledValue" [id]="fields.key" [placeholder]="fields.placeHolder"
-      [formControlName]="fields.key">
+      [formControlName]="fields.key" [ngClass]="{'error': form.get(fields.key).touched && form.get(fields.key)?.errors}">
     <div class="input-group-btn d-flex align-items-center">
-      <button type="button" class="btn btn-default">
+      <button type="button" class="btn btn-default" [ngClass]="{'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors }">
         <span class="icon2-calendar icon-size-16 d-color"></span>
       </button>
     </div>

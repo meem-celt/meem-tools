@@ -300,8 +300,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (this.form && !this.form['isEditForm']) {
           if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
             this.setValue('');
-          } else {
-            this.form.controls[this.fields.key].markAsTouched();
           }
         }
         if (lookUp['url']) {
@@ -533,8 +531,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (!this.form['isEditForm']) {
                 if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
                   this.setValue(null, true);
-                } else {
-                  this.form.controls[this.fields.key].markAsTouched();
                 }
               }
               if (!prevValue && typeof selectedValue === 'object') {
@@ -652,6 +648,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+      this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
       this.show = false;
     } else {
       if (!this.show) {
@@ -759,7 +756,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setValue(value, dynamic = false) {
-    if (!this.initial_value && this.fields?.metaData?.popupOnChange) {
+    if (!this.initial_value && this.form['isEditForm'] && this.fields?.metaData?.popupOnChange) {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
         title:  this.fields?.metaData?.popupTitle,
@@ -802,7 +799,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.show = false;
     }
     this.form.controls[this.fields.key].markAsDirty();
-    this.form.controls[this.fields.key].markAsTouched();
     if (this.fields.metaData && this.fields.metaData.dynamicFormLoading) {
       this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
     }

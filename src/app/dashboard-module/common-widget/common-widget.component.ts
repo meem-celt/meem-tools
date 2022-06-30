@@ -69,6 +69,12 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     if (this.cardData.dimension) {
       dimensions.push(this.cardData.dimension);
     }
+    if (this.cardData.chart_meta?.calculatedMetrics) {
+      this.params.report_parameters['calculated_metrics'] = this.cardData.chart_meta.calculatedMetrics;
+    }
+    if (this.cardData.chart_meta?.dimensionFilters) {
+      this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
+    }
     this.params.report_parameters.metrics = [...metrics];
     this.params.report_parameters.dimensions = [...dimensions];
     if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
@@ -110,6 +116,9 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         rangeParam[this.globalFilter['time']['label'] + 'Range'] = this.globalFilter[this.globalFilter['time']['label'] + 'Range'];
         this.globalFilterMixpanel.push(rangeParam);
         this.params.report_parameters.dimension_filters = [];
+        if (this.cardData.chart_meta?.dimensionFilters) {
+          this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
+        }
         let dimension_filter = {
           'filters': []
         };

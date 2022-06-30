@@ -10,6 +10,7 @@ import { Router } from '@angular/router';
 import { Utility } from 'src/app/_helper/utils';
 import { PageComponentActionsService } from './pageConfig.service';
 import { ApiService } from './api.service';
+import { DatatableConfig } from '../_config/datatable.config';
 
 @Injectable({
     providedIn: 'root'
@@ -102,11 +103,8 @@ export class FormUtilService {
                 });
                 break;
             case 'sidePane':
-                if (!editData || Object.keys(editData).length === 0) {
-                    this.dataShare.toggleAddState({ 'isOpened': true, 'key': config.key, 'navigationUrl': config.redirectionURL, ...configDisabled, ...extraOptions });
-                } else {
-                    this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
-                }
+                let options = config.key == 'createMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': this.router.url, ...options, 'data':{'key': config.key, ...editData, ...configDisabled, ...extraOptions} });
                 // this.dataShare.toggleSidePaneState({ 'isOpened': true, 'key': config.key, ...editData, ...configDisabled, ...extraOptions });
                 break;
             case 'popupForm':

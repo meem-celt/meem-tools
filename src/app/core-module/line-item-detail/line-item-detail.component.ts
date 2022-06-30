@@ -1,4 +1,4 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from '../../_services/api.service';
 import { BreadcrumbService } from '../../_services/breadcrumb.service';
@@ -18,7 +18,7 @@ import { Subscription } from 'rxjs';
     class: 'd-flex container-fluid'
   }
 })
-export class LineItemDetailComponent implements OnInit {
+export class LineItemDetailComponent implements OnInit, OnDestroy {
   id: number;
   data: any;
   end = 3;
@@ -27,8 +27,6 @@ export class LineItemDetailComponent implements OnInit {
   expand = false;
   expandMetaData = false;
   expandDeliveryStatus = false;
-  addButtonToggle: boolean;
-  editButtonToggle: boolean;
   isSubmitted: boolean = false;
   expandTableView = false;
   data_dict: {};
@@ -49,7 +47,7 @@ export class LineItemDetailComponent implements OnInit {
     isDetailPage: true,
     mixPanelExpanded: false
   };
-  paneData: any;
+
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -61,26 +59,6 @@ export class LineItemDetailComponent implements OnInit {
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
     private pageConfig: PageComponentActionsService) {
-    this.dataShare.getToggleAddState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.addButtonToggle = result['isOpened'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
-    this.dataShare.getToggleEditPaneState().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.editButtonToggle = result['isOpened'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
-      }
-    });
   }
 
   ngOnInit() {
@@ -147,7 +125,6 @@ export class LineItemDetailComponent implements OnInit {
         }, 300);
       }
       this.breadcrumbService.addBreadcrumb({ type: 'Line Item Detail', label: this.data.name, url: this.router.url })
-      // this.liOptionsCount = result.lineItemOptions ? result.lineItemOptions.value.split(", ").length : 0;
 
     });
   }
@@ -172,13 +149,6 @@ export class LineItemDetailComponent implements OnInit {
   valueChangeDetect(event) {
     if (event) {
       this.lineItemDetails = event;
-    }
-  }
-
-  reloadPage(event) {
-    if(event) {
-      this.getData();
-      this.getLineItemDetails();
     }
   }
 
