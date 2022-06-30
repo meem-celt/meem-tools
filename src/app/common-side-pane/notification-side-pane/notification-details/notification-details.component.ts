@@ -25,6 +25,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   notificationsData = [];
   startHistory = 0;
   placeholder = '';
+  tabUrl;
   constructor(private dataShare: DataShareService,
     private router: Router,
     private api: ApiService,
@@ -39,6 +40,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.tab && changes.tab.currentValue !== undefined) {
+      this.tabUrl = this.tab?.meta?.['url'] ? this.tab.meta['url'] : '';
       this.searchText = this.isNotificationCenter ? this.searchText : '';
       this.resetParams();
       this.reloadNotificationsData();
@@ -71,7 +73,6 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
     this.params = {
       'start': 0,
       'depth': 1,
-      'fields': 'id,is_read,content_type,created_date,content_object,push_notification__parsed_message,object_data',
       'search': this.searchText
     };
     this.params['user'] = userProfileDetails?.['id'] ? userProfileDetails['id'] : '';
@@ -86,28 +87,35 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
     this.params = this.tab?.meta?.extraParams ? { ...this.params, ...this.tab.meta.extraParams } : this.params;
   }
 
+  unsetLoader() {
+    this.scrollLoader = false;
+    this.notificationDetailDataFetch = true;
+    this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
+  }
+
   getData() {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
-      this.api.getNotificationsByContent(this.api.toQueryParams(this.params)).subscribe(result => {
-        if (result && result.results && result.results.length > 0) {
-          this.notificationsData = this.notificationsData.concat(result['results']);
-          this.startHistory += result['results'].length;
-          this.notificationsData.forEach((notification, index) => {
-            notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
-            this.showActionButton[index] = false;
-          });
-        } else {
-          this.startHistory = null;
-        }
-        this.notificationDetailDataFetch = true;
-        this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
-        this.scrollLoader = false;
-      }, err => {
-        this.scrollLoader = false;
-        this.notificationDetailDataFetch = true;
-        this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
-      });
+      if (this.tabUrl) {
+        const url = this.tabUrl + this.api.toQueryParams(this.params);
+        this.api.getBaseURL(url).subscribe(result => {
+          if (result && result.results && result.results.length > 0) {
+            this.notificationsData = this.notificationsData.concat(result['results']);
+            this.startHistory += result['results'].length;
+            this.notificationsData.forEach((notification, index) => {
+              notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
+              this.showActionButton[index] = false;
+            });
+          } else {
+            this.startHistory = null;
+          }
+          this.unsetLoader();
+        }, err => {
+          this.unsetLoader();
+        });
+      } else {
+        this.unsetLoader();
+      }
     }
   }
  
