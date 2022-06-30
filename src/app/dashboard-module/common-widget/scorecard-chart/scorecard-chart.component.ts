@@ -31,6 +31,8 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
   isPercentage: boolean;
   subText: any;
   metricKeys: string[];
+  subValueAllowed = false;
+  subValueArrived = false;
 
   // Mixpanel
   startTime: number;
@@ -56,6 +58,8 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
     if (changes.paramsChanged) {
       this.resultArrived = false;
       this.resultsArrivedEvent.emit(false);
+      this.subValueAllowed = false;
+      this.subValueArrived = false;
       if (this.params.report_parameters.date_range.end_date) {
         this.getData();
       }
@@ -70,6 +74,7 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     let currentYearValue = 0;
+    let previousYearValue = 0;
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
@@ -86,6 +91,8 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
         if (this.subText?.key) {
           this.subValue = result[this.subText.key];
           this.showSubValue = true;
+        } else if (this.subValueArrived) {
+          this.setSubValue(currentYearValue, previousYearValue);
         }
         this.resultsArrived(false);
       } else {
@@ -99,7 +106,7 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
       let start_date = new Date(subParams.report_parameters.date_range.start_date);
       let end_date = new Date(subParams.report_parameters.date_range.end_date);
       if (differenceInMonths(end_date, start_date) + 1 <= 12) {
-        let previousYearValue = 0;
+        this.subValueAllowed = true;
         subParams.report_parameters.date_range.start_date = Utility.toISOLocal(toDate(addYears(new Date(start_date), -1))).split('T')[0];
         subParams.report_parameters.date_range.end_date = Utility.toISOLocal(toDate(addYears(new Date(end_date), -1))).split('T')[0];
         if (this.dataSubscription2) {
@@ -109,14 +116,21 @@ export class ScorecardChartComponent implements OnChanges, OnDestroy {
           result.forEach((row: any) => {
             previousYearValue += row[metricKey] ? row[metricKey] : 0;
           });
-          if (previousYearValue !== 0) {
-            this.subValue = parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2));
+          this.subValueArrived = true;
+          if (this.resultArrived && !this.resultEmpty) {
+            this.setSubValue(currentYearValue, previousYearValue);
           }
-          this.showSubValue = previousYearValue !== 0 && (this.subValue === 0 || !!this.subValue);
-          this.cdr.detectChanges();
         });
       }
     }
+  }
+
+  setSubValue(currentYearValue: number, previousYearValue: number) {
+    if (previousYearValue !== 0) {
+      this.subValue = parseFloat((((currentYearValue - previousYearValue) / previousYearValue) * 100).toFixed(2));
+    }
+    this.showSubValue = previousYearValue !== 0 && (this.subValue === 0 || !!this.subValue);
+    this.cdr.detectChanges();
   }
 
   resultsArrived(empty: boolean) {
