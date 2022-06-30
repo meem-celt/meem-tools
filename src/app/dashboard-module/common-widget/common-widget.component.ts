@@ -183,7 +183,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           let dimensionParamValue = '';
           let values = [];
           this.globalFilter[key].forEach((value: any) => {
-            if (!Number.isNaN(value.id)) {
+            if (!isNaN(value.id)) {
               values.push(value.id);
               dimensionParamValue += value.name + ',';
             }
@@ -258,7 +258,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
             } else if (Array.isArray(this.subFilter[key])) {
               let values = [];
               this.subFilter[key].forEach((value: any) => {
-                if (!Number.isNaN(value.id)) {
+                if (!isNaN(value.id)) {
                   values.push(value.id);
                 }
               });
