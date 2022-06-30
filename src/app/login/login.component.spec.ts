@@ -220,7 +220,7 @@ describe('LoginComponent', () => {
     })
 
     it('should call submitForgotPassword if forgotPassword is true', () => {
-      const submitForgotPasswordSpy = spyOn(component, 'submitForgotPassword').and.callThrough();;
+      const submitForgotPasswordSpy = spyOn(component, 'submitForgotPassword').and.callThrough();
       if (component.forgotPassword) {
         expect(submitForgotPasswordSpy).toHaveBeenCalled();
       } else {
@@ -229,7 +229,7 @@ describe('LoginComponent', () => {
     })
 
     it('should call submitResetPassword if resetPassword is true', () => {
-      const submitResetPasswordSpy = spyOn(component, 'submitResetPassword').and.callThrough();;
+      const submitResetPasswordSpy = spyOn(component, 'submitResetPassword').and.callThrough();
       if (component.resetPassword) {
         expect(submitResetPasswordSpy).toHaveBeenCalled();
       } else {
@@ -238,7 +238,7 @@ describe('LoginComponent', () => {
     })
 
     it('should call loginMFAStep2', () => {
-      const mfaEnabledSpy = spyOn(component, 'loginMFAStep2').and.callThrough();;
+      const mfaEnabledSpy = spyOn(component, 'loginMFAStep2').and.callThrough();
       if (component.mfaEnabled && component.mfaOTPPage) {
         expect(mfaEnabledSpy).toHaveBeenCalled();
       } else {
@@ -247,7 +247,7 @@ describe('LoginComponent', () => {
     })
 
     it('should call loginMFAStep1', () => {
-      const mfaEnabledSpy = spyOn(component, 'loginMFAStep1').and.callThrough();;
+      const mfaEnabledSpy = spyOn(component, 'loginMFAStep1').and.callThrough();
       if (component.mfaEnabled) {
         expect(mfaEnabledSpy).toHaveBeenCalled();
       } else {
