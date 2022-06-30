@@ -130,4 +130,129 @@ describe('LoginComponent', () => {
       expect(component.buttonText).toEqual('Send reset link');
     })
   });
+
+  describe('createResetPasswordForm', () => {
+    beforeEach(() => {
+      component.createResetPasswordForm();
+    });
+
+    it('should set errorMessage to null', () => {
+      expect(component.errorMessage).toBeNull();
+    })
+
+    it('shoud set successMessage to null', () => {
+      expect(component.successMessage).toBeNull();
+    })
+
+    it('should set resetPassword to be true', () => {
+      expect(component.resetPassword).toBeTrue();
+    })
+
+    it('should set resetPasswordSuccess to be false', () => {
+      expect(component.resetPasswordSuccess).toBeFalse();
+    })
+
+    it('should set mfaOTPPage to be false', () => {
+      expect(component.mfaOTPPage).toBeFalse();
+    })
+
+    it('should set buttonText to be Reset Password', () => {
+      expect(component.buttonText).toEqual('Reset Password');
+    })
+  });
+
+  describe('createMFAOTPForm', () => {
+    beforeEach(() => {
+      component.createMFAOTPForm();
+    });
+
+    it('should set errorMessage to null', () => {
+      expect(component.errorMessage).toBeNull();
+    })
+
+    it('shoud set successMessage to null', () => {
+      expect(component.successMessage).toBeNull();
+    })
+
+    it('shoud set forgotPassword to false', () => {
+      expect(component.forgotPassword).toBeFalse();
+    })
+
+    it('should set resetPassword to be false', () => {
+      expect(component.resetPassword).toBeFalse();
+    })
+
+    it('should set forgotPasswordSuccess to be false', () => {
+      expect(component.forgotPasswordSuccess).toBeFalse();
+    })
+
+    it('should set resetPasswordSuccess to be false', () => {
+      expect(component.resetPasswordSuccess).toBeFalse();
+    })
+
+    it('should set mfaOTPPage to be true', () => {
+      expect(component.mfaOTPPage).toBeTrue();
+    })
+
+    it('should set buttonText to be Verify', () => {
+      expect(component.buttonText).toEqual('Verify');
+    })
+  });
+
+  describe('submit', () => {
+    beforeEach(() => {
+      component.createLoginForm();
+      component.loginForm.clearValidators();
+      component.loginForm.updateValueAndValidity();
+      component.submit();
+    })
+
+    it('should set submitButtonDisabled to true', () => {
+      expect(component.submitButtonDisabled).toBeTrue();
+    })
+
+    it('should set errorMessage to null', () => {
+      expect(component.errorMessage).toBeNull();
+    })
+
+    it('shoud set successMessage to null', () => {
+      expect(component.successMessage).toBeNull();
+    })
+
+    it('should call submitForgotPassword if forgotPassword is true', () => {
+      const submitForgotPasswordSpy = spyOn(component, 'submitForgotPassword').and.callThrough();;
+      if (component.forgotPassword) {
+        expect(submitForgotPasswordSpy).toHaveBeenCalled();
+      } else {
+        expect(submitForgotPasswordSpy).not.toHaveBeenCalled();
+      }
+    })
+
+    it('should call submitResetPassword if resetPassword is true', () => {
+      const submitResetPasswordSpy = spyOn(component, 'submitResetPassword').and.callThrough();;
+      if (component.resetPassword) {
+        expect(submitResetPasswordSpy).toHaveBeenCalled();
+      } else {
+        expect(submitResetPasswordSpy).not.toHaveBeenCalled();
+      }
+    })
+
+    it('should call loginMFAStep2', () => {
+      const mfaEnabledSpy = spyOn(component, 'loginMFAStep2').and.callThrough();;
+      if (component.mfaEnabled && component.mfaOTPPage) {
+        expect(mfaEnabledSpy).toHaveBeenCalled();
+      } else {
+        expect(mfaEnabledSpy).not.toHaveBeenCalled();
+      }
+    })
+
+    it('should call loginMFAStep1', () => {
+      const mfaEnabledSpy = spyOn(component, 'loginMFAStep1').and.callThrough();;
+      if (component.mfaEnabled) {
+        expect(mfaEnabledSpy).toHaveBeenCalled();
+      } else {
+        expect(mfaEnabledSpy).not.toHaveBeenCalled();
+      }
+    })
+  })
 });
