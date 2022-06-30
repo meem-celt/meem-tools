@@ -1,19 +1,10 @@
-<div class="pane-tabs">
-    <div class="mx-4 mt-4 t-14 pb-2 l-color d-flex justify-content-start">
-        <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1;reportIDPreShow=undefined">Generate Report</span>
-        <span class="cursor" [ngClass]="tab===2 ? 'active': ''" style="margin-left: 32px;" (click)="tab=2;markReportsRead();">Report History</span>
-        <!-- <span class="ml-4 cursor" [ngClass]="tab===3 ? 'active': ''" (click)="tab=3">Report Template</span> -->
-    </div>
-</div>
+<app-pane-tabs [tabs]="['Generate Report', 'Report History']" [small]="true"
+    (changeTab)="tab = $event + 1; tab == 1 ? reportIDPreShow = undefined : markReportsRead()"></app-pane-tabs>
 
-<div class="px-4" *ngIf="tab === 1" style="overflow-y: scroll; overflow-x: hidden; height: calc(100% - 180px);">
+<div *ngIf="tab === 1" class="px-4 overflow-y-scroll overflow-x-hidden" style="height: calc(100% - 180px);">
     <app-report-form (submitted)="submitReport($event)" [id]="reportIDPreShow"></app-report-form>
 </div>
 
-<div *ngIf="tab === 2" >
+<div *ngIf="tab === 2">
     <app-reports-history (openInformationID)="showInformation($event)" [isContextualReport]="false"></app-reports-history>
-</div>
-
-<div *ngIf="tab === 3">
-    template
 </div>

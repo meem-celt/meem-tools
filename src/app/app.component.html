@@ -11,7 +11,7 @@
 </div>
 
 <div class="side-pane" [ngClass]="{ 'side-pane-open': commonSidePaneToggle, 'side-pane-close': !commonSidePaneToggle, 'revenue-pane': expandSidePane }">
-    <app-common-side-pane [expandSidePane]="expandSidePane" *ngIf="commonSidePaneToggle" [paneData]="paneData"></app-common-side-pane>
+    <app-common-side-pane *ngIf="commonSidePaneToggle" [paneData]="paneData" [expandSidePane]="expandSidePane"></app-common-side-pane>
 </div>
 
 <app-error-handler *ngIf="!isLoginPage"></app-error-handler>
