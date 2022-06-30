@@ -183,8 +183,10 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           let dimensionParamValue = '';
           let values = [];
           this.globalFilter[key].forEach((value: any) => {
-            values.push(value.id);
-            dimensionParamValue += value.name + ',';
+            if (!Number.isNaN(value.id)) {
+              values.push(value.id);
+              dimensionParamValue += value.name + ',';
+            }
           });
           if (this.cardData.chart_meta?.replaceGlobalFilter) {
             this.cardData.chart_meta.replaceGlobalFilter.forEach((filter: any) => {
@@ -254,11 +256,17 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
               }
               this.params.report_parameters.dimensions = [...dimensions];
             } else if (Array.isArray(this.subFilter[key])) {
+              let values = [];
+              this.subFilter[key].forEach((value: any) => {
+                if (!Number.isNaN(value.id)) {
+                  values.push(value.id);
+                }
+              });
               dimension_filter.filters.push({
                 'field': key,
                 'include': true,
                 'operator_string': 'in',
-                'value': this.subFilter[key].map((value: any) => value.id)
+                'value': values
               });
             } else {
               dimension_filter.filters.push({
@@ -351,9 +359,5 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         }
       }
     });
-  }
-
-  setTabs(tabs: Array<any>) {
-
   }
 }
