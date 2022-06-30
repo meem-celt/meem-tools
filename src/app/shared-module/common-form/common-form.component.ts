@@ -23,7 +23,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() formLoaded = new EventEmitter<boolean>();
   @Output() formData = new EventEmitter<any>();
   @Output() formConfiguration = new EventEmitter<any>();
-  @Output() errorFree = new EventEmitter<boolean>();
   @Input() formName: string;
   @Input() id: number;
   @Input() form: FormGroup;
@@ -86,13 +85,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           let filteredObjects = Object.keys(this.form.controls).filter(control_name=>this.form.controls[control_name]['status']=='INVALID');
           filteredObjects = filteredObjects.filter(val => !hiddenObjects.includes(val));
           if(filteredObjects.length>0){
-            this.errorFree.emit(false);
             const firstElementWithError = this.el.nativeElement.querySelector('#'+filteredObjects[0]+"_field");
             this.scrollTo(firstElementWithError);
             return;
-          }else{
-            this.errorFree.emit(true);
-            setTimeout(() => { this.errorFree.emit(false) }, 200);
           }
         }
 
@@ -121,6 +116,11 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.loader = true;
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
+      }
+      if (changes.reset && !changes.reset.firstChange && this.externalData) {
+        Object.keys(this.externalData).forEach(key => {
+          delete this.externalData[key];
+        });
       }
       let keys = this.fields.map(field => field.key);
       this.form = this.fieldCS.toFormGroup([]);
@@ -167,8 +167,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (!result.results || result.results.length == 0) {
           this.formLoaded.emit(true);
         }
-        this.loadForm(result.results, (parentKey ? parentKey : formName));
         this.formConfiguration.emit(result.results);
+        this.loadForm(result.results, (parentKey ? parentKey : formName));
         this.setFormOrderingState(result.results, parentKey);
         this.cdr.detectChanges();
       });
@@ -221,13 +221,6 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
       }
     }
-    this.fields.forEach(el => {
-      if (this.externalData && this.externalData.hasOwnProperty(el.key)) {
-        setTimeout(() => {
-          delete this.externalData[el.key];
-        }, 500);
-      }
-    });
     this.fields = this.fieldCS.toFormFieldObjects(this.fields);
     if (data && typeof data === 'object' && Object.keys(data).length > 0) {
       let combineData = {};

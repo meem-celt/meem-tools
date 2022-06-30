@@ -33,7 +33,7 @@
                             <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
                                 [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit"
                                 [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
-                                (isFormValid)="setValidation($event)" (valueUpdated)="changeTab()"
+                                (isFormValid)="setValidation($event)" (valueUpdated)="changeTab()" [reset]="reset"
                                 (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"
                                 [submitWithoutErrorField]="submitWithoutErrorField"></wizard-basic-details>
                             <wizard-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)"

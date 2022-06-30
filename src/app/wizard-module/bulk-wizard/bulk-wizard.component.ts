@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BulkService } from '../_service/bulkprocess.service';
 import { Router } from '@angular/router';
 import { MixpanelService } from "src/app/_services/mixpanel.service";
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'bulk-wizard',
@@ -55,7 +56,8 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
-    private mixpanelService: MixpanelService) {
+    private mixpanelService: MixpanelService,
+    private utilService: UtilsService) {
   }
 
   ngOnInit(): void {
@@ -140,6 +142,27 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
+    if (this.jump == 1) {
+      let wizard = JSON.parse(sessionStorage.getItem('wizard'));
+      let process = false;
+      if (wizard?.lineItems && wizard.lineItems.length > 0) {
+        wizard.lineItems.forEach(lineItem => {
+          if (lineItem?.goals && lineItem.goals.length > 0) {
+            process = true;
+          }
+        })
+      }
+      if (process) {
+        this.switchTab(jump);
+      } else {
+        this.utilService.setToast(`No ${this.wizardTitle} added`, 'error');
+      }
+    } else {
+      this.switchTab(jump);
+    }
+  }
+
+  switchTab(jump) {
     this.changeTabFlag = jump;
     this.isProcessing = true;  
     this.submit += 1;

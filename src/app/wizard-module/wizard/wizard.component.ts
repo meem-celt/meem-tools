@@ -61,6 +61,8 @@ export class WizardComponent implements OnInit {
   wizardRedirectionURL: string;
   targetingType: string;
   disableButton = false;
+  reset = 0;
+  
   // Mixpanel
   activityStartTime = 0;
 
@@ -241,9 +243,12 @@ export class WizardComponent implements OnInit {
   saveWizardItem() {
     this.isProcessing = true;
     this.dataShare.setLoaderState({ loading: true });
-    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, (this.createAnother ? { 'key': this.name, 'type': 'lineItemWizard' } : null), { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } });
-    this.createAnother = false;
-    this.dataShare.setRateCardJourney({});
+    this.wizardService.submitWizard(this.tabConfig, this.id, this.duplicateData, this.activityStartTime, this.wizardTitle, this.wizardRedirectionURL, (this.createAnother ? { 'key': this.name, 'type': 'lineItemWizard' } : null), { function: () => { this.createAnotherFunction(); }, ngOnDestroy: () => { this.ngOnDestroy(); } }).then(() => {
+      this.reset++;
+      this.createAnother = false;
+      this.dataShare.setRateCardJourney({});
+      this.cdr.detectChanges();
+    });
   }
 
   createAnotherFunction() {
@@ -263,14 +268,12 @@ export class WizardComponent implements OnInit {
 
   setSummaryData() {
     this.metaData = JSON.parse(sessionStorage.getItem('wizard'));
-    if (this.showSummary && this.headerKey && this.metaData) {
-      this.header = this.metaData[this.headerKey] ? this.metaData[this.headerKey] : '';
+    if (this.showSummary && this.headerKey && this.metaData && this.metaData[this.headerKey]) {
+      this.header = this.metaData[this.headerKey];
     } else {
       this.header = '';
     }
-    if (this.metaData?.targetingJSON) {
-      this.targetingData = this.metaData['targetingJSON'];
-    }
+    this.targetingData = this.metaData?.targetingJSON;
   }
 
   populateFromMetadataHandler(value: any) {
@@ -435,6 +438,7 @@ export class WizardComponent implements OnInit {
     sessionStorage.removeItem("fieldsProcessed");
     sessionStorage.removeItem("lineItem");
     sessionStorage.removeItem("fixedValue");
+    this.dataShare.setRateCardJourney({});
     this.populated = false;
     document.querySelector("body").style.overflow = "auto";
     if (this.changeListenerSubscriber) { 

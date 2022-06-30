@@ -131,6 +131,7 @@ export class ValuePartComponent {
             this.next = null;
           }
           this.fetchDropdOwnData = true;
+          this.cdr.detectChanges();
         });
       } else {
         this.service.getTypeHeadSearch(this.fields.url + this.service.toQueryParams(this.params)).subscribe((result) => {
@@ -147,6 +148,7 @@ export class ValuePartComponent {
           } else {
             this.next = null;
           }
+          this.cdr.detectChanges();
         });
       }
     }

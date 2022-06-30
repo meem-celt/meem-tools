@@ -3,6 +3,7 @@ import { ApiService } from '../../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.component';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-rate-card-tree',
@@ -12,16 +13,17 @@ export class RateCardTreeComponent implements OnInit {
   @ViewChild('rateMatrixModal', { static: false }) rateMatrixModal: RateMatrixModalComponent;
   @ViewChild('tree', { static: false }) treeComponent: TreeComponent;
   @Output() resetExpandCollapse = new EventEmitter<boolean>(false);
+  @Output() treeLoaded = new EventEmitter<boolean>(false);
   @Input() collapseAll: boolean;
   @Input() expandAll: boolean;
   @Input() searchString: string;
   @Input() rateCardId: number;
   @Input() rateCardJourney: number;
+  @Input() initialLoad: boolean;
   treeState: ITreeState;
   level = 0;
   parent = 0;
   search: boolean = false;
-  executed: boolean = false;
   rateCardResult = null;
   nodes: any;
   options: ITreeOptions = {
@@ -34,11 +36,13 @@ export class RateCardTreeComponent implements OnInit {
   constructor(
     private service: ApiService,
     private highlight:  TexthighlightPipe,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private dataShare: DataShareService
   ) { }
 
   ngOnChanges(changes) {
-    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue && changes.rateCardJourney.currentValue.length > 0) {
+    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue 
+      && changes.rateCardJourney.currentValue.length > 0 && !changes.initialLoad) {
       this.preselectRateCard(changes.rateCardJourney.currentValue);
     }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
@@ -52,7 +56,7 @@ export class RateCardTreeComponent implements OnInit {
     if (changes && changes.searchString) {
       if (changes.searchString.currentValue.length > 0) {
         this.getNodesWithSearch(this.searchString)
-      } else {
+      } else if (!changes.searchString.firstChange) {
         this.getNodes();
       }
     }
@@ -60,19 +64,20 @@ export class RateCardTreeComponent implements OnInit {
 
   ngOnInit(): void {
     this.getNodes();
-    this.executed = false;
   }
 
-  handleRadioChange(evt: any, node: any, open = true) {
+  handleRadioChange(evt: any, node: any) {
     if (evt !== undefined) {
       let target = evt['target'];
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
-          this.rateCardResult = result;
-          if (open) {
+          if (!this.initialLoad) {
+            this.dataShare.setRateCardJourney({ rateCardType: result?.rateCardType });
+            this.treeLoaded.emit(true);
+          } else {
+            this.rateCardResult = result;
             this.rateMatrixModal.openModal();
           }
-          this.executed = true;
           this.cdr.detectChanges();
         })
       } else {
@@ -94,23 +99,22 @@ export class RateCardTreeComponent implements OnInit {
         }
       })
   
-  
       this.treeState = {
         ...this.treeState,
         focusedNodeId: path[0],
         expandedNodeIds
-      }
-  
-      setTimeout(() => {
-        if (!this.executed) {
-          this.executed = true;
-          if (document.getElementById(`radio-${path[0].id}`)) {
-            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0], false);
-            let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
-            elem.checked = true;
+      };
+
+      if (!this.initialLoad) {
+        let timer = setInterval(() => {
+          let element = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
+          if (element) {
+            clearInterval(timer);
+            element.click();
+            this.cdr.detectChanges();
           }
-        }
-      }, 1500);
+        }, 500);
+      }
     }
   }
 
@@ -133,9 +137,9 @@ export class RateCardTreeComponent implements OnInit {
     let params = `?noPagination=true&isHidden=false&ordering=level,id&level=0&fields=id,name,level,has_children,rates,isHidden`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
+      this.preselectRateCard(this.rateCardJourney);
+      this.cdr.detectChanges();
     });
-    this.executed = false;
-    this.preselectRateCard(this.rateCardJourney);
   }
 
   getChildNodes(level: number, id: number) {
