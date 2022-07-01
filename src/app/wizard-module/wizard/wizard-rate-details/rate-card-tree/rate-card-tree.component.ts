@@ -114,6 +114,11 @@ export class RateCardTreeComponent implements OnInit {
             this.cdr.detectChanges();
           }
         }, 500);
+        setTimeout(() => {
+          clearInterval(timer);
+          this.treeLoaded.emit(true);
+          this.cdr.detectChanges();
+        }, 3000);
       }
     }
   }
