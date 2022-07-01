@@ -27,6 +27,7 @@ export class NotificationSidePaneComponent implements OnInit {
   showPauseNotification = false;
   styleCSS = {"top" : "25px","left" : "-175px"};
   dropDownItems = {};
+  currentTabMeta;
   constructor(private service: ApiService,
     private notificationService: NotificationService) {
   }
@@ -46,6 +47,7 @@ export class NotificationSidePaneComponent implements OnInit {
     this.service.getTabConfiguration(this.ui_element).subscribe(res => {
       if (res && res[0]) {
         this.loaded = true;
+        this.currentTabMeta = res[0]?.meta ? res[0].meta : {};
         const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
         this.tabs = data['tabs'];
         this.currentTab = data['currentTab'];
@@ -63,8 +65,13 @@ export class NotificationSidePaneComponent implements OnInit {
   }
 
   onDropdownSelect($event) {
-    if($event) {
-      this.notificationService.actionOnDropdownSelect($event);
+    if ($event) {
+      const drodpdownAction = async () => this.notificationService.actionOnDropdownSelect($event);
+      drodpdownAction().then(res => {
+         if(Boolean(res)) {
+          this.setDrodDownItems(this.currentTabMeta);
+         }
+      });
     }
   }
 

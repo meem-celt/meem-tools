@@ -28,6 +28,7 @@ export class NotificationCenterComponent implements OnInit {
   showPauseNotification = false;
   styleCSS = { "top": "-160px", "left": "25px" };
   dropDownItems = {};
+  currentTabMeta;
   private subject: Subject<any> = new Subject();
 
   constructor(private dataShare: DataShareService,
@@ -57,6 +58,7 @@ export class NotificationCenterComponent implements OnInit {
   getTabsConfig() {
     this.service.getTabConfiguration(this.ui_element).subscribe(res => {
       if (res) {
+        this.currentTabMeta = res[0]?.meta ? res[0].meta : {};
         const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
         this.tabs = data['tabs'];
         this.currentTab = data['currentTab'];
@@ -79,7 +81,12 @@ export class NotificationCenterComponent implements OnInit {
 
   onDropdownSelect($event) {
     if ($event) {
-      this.notificationService.actionOnDropdownSelect($event);
+      const drodpdownAction = async () => this.notificationService.actionOnDropdownSelect($event);
+      drodpdownAction().then(res => {
+         if(Boolean(res)) {
+          this.setDrodDownItems(this.currentTabMeta);
+         }
+      });
     }
   }
 
