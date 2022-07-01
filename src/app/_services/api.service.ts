@@ -973,11 +973,11 @@ export class ApiService {
   }
 
   getPauseOrDNDNotification(type): Observable<any> {
-    return this.http.get<any>(this.config.preferences + 'push_notification__' + type + '_configuration/', { headers: this.headers });
+    return this.http.get<any>(this.config.preferences + 'push_notification__' + type + '_notification_config/', { headers: this.headers });
   }
 
   setPauseOrDNDNotification(type, data): Observable<any> {
-    return this.http.post<any>(this.config.preferences + 'push_notification__' + type + '_configuration/', data, { headers: this.headers });
+    return this.http.patch<any>(this.config.preferences + 'push_notification__' + type + '_notification_config/', data, { headers: this.headers });
   }
 
 }

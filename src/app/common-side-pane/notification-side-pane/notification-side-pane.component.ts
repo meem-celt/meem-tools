@@ -35,16 +35,23 @@ export class NotificationSidePaneComponent implements OnInit {
     this.getTabsConfig();
   }
 
+  setDrodDownItems(meta) {
+    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemSidePane', 'dropDownItemSidePaneForPauseNotification');
+    dropdownData().then(res => {
+      this.dropDownItems = res;
+    });
+  }
+
   getTabsConfig() {
     this.service.getTabConfiguration(this.ui_element).subscribe(res => {
       if (res && res[0]) {
-          this.loaded = true;
-          const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
-          this.tabs = data['tabs'];
-          this.currentTab = data['currentTab'];
-          this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
-          this.count = data['count'];
-          this.dropDownItems = res[0]?.meta?.['dropDownItemSidePane'] ? res[0].meta['dropDownItemSidePane'] : {};
+        this.loaded = true;
+        const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
+        this.tabs = data['tabs'];
+        this.currentTab = data['currentTab'];
+        this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
+        this.count = data['count'];
+        this.setDrodDownItems(res[0].meta);
       }
     });
   }

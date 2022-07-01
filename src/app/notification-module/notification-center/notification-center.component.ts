@@ -47,6 +47,13 @@ export class NotificationCenterComponent implements OnInit {
     this.getTabsConfig();
   }
 
+  setDrodDownItems(meta) {
+    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab', 'dropDownItemCenterTabForPauseNotification');
+    dropdownData().then(res => {
+      this.dropDownItems = res;
+    });
+  }
+
   getTabsConfig() {
     this.service.getTabConfiguration(this.ui_element).subscribe(res => {
       if (res) {
@@ -55,7 +62,7 @@ export class NotificationCenterComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
-        this.dropDownItems = res[0]?.meta?.['dropDownItemCenterTab'] ? res[0].meta['dropDownItemCenterTab'] : {};
+        this.setDrodDownItems(res[0].meta);
       }
     });
   }

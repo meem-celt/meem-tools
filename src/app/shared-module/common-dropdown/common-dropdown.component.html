@@ -1,12 +1,14 @@
-<div class="position-relative" id="{{icon}}" dropdown *ngIf="dropDownItems?.mainDropdown && dropDownItems.mainDropdown.length > 1"
-    (isOpenChange)="setStyle()">
+<div class="position-relative" id="{{icon}}" dropdown
+    *ngIf="dropDownItems?.mainDropdown && dropDownItems.mainDropdown.length >= 1" (isOpenChange)="setStyle()">
     <div [innerHTML]="icon | iconHtml : iconClass" *ngIf="icon" dropdownToggle></div>
-    <span class="" id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-main" role="menu"
+    <div class="" id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-main" role="menu"
         aria-labelledby="button-config">
         <span *ngFor="let config of dropDownItems.mainDropdown" (click)="setDroddownValue(config, 0)">
             <!-- level 1 -->
             <li role="menuitem" class="" *ngIf="!config.subOptions">
-                <span class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{ config.name }}</span>
+                <span class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">
+                    <span [ngClass]="config.cssClass ? config.cssClass : ''">{{ config.name }}</span>
+                </span>
             </li>
             <!-- level 1 ends-->
             <!-- level 2 -->
@@ -19,8 +21,9 @@
                     [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
                     <span *ngFor="let subConfig of config.subOptions" (click)="setDroddownValue(subConfig, 1)">
                         <li role="menuitem" class="dropdown-item  cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
-                            *ngIf="!subConfig.subOptions">{{
-                            subConfig.name }}
+                            *ngIf="!subConfig.subOptions"><span
+                                [ngClass]="subConfig.cssClass ? subConfig.cssClass : ''">{{
+                                subConfig.name }}</span>
                         </li>
                         <!-- level 3 -->
                         <li role="menuitem" dropdown triggers="mouseover"
@@ -39,10 +42,13 @@
                         </li>
                         <!-- level 3 ends -->
                     </span>
-                    <li class="divider dropdown-divider" *ngIf="config.extraSubOptions && config.extraSubOptions.length > 0"></li>
+                    <li class="divider dropdown-divider"
+                        *ngIf="config.extraSubOptions && config.extraSubOptions.length > 0"></li>
                     <span *ngIf="config.extraSubOptions">
                         <span *ngFor="let opt of config.extraSubOptions" (click)="setDroddownValue(opt, 0)">
-                            <li role="menuitem"><a class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{ opt.name }}</a>
+                            <li role="menuitem"><a
+                                    class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{
+                                    opt.name }}</a>
                             </li>
                         </span>
                     </span>
@@ -50,12 +56,14 @@
             </li>
             <!-- level 2 ends -->
         </span>
-        <li class="divider dropdown-divider" *ngIf="dropDownItems?.extraDropDownValues && dropDownItems.extraDropDownValues.length > 0"></li>
+        <li class="divider dropdown-divider"
+            *ngIf="dropDownItems?.extraDropDownValues && dropDownItems.extraDropDownValues.length > 0"></li>
         <span *ngIf="dropDownItems?.extraDropDownValues">
             <span *ngFor="let config of dropDownItems.extraDropDownValues" (click)="setDroddownValue(config, 0)">
-                <li role="menuitem"><a class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{ config.name }}</a>
+                <li role="menuitem"><a class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2">{{
+                        config.name }}</a>
                 </li>
             </span>
         </span>
-    </span>
+    </div>
 </div>

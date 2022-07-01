@@ -63,31 +63,41 @@ export class NotificationService {
 
       case ("Weekend"):
         data['value'] = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
-        break;
+        break
+
       case ("Untill Tomorrow"):
         data['value'] = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
+        break;
+
+      case ('Resume Notification'):
+        data['value'] = {};
         break;
     }
     return data
   }
 
+  setPostData(data) {
+    let postData = {};
+    if(data?.notificationType) {
+      postData = this.setPostDataForNotification(data.value ? data.value : data.name ? data.name : '');
+      this.service.setPauseOrDNDNotification(data.notificationType, postData).subscribe(res => {
+          console.log(res)
+      });
+    }
+  }
 
   actionOnDropdownSelect(data) {
-    let postData = {};
     if (data) {
       switch (data.type) {
-        case ("api"):
-          postData = this.setPostDataForNotification(data.value);
-          this.service.setPauseOrDNDNotification('pause', postData).subscribe(res => {
-
-          });
+        case ("setDataByAPIServie"):
+          this.setPostData(data);
           break;
 
-        case ("form"):
+        case ("dialogForm"):
           if (data.formData) {
             this.utilsService.showDialogBox(data.formData).subscribe(res => {
               if (res) {
-
+                console.log(res)
               }
             });
           }
@@ -105,6 +115,19 @@ export class NotificationService {
 
       }
     }
+  }
+
+  async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
+    let dropdownData = {};
+    await this.service.getPauseOrDNDNotification('paused').toPromise().then(res => {
+      if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
+        dropdownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
+      } else {
+        dropdownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
+      }
+      return dropdownData;
+    });
+    return dropdownData;
   }
 
 }
