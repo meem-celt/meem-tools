@@ -1,9 +1,11 @@
 import {Component, EventEmitter, HostListener, OnInit, Output, TemplateRef, ViewChild,} from "@angular/core";
+import { Router } from "@angular/router";
 import { debounceTime } from 'rxjs/operators';
 import { BsModalService, BsModalRef } from "ngx-bootstrap/modal";
-import { ApiService } from "../../_services/api.service";
-import { NewsFeedService } from "../news-feed.service";
+import { ApiService } from "src/app/_services/api.service";
 import { EllipsesDirective } from "src/app/shared-module/_directive/ellipses.directive";
+import { Utility } from "src/app/_helper/utils";
+
 @Component({
   selector: "app-news-feed-sidepane",
   templateUrl: "./news-feed-sidepane.component.html",
@@ -26,34 +28,30 @@ export class NewsFeedSidepaneComponent implements OnInit {
   showClearIocn: boolean = false;
   searchValue: string = "";
   stopLoadMore: boolean = false;
-  showAdv: boolean = false;
+  showChannel = false;
   fullyLoad: boolean = false;
-  advId: any = "";
-  clinetInfo: any;
+  id: any = '';
+  clientInfo: any;
   searchedWord = "";
   newsArray: any;
   noSearchResults: boolean = false;
   resp: any = [];
   clientName: any;
-  endPoint: any;
   nodataFound: boolean = false;
   idArr = [];
   looking: boolean = false;
   fetching: boolean = false;
   datastore = [];
+  activeUrl: string;
 
-  constructor(
-    private modalService: BsModalService,
-    private api: ApiService,
-    private newsfeedApiService: NewsFeedService
-  ) { }
+  constructor(private modalService: BsModalService, private api: ApiService, private router: Router) { }
 
   ngOnInit(): void {
     this.displaySidePane = false;
   }
 
   loadNewsFeed() {
-    this.nodataFound = false; //nodata div hide
+    this.nodataFound = false;
     document.body.style.overflow = "hidden";
     this.stopLoadMore = false;
     this.fullyLoad = false;
@@ -62,52 +60,44 @@ export class NewsFeedSidepaneComponent implements OnInit {
     this.noSearchResults = false;
     this.searchedWord = "";
 
-    let url = window.location.href;
-    if (url.indexOf("advertiser") > -1) {
-      this.advId = url.split("/").pop();
-      this.getClientInfo("advertiser");
-      this.showAdv = true;
-    } else if (url.indexOf("brand") > -1) {
-      this.advId = url.split("/").pop();
-      this.getClientInfo("brand");
-      this.showAdv = true;
-    } else if (url.indexOf("agency") > -1) {
-      this.advId = url.split("/").pop();
-      this.getClientInfo("agency");
-      this.showAdv = true;
+    [this.activeUrl, this.id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    if (this.activeUrl.indexOf('advertiser') > -1) {
+      this.getClientInfo('Adverstiser');
+      this.showChannel = true;
+    } else if (this.activeUrl.indexOf('brand') > -1) {
+      this.getClientInfo('Brand');
+      this.showChannel = true;
+    } else if (this.activeUrl.indexOf('agency') > -1) {
+      this.getClientInfo('Agency');
+      this.showChannel = true;
     } else {
-      this.showAdv = false;
-      this.endPoint = "get_news_feed_v2";
+      this.showChannel = false;
       this.getData();
     }
     this.displaySidePane = true;
     this.closeSidePane = false;
   }
 
-  getClientInfo(type) {
-    this.endPoint = "get_news_feed_v2";
-    this.newsfeedApiService.getClient(this.advId, type).subscribe((resp) => {
-      this.clinetInfo = resp;
-      console.log("clientInfo = ", this.clinetInfo);
-      if (this.clinetInfo) {
-        this.clientName = this.clinetInfo.name;
+  getClientInfo(type: string) {
+    this.api['getChannels' + type + 'MetaDataById'](this.id, 'fields=id,name,logoImage,tags').subscribe((result: any) => {
+      this.clientInfo = result;
+      if (this.clientInfo) {
+        this.clientName = this.clientInfo.name;
         this.getData();
       }
-      // this.clientName = this.clinetInfo.name
     });
   }
 
   getData() {
     this.fetching = true;
     this.fullyLoad = false;
-    this.newsfeedApiService.getNewsFeeds(this.endPoint, this.clientName, this.page, this.pageSize, this.searchedWord)
+    this.api.getNewsFeeds(this.clientName, this.page, this.pageSize, this.searchedWord)
       .pipe(debounceTime(500)).subscribe(
         (response) => {
           this.loaded = false;
           this.looking = false;
           this.fetching = false;
           this.resp = response[0].results[0].client_list[0].brand_list[0].newsfeed_items[0].Feeds;
-          console.log("resp = ", this.resp);
           this.stopLoadMore = false;
           if (this.resp.length == 0) {
             this.nodataFound = true;
@@ -139,10 +129,6 @@ export class NewsFeedSidepaneComponent implements OnInit {
           console.log("news feed error", error);
         }
       );
-  }
-
-  getFirstLetter(text) {
-    return text.charAt(0);
   }
 
   ellipseTextTrunc(text, i) {
@@ -255,7 +241,6 @@ export class NewsFeedSidepaneComponent implements OnInit {
   closeNewsFeed() {
     this.OpenSearch = false;
     this.modalService.hide();
-    this.advId = "";
     this.newsFeed = [];
     this.closeSidePane = true;
     this.noSearchResults = false;

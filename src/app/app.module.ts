@@ -56,6 +56,7 @@ import { CommentButtonComponent } from './top-header/comment-button/comment-butt
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { StartupService } from './_services/startUp.service';
 import { NewsFeedModule } from './news-feed/news-feed.module';
+import { environment } from 'src/environments/environment';
 
 export function startupServiceFactory(startupService: StartupService): Function {
   return () => startupService.load();
@@ -95,7 +96,7 @@ declare var firebaseConfig:any;
     TooltipModule.forRoot(),
     ModalModule.forRoot(),
     AngularFireMessagingModule,
-    AngularFireModule.initializeApp(firebaseConfig),
+    AngularFireModule.initializeApp(environment.firebase),
     LoaderModule,
     CommonSidePaneModule,
     GlobalModule,

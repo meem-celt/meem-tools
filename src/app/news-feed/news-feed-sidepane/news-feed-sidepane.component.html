@@ -40,14 +40,14 @@
             <div class="icon2-cross l-color" (click)="closeNewsFeed()"></div>
           </div>
         </div>
-        <div class="section_advrt_name" *ngIf="showAdv">
-          <span class="advrt_letter" *ngIf="!clinetInfo?.logo">
-            {{getFirstLetter(clinetInfo?.name)}}
+        <div class="section_advrt_name" *ngIf="showChannel">
+          <span class="advrt_letter" *ngIf="!clientInfo?.logo">
+            {{ clientInfo?.name.charAt(0) }}
           </span>
 
-          <img [src]="clinetInfo?.logo" *ngIf="clinetInfo?.logo" />
+          <img [src]="clientInfo?.logo" *ngIf="clientInfo?.logo" />
 
-          <span class="advrt_name_tag">{{ clinetInfo?.name }}</span>
+          <span class="advrt_name_tag">{{ clientInfo?.name }}</span>
         </div>
         <hr div class="line" />
 
