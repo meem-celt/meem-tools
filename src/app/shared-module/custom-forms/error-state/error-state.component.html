@@ -1,16 +1,23 @@
 <div *ngIf="fieldControl && fieldControl.invalid && (fieldControl.invalid || fieldControl.disabled)" 
-    [ngClass]="rowForm ? 'pos-absolute' : ''" class="text-danger text-capitaliaze t-12">
-    <div *ngIf="fieldControl.errors.minlength">
+    [ngClass]="rowForm ? 'position-absolute' : ''" class="text-danger text-capitaliaze t-12" [id]="fields.key+'_field'">
+    <div *ngIf="fieldControl.errors && fieldControl.errors.minlength">
         {{ fields.errorLabel }} must be at least {{ fields.minLength }} characters long.
     </div>
-    <div *ngIf="fieldControl.errors.maxlength">
+    <div *ngIf="fieldControl.errors && fieldControl.errors.maxlength">
         {{ fields.errorLabel }} must be at most {{ fields.maxLength }} characters long.
     </div>
-    <div *ngIf="fieldControl.errors.pattern">
+    <div *ngIf="fieldControl.errors && fieldControl.errors.pattern">
         <span *ngIf="!fields?.metaData?.patternCustomError">Please enter a valid {{ fields.errorLabel }}.</span>
         <span *ngIf="fields?.metaData?.patternCustomError">{{ fields.errorLabel }}.</span>
     </div>
-    <div *ngIf="fieldControl.errors.customError">
+    <div *ngIf="fieldControl.errors && fieldControl.errors.customError">
         {{ fieldControl.errors.customError }}.
     </div>
-</div>
+    <div *ngIf="fieldControl.errors && fieldControl.errors.email">
+        <span *ngIf="!fields?.metaData?.customError">Please enter a valid e-mail</span>
+        <span *ngIf="fields?.metaData?.customError">{{ fields.errorLabel }}.</span>
+    </div>
+    <div *ngIf="fieldControl.touched && fieldControl?.errors?.required">
+        {{ fields?.metaData?.requiredErrorMsg ? formatText(fields.metaData.requiredErrorMsg) : formatText(fields.label) +' is a required field.' }} 
+    </div>
+</div> 

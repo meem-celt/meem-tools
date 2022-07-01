@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { ContentTreeWrapperComponent } from './content-tree-wrapper.component';
 
@@ -6,7 +6,7 @@ describe('ContentTreeWrapperComponent', () => {
   let component: ContentTreeWrapperComponent;
   let fixture: ComponentFixture<ContentTreeWrapperComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ ContentTreeWrapperComponent ]
     })

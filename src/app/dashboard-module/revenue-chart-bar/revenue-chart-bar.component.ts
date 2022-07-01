@@ -1,5 +1,5 @@
 
-import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
 import { ApiService } from '../../_services/api.service';
@@ -22,8 +22,7 @@ import { DashboardUtilService } from '../../_services/dashboard-util.service';
 @Component({
   selector: 'app-revenue-chart-bar',
   templateUrl: './revenue-chart-bar.component.html',
-  styleUrls: ['./revenue-chart-bar.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./revenue-chart-bar.component.scss']
 })
 export class RevenueChartBarComponent implements OnInit {
 

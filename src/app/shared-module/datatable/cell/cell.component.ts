@@ -1,11 +1,7 @@
 import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, ElementRef, AfterViewChecked, Renderer2, HostListener, OnChanges, SimpleChanges, OnInit } from '@angular/core';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { FormatDatePipe } from 'src/app/_pipes/formatDate/format-date.pipe';
-import { FormatTimePipe } from 'src/app/_pipes/formatTime/format-time.pipe';
-import { DatePipe } from '@angular/common';
 import { UtilsService } from 'src/app/_services/utils.service';
 ​
 @Component({
@@ -17,6 +13,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   @ViewChild('cell') cell: ElementRef;
   @Output() public changeCheckBox = new EventEmitter<Boolean>();
   @Output() public endActionEmitter = new EventEmitter<{}>();
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Input() cellValue: any;
   @Input() rowIndex: number;
   @Input() endKey: number;
@@ -42,14 +39,14 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   currency: string = '';
   rate: number;
   quantity: number;
+  dropDown: boolean = false;
+  selectedOption: string;
+  grantPermission: boolean;
   maximumFractionDigits: number = 0;
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private pageConfig: PageComponentActionsService,
     private dataShare: DataShareService,
-    private datePipe: FormatDatePipe,
-    private timePipe: FormatTimePipe,
     private util: UtilsService
     ) { }
 
@@ -82,6 +79,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     this.preferences.getPreferences().subscribe(result => {
       this.reference_period = result.find(x => x['name'] === "trade_marker_reference_period")['value'];
     });
+    this.dataShare.getPermission().subscribe(permission=>{
+      this.grantPermission = (permission=='edit' || permission=='admin') ? true : false;
+    })
   }
 
 
@@ -111,7 +111,8 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
     if(this.rowIndex >=0 && this.cellColumn  && this.cellColumn.columnType &&
       (this.cellColumn.columnType === 'rawTextMultivalues'|| this.cellColumn.columnType === 'multiValues') &&  this.cellColumn.value && this.cellColumn.value['lookUpColumn']) {
-          this.contentTypeValue = this.changedData[this.rowIndex];
+        this.cellColumn?.meta?.dropDown ? this.selectedOption = this.cellValue : '';
+        this.contentTypeValue = this.changedData[this.rowIndex];
     }
     if(this.cellColumn?.meta?.currencyLookup) {
       this.currency = this.util.getValueFromInfiniteDepth(this.cellColumn.meta.currencyLookup,this.changedData[this.rowIndex]);
@@ -153,6 +154,13 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     }
   }
 
+  dropDownOptionChange(option) {
+    this.selectedOption = option.value;
+    let currentRowData = this.changedData[this.rowIndex];
+    let data = {rowData: [currentRowData],selectedOption:this.selectedOption};
+    this.dropDownActionEmitter.emit(data);
+  }
+
   reCalculateEndAction() {
     this.endAction = false;
     if (this.cellColumn.name === this.endKey && this.endCellColumn === this.cellColumn.columnType && this.hoverIcons.length !== 0) {
@@ -181,7 +189,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   }
 
   get isRightAliged() {
-    return this.cellColumn.isRightAliged ? 'text-right' : '';
+    return this.cellColumn.isRightAliged ? 'justify-content-end' : '';
   }
 
   actionEmitter(event, type, formName?: any) {
@@ -374,5 +382,9 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       }
     }
     return tooltip;
+  }
+
+  openInNewTab(link) {
+    window.open(link, '_blank');
   }
 }
