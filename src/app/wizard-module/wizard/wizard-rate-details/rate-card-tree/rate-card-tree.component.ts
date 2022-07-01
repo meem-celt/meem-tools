@@ -24,7 +24,6 @@ export class RateCardTreeComponent implements OnInit {
   level = 0;
   parent = 0;
   search: boolean = false;
-  executed: boolean = false;
   rateCardResult = null;
   nodes: any;
   options: ITreeOptions = {
@@ -42,7 +41,8 @@ export class RateCardTreeComponent implements OnInit {
   ) { }
 
   ngOnChanges(changes) {
-    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue && changes.rateCardJourney.currentValue.length > 0) {
+    if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue 
+      && changes.rateCardJourney.currentValue.length > 0 && !changes.initialLoad) {
       this.preselectRateCard(changes.rateCardJourney.currentValue);
     }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
@@ -56,7 +56,7 @@ export class RateCardTreeComponent implements OnInit {
     if (changes && changes.searchString) {
       if (changes.searchString.currentValue.length > 0) {
         this.getNodesWithSearch(this.searchString)
-      } else {
+      } else if (!changes.searchString.firstChange) {
         this.getNodes();
       }
     }
@@ -64,7 +64,6 @@ export class RateCardTreeComponent implements OnInit {
 
   ngOnInit(): void {
     this.getNodes();
-    this.executed = false;
   }
 
   handleRadioChange(evt: any, node: any) {
@@ -73,11 +72,12 @@ export class RateCardTreeComponent implements OnInit {
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
           if (!this.initialLoad) {
-            this.dataShare.setRateCardJourney(result);
+            this.dataShare.setRateCardJourney({ rateCardType: result?.rateCardType });
+            this.treeLoaded.emit(true);
+          } else {
+            this.rateCardResult = result;
+            this.rateMatrixModal.openModal();
           }
-          this.rateCardResult = result;
-          this.rateMatrixModal.openModal();
-          this.executed = true;
           this.cdr.detectChanges();
         })
       } else {
@@ -105,15 +105,12 @@ export class RateCardTreeComponent implements OnInit {
         expandedNodeIds
       };
 
-      if (!this.executed) {
-        this.executed = true;
+      if (!this.initialLoad) {
         let timer = setInterval(() => {
-          if (document.getElementById(`radio-${path[0].id}`)) {
+          let element = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
+          if (element) {
             clearInterval(timer);
-            this.handleRadioChange(document.getElementById(`radio-${path[0].id}`), path[0]);
-            let elem = <HTMLInputElement>(document.getElementById(`radio-${path[0].id}`));
-            elem.checked = true;
-            this.treeLoaded.emit(true);
+            element.click();
             this.cdr.detectChanges();
           }
         }, 500);
@@ -140,7 +137,6 @@ export class RateCardTreeComponent implements OnInit {
     let params = `?noPagination=true&isHidden=false&ordering=level,id&level=0&fields=id,name,level,has_children,rates,isHidden`;
     this.service.getRateCardElements(params).then(cards => {
       this.nodes = cards;
-      this.executed = false;
       this.preselectRateCard(this.rateCardJourney);
       this.cdr.detectChanges();
     });
