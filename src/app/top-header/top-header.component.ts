@@ -1,10 +1,11 @@
-import { Component, OnInit, HostListener, Renderer2, ElementRef, ViewChild, ChangeDetectorRef } from '@angular/core';
-import { DataShareService } from '../_services/dataShare.service';
-import { UtilsService } from '../_services/utils.service';
-import { Router, ActivatedRoute, NavigationStart } from '@angular/router';
-import { NotificationShare } from '../_services/notitificationShare.service';
-import { ApiService } from '../_services/api.service';
+import { Component, OnInit, HostListener, ChangeDetectorRef } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { Title } from '@angular/platform-browser';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { UtilsService } from 'src/app/_services/utils.service';
+import { NotificationShare } from 'src/app/_services/notitificationShare.service';
+import { ApiService } from 'src/app/_services/api.service';
+import { format } from 'date-fns/esm';
 
 @Component({
   selector: 'app-top-header',
@@ -13,37 +14,18 @@ import { Title } from '@angular/platform-browser';
 })
 export class TopHeaderComponent implements OnInit {
   sticky = false;
-  date = new Date();
-  dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
-  addToggle = false;
-  title: string;
-  @ViewChild('titleRef', { static: false }) titleRef: ElementRef;
-  tooltip: HTMLElement;
-  offset = 10;
-  toolTipText: string;
-  reportPane = false;
+  dateString = format(new Date(), "dd MMM '\''") + format(new Date(), "yy");
   reportRead = true;
-  icon;
   titleSubscription: any;
   permission: string;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
-    private router: Router,
-    private renderer: Renderer2,
     private notificationShare: NotificationShare,
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
-    private titleService: Title) {
-      router.events.forEach((event) => {
-        if (event instanceof NavigationStart) {
-          this.icon = '';
-          this.title = '';
-          this.toolTipText = '';
-        }
-      });
-    }
+    private titleService: Title) { }
 
   ngOnInit() {
     if (this.titleSubscription) {
@@ -53,10 +35,10 @@ export class TopHeaderComponent implements OnInit {
       permission ? this.permission = permission : '';
     });
     this.titleSubscription = this.dataShare.getStickyHeaderTitle().subscribe(result => {
-      if(result['title']) {
+      if (result['title']) {
         this.titleService.setTitle(result['title']);
       }
-      if(result['data'] && result['data'].name) {
+      if (result['data'] && result['data'].name) {
         this.titleService.setTitle(result['data'].name);
       }
       this.cdr.detectChanges();
@@ -84,91 +66,6 @@ export class TopHeaderComponent implements OnInit {
         }
       }
     });
-  }
-
-  @HostListener("window:scroll", [])
-  onWindowScroll() {
-    this.sticky = window.pageYOffset >= 20;
-    if (this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.hide(); }
-  }
-
-  @HostListener('mouseenter') onMouseEnter() {
-    if (!this.tooltip && this.toolTipText && this.title !== this.toolTipText && this.sticky) { this.show(); }
-  }
-
-  @HostListener('mouseleave') onMouseLeave() {
-    if (this.tooltip && this.toolTipText) { this.hide(); }
-  }
-
-  show() {
-    this.create();
-    this.setPosition();
-    this.renderer.addClass(this.tooltip, 'tooltip');
-    this.renderer.addClass(this.tooltip, 'ng-tooltip-show');
-  }
-
-  hide() {
-    this.renderer.removeClass(this.tooltip, 'ng-tooltip-show');
-    window.setTimeout(() => {
-      if (this.tooltip) {
-        this.renderer.removeChild(document.body, this.tooltip);
-        this.tooltip = null;
-      }
-    }, 500);
-  }
-
-  create() {
-    this.tooltip = this.renderer.createElement('span');
-
-    this.renderer.appendChild(
-      this.tooltip,
-      this.renderer.createText(this.toolTipText) // textNode
-    );
-    this.renderer.appendChild(document.body, this.tooltip);
-    this.renderer.addClass(this.tooltip, 'ng-tooltip');
-    this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
-  }
-
-  setPosition() {
-    let paddingTop = 0;
-    const hostPos = this.titleRef.nativeElement.getBoundingClientRect();
-    const tooltipPos = this.tooltip.getBoundingClientRect();
-    const scrollPos = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
-    let style = getComputedStyle(this.titleRef.nativeElement);
-    if (style.paddingTop) {
-      paddingTop = parseInt(style.paddingTop.split('p')[0]);
-    }
-    let topForTopTooltip = hostPos.top - tooltipPos.height - this.offset + scrollPos + paddingTop;
-    let leftForTopTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-
-    // bottom position    
-    let topForBottomTooltip = hostPos.top + scrollPos + paddingTop + parseInt(style.height);
-    let leftForBottomTooltip = hostPos.left + (hostPos.width - tooltipPos.width) / 2;
-
-    // right position
-    let topForRightTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
-    let leftForRightTooltip = hostPos.left + parseInt(style.width);
-
-    //left position
-    let topForLeftTooltip = hostPos.top - this.offset + scrollPos + paddingTop;
-    let leftForLeftTooltip = hostPos.left + (hostPos.width - tooltipPos.width) - parseInt(style.width);
-    if (topForTopTooltip > 0 && leftForTopTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForTopTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForTopTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-top`);
-    } else if (topForBottomTooltip > 0 && leftForBottomTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForBottomTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForBottomTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-bottom`);
-    } else if (topForLeftTooltip > 0 && leftForLeftTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForLeftTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForLeftTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-right`);
-    } else if (topForRightTooltip > 0 && leftForRightTooltip > 0) {
-      this.renderer.setStyle(this.tooltip, 'top', `${topForRightTooltip}px`);
-      this.renderer.setStyle(this.tooltip, 'left', `${leftForRightTooltip}px`);
-      this.renderer.addClass(this.tooltip, `ng-tooltip-left`);
-    }
   }
 
   isNotificationRead(params = {}) {
@@ -230,8 +127,13 @@ export class TopHeaderComponent implements OnInit {
     }
   }
 
-  openReportPane() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report' });
+  openPane(type: string) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': type });
+  }
+
+  @HostListener("window:scroll", [])
+  onWindowScroll() {
+    this.sticky = window.pageYOffset >= 20;
   }
 
   ngOnDestroy() {
