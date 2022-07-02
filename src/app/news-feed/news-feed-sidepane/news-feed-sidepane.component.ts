@@ -91,7 +91,7 @@ export class NewsFeedSidepaneComponent implements OnInit {
   getData() {
     this.fetching = true;
     this.fullyLoad = false;
-    this.api.getNewsFeeds(this.clientName, this.page, this.pageSize, this.searchedWord)
+    this.api.getNewsFeeds(this.clientName, this.page, this.searchedWord)
       .pipe(debounceTime(500)).subscribe(
         (response) => {
           this.loaded = false;

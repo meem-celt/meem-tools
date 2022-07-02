@@ -960,7 +960,7 @@ export class ApiService {
     return this.http.post<any>(this.config.adservers + 'generate_ptp_flow_plan_urls/', params, { headers: this.headers });
   }
 
-  getNewsFeeds(id: string, page: number, pagesize: number, searchedWord: string){
-    return this.http.get<any>('https://api-end-point.herokuapp.com/get_news_feed_v2.php?start_index=' + page + '&feed_count=' + pagesize + '&name=' + id + '&keyword=' + searchedWord);
+  getNewsFeeds(id: string, page: number, searchedWord: string){
+    return this.http.get<any>('https://api-end-point.herokuapp.com/get_news_feed_v2.php?start_index=' + page + '&feed_count=10&name=' + id + '&keyword=' + searchedWord);
   }
 }
