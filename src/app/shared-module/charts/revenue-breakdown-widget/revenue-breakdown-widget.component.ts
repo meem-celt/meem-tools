@@ -30,7 +30,6 @@ export class RevenueBreakdownWidgetComponent {
   barData = [];
   barKey = '';
   labelMappings = [];
-  mainIndex: number;
 
   screenWidth: number;
   salesBookedValueLength = 0;
@@ -100,7 +99,7 @@ export class RevenueBreakdownWidgetComponent {
     this.getWidth(summaryData);
     this.resultEmpty = false;
 
-    this.mainIndex = this.mappings.findIndex(item => item.isMain);
+    let mainIndex = this.mappings.findIndex(item => item.isMain);
     if (this.useCurrencyFormat) {
       let max_currency = Math.max.apply(null, Object.values(summaryData));
       max_currency = NumberFormat.nFormatter(max_currency, 0, this.currencyFormat);
@@ -108,8 +107,8 @@ export class RevenueBreakdownWidgetComponent {
       Object.keys(this.resultData).forEach(key => {
         this.resultData[key] = Number(NumberFormat.nFormatter(summaryData[key], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
       });
-      let main_max = Number(NumberFormat.nFormatter(summaryData[this.mappings[this.mainIndex].value], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
-      this.mainData = { ...this.mappings[this.mainIndex] };
+      let main_max = Number(NumberFormat.nFormatter(summaryData[this.mappings[mainIndex].value], 2, this.currencyFormat, max_currency.si)) + ' ' + max_currency.symbol;
+      this.mainData = { ...this.mappings[mainIndex] };
       this.mainData['sum'] = main_max;
     } else {
       let max_number = Math.max.apply(null, Object.values(summaryData));
@@ -118,8 +117,8 @@ export class RevenueBreakdownWidgetComponent {
       Object.keys(this.resultData).forEach(key => {
         this.resultData[key] = Number(NumberFormat.nFormatter(summaryData[key], 2, this.numberFormat, max_number.si)) + ' ' + max_number.symbol;
       });
-      let main_max = NumberFormat.nFormatter(summaryData[this.mappings[this.mainIndex].value], 2, this.numberFormat);
-      this.mainData = { ...this.mappings[this.mainIndex] };
+      let main_max = NumberFormat.nFormatter(summaryData[this.mappings[mainIndex].value], 2, this.numberFormat);
+      this.mainData = { ...this.mappings[mainIndex] };
       this.mainData['sum'] = main_max['value'] + ' ' + main_max['symbol'];
     }
 

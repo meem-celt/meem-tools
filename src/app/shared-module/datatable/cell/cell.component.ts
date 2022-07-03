@@ -2,10 +2,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ViewChild, E
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { DatePipe } from '@angular/common';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { ApiService } from 'src/app/_services/api.service';
-import { HttpClientService } from 'src/app/_services/http-client.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -49,7 +46,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
-    private service: ApiService,
     private dataShare: DataShareService,
     private util: UtilsService
     ) { }
@@ -369,26 +365,6 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
       this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
     }
   }
-
-  handleToggleEvent() {
-    if (this.cellColumn?.meta?.toggleAPIFunction) {
-      this.service[this.cellColumn.meta.toggleAPIFunction](this.changedData[this.rowIndex]).subscribe(result => {
-        if (this.cellColumn?.meta?.toggleAPIFunctionHandler) {
-          this[this.cellColumn?.meta?.toggleAPIFunctionHandler](result);
-        } else {
-          return;
-        }
-      })
-    }
-  }
-
-  toggleIndirectPartnerResponseHandler(result) {
-    if (result["is_active"]) {
-      this.util.setToast(`${result["name"]} has been successfully activated as a yield partner`, 'succcess');
-    } else {
-      this.util.setToast(`${result["name"]} has been successfully inactivated as a yield partner`, 'success');
-    }
-  } 
 
   checkForTooltip(cellColumn) {
     let tooltip = '';

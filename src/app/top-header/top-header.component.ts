@@ -17,6 +17,7 @@ export class TopHeaderComponent implements OnInit {
   dateString = format(new Date(), "dd MMM '\''") + format(new Date(), "yy");
   reportRead = true;
   titleSubscription: any;
+  notificationRead = true;
   permission: string;
 
   constructor(private dataShare: DataShareService,
@@ -48,6 +49,14 @@ export class TopHeaderComponent implements OnInit {
       this.reportsNotification(value);
       this.isNotificationRead();
     });
+
+    this.notificationShare.getOverallNotifications().subscribe(value => {
+      if(value) {
+        this.notificationRead = false;
+      }
+      // code to be ingested
+    });
+    
     this.isNotificationRead();
     this.route.queryParams.subscribe(params => {
       if (params['notificationType'] && params['notificationId'] && params['objId']) {

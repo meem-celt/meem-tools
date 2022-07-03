@@ -53,6 +53,7 @@ import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { ChartistModule } from 'ng-chartist';
+import { NotificationService } from './_services/notification.service';
 import { environment } from 'src/environments/environment';
 
 export function startupServiceFactory(startupService: StartupService): Function {
@@ -118,7 +119,8 @@ declare var firebaseConfig:any;
         useFactory: startupServiceFactory,
         deps: [StartupService],
         multi: true
-    }
+    },
+    NotificationService
   ],
   bootstrap: [
     AppComponent

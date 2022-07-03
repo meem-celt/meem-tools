@@ -40,6 +40,7 @@ import { ReportFormComponent } from './reports-download/report-form/report-form.
 
 import { DashboardModule } from '../dashboard-module/dashboard.module';
 import { CreativeRepositoryPaneComponent } from './creative-repository-pane/creative-repository-pane.component';
+import { NotificationSidePaneComponent } from './notification-side-pane/notification-side-pane.component';
 import { PermissionsComponent } from './permissions/permissions.component';
 import { ReattributionComponent } from './reattribution-side-pane/reattribution.component';
 import { FormPaneComponent } from './form-pane/form-pane.component';
@@ -54,6 +55,7 @@ import { TicketSummaryPaneComponent } from './ticket-summary-pane/ticket-summary
 import { ActionItemPaneComponent } from './action-item-pane/action-item-pane.component';
 import { ActionItemsComponent } from './form-pane/action-items/action-items.component';
 import { NewsFeedPaneComponent } from './news-feed-pane/news-feed-pane.component';
+import { NotificationDetailsComponent } from './notification-side-pane/notification-details/notification-details.component';
 
 import { ApiService } from '../_services/api.service';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
@@ -78,6 +80,7 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     DetailViewComponent, 
     CommentsComponent,
     CreativeRepositoryPaneComponent,
+    NotificationSidePaneComponent,
     PermissionsComponent,
     ReattributionComponent,
     FormPaneComponent,
@@ -97,7 +100,8 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     ReportsHistoryComponent,
     ReportFormComponent,
     ActionItemPaneComponent,
-    NewsFeedPaneComponent
+    NewsFeedPaneComponent,
+    NotificationDetailsComponent
   ],
   imports: [
     CommonModule,

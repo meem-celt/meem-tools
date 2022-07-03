@@ -388,7 +388,8 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
     NgxOtpInputComponent,
     FormatNumberCommasPipe,
     SpecificLoaderComponent,
-    RightClickDropdownComponent
+    RightClickDropdownComponent,
+    DatatableToggleComponent
   ],
   providers: [
     FormatNumberPipe,

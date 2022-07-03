@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, ElementRef, ViewChild } from '@angular/core';
 
 @Component({
   selector: 'app-pane-tabs',
@@ -17,6 +17,11 @@ export class PaneTabsComponent implements OnChanges {
   @Input() icons: Array<string>;
   activeTabIndex = 0;
 
+  @ViewChild('paneTab', { read: ElementRef }) public paneTab: ElementRef<any>;
+  leftScrollEnds = false;
+  rightScrollEnds = false;
+
+  constructor() { }
   ngOnChanges(changes: SimpleChanges): void {
     if (changes?.reset) {
       this.activeTabIndex = 0;
@@ -27,4 +32,29 @@ export class PaneTabsComponent implements OnChanges {
       this.activeTabIndex = tab;
       this.changeTab.emit(tab);
   }
+
+  scrollRight() {
+    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft + 150), behavior: 'smooth' });
+    if (this.paneTab.nativeElement.offsetWidth + this.paneTab.nativeElement.scrollLeft >= this.paneTab.nativeElement.scrollWidth) {
+      this.rightScrollEnds = true;
+    } else {
+      this.leftScrollEnds = false;
+    }
+  }
+
+  scrollLeft() {
+    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft - 150), behavior: 'smooth' });
+    if (this.paneTab.nativeElement.scrollLeft === 0) {
+      this.leftScrollEnds = true;
+    } else {
+      this.rightScrollEnds = false;
+    }
+  }
+
+  isOverflown() {
+    if(this.paneTab?.nativeElement) {
+      return this.paneTab.nativeElement.scrollWidth > this.paneTab.nativeElement.clientWidth;
+    }
+  }
+
 }

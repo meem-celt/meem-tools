@@ -588,8 +588,12 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/', params, { headers: this.headers });
   }
 
+  getProgrammaticPartner() {
+    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name&', { headers: this.headers })
+  }
+
   getProgrammaticPartners(): Observable<any> {
-    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name', { headers: this.headers });
+    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name', { headers: this.headers });
   }
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
@@ -973,5 +977,13 @@ export class ApiService {
   
   getNewsFeeds(id: string, page: number, searchedWord: string){
     return this.http.get<any>('https://api-end-point.herokuapp.com/get_news_feed_v2.php?start_index=' + page + '&feed_count=10&name=' + id + '&keyword=' + searchedWord);
+  }
+
+  getNotificationsByContent(params): Observable<any> {
+    return this.http.get<any>(this.config.pushNotification + 'message/?' + params, { headers: this.headers });
+  }
+
+  markNotificationAsRead(id, params): Observable<any> {
+    return this.http.patch<any>(this.config.pushNotification + 'message/' + id + '/', params, { headers: this.headers });
   }
 }

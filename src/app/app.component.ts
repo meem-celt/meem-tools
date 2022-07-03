@@ -67,7 +67,7 @@ export class AppComponent {
   }
 
   getPaneClass(paneType) {
-    return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
+    return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE || paneType == DatatableConfig.NOTIFICATIONSPANE);
   }
 
   callFCMService() {

@@ -1,0 +1,85 @@
+<div class="mt-3">
+    <div class="d-flex flex-row mx-0 px-0 align-items-center mb-4 pl-4">
+        <div class="w-75 d-flex flex-row m-0 p-0 align-items-center">
+            <div class="search p-2 rounded-top-left rounded-bottom-left"><span
+                    class="icon2-search ic-12 pl-0 sg-color"></span></div>
+            <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
+                placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
+        </div>
+        <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead()"
+            [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
+    </div>
+</div>
+<div *ngIf="!notificationDetailDataFetch && scrollLoader"
+    class="text-center shb-14 text-uppercase blue-haze-color my-5">
+    <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;">
+    </div>
+</div>
+<div class="mt-3" *ngIf="notificationDetailDataFetch">
+    <div *ngIf="notificationsData.length ===  0" class="text-center shb-14 text-uppercase blue-haze-color my-4">No
+        Notification To Be Displayed</div>
+    <div *ngIf="getFilterCount(notificationsData) === 0 && searchText.length > 0">
+        <div class="text-center shb-14 text-uppercase blue-haze-color my-4">No Results Found
+        </div>
+    </div>
+    <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
+        id="notifications-scroll" class="notifications-scroll mt-4 mr-1" (scroll)="scroll()">
+        <div class="py-4 notification pl-4" *ngFor="let notification of notificationsData;let i=index"
+            (mouseenter)="showActionButton[i] = true" (mouseleave)="showActionButton[i] = false">
+            <div class="d-flex flex-row p-0">
+                <div class="col-1 p-0">
+                    <img class="oval rounded-circle" [src]="notification.push_notification.logo"
+                        *ngIf="notification?.push_notification?.logo && notification.push_notification.logo !== ''">
+                    <span
+                        class="oval rounded-circle sbh-10 text-uppercase pww-color d-flex align-items-center justify-content-center"
+                        *ngIf="notification?.push_notification?.content_type?.model">
+                        <span
+                            [innerHTML]="notification.push_notification.content_type.model | iconHtml : 'ic-18 d-color'"></span>
+                    </span>
+                </div>
+                <div class="col-8 ml-3 mr-0 p-0">
+                    <a class="d-flex flex-column cursor" href="{{ navigateToDetailPage(notification) }}"
+                        (click)="setMarkAsReadOnNav(notification, i)">
+                        <div class="sbh-14 fw-400 d-color text-wrap">{{ notification.push_notification.parsed_message }}
+                        </div>
+                        <div class="sbh-12 fw-400 d-color op-5" *ngIf="notification.push_notification.content_type">
+                            <span *ngIf="notification?.push_notification?.content_type.model" class="text-uppercase">{{
+                                notification.push_notification.content_type.model }}</span>
+                            <span *ngIf="notification?.object_data?.id" class="mx-1">| {{
+                                notification.object_data.id
+                                }}</span>
+                            <span *ngIf="notification?.object_data?.name" appEllipses>| {{ notification.object_data.name
+                                }}</span>
+                        </div>
+                    </a>
+                </div>
+                <div class="p-0 ml-1 col-2">
+                    <div class="d-flex flex-column align-items-end position-absolute action-button"
+                        [style.visibility]="!showActionButton[i] ? 'hidden': 'visible'">
+                        <div class="icon2-check ic-16 cursor d-color" *ngIf="!notification.is_read"
+                            tooltip="Mark as Read" placement="left" container="body"
+                            (click)="markAsRead(i);$event.preventDefault()"></div>
+                    </div>
+                    <div class="d-flex flex-column align-items-end"
+                        [style.visibility]="showActionButton[i] ? 'hidden': 'visible'">
+                        <span [ngClass]="notification.is_read ? '': 'badge-round'"></span>
+                        <div *ngIf="notification.created_date" class="sbh-12 fw-400 sg-color text-nowrap mt-3">{{
+                            notification.created_date | formatTimeDifference }}</div>
+                    </div>
+                </div>
+            </div>
+            <div *ngIf="notification?.push_notification?.message3" class="mt-2 p-0 section col-8">
+                <div class="comment p-2 sbh-10 fw-400 text-wrap mx-3 rounded">
+                    {{ notification.push_notification.message3 }}
+                </div>
+            </div>
+        </div>
+        <div *ngIf="notificationsData && notificationsData.length > 0"
+            class="text-center shb-14 text-uppercase blue-haze-color my-4">
+            <span *ngIf="!scrollLoader">End of the List</span>
+            <div class="spinner-border text-primary " role="status" style="width: 2rem; height: 2rem;z-index: 10000;"
+                *ngIf="scrollLoader">
+            </div>
+        </div>
+    </div>
+</div>
