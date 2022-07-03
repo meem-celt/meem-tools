@@ -421,6 +421,7 @@ export class UploadModalComponent {
             }, err => {
               if (err && err['error'] && err['error']['screenshot']) {
                 this.utilService.setToast(err.error.screenshot[0], 'error');
+                this.dataShare.setLoaderState({ loading: false });
               }
             });
           } else if (this.isChannelsComponent) {
