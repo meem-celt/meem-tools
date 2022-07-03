@@ -87,17 +87,15 @@ export class ApprovalTabComponent implements OnInit {
           }
           group['approvers'] = res.groups[data].users;
           group['approvers'].forEach(res => {
-            if(res) {
-              if (res['user__username'] === this.currentUserUsername) {
-                group['isCurrentUser'] = true;
-              }
-              if(res['hasApproved'] || res['hasRejected']) {
-                group['approverOrRejector'] = res['user__name'] ? res['user__name'] : res['user__username'] ? res['user__username'] : '-';
-              }
-              if (res['timestampOfAction']) {
-                group['timestampOfAction'] = res['timestampOfAction'];
-                res = ReconReportsTimeConversion.getTimeDifference(res, res['timestampOfAction']);
-              }
+            if (res['user__username'] === this.currentUserUsername) {
+              group['isCurrentUser'] = true;
+            }
+            if (res['hasApproved'] || res['hasRejected']) {
+              group['approverOrRejector'] = res['user__name'] ? res['user__name'] : (res['user__username'] ? res['user__username'] : '-');
+            }
+            if (res['timestampOfAction']) {
+              group['timestampOfAction'] = res['timestampOfAction'];
+              res = ReconReportsTimeConversion.getTimeDifference(res, res['timestampOfAction']);
             }
           });
           this.isApprovalStateOpen[index] = true;

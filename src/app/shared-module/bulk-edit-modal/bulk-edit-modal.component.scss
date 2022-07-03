@@ -1,12 +1,11 @@
 @import 'voiro-color';
 
 .bulk-edit-modal {
-    width: calc(100% + 15px);
+    width: 100%;
     box-shadow: 0px 2px 8px 4px rgba(0, 0, 0, 0.07);
     border-radius: 6px;
-    .bulk-edit-body {
-        height: 600px;
-    }
+    height: 550px;
+    
     .header {
         padding: 24px 20px 16px 24px;
         display: flex;
@@ -17,16 +16,5 @@
     footer {
         position: absolute;
         bottom: 0;
-    }
-    .pane-tabs {
-        .pane-tab {
-            cursor: pointer;
-            padding: 6px;
-        }
-    }
-    .control-type {
-        height: calc(100% - 120px);
-        overflow-y: auto;
-        overflow-x: hidden;
     }
 }

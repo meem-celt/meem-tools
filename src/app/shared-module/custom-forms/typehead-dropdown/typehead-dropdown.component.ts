@@ -663,6 +663,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
     } else if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
       return this.valueDropDown[this.fields.metaData['customNameField']].charAt(0).toUpperCase() + this.valueDropDown[this.fields.metaData['customNameField']].slice(1);
+    } else if (this.valueDropDown && this.fields?.metaData?.appendField) {
+      return this.valueDropDown[this.fields.metaData.appendField['field']] + ' - ' + this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else {
@@ -705,7 +707,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.options = [];
       }
 
-      if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+      if (this.fields?.metaData?.appendField) {
         if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
           result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
         }
@@ -991,6 +993,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             let dateString = date.toISOString().split('T')[0];
             if (dateString && !this.fields.url.includes(el['key'])) {
               this.fields.url = this.fields.url + el['key'] + '=' + dateString + '&';
+              if(this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setUrl']) {
+                this.fields.metaData['lookUp']['fieldUrl'] = this.fields.url;
+              }
             }
           }
         });

@@ -1,19 +1,18 @@
 import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { combineLatest, Subscription } from 'rxjs';
-import { debounceTime, pairwise, startWith } from 'rxjs/operators';
+import { debounceTime, startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'wizard-goal-detail',
-  templateUrl: './goal-detail.component.html',
-  styleUrls: ['./goal-detail.component.scss']
+  templateUrl: './goal-detail.component.html'
 })
 export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy {
-  @Output() public valueUpdated = new EventEmitter<boolean>();
-  @Output() public formValid = new EventEmitter<boolean>(false);
+  @Output() valueUpdated = new EventEmitter<boolean>();
+  @Output() formValid = new EventEmitter<boolean>(false);
   @Input() lineItemChanged: number;
   @Input() adserverSelection: string;
   @Input() goalIndex: number;
