@@ -1,39 +1,43 @@
 import { ChangeDetectorRef, Component, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
-import { Utility } from 'src/app/_helper/utils';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-news-feed-pane',
   templateUrl: './news-feed-pane.component.html',
   styleUrls: ['./news-feed-pane.component.scss']
 })
-
 export class NewsFeedPaneComponent implements OnInit, OnDestroy {
   @Output() closePane = new EventEmitter<boolean>();
   @Input() data: any;
   id: number;
   activeUrl: string;
-  showChannel: boolean;
-  clientInfo: any;
+  channelInfo: any;
   clientName: string;
-  searchValue: string;
+  searchValue = '';
   searchInput: boolean;
   searchSubject: Subject<string> = new Subject();
   searchSubscription: Subscription;
   loader = true;
   newsFeed: any[] = [];
   page = 0;
+  randomColor: string;
 
-  constructor (private service: ApiService, private router: Router, private cdr: ChangeDetectorRef) { }
+  constructor (private service: ApiService, private router: Router, private cdr: ChangeDetectorRef, 
+    private dataShare: DataShareService) { }
 
   ngOnInit(): void {
+    this.randomColor = this.dataShare.getRandomColor();
     this.searchSubscription = this.searchSubject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
       this.page = 0;
+      this.newsFeed = [];
       this.getData();
+      this.cdr.detectChanges();
     });
     if (this.data?.id) {
       this.id = this.data.id;
@@ -41,26 +45,22 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
     } else {
       [this.activeUrl, this.id] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
       if (this.activeUrl.indexOf('advertiser') > -1) {
-        this.getClientInfo('Adverstiser');
-        this.showChannel = true;
+        this.getchannelInfo('Adverstiser');
       } else if (this.activeUrl.indexOf('brand') > -1) {
-        this.getClientInfo('Brand');
-        this.showChannel = true;
+        this.getchannelInfo('Brand');
       } else if (this.activeUrl.indexOf('agency') > -1) {
-        this.getClientInfo('Agency');
-        this.showChannel = true;
+        this.getchannelInfo('Agency');
       } else {
-        this.showChannel = false;
         this.getData();
       }
     }
   }
 
-  getClientInfo(type: string) {
+  getchannelInfo(type: string) {
     this.service['getChannels' + type + 'MetaDataById'](this.id, 'fields=id,name,logoImage,tags').subscribe((result: any) => {
-      this.clientInfo = result;
-      if (this.clientInfo) {
-        this.clientName = this.clientInfo.name;
+      this.channelInfo = result;
+      if (this.channelInfo) {
+        this.clientName = this.channelInfo.name;
         this.cdr.detectChanges();
         this.getData();
       }
@@ -69,7 +69,6 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
 
   getData() {
     this.loader = true;
-    
     this.service.getNewsFeeds(this.clientName, this.page, this.searchValue).subscribe(response => {
       let feeds = response[0].results[0].client_list[0].brand_list[0].newsfeed_items[0].Feeds;
       this.newsFeed = this.newsFeed.concat(feeds);
@@ -85,45 +84,23 @@ export class NewsFeedPaneComponent implements OnInit, OnDestroy {
     this.searchSubject.next(event);
   }
 
-  timeAgo(value: any) {
-    if (value) {
-      const seconds = Math.floor((+new Date() - +new Date(value)) / 1000);
-      if (seconds < 29)
-        // less than 30 seconds ago will show as 'Just now'
-        return "Just now";
-      const intervals = {
-        year: 31536000,
-        month: 2592000,
-        week: 604800,
-        day: 86400,
-        hour: 3600,
-        minute: 60,
-        second: 1,
-      };
-      let counter;
-      for (const i in intervals) {
-        counter = Math.floor(seconds / intervals[i]);
-        if (counter > 0)
-          if (counter === 1) {
-            return counter + " " + i + " ago"; // singular (1 day ago)
-          } else {
-            return counter + " " + i + "s ago"; // plural (2 days ago)
-          }
-      }
+  get backgroundcolor(): string {
+    let element = <HTMLElement>document.getElementsByClassName('oval rounded-circle')?.[0];
+    if (element) {
+      return element.style.backgroundColor;
+    } else {
+      return this.randomColor;
     }
-    return value;
   }
 
   @HostListener("scroll")
   scroll(event: any) {
-    console.log(event);
-    // let obj = document.getElementById("nfsidepane-body");
-    // let objScrollHeight = Math.round(obj.scrollTop * 100) / 100;
-
-    // if (objScrollHeight >= obj.scrollHeight - obj.offsetHeight - 10 && !this.stopLoadMore) {
-    //   this.page += 1;
-    //   this.getData();
-    // }
+    let obj: HTMLElement = event.target;
+    let objScrollHeight = Math.round(obj.scrollTop * 100) / 100;
+    if (objScrollHeight >= obj.scrollHeight - obj.offsetHeight - 10 && this.page != -1) {
+      this.page += 1;
+      this.getData();
+    }
   }
 
   ngOnDestroy(): void {

@@ -1,36 +1,31 @@
+@import 'voiro-color';
+
 .search-cross {
-    position: absolute;
-    font-size: 10px;
-    right: 15px;
+    right: 0;
     top: 6px;
 }
 
-.rightContent img {
+img {
     object-fit: cover;
+}
+
+.rightContent {
     width: 81px;
     height: 78px;
     border-radius: 6px
 }
 
 .newsDiv {
-  width: 100%;
-  display: flex;
-  justify-content: space-between;
   padding: 15px 13px 15px 25px;
   height: 106px;
+
+  &:nth-child(odd) {
+    background-color: $ghost-white;
+  }
 }
 
-.newsDiv:nth-child(odd) {
-  background-color: #f8f9ff;
-}
-
-.newsTitle {
-  font-weight: 500;
-  font-size: 14px;
-}
-
-.newsSub {
-  font-weight: 400;
-  font-size: 12px;
-  line-height: 30px;
+.channelLogo {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
 }

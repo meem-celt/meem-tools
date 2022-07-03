@@ -55,7 +55,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { StartupService } from './_services/startUp.service';
-import { NewsFeedModule } from './news-feed/news-feed.module';
 import { environment } from 'src/environments/environment';
 
 export function startupServiceFactory(startupService: StartupService): Function {
@@ -99,8 +98,7 @@ declare var firebaseConfig:any;
     AngularFireModule.initializeApp(environment.firebase),
     LoaderModule,
     CommonSidePaneModule,
-    GlobalModule,
-    NewsFeedModule
+    GlobalModule
   ],
   providers: [
     ApiService,
