@@ -85,6 +85,7 @@ export class NotificationCenterComponent implements OnInit {
       drodpdownAction().then(res => {
          if(Boolean(res)) {
           this.setDrodDownItems(this.currentTabMeta);
+          this.dataShare.setPauseNotification(true);
          }
       });
     }

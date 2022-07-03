@@ -28,6 +28,7 @@ export class TopHeaderComponent implements OnInit {
   titleSubscription: any;
   notificationRead = true;
   permission: string;
+  isPauseNotification;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
@@ -73,6 +74,10 @@ export class TopHeaderComponent implements OnInit {
       if(value) {
         this.notificationRead = false;
       }
+    });
+
+    this.dataShare.getPauseNotification().subscribe(res => {
+
     });
     
     this.isNotificationRead();

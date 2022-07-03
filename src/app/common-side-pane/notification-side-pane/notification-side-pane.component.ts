@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
@@ -29,7 +30,8 @@ export class NotificationSidePaneComponent implements OnInit {
   dropDownItems = {};
   currentTabMeta;
   constructor(private service: ApiService,
-    private notificationService: NotificationService) {
+    private notificationService: NotificationService,
+    private dataShare: DataShareService) {
   }
 
   ngOnInit(): void {
@@ -70,6 +72,7 @@ export class NotificationSidePaneComponent implements OnInit {
       drodpdownAction().then(res => {
          if(Boolean(res)) {
           this.setDrodDownItems(this.currentTabMeta);
+          this.dataShare.setPauseNotification(true);
          }
       });
     }

@@ -51,7 +51,8 @@ export class NotificationService {
   }
 
   setPostDataForNotification(value) {
-    let data = { "option": value };
+    let data = { "value": {} };
+    data["value"]["option"] = value;
     switch (value) {
       case ("1 hour"):
         data['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 1) };
@@ -70,27 +71,30 @@ export class NotificationService {
         break;
 
       case ('Resume Notification'):
-        data['value'] = {};
         break;
     }
     return data
   }
 
-  setPostData(data) {
+  async setPostData(data, isDropDownActionDone?) {
     let postData = {};
-    if(data?.notificationType) {
+    if (data?.notificationType) {
       postData = this.setPostDataForNotification(data.value ? data.value : data.name ? data.name : '');
-      this.service.setPauseOrDNDNotification(data.notificationType, postData).subscribe(res => {
-          console.log(res)
+      await this.service.setPauseOrDNDNotification(data.notificationType, postData).toPromise().then(res => {
+        isDropDownActionDone = true;
+        return isDropDownActionDone;
       });
     }
+    return isDropDownActionDone;
   }
 
-  actionOnDropdownSelect(data) {
+  async actionOnDropdownSelect(data) {
+    let isDropDownActionDone;
     if (data) {
       switch (data.type) {
         case ("setDataByAPIServie"):
-          this.setPostData(data);
+          let isApiExecuted = async () => this.setPostData(data, isDropDownActionDone);
+          isDropDownActionDone = isApiExecuted();
           break;
 
         case ("dialogForm"):
@@ -114,14 +118,20 @@ export class NotificationService {
 
 
       }
+      return isDropDownActionDone;
     }
+
   }
 
   async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
     let dropdownData = {};
     await this.service.getPauseOrDNDNotification('paused').toPromise().then(res => {
       if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
-        dropdownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
+        if (res?.value['startTime']) {
+          dropdownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
+        } else {
+          dropdownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
+        }
       } else {
         dropdownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
       }
