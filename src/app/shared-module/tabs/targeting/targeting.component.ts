@@ -627,10 +627,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   checkForErrors() {
-    this.form.markAllAsTouched();
     this.fieldError = false;
     let filteredObjects = Object.keys(this.form.controls).filter(control_name => this.form.controls[control_name]['status'] == 'INVALID');
     if (filteredObjects.length > 0 && this.form && this.form.controls[filteredObjects[0]].hasOwnProperty('controls')) {
+      filteredObjects.forEach(element => {
+        this.form.controls[element].markAsTouched();
+      });
       let controlledObject = this.form.controls[filteredObjects[0]];
       let errorFields = Object.entries(controlledObject['controls'][0]['controls']).filter(([key, value]) => value['status'] == 'INVALID');
       errorFields.length > 0 ? filteredObjects[0] = errorFields[0][0] : '';
