@@ -1,5 +1,5 @@
 import { Component, OnInit, AfterViewInit, Input, ViewChild, ElementRef, HostListener, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { HttpErrorResponse } from '@angular/common/http';
 import { startWith, pairwise, debounceTime } from 'rxjs/operators';
@@ -21,7 +21,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   @ViewChild('scrollBottom') scrollBottom: ElementRef;
   @Output() valueChange = new EventEmitter();
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   show = false;
   options = [];
   searchText = '';

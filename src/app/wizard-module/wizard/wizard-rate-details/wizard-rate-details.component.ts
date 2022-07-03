@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
@@ -20,7 +20,7 @@ export class WizardRateDetailsComponent implements OnInit {
   @Input() duplicateData: boolean;
   @Input() loaderPosition: number;
   fields: any;
-  form: FormGroup;
+  form: UntypedFormGroup;
   expandAll: boolean = false;
   collapseAll: boolean = false;
   setPrependColor: boolean = false;
@@ -113,7 +113,7 @@ export class WizardRateDetailsComponent implements OnInit {
     this.searchString = ev.target.value;
   }
 
-  outputFormGroup(event: FormGroup) {
+  outputFormGroup(event: UntypedFormGroup) {
     this.form = event;
     if (this.discountSubscription) {
       this.discountSubscription.unsubscribe();

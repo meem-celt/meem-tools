@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { FileSizePipe } from 'src/app/_pipes/file-size/file-size.pipe';
 import { ApiService } from 'src/app/_services/api.service';
@@ -19,7 +19,7 @@ export class CreativesPreviewComponent implements OnInit {
   @Input() maxUploadSize: number = 0;
   @Input() creativeType: string;
   acceptedFileFormats: string = '';
-  form: FormGroup;
+  form: UntypedFormGroup;
   submit = 0;
 
   constructor(private util: UtilsService, private fileSizePipe: FileSizePipe, private service: ApiService) { }

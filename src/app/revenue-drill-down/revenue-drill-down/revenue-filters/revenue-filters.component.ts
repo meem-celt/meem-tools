@@ -1,7 +1,7 @@
 import { Component, OnInit, Output, EventEmitter, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { format, startOfMonth, endOfMonth, subMonths } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -17,7 +17,7 @@ export class RevenueFiltersComponent implements OnInit {
   form_name = 'Revenue Drill-Down';
   filterTitle = 'Direct';
   formFields: any[];
-  form: FormGroup;
+  form: UntypedFormGroup;
   drilldownSub;
   initialLoad = false;
   isReset = false;
