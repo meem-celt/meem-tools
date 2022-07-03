@@ -4,6 +4,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { Subscription, combineLatest } from 'rxjs';
+import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -53,12 +54,10 @@ export class WizardRateDetailsComponent implements OnInit {
     }
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
-        if (result?.['rateCard']?.['id'] && result?.['path']) {
-          this.selectedRateCardJourney = result['path'];
-          this.selectedRateCardId = result?.['rateCard']?.['id'];
-          this.selectedRateCard = result;
-          this.setFormValues();
-        }
+        this.selectedRateCardJourney = result['path'];
+        this.selectedRateCardId = result?.['rateCard']?.['id'];
+        this.selectedRateCard = result;
+        this.setFormValues();
         let type = '';
         
         if (result['rateCardType']) {
@@ -125,19 +124,14 @@ export class WizardRateDetailsComponent implements OnInit {
     ]).pipe(debounceTime(500)).subscribe(change => {
       let val = { rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value };
       if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
-        this.service.getRateCardValues(this.selectedRateCardJourney[0].id).subscribe(result => {
-          if (this.selectedRateCard && this.selectedRateCard['divider']) {
-            this.selectedRateCard['divider'] = result['divider'];
-            if (val['quantity'] || val['quantity'] === 0) {
-              this.form.get('original_value').setValue((this.form.get('originalRate').value * val['quantity']) / this.selectedRateCard['divider']);
-            }
-            if (val['rate']) {
-              this.form.get('value').setValue(Number(((val['rate'] * val['quantity']) / this.selectedRateCard['divider']).toFixed(this.decimalPlaces)));
-            } else {
-              this.form.get('value').setValue(Number(((this.form.get('rate').value * val['quantity']) / this.selectedRateCard['divider']).toFixed(this.decimalPlaces)));
-            }
-          }
-        })
+        let data = {
+          quantity: val['quantity'],
+          revenueType: this.selectedRateCard['revenueTypeDict'],
+          startDate: this.externalData['startDate'],
+          endDate: this.externalData['endDate']
+        };
+        this.form.get('original_value').setValue(VoiroUtility.rateCalcForGoal({ rate: val['originalRate'], ...data }));
+        this.form.get('value').setValue(Number(VoiroUtility.rateCalcForGoal({ rate: val['rate'], ...data }).toFixed(this.decimalPlaces)));
       }
       if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
         this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
@@ -156,7 +150,9 @@ export class WizardRateDetailsComponent implements OnInit {
     if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.form) {
       this.form.get('rate_card_name').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
       this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
-      this.form.get('originalRate').setValue(this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0) ? this.setOriginalRateValue() : '');
+      if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
+        this.form.get('originalRate').setValue(this.setOriginalRateValue());
+      }
       if (this.form.controls['platform_type']) {
         this.form.get('platform_type').setValue(this.selectedRateCard['platform_type_name'] ? this.selectedRateCard['platform_type_id'] : '');
       }

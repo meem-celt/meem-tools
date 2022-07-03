@@ -1,9 +1,10 @@
-import { Component, ViewChild, OnInit, Input, Output, EventEmitter, ChangeDetectorRef } from '@angular/core';
+import { Component, ViewChild, OnInit, Input, Output, EventEmitter, ChangeDetectorRef, SimpleChanges } from '@angular/core';
 import { ApiService } from '../../../../_services/api.service';
 import { ITreeOptions, TreeComponent, ITreeState } from '@circlon/angular-tree-component';
 import { RateMatrixModalComponent } from './rate-matrix-modal/rate-matrix-modal.component';
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-rate-card-tree',
@@ -40,9 +41,10 @@ export class RateCardTreeComponent implements OnInit {
     private dataShare: DataShareService
   ) { }
 
-  ngOnChanges(changes) {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes && changes.rateCardJourney && changes.rateCardJourney.currentValue 
-      && changes.rateCardJourney.currentValue.length > 0 && !changes.initialLoad) {
+      && changes.rateCardJourney.currentValue.length > 0 && !changes.initialLoad
+      && !Utility.arrayDeepEqual(changes.rateCardJourney.currentValue, changes.rateCardJourney.previousValue)) {
       this.preselectRateCard(changes.rateCardJourney.currentValue);
     }
     if (changes && changes.collapseAll && changes.collapseAll.currentValue === true) {
@@ -72,7 +74,7 @@ export class RateCardTreeComponent implements OnInit {
       if (target) {
         this.service.getRateCardValues(node.id).subscribe(result => {
           if (!this.initialLoad) {
-            this.dataShare.setRateCardJourney({ rateCardType: result?.rateCardType });
+            this.dataShare.setRateCardJourney(result);
             this.treeLoaded.emit(true);
           } else {
             this.rateCardResult = result;
@@ -86,8 +88,6 @@ export class RateCardTreeComponent implements OnInit {
       }
     }
   }
-
-
 
   preselectRateCard(path: any) {
     if (Array.isArray(path)) {
@@ -114,6 +114,11 @@ export class RateCardTreeComponent implements OnInit {
             this.cdr.detectChanges();
           }
         }, 500);
+        setTimeout(() => {
+          clearInterval(timer);
+          this.treeLoaded.emit(true);
+          this.cdr.detectChanges();
+        }, 3000);
       }
     }
   }
