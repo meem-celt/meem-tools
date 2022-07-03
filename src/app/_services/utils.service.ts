@@ -183,8 +183,8 @@ export class UtilsService {
     this.errorsHandling.remove(id);
   }
 
-  getDetailPageUrl(type: string, id: string, base_url = true) {
-    let url = '{prefix}/{page}/';
+  getDetailPageUrl(type: string, id: string, base_url = true, slash = false) {
+    let url = slash ? '/{prefix}/{page}/' : '{prefix}/{page}/';
     url = url.replace('{prefix}', (['advertiser', 'brand', 'agency'].includes(type) ? 'channels' : 'core'));
     let icon = '';
     let tooltip = '';
@@ -449,7 +449,7 @@ export class UtilsService {
         }
         let config = configs.dataDict[key];
         if (config?.iconsReform) {
-          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false)];
+          config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false, true)];
         }
         metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
         count++;
