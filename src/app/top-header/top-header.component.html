@@ -1,8 +1,8 @@
 <section class="quick-header" [ngClass]="sticky?'sticky':''">
     <div class="container-fluid">
-        <div class="top-quick-details">
+        <div class="d-flex align-items-center justify-content-between">
             <div class="today-date">
-                <p id="date" class="date pw-color text-nowrap">{{ dateString | date: "dd MMM '''yy" }}</p>
+                <p class="t-12 pww-color text-nowrap mb-1">{{ dateString }}</p>
                 <breadcrumb></breadcrumb>
             </div>
             <app-notch></app-notch>
@@ -10,7 +10,12 @@
                 <ul class="d-flex flex-row mb-0 p-0 justify-content-end align-items-center">
                     <li class="d-flex align-items-center">
                         <i class="live_badge"></i>
-                        <a class="live-now sbh-12 text-nowrap">Live view</a>
+                        <a class="live-now sbh-12 text-nowrap">Live views</a>
+                    </li>
+                    <li *appPageComponentAction="'news-feed'">
+                        <a tooltip="News Feed" placement="bottom" class="cursor pr-0 pl-4 ml-1" container="body" (click)="openPane('NewsFeedPane')">
+                            <span class="icon3-news-feed ic-20 cg-color"></span>
+                        </a>
                     </li>
                     <li>
                         <app-edit-button></app-edit-button>
@@ -21,8 +26,8 @@
                     <li>
                         <app-change-history-button></app-change-history-button>
                     </li>
-                    <li>
-                        <a tooltip="Reports" placement="bottom"  class="cursor pr-0 pl-4 ml-1" container="body" (click)="openReportPane()" *appPageComponentAction="'reportPane'">
+                    <li *appPageComponentAction="'reportPane'">
+                        <a tooltip="Reports" placement="bottom" class="cursor pr-0 pl-4 ml-1" container="body" (click)="openPane('report')">
                             <span class="icon2-report ic-20 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>

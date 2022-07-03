@@ -970,4 +970,8 @@ export class ApiService {
     let params = {"is_active" : !data["is_active"]};
     return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
   }
+  
+  getNewsFeeds(id: string, page: number, searchedWord: string){
+    return this.http.get<any>('https://api-end-point.herokuapp.com/get_news_feed_v2.php?start_index=' + page + '&feed_count=10&name=' + id + '&keyword=' + searchedWord);
+  }
 }
