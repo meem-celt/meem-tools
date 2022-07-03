@@ -302,6 +302,17 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.setDataToExistingForm(this.externalData, formName, fields);
     } else if (this.formSubmitUrl && this.id && !this.acceptExternalData) {
       let keys = this.fieldCS.getMetaKeys(this.fields).concat(this.fields.map(el => el.key));
+      if (keys.length > 0) {
+        let params = keys.filter(key => key ? key.includes('__') : false);
+        if (params.length > 0) {
+          params.forEach(param => {
+            if (keys.includes(param.split('__')[0])) {
+              let index = keys.findIndex(ele => ele == param);
+              index > -1 ? delete keys[index] : true;
+            }
+          })
+        }
+      }
       for (let i = 0; i < keys.length; i++) {
         if (this.previousValues.hasOwnProperty(keys[i])) {
           dynamicFieldsKey.push(keys[i]);
@@ -442,7 +453,9 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
         if (field['isDynamic']) {
           let subscription = this.form.controls[field['key']].valueChanges.subscribe(value => {
             Object.assign(this.currentValues, {[field['key']]: value});
-            if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
+            if (!value && field['controlType'] === InputFieldConfig.typeheadDropdown && field?.metaData?.defaultDynamicField) {
+              this.getFormConfigurations(this.fieldCS.getDynamicFormName(field, 'default'), field['key']);
+            } else if (value && field['controlType'] === InputFieldConfig.typeheadDropdown && !value.hasOwnProperty('name')) {
               return;
             }
             if ((value && ((value.hasOwnProperty('name') && !this.checkIsPreviousSame(field['key'], value['id']))

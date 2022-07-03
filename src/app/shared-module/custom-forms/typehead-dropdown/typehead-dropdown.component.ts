@@ -63,7 +63,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     this.addParamsInURlByKey();
     this.addDateRangeParamsInUrl();
     this.showErrorIfInitialChanged();
-
+    this.setDisableBasedOnOtherFields(this.fields, this.form);
     this.setDefaultLoggedInOrgUser()
     if (this.form) {
       setTimeout(() => {
@@ -234,7 +234,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
       }
       this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
-        this.lookUpValueChanger(value);
+        value ? this.lookUpValueChanger(value) : true;
       });
     }
     if (this.form.controls[this.fields.metaData['subLookUp'] && this.fields.metaData['subLookUp']['lookUpKey']]) {
@@ -683,8 +683,12 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     const queryParams = Object.assign({}, params, this.params);
 
     const lookUp = this.fields.metaData['lookUp'];
-    let url = this.fields.url;
-
+    let url;
+    if (this.form['isEditForm'] && this.fields?.metaData?.editUrl) {
+      url = this.fields.metaData.editUrl;
+    } else {
+      url = this.fields.url;
+    }
     if (lookUp && lookUp['setUrlByFieldInCreate']) {
       url = this.fields.metaData['lookUp']['fieldUrl'];
       let field_url = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value[this.fields.metaData['lookUp']['setUrlByFieldInCreate']];
