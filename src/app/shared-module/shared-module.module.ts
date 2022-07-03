@@ -248,7 +248,6 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
     PageComponentActionDirective,
     FieldFocusDirective,
     SearchFocusDirective,
-    TargetingComponent,
     ImageUploadComponent,
     ToggleFieldComponent,
     AlignValuesRightPipe,
