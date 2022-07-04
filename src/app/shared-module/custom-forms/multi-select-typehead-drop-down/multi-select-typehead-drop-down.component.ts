@@ -305,8 +305,15 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       param[lookUp['param']] = value.id;
       this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(result => {
         if (result && result.hasOwnProperty('results') && result['results'].length > 0) {
-          const lookupKey = lookUp.hasOwnProperty('lookUpKeyValueField') ? lookUp['lookUpKeyValueField'] : this.fields.key;
-          const value = result['results'][0][lookupKey];
+          if (lookUp?.customName && lookUp?.customId) {
+            value = [];
+            result.results.map(ele => {
+              ele[lookUp.customName] && ele[lookUp.customId] ? value.push({ name: ele[lookUp.customName], id: ele[lookUp.customId] }) : true;
+            })
+          } else {
+            const lookupKey = lookUp.hasOwnProperty('lookUpKeyValueField') ? lookUp['lookUpKeyValueField'] : this.fields.key;
+            value = result['results'][0][lookupKey];
+          }
           if (Array.isArray(value)) {
             this.form.controls[this.fields.key].setValue(value);
           } else {
