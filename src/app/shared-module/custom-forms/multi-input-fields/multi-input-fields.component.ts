@@ -85,6 +85,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.setValues();
         this.formLoaded = this.externalCall ? false : true;
         this.checkExternalCall();
+        this.setCustomDataByUrl();
       }
     });
   }
@@ -126,14 +127,35 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.array = new FormArray([]);
     attributes.forEach(ele => {
       let obj = {};
-      obj[this.meta['lParam']] = ele[this.meta['lParam']];
-      obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      if (this.meta?.['lParam']) {
+        obj[this.meta['lParam']] = ele[this.meta['lParam']];
+        obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      } else {
+        obj = ele;
+      }
       this.array.push(this.fb.group({
         ...obj
       })
       )
     })
     return this.array;
+  }
+
+  setCustomDataByUrl() {    
+    if(this.meta?.['setCustomDataByUrl']) {
+      const url = this.meta['setCustomDataByUrl']['url'];
+      const lookUpKey = this.meta['setCustomDataByUrl']['lookUpKey'];
+      const defaultValue = this.meta['setCustomDataByUrl']['defaultValue'];
+      if(url) {
+        this.api.getBaseURL(url).subscribe(res => {
+           if(res && res[lookUpKey] && (typeof(res[lookUpKey]) === 'object' && Object.keys(res[lookUpKey]).length !== 0)) {
+            this.form.setControl(this.fields.key, this.setExistingValues(res[lookUpKey]));
+           } else if(defaultValue){
+             this.form.setControl(this.fields.key, this.setExistingValues(defaultValue));
+           }
+        });
+      }
+    }
   }
 
   deleteItem(index: number) {
