@@ -71,6 +71,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         setTimeout(() => {
           this.resultArrived = true;
           this.resultsArrivedEvent.emit(true);
+          this.cdr.detectChanges();
         }, 250);
       }
     }
