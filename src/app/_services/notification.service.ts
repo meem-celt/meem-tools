@@ -50,9 +50,8 @@ export class NotificationService {
     return new Date(date.setDate(lastday));
   }
 
-  setPostDataForNotification(value) {
+  setPostDataForNotification(value, formData?) {
     let data = { "value": {} };
-    data["value"]["option"] = value;
     switch (value) {
       case ("1 hour"):
         data['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 1) };
@@ -70,16 +69,21 @@ export class NotificationService {
         data['value'] = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
         break;
 
+      case ('Custom'):
+        data['value'] = formData ? {... formData} : {};
+          break;  
+
       case ('Resume Notification'):
         break;
     }
+    data["value"]["option"] = value;
     return data
   }
 
-  async setPostData(data, isDropDownActionDone?) {
+  async setPostData(data, isDropDownActionDone?, formData?) {
     let postData = {};
     if (data?.notificationType) {
-      postData = this.setPostDataForNotification(data.value ? data.value : data.name ? data.name : '');
+      postData = this.setPostDataForNotification(data.value ? data.value : data.name ? data.name : '', formData);
       await this.service.setPauseOrDNDNotification(data.notificationType, postData).toPromise().then(res => {
         if (data?.['succesMessage']) {
           this.utilsService.setToasterHTML('warning', data['succesMessage'], 'Dismiss');
@@ -102,9 +106,10 @@ export class NotificationService {
 
         case ("dialogForm"):
           if (data.formData) {
-            this.utilsService.showDialogBox(data.formData).subscribe(res => {
-              if (res) {
-                console.log(res)
+            this.utilsService.showDialogBox(data.formData).subscribe(formData => {
+              if (formData) {
+                let isApiExecuted = async () => this.setPostData(data, isDropDownActionDone, formData);
+                isDropDownActionDone = isApiExecuted();
               }
             });
           }
@@ -118,7 +123,6 @@ export class NotificationService {
 
         default:
           break;
-
 
       }
       return isDropDownActionDone;
