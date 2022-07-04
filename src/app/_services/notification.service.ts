@@ -81,6 +81,9 @@ export class NotificationService {
     if (data?.notificationType) {
       postData = this.setPostDataForNotification(data.value ? data.value : data.name ? data.name : '');
       await this.service.setPauseOrDNDNotification(data.notificationType, postData).toPromise().then(res => {
+        if (data?.['succesMessage']) {
+          this.utilsService.setToasterHTML('warning', data['succesMessage'], 'Dismiss');
+        }
         isDropDownActionDone = true;
         return isDropDownActionDone;
       });

@@ -87,12 +87,12 @@ export class UtilsService {
     return timeout;
   }
 
-  setToast(msg: any, msgType: string, extraOptions?: any) {
+  setToast(msg: any, msgType: string, extraOptions?: any, closeButtonText = 'Close') {
     this.dataShare.setSnackbar({action : 'add', data: {
       msg: msg,
       action: [
         {
-          text: "Close",
+          text: closeButtonText,
           onClick: (snack: any) => {
             this.clearToast(snack.id);
           }
@@ -554,22 +554,22 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status, text , closeButtonText) {
+  setToasterHTML(status, text, closeButtonText) {
     let spinner = '';
-    switch(status) {
-      case('success'):
-           spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
-       break;
-       case('generating'):
-         spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
-       break;
-       case('warning'):
-         spinner = '<div class="icon3-info fs-16 text-primary" role="status"></div>';
-     break;
-       default:
-         break;
+    switch (status) {
+      case ('success'):
+        spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
+        break;
+      case ('generating'):
+        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        break;
+      case ('warning'):
+        spinner = '<div class="icon3-info sbh-20 text-primary" role="status"></div>';
+        break;
+      default:
+        break;
     }
-    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
   
   isFileExtensionMatching(filename, extensions) {
