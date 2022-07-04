@@ -140,10 +140,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   disableCreateEntity = false;
   dataTableHeight: string;
   dataTableHeightClass: string;
+  dataTableMeta: any = {};
+  rightClickData: any;
+
   // Mixpanel
   startTime: number;
   endTime: number;
-  dataTableMeta: any = {};
 
   constructor(private service: ApiService,
     private cdr: ChangeDetectorRef,
@@ -1244,7 +1246,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         'event': event?.event,
         'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'],
       }
-      this.dataShare.setRightClickDropdown(rightClickData);
+      this.rightClickData = rightClickData;
     }
   }
 

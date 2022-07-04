@@ -1,23 +1,23 @@
 import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject } from '@angular/core';
-import { UntypedFormControl } from '@angular/forms';
-import { ApiService } from 'src/app/_services/api.service';
-import { HttpErrorResponse } from '@angular/common/http';
-import { SearchConfig } from '../_config/search.config';
-import { Router } from '@angular/router';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Utility } from 'src/app/_helper/utils';
-import { SearchHistory } from './searchHistory.model';
-import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
-import { BsModalService } from 'ngx-bootstrap/modal';
 import { DOCUMENT } from '@angular/common';
+import { UntypedFormControl } from '@angular/forms';
+import { Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { SearchConfig } from 'src/app/_config/search.config';
+import { SearchHistory } from 'src/app/_models/searchHistory.model';
+import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
+import { Utility } from 'src/app/_helper/utils';
 
 @Component({
-	selector: 'app-basic',
-	templateUrl: './basic.component.html',
-	styleUrls: ['./basic.component.scss']
+	selector: 'app-search',
+	templateUrl: './search.component.html',
+	styleUrls: ['./search.component.scss']
 })
-export class BasicComponent implements AfterViewInit {
+export class SearchComponent implements AfterViewInit {
 	@ViewChild('inputSearchField', { static: true }) inputSearchField: ElementRef;
 	searchInput = new UntypedFormControl();
 	toggle = false;

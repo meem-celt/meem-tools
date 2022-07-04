@@ -1,0 +1,32 @@
+<div [ngSwitch]="config.columnType">
+    <span *ngSwitchCase="'rawText'" class="text-nowrap d-inline-block w-100" appEllipses>{{ row[config.dataKey] }}</span>
+    <span *ngSwitchCase="'number'" class="d-inline-block w-100" placement="left"
+        tooltip="{{ row[config.dataKey] | formatNumberCommas : {'type':'number'} }}">
+        {{ row[config.dataKey] | numberFormat: decimalsFormat : currencyFormat }}</span>
+    <span *ngSwitchCase="'percentage'" class="d-inline-block w-100" placement="left"
+        tooltip="{{ row[config.dataKey] | formatNumberCommas : {'type':'percentage'} }}">
+        {{ row[config.dataKey] ? row[config.dataKey].toFixed(2) : 0 }}%</span>
+    <div *ngSwitchCase="'rawTextMultivalues'" class="d-flex flex-column">
+        <div class="d-flex w-100" [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][0]?.class">
+            <span *ngIf="jsonParse(config.value)['lookUpColumn']['columnValues'][0]?.icon" [innerHTML]="jsonParse(config.value)['lookUpColumn']['columnValues'][0].icon | iconHtml : 'ic-12 pr-1'"></span>
+            <span [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][0]?.icon ? 'w-90' : 'w-100'" class="text-nowrap d-inline-block" appEllipses>{{ row[jsonParse(config.value)['lookUpColumn']['columnValues'][0].key] }}</span>
+        </div>
+        <div class="d-flex w-100" [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][1]?.class">
+            <span *ngIf="jsonParse(config.value)['lookUpColumn']['columnValues'][1]?.icon" [innerHTML]="jsonParse(config.value)['lookUpColumn']['columnValues'][1].icon | iconHtml : 'ic-12 pr-1'"></span>
+            <span [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][1]?.icon ? 'w-90' : 'w-100'" class="text-nowrap d-inline-block" appEllipses>{{ row[jsonParse(config.value)['lookUpColumn']['columnValues'][1].key] }}</span>
+        </div>
+    </div>
+    <span *ngSwitchCase="'date'" class="d-inline-block w-100">{{ row[config.dataKey] | date: "dd MMM '''yy" }}</span>
+    <div *ngSwitchCase="'progressBar'" class="d-flex flex-column pr-3">
+        <div class="w-100 mt-1">
+            <div class="progress" style="height:4px; pointer-events: none; background-color: #BDBEC4;">
+                <div class="progress-bar" [style.width.%]="progressBarPercentage()" style="height: 4px;border-radius: 50px;"></div>
+            </div>
+        </div>
+        <div class="d-flex justify-content-between mt-1">
+            <span tooltip="{{ row[jsonParse(config.value)['barKey']] | formatNumberCommas : {'type':'number'} }}">{{ row[jsonParse(config.value)['barKey']] | numberFormat: decimalsFormat : currencyFormat }}</span>
+            <span tooltip="{{ row[jsonParse(config.value)['backgroundKey']] | formatNumberCommas : {'type':'number'} }}">{{ row[jsonParse(config.value)['backgroundKey']] | numberFormat: decimalsFormat : currencyFormat }}</span>
+        </div>
+    </div>
+    <div *ngSwitchCase="'icon'" class="d-inline-block w-100"><span [innerHTML]="icon('icons') | iconHtml"></span> {{ icon('values') }}</div>
+</div>

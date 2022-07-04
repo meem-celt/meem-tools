@@ -334,9 +334,14 @@ input[type="number"]::-webkit-outer-spin-button {
   background-color: rgba(34, 140, 255, 0.1);
 }
 
-.note {
+.note:not(.dark) {
   color: $olivetone-color;
   background-color: rgb(255, 215, 64, 0.3);
+}
+
+.note.dark {
+  color: $barley-white;
+  background-color: #383A48;
 }
 
 .error {

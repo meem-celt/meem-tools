@@ -11,7 +11,8 @@ import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-common-form',
-  templateUrl: './common-form.component.html'
+  templateUrl: './common-form.component.html',
+  styleUrls: ['./common-form.component.scss']
 })
 export class CommonFormComponent implements OnChanges, OnDestroy {
   @Output() values = new EventEmitter<any>();
@@ -41,6 +42,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   @Input() submitOnChange: boolean;
   @Input() sessionStorageDelete: boolean = false;
   @Input() column: boolean = false;
+  @Input() globalFilter = false;
   fieldsData: any;
   subTitle: any;
   loader = false;

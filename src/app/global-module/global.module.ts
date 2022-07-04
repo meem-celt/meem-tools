@@ -1,6 +1,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
+import { ReactiveFormsModule } from '@angular/forms';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 
 import { SnackbarComponent } from './snackbar/snackbar.component';
@@ -11,10 +12,14 @@ import { DialogComponent } from './dialog-box/dialog.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
 import { HeaderComponent } from './header/header.component';
+import { FooterComponent } from './footer/footer.component';
+import { SearchComponent } from './search/search.component';
 
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+
+import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
 import { AccordionModule } from 'ngx-bootstrap/accordion';
@@ -33,11 +38,15 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     DialogComponent,
     ChangeProfileModalComponent,
     HeaderComponent,
-    BreadcrumbComponent
+    BreadcrumbComponent,
+    FooterComponent,
+    SearchComponent,
+    TexthighlightPipe
   ],
   imports: [
     CommonModule,
     RouterModule,
+    ReactiveFormsModule,
     BrowserAnimationsModule,
     SharedModuleModule,
     AccordionModule.forRoot(),
@@ -53,12 +62,14 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     ErrorHandlerComponent,
     DialogComponent,
     BreadcrumbComponent,
-    HeaderComponent
+    HeaderComponent,
+    FooterComponent
   ],
   providers: [
     MixpanelService,
     ErrorHandlingService,
-    BreadcrumbService
+    BreadcrumbService,
+    TexthighlightPipe
   ]
 })
 export class GlobalModule { }
