@@ -70,13 +70,16 @@ export class NotificationService {
         break;
 
       case ('Custom'):
+      case ('Manage DND'):
         data['value'] = formData ? {... formData} : {};
           break;  
 
       case ('Resume Notification'):
         break;
     }
-    data["value"]["option"] = value;
+    if(value !== 'Manage DND') {
+      data["value"]["option"] = value;
+    }
     return data
   }
 
