@@ -115,16 +115,21 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields.metaData['disableBasedOnRoute']) {
       let urls = Object.keys(this.fields.metaData)
       urls = urls.filter(el => el !== 'disableBasedOnRoute');
-
+      let fieldUrl;
+      if (this.form['isEditForm'] && this.fields?.metaData?.editUrl) {
+        fieldUrl = this.fields.metaData.editUrl;
+      } else {
+        fieldUrl = this.fields.url;
+      }
       // URL to Match 
       let urlToMatch;
       urlToMatch = this.route.url.split('/');
       let id = urlToMatch.pop();
       urlToMatch = urlToMatch.join('/');
       if (urls.includes(urlToMatch)) {
-        let url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${id}`;
+        let url = `${fieldUrl}${this.fields.metaData[urlToMatch]['param']}=${id}`;
         if (this.fields.metaData[urlToMatch]['id']) {
-          url = `${this.fields.url}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
+          url = `${fieldUrl}${this.fields.metaData[urlToMatch]['param']}=${this.fields.metaData[urlToMatch]['id']}`;
         }
         if (url.includes('?createRightPane')) {
           url = url.slice(0, url.indexOf('?createRightPane'));
