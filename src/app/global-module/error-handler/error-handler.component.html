@@ -15,7 +15,7 @@
       </div>
     </div>
     <div class="caption-copy-wrap bab-color rounded" *ngIf="show">
-      <div class="row d-flex justify-content-between align-items-end mt-3 ml-2 mr-3 mb-1 loadingAnim" style="max-height: 22px;">
+      <div class="row d-flex justify-content-between align-items-end mt-3 ml-2 mr-3 loadingAnim">
         <div [ngClass]="searchInput ? 'mb-1' : 'mb-0'">
           <app-pane-tabs [tabs]="tabs" (changeTab)="tab = tabs[$event].toLowerCase()" [small]="true" [icons]="icons"
             [count]="[getFilterCount(errorsData | filter:searchText, 'errors'), getFilterCount(errorsData | filter:searchText, 'warnings')]"></app-pane-tabs>
