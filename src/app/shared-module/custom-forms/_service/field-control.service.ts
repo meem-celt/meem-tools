@@ -384,21 +384,18 @@ export class FieldControlService {
                 startTime = field.metaData['range_keys']['start_dateTime'];
                 endKey = field.metaData['range_keys']['end_dateTime'];
                 endTime = field.metaData['range_keys']['end_dateTime'];
-                if (value[startKey] && value[endKey]) {
-                  startDate = new Date(value[startKey].toString().replace("Z", "")); // new Date(value[startKey]);
-                  endDate = new Date(value[endKey].toString().replace("Z", "")); // new Date(value[endKey]);
-                  let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
-                  if (!regex.test(value[startKey])) {
-                    startDate.setHours('00');
-                    startDate.setMinutes('00');
-                  }
-                  if (!regex.test(value[endKey])) {
-                    endDate.setHours('11');
-                    endDate.setMinutes('59');
-                  }
-                } else {
-                  startDate = new Date();
-                  endDate = addDays(new Date(), 1);
+                value[startKey] = value[startKey] ? value[startKey] : new Date();
+                value[endKey] = value[endKey] ? value[endKey] : addDays(new Date(), 1);
+                startDate = new Date(value[startKey].toString().replace("Z", "")); // new Date(value[startKey]);
+                endDate = new Date(value[endKey].toString().replace("Z", "")); // new Date(value[endKey]);
+                let regex = new RegExp(/(?:.*)(?:[01]\d|2[0123]):(?:[012345]\d):(?:[012345]\d)(?:.*)/);
+                if (!regex.test(value[startKey])) {
+                  startDate.setHours('00');
+                  startDate.setMinutes('00');
+                }
+                if (!regex.test(value[endKey])) {
+                  endDate.setHours('11');
+                  endDate.setMinutes('59');
                 }
               } else {
                 startKey = field.metaData['range_keys']['start_date'];
