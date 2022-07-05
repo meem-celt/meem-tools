@@ -17,7 +17,6 @@ export class DataShareService {
     private reloadTabCount = new BehaviorSubject<boolean>(false);
     private reloadDatatable = new BehaviorSubject<boolean>(false);
     private refreshOrgLogo = new BehaviorSubject<boolean>(false);
-    private globalSearchToggle = new BehaviorSubject<boolean>(true);
     private dropDownData = new BehaviorSubject<{}>({});
     private isDataTableExpanded = new BehaviorSubject<boolean>(false);
     private togglePopulateMetadataModal = new BehaviorSubject<{}>({ 'isOpened': false, 'id': null, 'key': null });
@@ -30,7 +29,6 @@ export class DataShareService {
     private navTabReload = new BehaviorSubject<string>('');
     public isShowDropDown = new BehaviorSubject<boolean>(false);
     private uploadDocsAfterCreate = new BehaviorSubject<{}>({});
-    public isErrorHandlingVisible = new BehaviorSubject<boolean>(false);
     public isCampaignPushAdServer = new BehaviorSubject<boolean>(false);
     private reloadData = new BehaviorSubject<boolean>(false);
     private hasNotificationPermissions = new BehaviorSubject<boolean>(false);
@@ -193,20 +191,12 @@ export class DataShareService {
         return this.reloadDatatable.asObservable();
     }
 
-    toggleGlobalSearch(state) {
-        this.globalSearchToggle.next(state);
-    }
-
     toggleNewOrgLogo(state) {
         this.refreshOrgLogo.next(state);
     }
 
     getNewOrgLogo() {
         return this.refreshOrgLogo.asObservable();
-    }
-
-    getToggleGlobalSearch() {
-        return this.globalSearchToggle.asObservable();
     }
 
     setDropdownData(data) {
@@ -343,14 +333,6 @@ export class DataShareService {
 
     getDropDownStateForFilter() {
         return this.isShowDropDown.asObservable();
-    }
-
-    toggleErrorHandlingVisible(state) {
-        this.isErrorHandlingVisible.next(state);
-    }
-
-    getErrorHandlingVisible() {
-        return this.isErrorHandlingVisible.asObservable();
     }
 
     toggleCampaignPushAdServerStatus(state) {

@@ -329,7 +329,7 @@ export class SearchComponent implements AfterViewInit {
 	}
 
 	closeDialog() {
-		this.dataShare.toggleGlobalSearch(false);
+        this.modalService.hide(1);
 	}
 
 	getInnerHTML(data, index) {

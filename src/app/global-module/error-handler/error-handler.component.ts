@@ -49,10 +49,6 @@ export class ErrorHandlerComponent implements OnInit {
         }
       }
     });
-
-    this.dataShare.getErrorHandlingVisible().subscribe(res => {
-      this.hide = res ? true : false;
-    });
     document.documentElement.style.setProperty('--margin_right', '0px');
     let errorsTable = JSON.parse(sessionStorage.getItem('errorTable'));
     if (errorsTable && errorsTable.length > 0) {

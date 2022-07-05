@@ -21,7 +21,9 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 
 import { TexthighlightPipe } from 'src/app/_pipes/highlight/texthighlight.pipe';
 
+import { CommonSidePaneModule } from 'src/app/common-side-pane/common-side-pane.module';
 import { SharedModuleModule } from 'src/app/shared-module/shared-module.module';
+
 import { AccordionModule } from 'ngx-bootstrap/accordion';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -48,6 +50,7 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     RouterModule,
     ReactiveFormsModule,
     BrowserAnimationsModule,
+    CommonSidePaneModule,
     SharedModuleModule,
     AccordionModule.forRoot(),
     ModalModule.forRoot(),
@@ -58,9 +61,6 @@ import { ImageCropperModule } from 'ngx-image-cropper';
   ],
   exports: [
     AnalyticsComponent,
-    SnackbarComponent,
-    ErrorHandlerComponent,
-    DialogComponent,
     BreadcrumbComponent,
     HeaderComponent,
     FooterComponent
