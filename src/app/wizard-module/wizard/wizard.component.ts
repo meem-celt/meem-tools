@@ -168,7 +168,11 @@ export class WizardComponent implements OnInit {
 
   updateData(result: any) {
     sessionStorage.setItem("wizard", JSON.stringify(result));
-    this.validations = Array(this.wizardTabs.length).fill(!!this.id);
+    if (this.tabConfig?.meta?.validations && !this.id) {
+      this.validations = this.tabConfig.meta.validations;
+    } else {
+      this.validations = Array(this.wizardTabs.length).fill(!!this.id);
+    }
     this.setSummaryData();
     this.loaded = true;
     this.cdr.detectChanges();
