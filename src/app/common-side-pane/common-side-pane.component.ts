@@ -1,18 +1,20 @@
-import { ChangeDetectorRef, Component, Input, OnInit } from '@angular/core';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 
 @Component({
   selector: 'app-common-side-pane',
-  templateUrl: './common-side-pane.component.html'
+  templateUrl: './common-side-pane.component.html',
+  styleUrls: ['./common-side-pane.component.scss']
 })
 export class CommonSidePaneComponent implements OnInit {
-  @Input() paneData: any;
-  @Input() expandSidePane: boolean;
+  paneData: any;
+  expandSidePane: boolean;
   id: string;
   isEdit = false;
   editConfig: any;
@@ -21,15 +23,41 @@ export class CommonSidePaneComponent implements OnInit {
   paneType: string;
   confirmOnClose: boolean = false;
   permission: string;
+  isPaneOpen: boolean
   
   constructor(private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private pageConfig: PageComponentActionsService,
     private service: ApiService,
     private cdr: ChangeDetectorRef,
-    private formUtilService: FormUtilService) { }
+    private formUtilService: FormUtilService,
+    private router: Router) { }
 
   ngOnInit(): void {
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        document.querySelector("body").style.overflowY = result['isOpened'] ? 'hidden' : 'auto';
+        this.expandSidePane = result.hasOwnProperty('expandSidePane') ? result['expandSidePane'] : this.getPaneClass(result['paneType']);
+        if (result['isOpened']) {
+          this.paneData = result;
+          this.setValues();
+        } else if (result['reloadTab']) {
+          this.dataShare.setTabReload(result['reloadTab']);
+        } else if (result['redirectUrl']) {
+          setTimeout(() => {
+            if (result['queryParams']) {
+              this.router.navigate([result['redirectUrl']], { queryParams: result['queryParams'] });
+            } else {
+              this.router.navigate([result['redirectUrl'], result['navigateId']]);
+            }
+          }, 2000);
+        }
+        this.isPaneOpen = result['isOpened'];
+      }
+    });
+  }
+
+  setValues() {
     if (this.paneData) {
       this.paneType = this.paneData['paneType']; 
       this.confirmOnClose = this.paneData?.confirmOnClose;
@@ -128,6 +156,10 @@ export class CommonSidePaneComponent implements OnInit {
         }
       ]
     });
+  }
+
+  getPaneClass(paneType) {
+    return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
   }
 
   close() {

@@ -60,6 +60,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     });
     this.height = (this.cardData.height * 108) - 20;
     this.setInitialValues();
+    this.formName = this.cardData?.sub_filter_form;
+    this.formBottom = this.cardData.chart_meta?.formBottom;
   }
 
   setInitialValues() {
@@ -133,8 +135,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         delete this.params.report_parameters['order_by'];
       }
     }
-    this.formName = this.cardData?.sub_filter_form;
-    this.formBottom = this.cardData.chart_meta?.formBottom;
     if (this.cardData.chart_meta?.excludedFilters) {
       this.excludedFilters = this.cardData.chart_meta.excludedFilters;
     }
@@ -345,7 +345,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.resultArrived = false;
     this.resultEmpty = false;
     this.formLoaded = false;
-    this.formName = null;
     this.service.getBaseURL('cosmetix/card/?name=' + chartName).subscribe(result => {
       if (result?.results?.length) {
         let cardData = result.results[0];
@@ -354,10 +353,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         cardData['card_type_name'] = this.cardData.card_type_name;
         this.cardData = cardData;
         this.setInitialValues();
-        if (!cardData?.sub_filter_form) {
-          this.setParams();
-          this.cdr.detectChanges();
-        }
+        this.setParams();
+        this.cdr.detectChanges();
       }
     });
   }
