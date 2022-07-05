@@ -1,7 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NumberFormat } from 'src/app/_utility/NumberFormat';
 import { Utility } from 'src/app/_helper/utils';
 import { toDate, addYears, differenceInMonths } from 'date-fns';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -11,7 +10,7 @@ import { Subscription } from 'rxjs';
   selector: 'dashboard-scorecard-chart',
   templateUrl: './scorecard-chart.component.html'
 })
-export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
+export class ScorecardChartComponent implements OnChanges, OnDestroy {
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
@@ -23,7 +22,8 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;
-  mainValue: string;
+  decimalsFormat: number;
+  mainValue: number;
   subValue: number;
   showSubValue: boolean;
   dataSubscription: Subscription;
@@ -42,6 +42,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
   ngOnInit(): void {
     this.preference.getPreferences().subscribe(result => {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
+      this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
     if (this.cardData.chart_meta?.isPercentage) {
       this.isPercentage = true;
@@ -77,8 +78,7 @@ export class ScorecardChartComponent implements OnInit, OnChanges, OnDestroy {
       if (result && result[0]) {
         result = result[0];
         currentYearValue = (result[metricKey] ? result[metricKey] : 0);
-        let value = NumberFormat.nFormatter(currentYearValue, 2, this.currencyFormat);
-        this.mainValue = value['value'] + ' ' + value['symbol'];
+        this.mainValue = currentYearValue;
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);

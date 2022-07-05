@@ -49,7 +49,7 @@ export class ChannelsComponent {
       this.advertisers = result;
       this.advertiserLoaded = true;
       this.advertisers.result.forEach(element => {
-        element['logo'] = "";
+        element['logo'] = element && element['advertiser__logoImage'] ? element['advertiser__logoImage'] : '';
       });
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Advertisers');
@@ -88,7 +88,7 @@ export class ChannelsComponent {
     let idKey = channelsType.concat('__id');
      data.forEach(res => {
       res['name'] =  res[namekey];
-      res['logo'] =  '';
+      res['logo'] =  res[logoKey] ? res[logoKey] : '';
       res['id'] =  res[idKey] ? res[idKey] : '';
     });
   }

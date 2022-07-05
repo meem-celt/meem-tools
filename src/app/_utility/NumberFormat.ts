@@ -1,5 +1,5 @@
 export class NumberFormat {
-    static nFormatter(num, digits, locale = 'en-IN', si = null) {
+    static nFormatter(num, digits = 0, locale = 'en-IN', si = null) {
         let rx = /\.0+$|(\.[0-9]*[1-9])0+$/;
         if (si === null) {
             if (locale == 'en-IN') {
