@@ -32,7 +32,7 @@ export class AnalyticsComponent {
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
   commonSidePaneToggle = false;
-  isLoginPage = false;
+  isLoginPage = true;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -83,6 +83,7 @@ export class AnalyticsComponent {
           this.initialLoad = true;
           this.isLoginPage = true;
         } else {
+          this.isLoginPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
