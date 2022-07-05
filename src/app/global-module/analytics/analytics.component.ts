@@ -31,7 +31,7 @@ export class AnalyticsComponent {
   initialLoad = true;
   cacheResetInterval: any;
   commonSidePaneToggle = false;
-  isLoginPage = false;
+  isLoginPage = true;
 
   constructor(
     private mixpanelService: MixpanelService,
@@ -82,6 +82,7 @@ export class AnalyticsComponent {
           this.initialLoad = true;
           this.isLoginPage = true;
         } else {
+          this.isLoginPage = false;
           if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
