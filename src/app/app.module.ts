@@ -47,7 +47,6 @@ import { ObjectStatusComponent } from './top-header/object-status/object-status.
 import { EditButtonComponent } from './top-header/edit-button/edit-button.component';
 import { ChangeHistoryButtonComponent } from './top-header/change-history-button/change-history-button.component';
 import { LoaderModule } from './loader/loader.module';
-import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { ChartistModule } from 'ng-chartist';
 import { environment } from 'src/environments/environment';
@@ -88,7 +87,6 @@ declare var firebaseConfig:any;
     AngularFireMessagingModule,
     AngularFireModule.initializeApp(environment.production ? firebaseConfig : environment.firebase),
     LoaderModule,
-    CommonSidePaneModule,
     GlobalModule
   ],
   providers: [

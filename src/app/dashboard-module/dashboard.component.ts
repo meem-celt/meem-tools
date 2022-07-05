@@ -58,7 +58,6 @@ export class DashboardComponent implements OnInit {
       }
     });
     document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
-    this.dataShare.toggleErrorHandlingVisible(true);
   }
   
   handleExpandDashboardGraph(id: number) {
@@ -130,6 +129,5 @@ export class DashboardComponent implements OnInit {
     }
     this.globalFilterSubscription.unsubscribe();
     this.routeSubscription.unsubscribe();
-    this.dataShare.toggleErrorHandlingVisible(false);
   }
 }
