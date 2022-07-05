@@ -181,4 +181,11 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       this.preselect[1].setSeconds('00');
     }
   }
+
+  openClose(show: boolean) {
+    this.showDropDown = show;
+    if (show && document.getElementsByClassName('dropdown-content date-time-picker')?.length) {
+      document.getElementsByClassName('dropdown-content date-time-picker')[0].parentElement.parentElement.parentElement.style.zIndex = '1055';
+    }
+  }
 }
