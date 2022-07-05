@@ -15,7 +15,7 @@ export class PaneTabsComponent implements OnChanges {
   @Input() small: boolean;
   @Input() vertical: boolean = false;
   @Input() icons: Array<string>;
-  activeTabIndex = 0;
+  @Input() activeTabIndex = 0;
 
   @ViewChild('paneTab', { read: ElementRef }) public paneTab: ElementRef<any>;
   leftScrollEnds = false;
