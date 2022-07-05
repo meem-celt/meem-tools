@@ -1,7 +1,7 @@
-<div [formGroup]="form" class="has-feedback" (clickOutside)="showDropDown ? form.controls[fields.key].markAsTouched() : '';openClose(false);">
+<div [formGroup]="form" class="has-feedback" (clickOutside)="showDropDown ? form.controls[fields.key].markAsTouched() : '';showDropDown = false;">
     <input class="form-control" type="hidden" [formControlName]="fields.key" />
     <div class="input-group add-on" [ngClass]="setHeight" *ngIf="!fields.disabled"
-        (click)="openClose(!showDropDown)">
+        (click)="showDropDown = !showDropDown">
         <input *ngIf="!preselect[0]" [id]="fields.key" type="text" class="form-control" [placeholder]="fields.placeHolder"  [ngClass]="{'error': form.get(fields.key).touched && form.get(fields.key)?.errors }"
             appFieldFocus autocomplete="off" (keypress)="$event.preventDefault()">
         <input *ngIf="preselect && preselect[0]" [id]="fields.key" type="text" class="form-control" 
