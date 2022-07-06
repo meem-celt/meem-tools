@@ -41,7 +41,7 @@ export class ChangeProfileModalComponent {
           reader.readAsDataURL(file);
         })
       } else {
-        this.utilService.setToast('Allowed file types are .png, .jpeg and .tiff', 'error');
+        this.utilService.setToast('Allowed file types are .png and .jpeg ', 'error');
       }
     }
   }
