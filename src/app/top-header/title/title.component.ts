@@ -64,8 +64,10 @@ export class TitleComponent implements AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    let width = (document.getElementById('topHeader').clientWidth - 350) + 'px';
-    document.documentElement.style.setProperty('--topHeader', width);
+    if (document.getElementById('topHeader')) {
+      let width = (document.getElementById('topHeader').clientWidth - 350) + 'px';
+      document.documentElement.style.setProperty('--topHeader', width);
+    }
   }
 
   setPageDetailsData(data) {
