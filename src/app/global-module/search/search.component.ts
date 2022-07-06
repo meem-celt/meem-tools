@@ -1,11 +1,9 @@
 import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
 import { UntypedFormControl } from '@angular/forms';
-import { Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { SearchConfig } from 'src/app/_config/search.config';
 import { SearchHistory } from 'src/app/_models/searchHistory.model';
@@ -23,10 +21,7 @@ export class SearchComponent implements AfterViewInit {
 	toggle = false;
 	timeout: any = null;
 	searchModels = [];
-
 	nextUrl = 0;
-
-	// advanced
 	showDropDown = false;
 	activeModel: any;
 	activeFilter: Array<string> = [];
@@ -34,8 +29,6 @@ export class SearchComponent implements AfterViewInit {
 	searchUrl: string;
 	advancedSearchResult: Array<any> = new Array<any>();
 	advancedResultCount: number;
-
-	//basic
 	basicSearchHistory: Array<any> = new Array<any>();
 	modelWiseSearchHistory: Array<any> = new Array<any>();
 	modelSearchResult = {};
@@ -46,14 +39,10 @@ export class SearchComponent implements AfterViewInit {
 	placeholder = 'anything';
 	tooltip: HTMLElement;
 	offset = 10;
-
 	featureSearchFlag = false;
 	featureSearch = [];
 
-
 	constructor(private api: ApiService,
-		private router: Router,
-		private dataShare: DataShareService,
 		private highlight: TexthighlightPipe,
 		private renderer: Renderer2,
 		private cell: ElementRef,
