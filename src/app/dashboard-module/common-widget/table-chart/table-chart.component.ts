@@ -143,8 +143,8 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
           for (let i = 0; i < this.cardData.chart_meta.filterResult.length; i++) {
             let filterResult = this.cardData.chart_meta.filterResult[i];
             if (row[filterResult.labelKey.key] && row[filterResult.valueKey]) {
-              let labelKey = filterResult.labelKey.values.find((value: any) => row[filterResult.labelKey.key].toLowerCase().includes(value.key));
-              if (labelKey) {
+              let labelKey = filterResult.labelKey.values.find((value: any) => row[filterResult.labelKey.key] == value.key);
+              if (labelKey && (!filterResult?.excludeValues || !filterResult.excludeValues.includes(row[filterResult.valueKey]))) {
                 row[labelKey.name] = row[filterResult.valueKey];
               }
             }
