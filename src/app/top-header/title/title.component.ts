@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, Input } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NavigationStart, Router } from '@angular/router';
 import { MixpanelService } from '../../_services/mixpanel.service';
@@ -10,7 +10,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   templateUrl: './title.component.html',
   styleUrls: ['./title.component.scss']
 })
-export class TitleComponent {
+export class TitleComponent implements AfterViewInit {
   pageDetailsLoaded = false;
   pageDetails;
   @Input() sticky;
@@ -61,6 +61,11 @@ export class TitleComponent {
         this.setPageDetailsData(result);
       }, 500);
     });
+  }
+
+  ngAfterViewInit(): void {
+    let width = (document.getElementById('topHeader').clientWidth - 350) + 'px';
+    document.documentElement.style.setProperty('--topHeader', width);
   }
 
   setPageDetailsData(data) {
