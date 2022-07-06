@@ -120,6 +120,8 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       this.setFormToEditMode();
     }
     if (changes.formName?.currentValue || (changes.reset && !changes.reset.firstChange && changes.reset.currentValue !== changes.reset.previousValue)) {
+      let width = (document.getElementById('topHeader').clientWidth - 350) + 'px';
+      document.documentElement.style.setProperty('--topHeader', width);
       this.loader = true;
       if (this.showLoader) {
         this.dataShare.setLoaderState({ loading: true, loaderPosition: this.loaderPosition });
