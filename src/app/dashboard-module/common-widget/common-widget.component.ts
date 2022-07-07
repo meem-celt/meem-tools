@@ -51,6 +51,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   downloadable = false;
   tabs = [];
   tabIndex: number;
+  calculatedMetrics = {};
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
@@ -94,15 +95,14 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
       }
     }
     if (this.cardData.chart_meta?.calculatedMetrics) {
-      let calculatedMetrics = {};
       if (Array.isArray(this.cardData.chart_meta.calculatedMetrics)) {
         this.cardData.chart_meta.calculatedMetrics.forEach((metric: any) => {
-          calculatedMetrics = Object.assign(calculatedMetrics, metric);
+          this.calculatedMetrics = Object.assign(this.calculatedMetrics, metric);
         });
       } else {
-        calculatedMetrics = Object.assign({}, this.cardData.chart_meta.calculatedMetrics);
+        this.calculatedMetrics = Object.assign(this.calculatedMetrics, this.cardData.chart_meta.calculatedMetrics);
       }
-      this.params.report_parameters['calculated_metrics'] = calculatedMetrics;
+      this.params.report_parameters['calculated_metrics'] = Object.assign({}, this.calculatedMetrics);
     }
     if (this.cardData.chart_meta?.dimensionFilters) {
       this.params.report_parameters.dimension_filters = [...this.cardData.chart_meta.dimensionFilters];
@@ -216,7 +216,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           dimension_filter.filters.splice(exists, 1);
         }
         if (this.subFilter[key] && (!Array.isArray(this.subFilter[key]) || (Array.isArray(this.subFilter[key]) && this.subFilter[key].length))) {
-          let filter = this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label'];
+          let filter = this.subFilter[key].hasOwnProperty('id') ? this.subFilter[key]['id'] : (this.subFilter[key].hasOwnProperty('value') ? this.subFilter[key]['value'] : this.subFilter[key]['label']);
           if (!['dimensionType', 'CustomRange'].includes(key) && (filter || Array.isArray(this.subFilter[key]))) {
             if (key == 'time') {
               let timeKey = this.cardData.chart_meta.timeKey;
@@ -274,6 +274,12 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                 'include': true,
                 'operator_string': '=',
                 'value': filter == 'null' ? true : filter
+              });
+            }
+
+            if (this.cardData?.chart_meta?.replaceCalculatedMetrics && key == this.cardData.chart_meta.replaceCalculatedMetrics.key) {
+              Object.keys(this.params.report_parameters['calculated_metrics']).forEach(metric => {
+                this.params.report_parameters['calculated_metrics'][metric] = this.params.report_parameters['calculated_metrics'][metric].replace('{0}', this.subFilter[key][this.cardData.chart_meta.replaceCalculatedMetrics.field]);
               });
             }
           }
@@ -345,6 +351,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.resultArrived = false;
     this.resultEmpty = false;
     this.formLoaded = false;
+    this.calculatedMetrics = {};
     this.service.getBaseURL('cosmetix/card/?name=' + chartName).subscribe(result => {
       if (result?.results?.length) {
         let cardData = result.results[0];
