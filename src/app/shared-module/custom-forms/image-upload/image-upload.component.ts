@@ -38,7 +38,8 @@ export class ImageUploadComponent {
     private api: ApiService
   ) {
     this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
-      if (this.upload) {
+      if (this.upload && this.fields?.formURL) {
+        this.upload = false;
         this.submitForm(result);
       }
     });
@@ -121,7 +122,7 @@ export class ImageUploadComponent {
     let file = new File([base64ToFile(this.image64)], this.fileName);
     values[this.fields.key] = file;
     values = this.fieldCS.toFormDataFromJSON(values);
-    this.api.patchFormDataBaseURL(this.formUrl, data.navigateId, values).subscribe((result) => { }, (error) => {
+    this.api.patchFormDataBaseURL(this.fields['formURL'], data.navigateId, values).subscribe((result) => { }, (error) => {
       this.utilService.setToast(this.fields.errorLabel, 'error')
     });
   }
