@@ -526,7 +526,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name", "partner_id"],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "dfp_revenue"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "raw_revenue"],
             "calculated_metrics": {
               "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
             },
@@ -561,7 +561,7 @@ export class TabsComponent implements AfterViewInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name"],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "dfp_revenue"],
+            "metrics": ["impressions", "inventory", "revenue_in_dollars", "raw_revenue"],
             "meta_in_response": "True"
           }
         }
