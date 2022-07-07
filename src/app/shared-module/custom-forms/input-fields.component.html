@@ -41,7 +41,7 @@
         <app-tags *ngSwitchCase="'tag'" [fields]="fields" [form]="form"></app-tags>
         <app-progress-chips *ngSwitchCase="'progressChips'" [fields]="fields" [form]="form"></app-progress-chips>
         <app-upload-button *ngSwitchCase="'uploadButton'" [fields]="fields" [form]="form" [formName]="formName" [uploadFormGroup]="uploadFormGroup"></app-upload-button>
-        <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form"></app-image-upload>
+        <app-image-upload *ngSwitchCase="'imageUpload'" [fields]="fields" [form]="form" [formUrl]="formUrl"></app-image-upload>
         <app-multi-input-fields *ngSwitchCase="'multiInputFields'" [fields]="fields" [form]="form" [formName]="formName"></app-multi-input-fields>
         <ngx-otp-input *ngSwitchCase="'otp'" [fields]="fields" [form]="form"></ngx-otp-input>
     </div>

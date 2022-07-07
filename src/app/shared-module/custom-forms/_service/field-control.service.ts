@@ -708,7 +708,7 @@ export class FieldControlService {
           if (formValue[field['key']]) {
             if (formValue[field['key']].length > 0 && formValue[field['key']][0].hasOwnProperty('id') && !field['metaData']['useObject']) {
               values[field['key']] = formValue[field['key']].filter(el => el.id).map(el => el.id);
-            } else if(formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) {
+            } else if ((formValue[field['key']].length > 0 && Number.isInteger(formValue[field['key']][0])) || formValue[field['key']].length == 0) {
               values[field['key']] = formValue[field['key']];
             }
           }

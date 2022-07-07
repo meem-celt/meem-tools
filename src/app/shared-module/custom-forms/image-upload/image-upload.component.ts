@@ -1,19 +1,23 @@
-import { Component, Output, ViewChild, EventEmitter, Input, AfterViewInit } from '@angular/core';
+import { Component, Output, ViewChild, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
 import { base64ToFile, ImageCroppedEvent } from 'ngx-image-cropper';
+import { Subscription } from 'rxjs';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { FieldControlService } from '../_service/field-control.service';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-image-upload',
   templateUrl: './image-upload.component.html',
   styleUrls: ['./image-upload.component.scss']
 })
-export class ImageUploadComponent implements AfterViewInit {
+export class ImageUploadComponent {
   @Input() fields: any;
   @Input() form: UntypedFormGroup;
-
+  @Input() formUrl: string;
   modalRef: BsModalRef;
   fileDropped: boolean = false;
   fileName: string;
@@ -23,18 +27,26 @@ export class ImageUploadComponent implements AfterViewInit {
   isDefaultImage: Boolean = false;
   formValid: Boolean = false;
   displayPicture: string;
-
+  docSubscription: Subscription;
+  upload = false;
   @Output() public imageChanged = new EventEmitter<Boolean>();
   @ViewChild('changeImageModal', { static: true }) changeImageModal;
 
   constructor(
-    private utilService: UtilsService,
-    private modalService: BsModalService
-  ) { }
+    private utilService: UtilsService, private modalService: BsModalService,
+    private dataShare: DataShareService, private fieldCS: FieldControlService,
+    private api: ApiService
+  ) {
+    this.dataShare.getUploadDocsAfterCreate().subscribe(result => {
+      if (this.upload) {
+        this.submitForm(result);
+      }
+    });
+  }
 
-  ngAfterViewInit() {
-    if (this.form.controls[this.fields.key] && this.form.controls[this.fields.key].value) {
-      this.displayPicture = this.form.controls[this.fields.key].value;
+  ngOnChanges(changes: SimpleChanges) {
+    if(changes.fields.currentValue){
+      this.displayPicture = this.fields.value;
     }
   }
 
@@ -104,12 +116,22 @@ export class ImageUploadComponent implements AfterViewInit {
     }
   }
 
-  uploadImage() {
+  submitForm(data) {
+    let values = {};
     let file = new File([base64ToFile(this.image64)], this.fileName);
+    values[this.fields.key] = file;
+    values = this.fieldCS.toFormDataFromJSON(values);
+    this.api.patchFormDataBaseURL(this.formUrl, data.navigateId, values).subscribe((result) => { }, (error) => {
+      this.utilService.setToast(this.fields.errorLabel, 'error')
+    });
+  }
+
+  uploadImage() {
+    this.upload = true;
     this.displayPicture = this.image64;
     this.modalRef.hide();
     this.form.controls[this.fields.key].markAsDirty();
     this.form.controls[this.fields.key].markAsTouched();
-    this.form.controls[this.fields.key].setValue(file);
+    this.form.controls[this.fields.key].setErrors(null);
   }
 }

@@ -197,6 +197,7 @@ export class FormPaneComponent implements OnInit {
         if (this.formMeta) {
           data = { 'redirectUrl': this.formMeta['redirectUrl'], 'navigateId': this.id, queryParams: this.formMeta['queryParams'] };
         }
+        this.dataShare.setUploadDocsAfterCreate({ 'activeURL': this.router.url, 'navigateId': this.id });
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': false, ...data });
       }
 
@@ -321,33 +322,17 @@ export class FormPaneComponent implements OnInit {
     if (this.formValid) {
       this.disabled = true;
       this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-      let patchData;
       let customFields = Object.assign({},values['customFields']);
-      delete values['customFields'];
-      patchData = this.fieldCS.toFormDataFromJSON(values);
-      patchData.append('customFields', JSON.stringify(customFields));
-      if (this.formMeta && this.formMeta['isExtraParams']) {
-        if (!this.formMeta['isSavePressed']) {
-          if (!this.isSavePressed) {
-            if (this.formMeta['params']) {
-              this.formMeta['params'].forEach(param => {
-                patchData.append(param.key, param.value);
-              });
-            }
-          }
-        } else {
-          if (this.isSavePressed) {
-            if (this.formMeta['params']) {
-              this.formMeta['params'].forEach(param => {
-                patchData.append(param.key, param.value);
-              });
-            }
-          }
-        }
+      Object.keys(customFields).length > 0 ? values['customFields'] = JSON.stringify(customFields) : delete values['customFields'];
+      
+      if (this.formMeta?.['isExtraParams'] && this.formMeta?.['params'] && ((!this.formMeta['isSavePressed'] && !this.isSavePressed) || this.isSavePressed)) {
+        this.formMeta['params'].forEach(param => {
+          values[param.key] = param.value;
+        });
       }
 
       if (this.id) {
-        this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
+        this.api.patchBaseURL(this.formSubmitUrl, this.id, values).subscribe(() => {
           this.mixpanelWidgetEvent(true, 'NA', this.id.toString());
           this.showSnackBar(this.successSnackbarMessage);
           this.dataShare.toggleReloadDatatable(true);
@@ -365,7 +350,7 @@ export class FormPaneComponent implements OnInit {
           this.showSnackBar(this.errorSnackbarMessage);
         });
       } else {
-        this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
+        this.api.postBaseURL(this.formSubmitUrl, values).subscribe((result) => {
           this.mixpanelWidgetEvent(true, 'NA', result.id);
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
