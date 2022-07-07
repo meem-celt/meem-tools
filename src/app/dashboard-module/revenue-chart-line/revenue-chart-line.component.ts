@@ -302,7 +302,7 @@ export class RevenueChartLineComponent {
 
   updateFilterField(newFilter) {
     if (newFilter === 'sales_person') {
-      newFilter = 'salesPerson';
+      newFilter = 'salesPerson/getJuniors';
     }
     
     let currentYearValue = this.filterForm.controls['year'].value;
