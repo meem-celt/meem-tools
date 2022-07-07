@@ -993,6 +993,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             let dateString = date.toISOString().split('T')[0];
             if (dateString && !this.fields.url.includes(el['key'])) {
               this.fields.url = this.fields.url + el['key'] + '=' + dateString + '&';
+              if(this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setUrl']) {
+                this.fields.metaData['lookUp']['fieldUrl'] = this.fields.url;
+              }
             }
           }
         });

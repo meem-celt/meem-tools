@@ -27,3 +27,8 @@
   ::placeholder {
     color: $cove-gray !important;
   }
+
+.line {
+    border-right: 1px solid $solitude;
+    padding-right: 8px;
+}  

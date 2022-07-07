@@ -512,7 +512,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
   }
 
   trackByFn(index: number, field: any) {
-    return field.key;
+    return field.id;
   }
 
   formLoad(formName: string, fields: any, loaded = false) {
