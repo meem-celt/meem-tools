@@ -120,6 +120,7 @@ import { PercentageCalculatorComponent } from './custom-forms/percentage-calcula
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
 import { DashboardMutliSelectDropdownComponent } from './custom-forms/dashboard-multi-select-dropdown/dashboard-multi-select-dropdown.component';
 import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-range-picker.component';
+import { FinancialYearPickerComponent } from './custom-forms/financial-year-picker/financial-year-picker.component';
 import { MultiInputFieldsComponent } from './custom-forms/multi-input-fields/multi-input-fields.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
@@ -272,6 +273,7 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
     DashboardDropdownComponent,
     DashboardMutliSelectDropdownComponent,
     YearRangePickerComponent,
+    FinancialYearPickerComponent,
     MultiInputFieldsComponent,
     FormatTimePipe,
     CreativesEmptyStateComponent,

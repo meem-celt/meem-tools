@@ -36,6 +36,7 @@ import { PercentageCalculatorField } from '../percentage-calculator/percentage-c
 import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown-field';
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown-field';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
+import { FinancialYearPickerField } from '../financial-year-picker/financial-year-picker';
 import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields-field';
 import { addDays, format, lastDayOfMonth, parse } from 'date-fns';
 import { BooleanCheckboxField } from '../boolean-checkbox/boolean-checkbox';
@@ -229,6 +230,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.yearRangePicker):
         control = new YearRangePickerField(field);
+        break;
+      case (InputFieldConfig.financialYearPicker):
+        control = new FinancialYearPickerField(field);
         break;
       case (InputFieldConfig.multiInputFields):
         control = new MultiInputFieldsField(field);
