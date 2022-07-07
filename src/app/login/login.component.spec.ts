@@ -3,6 +3,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
+import { throwError, of } from 'rxjs';
 
 /* Imports */
 import { AngularFireModule } from '@angular/fire';
@@ -24,6 +25,8 @@ import { PrefrencesService } from '../_services/preferences.service';
 import { StartupService } from '../_services/startUp.service';
 
 import { LoginComponent } from './login.component';
+import { ApiService } from '../_services/api.service';
+import { MixpanelService } from '../_services/mixpanel.service';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
@@ -32,7 +35,9 @@ describe('LoginComponent', () => {
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
-        RouterTestingModule,
+        RouterTestingModule.withRoutes(
+          [{path: 'login', component: LoginComponent }]
+        ),
         ReactiveFormsModule,
         AngularFireModule.initializeApp(environment.firebase),
       ],
@@ -58,6 +63,8 @@ describe('LoginComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+
 
   describe('createLoginForm', () => {
     beforeEach(() => {
@@ -221,38 +228,236 @@ describe('LoginComponent', () => {
 
     it('should call submitForgotPassword if forgotPassword is true', () => {
       const submitForgotPasswordSpy = spyOn(component, 'submitForgotPassword').and.callThrough();
-      if (component.forgotPassword) {
-        expect(submitForgotPasswordSpy).toHaveBeenCalled();
-      } else {
-        expect(submitForgotPasswordSpy).not.toHaveBeenCalled();
-      }
+      component.forgotPassword = true;
+      component.submit();
+      expect(submitForgotPasswordSpy).toHaveBeenCalled();
     })
 
     it('should call submitResetPassword if resetPassword is true', () => {
       const submitResetPasswordSpy = spyOn(component, 'submitResetPassword').and.callThrough();
-      if (component.resetPassword) {
-        expect(submitResetPasswordSpy).toHaveBeenCalled();
-      } else {
-        expect(submitResetPasswordSpy).not.toHaveBeenCalled();
-      }
+      component.resetPassword = true;
+      component.submit();
+      expect(submitResetPasswordSpy).toHaveBeenCalled();
     })
 
     it('should call loginMFAStep2', () => {
       const mfaEnabledSpy = spyOn(component, 'loginMFAStep2').and.callThrough();
-      if (component.mfaEnabled && component.mfaOTPPage) {
-        expect(mfaEnabledSpy).toHaveBeenCalled();
-      } else {
-        expect(mfaEnabledSpy).not.toHaveBeenCalled();
-      }
+      component.mfaEnabled = true;
+      component.mfaOTPPage = true;
+      component.submit();
+      expect(mfaEnabledSpy).toHaveBeenCalled();
     })
 
     it('should call loginMFAStep1', () => {
       const mfaEnabledSpy = spyOn(component, 'loginMFAStep1').and.callThrough();
-      if (component.mfaEnabled) {
-        expect(mfaEnabledSpy).toHaveBeenCalled();
-      } else {
-        expect(mfaEnabledSpy).not.toHaveBeenCalled();
+      component.mfaEnabled = true;
+      component.submit();
+      expect(mfaEnabledSpy).toHaveBeenCalled();
+    })
+
+    it('should call login method', () => {
+      const loginSpy = spyOn(component, 'login');
+      component.forgotPassword = false;
+      component.submit();
+      expect(loginSpy).toHaveBeenCalled();
+    })
+  })
+
+  describe('resendCode', () => {
+    let loginMFAStep1Spy;
+    beforeEach(() => {
+      loginMFAStep1Spy = spyOn(component, 'loginMFAStep1');
+      component.createMFAOTPForm();
+      component.resendCode();
+    })
+    it('should set errorMessage to null', () => {
+      expect(component.errorMessage).toBeNull();
+    });
+    it('should set successMessage to null', () => {
+      expect(component.successMessage).toBeNull();
+    });
+    it('should call loginMFAStep1 with true', () => {
+      expect(loginMFAStep1Spy).toHaveBeenCalledWith(true);
+    });
+  })
+
+  describe('login success case and API success', () => {
+    let authService: AuthenticationService;
+    let authServiceSpy;
+    let setUserAfterLoginSpy;
+    const response = {}
+
+    beforeEach(() => {
+      authService = TestBed.inject(AuthenticationService);
+      component.createLoginForm();
+      component.loginForm.setValue({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
+      component.loginForm.updateValueAndValidity();
+      authServiceSpy = spyOn(authService, 'login').and.returnValue(of(response));
+      setUserAfterLoginSpy = spyOn(component, 'setUserAfterLogin');
+      component.login();
+    })
+    it('should check case where login form is valid', () => {
+      expect(setUserAfterLoginSpy).toHaveBeenCalled();
+    })
+  })
+
+  describe('login success case and API error', () => {
+    let authService: AuthenticationService;
+    let mixpanelService: MixpanelService;
+
+    let authServiceSpy;
+    let mixpanelServiceSpy;
+
+    const error = {
+      error: {
+        error_description: 'There was an error'
       }
+    }
+
+    beforeEach(() => {
+      authService = TestBed.inject(AuthenticationService);
+      mixpanelService = TestBed.inject(MixpanelService);
+
+      component.createLoginForm();
+      component.loginForm.setValue({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
+      component.loginForm.updateValueAndValidity();
+      authServiceSpy = spyOn(authService, 'login').and.returnValue(throwError(error));
+      mixpanelServiceSpy = spyOn(mixpanelService, 'loginError').and.callFake(() => of(error.error['error_description']));
+      component.login();
+    })
+    it('should check case where login form is valid but API fails', () => {
+      expect(component.submitButtonDisabled).toBeFalse();
+      expect(component.errorMessage).toEqual(error.error.error_description);
+    })
+  })
+
+  describe('login form invalid case', () => {
+    let routerSpy;
+
+    beforeEach(() => {
+      component.createLoginForm();
+      component.loginForm.updateValueAndValidity();
+      routerSpy = spyOn(component.router, 'navigate').and.returnValue(Promise.resolve(true));
+      component.login();
+    })
+    it('should navigate to login page', () => {
+      expect(routerSpy).toHaveBeenCalledWith(['/login']);
+    })
+  })
+
+  describe('submitForgotPassword success and API success', () => {
+    let service: ApiService;
+    let serviceSpy;
+    const response = {}
+
+    beforeEach(() => {
+      service = TestBed.inject(ApiService);
+      component.createLoginForm();
+      component.loginForm.setValue({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
+      component.loginForm.updateValueAndValidity();
+      serviceSpy = spyOn(service, 'postRequestRestPassword').and.returnValue(of(response));
+      component.submitForgotPassword();
+    })
+    it('should handle the result and disable inputs', () => {
+      expect(component.submitButtonDisabled).toBeFalse();
+      expect(component.forgotPasswordSuccess).toBeTrue();
+    })
+  })
+
+  describe('submitForgotPassword success and API error', () => {
+    let service: ApiService;
+    let serviceSpy;
+    const error = 'Error';
+
+    beforeEach(() => {
+      service = TestBed.inject(ApiService);
+      component.createLoginForm();
+      component.loginForm.setValue({
+        username: 'user@voiro.com',
+        password: 'password123'
+      });
+      component.loginForm.updateValueAndValidity();
+      serviceSpy = spyOn(service, 'postRequestRestPassword').and.returnValue(throwError(error));
+      component.submitForgotPassword();
+    })
+    it('should handle the result and disable inputs', () => {
+      expect(component.submitButtonDisabled).toBeFalse();
+      expect(component.errorMessage).toEqual(error);
+    })
+  })
+
+  describe('setUserAfterLogin', () => {
+    let service: ApiService;
+    let mixpanelService: MixpanelService;
+    let messagingService: MessagingService;
+
+    const response = {};
+
+    beforeEach(() => {
+      service = TestBed.inject(ApiService);
+      mixpanelService = TestBed.inject(MixpanelService);
+      messagingService = TestBed.inject(MessagingService);
+      spyOn(service, 'getBaseURL').and.returnValue(of(response));
+      spyOn(mixpanelService, 'addSuperProperties')
+      spyOn(mixpanelService, 'loggedIn');
+      spyOn(messagingService, 'requestPermission');
+      spyOn(messagingService, 'receiveMessage');
+      spyOn(component.router, 'navigateByUrl');
+      component.setUserAfterLogin();
+    })
+
+    it('sets user after calling the API', () => {
+      expect(mixpanelService.addSuperProperties).toHaveBeenCalled();
+      expect(mixpanelService.loggedIn).toHaveBeenCalled();
+      expect(messagingService.requestPermission).toHaveBeenCalled();
+      expect(messagingService.receiveMessage).toHaveBeenCalled();
+      expect(component.router.navigateByUrl).toHaveBeenCalledWith(component.returnUrl);
+      expect(component.submitButtonDisabled).toBeFalse();
+    })
+  })
+
+  describe('getClientBase MFA Enabled Case', () => {
+    let startUpService: StartupService;
+    const response = {
+      'client_id': '1',
+      'client_logo': 'logo',
+      'enable_two_factor_authentication': true
+    };
+
+    beforeEach(() => {
+      startUpService = TestBed.inject(StartupService);
+      spyOnProperty(startUpService, 'startupData', 'get').and.returnValue(response);
+      component.getClientBase();
+    })
+
+    it('handles the case where the client has MFA enabled', () => {
+      expect(component.client).toEqual(response);
+      expect(component.mfaEnabled).toBeTrue();
+    })
+  })
+
+  describe('getClientBase MFA Disabled Case', () => {
+    let startUpService: StartupService;
+    const response = null;
+
+    beforeEach(() => {
+      startUpService = TestBed.inject(StartupService);
+      spyOnProperty(startUpService, 'startupData', 'get').and.returnValue(response);
+      component.getClientBase();
+    })
+
+    it('handles the case where the client has MFA disabled', () => {
+      expect(component.client).toEqual(response);
+      expect(component.mfaEnabled).toBeFalse();
     })
   })
 });
