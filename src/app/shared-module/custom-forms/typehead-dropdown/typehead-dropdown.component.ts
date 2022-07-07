@@ -300,8 +300,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         if (this.form && !this.form['isEditForm']) {
           if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
             this.setValue('');
-          } else {
-            this.form.controls[this.fields.key].markAsTouched();
           }
         }
         if (lookUp['url']) {
@@ -533,8 +531,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
               if (!this.form['isEditForm']) {
                 if (this.form.controls[this.fields.key].touched && this.form.controls[this.fields.key].dirty) {
                   this.setValue(null, true);
-                } else {
-                  this.form.controls[this.fields.key].markAsTouched();
                 }
               }
               if (!prevValue && typeof selectedValue === 'object') {
@@ -652,6 +648,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   @HostListener('document:mousedown', ['$event'])
   onGlobalClick(event): void {
     if (this.dropDown && !this.dropDown.nativeElement.contains(event.target)) {
+      this.show ? this.form.controls[this.fields.key].markAsTouched() : '';
       this.show = false;
     } else {
       if (!this.show) {
@@ -666,6 +663,8 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
     } else if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
       return this.valueDropDown[this.fields.metaData['customNameField']].charAt(0).toUpperCase() + this.valueDropDown[this.fields.metaData['customNameField']].slice(1);
+    } else if (this.valueDropDown && this.fields?.metaData?.appendField) {
+      return this.valueDropDown[this.fields.metaData.appendField['field']] + ' - ' + this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else {
@@ -708,7 +707,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         this.options = [];
       }
 
-      if (this.fields && this.fields.hasOwnProperty('metaData') && this.fields['metaData'].hasOwnProperty('appendData') && this.fields['metaData']['appendData']) {
+      if (this.fields?.metaData?.appendField) {
         if (result && result['results'] && this.fields['metaData'].hasOwnProperty('appendField')) {
           result['results'] = this.getAppendedData(result['results'], this.fields['metaData']['appendField']);
         }
@@ -757,7 +756,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
   }
 
   setValue(value, dynamic = false) {
-    if (!this.initial_value && this.fields?.metaData?.popupOnChange) {
+    if (!this.initial_value && this.form['isEditForm'] && this.fields?.metaData?.popupOnChange) {
       this.dataShare.showDialogBox({
         icon: "icon2-warning",
         title:  this.fields?.metaData?.popupTitle,
@@ -800,7 +799,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       this.show = false;
     }
     this.form.controls[this.fields.key].markAsDirty();
-    this.form.controls[this.fields.key].markAsTouched();
     if (this.fields.metaData && this.fields.metaData.dynamicFormLoading) {
       this.setValuesForDynamicFormLoading(this.fields.metaData.dynamicFormLoading);
     }
@@ -995,6 +993,9 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
             let dateString = date.toISOString().split('T')[0];
             if (dateString && !this.fields.url.includes(el['key'])) {
               this.fields.url = this.fields.url + el['key'] + '=' + dateString + '&';
+              if(this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['setUrl']) {
+                this.fields.metaData['lookUp']['fieldUrl'] = this.fields.url;
+              }
             }
           }
         });

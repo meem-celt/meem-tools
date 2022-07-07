@@ -122,11 +122,9 @@ export class SingleDatePickerComponent implements AfterViewInit {
           event = new Date(event);
         }
         value = new Date(event.getTime() - event.getTimezoneOffset() * 60 * 1000).toISOString().split('T')[0];
-        setTimeout(() => {
-          this.preselect = event;
-          this.form.controls[this.fields.key].setValue(event);
-          this.form.controls[this.fields.key].markAsTouched();
-        }, 100);
+        this.preselect = event;
+        this.form.controls[this.fields.key].markAsTouched();
+        this.form.controls[this.fields.key].setValue(event);
       }
     }
   }
@@ -137,6 +135,8 @@ export class SingleDatePickerComponent implements AfterViewInit {
     if (!event) {
       this.datepickerOpen = true;
       this.isOpened.next(this.datepickerOpen);
+    } else {
+      this.form.controls[this.fields.key].markAsTouched();
     }
     this.dataShare.toggleIsDirectiveClose(event);
   }

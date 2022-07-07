@@ -59,7 +59,7 @@
     <div class="d-flex justify-content-end mr-1 p-3 col-9 border-top footer" *ngSwitchCase="'targetingComponent'" [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
         <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')"
-            [disabled]="isTargetingButtonDisabled || permission=='view'">Update</button>
+            [disabled]="permission=='view'">Update</button>
     </div>
     <div *ngSwitchCase="'datatableGenericFormComponent'">
         <span *ngTemplateOutlet="datatable_footer"></span>
@@ -70,6 +70,6 @@
     <div class="d-flex justify-content-end mt-1 p-3 border-top footer"
         [style.visibility]="!isAction ? 'visible' : 'hidden'">
         <button class="btn btn-link btn-md pr-3" (click)="formAction('reset')">Cancel</button>
-        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="isTargetingButtonDisabled || permission=='view'">Update</button>
+        <button type="submit" class="btn btn-primary btn-md mr-3" (click)="formAction('update')" [disabled]="permission=='view'">Update</button>
     </div>
 </ng-template>

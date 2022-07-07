@@ -53,7 +53,7 @@ export class HttpClientService {
         }
 
         return this.http.request<T>(verb, options.url, apiBody).pipe(switchMap(response => {
-            if (environment.production) {
+            if (environment.cache) {
                 this._cacheService.save({
                     key: options.url,
                     data: response

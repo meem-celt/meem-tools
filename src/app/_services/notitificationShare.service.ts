@@ -4,7 +4,7 @@ import { Injectable } from "@angular/core";
 @Injectable()
 export class NotificationShare {
     private reports = new Subject<JSON>();
-    private campaignPushNotifications = new Subject<JSON>();
+    private campaignPushNotifications = new Subject<JSON | boolean>();
 
     setReports(data) {
         this.reports.next(data);

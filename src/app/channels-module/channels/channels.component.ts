@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { Router } from '@angular/router';
-import { MixpanelService } from '../../_services/mixpanel.service';
+import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-channels',
@@ -18,16 +18,12 @@ export class ChannelsComponent {
   title = 'Channels';
   page = DatatableConfig.CHANNELS;
   expandDatatable = false;
-
   advertisers: any;
   agency: any;
   brands: any;
   advertiserLoaded = false;
   brandLoaded = false;
   agencyLoaded = false;
-
-  createOpened = false;
-  activePaneKey: string;
 
   // Mixpanel
   startTime: number;
@@ -41,18 +37,6 @@ export class ChannelsComponent {
     this.getAdvertiser();
     this.getBrand();
     this.getAgency();
-    this.createButton();
-  }
-
-  createButton() {
-    if (this.router.url === '/channels') {
-      this.dataShare.getToggleAddState().subscribe(result => {
-        if (this.router.url === result['activeURL']) {
-          this.createOpened = result['isOpened'];
-          this.activePaneKey = result['key'];
-        }
-      });
-    }
   }
 
   toggleView(event) {
@@ -65,7 +49,7 @@ export class ChannelsComponent {
       this.advertisers = result;
       this.advertiserLoaded = true;
       this.advertisers.result.forEach(element => {
-        element['logo'] = "";
+        element['logo'] = element && element['advertiser__logoImage'] ? element['advertiser__logoImage'] : '';
       });
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Advertisers');
@@ -104,7 +88,7 @@ export class ChannelsComponent {
     let idKey = channelsType.concat('__id');
      data.forEach(res => {
       res['name'] =  res[namekey];
-      res['logo'] =  '';
+      res['logo'] =  res[logoKey] ? res[logoKey] : '';
       res['id'] =  res[idKey] ? res[idKey] : '';
     });
   }
