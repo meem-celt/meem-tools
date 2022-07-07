@@ -1,17 +1,9 @@
 @import 'voiro-color';
 
-.input-group-btn.horizontal {
-    height: 16px;
-}
-
 .input-group-btn {
     border-top-right-radius: 6px;
     border-bottom-right-radius: 6px;
     border-left: none !important;
-
-    &.horizontal {
-        width: 95px;
-    }
 }
 
 .btn-light {

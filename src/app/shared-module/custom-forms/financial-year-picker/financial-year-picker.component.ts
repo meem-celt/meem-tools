@@ -72,6 +72,7 @@ export class FinancialYearPickerComponent implements AfterViewInit {
     let value = null
     if (event) {
       let start = new Date(event.getFullYear(), (this.startMonth - 1), 1);
+      start = new Date(start.getTime() - start.getTimezoneOffset() * 60 * 1000);
       let end = addYears(subDays(start, 1), 1);
       value = start.toISOString().split('T')[0] + ',' + end.toISOString().split('T')[0]
     }
