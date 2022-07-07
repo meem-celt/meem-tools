@@ -48,14 +48,16 @@ export class WizardRateDetailsComponent implements OnInit {
     this.externalData = JSON.parse(sessionStorage.getItem('wizard'));
     if (this.externalData?.rateJourney && this.externalData?.rateCard) {
       this.selectedRateCardJourney = this.externalData.rateJourney;
-      this.selectedRateCardId = this.externalData.rateCard;
+      this.selectedRateCardId = this.externalData.rateCard?.id ? this.externalData.rateCard.id : this.externalData.rateCard;
     } else {
       this.treeLoaded = true;
     }
     this.rateCardSubscription = this.dataShare.getRateCardJourney().subscribe(result => {
       if (Object.entries(result).length > 0) {
         this.selectedRateCardJourney = result['path'];
-        this.selectedRateCardId = result?.['rateCard']?.['id'];
+        if (result?.['rateCard']?.['id']) {
+          this.selectedRateCardId = result['rateCard']['id'];
+        }
         this.selectedRateCard = result;
         this.setFormValues();
         let type = '';
@@ -149,7 +151,7 @@ export class WizardRateDetailsComponent implements OnInit {
   setFormValues() {
     if (this.selectedRateCard && Object.entries(this.selectedRateCard).length > 0 && this.form) {
       this.form.get('rate_card_name').setValue(this.selectedRateCard['journey'] && this.selectedRateCard['journey']['name'] ? this.selectedRateCard['journey']['name'] : '');
-      this.form.get('rateCard').setValue(this.selectedRateCard['rateCard'] && this.selectedRateCard['rateCard']['id'] ? this.selectedRateCard['rateCard']['id'] : '');
+      this.form.get('rateCard').setValue(this.selectedRateCard?.rateCard?.id ? this.selectedRateCard['rateCard']['id'] : (this.selectedRateCardId ? this.selectedRateCardId : ''));
       if (this.selectedRateCard['rateCard'] && (this.selectedRateCard['rateCard']['value'] || this.selectedRateCard['rateCard']['value'] === 0)) {
         this.form.get('originalRate').setValue(this.setOriginalRateValue());
       }
