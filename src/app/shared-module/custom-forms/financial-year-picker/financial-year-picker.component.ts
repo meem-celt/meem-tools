@@ -44,7 +44,7 @@ export class FinancialYearPickerComponent implements AfterViewInit {
       this._bsDatePicker.dateInputFormat = 'YYYY';
     }
     this._bsDatePicker.isAnimated = true;
-    this._bsDatePicker.adaptivePosition = true;
+    this._bsDatePicker.adaptivePosition = false;
     this._bsDatePicker.showWeekNumbers = false;
     this._bsDatePicker.minMode = this.minMode;
     this._bsDatePicker.yearLabel = 'YYYY';

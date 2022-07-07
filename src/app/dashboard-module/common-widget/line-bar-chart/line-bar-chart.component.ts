@@ -252,7 +252,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         color: '#000',
         fontWeight: 'bold',
         formatter: (value: any) => {
-          return value.data.value + ' ' + (this.formatValues ? this.maxValue.symbol : '');
+          return value.value + ' ' + (this.formatValues ? this.maxValue.symbol : '');
         }
       };
     }
