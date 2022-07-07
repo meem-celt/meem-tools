@@ -1,6 +1,6 @@
 <div [ngClass]="{ 'd-none': loader, 'd-flex': !loader, 'flex-column w-100': !horizontalOrientation && !column, 'row col-12 pr-0 pl-3': column }" class="align-items-center" >
     <ng-container *ngFor="let field of fields; let i = index; trackBy: trackByFn">
-        <app-input-fields [formName]="formName" [uploadFormGroup]="uploadFormGroup" [fields]="field" [form]="form" [darkTheme]="darkTheme"
+        <app-input-fields [formName]="formName" [formUrl]="formSubmitUrl" [uploadFormGroup]="uploadFormGroup" [fields]="field" [form]="form" [darkTheme]="darkTheme"
             [horizontalOrientation]="horizontalOrientation" [ngClass]="getBsClasses(field)"></app-input-fields>
         <div *ngIf="subTitle && subTitlePosition(field.key)" class="d-flex flex-row align-items-center mb-3 w-100">
             <div class="text-uppercase ts6 sbh-12 d-color text-nowrap">{{ subTitle.text }}</div>

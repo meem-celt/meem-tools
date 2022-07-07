@@ -13,6 +13,7 @@ export class InputFieldsComponent implements OnInit {
   @Input() form: FormGroup;
   @Input() formName: string;
   @Input() rowForm: any;
+  @Input() formUrl: string;
   @Input() uploadFormGroup: string;
   @Input() isTargeting: boolean;
   @Input() horizontalOrientation = false;
