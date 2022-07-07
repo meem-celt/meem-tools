@@ -211,6 +211,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
       if (fields?.meta?.subTitle) {
         this.subTitle = fields.meta.subTitle;
       }
+      fields['fields'] = this.formSubmitUrl ? fields['fields'].map(ele => { ele['formURL'] = this.formSubmitUrl; return ele; }) : fields['fields'];
       this.fields = this.fieldCS.toExistingFormFieldObjects(this.fields, fields['fields']);
       this.fields = this.fieldCS.setDisabledOnUpdate(this.fields, (this.id && !this.duplicateData) ? true : false, this.permission);
       this.form = this.fieldCS.toExistingGroup(this.form, this.fields);
