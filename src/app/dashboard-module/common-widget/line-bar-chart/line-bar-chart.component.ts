@@ -308,15 +308,6 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       this.chartOption.xAxis.axisLabel['width'] = 115;
       this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     }
-    if (this.cardData.chart_meta?.metrics) {
-      this.cardData.chart_meta.metrics.forEach((element: any) => {
-        this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], isPercentage: element['isPercentage'] });
-      });
-    } else {
-      this.cardData.metrics.forEach((element: any) => {
-        this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], suffix: true, isPercentage: element['isPercentage'] });
-      });
-    }
     if (this.cardData.chart_meta && this.cardData.chart_meta.limit) {
       this.limit = this.cardData.chart_meta.limit;
     } else {
@@ -380,6 +371,16 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       this.dataSubscription.unsubscribe();
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+      this.chartMetrics = [];
+      if (this.cardData.chart_meta?.metrics) {
+        this.cardData.chart_meta.metrics.forEach((element: any) => {
+          this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], isPercentage: element['isPercentage'] });
+        });
+      } else {
+        this.cardData.metrics.forEach((element: any) => {
+          this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], suffix: true, isPercentage: element['isPercentage'] });
+        });
+      }
       this.overallData = [...result];
       if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
         let deleteIndex = [];
