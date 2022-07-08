@@ -304,10 +304,8 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
     }
-    if (this.horizontal) {
-      this.chartOption.xAxis.axisLabel['width'] = 115;
-      this.chartOption.xAxis.axisLabel['overflow'] = 'break';
-    }
+    this.chartOption.xAxis.axisLabel['width'] = 115;
+    this.chartOption.xAxis.axisLabel['overflow'] = 'break';
     if (this.cardData.chart_meta && this.cardData.chart_meta.limit) {
       this.limit = this.cardData.chart_meta.limit;
     } else {
