@@ -37,7 +37,7 @@ export class FinancialYearPickerComponent implements AfterViewInit {
   }
 
   ngOnInit() {
-    this._bsDatePicker.containerClass = 'theme-default month-picker-text';
+    this._bsDatePicker.containerClass = 'theme-default year-picker-text';
     if (this.fields.metaData && this.fields.metaData.hasOwnProperty('dateFormat')) {
       this._bsDatePicker.dateInputFormat = this.fields.metaData['dateFormat'];
     } else {
@@ -79,7 +79,7 @@ export class FinancialYearPickerComponent implements AfterViewInit {
     if (value == null) {
       this.datePickerRef.nativeElement.value = null;
     } else {
-      const startYear = `${new Date(value.split(',')[0]).getFullYear()}`;
+      const startYear = new Date(value.split(',')[0]).getFullYear();
       const endYear = startYear + 1;
       this.datePickerRef.nativeElement.value = `FY ${startYear} - ${endYear}`;
     }
