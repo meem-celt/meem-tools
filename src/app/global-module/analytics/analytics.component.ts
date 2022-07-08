@@ -25,7 +25,7 @@ export class AnalyticsComponent {
   timeSpentOnPageEnd = 0;
   initialLoad = true;
   cacheResetInterval: any;
-
+  userDetails: any;
   constructor(
     private mixpanelService: MixpanelService,
     private router: Router,
@@ -35,7 +35,7 @@ export class AnalyticsComponent {
     private pageConfig: PageComponentActionsService
   ) {
     this.mixpanelService.initializeMixPanel();
-
+    this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -69,10 +69,8 @@ export class AnalyticsComponent {
             this.initialLoad = false;
             this.preferences.getPreferences().subscribe(preferences => {
               if (preferences) {
-                this.service.getUserProfileDetails().subscribe(user => {
-                  this.fullStoryUser(preferences, user);
-                  this.userPilot(preferences, user);
-                });
+                this.fullStoryUser(preferences, this.userDetails);
+                this.userPilot(preferences, this.userDetails);
                 this.loadHotjar(preferences);
               }
             });

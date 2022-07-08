@@ -62,15 +62,14 @@ export class HeaderComponent implements OnInit {
   }
 
   getUserDetails() {
-    this.apiService.getUserProfileDetails().subscribe(result => {
-      this.logo = result.logo;
-      this.name = result.first_name + ' ' + result.last_name;
-      this.displayPicture = result.display_picture;
-
-      if (!this.displayPicture) {
-        this.ovalBgColor = this.dataShare.getRandomColor();
-      }
-    });
+    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    console.log(userDetails)
+    this.logo = userDetails?.logo;
+    this.name = userDetails?.first_name + ' ' + userDetails?.last_name;
+    this.displayPicture = userDetails?.display_picture;
+    if (!this.displayPicture) {
+      this.ovalBgColor = this.dataShare.getRandomColor();
+    }
   }
 
   switchToOldUI() {
