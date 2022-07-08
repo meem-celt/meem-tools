@@ -63,7 +63,6 @@ export class HeaderComponent implements OnInit {
 
   getUserDetails() {
     let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    console.log(userDetails)
     this.logo = userDetails?.logo;
     this.name = userDetails?.first_name + ' ' + userDetails?.last_name;
     this.displayPicture = userDetails?.display_picture;
