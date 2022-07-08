@@ -109,32 +109,6 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     }
     this.params.report_parameters.metrics = [...metrics];
     this.params.report_parameters.dimensions = [...dimensions];
-    if (this.cardData.chart_meta && this.cardData.chart_meta.order_by) {
-      Object.assign(this.params.report_parameters, {
-        'order_by': [
-          {
-            'field_name': this.cardData.chart_meta.order_by + '__sum',
-            'sort_order': 'descending'
-          }
-        ]
-      });
-    } else if (['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
-      Object.assign(this.params.report_parameters, {
-        'time_dimension': 'monthly',
-        'order_by': [
-          {
-            'field_name': 'month'
-          }
-        ]
-      });
-    } else {
-      if (this.params.report_parameters['time_dimension']) {
-        delete this.params.report_parameters['time_dimension'];
-      }
-      if (this.params.report_parameters['order_by']) {
-        delete this.params.report_parameters['order_by'];
-      }
-    }
     if (this.cardData.chart_meta?.excludedFilters) {
       this.excludedFilters = this.cardData.chart_meta.excludedFilters;
     }
@@ -306,7 +280,8 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
           }
         ]
       });
-    } else if (!this.cardData.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && (!this.cardData.chart_meta || !this.cardData.chart_meta['dimensionAxis'])) {
+    } else if ((!this.cardData.chart_meta?.timeKey && ['Bar', 'Line', 'Combine'].includes(this.chartType) && 
+      !this.cardData.chart_meta?.dimensionAxis) || this.cardData.chart_meta?.time_dimension) {
       let time_dimension: string;
       if (this.cardData.chart_meta?.rangeBasedDimension && timeLabel.replace('Range', '') == 'Month' 
         && differenceInMonths(new Date(this.params.report_parameters.date_range.end_date), new Date(this.params.report_parameters.date_range.start_date)) == 0) {

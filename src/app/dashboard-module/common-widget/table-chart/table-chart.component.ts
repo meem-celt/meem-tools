@@ -95,7 +95,6 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.timely = this.params.report_parameters.time_dimension;
     if (this.cardData.chart_meta?.datatable) {
       this.apiService.getDataTableConfigurations(this.cardData.chart_meta.datatable).subscribe(result => {
         this.datatableConfig = result.results[0];
@@ -122,22 +121,25 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     }
     this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).subscribe(result => {
       this.tableValue = [...result];
-      let dimension = this.cardData.dimension.replaceAll('.', '__');
-      dimension = dimension.includes(',') ? dimension.split(',')[0] : dimension;
-      let nullValue = this.tableValue.findIndex((el: any) => el[dimension] == null);
-      if (nullValue > -1) {
-        let emptyNull = true;
-        if (!this.cardData?.chart_meta?.hideOthers) {
-          this.cardData.metrics.forEach((element: any) => {
-            if (this.tableValue[nullValue][element.key + '__sum']) {
-              emptyNull = false;
-            }
-          });
-        }
-        if (!emptyNull) {
-          this.tableValue[nullValue][dimension] = 'Others';
-        } else {
-          this.tableValue.splice(nullValue, 1);
+      this.timely = this.params.report_parameters.time_dimension;
+      if (!this.timely) {
+        let dimension = this.cardData.dimension.replaceAll('.', '__');
+        dimension = dimension.includes(',') ? dimension.split(',')[0] : dimension;
+        let nullValue = this.tableValue.findIndex((el: any) => el[dimension] == null);
+        if (nullValue > -1) {
+          let emptyNull = true;
+          if (!this.cardData?.chart_meta?.hideOthers) {
+            this.cardData.metrics.forEach((element: any) => {
+              if (this.tableValue[nullValue][element.key + '__sum']) {
+                emptyNull = false;
+              }
+            });
+          }
+          if (!emptyNull) {
+            this.tableValue[nullValue][dimension] = 'Others';
+          } else {
+            this.tableValue.splice(nullValue, 1);
+          }
         }
       }
       if (this.cardData.chart_meta?.filterResult) {
