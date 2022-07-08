@@ -255,6 +255,11 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
                 dimensions.push(value);
               }
               this.params.report_parameters.dimensions = [...dimensions];
+            } else if (key == 'metric') {
+              this.params.report_parameters.metrics = [filter];
+              this.cardData = Object.assign(this.cardData, {
+                metrics: [{ key: filter, name: this.subFilter[key]['label'] }]
+              });
             } else if (Array.isArray(this.subFilter[key])) {
               let values = [];
               this.subFilter[key].forEach((value: any) => {

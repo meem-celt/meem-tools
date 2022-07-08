@@ -4,7 +4,7 @@
         <div *ngIf="!(searchInput && cardData.card_type_name == 'A2V' && !expanded)" class="d-flex align-items-center">
             <span class="pw-color sbh-14">{{ cardData.title }}</span>
         </div>
-        <div *ngIf="globalFilter && formName && !formBottom" class="d-flex align-items-center flex-grow-1 pb-1">
+        <div *ngIf="globalFilter && formName && !formBottom" class="d-flex align-items-center flex-grow-1">
             <app-common-form [formName]="formName" (values)="applyFilter($event)" [showLoader]="false"
                 [horizontalOrientation]="true" [darkTheme]="true" [submitOnChange]="true"></app-common-form>
         </div>

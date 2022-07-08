@@ -29,7 +29,7 @@ export class FinancialYearPickerComponent implements AfterViewInit {
   constructor(private dataShare: DataShareService, private _bsDatePicker: BsDatepickerConfig,
     private cdr: ChangeDetectorRef, private preferences: PrefrencesService) {
       this.preferences.getPreferences().subscribe(result => {
-        const fy_index = result.findIndex(x => x['name'] ==="fy_start_month");
+        const fy_index = result.findIndex(x => x['name'] === "fiscal_year_start_month");
         if (result[fy_index]) {
           this.startMonth = result[fy_index]['value'];
         }
