@@ -107,7 +107,6 @@ export class DashboardMutliSelectDropdownComponent implements OnInit {
 
     setTimeout(() => {
       this.dropdownList.nativeElement.style = insetString;
-      this.cdr.detectChanges();
     }, 50);
   }
 

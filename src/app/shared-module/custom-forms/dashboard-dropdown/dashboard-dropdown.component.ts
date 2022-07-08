@@ -61,11 +61,11 @@ export class DashboardDropdownComponent implements OnInit {
   onDropDownClick(event: any) {
     this.isExpanded = !this.isExpanded;
     const top = (event.clientY + 10) + 'px';
-    const left = (event.clientX - 139) + 'px';
+    const left = 'calc(10rem + ' + (event.clientX - 139) + 'px)';
     const insetString =`inset: ${top} auto auto ${left}`;
 
     setTimeout(() => {
       this.dropdownList.nativeElement.style = insetString;      
-    }, 10);
+    }, 50);
   }
 }
