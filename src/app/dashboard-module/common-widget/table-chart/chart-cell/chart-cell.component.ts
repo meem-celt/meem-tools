@@ -11,6 +11,7 @@ export class ChartCellComponent implements OnInit {
   @Input() config: any;
   currencyFormat: string;
   decimalsFormat: number;
+  dateFormat = "dd MMM '''yy";
 
   constructor(private preference: PrefrencesService) { }
 
@@ -19,6 +20,9 @@ export class ChartCellComponent implements OnInit {
       this.currencyFormat = result.filter(el => el['name'] == 'currency_locale')[0]['value'];
       this.decimalsFormat = result.filter(el => el['name'] == 'decimals_locale')[0]['value'];
     });
+    if (this.config?.meta?.dateFormat) {
+      this.dateFormat = this.config.meta.dateFormat;
+    }
   }
 
   progressBarPercentage() {

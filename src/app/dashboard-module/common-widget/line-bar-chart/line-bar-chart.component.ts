@@ -707,7 +707,9 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     if (!type) {
       return value;
     }
-    if (type == 'time_dimension') {
+    if (type == 'percentage') {
+      return Number(value.toFixed(2)) + ' %'
+    } else if (type == 'time_dimension') {
       if (this.timely == 'monthly') {
         return format(new Date(value), "MMM '\''") + format(new Date(value), "yy");
       } else if (this.timely == 'year') {
