@@ -16,7 +16,7 @@
             <span [ngClass]="jsonParse(config.value)['lookUpColumn']['columnValues'][1]?.icon ? 'w-90' : 'w-100'" class="text-nowrap d-inline-block" appEllipses>{{ row[jsonParse(config.value)['lookUpColumn']['columnValues'][1].key] }}</span>
         </div>
     </div>
-    <span *ngSwitchCase="'date'" class="d-inline-block w-100">{{ row[config.dataKey] | date: "dd MMM '''yy" }}</span>
+    <span *ngSwitchCase="'date'" class="d-inline-block w-100">{{ row[config.dataKey] | date: dateFormat }}</span>
     <div *ngSwitchCase="'progressBar'" class="d-flex flex-column pr-3">
         <div class="w-100 mt-1">
             <div class="progress" style="height:4px; pointer-events: none; background-color: #BDBEC4;">

@@ -358,6 +358,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.resultEmpty = false;
     this.formLoaded = false;
     this.calculatedMetrics = {};
+    this.chartMetrics = [];
     this.service.getBaseURL('cosmetix/card/?name=' + chartName).subscribe(result => {
       if (result?.results?.length) {
         let cardData = result.results[0];
