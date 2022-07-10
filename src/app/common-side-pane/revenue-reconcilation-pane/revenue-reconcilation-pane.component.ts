@@ -1,15 +1,13 @@
 import { Component, OnInit, SimpleChanges, Output, EventEmitter, Input } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-revenue-reconcilation-pane',
   templateUrl: './revenue-reconcilation-pane.component.html',
-  styleUrls: ['./revenue-reconcilation-pane.component.scss']
 })
 export class RevenueReconcilationPaneComponent implements OnInit {
-  @Output() public closePane = new EventEmitter<boolean>();
+  @Output() closePane = new EventEmitter<boolean>();
   @Input() parameters;
   id: number;
   page: string;
@@ -23,9 +21,7 @@ export class RevenueReconcilationPaneComponent implements OnInit {
   nameFromDrllDownTab;
   leadNameClick;
 
-  constructor(private dataShare: DataShareService, private router: Router) {
-    document.documentElement.style.setProperty('--goalPaneHeight', 'calc(100vh - 250px)');
-     }
+  constructor(private dataShare: DataShareService, private router: Router) { }
 
   ngOnInit(): void {
     this.id = this.parameters['id'];

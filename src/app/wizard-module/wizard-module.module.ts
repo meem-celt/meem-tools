@@ -65,4 +65,4 @@ import { BulkWizardService } from './_service/bulk-wizard.service';
     BulkWizardService
   ],
 })
-export class WizardModuleModule { }
+export class WizardModule { }

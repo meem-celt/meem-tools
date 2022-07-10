@@ -20,7 +20,7 @@
             </div>
             <div *ngFor="let goals of getGoals(adServer);let i=index;" class="cursor p-3 t-14 goal"
                 (click)="$event.preventDefault();setGoalSelected(adServer.id, i);$event.stopPropagation();"
-                [ngClass]="i===getSelectedGoal(adServer.id) ? 'active-bg': ''">
+                [ngClass]="i===getSelectedGoal(adServer.id) ? 'bow-color': ''">
                 <wizard-goal-name [goal]="goals" [isSelected]="i===getSelectedGoal(adServer.id)"
                         [goalName]="goals.name" [existing]="existing"
                         (valueChanges)="updateGoalName(adServer, i, $event);" 

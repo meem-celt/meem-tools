@@ -37,10 +37,10 @@ export class AdvertiserDetailComponent implements OnInit, OnDestroy {
   componentName = "AdvertiserDetailComponent";
   dataSubscription: Subscription;
   reloadSubscription: Subscription;
-  routeSub: Subscription;
-  componentSub: Subscription;
-  editButtonToggle = false;
+  routeSubscription: Subscription;
+  componentSubscription: Subscription;
   configs: any;
+
   // Mixpanel
   startTime: number;
   endTime: number;
@@ -51,10 +51,10 @@ export class AdvertiserDetailComponent implements OnInit, OnDestroy {
     private mixpanelService: MixpanelService,private utilsService: UtilsService) {
      }
   ngOnInit() {
-    this.routeSub = this.route.params.subscribe(params => {
+    this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
       if (this.componentName) {
-        this.componentSub = this.service.getComponentConfig(this.componentName).subscribe(configs => {
+        this.componentSubscription = this.service.getComponentConfig(this.componentName).subscribe(configs => {
           if(configs.length>0 && configs[0].config.hasOwnProperty('url') && configs[0].config.hasOwnProperty('dataDict')){
             this.configs = configs[0].config;
             this.getAdvertiser(configs[0].config);
@@ -127,9 +127,9 @@ export class AdvertiserDetailComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    this.routeSub.unsubscribe();
+    this.routeSubscription.unsubscribe();
     this.dataSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
-    this.componentSub.unsubscribe();    
+    this.componentSubscription.unsubscribe();    
   }
 }

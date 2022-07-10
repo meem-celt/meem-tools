@@ -39,28 +39,30 @@
                         <span class="icon2-cross ml-auto mr-2 ic-12 cursor cg-color" (click)="isFormDisplayDataHidden.emit(true)"></span>
                     </div>
                 </div>
-                <div class="btn-group" dropdown *ngIf="presetShowDropDown">
-                    <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
-                            aria-controls="dropdown-animated">
-                            {{ tabName }} <span class="caret"></span>
-                    </button>
-                    <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
-                        role="menu" aria-labelledby="button-animated">
-                        <li class="cursor" role="menuitem" *ngFor="let presetType of activePresetType;" >
-                            <a class="dropdown-item" 
-                                (click)="showPresetDropDown = !showPresetDropDown;
-                                onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);">
-                              {{ presetType.displayName ? presetType.displayName : presetType.name }}
-                              <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
-                            </a>
-                        </li>
-                    </ul>
+                <div *ngIf="presetShowDropDown" class="d-flex justify-content-between">
+                    <div class="btn-group" dropdown>
+                        <button id="button-animated" dropdownToggle type="button" class="btn btn-outline-primary dropdown-toggle"
+                                aria-controls="dropdown-animated">
+                                {{ tabName }} <span class="caret"></span>
+                        </button>
+                        <ul id="dropdown-animated" *dropdownMenu class="dropdown-menu"
+                            role="menu" aria-labelledby="button-animated">
+                            <li class="cursor" role="menuitem" *ngFor="let presetType of activePresetType;" >
+                                <a class="dropdown-item" 
+                                    (click)="showPresetDropDown = !showPresetDropDown;
+                                    onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name);">
+                                  {{ presetType.displayName ? presetType.displayName : presetType.name }}
+                                  <span class="px-1 danger-color" *ngIf="isShowTabRequired(presetType.code)">*</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                    <span class="pb-color t-12 cursor align-self-center" (click)="showSummary()">Show targeting summary</span>
                 </div>
                 <div *ngIf="getActiveTab()['description']" [ngClass]="insideWizard ? 'pt-3' : 'pt-1'" class="t-10 l-color">
                     {{ getActiveTab()['description'] }}
                 </div>
             </div>
-            <br *ngIf="presetShowDropDown">
             <hr *ngIf="isSimulationTargeting" class="mt-0">
             <div class="t-10 l-color pt-3" *ngIf="isSimulationTargeting && getActiveTab()['description']">{{ getActiveTab()['description'] }}</div>
             <div [ngClass]="{'overflow-hidden' : isContentTreeTargeting(formFields), 'component-disable' : isDisableClickOnTargeting}" >
@@ -68,13 +70,13 @@
                     <div class="h-100" *ngIf="isFormArray">
                         <div *ngIf="formFields">
                             <app-form-array [formFields]="formFields" [form]="form" [formArrayName]="formArrayName"
-                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)"
+                                [arrayGroup]="arrayGroup" (dayPartTargeting)="getdayPartTargeting($event)" [mini]="mini"
                                 (timeZone)="getTimeZone($event)" (isDayPartTargetingValid)="isFormValid($event)"
                                 *ngIf="formArrayName !== 'keyValueTargeting' && form.get(formArrayName)">
                             </app-form-array>
                             <app-form-array [formFields]="formFields" [form]="keyValueForm"
                                 [formArrayName]="formArrayName" [arrayGroup]="arrayGroup"
-                                (keyValuesTargeting)="getkeyValuesTargeting($event)"
+                                (keyValuesTargeting)="getkeyValuesTargeting($event)" [mini]="mini"
                                 *ngIf="formArrayName === 'keyValueTargeting' && form.get(formArrayName)">
                             </app-form-array>
                         </div>
