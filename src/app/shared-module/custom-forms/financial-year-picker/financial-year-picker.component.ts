@@ -1,9 +1,9 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDatepickerViewMode, BsDatepickerDirective } from 'ngx-bootstrap/datepicker';
+import { addYears, isFuture, subDays } from 'date-fns/esm';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { addYears, isFuture, isPast, subDays } from 'date-fns/esm';
 
 @Component({
   selector: 'app-financial-year-picker',
@@ -68,13 +68,13 @@ export class FinancialYearPickerComponent implements AfterViewInit {
     this.cdr.detectChanges();
   }
 
-  onValueChange(event) {
-    let value = null
+  onValueChange(event: any) {
+    let value = null;
     if (event) {
       let start = new Date(event.getFullYear(), (this.startMonth - 1), 1);
       start = new Date(start.getTime() - start.getTimezoneOffset() * 60 * 1000);
       let end = addYears(subDays(start, 1), 1);
-      value = start.toISOString().split('T')[0] + ',' + end.toISOString().split('T')[0]
+      value = start.toISOString().split('T')[0] + ',' + end.toISOString().split('T')[0];
     }
     if (value == null) {
       this.datePickerRef.nativeElement.value = null;
@@ -86,7 +86,7 @@ export class FinancialYearPickerComponent implements AfterViewInit {
     this.form.controls[this.fields.key].setValue(value);
   }
 
-  closeable(event) {
+  closeable(event: any) {
     this.datepickerOpen = false;
     if (!event) {
       this.datepickerOpen = true;
