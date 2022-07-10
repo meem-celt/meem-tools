@@ -1,9 +1,9 @@
-import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, AfterViewChecked, OnChanges, SimpleChanges } from '@angular/core';
 
 @Directive({
   selector: '[appEllipses]'
 })
-export class EllipsesDirective implements AfterViewInit, OnChanges {
+export class EllipsesDirective implements AfterViewInit, AfterViewChecked, OnChanges {
   @Input() appEllipses: string;
   @Input() placement: string;
   @Input() hideTooltip: boolean = false;
@@ -28,6 +28,12 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
       this.text = this.cell.nativeElement.innerText;
       this.calculate();
       this.initialLoad = false;
+    }, 50);
+  }
+
+  ngAfterViewChecked() {
+    setTimeout(() => {
+      this.calculate();
     }, 50);
   }
 
