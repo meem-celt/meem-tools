@@ -6,7 +6,6 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Utility } from 'src/app/_helper/utils';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { Subscription } from 'rxjs';
 
 @Component({
@@ -27,19 +26,11 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     expand = false;
     expandMetaData = false;
     expandDeliveryStatus = false;
-    count = 0;
     metaData: any;
     page = DatatableConfig.CAMPAIGN_DETAIL;
     loaded = false;
     metaDataLoaded = false;
     Utility = Utility;
-
-    routeSub: Subscription;
-    dataSubscription: Subscription;
-    reloadSubscription: Subscription;
-    goalClickId: number;
-    goalPaneToggle = false;
-    editButtonToggle: boolean = false;
     adServer;
     campaignTargetingData;
     targetingType = "campaign";
@@ -49,6 +40,9 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
         isDetailPage: true,
         mixPanelExpanded: false
     };
+    routeSubscription: Subscription;
+    dataSubscription: Subscription;
+    reloadSubscription: Subscription;
     
     // Mixpanel
     startTime: number;
@@ -62,12 +56,9 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.routeSub = this.route.params.subscribe(params => {
+        this.routeSubscription = this.route.params.subscribe(params => {
             this.id = params['id'];
-
-            if (this.id) {
-                this.getBaseData();
-            }
+            this.getBaseData();
         });
 
         this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
@@ -97,16 +88,8 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
         });
     }
 
-    setElementCount(count) {
-        this.count = count;
-    }
-
-    reloadPage(event) {
-        this.getBaseData();
-    }
-
     ngOnDestroy() {
-        this.routeSub.unsubscribe();
+        this.routeSubscription.unsubscribe();
         this.dataSubscription.unsubscribe();
         this.reloadSubscription.unsubscribe();
     }

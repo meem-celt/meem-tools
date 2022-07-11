@@ -2,20 +2,16 @@
 
 <div *ngIf="data && metaData" class="mx-4" #metaElement>
     <div class="d-flex justify-content-start align-items-center my-4" *ngIf="data.server && data.server.name">
-        <div class="server-tag sbh-10 d-color bpw-color px-2 py-1">
+        <div class="sbh-10 d-color bpw-color px-2 py-1" style="border-radius: 8px;">
             {{ data.server.name }} 
         </div>
     </div>
     <app-meta-data-grid *ngIf="componentName && data" [data]="data" [componentName]="componentName"></app-meta-data-grid>
 </div>
-<div class="mx-3" *ngIf="data" [ngStyle]="{'height': 'calc(100% - ' + metaHeight + 'px)'}" >
-    <div class="pane-tabs">
-        <div class="ml-2 mt-4 t-12 pb-2 l-color d-flex align-items-center">
-          <span class="cursor active">Targeting ({{ targetingCount }})</span>
-          <!-- <span class="cursor ml-40">Documents</span>
-          <span class="cursor ml-40">Creatives</span> -->
-        </div>
+<ng-container *ngIf="data">
+    <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]"></app-pane-tabs>
+    <div class="mx-3" [ngStyle]="{'height': 'calc(100% - ' + metaHeight + 'px)'}" >
+        <app-targeting-summary [summaryData]="data['targetingJSON']" [preset]="'targeting_goal_' + data.server.name"
+            (targetingCount)="targetingCount = $event;"></app-targeting-summary>
     </div>
-    <app-targeting-summary [summaryData]="data['targetingJSON']" [preset]="'targeting_goal_' + data.server.name"
-        (targetingCount)="targetingCount = $event;"></app-targeting-summary>
-</div>
+</ng-container>
