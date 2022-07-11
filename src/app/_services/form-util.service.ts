@@ -48,7 +48,7 @@ export class FormUtilService {
 
         if (config.meta) {
             if (config.meta['checkFormType']) {
-                await this.setFormType(config).then(res => {
+                await this.setFormType(config, id).then(res => {
                     config = res;
                 });
             }
@@ -192,9 +192,9 @@ export class FormUtilService {
         });
     }
 
-    async setFormType(buttonConfig: any) {
+    async setFormType(buttonConfig: any, objectId?: any) {
         const route = this.router.url.split('/');
-        const id = route[route.length - 1];
+        const id = objectId || route[route.length - 1];
         const param = buttonConfig['meta']['checkFormType']['param'];
         const url = buttonConfig['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
         let typeConfig = buttonConfig;
