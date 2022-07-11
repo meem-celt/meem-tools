@@ -396,7 +396,7 @@ export class FieldControlService {
                   startDate.setMinutes('00');
                 }
                 if (!regex.test(value[endKey])) {
-                  endDate.setHours('11');
+                  endDate.setHours('23');
                   endDate.setMinutes('59');
                 }
               } else {
@@ -426,7 +426,7 @@ export class FieldControlService {
                     endDate.setHours(endHours);
                     endDate.setMinutes(endMins);
                   } else {
-                    endDate.setHours('11');
+                    endDate.setHours('23');
                     endDate.setMinutes('59');
                   }
                 }
