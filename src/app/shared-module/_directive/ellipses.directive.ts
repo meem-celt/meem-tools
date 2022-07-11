@@ -3,7 +3,7 @@ import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, A
 @Directive({
   selector: '[appEllipses]'
 })
-export class EllipsesDirective implements AfterViewInit, AfterViewChecked, OnChanges {
+export class EllipsesDirective implements AfterViewInit, OnChanges {
   @Input() appEllipses: string;
   @Input() placement: string;
   @Input() hideTooltip: boolean = false;
@@ -31,11 +31,11 @@ export class EllipsesDirective implements AfterViewInit, AfterViewChecked, OnCha
     }, 50);
   }
 
-  ngAfterViewChecked() {
-    setTimeout(() => {
-      this.calculate();
-    }, 50);
-  }
+  // ngAfterViewChecked() { , AfterViewChecked
+  //   setTimeout(() => {
+  //     this.calculate();
+  //   }, 50);
+  // }
 
   calculate() {
     let parentWidth;
