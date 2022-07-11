@@ -1,6 +1,6 @@
 /* Testing Modules */
 
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { throwError, of } from 'rxjs';
@@ -23,10 +23,10 @@ import { PageComponentActionsService } from '../_services/pageConfig.service';
 import { FieldControlService } from '../shared-module/custom-forms/_service/field-control.service';
 import { PrefrencesService } from '../_services/preferences.service';
 import { StartupService } from '../_services/startUp.service';
-
-import { LoginComponent } from './login.component';
 import { ApiService } from '../_services/api.service';
 import { MixpanelService } from '../_services/mixpanel.service';
+
+import { LoginComponent } from './login.component';
 
 describe('LoginComponent', () => {
   let component: LoginComponent;
