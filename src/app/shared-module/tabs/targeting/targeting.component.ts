@@ -9,6 +9,8 @@ import { TargetingUtlity } from './targeting.utility';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { BsModalService } from 'ngx-bootstrap/modal';
+import { TargetingSummaryComponent } from '../../targeting-summary/targeting-summary.component';
 
 @Component({
   selector: 'app-targeting',
@@ -17,17 +19,18 @@ import { UtilsService } from 'src/app/_services/utils.service';
   animations: [bottomHalfLoadingAnimation]
 })
 export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
-  @Output() public targetingDataChange = new EventEmitter<{}>();
-  @Output() public processedTargetingDataChange = new EventEmitter<{}>();
-  @Output() public formLoad = new EventEmitter<boolean>();
-  @Output() public disableUpdate = new EventEmitter<boolean>();
-  @Output() public isFormDisplayDataHidden = new EventEmitter<boolean>();
-  @Output() public isOverallTargetingValid = new EventEmitter<boolean>();
+  @Output() targetingDataChange = new EventEmitter<{}>();
+  @Output() processedTargetingDataChange = new EventEmitter<{}>();
+  @Output() formLoad = new EventEmitter<boolean>();
+  @Output() disableUpdate = new EventEmitter<boolean>();
+  @Output() isFormDisplayDataHidden = new EventEmitter<boolean>();
+  @Output() isOverallTargetingValid = new EventEmitter<boolean>();
   @Input() targetingData: any;
   @Input() preset: any;
   @Input() isReset;
   @Input() isDuplicateData;
   @Input() isUpdate: number = 0;
+  @Input() reset = 0;
   @Input() insideWizard: boolean;
   @Input() presetShowDropDown = false;
   @Input() submitTrigger;
@@ -37,6 +40,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() loaderPosition: number = 50;
   @Input() isSimulationTargeting: Boolean;
   @Input() isDisableClickOnTargeting = false;
+  @Input() mini = false;
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -77,6 +81,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     private fb: FormBuilder,
     private route: ActivatedRoute,
     private utilService: UtilsService,
+    private modalService: BsModalService,
     private el: ElementRef) {
     this.formValues = new Object();
     this.form = this.fieldCS.toFormGroup([]);
@@ -152,6 +157,10 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       }
     }
 
+    if (changes.reset && changes.reset.currentValue !== changes.reset.previousValue && !changes.reset.firstChange) {
+      this.getSubmissionData();
+    }
+
     if (changes.submitTrigger &&
       changes.submitTrigger.currentValue !== changes.submitTrigger.previousValue && !changes.submitTrigger.firstChange) {
         this.getSubmissionData();
@@ -173,6 +182,8 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       switch (this.targetingType || this.preset) {
         case 'goal':
         case 'proposalLineItemTargetingPreset':
+        case 'goalTargetingBulkEditPreset':
+        case 'proposalLineItemTargetingBulkEditPreset':
         case 'goal_simulation':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForGoalTargeting(
@@ -194,16 +205,21 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
             TargetingUtlity.getSubmissionDataForAdTargeting(
               this.targetingId, this.activePresetType, this.allFormConfigurations,
               this.form, this.formValues));
-          break;
+        break;
+        case 'lineItemTargetingBulkEditPreset':
         case 'LineItemTargetingPreset':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
           this.processedTargetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
-        case 'lineItem_simulation':
+        case 'lineItem_simulation_GAM':
+        case 'lineItem_simulation_DFP':
+        case 'lineItem_simulation_Invidi':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
+          this.processedTargetingDataChange.emit(
+            TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations));
           break;
         default:
           break;
@@ -233,6 +249,13 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           const preset = presets[i];
           const presetFormId = this.activePresetType.filter(f => f.code === preset)[0].form;
           const presetForm = this.activePresetType.filter(f => f.code === preset)[0].form__name;
+          const presetMeta = this.activePresetType.filter(f => f.code === preset)[0].meta;
+          if(typeof(presetMeta)=== 'object' && presetMeta?.parentKey &&
+            presetMeta?.displayNameKey && this.targetingData?.[presetMeta.parentKey]?.[presetMeta.displayNameKey])  {
+              const value = this.targetingData[presetMeta.parentKey][presetMeta.displayNameKey];
+              this.targetingData[presetMeta.displayNameKey] = value;
+              delete this.targetingData[presetMeta.parentKey];
+          }
           if (preset) {
             this.getFormConfiguration(presetForm, preset, presetFormId, i == lastItem - 1 ? true : false);
           }
@@ -803,14 +826,18 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
 
   resetForm() {
     this.formReloaded = false;
+    if (!this.targetingId && !this.targetingData?.lineItem?.id) {
+      this.resetFormData({});
+      if (this.isSimulationTargeting) {
+        this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
+      }
+      return;
+    }
     if (this.targetingType === 'goal' || this.preset === "proposalLineItemTargetingPreset" || this.targetingType === 'goal_simulation') {
       if (this.targetingId) {
         this.service.getGoalTargetingData(this.targetingId).subscribe(result => {
           this.resetFormData(result);
         });
-      } else if (this.isSimulationTargeting) {
-        this.resetFormData({});
-        this.dataShare.toggleSimulationTargetingData({ 'reloadTargeting': true });
       }
     } else if (this.targetingType === 'campaign') {
       let params = {};
@@ -823,7 +850,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         this.formValues = {};
         this.setActiveTabOnload();
       });
-    } else if(this.preset === 'lineItem_simulation') {
+    } else if(this.preset.includes('lineItem_simulation')) {
       this.targetingData = {};
       this.form = this.fieldCS.toFormGroup([]);
       this.formValues = {};
@@ -839,6 +866,34 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         }
       });
     }
+  }
+
+  showSummary() {
+    let targetingData: any;
+
+    switch (this.targetingType || this.preset) {
+      case 'goal':
+      case 'proposalLineItemTargetingPreset':
+      case 'goalTargetingBulkEditPreset':
+      case 'proposalLineItemTargetingBulkEditPreset':
+      case 'goal_simulation':
+        targetingData = TargetingUtlity.getSubmissionDataForGoalTargeting(
+          this.targetingId, this.activePresetType, this.allFormConfigurations,
+          this.form, this.formValues, this.keyValuesTargeting,
+          this.dayPartTargetingValues, this.timeZoneValue, this.insideWizard, this.service);
+        break;
+      case 'lineItemTargetingBulkEditPreset':
+      case 'LineItemTargetingPreset':
+      case 'lineItem_simulation':
+        targetingData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true);
+        break;
+      default:
+        break;
+    }
+
+    targetingData = targetingData['targetingJSON'];
+    this.modalService.show(TargetingSummaryComponent, { id: 25, class: 'modal-dialog-centered modal-fit-content', 
+      initialState: { summaryData: targetingData, darkMode: true, header: 'Targeting Summary', preset: this.preset, isModal: true } });
   }
 
   ngOnDestroy() {

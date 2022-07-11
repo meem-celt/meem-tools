@@ -27,13 +27,11 @@ export class ProposalDetailComponent implements OnInit, OnDestroy {
     expand = false;
     expandMetaData = false;
     expandDeliveryStatus = false;
-    count = 0;
     metaData: any;
     page = DatatableConfig.PROPOSAL_DETAIL;
     loaded = false;
     metaDataLoaded = false;
-
-    routeSub: Subscription;
+    routeSubscription: Subscription;
     dataSubscription: Subscription;
     reloadSubscription: Subscription;
     Utility = Utility;
@@ -51,12 +49,9 @@ export class ProposalDetailComponent implements OnInit, OnDestroy {
     }
 
     ngOnInit() {
-        this.routeSub = this.route.params.subscribe(params => {
+        this.routeSubscription = this.route.params.subscribe(params => {
             this.id = params['id'];
-
-            if (this.id) {
-                this.getBaseData();
-            }
+            this.getBaseData();
         });
 
         this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
@@ -85,16 +80,8 @@ export class ProposalDetailComponent implements OnInit, OnDestroy {
         });
     }
 
-    setElementCount(count) {
-        this.count = count;
-    }
-
-    reloadPage(event) {
-        this.getBaseData();
-    }
-
     ngOnDestroy() {
-        this.routeSub.unsubscribe();
+        this.routeSubscription.unsubscribe();
         this.dataSubscription.unsubscribe();
         this.reloadSubscription.unsubscribe();
     }

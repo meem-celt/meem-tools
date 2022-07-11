@@ -1,12 +1,15 @@
 import { Component, HostListener } from '@angular/core';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { Router, NavigationEnd, NavigationStart } from '@angular/router';
+import { Router, NavigationEnd, NavigationStart, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import * as FullStory from '@fullstory/browser';
 import { getTime, getDay } from 'date-fns';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { environment } from 'src/environments/environment';
 declare var userpilotSettings: any;
 declare var userpilotInitiatorSDK: any;
@@ -27,16 +30,27 @@ export class AnalyticsComponent {
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
   userDetails: any;
+  commonSidePaneToggle = false;
+
   constructor(
     private mixpanelService: MixpanelService,
     private router: Router,
+    private route: ActivatedRoute,
     private dataShare: DataShareService,
     private service: ApiService,
     private preferences: PrefrencesService,
+    private breadcrumbService: BreadcrumbService,
+    private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService
   ) {
     this.mixpanelService.initializeMixPanel();
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+
+    if (localStorage.getItem('/cosmetix/global/')) {
+      localStorage.removeItem('/cosmetix/global/');
+      this.preferences.getPreferences().subscribe();
+    }
+
     this.router.events.subscribe((event: any) => {
       if (event instanceof NavigationStart) {
         this.timeSpentOnPageEnd = new Date().getTime();
@@ -48,8 +62,18 @@ export class AnalyticsComponent {
           }
           this.getSessionData();
         }
+        if (this.router.navigated) {
+          this.errorsHandling.clear();
+        }
+        if (this.commonSidePaneToggle) {
+          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
+        }
       }
       if (event instanceof NavigationEnd) {
+        if (event.id === 1 && event.url === event.urlAfterRedirects) {
+          let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
+          this.breadcrumbService.setArray(crumbs);
+        }
         this.timeSpentOnPageStart2 = this.timeSpentOnPageStart1;
         this.timeSpentOnPageStart1 = new Date().getTime();
 
@@ -57,7 +81,7 @@ export class AnalyticsComponent {
           this.pageLoadedEvent("Login");
           this.initialLoad = true;
         } else {
-          if (environment.production) {
+          if (environment.cache) {
             if (this.cacheResetInterval) {
               clearInterval(this.cacheResetInterval);
             }
@@ -90,6 +114,19 @@ export class AnalyticsComponent {
           }
           this.pageLoadedEvent(title);
         }
+        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
+        } else if (event['url'].includes('/dashboard')) {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
+        } else {
+          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
+        }
+      }
+    });
+
+    this.dataShare.getToggleCommonSidePaneState().subscribe(result => {
+      if (result) {
+        this.commonSidePaneToggle = result['isOpened'];
       }
     });
     
@@ -122,6 +159,9 @@ export class AnalyticsComponent {
         this.mixpanelService.detailPageLoad('DetailPageLoad', obj);
       }
     });
+    setTimeout(() => {
+      this.openTabUsingQueryParams();
+    }, 1000);
   }
   
   pageLoadedEvent(currentPage: string) {
@@ -222,6 +262,36 @@ export class AnalyticsComponent {
         localStorage.setItem('configUpdated', new Date().getTime().toString());
         this.pageConfig.getPagePermissions().subscribe();
         this.pageConfig.getPageComponentActions().subscribe();
+      }
+    });
+  }
+
+  openTabUsingQueryParams() {
+    this.route.queryParams.subscribe(params => {
+      // open form side pane
+      if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'key': params['createRightPane'], 'id': params['editId'] } });
+      }
+      // open side pane
+      if (params.hasOwnProperty('sidePane') && params['sidePane'] !== null) {
+        let paneData = Object.assign({}, params);
+        if (params.hasOwnProperty('dtTabName')) {
+          delete paneData['dtTabName'];
+        }
+        if (params.hasOwnProperty('navTabName')) {
+          delete paneData['navTabName'];
+        }
+        let paneType = paneData['sidePane'];
+        delete paneData['sidePane'];
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': paneType, ...paneData });
+      }
+      // open datatable tab
+      if (params['dtTabName']) {
+        this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
+      }
+      // set side nav active
+      if (params['navTabName']) {
+        this.dataShare.setNavTabReload(params['navTabName']);
       }
     });
   }
