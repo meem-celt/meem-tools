@@ -19,7 +19,8 @@ export class RevenueReconWrapperComponent implements OnInit {
   filterKeys = [];
   data: any;
   prevFilters: any;
-  filters: any;
+  widgetFilters: {};
+  formFilters: any;
   dataTableId: number;
   internalFilter: boolean = false;
   initialLoad = false;
@@ -35,18 +36,20 @@ export class RevenueReconWrapperComponent implements OnInit {
         Object.entries(filters).forEach(([key, value]: any) => {
           if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
             this.updateParams(value);
+            this.widgetFilters[key] = value;
           } else if (!value) {
             delete filters[key];
           } else {
             this.filterKeys.find(ele => {
               if (ele.key == key) {
-                filter[key] = value[ele.filter];
+                filter[ele['filterKey']] = value.map(val => val[ele.filter]).join(',');
               }
             });
           }
         });
       }
-      this.filters = Object.assign({},filter);
+      this.formFilters = Object.assign({}, filter);
+      this.widgetFilters = { ...this.widgetFilters, ...this.formFilters };
     });
 
     if (this.componentName) {
@@ -67,8 +70,8 @@ export class RevenueReconWrapperComponent implements OnInit {
 
   filterSearchTextData(event: any) {
     let filter = {}
-    filter = {...this.filters};
-    this.filters = filter;
+    filter = {...this.formFilters};
+    this.formFilters = filter;
   }
 
   getTabData(page_name) {

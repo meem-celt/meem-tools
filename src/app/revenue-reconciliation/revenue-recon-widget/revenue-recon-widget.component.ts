@@ -50,6 +50,12 @@ export class RevenueReconWidget {
       params['report_parameters']['date_range']['start_date'] = date ? date : this.start_date;
       params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(date ? date : this.start_date)), "yyyy-MM-dd");
     }
+    if (filters && Object.keys(filters).length > 0) {
+      Object.entries(filters).forEach(([key, value]: any) => {
+        params['report_parameters'][key] = value
+        delete filters[key];
+      })
+    }
     this.service.getDashboardMetrics(params, filters).subscribe(result => {
       if (result.length > 0) {
         this.metaData = data.dataDict;
