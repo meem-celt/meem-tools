@@ -30,7 +30,7 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     SnackbarComponent,
     ErrorsComponent,
     ErrorHandlerComponent,
-    DialogComponent,,
+    DialogComponent,
     ChangeProfileModalComponent,
     HeaderComponent,
     BreadcrumbComponent
