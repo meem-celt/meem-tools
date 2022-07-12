@@ -1,16 +1,13 @@
 import { DatePipe } from '@angular/common';
-import { Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
-import { isDate } from 'date-fns';
+import { Component, EventEmitter, Input, Output, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { FilterPipe } from 'src/app/_pipes/filter/filter.pipe';
 import { ApiService } from 'src/app/_services/api.service';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 
 @Component({
   selector: 'app-detail-view',
-  templateUrl: './detail-view.component.html',
-  styleUrls: ['./detail-view.component.scss']
+  templateUrl: './detail-view.component.html'
 })
 export class DetailViewComponent {
   @Input() id: number;
@@ -22,7 +19,7 @@ export class DetailViewComponent {
   @Input() associationTab: string;
   @Input() expandSidePane: any;
   @Output() detailData = new EventEmitter<{}>();
-  private subject: Subject<any> = new Subject();
+  subject: Subject<any> = new Subject();
   data: any;
   historyLog: Array<any>;
   originalList: Array<any>;
@@ -49,8 +46,7 @@ export class DetailViewComponent {
   filter: boolean = false;
   prevFilter: any = {};
   filteredData: any;
-  constructor(private dataShare: DataShareService,
-    private service: ApiService,
+  constructor(private service: ApiService,
     private textFilter: FilterPipe,
   ) {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {

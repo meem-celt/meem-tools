@@ -83,12 +83,25 @@ export class ImageUploadComponent implements AfterViewInit {
   }
 
   closeModal() {
+    if (document.getElementsByClassName('modal-upload')?.length) {
+      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
+        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+      } else {
+        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+      }
+    }
     this.modalRef.hide();
     this.reuploadImage();
   }
 
   openModal() {
-    this.modalRef = this.modalService.show(this.changeImageModal, { class: 'modal-dialog-centered modal-md' });
+    this.modalRef = this.modalService.show(this.changeImageModal, { class: 'modal-upload modal-dialog-centered modal-md', keyboard: false, ignoreBackdropClick: true });
+    document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1053';
+    if (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
+      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1052';
+    } else {
+      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1052';
+    }
   }
 
   uploadImage() {
