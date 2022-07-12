@@ -23,6 +23,8 @@
             </div>
           </div>
         </div>
+         <!-- top half hover icons -->
+         <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action> 
       </div>
       <div class="row mx-0">
         <div class="col-5 p-0" *ngIf="brandMetaData && !expandRevenue">
@@ -47,8 +49,4 @@
       </div>
     </div>
   </div>
-</div>
-
-<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-  <app-side-pane [formName]="'editBrand'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
 </div>

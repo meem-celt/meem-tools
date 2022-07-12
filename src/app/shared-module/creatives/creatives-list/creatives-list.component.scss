@@ -54,33 +54,10 @@
                     border-radius: 50%;
                     background-color: $warning_color;
                     color: $white-color;
-                    padding: 2px 5px;
-                }
-                .badge-incomplete-pending {
-                    font-weight: bold;
-                    height: 12px;
-                    width: 12px;
-                    border-radius: 50%;
-                    background-color: $warning_color;
-                    color: $white-color;
-                    padding: 2px;
-                }
-                .badge-error {
-                    font-weight: bold;
-                    height: 12px;
-                    width: 12px;
-                    border-radius: 50%;
-                    background-color: $danger_color;
-                    color: $white-color;
-                    padding: 2px 5px;
+                    padding: 2px 6px;
                 }
             }
         }
-    }
-
-    // Active File
-    .active-file {
-        background-color: $option-white;
     }
 
     .remove-oval {
@@ -103,5 +80,40 @@
     .active-icon {
         position: absolute;
         right: 10px;
+    }
+}
+
+.creatives-search {
+    padding: 16px 24px;
+    height: 48px;
+    border: 1px solid $section-border;
+    border-left: 0;
+    border-top: 0;
+    .material-text-field {
+        margin-left: 4px;
+        width: 80%;
+        border: 0;
+        font-size: 12px;
+
+        &::placeholder {
+            color: $slate-gray;
+            opacity: 1;
+        }
+    }
+}
+
+.creatives-dropdown {
+    #button-basic {
+        border: none;
+    }
+    .toggle-icon {
+        margin-left: 2px;
+        height: 12px;
+        width: 12px;
+    }
+    li {
+        & :hover {
+            cursor: pointer;
+        }
     }
 }

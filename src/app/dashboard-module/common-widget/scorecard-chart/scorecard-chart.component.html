@@ -1,11 +1,13 @@
 <div class="loadingAnim d-flex flex-column h-100" *ngIf="resultArrived && !resultEmpty">
     <div class="flex-basis-0 flex-grow-1 t-42 d-flex w-100 w-color align-items-center pl-3">
-        <span class="mt-2">{{ mainValue }}</span>
+        <span class="mt-2" tooltip="{{ isPercentage ? '' : (mainValue | formatNumberCommas : { 'type': 'number' }) }}" placement="top">
+            {{ isPercentage ? mainValue.toFixed(2) : (mainValue | numberFormat: decimalsFormat : currencyFormat) }} {{ isPercentage ? '%' : '' }}
+        </span>
     </div>
     <div class="footer-row m-0 l-color t-12 p-3 w-100 bdf-color">
         <span [ngClass]="showSubValue ? '' : 'op0'">
-            <span [ngClass]="showSubValue ? (subValue >= 0 ? 'success-color' : 'danger-color') : ''">
-                {{ showSubValue ? (subValue >= 0 ? '+' + subValue : subValue) : 0 }}%
+            <span *ngIf="showSubValue" [ngClass]="subValue >= 0 ? 'success-color' : 'danger-color'">
+                {{ (subValue >= 0 ? '+' : '') + subValue }}%
             </span> 
              from previous year
         </span>

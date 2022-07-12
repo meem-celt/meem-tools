@@ -1,7 +1,6 @@
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, Output, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -36,8 +35,6 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   basicFormHeight = 0;
   isTargetingHidden = false;
   isDisableClickOnTargeting = false;
-  goalClickId: number;
-  goalPaneToggle = false;
   isOverallTargetingValid = false;
 
   constructor(private dataShare: DataShareService,
@@ -59,18 +56,6 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
         this.simulationTargetingData = wizard['targetingJSON'];
         sessionStorage.setItem("simulationWizard", JSON.stringify(wizard));
         sessionStorage.setItem("simulationWizardProcessed", JSON.stringify(wizardProcessed));
-      }
-    });
-
-    this.dataShare.getGoalPane().subscribe(result => {
-      if (this.router.url === result['activeURL']) {
-        this.goalPaneToggle = result['isOpened'];
-        this.goalClickId = result['id'];
-        if (result['isOpened']) {
-          document.querySelector("body").style.overflow = "hidden";
-        } else {
-          document.querySelector("body").style.overflow = "auto";
-        }
       }
     });
   }
@@ -143,9 +128,6 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
 
   isTargetingDataSubmit(event) {
     this.isTargetingSubmit = event;
-    setTimeout(res => {
-      this.isTargetingSubmit = false;
-    }, 500);
   }
 
   getUpdatedTargetingData($event) {
@@ -177,8 +159,10 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
     } else {
       this.buttonConfig = {};
       if (this.id && this.dimension && this.dimension['name']) {
-        this.buttonConfig['formName'] = 'editSimulation_' + this.dimension['name'];
-        this.page = this.dimension['name'] + 'SimulationDatatable';
+        let ad_server = this.simulationDetailsData?.['ad_server'] ? this.simulationDetailsData?.['ad_server'] : '';
+        ad_server = ad_server === 'GAM' ? 'DFP' : ad_server;
+        this.buttonConfig['formName'] = 'editSimulation_' + this.dimension['name'] + (ad_server ? '_' + ad_server : '');
+        this.page = this.dimension['name'] + 'SimulationDatatable' + (ad_server ? '_' + ad_server : '');
       } else {
         this.buttonConfig['formName'] = 'createInventorySimulation';
         this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;

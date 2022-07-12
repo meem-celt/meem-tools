@@ -34,7 +34,7 @@ export class UploadModalComponent {
   closedFromPane: boolean = false;
   deleteId = null;
   uploadOverallFormLength: number;
-  activeFormIndex: number;
+  activeFormIndex: number = 0; 
 
   overallForm = new FormArray([]);
 
@@ -97,13 +97,13 @@ export class UploadModalComponent {
             this.editMode = false;
           }
           this.copyOverFields();
-          this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
+          this.openUploadModal();
         } else {
           if (this.overallForm.length === 0) {
             this.openModal(this.formGroupName, result);
           } else {
             this.copyOverFields();
-            this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
+            this.openUploadModal();
           }
         }
       }
@@ -135,7 +135,18 @@ export class UploadModalComponent {
     });
   }
 
+  ngAfterViewInit() {
+    this.cdr.detectChanges();
+  }
+
   closeModalWithoutReload(isReset = false) {
+    if (document.getElementsByClassName('modal-upload')?.length) {
+      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
+        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+      } else {
+        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+      }
+    }
     if (this.modalRef && !this.insidePane) {
       this.activeFileIndex = 0;
       this.initFileIndexOnEdit = 0;
@@ -189,6 +200,11 @@ export class UploadModalComponent {
 
   closeModal() {
     if (this.modalRef) {
+      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
+        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+      } else {
+        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+      }
       this.modalService.hide(1);
       this.formFields = [];
       this.files = [];
@@ -200,7 +216,6 @@ export class UploadModalComponent {
       this.dataShare.setDocumentsTab(true);
       this.editMode = false;
     }
-    this.dataShare.toggleAddState({ 'isOpened': false, 'navigationUrl': this.routeURL, 'navigateId': this.navigateId });
     this.navigateId = '';
     this.routeURL = '';
     this.dataShare.closeDialogBox();
@@ -209,15 +224,24 @@ export class UploadModalComponent {
 
   closeModalForUpload() {
     if (this.modalRef) {
+      if ((document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).className.includes('modal-backdrop')) {
+        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+      } else {
+        (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.removeProperty('z-index');
+      }
       this.modalService.hide(1);
       this.closedFromPane = false;
       this.currentUploadIndex = this.currentUploadIndex + 1;
       this.dataShare.setDocumentUploadIndex(this.currentUploadIndex);
+      this.dataShare.setLoaderState({ loading: false });
       this.copyOverFields();
     }
   }
 
   editForm() {
+    if(this.checkForErrors()){
+      return;
+    }
     this.dataShare.setLoaderState({ loading: true });
     if (this.isNewRecord) {
       this.dataShare.setUploadDocsInfo({ type: 'getDocsInfo', value: this.overallForm.value });
@@ -299,10 +323,16 @@ export class UploadModalComponent {
     }
   }
 
-  submitForm(uploadAfterCreation?: boolean) { 
-    if (!this.insidePane) {
-      this.dataShare.setLoaderState({ loading: true });
+  checkForErrors(){
+    this.overallForm.markAllAsTouched();
+    return this.overallForm.status == 'INVALID' ?  true :  false;
+  }
+
+  submitForm(uploadAfterCreation?: boolean) {
+    if(!uploadAfterCreation && this.checkForErrors()){
+      return;
     }
+    this.dataShare.setLoaderState({ loading: true });
     let form;
     this.successUpload = 0;
     this.overallForm.setErrors({ 'invalid': true });
@@ -391,6 +421,7 @@ export class UploadModalComponent {
             }, err => {
               if (err && err['error'] && err['error']['screenshot']) {
                 this.utilService.setToast(err.error.screenshot[0], 'error');
+                this.dataShare.setLoaderState({ loading: false });
               }
             });
           } else if (this.isChannelsComponent) {
@@ -452,6 +483,7 @@ export class UploadModalComponent {
     } else {
       this.activeFormIndex = index + this.copiedFiles.length;
     }
+    this.cdr.detectChanges();
     setTimeout(() => {
       this.hide = false;
     }, 600);
@@ -544,7 +576,7 @@ export class UploadModalComponent {
         }
       }
     });
-    this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
+    this.openUploadModal();
   }
 
   deleteDoc() {
@@ -615,6 +647,14 @@ export class UploadModalComponent {
             }
           });
           break;
+        default:
+          this.service.deleteLeadRODoc(this.files[this.deleteId]['id']).subscribe(result => {
+            this.showDeleteSuccessToast();
+          }, error => {
+            if (error) {
+              this.showDeleteFailureToast();
+            }
+          });
       }
     }
   }
@@ -691,5 +731,15 @@ export class UploadModalComponent {
     this.activeFileIndex = result['currentDoc'];
     this.initFileIndexOnEdit = result['currentDoc'];
     this.hide = false;
+  }
+
+  openUploadModal() {
+    this.modalRef = this.modalService.show(this.uploadModal, { id: 1, class: 'modal-upload modal-dialog-centered modal-md modal-custom-width', keyboard: false, ignoreBackdropClick: true });
+    document.getElementsByClassName('modal-upload')[0].parentElement.style.zIndex = '1053';
+    if (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.className.includes('modal-backdrop')) {
+      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling as HTMLElement).style.zIndex = '1052';
+    } else {
+      (document.getElementsByClassName('modal-upload')[0].parentElement.previousElementSibling.previousElementSibling as HTMLElement).style.zIndex = '1052';
+    }
   }
 }

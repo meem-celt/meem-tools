@@ -1,7 +1,7 @@
 <div>
     <div class="d-flex flex-row justify-content-between align-items-center">
         <div class="d-flex flex-row mt-3 ml-3 mb-2 align-items-center" *ngIf="dropdownOptions && selectedOption">
-            <span class="sbh-12 mt-1 action"> Show {{ title || 'history' }} :</span>
+            <span class="sbh-12 mt-1 sg-color"> Show {{ title || 'history' }} :</span>
             <app-dashboard-dropdown [lightBackground]="'true'" [customClass]="customClass"
                 [dropdownOptions]="dropdownOptions" [dashboardLarge]="dashboardLarge" [defaultOption]="selectedOption"
                 (optionChanged)="dropDownSelect($event)">
@@ -29,7 +29,7 @@
     <div *ngIf="views && selectedOption && selectedOption['name'] !== 'commentsForThis' && selectedOption['name'].includes('ForThis')">
         <div class="ml-4 mr-4" *ngIf="historyLog && loaded" id="tabs">
             <app-tabs (searchText)="filterSearchTextData($event)" (filterParams)="filterData($event)" [pageName]="'changeHistoryDataTable'"
-               [downloadUrl]="selectedOption['url']" [externalData]="historyLog" [darkBackground]="false" [minHeight]="'320px'" [limit]="8"></app-tabs>
+               [downloadUrl]="selectedOption['url']" [externalData]="historyLog" [darkBackground]="false" [minHeight]="'320px'" [limit]="10"></app-tabs>
         </div>
     </div>
     <div *ngIf="views && selectedOption && selectedOption['name'] === 'commentsForThis'">
@@ -41,4 +41,5 @@
                 (detailData)="showDetailData($event)"></app-global-view>
         </div>
     </div>
+    <specific-loader *ngIf="!loaded"></specific-loader>
 </div>

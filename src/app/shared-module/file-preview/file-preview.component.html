@@ -10,18 +10,18 @@
                             [disableContent]="'popout'" viewer="google" class="viewer-wrapper" style="height: 96%;"></ngx-doc-viewer>
                         <div *ngIf="checkIfImage(docs[currentDoc]['documentName'])"
                             class="viewer-wrapper image-preview-wrapper" style="height: 96%">
-                            <img class="w-100" [src]="docs[currentDoc]['document']"
+                            <img class="image" [src]="docs[currentDoc]['document']"
                                 *ngIf="docs[currentDoc]['document']" />
 
                             <!-- For Generic Document src -->
-                            <img class="w-100" [src]="docs[currentDoc]['file']" *ngIf="docs[currentDoc]['file']" />
+                            <img class="image" [src]="docs[currentDoc]['file']" *ngIf="docs[currentDoc]['file']" />
                         </div>
                     </div>
                     <!-- Screenshot file preview -->
                     <div *ngIf="docs[currentDoc]['title']" class="viewer-wrapper image-preview-wrapper"
                         style="height: 96%">
                         <div>
-                            <img class="w-100" [src]="docs[currentDoc]['screenshot']"
+                            <img class="image" [src]="docs[currentDoc]['screenshot']"
                                 *ngIf="docs[currentDoc]['screenshot']" />
                         </div>
                     </div>
@@ -66,7 +66,7 @@
                     </div>
                     <div class="col-body">
                         <div class="row mx-0 my-3">
-                            <div class="col-5 ml-auto">
+                            <div class="col-5 ml-auto" *ngIf="permission=='edit' || permission=='admin'">
                                 <a (click)="openEditModal()" class="cg-color t-12 mr-4 cursor"><span
                                         class="icon2-edit ic-12 cg-color mr-1"></span>Edit</a>
                                 <a (click)="openDeleteModal()" class="cg-color t-12 cursor"><span

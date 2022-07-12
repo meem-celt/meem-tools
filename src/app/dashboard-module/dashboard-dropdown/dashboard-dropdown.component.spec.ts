@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { DashboardDropdownComponent } from './dashboard-dropdown.component';
 
@@ -6,7 +6,7 @@ describe('DashboardDropdownComponent', () => {
   let component: DashboardDropdownComponent;
   let fixture: ComponentFixture<DashboardDropdownComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ DashboardDropdownComponent ]
     })

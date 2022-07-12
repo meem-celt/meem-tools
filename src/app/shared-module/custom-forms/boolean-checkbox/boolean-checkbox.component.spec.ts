@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { BooleanCheckboxComponent } from './boolean-checkbox.component';
 
@@ -6,7 +6,7 @@ describe('BooleanCheckboxComponent', () => {
   let component: BooleanCheckboxComponent;
   let fixture: ComponentFixture<BooleanCheckboxComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ BooleanCheckboxComponent ]
     })

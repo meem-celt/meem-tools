@@ -1,0 +1,14 @@
+@import 'voiro-color';
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 30%;
+    background-color: $white-color;
+    padding: 1rem 0;
+    
+    button{
+        border-radius: 6px;
+        border: solid 1px $primary-blue;
+    }
+}

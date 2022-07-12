@@ -1,0 +1,53 @@
+@import 'voiro-color';
+
+footer {
+    position: fixed;
+    bottom: 0;
+    width: 30%;
+    background-color: $white-color;
+    padding: 1rem 0;
+    
+    button{
+        border-radius: 6px;
+        border: solid 1px $primary-blue;
+    }
+}
+
+.server-tag {
+    border-radius: 8px;
+}
+
+.icon2-pushed {
+    &::before {
+        color: #838BAA;
+    }
+}
+
+.goal-pane-progress {
+    .progress-bar {
+        height: 4px;
+        background-color: #D4D9F0;
+        .progress {
+            background-color: #37DEFC;
+        }
+    }
+}
+
+.live {
+    width: 28px;
+    height: 14px;
+    letter-spacing: 0.8px;
+    color: $live-green;
+}
+
+.live_badge {
+    margin-top: 5px;
+}
+
+.bgDanger {
+    background-color: $danger_color !important;
+}
+
+.danger {
+    color: $danger_color !important;
+}

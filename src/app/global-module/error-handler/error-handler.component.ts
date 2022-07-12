@@ -18,9 +18,8 @@ export class ErrorHandlerComponent implements OnInit {
   searchShowable: boolean =  true;
   tab = 'errors';
   errorsData: any = [];
-  count=0;
-  private subject: Subject<any> = new Subject();
-
+  count = 0;
+  subject: Subject<any> = new Subject();
   errorTable = [];
   isErrorStateOpen = {};
   approverId;
@@ -31,6 +30,9 @@ export class ErrorHandlerComponent implements OnInit {
   clientNameConventions = [];
   pageTitle: string;
   newLoad = true;
+  tabs = ['Errors', 'Warnings'];
+  icons = ['<span class="icon3-warning mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>',
+    '<span class="icon3-warning-circle mr-2" style="font-size: 16px;"><span class="path1"></span><span class="path2"></span><span class="path3"></span></span>']
 
   constructor(public errorHandling: ErrorHandlingService, private dataShare: DataShareService,
     private utilService: UtilsService, private mixpanelService: MixpanelService) {
@@ -244,7 +246,7 @@ export class ErrorHandlerComponent implements OnInit {
     if (event == 'tabClick') {
       this.mixpanelService.errorTabClickedEvent(type);
     } else {
-      let id = this.utilService.getIdFroRoute();
+      let id = this.utilService.getIdFromRoute();
       this.mixpanelService.errorEvent(this.pageTitle, id, type);
     }
   }
