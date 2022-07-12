@@ -1,12 +1,13 @@
-import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, AfterViewChecked, OnChanges, SimpleChanges } from '@angular/core';
+import { Directive, Input, ElementRef, Renderer2, HostListener, AfterViewInit, OnChanges, SimpleChanges } from '@angular/core';
 
 @Directive({
   selector: '[appEllipses]'
 })
-export class EllipsesDirective implements AfterViewInit, AfterViewChecked, OnChanges {
+export class EllipsesDirective implements AfterViewInit, OnChanges {
   @Input() appEllipses: string;
   @Input() placement: string;
   @Input() hideTooltip: boolean = false;
+  @Input() recheck: boolean = false;
   showTooltip: boolean = true;
   tooltip: HTMLElement;
   text: string;
@@ -21,6 +22,9 @@ export class EllipsesDirective implements AfterViewInit, AfterViewChecked, OnCha
         this.calculate();
       }
     }
+    if (changes?.recheck?.currentValue && !this.initialLoad) {
+      this.calculate();
+    }
   }
 
   ngAfterViewInit() {
@@ -28,12 +32,6 @@ export class EllipsesDirective implements AfterViewInit, AfterViewChecked, OnCha
       this.text = this.cell.nativeElement.innerText;
       this.calculate();
       this.initialLoad = false;
-    }, 50);
-  }
-
-  ngAfterViewChecked() {
-    setTimeout(() => {
-      this.calculate();
     }, 50);
   }
 

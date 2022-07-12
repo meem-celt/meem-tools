@@ -155,7 +155,7 @@ export class IconHtmlPipe implements PipeTransform {
         
       default:
         html = `
-            <span class="${value} ${customClasses ? customClasses : ''}">
+            <span class="${value} ${customClasses ? customClasses : ''} d-flex">
               <span class="path1"></span>
               <span class="path2"></span>
               <span class="path3"></span>

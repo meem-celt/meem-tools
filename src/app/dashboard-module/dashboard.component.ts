@@ -32,6 +32,7 @@ export class DashboardComponent implements OnInit {
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
+  recheck = 1;
 
   constructor(private route: ActivatedRoute,
     private breadcrumbService: BreadcrumbService,
@@ -89,9 +90,10 @@ export class DashboardComponent implements OnInit {
     }
 
     setTimeout(() => {
+      this.recheck = this.recheck + 1;
       window.scroll({ top: 0, left: 0, behavior: 'smooth' });
+      this.cdr.detectChanges();
     }, 50);
-    this.cdr.detectChanges();
   }
 
   getDashboard(id: string) {

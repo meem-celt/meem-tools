@@ -33,6 +33,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   @Input() datatableConfig: any;
   @Input() tableValue: any;
   @Input() multi = false;
+  @Input() recheck: number;
   resultArrived = false;
   resultEmpty = false;
   currencyFormat: string;

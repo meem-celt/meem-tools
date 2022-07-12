@@ -9,6 +9,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 export class ChartCellComponent implements OnInit {
   @Input() row: Array<any>;
   @Input() config: any;
+  @Input() recheck: number;
   currencyFormat: string;
   decimalsFormat: number;
   dateFormat = "dd MMM '''yy";
