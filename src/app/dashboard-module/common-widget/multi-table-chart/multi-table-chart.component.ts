@@ -11,6 +11,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 })
 export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   @Output() downloadable = new EventEmitter<any>();
+  @Output() searchable = new EventEmitter<any>();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() outputTabs = new EventEmitter<any>();
   @Input() cardData: any;
@@ -21,6 +22,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
   @Input() download: number;
   @Input() searchValue: string;
   @Input() tabIndex: number;
+  @Input() recheck: number;
   resultArrived = false;
   resultEmpty = false;
   tableValue: any;
@@ -235,6 +237,7 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
     this.resultArrived = true;
     this.resultEmpty = empty;
     this.downloadable.emit(this.datatableConfig.meta?.downloadFields && !empty);
+    this.searchable.emit(this.datatableConfig.meta?.searchFields && !empty);
     this.loadedEvent.emit(true);
     this.endTime = new Date().getTime();
     this.mixpanelWidgetEvent();

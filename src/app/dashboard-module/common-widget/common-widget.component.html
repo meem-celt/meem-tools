@@ -23,8 +23,8 @@
                     <span class="t-10 cg-color">{{ metric.name }}</span>
                 </div>
             </div>
-            <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType) && !resultEmpty" class="d-flex">
-                <span *ngIf="['Table', 'MultiTable'].includes(chartType)" class="d-inline-flex ml-3 mr-2" 
+            <div *ngIf="['Line', 'Bar', 'Combine', 'Table', 'MultiTable'].includes(chartType) && resultArrived && !resultEmpty" class="d-flex">
+                <span *ngIf="['Table', 'MultiTable'].includes(chartType) && searchable" class="d-inline-flex ml-3 mr-2" 
                     (clickOutside)="searchInput = (searchValue.length !== 0)">
                     <span class="icon2-search ic-16 pl-0 cursor" (click)="searchInput = !searchInput"
                         [ngClass]="searchInput ? 'w-color' : 'l-color'"></span>
@@ -82,7 +82,7 @@
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" 
-            [recheck]="recheck"></dashboard-table-chart>
+            [recheck]="recheck" (searchable)="emitFunction('searchable', $event)"></dashboard-table-chart>
         <dashboard-progress-chart *ngSwitchCase="chartType == 'Progress'" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
@@ -90,8 +90,8 @@
         <dashboard-multi-table-chart *ngSwitchCase="chartType == 'MultiTable'" [cardData]="cardData"  [expanded]="expanded"
             (loadedEvent)="emitFunction('initialLoad', $event); emitFunction('resultArrived', $event)" [download]="download"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" [params]="params"
-            (outputTabs)="tabIndex = 0; tabs = $event" [tabIndex]="tabIndex" 
-            (downloadable)="emitFunction('downloadable', $event)"></dashboard-multi-table-chart>
+            (outputTabs)="tabIndex = 0; tabs = $event" [tabIndex]="tabIndex" (searchable)="emitFunction('searchable', $event)"
+            (downloadable)="emitFunction('downloadable', $event)" [recheck]="recheck"></dashboard-multi-table-chart>
         <dashboard-custom-chart *ngSwitchCase="chartType == 'Custom'" [cardData]="cardData" 
             (expandEmit)="expand()"></dashboard-custom-chart>
     </div>

@@ -32,7 +32,7 @@ export class DashboardComponent implements OnInit {
   globalFilterSubscription: Subscription;
   globalFilter: any;
   globalFilterChanged = 0;
-  recheck = 1;
+  recheck = 0;
 
   constructor(private route: ActivatedRoute,
     private breadcrumbService: BreadcrumbService,

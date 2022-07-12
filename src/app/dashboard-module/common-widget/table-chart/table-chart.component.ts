@@ -19,6 +19,7 @@ import { StringDecoder } from 'string_decoder';
   styleUrls: ['./table-chart.component.scss']
 })
 export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
+  @Output() searchable = new EventEmitter<any>();
   @Output() downloadable = new EventEmitter<any>();
   @Output() loadedEvent = new EventEmitter<any>();
   @Output() resultsArrivedEvent = new EventEmitter<any>();
@@ -103,6 +104,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         this.rowAction = this.datatableConfig?.rowAction;
         this.searchFields = this.datatableConfig?.meta?.searchFields;
         this.downloadable.emit(!!this.datatableConfig.meta?.downloadFields);
+        this.searchable.emit(!!this.datatableConfig.meta?.searchFields);
         this.getColumnsLength();
         this.cdr.detectChanges();
       });
