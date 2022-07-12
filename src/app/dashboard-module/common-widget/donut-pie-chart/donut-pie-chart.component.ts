@@ -42,28 +42,41 @@ export class DonutPieChartComponent implements OnInit, OnChanges, OnDestroy {
         test += '<div class="sub-text l-color text-uppercase">' + item.name + '</div></div></div>';
         return test;
       },
-      position: (point, params, dom, rect, size) => {
+      position: (point: any, params: any, dom: any, rect: any, size: any) => {
         let x = point[0];
         let y = point[1];
         let viewWidth = size.viewSize[0];
+        let viewHeight = size.viewSize[1];
         let boxWidth = size.contentSize[0];
         let boxHeight = size.contentSize[1];
         let posX = 0;
         let posY = 0;
         
-        if (this.cardData.card_type_name != 'A2V') {
-          posX = x + 15; 
-        } else {
-          if (x + 15 > viewWidth - boxWidth - 5) {
-            posX = viewWidth - boxWidth - 5; 
+        if (x >= viewWidth / 2) {
+          if (x - boxWidth - 15 > 15) {
+            posX = x - boxWidth - 15; 
           } else {
-            posX = x + 15;
+            posX = 15;
+          }
+        } else {
+          if (x + 15 > viewWidth - boxWidth - 15) {
+            posX = viewWidth - boxWidth - 15; 
+          } else {
+            posX = x + 15; 
           }
         }
-        if (y < boxHeight) {
-          posY = 5; 
+        if (y >= viewHeight / 2) {
+          if (y - boxHeight - 15 > 15) {
+            posY = y - boxHeight - 15; 
+          } else {
+            posY = 15;
+          }
         } else {
-          posY = y - boxHeight;
+          if (y + 15 > viewHeight - boxHeight - 15) {
+            posY = viewHeight - boxHeight - 15; 
+          } else {
+            posY = y + 15; 
+          }
         }
         return [posX, posY];
       },
