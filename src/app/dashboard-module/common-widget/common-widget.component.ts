@@ -50,6 +50,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   excludedFilters: string[] = [];
   chartSwitch: any[];
   downloadable = false;
+  searchable = false;
   tabs = [];
   tabIndex: number;
   calculatedMetrics = {};
@@ -121,6 +122,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
         this.setParams();
       }
       this.paramsChanged++;
+    }
+    if (changes.recheck?.currentValue && !this.initialLoad) {
+      this.resultArrived = false;
+      setTimeout(() => {
+        this.resultArrived = true;
+        this.cdr.detectChanges();
+      }, 250);
     }
   }
 

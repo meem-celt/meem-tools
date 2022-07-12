@@ -18,7 +18,8 @@
                 </div>
             </div>
             <dashboard-table-chart [cardData]="cardData" [multi]="true" [expanded]="expanded" [download]="download" 
-                [searchValue]="searchValue" [tableValue]="tableValue" [datatableConfig]="datatableConfig"></dashboard-table-chart>
+                [searchValue]="searchValue" [tableValue]="tableValue" [datatableConfig]="datatableConfig"
+                [recheck]="recheck"></dashboard-table-chart>
         </div>
         <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="h-100 justify-content-center align-items-center">
             <dashboard-loader *ngIf="!resultArrived"></dashboard-loader>

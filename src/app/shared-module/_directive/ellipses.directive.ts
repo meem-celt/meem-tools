@@ -23,7 +23,9 @@ export class EllipsesDirective implements AfterViewInit, OnChanges {
       }
     }
     if (changes?.recheck?.currentValue && !this.initialLoad) {
-      this.calculate();
+      setTimeout(() => {
+        this.calculate();
+      }, 300)
     }
   }
 
