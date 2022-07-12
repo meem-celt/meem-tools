@@ -35,6 +35,7 @@ import { CheckboxField } from '../checkbox/checkbox.field';
 import { PercentageCalculatorField } from '../percentage-calculator/percentage-calculator.field';
 import { DashboardDropdownField } from '../dashboard-dropdown/dashboard-dropdown-field';
 import { DashboardMultiSelectDropdownField } from '../dashboard-multi-select-dropdown/dashboard-multi-select-dropdown-field';
+import { YearPickerField } from '../year-picker/year-picker';
 import { YearRangePickerField } from '../year-range-picker/year-range-picker.field';
 import { FinancialYearPickerField } from '../financial-year-picker/financial-year-picker';
 import { MultiInputFieldsField } from '../multi-input-fields/multi-input-fields-field';
@@ -233,6 +234,9 @@ export class FieldControlService {
         break;
       case (InputFieldConfig.financialYearPicker):
         control = new FinancialYearPickerField(field);
+        break;
+      case (InputFieldConfig.yearPicker):
+        control = new YearPickerField(field);
         break;
       case (InputFieldConfig.multiInputFields):
         control = new MultiInputFieldsField(field);
