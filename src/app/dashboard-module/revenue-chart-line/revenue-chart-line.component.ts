@@ -31,7 +31,7 @@ export class RevenueChartLineComponent {
   resultArrived: boolean = false;
 
   @Output() public expandDashboardGraph = new EventEmitter<{}>();
-
+  
   /* Dropdown Metric Options */
   dropdownMetrics = [
     { label: 'Target', value: 'target' },
@@ -62,7 +62,7 @@ export class RevenueChartLineComponent {
   drilldownOpen = false;
   filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
-
+  allFilterId = [];
   selectedDimension = this.dimensionFilterOptions[0];
   selectedDrilldown = '';
 
@@ -439,17 +439,38 @@ export class RevenueChartLineComponent {
         }
       ]
     } else {
-      dimensionFilters.push(nullFilter);
-      this.defaultParams.report_parameters.dimension_filters = [
-        {
-          'filters': dimensionFilters,
-        }
-      ]
-    }
+      if (this.selectedDimension.value === 'sales_person') {
+          let filter = {
+            'field': this.selectedDimension.value,
+            'value': this.allFilterId,
+            'operator_string': 'in',
+            'include': true
+          }
+          dimensionFilters.push(filter);
+       
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+            'operator_string': 'or'
+          }
+        ]
+      } else {
 
+        dimensionFilters.push(nullFilter);
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+          }
+        ]
+      }
+    }
     this.changeDateRange();
   }
-
+  selectAll(arr) {
+    arr.forEach(element => {
+      this.allFilterId.push(element.salesPersonId);
+    });
+  };
   getData(passedParams, passedYear, totalLength) {
     this.startTime = new Date().getTime();
     this.apiService.getDashboardMetrics(passedParams).toPromise().then(result => {
