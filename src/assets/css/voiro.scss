@@ -191,6 +191,17 @@ accordion-group {
   }
 }
 
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active,
+input:autofill,
+input:autofill:hover, 
+input:autofill:focus, 
+input:autofill:active {
+    background: none;
+}
+
 .active-input-border {
   border: 1px solid $primary-blue !important;
 }
