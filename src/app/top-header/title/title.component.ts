@@ -46,6 +46,7 @@ export class TitleComponent implements AfterViewInit {
     });
 
     this.dataShare.getStickyHeaderTitle().subscribe(result => {
+      this.isActive = false;
       this.pageDetailsLoaded = false;
       this.result = result;
       if (result['data'] && result['data']['object_state']) {
