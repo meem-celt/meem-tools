@@ -50,50 +50,93 @@ export class NotificationService {
     return new Date(date.setDate(lastday));
   }
 
-  setPostDataForNotification(value, formData?) {
-    let data = { "value": {} };
+  async setWeeklyData(formData) {
+    let dayOfWeekMapping = {};
+    await this.service.getWeekDays().toPromise().then(async result => {
+      if (result) {
+        await result.forEach(el => {
+          dayOfWeekMapping[(el.name).toLowerCase()] = {
+            "day": el.name,
+            "is_active": formData['option'] === 'Week Days' && (el['name'].toLowerCase() !== 'saturday' && el.name.toLowerCase() !== 'sunday') ? false : true,
+            "startTime": formData?.startTime ? formData.startTime : "",
+            "endTime": formData?.endTime ? formData.endTime : ""
+          };
+        });
+      }
+    });
+    return dayOfWeekMapping;
+  }
+
+  setFormDataForDND(formData) {
+    let weekData;
+    if (formData?.['option']) {
+      switch (formData['option']) {
+        case ('Everyday'):
+        case ('Week Days'):
+          let getWeeklyData = async () => await this.setWeeklyData(formData);
+          weekData = getWeeklyData();
+          break;
+
+        case ('Custom'):
+          break;
+      }
+      return weekData;
+    }
+  }
+
+  async setPostDataForNotification(value, formData?) {
+    let data;
     switch (value) {
       case ("1 hour"):
-        data['value']['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 1) };
+        data = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 1) };
         break;
 
       case ("2 hours"):
-        data['value']['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 2) };
+        data = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 2) };
         break;
 
       case ("Weekend"):
-        data['value']['value'] = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
+        data = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
         break
 
       case ("Untill Tomorrow"):
-        data['value']['value'] = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
+        data = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
         break;
 
       case ('Custom'):
+        if (formData?.date) {
+          const hr = Number(formData.time.slice(0, formData.time.indexOf(':')));
+          const min = Number(formData.time.slice(formData.time.indexOf(':') + 1, formData.time.indexOf(' ')));
+          if (!isNaN(hr) && !isNaN(min)) {
+            data = { "startTime": new Date().toISOString(), 'endTime': new Date(new Date(formData.date).setHours(formData.time.includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && formData.time.includes('AM') ? 0 : hr, min, 0)).toISOString() };
+          }
+        }
+        break;
+
       case ('Manage DND'):
-        data['value']['value'] = formData ? {... formData} : {};
-          break;  
-      
+        data = this.setFormDataForDND(formData);
+        break;
+
       default:
         break;
-    }
-    if(value !== 'Manage DND') {
-      data["value"]["option"] = value;
-     // data['value']['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
     }
     return data
   }
 
   async setPostData(data, isDropDownActionDone?, formData?) {
-    let postData = {};
     if (data?.notificationType) {
-      postData = this.setPostDataForNotification(data.value ? data.value : data.name ? data.name : '', formData);
-      await this.service.setPauseOrDNDNotification(data.notificationType, postData).toPromise().then(res => {
-        if (data?.['succesMessage']) {
-          this.utilsService.setToasterHTML('warning', data['succesMessage'], 'Dismiss');
-        }
-        isDropDownActionDone = true;
-        return isDropDownActionDone;
+      let getPostData = this.setPostDataForNotification(data.value ? data.value : data.name ? data.name : '', formData);
+      await getPostData.then(async res => {
+        let finalPostData = { "value": { value: res ? res : {} } };
+        finalPostData["value"]["option"] = formData?.['option'] ? formData['option'] : data.name;
+        // data['value']['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        await this.service.setPauseOrDNDNotification(data.notificationType, finalPostData).toPromise().then(res => {
+          if (data?.['succesMessage']) {
+            this.utilsService.setToasterHTML('warning', data['succesMessage'], 'Dismiss');
+          }
+          isDropDownActionDone = true;
+          return isDropDownActionDone;
+        });
       });
     }
     return isDropDownActionDone;
@@ -104,7 +147,7 @@ export class NotificationService {
     if (data) {
       switch (data.type) {
         case ("setDataByAPIServie"):
-          let isApiExecuted = async () => this.setPostData(data, isDropDownActionDone);
+          let isApiExecuted = async () => await this.setPostData(data, isDropDownActionDone);
           isDropDownActionDone = isApiExecuted();
           break;
 
@@ -112,7 +155,7 @@ export class NotificationService {
           if (data.formData) {
             this.utilsService.showDialogBox(data.formData).subscribe(formData => {
               if (formData) {
-                let isApiExecuted = async () => this.setPostData(data, isDropDownActionDone, formData);
+                let isApiExecuted = async () => await this.setPostData(data, isDropDownActionDone, formData);
                 isDropDownActionDone = isApiExecuted();
               }
             });
