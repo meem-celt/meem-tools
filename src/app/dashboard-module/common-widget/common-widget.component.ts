@@ -15,6 +15,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   @Input() cardData: any;
   @Input() globalFilter: any;
   @Input() globalFilterChanged: number;
+  @Input() recheck: number;
   expanded = false;
   initialLoad = false;
   resultArrived = false;

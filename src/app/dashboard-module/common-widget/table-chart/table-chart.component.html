@@ -13,7 +13,7 @@
             <ng-container *ngFor="let column of columns">
                 <div *ngIf="column.orderingNumber < (expanded ? datatableConfig.maxColumnsShowable : datatableConfig.minColumnsShowable)"
                     [style.width.%]="100 / columnsLength">
-                    <dashboard-chart-cell [row]="row" [config]="column"></dashboard-chart-cell>
+                    <dashboard-chart-cell [row]="row" [config]="column" [recheck]="recheck"></dashboard-chart-cell>
                 </div>
             </ng-container>
         </div>
