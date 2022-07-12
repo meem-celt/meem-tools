@@ -1,0 +1,162 @@
+<header class="h-100">
+  <div>
+    <div class="site-logo-wrapper col">
+      <img *ngIf="logo" class="client-logo" [src]="logo" alt="Organization Logo" />
+      <img *ngIf="!logo" src="./assets/images/voiro_logo.svg" alt="Voiro logo" />
+    </div>
+    <nav class="main_nav">
+      <div class="top-nav">
+        <ul class="main-navigation pinned-links">
+          <ng-container *ngIf="dashboardConfig && dashboardConfig.length > 0">
+            <li *appPageComponentAction="'dashboard'" class="dropdown" dropdown container="body" [isAnimated]="false"
+              #dropdownDashboard="bs-dropdown">
+              <a dropdownToggle [tooltip]="dropdownDashboard.isOpen ? '' : 'Dashboard'" placement="right"
+                triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false"
+                [ngClass]="router.url.includes('/dashboard') ? 'active' : ''">
+                <span class="icon2-dashboard cg-color"></span>
+              </a>
+              <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
+                <div class="sbh-14 d-color p-3">Dashboards</div>
+                <div>
+                  <span *ngFor="let config of dashboardConfig">
+                    <li class="dropdown-item t-12" role="menuitem" (click)="openDashboard(config.id)">
+                      {{ config.display_name }}
+                    </li>
+                  </span>
+                </div>
+              </ul>
+            </li>
+          </ng-container>
+          <li *appPageComponentAction="'leadList'">
+            <a tooltip="{{ 'Lead' | clientNameConvention | async }} List" container="body" placement="right"
+              triggers="hover" containerClass="text-nowrap" routerLink='/core' routerLinkActive="active">
+              <span class="icon2-leads cg-color"></span>
+            </a>
+          </li>
+          <li *appPageComponentAction="'channels'">
+            <a tooltip="Channels" container="body" placement="right" triggers="hover" routerLink='/channels'
+              routerLinkActive="active">
+              <span class="icon2-channels cg-color"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+      <hr>
+      <div class="bottom-nav h-100" #scrollElement (mouseenter)="isScrollAbled()" (mouseleave)="isScrollabled=false"
+        [ngClass]="isScrollabled ? 'scroller': ''">
+        <ul class="main-navigation pb-2">
+          <li *appPageComponentAction="'createNew'" class="dropdown" dropdown container="body" [isAnimated]="false"
+            #dropdownNew="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownNew.isOpen ? '' : 'Create New'" placement="right"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              <span class="icon2-add cg-color"></span>
+            </a>
+            <ul *dropdownMenu class="dropdown-menu menu-right top create-new-menu" style="cursor: default">
+              <div class="sbh-14 d-color p-3">Create New</div>
+              <div *ngIf="createConfig && createConfig.length > 0">
+                <span *ngFor="let config of createConfig">
+                  <li *appPageComponentAction="config.key" class="dropdown-item t-12" role="menuitem"
+                    (click)="openCreateWizard(config)">{{ config.name.replace('Create ', '') | clientNameConvention |
+                    async }}</li>
+                </span>
+              </div>
+            </ul>
+          </li>
+          <li *appPageComponentAction="'globalSearch'">
+            <a tooltip="Search" container="body" [adaptivePosition]="false" delay="500" placement="right"
+              triggers="hover" (click)="openSearch()">
+              <span class="icon2-search cg-color"></span>
+            </a>
+          </li>
+          <li *appPageComponentAction="'mentionAndMore'">
+            <a tooltip="Mentions & More" containerClass="text-nowrap" placement="right" container="body"
+              triggers="hover" [adaptivePosition]="false" delay="500">
+              <span class="badge-round p-0"></span>
+              <span class="icon2-mention cg-color "></span>
+            </a>
+          </li>
+          <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownTools="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownTools.isOpen ? '' : 'Tools'" placement="right"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500"
+              [ngClass]="toolsActive ? 'active' : ''">
+              <span class="icon2-tool cg-color"></span>
+            </a>
+            <ul *dropdownMenu class="dropdown-menu menu-right bottom">
+              <div class="sbh-14 d-color p-3">Tools</div>
+              <div style="overflow-y: scroll;">
+                <ng-container *ngFor="let tool of toolConfig">
+                  <li role="menuitem" *appPageComponentAction="tool.key">
+                    <a class="dropdown-item" href="#" [routerLink]="tool.redirectionURL" routerLinkActive="active">
+                      {{tool.name}}
+                    </a>
+                  </li>
+                </ng-container>
+                <!-- Redirect URLs from Phoenix to Old UI -->
+                <div *ngIf="redirectURLConfig && redirectURLConfig.length > 0">
+                  <li role="menuitem" *ngFor="let config of redirectURLConfig">
+                    <a class="dropdown-item" (click)="openRedirectURL(config.redirectionURL)">{{config.name}}</a>
+                  </li>
+                </div>
+              </div>
+            </ul>
+          </li>
+        </ul>
+
+        <ul class="main-navigation pt-1">
+          <li *appPageComponentAction="'pinBoard'">
+            <a tooltip="Pinboard" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
+              [adaptivePosition]="false" delay="500">
+              <span class="icon2-pinboard cg-color"></span>
+            </a>
+          </li>
+          <li *appPageComponentAction="'settings'">
+            <a tooltip="Settings" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
+              [adaptivePosition]="false" delay="500" routerLink='/settings' routerLinkActive="active">
+              <span class="icon2-settings cg-color"></span>
+            </a>
+          </li>
+          <li *appPageComponentAction="'training'">
+            <a tooltip="Training" containerClass="text-nowrap" placement="right" container="body" triggers="hover"
+              [adaptivePosition]="false" delay="500" routerLink='/training' routerLinkActive="active">
+              <span class="icon2-support cg-color"></span>
+            </a>
+          </li>
+          <li *appPageComponentAction="'switchToOldUI'">
+            <a id="switch" tooltip="Switch to old UI" containerClass="text-nowrap" placement="right" container="body"
+              triggers="hover" [adaptivePosition]="false" delay="500" (click)="switchToOldUI()">
+              <span class="icon3-switch cg-color"></span>
+            </a>
+          </li>
+          <li class="dropdown" dropdown container="body" [isAnimated]="false" #dropdownProfile="bs-dropdown">
+            <a dropdownToggle [tooltip]="dropdownProfile.isOpen ? '' : 'Profile'" placement="right"
+              triggers="mouseenter:mouseleave mouseenter:click" container="body" [adaptivePosition]="false" delay="500">
+              <img src="./assets/images/avatar.svg" alt="avatar">
+            </a>
+            <ul *dropdownMenu class="dropdown-menu menu-container-right rounded overflow-hidden">
+              <div class="profile-dropdown p-4">
+                <span class="profile-img rounded-circle">
+                  <img *ngIf="displayPicture" class="rounded-circle" [src]="displayPicture" alt="Display Picture"
+                    width="70px" />
+                  <span class="default-img rounded-circle text-uppercase text-center" *ngIf="!displayPicture"
+                    [style.background-color]="ovalBgColor">{{ name | slice: 0:1 }}</span>
+                  <span (click)="openChangeModal()" class="icon2-edit ic-10 pencil-icon"></span>
+                </span>
+                <span class="username ">{{ name }}</span>
+                <!-- <span class="identifier">OPS Manager</span> -->
+              </div>
+              <div class="logout-container">
+                <button class="btn logout-btn" (click)="logout()">Logout</button>
+                <!-- <button type="button" class="btn reset-btn">Reset password</button> -->
+              </div>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  </div>
+  <div class="top-shadow">
+    <div class="divider "></div>
+    <img src="./assets/images/voiro_logo_bottom.png" alt="voiro logo" width="40px" />
+  </div>
+</header>
+<app-change-profile-modal #changeProfileModal (imageChanged)="getUserDetails()"></app-change-profile-modal>

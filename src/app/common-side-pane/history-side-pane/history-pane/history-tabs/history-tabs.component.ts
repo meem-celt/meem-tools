@@ -1,30 +1,28 @@
 import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, SimpleChanges } from '@angular/core';
 import { Router } from '@angular/router';
-import { AppConfig } from 'src/app/app.config';
-import { Utility } from 'src/app/_helper/utils';
+import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { HistoryUtilsService } from '../../history-service/history-utils/history-utils.service';
 
 @Component({
   selector: 'app-history-tabs',
-  templateUrl: './history-tabs.component.html',
-  styleUrls: ['./history-tabs.component.scss']
+  templateUrl: './history-tabs.component.html'
 })
-export class HistoryTabsComponent {
+export class HistoryTabsComponent implements OnInit{
   @Input() isGlobal: boolean;
-  @Input() public currentBreadCrumb: any;
+  @Input() currentBreadCrumb: any;
   @Input() buttonConfig: any;
   @Input() flag: boolean;
-  @Input() public activeUrl: string;
-  @Input() public urlId: string;
+  @Input() activeUrl: string;
+  @Input() urlId: string;
   @Input() expandSidePane: boolean; 
   @Input() globalSearchTerm:string;
   @Output() detailData = new EventEmitter<{}>();
   @Output() pop = new EventEmitter<{}>();
-  @Output() public enableSearch = new EventEmitter<{}>();
-  @Output() public globalSearch = new EventEmitter<{}>();
-  @Output() public switchToDebulgLogEvent = new EventEmitter<{}>();
+  @Output() enableSearch = new EventEmitter<{}>();
+  @Output() globalSearch = new EventEmitter<{}>();
+  @Output() switchToDebulgLogEvent = new EventEmitter<{}>();
   @Input() breadCrumbTitle:string;
   associationTab: string;
   selectedTab: any;
@@ -48,18 +46,31 @@ export class HistoryTabsComponent {
   globalName: string;
   breadCrumb = [];
   stickyHeaderTitle:Boolean = false;
+  historyPaneDetailSubscription: Subscription;
+  fromDatatable: boolean = false;
+
   constructor(private router: Router, private dataShare: DataShareService,
     private historyUtils: HistoryUtilsService, private cdr: ChangeDetectorRef,
     private service: ApiService) { 
       this.dataShare.getStickyHeaderTitle().subscribe(result => {
         if (result && result['data'] && result['data']['name'] && result['data']['id']) {
           let titleData = result['data'];
-          if(titleData && this.router && this.router.url && !this.stickyHeaderTitle && this.isGlobal !== undefined) {
+          if(titleData && this.router && this.router.url && !this.stickyHeaderTitle && this.isGlobal !== undefined && !this.fromDatatable) {
             this.getHistoryTabInfoBasedOnRoute(this.router.url);
           }
         }
       });
     }
+
+  ngOnInit(){
+    this.historyPaneDetailSubscription = this.dataShare.getHistoryPaneDetails().subscribe(event => {
+      if(event['fromDatatable']) {
+        this.fromDatatable = event['fromDatatable'];
+        delete event['fromDatatable'];
+        this.showDetailData(event);
+      }
+    });
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.isGlobal) {
@@ -210,7 +221,10 @@ export class HistoryTabsComponent {
     }
   }
 
-   getHistoryTabInfoBasedOnRoute(route) {
+  getHistoryTabInfoBasedOnRoute(route) {
+    if(this.fromDatatable) {
+      return;
+    }
     let titleData = this.historyUtils.getTitledataFromStickyHeader();
     if (titleData && Object.keys(titleData).length > 0) {
       this.stickyHeaderTitle = true;
@@ -234,7 +248,7 @@ export class HistoryTabsComponent {
           break;
         case (route.includes('campaignDetail')):
           if (titleData) {
-            if (!this.fromHistoryGlobal) {
+            if (!this.fromHistoryGlobal && titleData && titleData['lead']) {
               this.breadCrumb.push({ id: titleData['lead']['id'], name: titleData['lead']['name'], type: this.getRouteTypes('leadDetail'), data: titleData['lead'] });
               this.breadCrumbTitle == 'Comments' ? this.breadCrumb[this.breadCrumb.length - 1]['url'] = 'core/lead/' : '';
             }
@@ -306,5 +320,9 @@ export class HistoryTabsComponent {
     this.isShowDetailData = true;
     this.getTabData(event.tab);
     this.isGlobal = false;
+  }
+
+  ngOnDestroy() {
+    this.historyPaneDetailSubscription.unsubscribe();
   }
 }

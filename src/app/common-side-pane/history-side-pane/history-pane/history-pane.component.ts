@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ChangeDetectorRef, AfterViewInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -10,7 +10,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
   selector: 'app-history-pane',
   templateUrl: './history-pane.component.html',
 })
-export class HistoryPaneComponent implements OnInit {
+export class HistoryPaneComponent implements AfterViewInit {
   @Output() public closePane = new EventEmitter<boolean>();
   @Input() expandSidePane: boolean;
   search: Subject<any> = new Subject();
@@ -22,8 +22,7 @@ export class HistoryPaneComponent implements OnInit {
   buttonConfigs: any;
   activeUrl: string;
   urlId: string;
-  globalName:string;
-  //search
+  globalName: string;
   dataTableSearch = false;
   searchUrl: string;
   darkBackground = false;
@@ -31,23 +30,20 @@ export class HistoryPaneComponent implements OnInit {
   searchValue: string = '';
   searchFields: string = '';
   searchInput = false;
-  globalSearchTerm:string='';
+  globalSearchTerm: string = '';
+
   constructor(private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
     private cdr: ChangeDetectorRef) {
-      [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
-      this.getPageConfig(); 
-      this.search.pipe(debounceTime(500)).subscribe(searchTextValue => {
-          this.globalSearchTerm = searchTextValue;
-      });
+    [this.activeUrl, this.urlId] = Utility.getIdAndUrl(this.router.url.split("?")[0]);
+    this.getPageConfig();
+    this.search.pipe(debounceTime(500)).subscribe(searchTextValue => {
+      this.globalSearchTerm = searchTextValue;
+    });
   }
 
-  ngOnInit(): void {
-  
-   }
-
-  ngAfterContentChecked() { 
+  ngAfterViewInit(): void {
     this.cdr.detectChanges();
   }
 
@@ -57,10 +53,10 @@ export class HistoryPaneComponent implements OnInit {
 
   onValueChanges(e: any) {
     this.search.next(e.target.value);
-  } 
+  }
 
-  enableGlobalSearch(event){
-    if(event.hasOwnProperty('enableSearch')){
+  enableGlobalSearch(event) {
+    if (event?.hasOwnProperty('enableSearch')) {
       this.searchShowable = event.enableSearch;
     }
   }
@@ -69,6 +65,7 @@ export class HistoryPaneComponent implements OnInit {
     if (event) {
       event['type'] = event['type'] === 'Order' ? 'campaign' : event['type'];
       this.detailsData = event;
+      this.dataShare.setHistoryPaneDetails(this.detailsData);
       this.isGlobal = false;
     }
     this.currentBreadCrumb = null;
@@ -80,20 +77,21 @@ export class HistoryPaneComponent implements OnInit {
     let currentData = this.detailsData.breadCrumb[this.detailsData.breadCrumb.length - 1];
     this.detailsData['id'] = currentData['id'];
     this.detailsData['name'] = currentData['name'];
-    this.detailsData['type'] = currentData['type'] ;
+    this.detailsData['type'] = currentData['type'];
     this.detailsData['data'] = currentData['data'];
+
     if (this.detailsData['isShowErrorLogData']) {
       delete this.detailsData['isShowErrorLogData'];
       this.detailsData['isShowDetailsData'] = true;
     }
-    if(!currentData['content_type_id'] && currentData.hasOwnProperty('url')){
+    if (currentData && !currentData['content_type_id'] && currentData.hasOwnProperty('url')) {
       let url = currentData['url'] + currentData['id'] + '/' + '?fields=id,content_type_id,content_type_name';
       this.service.getBaseURL(url).subscribe(result => {
         this.detailsData['content_type_id'] = result['content_type_id'];
         this.detailsData['content_type_name'] = result['content_type_name'];
         this.currentBreadCrumb = this.detailsData;
       });
-    }else{
+    } else {
       this.detailsData['content_type_id'] = currentData['content_type_id'];
       this.currentBreadCrumb = this.detailsData;
     }
@@ -101,7 +99,7 @@ export class HistoryPaneComponent implements OnInit {
 
   goBack() {
     let len = this.detailsData.breadCrumb.length;
-    this.setCurrentData(len-2);
+    this.setCurrentData(len - 2);
   }
 
   getPageConfig() {

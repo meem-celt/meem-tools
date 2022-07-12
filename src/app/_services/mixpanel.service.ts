@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import mixpanel from 'mixpanel-browser';
 import { differenceInDays } from 'date-fns';
-import { environment } from 'src/environments/environment';
-
+import { StartupService } from './startUp.service';
 @Injectable({
   providedIn: 'root'
 })
@@ -15,17 +14,23 @@ export class MixpanelService {
   tabName: string;
   tabExpand: boolean;
   dataTableFilter: string;
+  currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
+  mixpanelEnabled = false;
 
-  constructor() { }
+  constructor(private startUpService: StartupService) { }
 
   initializeMixPanel() {
-    mixpanel.init(environment.mixpanelToken);
+    const base_data = this.startUpService.startupData;
+    if (base_data && base_data.hasOwnProperty('mixpanel') && base_data['mixpanel']) {
+      this.mixpanelEnabled = true;
+      mixpanel.init(base_data['mixpanel']);
+    }
   }
 
   addSuperProperties() {
     this.userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     this.superProperties = {
-      UserId: this.userDetails['id'],
+      UserId: this.currentDomain ? this.currentDomain + '_' + this.userDetails['id'] : this.userDetails['id'],
       RegistrationDate: this.userDetails['date_joined'],
       Environment: window.location['hostname'],
       UserName: this.userDetails['username'],
@@ -107,12 +112,14 @@ export class MixpanelService {
     this.track('DataTableUpdated', obj);
   }
 
-  dataTableDownload(fileName: string, downloadSuccess: boolean) {
+  dataTableActions(action: string, success?: boolean) {
     let obj = {
-      'FileName': fileName,
-      'DownloadSuccess': downloadSuccess
+      'PageName': this.currentPage,
+      'DataTableName': this.tabName,
+      'ActionName': action,
+      'Success': success
     };
-    this.track('DataTableDownload', obj);
+    this.track('DataTableActions', obj);
   }
 
   /***************** DASHBOARD EVENT **************/
@@ -288,8 +295,19 @@ export class MixpanelService {
     this.track('SimulationEvent', obj);
   }
 
+  /***************** POPUP FORM EVENTS **************/
+  bulkFieldUpdate(entity: string, field: string) {
+    let obj = {
+      'entity': entity,
+      'field': field
+    };
+    this.track('BulkFieldUpdate', obj);
+  }
+
   /***************** MIXPANEL TRACK **************/
   track(name: string, obj: {}) {
-    mixpanel.track(name, { ...this.superProperties, ...obj });
+    if (this.mixpanelEnabled) {
+      mixpanel.track(name, { ...this.superProperties, ...obj });
+    }
   }
 }

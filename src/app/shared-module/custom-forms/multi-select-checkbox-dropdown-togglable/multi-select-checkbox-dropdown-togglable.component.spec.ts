@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { MultiSelectCheckboxDropdownTogglableComponent } from './multi-select-checkbox-dropdown-togglable.component';
 
@@ -6,7 +6,7 @@ describe('MultiSelectCheckboxDropdownTogglableComponent', () => {
   let component: MultiSelectCheckboxDropdownTogglableComponent;
   let fixture: ComponentFixture<MultiSelectCheckboxDropdownTogglableComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ MultiSelectCheckboxDropdownTogglableComponent ]
     })

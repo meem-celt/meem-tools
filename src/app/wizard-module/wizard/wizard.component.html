@@ -1,0 +1,98 @@
+<div class="wizard-modal bw-color">
+    <ng-container *ngIf="activeTab && loaded; else notLoaded">
+        <div class="header">
+            <div class="row m-0">
+                <div class="col-11 p-0 h-24">
+                    <span>{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }} {{ wizardTitle }}</span>
+                    <span class="t-12 fw-100 mx-2 mt-0 p-2 font-italic note rounded ts6" *ngIf="errorMessage">
+                        {{ errorMessage }} <span *ngIf="dynamicError">{{ wizardTitle }}</span>
+                    </span>
+                </div>
+                <div class="col-1 p-0">
+                    <button type="button" class="close ml-auto" (click)="closeModal()">
+                        <span class="icon2-cross cove-gray-color ic-12"></span>
+                    </button>
+                </div>
+            </div>
+            <div *ngIf="caption" class="row m-0 mt-1">
+                <span class="{{ captionIcon }} ic-5 cg-color"></span>
+                <span class="sbh-12 cg-color ml-1">{{ caption }}</span>
+            </div>
+            <wizard-tabs [wizardTabs]="wizardTabs" [activeTabIndex]="activeTabIndex" [validations]="validations"
+                (changeTab)="handleTabChanged($event)"></wizard-tabs>
+        </div>
+        <div class="modal-body">
+            <div class="row h-100 m-0">
+                <div [ngClass]="showSummary ? 'col-9 p-0 pr-2' : 'col-12 p-0'" class="h-100">
+                    <div *ngIf="activeTab" class="rounded bw-color h-100 d-flex flex-column wizard-form-pane">
+                        <div class="header sbh-14 d-color row m-0">
+                            {{ activeTab?.displayName ? activeTab.displayName : activeTab?.name }}
+                        </div>
+                        <div [ngSwitch]="activeTab.controlType" class="overflow-x-hidden" [style.height]="'calc(100% - 112px)'" 
+                            [ngClass]="{'overflow-y-hidden': activeTab.controlType == 'targetingComponent'}">
+                            <wizard-basic-details *ngSwitchCase="'basicDetailsComponent'" [id]="id" [summary]="showSummary"
+                                [formName]="getFormGroup" [duplicateData]="duplicateData" [submit]="submit"
+                                [sessionStorageUpdate]="sessionStorageUpdate" [loaderPosition]="loaderPosition" 
+                                (isFormValid)="setValidation($event)" (valueUpdated)="changeTab()" [reset]="reset"
+                                (outputFormListener)="listenForChange($event); listenForDeliveryDetailsChange($event)"
+                                [submitWithoutErrorField]="submitWithoutErrorField"></wizard-basic-details>
+                            <wizard-rate-details *ngSwitchCase="'rateDetailsComponent'" (isFormValid)="setValidation($event)"
+                                [duplicateData]="duplicateData" [submit]="submit" [formName]="activeTab.formGroup" [id]="id"
+                                [loaderPosition]="loaderPosition" (valueUpdated)="changeTab()"
+                                [submitWithoutErrorField]="submitWithoutErrorField"></wizard-rate-details>
+                            <wizard-targeting *ngSwitchCase="'targetingComponent'" (isFormValid)="setValidation($event)" 
+                                [submit]="submit" [isDuplicateData]="duplicateData" [loaderPosition]="loaderPosition" 
+                                [id]="id" [tabMeta]="activeTab.meta" (valueUpdated)="changeTab()"
+                                [targetingType]="targetingType" [submitWithoutErrorField]="submitWithoutErrorField"></wizard-targeting>
+                        </div>
+                        <div class="footer row m-0">
+                            <button *ngIf="activeTabIndex != 0" (click)="handleTabChanged(activeTabIndex - 1)" class="btn wizard-btn prev-btn">
+                                <span class="mr-1 icon2-chevron-left ic-10"></span>
+                                Previous
+                            </button>
+                            <div class="ml-auto d-flex">
+                                <button *ngIf="activeTabIndex != (wizardTabs.length - 1)" (click)="handleTabChanged(activeTabIndex + 1)" class="btn wizard-btn">
+                                    Next
+                                    <span class="ml-1 icon2-chevron-right ic-10"></span>
+                                </button>
+                                <button *ngIf="!showSummary" [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true;handleTabChanged(wizardTabs.length)" class="btn wizard-btn ml-3">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }} {{ wizardTitle }}</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div *ngIf="showSummary" class="col-3 p-0 pl-2 h-100">
+                    <div class="rounded h-100 wizard-summary-pane d-flex flex-column">
+                        <div class="header sbh-14 w-color m-0">
+                            Summary
+                        </div>
+                        <div class="overflow-y-auto" [style.height]="'calc(100% - 112px)'">
+                            <div class="mx-4 mb-2">
+                                <div class="row m-0 pt-3">
+                                    <div class="col p-0 d-flex">
+                                        <span class="ic-20 cg-color mr-1" [ngClass]="summaryIcon"></span>
+                                        <span class="t-14 w-color">{{ header }}</span>
+                                    </div>
+                                </div>
+                                <app-meta-data-grid *ngIf="component" [data]="metaData" [metaDataConfig]="metaDataConfig" [componentName]="component"></app-meta-data-grid>
+                            </div>
+                            <ng-container *ngIf="showTargeting">
+                                <app-pane-tabs [tabs]="['Targeting']" [count]="[targetingCount]" [darkMode]="true" [small]="true"></app-pane-tabs>
+                                <div class="ml-2 mr-3">
+                                    <app-targeting-summary *ngIf="preset" [darkMode]="true" [summaryData]="targetingData" 
+                                        [preset]="preset" (targetingCount)="targetingCount = $event"></app-targeting-summary>
+                                </div>
+                            </ng-container>
+                        </div>
+                        <div class="footer d-flex text-nowrap w-100 flex-row-reverse justify-content-between">
+                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; handleTabChanged(wizardTabs.length)" class="btn btn-primary">{{ duplicateData ? 'Duplicate' : (id ? 'Edit' : 'Create') }}</button>
+                            <button [disabled]="isConfigDisabled || disableButton" (click)="disableButton=true; createAnother = true; handleTabChanged(wizardTabs.length)" class="btn link-btn pl-0">Save & Create Another</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+    <ng-template #notLoaded>
+        <app-skelton-loader mClass="vh-100" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+    </ng-template>
+</div>

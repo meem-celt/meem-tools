@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
 import { FormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
@@ -19,8 +19,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 @Component({
   selector: 'app-programmatic-bar-chart',
   templateUrl: './programmatic-bar-chart.component.html',
-  styleUrls: ['./programmatic-bar-chart.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush
+  styleUrls: ['./programmatic-bar-chart.component.scss']
 })
 export class ProgrammaticBarChartComponent {
   type: ChartType = 'Bar';

@@ -1,0 +1,39 @@
+<div class="creatives-modal bw-color" [ngClass]="isDatatable ? 'datatable-height' : 'modal-shadow modal-height'">
+    <ng-container *ngIf="modalLoaded; else notLoaded">
+        <ng-container *ngIf="!isDatatable || files.length > 0; else empty">
+            <div *ngIf="!isDatatable" class="header">
+                <h4 class="sbh-14 d-color pull-left mb-0">Creatives</h4>
+                <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                    <span class="icon2-cross fs-16 sg-color ic-12"></span>
+                </button>
+            </div>
+            <app-pane-tabs *ngIf="tabs.length > 1" [tabs]="tabs" (changeTab)="submitEmitter('changeTab', tabs[$event])"
+                [count]="[count(tabs[0]), count(tabs[1])]"></app-pane-tabs>
+            <div *ngIf="loaded" [ngClass]="!isDatatable ? (tabs.length > 1 ? 'has-header-2' : 'has-header') : 'h-100'" class="row m-0">
+                <div class="col-3 h-100 p-0">
+                    <creatives-list [files]="filteredFiles" [activeFileIndex]="activeFileIndex" [edit]="!!id" [name]="name"
+                        (fileIndexChanged)="submitEmitter('handleFileIndexChanged', $event)" (deleteEvent)="delete($event)"
+                        [importFileFormats]="importFileFormats"></creatives-list>
+                    <creatives-links [hide]="selectedTab == 'Creatives repository' || id" [isDatatable]="isDatatable" 
+                        [creativeFileFormats]="creativeFileFormats" [maxUploadSize]="maxUploadSize" 
+                        [name]="name" [adserver]="adserver" [environmentType]="environmentType"
+                        (createNewBlock)="submitEmitter('handleCreativeAdd', $event)"></creatives-links>
+                </div>
+                <div class="col-9 h-100 p-0">
+                    <creatives-wizard-tab [tabConfig]="tabConfig" [files]="filteredFiles" [creativeTypes]="creativeTypes"
+                        [activeFileIndex]="activeFileIndex" [maxUploadSize]="maxUploadSize" [isDatatable]="isDatatable"
+                        [creativeFileFormats]="creativeFileFormats" [submit]="submit" (setData)="setData($event)"
+                        (submitEmitter)="submitEmitter()" [submitWithoutErrorField]="submitWithoutErrorField"></creatives-wizard-tab>
+                    <creatives-footer [isEdit]="!!id" [isDatatable]="isDatatable" [disabled]="saveDisabled" (close)="closeModal()"
+                        (submit)="submitEmitter('handleFormSubmit')"></creatives-footer>
+                </div>
+            </div>
+        </ng-container>
+    </ng-container>
+    <ng-template #notLoaded>
+        <app-skelton-loader mClass="h-100" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+    </ng-template>
+    <ng-template #empty>
+        <creatives-empty-state [adserver]="adserver"></creatives-empty-state>
+    </ng-template>
+</div>

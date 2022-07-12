@@ -26,8 +26,8 @@
                             <span class="icon2-report ic-20 cg-color"><span [ngClass]="reportRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>
-                    <li>
-                        <app-create-button></app-create-button>
+                    <li *ngIf="permission=='edit' || permission=='admin'">
+                        <app-create-button [permission]="permission"></app-create-button>
                     </li>
                 </ul>
             </div>
@@ -35,6 +35,3 @@
         <app-title [sticky]="sticky"></app-title>
     </div>
 </section>
-<div class="side-pane" [ngClass]="reportPane ? 'side-pane-open' : 'side-pane-close'">
-    <app-reports-download (closePane)="reportPane=$event;isNotificationRead();" *ngIf="reportPane"></app-reports-download>
-</div>

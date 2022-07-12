@@ -1,0 +1,26 @@
+<app-skelton-loader *ngIf="!loaded && header && !darkMode" height="440" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+<app-skelton-loader *ngIf="!loaded && header && darkMode" height="440" backgroundColor="#2E3146" backgroundAnimationColor='#22263C'></app-skelton-loader>
+<div *ngIf="loaded" [ngClass]="{ 'modalSummary': isModal, 'w-100': !isModal, 'btr-color': darkMode && !isModal, 'h-100 bw-color': !darkMode }"
+  class="w-100 rounded" @bottom-half >
+  <div *ngIf="header" class="py-3 px-2 d-flex justify-content-between header-border" [ngClass]="darkMode ? 'border-g-color' : 'border-sl-color'">
+    <span class="ml-2 t-14" [ngClass]="darkMode ? 'w-color' : 'd-color'">{{ header }}</span>
+    <span *ngIf="isModal" class="mr-2 icon2-cross cove-gray-color ic-12 align-self-center cursor" (click)="closeSummary()"></span>
+  </div>
+  <div *ngIf="table && table.length === 0" class="text-center my-4 blue-haze-color">
+    No Targeting Selected
+  </div>
+  <div *ngIf="table && table.length > 0" style="height: calc(100% - 50px)" 
+    class="loadingAnim ml-3 overflow-y-auto overflow-x-hidden">
+    <accordion *ngFor="let element of table; let i = index;">
+      <accordion-group [isOpen]="isOpenStates[i]" (isOpenChange)="toggleChevron($event, i)">
+        <button class="btn w-100 px-0 mx-0 mb-1 d-flex justify-content-between align-items-center" accordion-heading type="button">
+          <div [ngClass]="darkMode ? 'w-color' : 'd-color'" class="float-left sbh-12 pl-0 text-captilize">{{ element.displayName }}</div>
+          <span class="float-right pull-right" [ngClass]="darkMode ? 'mr-2' : 'mr-4'">
+            <span class="cg-color ic-16" [ngClass]="isOpenStates[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
+          </span>
+        </button>
+        <span [innerHTML]="element.table"></span>
+      </accordion-group>
+    </accordion>
+  </div>
+</div>

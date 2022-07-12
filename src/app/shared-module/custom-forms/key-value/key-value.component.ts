@@ -13,6 +13,7 @@ export class KeyValueComponent implements OnInit {
   @Input() arrayGroup: FormGroup;
   @Input() formArrayName: string;
   @Input() formFields: any;
+  @Input() mini: boolean;
   @Output() keyValues = new EventEmitter();
   array: FormArray;
   formArray: FormArray;

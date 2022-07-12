@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  host: 'https://phoenix-qa-new.voiro.com/',
+  host: 'https://phoenix-qa.voiro.com/',
   test_user: {
     'grant_type': 'password',
     'client_id': 'voiro'
@@ -19,6 +19,7 @@ export const environment = {
     appId: "1:766538474685:web:63d57326c7564ae49ec3d4",
     measurementId: "G-EFZZ9WH4GQ"
   },
+  cache: false,
   mixpanelToken: '575d7cb26081c6808df78d9872988b50'
 };
 
@@ -29,4 +30,4 @@ export const environment = {
  * This import should be commented out in production mode because it will have a negative impact
  * on performance if an error is thrown.
  */
-// import 'zone.js/dist/zone-error';  // Included with Angular CLI.
+// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.

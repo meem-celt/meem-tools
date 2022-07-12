@@ -6,7 +6,11 @@
                 <div class="d-flex align-items-center text-nowrap pb-3 loadingAnim" *ngIf="data && loaded">
                     <div class="t-14 ship-clove-color" *ngIf="data.lead && data.lead.advertiser"> {{ data.lead.advertiser.name }}
                     </div>
-                    <div class="t-14 ship-clove-color pl-1" *ngIf="data.lead && data.lead.brand"> -{{ data.lead.brand.name }}
+                    <div class="t-14 ship-clove-color pl-1" *ngIf="data.lead && data.lead.brand"> - {{ data.lead.brand.name }}
+                    </div>
+                    <div class="t-14 ship-clove-color" *ngIf="!data.lead && data.deal && data.deal.advertiser"> {{ data.deal.advertiser.name }}
+                    </div>
+                    <div class="t-14 ship-clove-color pl-1" *ngIf="!data.lead && data.deal && data.deal.brand"> - {{ data.deal.brand.name }}
                     </div>
                     <div class="d-flex align-items-center" *ngIf="data.campaignOptions">
                         <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
@@ -36,15 +40,7 @@
     </div>
     <div class="bottom-half d-flex w-100 " id="tabs" appBottomHalf>
         <app-tabs [pageName]="page" class="pl-0 col-12" [displayData]="campaignTargetingData" 
-        (displayDataChange)="reloadPage($event)" [targetingType] = "targetingType"
+        [targetingType] = "targetingType"
         [adServer] = "adServer" *ngIf="isTargeting"></app-tabs>
     </div>
-</div>
-
-<div class="side-pane" [ngClass]="goalPaneToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-lead-goal-pane [id]="goalClickId" appPaneClose *ngIf="goalPaneToggle" ></app-lead-goal-pane>
-</div>
-
-<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [formName]="'editCampaign'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
 </div>

@@ -18,6 +18,8 @@ import { Utility } from 'src/app/_helper/utils';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { environment } from 'src/environments/environment';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-datatable',
@@ -32,9 +34,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
+  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
   @Output() public selectedRows = new EventEmitter<any>();
+  @Output() public enableSearch = new EventEmitter<Boolean>();
   @Input() public routerOutlet = '';
-  @Input() public dataTableId: number;
+  @Input() public dataTableId: string;
   @Input() public footerTitle: string = 'Total';
   @Input() public datatableFilterParams;
   @Input() public customConfig;
@@ -43,6 +47,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() externalData: any[];
   @Input() minHeight;
   @Input() darkBackground = true;
+  @Input() rowIndicator: boolean;
   @Input() currentTab;
   @Input() simulationData;
   @Input() tableUniqueId: string = '0';
@@ -93,11 +98,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   maxColumnsShowable: number = 0;
   hiddenFields: string;
   dataTableTitle: string;
-
+  dataTableDisplayName: string;
   searchShowable: boolean = false;
   downloadAble: boolean = false;
   filterAble: boolean = false;
   isMetrics: boolean = false;
+  useExternalDataForDownload: boolean = false;
+  customColumns = [];
+  customPageHeader: string = '';
   columnSelectionAble: boolean = false;
   uiElement: string;
   searchValue: string = '';
@@ -107,7 +115,15 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   rowAction: RowAction;
   userId: number;
   teamId: number;
+  dataTableConfig: any;
+  middleBtnClick: boolean = false;
+  ctrlBtnHeld: boolean = false;
 
+  //DT dropDownActions
+  dropDown: boolean = false;
+  dropDownOptions = [];
+  show: boolean= false;
+  selectedOption: any;
   // temp1: any;
   private subject: Subject<any> = new Subject();
   
@@ -119,7 +135,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   dataURL: any;
   isCreateFromDatatable: boolean = false;
   buttonConfig = [];
-  isConfigDisabled = false;
   activeUrl;
   reloadSubscription: Subscription;
   disableCreateEntity = false;
@@ -153,15 +168,17 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchValue = searchTextValue;
-      if(this.externalData || this.externalParams) {
+      if (this.externalData || this.externalParams) {
         this.searchText.emit(searchTextValue);
       }
-      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) || 
+      if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) ||
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
-          this.searchFilter(searchTextValue);
+        this.searchFilter(searchTextValue);
+        this.mixpanelService.dataTableActions('Search');
       }
-    }); 
+    });
     this.getButtonConfigForDatatable();
+    this.getDataTableDropDown();
     this.loadingIndicator = true;
     this.pageComponent();
     this.cdr.detectChanges();
@@ -244,6 +261,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
     if (changes.externalData && changes.externalData.currentValue) {
       this.externalData = changes.externalData.currentValue;
+      this.selected = [];
+      this.selectedOption = undefined;
       this.fetch(this.offset);
     }
 
@@ -261,12 +280,30 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     }
   }
 
+  dropDownOptionChange(option) {
+    this.selectedOption = (this.selectedOption && this.selectedOption == option.label) ? undefined : option.label;
+    if (this.selectedOption) {
+      let data = {rowData: this.selected,selectedOption:option.value};
+      this.dropDownActionEmitter.emit(data);
+    }
+  }
+
   @HostListener('window:resize', ['$event'])
   onResize(event) {
     if(this.table){
       this.table.recalculate();
       this.table.recalculateColumns();
     }
+  }
+
+  getDataTableDropDown() {
+    let fields = "id,name,display_name,value,label,orderingNumber";
+    this.service.getDropdownOptions(fields, 'dataTables__id=' + this.dataTableId).subscribe((result) => {
+      if (result.length > 0) {
+        this.dropDown = true;
+        this.dropDownOptions = result;
+      }
+    });
   }
 
   reloadDataTable(event) {
@@ -386,11 +423,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   getWidth() {
     let screenWidth = window.screen.availWidth;
+    let widthTotal = 0;
     this.columns.forEach(column => {
-      if (column.name == this.lastColumnName) {
-        column['min-width'] = column.width;
-        column.width = '';
-      }
       if (screenWidth >= 1920) {
         column.width = column.width;
       } else if (screenWidth > 1440 && screenWidth < 1920) {
@@ -409,13 +443,27 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         else
           column.width = column.width * 0.625;
       }
+      if (column.name == this.lastColumnName) {
+        column['min-width'] = column.width;
+        column.width = null;
+      } 
+      widthTotal += column.width;
     })
+    if (this.isCheckable) {
+      widthTotal += 32;
+    }
+    setTimeout(() => {
+      const datatableWidth = document.getElementsByClassName("phoenix-datatable");
+      if (datatableWidth.length > 0) {
+        this.columns[this.columns.length - 1].width = datatableWidth[0].clientWidth - widthTotal;
+      }
+    }, 200);
   }
 
-  getUserId() {
-    return this.service.getUserProfileDetails().toPromise().then(result => {
-      return result.id;
-    })
+  getUserDetails() {
+    let data = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.userId = data?.id;
+    this.teamId = data?.team;
   }
 
   tableConfig() {
@@ -433,12 +481,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
               this.dataURL = result.dataURL + this.urlId;
             } else if (this.customConfig) {
               if (result['meta'] && result['meta']['type'] && result['meta']['appendUserId']) {
-                this.getUserId().then(userId => {
-                  this.userId = userId;
-                  this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
-                  this.dataURL = result.dataURL + this.userId + '&';
-                  this.fetch(this.offset);
-                })
+                this.getUserDetails();
+                this.tableApiURL = DatatableUrlReform.urlReform(result.dataURL + this.userId);
+                this.dataURL = result.dataURL + this.userId + '&';
+                this.fetch(this.offset);
               } else {
                 this.tableApiURL = DatatableUrlReform.urlReform(this.customConfig['url']);
                 this.dataURL = this.customConfig['url'];
@@ -453,8 +499,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
                 this.dataURL = result.dataURL;
               }
             }
-          } 
+            this.tableApiURL = this.tableApiURL.replace('$urlId',this.urlId);
+          }
+          this.dataTableConfig = result;
           this.dataTableTitle = result.name;
+          this.dataTableDisplayName = result.displayName;
           this.columns = result.columns;
           this.hoverIcons = result.hoverIcons;
           this.isCheckable = result.isCheckBox;
@@ -731,6 +780,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           });
       }
     } else {
+      if (this.dTMeta && this.dTMeta['useExternalDataForDownload']) {
+        this.useExternalDataForDownload = true;
+        this.customColumns = this.dTMeta['columns'];
+        this.customPageHeader = this.dTMeta['customPageHeader'];
+      } 
       if(this.filters) {
         this.filterParams.emit(this.filters);
       }
@@ -864,7 +918,10 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   getEndActionUrl(): string {
-    const url = this.tableApiURL.split('?')[0];
+    let url = this.tableApiURL.split('?')[0];
+    if(this.dataTableMeta && this.dataTableMeta['coreDataURL']) {
+      url = this.dataTableMeta['coreDataURL']
+    }
     return url;
   }
 
@@ -876,24 +933,26 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return this.selected.map(value => value.id);
   }
 
-  bulkAction(event) {
+  bulkAction(event: string) {
     let id = this.getBulkSelectedIds();
     let url = this.getEndActionUrl();
+    let capitalName = event.slice(0, 1).toUpperCase() + event.slice(1);
+    this.mixpanelService.dataTableActions('Bulk ' + capitalName);
     switch (event) {
       case (DatatableConfig.ARCHIVE):
         this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Archive " + this.footerTitle,
-          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
+          icon: 'icon2-warning',
+          title: capitalName + ' ' + this.footerTitle,
+          message: 'Are you sure you want to ' + event + ' this ' + this.footerTitle + '?',
           actions: [
             {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              text: 'Cancel',
+              class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
               onClick: () => { }
             }, {
-              text: "Archive",
+              text: 'Archive',
               closeable: false,
-              class: "btn btn-primary sbh-14 btn-lg",
+              class: 'btn btn-primary sbh-14 btn-lg',
               onClick: () => {
                 this.archive(id, url);
               }
@@ -917,77 +976,13 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   endAction(event) {
     let id = this.getRowId(event.id);
     let url = this.getEndActionUrl();
+    
     switch (event.type) {
-      
-      case (DatatableConfig.COMMENT):
-        this.dataShare.toggleCommentPane({ 'isOpened': true, 'id': this.dataTableId });
-        break;
       case (DatatableConfig.ARCHIVE):
-        this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Archive " + this.footerTitle,
-          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
-          actions: [
-            {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => { }
-            }, {
-              text: "Archive",
-              closeable: false,
-              class: "btn btn-primary sbh-14 btn-lg",
-              onClick: () => {
-                this.archive(id, url);
-              }
-            }
-          ]
-        });
-        break;
       case (DatatableConfig.DELETE):
-        this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Delete " + this.footerTitle,
-          irreversible: true,
-          message: 'Are you sure you want to delete this ' + this.footerTitle + '?',
-          actions: [
-            {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => { }
-            }, {
-              text: "Delete",
-              closeable: false,
-              class: "btn btn-danger sbh-14 btn-lg",
-              onClick: () => {
-                this.delete(id, url);
-              }
-            }
-          ]
-        });
-        break;
-
       case (DatatableConfig.UNARCHIVE):
-        this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Unarchive " + this.footerTitle,
-          message: 'Are you sure you want to unarchive this ' + this.footerTitle + '?',
-          actions: [
-            {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
-              onClick: () => { }
-            }, {
-              text: "Unarchive",
-              closeable: false,
-              class: "btn btn-primary sbh-14 btn-lg",
-              onClick: () => {
-                this.unarchive(id, url);
-              }
-            }
-          ]
-        });
+        this.showDialogBox(event.type, id, url);
         break;
-
       case (DatatableConfig.LEADRECON):
       case (DatatableConfig.GOALRECON):
       case (DatatableConfig.CAMPAIGNRECON):
@@ -998,7 +993,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           break;
 
       case (DatatableConfig.APPROVALPANE):
-        this.dataShare.toggleApprovalPane({ 'isOpened': true, 'activeURL': this.router.url, 'id': id, 'name': this.rows[event.id].name, 'page': 'summary', 'tab': 'approvalPane' });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'Approvals' });
         break;
       
       case (DatatableConfig.DUPLICATE):
@@ -1006,17 +1001,23 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         break;
 
       case (DatatableConfig.TICKETPANE):
-        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '', 'activeURL': this.router.url });
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: event.type, 'id': this.rows[event.id].hasOwnProperty('ticket_ids') ? this.rows[event.id].ticket_ids : '' });
         break;
-      // default:
-      //   this.header="Default";
-      //   this.instructions="Default";
-      //   break;
     }
+
     if ([DatatableConfig.LEADRECON, DatatableConfig.GOALRECON, DatatableConfig.CAMPAIGNRECON].includes(event.type)) {
       this.mixpanelHoverAction(DatatableConfig.REVENUEPANE);
     } else {
       this.mixpanelHoverAction(event.type);
+    }
+  }
+
+  searchClickOutside() {
+    if (this.searchValue.length === 0) {
+      this.enableSearch.emit(false);
+      this.searchInput = false;
+    } else {
+      this.searchInput = true;
     }
   }
 
@@ -1060,7 +1061,16 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   onActivate(event) {
-    if (event.type == 'click' && event.cellIndex != 0) {
+    if ((this.ctrlBtnHeld || this.middleBtnClick) && event.type == 'click' && event.cellIndex != 0 && this.dataTableConfig?.detailPageUrl) {
+      this.middleBtnClick = this.middleBtnClick ? false : this.middleBtnClick;
+      
+      let detailPageUrl = this.dataTableConfig?.detailPageUrl;
+      if(this.footerTitle == "Commitment") {
+        detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
+      }
+      window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + detailPageUrl + event.row[this.rowAction.id_selector]);
+
+    } else if (event.type == 'click' && event.cellIndex != 0) {
       if (this.rowAction) {
         switch (this.rowAction.controlType) {
           case (DatatableConfig.LINK):
@@ -1072,44 +1082,20 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             break;
 
           case (DatatableConfig.PANE):
-            if (this.rowAction.key === DatatableConfig.GOALS) {
-              this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.LINEITEM) {
-              this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.LEAD_DETAILS) {
-              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.PACKAGES) {
-              this.dataShare.toggleApprovalPane({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url, 'isPackage': true });
-            } else if (this.rowAction.key === DatatableConfig.TICKETPANE) {
-              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, paneType: DatatableConfig.TICKETPANE, 'id': event.row[this.rowAction.id_selector], 'activeURL': this.router.url });
-            } else if (this.rowAction.key === DatatableConfig.REVENUEPANE) {
-                this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': DatatableConfig.REVENUEPANE, 'page': this.getReconType(this.rowAction.key) });
-            } else if (this.rowAction.key === DatatableConfig.CREATIVES_REPOSITORY) {
-              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event?.row?.id, 'paneType': DatatableConfig.CREATIVES_REPOSITORY});
-            }
-
+            this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': event.row[this.rowAction.id_selector], 'paneType': this.rowAction.key, 'page': this.getReconType(this.rowAction.key), 'permission': event.row['current_user_permission'] });
             break;
 
           case (DatatableConfig.EDITPANE):
             if (event.row[this.rowAction.id_selector]) {
-              this.dataShare.toggleEditPaneFromDTState({
-                'id': event.row[this.rowAction.id_selector],
-                'key': this.rowAction.key, 'isOpened': true
-              });
+              let options = this.rowAction.key == 'editMeetingActionItems' ? { 'paneType': DatatableConfig.ACTIONITEM, 'isActionItemPane': true } : { 'paneType': DatatableConfig.FORMPANE };
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, ...options, 'data':{'id': event.row[this.rowAction.id_selector], 'key': this.rowAction.key}, 'permission': event.row['current_user_permission'] });
             }
             break;
 
           case (DatatableConfig.REVENUEPANE):
-            if (this.footerTitle.toLowerCase().includes('goal')) {
-              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
-              if (id) {
-                this.dataShare.toggleGoalPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
-              }
-            } else {
-              const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
-              if (id) {
-                this.dataShare.toggleLineItemPane({ 'isOpened': true, 'id': id, 'activeURL': this.router.url });
-              }
+            const id = event.row['id'] ? event.row['id'] : this.getIdFromMetadData(event, this.rowAction);
+            if (id) {
+              this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': (this.footerTitle.toLowerCase().includes('goal') ? DatatableConfig.GOALS : DatatableConfig.LINEITEM) });
             }
             break;
 
@@ -1212,7 +1198,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   createEntity(event: any) {
-    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable 
+    if (this.rows.length == 0 && !this.loadingIndicator && this.loaded && this.isCreateFromDatatable
       && (event.target as HTMLElement).classList.contains('isButtonClick') && !this.disableCreateEntity) {
       if (this.footerTitle) {
         const config = this.buttonConfig.filter(el => el['meta']['title'] === this.footerTitle)[0];
@@ -1224,6 +1210,258 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
           this.disableCreateEntity = false;
         }, 2000);
       }
+    }
+  }
+
+  @HostListener('window:keydown', ['$event'])
+  onKeyPress(event: KeyboardEvent) {
+    if (event.ctrlKey || event.metaKey) {
+      this.ctrlBtnHeld = true;
+    }
+  }
+
+  @HostListener('window:keyup', ['$event'])
+  onKeyUp(event: KeyboardEvent) {
+    if (event.key == "Control" || event.metaKey) {
+      this.ctrlBtnHeld = false;
+    }
+  }
+
+  @HostListener('mouseup', ['$event'])
+  middleclickEvent(event) {
+    if (event.which === 2) {
+      this.middleBtnClick = true;
+      event.target.click();
+    }
+  }
+
+  onTableContextMenu(event) {
+    if (this.dataTableConfig?.['rightClickDropdownOptions']
+      && this.dataTableConfig?.['rightClickDropdownOptions'].length) {
+      event['event'].preventDefault();
+      const rightClickData = {
+        'data': event?.content,
+        'event': event?.event,
+        'dropdownOptions': this.dataTableConfig?.['rightClickDropdownOptions'],
+      }
+      this.dataShare.setRightClickDropdown(rightClickData);
+    }
+  }
+
+  handleRightClickSelection(event) {
+    const url = this.getEndActionUrl();
+    const rowData = event.data;
+    const id = event.data[this.rowAction.id_selector];
+    let detailPageUrl = this.dataTableConfig?.detailPageUrl;
+    if(this.footerTitle == "Commitment") {
+      detailPageUrl = detailPageUrl.replace('advertiserId', this.currentTab.id);
+    }
+    this.dataShare.setRightClickEntityDetails({
+      url: url, id: id, data: event.data
+    });
+    let addButtonId = this.dataTableConfig?.rowAction?.key;
+    if (addButtonId.charAt(addButtonId.length - 1) == '/') {
+      addButtonId = addButtonId.slice(0, -1);
+    }
+    let data = { id: id, name: event?.data?.name, content_type_name: event?.data?.content_type_name };
+    switch (event.option?.actionType?.name) {
+
+      case "edit":
+        if (['Meeting', 'Contact', 'Master Agencies', 'Action Item', 'Commitment'].includes(this.footerTitle) && id) {
+          this.dataShare.toggleCommonSidePaneState({
+            'id': id,
+            'key': this.rowAction.key, 'isOpened': true
+          });
+        } else {
+          this.formUtilService.setCreateEditForm(id, addButtonId, event?.data?.current_user_permission);
+        }
+        break;
+
+      case DatatableConfig.DUPLICATE:
+        this.formUtilService.setDuplicateEntityForm(addButtonId, id);
+        break;
+
+      case DatatableConfig.DELETE:
+      case DatatableConfig.ARCHIVE:
+        this.showDialogBox(event.option?.actionType?.name, id, url);
+        break;
+
+      case "openInNewTab":
+        window.open(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + detailPageUrl + id);
+        break;
+
+      case "openInAdServer":
+        //This feature will be integrated in future as it requires BE change.
+        //Expect a key like adserver_url from BE, and then redirect to that URL.
+        break;
+
+      case "copyName":
+        const fieldName = event.option?.meta?.copyFieldName;
+        const snackbarFieldName = event.option?.meta?.snackbarFieldName || "name";
+        navigator.clipboard.writeText(rowData[fieldName]);
+        this.utilService.setToast(this.footerTitle + ' ' + snackbarFieldName + ' copied', 'success');
+        break;
+
+      case "copyLink":
+        navigator.clipboard.writeText(window.location.protocol + "//" + window.location.host + "/" + environment.base_url + detailPageUrl + id);
+        this.utilService.setToast(this.footerTitle + ' link copied', 'success');
+        break;
+
+      case "viewApprovals":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'id': id, 'paneType': DatatableConfig.APPROVALPANE, 'tab': 'Approvals' });
+        break;
+
+      case "viewHistory":
+        this.showHistoryPane("changeHistory", event, addButtonId, id);
+        break;
+
+      case "comments":
+        this.showHistoryPane("commentsPane", event, addButtonId, id);
+        break;
+
+      case "reconcileRevenue":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': detailPageUrl.replace('core/', '').split('/')[0], 'id': id, 'paneType': DatatableConfig.REVENUEPANE });
+        break;
+
+      case "managePermissions":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.PERMISSIONS, 'page': this.activeUrl.replace('/core/', ''), 'formName': 'permissions_groups', 'expandSidePane': true, 'data': data, 'permission':event?.data?.current_user_permission  });
+        break;
+
+      case "manageAttributions":
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': url, 'formName': 'reattributions', 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': data ,'permission':event?.data?.current_user_permission, 'confirmOnClose':true, fromCore:true });
+        break;
+    }
+    if (event.option?.actionType?.name) {
+      this.mixpanelService.dataTableActions('rightClick-' + event.option.actionType.name);
+    }
+  }
+
+  showHistoryPane(paneType, event, addButtonId, id) {
+    this.pageConfig.getButtonConfig(paneType).subscribe(async result => {
+      let config = result.reverse().find(ele => ele['identifier'].includes(ele['identifier'].find(el => el['name'] == addButtonId)));
+      if (config && config.type) {
+        this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'activeURL': '/' + this.dataTableConfig?.detailPageUrl + id, 
+          config: config, paneType: 'HistoryPane', globalName: (paneType == "commentsPane"? "Comments": "Change history") });
+        
+        let name;
+        const type = this.getRouteTypes(config['meta']?.routeTypes);
+        switch(this.footerTitle) {
+          case 'Meeting':
+            name = format(new Date(event.data?.meetingDateTime), 'dd LLL yy') + ', ' +event.data?.meetingType?.name + ', ' + event.data?.salesPerson?.name;
+            break;
+          case 'Ticket':
+            name = event.data.display_entity_name;
+            break;
+          case 'Action Item':
+            name = event.data.action_summary;
+            break;
+          default:
+            name = event?.data?.name
+        }
+        const data = {
+          breadCrumb: [{ id: id, name: name, type: type}],
+          disablePane: true,
+          content_type_id: event?.data?.content_type_id,
+          content_type_name: event?.data?.content_type_name,
+          globalName: (paneType == "commentsPane"? "Comments": "Change history"),
+          id: id,
+          isOpened: "true",
+          name: name,
+          tab: config['meta']?.detailTab,
+          type: type,
+          fromDatatable: true
+        }
+        setTimeout(() => {
+          this.dataShare.setHistoryPaneDetails(data);
+        }, 500);
+      }
+    })
+  }
+
+  getRouteTypes(routeTypes) {
+    if(routeTypes && Array.isArray(routeTypes)) {
+      let detailPageUrl = this.dataTableConfig?.detailPageUrl;
+      if (detailPageUrl.charAt(detailPageUrl.length - 1) == '/') {
+        detailPageUrl = detailPageUrl.slice(0, -1);
+      }
+      detailPageUrl = detailPageUrl.split("/")[1]
+
+      if (['Meeting', 'Contact', 'Master Agencies', 'Action Item'].includes(this.footerTitle)) {
+        detailPageUrl = this.footerTitle;
+      }
+      const routeType = routeTypes.filter(type => type.key == detailPageUrl);
+      if(routeType && routeType.length) {
+        return routeType[0]['type'];
+      }
+    }
+  }
+
+  showDialogBox(type, id, url) {
+    switch (type) {
+      case DatatableConfig.DELETE:
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Delete " + this.footerTitle,
+          irreversible: true,
+          message: 'Are you sure you want to delete this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { }
+            }, {
+              text: "Delete",
+              closeable: false,
+              class: "btn btn-danger sbh-14 btn-lg",
+              onClick: () => {
+                this.delete(id, url);
+              }
+            }
+          ]
+        });
+        break;
+      case DatatableConfig.ARCHIVE:
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Archive " + this.footerTitle,
+          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { }
+            }, {
+              text: "Archive",
+              closeable: false,
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.archive(id, url);
+              }
+            }
+          ]
+        });
+        break;
+      case (DatatableConfig.UNARCHIVE):
+        this.dataShare.showDialogBox({
+          icon: "icon2-warning",
+          title: "Unarchive " + this.footerTitle,
+          message: 'Are you sure you want to unarchive this ' + this.footerTitle + '?',
+          actions: [
+            {
+              text: "Cancel",
+              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              onClick: () => { }
+            }, {
+              text: "Unarchive",
+              closeable: false,
+              class: "btn btn-primary sbh-14 btn-lg",
+              onClick: () => {
+                this.unarchive(id, url);
+              }
+            }
+          ]
+        });
+        break;
     }
   }
 
@@ -1349,6 +1587,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (this.dataTableMeta && this.dataTableMeta['customBorderRadius']) {
       document.documentElement.style.setProperty(`--border_radius`, this.dataTableMeta['customBorderRadius']);
     }
+    this.cdr.detectChanges();
   }
   
   // Functions for Mixpanel Tracking
@@ -1362,6 +1601,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   mixpanelHoverAction(action: string) {
     this.mixpanelService.hoverActionEvent(action);
+  }
+
+  setExtraParamsForSimulationTab($event) {
+    if($event) {
+      this.filters = $event;
+      this.initialLoad = false;
+      this.reloadDataTable(0);
+    }
   }
 
   ngOnDestroy() {

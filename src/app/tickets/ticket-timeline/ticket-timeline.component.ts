@@ -11,6 +11,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 export class TicketTimelineComponent {
   @Input() showHeader = true;
   @Input() id;
+  @Input() reloadTimelineSummary = false;
 
   // Variables
   timeline;
@@ -34,6 +35,10 @@ export class TicketTimelineComponent {
   ngOnChanges(changes) {
     if (changes && changes.id && changes.id.currentValue !== undefined) {
       this.getTicketTimeline();
+    }
+    if(changes && changes.reloadTimelineSummary && changes.reloadTimelineSummary.currentValue !== undefined) {
+        this.loaded = false;
+        this.getTicketTimeline();
     }
   }
 
@@ -76,16 +81,28 @@ export class TicketTimelineComponent {
 
           default:
             let ind = this.keyReplace.findIndex(ele => ele.key == node.field);
-            obj.leadText = ind >= 0 ? this.keyReplace[ind].name + ' changed to ' : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' ') + ' changed to ';
-            if (typeof node.new == 'object' && node.new.hasOwnProperty('name')) {
-              obj.valueText = node.new.name;
-            } else if (node.new.length > 0) {
-              if (node.new.length > 2) {
-                obj.valueText = `${node.new[0].name} + ${node.new.length - 1} others`;
-              } else if (node.new.length === 2) {
-                obj.valueText = `${node.new[0].name} + 1 other`;
-              } else {
-                obj.valueText = `${node.new[0].name}`;
+            obj.leadText = ind >= 0 ? this.keyReplace[ind].name + ' changed to ' : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' ') + ' changed to ';           
+            if (node.new && typeof node.new == 'object' && node.new.hasOwnProperty('name')) {
+              // check if node.new.name is empty or not 
+              obj.leadText = node.new.name ? obj.leadText : 'Removed '.concat(ind >= 0 ? this.keyReplace[ind].name : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' '));
+              obj.valueText = node.new.name ? node.new.name : node && node.old && node.old.name ? ' - ' + node.old.name : '';
+            } else if(Array.isArray(node.new)) {
+              switch (node.new.length) {
+                case 0:
+                  // if the new value of field is empty i.e. values of field is removed 
+                  obj.leadText = 'Removed '.concat(ind >= 0 ? this.keyReplace[ind].name : (node.field[0].toUpperCase() + node.field.substring(1)).split('_').join(' '));
+                  const oldValues = node && node.old && Array.isArray(node.old) && node.old.length > 0 ? ' - ' + ((node.old.filter(el => el && el.name)).map(el => el && el.name)) : '';
+                  obj.valueText = oldValues;
+                  break;
+                case 1:
+                  obj.valueText = `${node.new[0].name}`;
+                  break;
+                case 2:
+                  obj.valueText = `${node.new[0].name} + 1 other`;
+                  break;
+                default:
+                  obj.valueText = `${node.new[0].name} + ${node.new.length - 1} others`;
+                  break;
               }
             }
             timeline.push(obj);
