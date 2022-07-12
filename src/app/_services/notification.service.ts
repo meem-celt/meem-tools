@@ -54,31 +54,32 @@ export class NotificationService {
     let data = { "value": {} };
     switch (value) {
       case ("1 hour"):
-        data['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 1) };
+        data['value']['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 1) };
         break;
 
       case ("2 hours"):
-        data['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 2) };
+        data['value']['value'] = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 2) };
         break;
 
       case ("Weekend"):
-        data['value'] = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
+        data['value']['value'] = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
         break
 
       case ("Untill Tomorrow"):
-        data['value'] = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
+        data['value']['value'] = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
         break;
 
       case ('Custom'):
       case ('Manage DND'):
-        data['value'] = formData ? {... formData} : {};
+        data['value']['value'] = formData ? {... formData} : {};
           break;  
-
-      case ('Resume Notification'):
+      
+      default:
         break;
     }
     if(value !== 'Manage DND') {
       data["value"]["option"] = value;
+     // data['value']['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
     }
     return data
   }
@@ -136,8 +137,8 @@ export class NotificationService {
   async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
     let dropdownData = {};
     await this.service.getPauseOrDNDNotification('paused').toPromise().then(res => {
-      if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
-        if (res?.value['startTime']) {
+      if (res?.value?.value && (typeof (res.value.value) === 'object' && Object.keys(res.value.value).length !== 0)) {
+        if (res?.value?.value['startTime']) {
           dropdownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
         } else {
           dropdownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
