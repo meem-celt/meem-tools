@@ -194,4 +194,15 @@ export class NotificationService {
     return dropdownData;
   }
 
+  async setPauseNotificationText() {
+    let pauseNotificationValue;
+    await this.service.getPauseOrDNDNotification('paused').toPromise().then(res => {
+      if (res?.value?.value && (typeof (res.value.value) === 'object' && res.value.value?.['endTime'])) {
+        let endTime = new Date(res.value.value['endTime']);
+        pauseNotificationValue = new Date(endTime).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+        return pauseNotificationValue;
+      }
+    });
+    return pauseNotificationValue;
+  }
 }

@@ -6,6 +6,7 @@ import { NotificationShare } from '../_services/notitificationShare.service';
 import { ApiService } from '../_services/api.service';
 import { Title } from '@angular/platform-browser';
 import { DatatableConfig } from '../_config/datatable.config';
+import { NotificationService } from '../_services/notification.service';
 
 @Component({
   selector: 'app-top-header',
@@ -28,7 +29,8 @@ export class TopHeaderComponent implements OnInit {
   titleSubscription: any;
   notificationRead = true;
   permission: string;
-  isPauseNotification;
+  isPauseNotification = false;
+  pauseNotificationValue;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
@@ -38,7 +40,8 @@ export class TopHeaderComponent implements OnInit {
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
-    private titleService: Title) {
+    private titleService: Title,
+    private notificationService: NotificationService) {
       router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';
@@ -77,11 +80,12 @@ export class TopHeaderComponent implements OnInit {
     });
 
     this.dataShare.getPauseNotification().subscribe(res => {
-
+        this.isPauseNotificationsEnabled();
     });
     
     this.isNotificationRead();
     this.getNotificationsCount();
+    this.isPauseNotificationsEnabled();
     this.route.queryParams.subscribe(params => {
       if (params['notificationType'] && params['notificationId'] && params['objId']) {
         if (params['notificationType'] === 'reportjob') {
@@ -252,6 +256,14 @@ export class TopHeaderComponent implements OnInit {
       if(res && !isNaN(res) && res > 0) {
         this.notificationRead = false;
       }
+    });
+  }
+
+  isPauseNotificationsEnabled() {
+    const getPauseNotificationValue = async() => await this.notificationService.setPauseNotificationText();
+    getPauseNotificationValue().then(value => {
+      this.isPauseNotification = value ? true : false;
+      this.pauseNotificationValue = value;       
     });
   }
 
