@@ -220,7 +220,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   overrideWidth() {
-    if (this.fields && this.fields.metaData && this.fields.metaData['width']) {
+    if (this.fields?.metaData?.width && typeof this.fields.metaData.width == 'string') {
       this.width = this.fields.metaData['width'];
     }
   }
