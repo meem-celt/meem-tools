@@ -94,7 +94,7 @@ export class ApprovalButtonComponent implements OnInit {
     });
 
     let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    userDetails?.username ? this.currentUserUsername = userDetails.userName : true;
+    userDetails?.username ? this.currentUserUsername = userDetails.username : true;
 
     this.dataShare.getPermission().subscribe(permission=>{
       permission ? this.permission = permission : '';
