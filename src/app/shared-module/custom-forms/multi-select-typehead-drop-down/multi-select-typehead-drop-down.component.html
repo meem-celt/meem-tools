@@ -1,6 +1,6 @@
 <div [formGroup]="form" class="dropdown" #dropDown dropdownDirection>
     <div (clickOutside)="show = false;" [id]="fields.key">
-        <div id="textarea" (click)="show = !show; search('')" [style]="width ? 'width: width' : ''"
+        <div id="textarea" (click)="show = !show; search('')" [style]="width ? ('width: ' + width) : ''"
             class="rounded add-on d-flex align-items-center input-field" [style.opacity]="show ? '0.3' : '1'" #textArea
             [ngClass] = "{'error':form.get(fields.key).touched && form.get(fields.key).errors, 'field-disabled': isDisabled }">
             <span [ngClass]="fields.metaData['dark'] ? 'tag-dark' : 'tag'"
