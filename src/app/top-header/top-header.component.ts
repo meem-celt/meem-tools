@@ -15,13 +15,11 @@ export class TopHeaderComponent implements OnInit {
   sticky = false;
   date = new Date();
   dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
-  addToggle = false;
   title: string;
   @ViewChild('titleRef', { static: false }) titleRef: ElementRef;
   tooltip: HTMLElement;
   offset = 10;
   toolTipText: string;
-  reportPane = false;
   reportRead = true;
   icon;
   titleSubscription: any;
@@ -36,7 +34,7 @@ export class TopHeaderComponent implements OnInit {
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
     private titleService: Title) {
-      router.events.forEach((event) => {
+      this.router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';
           this.title = '';

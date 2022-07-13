@@ -47,6 +47,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Input() externalData: any[];
   @Input() minHeight;
   @Input() darkBackground = true;
+  @Input() rowIndicator: boolean;
   @Input() currentTab;
   @Input() simulationData;
   @Input() tableUniqueId: string = '0';
@@ -173,6 +174,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       if ((this.filters && this.filters['search'] && this.filters['search'] != searchTextValue.trim()) ||
         (!(this.filters && this.filters['search']) && searchTextValue.trim() != '')) {
         this.searchFilter(searchTextValue);
+        this.mixpanelService.dataTableActions('Search');
       }
     });
     this.getButtonConfigForDatatable();
@@ -933,24 +935,26 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     return this.selected.map(value => value.id);
   }
 
-  bulkAction(event) {
+  bulkAction(event: string) {
     let id = this.getBulkSelectedIds();
     let url = this.getEndActionUrl();
+    let capitalName = event.slice(0, 1).toUpperCase() + event.slice(1);
+    this.mixpanelService.dataTableActions('Bulk ' + capitalName);
     switch (event) {
       case (DatatableConfig.ARCHIVE):
         this.dataShare.showDialogBox({
-          icon: "icon2-warning",
-          title: "Archive " + this.footerTitle,
-          message: 'Are you sure you want to archive this ' + this.footerTitle + '?',
+          icon: 'icon2-warning',
+          title: capitalName + ' ' + this.footerTitle,
+          message: 'Are you sure you want to ' + event + ' this ' + this.footerTitle + '?',
           actions: [
             {
-              text: "Cancel",
-              class: "btn btn-light btn-lg sbh-14 d-color mr-2",
+              text: 'Cancel',
+              class: 'btn btn-light btn-lg sbh-14 d-color mr-2',
               onClick: () => { }
             }, {
-              text: "Archive",
+              text: 'Archive',
               closeable: false,
-              class: "btn btn-primary sbh-14 btn-lg",
+              class: 'btn btn-primary sbh-14 btn-lg',
               onClick: () => {
                 this.archive(id, url);
               }
@@ -1329,6 +1333,9 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'page': url, 'formName': 'reattributions', 'paneType': DatatableConfig.REATTRIBUTE, 'expandSidePane': true, 'data': data ,'permission':event?.data?.current_user_permission, 'confirmOnClose':true, fromCore:true });
         break;
     }
+    if (event.option?.actionType?.name) {
+      this.mixpanelService.dataTableActions('rightClick-' + event.option.actionType.name);
+    }
   }
 
   showHistoryPane(paneType, event, addButtonId, id) {
@@ -1596,6 +1603,14 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
 
   mixpanelHoverAction(action: string) {
     this.mixpanelService.hoverActionEvent(action);
+  }
+
+  setExtraParamsForSimulationTab($event) {
+    if($event) {
+      this.filters = $event;
+      this.initialLoad = false;
+      this.reloadDataTable(0);
+    }
   }
 
   ngOnDestroy() {

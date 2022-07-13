@@ -1,8 +1,8 @@
 <app-skelton-loader *ngIf="!simulationTargetingData" height="695" class="col-3 pl-0" backgroundAnimationColor='#E5E7EF'>
 </app-skelton-loader>
 <div *ngIf="simulationTargetingData && activePresetType" class="targeting">
-    <div class="t-12 fw-400 text-wrap warning font-italic mb-4 px-3 py-2 rounded" *ngIf="tabMeta && tabMeta['warning']">
-        {{ tabMeta['warning'] }}
+    <div class="t-12 fw-400 text-wrap warning font-italic mb-4 px-3 py-2 rounded" *ngIf="tabMeta && tabMeta['warning'] && adServer && tabMeta['warning'][adServer]">
+        {{ tabMeta['warning'][adServer] }}
     </div>
     <div *ngFor="let presetType of activePresetType"
         (click)="onTabSelect(presetType.code, presetType.displayName ? presetType.displayName : presetType.name)"
@@ -17,7 +17,7 @@
             <span [ngClass]="isTabActive(presetType.code) ? 'd-block': 'd-none'"
                 class="icon2-chevron-right ic-10 d-color"></span>
         </div>
-        <span [innerHTML]="getSummaryPaneData(simulationTargetingData, presetType.code)" *ngIf="dimension && dimension === 'Goal'"></span>
+        <span [innerHTML]="getSummaryPaneData(simulationTargetingData, presetType.code)" *ngIf="dimension && (dimension === 'Goal' || dimension === 'Campaign')"></span>
         <span [innerHTML]="getLineItemSummaryPaneData(simulationTargetingData, presetType.code)" *ngIf="dimension && dimension === 'Inventory'"></span>
     </div>
 </div>
