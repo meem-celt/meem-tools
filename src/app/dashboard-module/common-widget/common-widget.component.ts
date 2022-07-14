@@ -54,6 +54,7 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
   tabs = [];
   tabIndex: number;
   calculatedMetrics = {};
+  activeChart = 0;
 
   constructor(private cdr: ChangeDetectorRef, private service: ApiService) { }
 
@@ -337,24 +338,13 @@ export class CommonWidgetComponent implements OnInit, OnChanges {
     this.searchSubject.next(event);
   }
 
-  switchChart(chartName: string) {
+  switchChart(chartIndex: number) {
     this.initialLoad = false;
     this.resultArrived = false;
     this.resultEmpty = false;
-    this.formLoaded = false;
-    this.calculatedMetrics = {};
     this.chartMetrics = [];
-    this.service.getBaseURL('cosmetix/card/?name=' + chartName).subscribe(result => {
-      if (result?.results?.length) {
-        let cardData = result.results[0];
-        cardData['height'] = this.cardData.height;
-        cardData['width'] = this.cardData.width;
-        cardData['card_type_name'] = this.cardData.card_type_name;
-        this.cardData = cardData;
-        this.setInitialValues();
-        this.setParams();
-        this.cdr.detectChanges();
-      }
-    });
+    this.cardData.card_type_name = this.chartSwitch[chartIndex]['type'];
+    this.chartType = this.chartSwitch[chartIndex]['type'];
+    this.activeChart = chartIndex;
   }
 }
