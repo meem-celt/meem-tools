@@ -6,7 +6,7 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { WizardService } from '../_service/wizard.service';
 import { MetaDataAutoPopulateService } from '../_service/metadata-auto-populate.service';
 import { debounceTime, startWith } from 'rxjs/operators';
-import { combineLatest, Subscription } from 'rxjs';
+import { combineLatest, Subscription, map } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -358,7 +358,7 @@ export class WizardComponent implements OnInit {
         if (event && isListnerFormValid) {
           // Subscribe to form changes to set rates.
           this.changeListenerSubscriber = combineLatest(lookUpkeysChangeListner)
-            .pipe(debounceTime(500))
+            .pipe(debounceTime(500), map((result: any[]) => result))
             .subscribe((change) => {
               if (change.some(el => el === "" || el === null || el === undefined)) {
                 return; 

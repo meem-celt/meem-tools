@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { toDate } from 'date-fns/esm';
 import { startWith } from 'rxjs/operators';
 import { Utility } from 'src/app/_helper/utils';
@@ -12,7 +12,7 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class PercentageCalculatorComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   fixedValue: number;
   defaultValue = 0;

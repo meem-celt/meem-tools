@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
-import { FormGroup, Validators } from '@angular/forms';
+import { UntypedFormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Subscription, combineLatest } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -14,7 +14,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 })
 export class TextBoxComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   params = {};
   changeListnerSubscriberForText: Subscription;
   decimalPlaces = 2;
