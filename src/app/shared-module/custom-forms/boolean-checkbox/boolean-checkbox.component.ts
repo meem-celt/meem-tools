@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 
 @Component({
   selector: 'app-boolean-checkbox',
@@ -9,7 +9,7 @@ import { FormGroup } from '@angular/forms';
 export class BooleanCheckboxComponent {
 
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   selected:boolean = false;
 

@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { LoginModel } from '../_models/login';
 import { AuthenticationService } from '../_services/authentication.service';
@@ -20,7 +20,7 @@ import { StartupService } from '../_services/startUp.service';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
-  loginForm: FormGroup;
+  loginForm: UntypedFormGroup;
   data: LoginModel;
   returnUrl: string;
   loginFields: any[];

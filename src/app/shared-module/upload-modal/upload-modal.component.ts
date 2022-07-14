@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
+import { UntypedFormArray, UntypedFormGroup } from '@angular/forms';
 import { BsModalService, BsModalRef } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -36,7 +36,7 @@ export class UploadModalComponent {
   uploadOverallFormLength: number;
   activeFormIndex: number = 0; 
 
-  overallForm = new FormArray([]);
+  overallForm = new UntypedFormArray([]);
 
   // Files Array from Event Emitter
   files = [];
@@ -154,7 +154,7 @@ export class UploadModalComponent {
       this.formFields = [];
       this.files = [];
       this.documentIds = [];
-      this.overallForm = new FormArray([]);
+      this.overallForm = new UntypedFormArray([]);
       this.closedFromPane = false;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
     } else if (this.modalRef && this.insidePane) {
@@ -162,10 +162,10 @@ export class UploadModalComponent {
       this.closedFromPane = false;
       // this.files = [...this.copiedFiles];
       this.documentIds = [...this.copiedDocumentIds];
-      this.overallForm = new FormArray([]);
+      this.overallForm = new UntypedFormArray([]);
 
       this.copiedFormValue.forEach(el => {
-        let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+        let newForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
         newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
         this.overallForm.push(newForm);
       })
@@ -179,7 +179,7 @@ export class UploadModalComponent {
         this.copiedFiles = [];
         this.copiedFormValue = [];
         this.documentIds = [];
-        this.overallForm = new FormArray([]);
+        this.overallForm = new UntypedFormArray([]);
         this.dataShare.setUploadDocsInfo({ type: 'resetUpload' });
         // this.copyOverFields();
       }
@@ -209,7 +209,7 @@ export class UploadModalComponent {
       this.formFields = [];
       this.files = [];
       this.documentIds = [];
-      this.overallForm = new FormArray([]);
+      this.overallForm = new UntypedFormArray([]);
       this.closedFromPane = false;
       this.uploadOverallFormLength = 0;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
@@ -421,6 +421,7 @@ export class UploadModalComponent {
             }, err => {
               if (err && err['error'] && err['error']['screenshot']) {
                 this.utilService.setToast(err.error.screenshot[0], 'error');
+                this.dataShare.setLoaderState({ loading: false });
               }
             });
           } else if (this.isChannelsComponent) {
@@ -510,7 +511,7 @@ export class UploadModalComponent {
     this.hide = true;
 
     setTimeout(() => {
-      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+      let newForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
       if (newForm && newForm.controls['name']) {
         newForm.controls['name'].setValue(files['name'].split('.')[0]);
@@ -713,9 +714,9 @@ export class UploadModalComponent {
     if(this.editMode && !this.isSidePaneEditMode && this.isNewRecord) { //logic for editing files in new record
       this.files = [...this.copiedFiles]
     }
-    this.overallForm = new FormArray([]);
+    this.overallForm = new UntypedFormArray([]);
     docs.forEach(doc => {
-      let newForm: FormGroup = this.fieldCS.toFormGroup([]);
+      let newForm: UntypedFormGroup = this.fieldCS.toFormGroup([]);
       newForm = this.fieldCS.toExistingGroup(newForm, this.formFields);
       let formFields = this.fieldCS.populateValuesToFormFields(this.formFields, doc);
       formFields = this.fieldCS.toFormFieldObjects(formFields);

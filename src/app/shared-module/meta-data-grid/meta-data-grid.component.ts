@@ -91,7 +91,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   setData() {
     const dataCopy = [...this.data_dict];
-    if (dataCopy.length % this.itemsInOneFlow != 0) {
+    if (dataCopy.length % this.itemsInOneFlow != 0 || (dataCopy.length > 11 && dataCopy.length % this.itemsInOneFlow == 0)) {
       for (let i = 0; i < this.itemsInOneFlow - (dataCopy.length % this.itemsInOneFlow); i++) {
         this.data_dict.push({});
       }
@@ -166,7 +166,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         columnCount = Math.ceil(this.data_dict.length / this.itemsInOneFlow);
         this.maxWidth = 54 + ((columnCount - 4) * 13.5) + '%';
         this.minWidth = 54 + ((columnCount - 4) * 13.5) + '%';
-
       } else {
         this.maxWidth = '54%';
         this.minWidth = '54%';

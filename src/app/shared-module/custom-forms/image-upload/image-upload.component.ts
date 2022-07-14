@@ -1,5 +1,5 @@
 import { Component, Output, ViewChild, EventEmitter, Input, AfterViewInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsModalRef, BsModalService } from 'ngx-bootstrap/modal';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { FileSystemFileEntry, NgxFileDropEntry } from 'ngx-file-drop';
@@ -12,7 +12,7 @@ import { base64ToFile, ImageCroppedEvent } from 'ngx-image-cropper';
 })
 export class ImageUploadComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
 
   modalRef: BsModalRef;
   fileDropped: boolean = false;

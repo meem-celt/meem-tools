@@ -1,6 +1,4 @@
 import { format } from 'date-fns';
-import { storage } from 'firebase';
-import { data } from 'jquery';
 
 export class Utility {
   static validURL(str) {
