@@ -90,7 +90,7 @@ export class BulkWizardValidationService {
                     }
                 }
                 const finalValue = processed ? this.fieldCS.toValues(fields, formGroup.getRawValue()) : this.fieldCS.toValuesExceptional(fields, formGroup.getRawValue());
-                return Object.assign(finalValue, { 'formValidationStatus': formGroup.valid ? 'completed' : false },
+                return Object.assign(finalValue, { 'formValidationStatus': formGroup.valid ? true : false },
                     {
                         'targetingJSON': updatedtargetingJSON, 'id': value['id'], 'name': value['name'],
                         'server': processed ? current_adserver['id'] : value['server'], 'lineItem': value['lineItem']

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
+import { AfterViewInit, Component, Input, Output, EventEmitter, OnChanges, SimpleChanges, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { combineLatest, Subscription } from 'rxjs';
 import { debounceTime, startWith } from 'rxjs/operators';
@@ -45,6 +45,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   wizardData = {};
   isFirstTimeChangeForExistingObject = true;
   currentIndex: number;
+  isValid = [false, false];
+  formValidationStatus = [];
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
   }
@@ -224,11 +226,15 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
   }
 
+  setStatus(tab, success) {
+    this.formValidationStatus[tab] = success ? true : false;
+    this.isValid[tab] = success ? true : false;
+  }
+
   statusUpdate(event) {
     if (!this.selectedGoalDelete) {
-      if (this.tab === 1) {
-        Object.assign(this.getDataAdserver(), { 'formValidationStatus': event ? 'completed' : 'pending completion' });
-      }
+      this.setStatus(this.tab === 1 ? 0 : 1, event);
+      Object.assign(this.getDataAdserver(), { 'formValidationStatus': this.formValidationStatus });
     }
   }
 
@@ -236,7 +242,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     let flag = true;
     if (!this.selectedGoalDelete) {
       if (this.tab === 1) {
-        Object.assign(event, { 'formValidationStatus': this.form ? this.form.valid ? 'completed' : 'pending completion' : 'pending completion' });
+        Object.assign(event, { 'formValidationStatus': this.form ? this.form.valid ? true : false : false });
       }
       Object.assign(this.getDataAdserver(), event);
     } else {
