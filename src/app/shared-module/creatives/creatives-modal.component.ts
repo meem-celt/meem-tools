@@ -103,19 +103,21 @@ export class CreativesModalComponent {
         this.url = this.config['load']['ad']['url'];
         if (!this.files) {
           if (this.selectedTab == 'Creatives repository') {
-            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative,environmentType__name&id=' + this.urlId).subscribe(goalResult => {
+            this.service.getBaseURL('core/goal/?depth=2&fields=lineItem__lead,imported_from_creative,dealAdTarget__deal,environmentType__name&id=' + this.urlId).subscribe(goalResult => {
               if (goalResult?.results?.[0]) {
                 let result = goalResult.results[0];
                 this.environmentType = result?.environmentType?.name;
                 this.imported = result['imported_from_creative'].map((creative: any) => creative.id);
-                if (result?.lineItem?.lead?.advertiser && result.lineItem?.lead?.brand) {
-                  this.advertiser = result['lineItem']['lead']['advertiser'];
-                  this.brand = result['lineItem']['lead']['brand'];
+                if ((result?.lineItem?.lead?.advertiser && result.lineItem?.lead?.brand) || 
+                  (result?.dealAdTarget?.deal?.advertiser && result?.dealAdTarget?.deal?.brand)) {
+                  this.advertiser = result?.lineItem?.lead?.advertiser ? result.lineItem.lead.advertiser : result.dealAdTarget.deal.advertiser;
+                  this.brand = result?.lineItem?.lead?.brand ? result.lineItem.lead.brand : result.dealAdTarget.deal.brand;
+                  let url = this.url + '?depth=1&noPagination=true&ordering=id' + (this.config?.repoFilter ? ('&advertiser=' + this.advertiser + '&brand=' + this.brand) : '') + '&type__key__in=' + this.importFileFormats;
                   if (this.adserver == 'DFP') {
                     this.service.getBaseURL('creatives/dfp_company/?omsAdvertiser=' + this.advertiser).subscribe(companyResult => {
                       if (companyResult?.results?.length) {
                         this.dfpCompany = companyResult.results[0].id;
-                        this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats + '&campaign_ad_target=' + this.urlId).subscribe(result => {
+                        this.service.getBaseURL(url).subscribe(result => {
                           this.loadRepositoryCreatives(result);
                         });
                       } else {
@@ -127,7 +129,7 @@ export class CreativesModalComponent {
                       }
                     });
                   } else {
-                    this.service.getBaseURL(this.url + '?depth=1&noPagination=true&ordering=id&advertiser=' + this.advertiser + '&brand=' + this.brand + '&type__key__in=' + this.importFileFormats).subscribe(result => {
+                    this.service.getBaseURL(url).subscribe(result => {
                       this.loadRepositoryCreatives(result);
                     });
                   }
