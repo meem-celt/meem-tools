@@ -71,35 +71,14 @@ describe('LoginComponent', () => {
       component.createLoginForm();
     });
 
-    it('should set errorMessage to null', () => {
+    it('should create and set variables correctly', () => {
       expect(component.errorMessage).toBeNull();
-    })
-
-    it('shoud set successMessage to null', () => {
       expect(component.successMessage).toBeNull();
-    })
-
-    it('should set forgotPassword to be false', () => {
       expect(component.forgotPassword).toBeFalse();
-    })
-
-    it('should set resetPassword to be false', () => {
       expect(component.resetPassword).toBeFalse();
-    })
-
-    it('should set forgotPasswordSuccess to be false', () => {
       expect(component.forgotPasswordSuccess).toBeFalse();
-    })
-
-    it('should set resetPasswordSuccess to be false', () => {
       expect(component.resetPasswordSuccess).toBeFalse();
-    })
-
-    it('should set mfaOTPPage to be false', () => {
       expect(component.mfaOTPPage).toBeFalse();
-    })
-
-    it('should set buttonText to be Login', () => {
       expect(component.buttonText).toEqual('Login');
     })
   });
@@ -109,31 +88,13 @@ describe('LoginComponent', () => {
       component.createForgotForm();
     });
 
-    it('should set errorMessage to null', () => {
+    it('should create and set variables correctly', () => {
       expect(component.errorMessage).toBeNull();
-    })
-
-    it('shoud set successMessage to null', () => {
       expect(component.successMessage).toBeNull();
-    })
-
-    it('should set forgotPassword to be true', () => {
       expect(component.forgotPassword).toBeTrue();
-    })
-
-    it('should set resetPassword to be false', () => {
       expect(component.resetPassword).toBeFalse();
-    })
-
-    it('should set resetPasswordSuccess to be false', () => {
       expect(component.resetPasswordSuccess).toBeFalse();
-    })
-
-    it('should set mfaOTPPage to be false', () => {
       expect(component.mfaOTPPage).toBeFalse();
-    })
-
-    it('should set buttonText to be Send reset link', () => {
       expect(component.buttonText).toEqual('Send reset link');
     })
   });
@@ -143,27 +104,12 @@ describe('LoginComponent', () => {
       component.createResetPasswordForm();
     });
 
-    it('should set errorMessage to null', () => {
+    it('should create and set variables correctly', () => {
       expect(component.errorMessage).toBeNull();
-    })
-
-    it('shoud set successMessage to null', () => {
       expect(component.successMessage).toBeNull();
-    })
-
-    it('should set resetPassword to be true', () => {
       expect(component.resetPassword).toBeTrue();
-    })
-
-    it('should set resetPasswordSuccess to be false', () => {
       expect(component.resetPasswordSuccess).toBeFalse();
-    })
-
-    it('should set mfaOTPPage to be false', () => {
       expect(component.mfaOTPPage).toBeFalse();
-    })
-
-    it('should set buttonText to be Reset Password', () => {
       expect(component.buttonText).toEqual('Reset Password');
     })
   });
@@ -173,35 +119,14 @@ describe('LoginComponent', () => {
       component.createMFAOTPForm();
     });
 
-    it('should set errorMessage to null', () => {
+    it('should create and set variables correctly', () => {
       expect(component.errorMessage).toBeNull();
-    })
-
-    it('shoud set successMessage to null', () => {
       expect(component.successMessage).toBeNull();
-    })
-
-    it('shoud set forgotPassword to false', () => {
       expect(component.forgotPassword).toBeFalse();
-    })
-
-    it('should set resetPassword to be false', () => {
       expect(component.resetPassword).toBeFalse();
-    })
-
-    it('should set forgotPasswordSuccess to be false', () => {
       expect(component.forgotPasswordSuccess).toBeFalse();
-    })
-
-    it('should set resetPasswordSuccess to be false', () => {
       expect(component.resetPasswordSuccess).toBeFalse();
-    })
-
-    it('should set mfaOTPPage to be true', () => {
       expect(component.mfaOTPPage).toBeTrue();
-    })
-
-    it('should set buttonText to be Verify', () => {
       expect(component.buttonText).toEqual('Verify');
     })
   });
@@ -270,15 +195,12 @@ describe('LoginComponent', () => {
       component.createMFAOTPForm();
       component.resendCode();
     })
-    it('should set errorMessage to null', () => {
+
+    it ('should call resendCode properly', () => {
       expect(component.errorMessage).toBeNull();
-    });
-    it('should set successMessage to null', () => {
       expect(component.successMessage).toBeNull();
-    });
-    it('should call loginMFAStep1 with true', () => {
       expect(loginMFAStep1Spy).toHaveBeenCalledWith(true);
-    });
+    })
   })
 
   describe('login success case and API success', () => {
