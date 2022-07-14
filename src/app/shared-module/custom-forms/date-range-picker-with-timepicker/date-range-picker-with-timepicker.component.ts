@@ -38,6 +38,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
   onValueChangeDate: any;
   showDropDown = false;
   formattedValue;
+  minDate: any;
+  maxDate: any;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef, private modalService: BsModalService) {
@@ -71,7 +73,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       if (val === null || val === undefined) {
-        this.datePickerRangeRef.nativeElement.value = null
+        this.formattedValue = null;
+        this.disabledValue = null;
       } else {
         this.preselect = val;
         this.formattedValue = DateRangeTimePipe.prototype.transform(this.preselect);
@@ -122,7 +125,9 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
         this.preselect = event;
       }
       this.formattedValue = DateRangeTimePipe.prototype.transform(this.form.controls[this.fields.key].value);
+      this.form.controls[this.fields.key].markAsTouched();
     }
+
     
     this.cdr.detectChanges();
   }
@@ -143,9 +148,20 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
 
   checkIfDisabled() {
     if(this.fields && this.fields.metaData && this.fields.metaData['isDisabled']) {
-      this.setDisabledValue();
-      this.fields.disabled = true;
-      this.form.controls[this.fields.key].disable();
+      this.disableDateRange();
+    }
+  }
+
+  disableDateRange() {
+    this.setDisabledValue();
+    this.fields.disabled = true;
+    this.form.controls[this.fields.key].disable();
+  }
+
+  enableDateRange() {
+    if(!this.fields?.metaData?.['isDisabled']) {
+      this.fields.disabled = false;
+      this.form.controls[this.fields.key].enable();
     }
   }
 
@@ -154,20 +170,60 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       let meta = this.fields.metaData['setDefaultData'];
       if (this.form.controls[meta['lookUpKey']]) {
         this.form.controls[meta['lookUpKey']].valueChanges.subscribe(val => {
-          if (val && !this.form.controls[this.fields.key].value) {
-            const lookUpId = this.form.controls[meta['lookUpKey']].value.id;
+          this.enableDateRange();
+          this.removeMinMaxDate()
+          if (val) {
+            const lookUpId = this.form.controls[meta['lookUpKey']].value.id || this.form.controls[meta['lookUpKey']].value;
             this.service.getBaseURL(meta['lookUpUrl'] + lookUpId).subscribe(res => {
-              if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {
-                this.form.controls[this.fields.key].setValue([res.results[0][meta['range_keys']['start_date']], res.results[0][meta['range_keys']['end_date']]]);
+              if (res && res.results && meta['range_keys'] && meta['range_keys']['start_date'] && meta['range_keys']['end_date']) {                
+                let startDate = res.results[0][meta['range_keys']['start_date']];
+                let endDate = res.results[0][meta['range_keys']['end_date']];
+
+                if(meta?.pastDateDisabled) {
+                  startDate = new Date(startDate) < new Date() ? new Date() : startDate;
+                } 
+
+                if(meta.setDefaultTime) {
+                  this.form.controls[this.fields.key].setValue(this.setDefaultTime([(new Date(startDate)), (new Date(endDate))]))
+                } else {
+                  this.form.controls[this.fields.key].setValue([startDate, endDate]);
+                }
+
+                this.setMinMaxDate(meta, res.results[0]);
                 this.checkIfDisabled();
+                if(meta.enableKey) {
+                  res.results[0][meta.enableKey]? this.enableDateRange(): this.disableDateRange();
+                }
+                this.form.controls[this.fields.key].markAsTouched();
               }
             });
           } else {
-            this.form.controls[this.fields.key].setValue(null);
+            if(!this.form.controls[this.fields.key].value) {
+              this.form.controls[this.fields.key].setValue(null);
+            }
           }
         });
       }
     }
+  }
+
+  setMinMaxDate(meta, data) {
+    if(data?.[meta?.['minDateKey']]) {
+      this.minDate = new Date(data?.[meta?.['minDateKey']]);
+      
+      if(meta?.pastDateDisabled) {
+        this.minDate = new Date(data?.[meta?.['minDateKey']]) < new Date() ? new Date() : new Date(data?.[meta?.['minDateKey']]);
+      } 
+    }
+
+    if(data?.[meta?.['maxDateKey']]) {
+      this.maxDate = new Date(data?.[meta?.['maxDateKey']]);
+    }
+  }
+
+  removeMinMaxDate() {
+    this.minDate = undefined;
+    this.maxDate = undefined;
   }
 
   get isSameComponent() {
@@ -178,12 +234,7 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     const oldValueCopy = oldValue;
     this.preselect = newValue;
     if(!fieldValue) {
-      this.preselect[0].setHours('00');
-      this.preselect[0].setMinutes('00');
-      this.preselect[0].setSeconds('00');
-      this.preselect[1].setHours('23');
-      this.preselect[1].setMinutes('59');
-      this.preselect[1].setSeconds('00');
+      this.preselect = this.setDefaultTime(this.preselect);
     } else {
       this.preselect[0].setHours(oldValueCopy[0].getHours());
       this.preselect[0].setMinutes(oldValueCopy[0].getMinutes());
@@ -192,5 +243,15 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
       this.preselect[1].setMinutes(oldValueCopy[1].getMinutes());
       this.preselect[1].setSeconds('00');
     }
+  }
+
+  setDefaultTime(preselect): any[] {
+    preselect[0].setHours('00');
+    preselect[0].setMinutes('00');
+    preselect[0].setSeconds('00');
+    preselect[1].setHours('23');
+    preselect[1].setMinutes('59');
+    preselect[1].setSeconds('00');
+    return preselect;
   }
 }

@@ -5,6 +5,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { Subscription, combineLatest } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
+import { differenceInDays, format } from 'date-fns';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -39,6 +40,8 @@ export class WizardRateDetailsComponent implements OnInit {
   newFormName: string;
   discount: number;
   treeLoaded = false;
+  formConfiguration: any;
+  rateCardTreeDisabled: boolean = false;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
     private cdr: ChangeDetectorRef) { }
@@ -114,31 +117,49 @@ export class WizardRateDetailsComponent implements OnInit {
     this.searchString = ev.target.value;
   }
 
+  setLineItemName(change) {
+    let data = JSON.parse(sessionStorage.getItem("wizard"));
+    let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+    let lineItemName = (this.externalData?.category?.short_form? this.externalData.category.short_form + '_' :  '') 
+                          + (this.externalData?.brand?.name?  this.externalData.brand.name + '_' : '')
+                          + (change?.[0]? format(change[0], 'MMMd') + '_' : '')
+                          + (change?.[1]? format(change[1], 'MMMd') : '')
+
+    lineItemName = lineItemName.endsWith('_')? lineItemName.slice(0, -1): lineItemName;
+    sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, {'name': lineItemName})));
+    sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, {'name': lineItemName})));
+  }
+
   outputFormGroup(event: FormGroup) {
     this.form = event;
     if (this.discountSubscription) {
       this.discountSubscription.unsubscribe();
     }
-    this.discountSubscription = combineLatest([
-      this.form.get('rate').valueChanges.pipe(),
-      this.form.get('quantity').valueChanges.pipe(),
-      this.form.get('originalRate').valueChanges.pipe()
-    ]).pipe(debounceTime(500)).subscribe(change => {
-      let val = { rate: this.form.get('rate').value, quantity: this.form.get('quantity').value, originalRate: this.form.get('originalRate').value };
-      if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
-        let data = {
-          quantity: val['quantity'],
-          revenueType: this.selectedRateCard['revenueTypeDict'],
-          startDate: this.externalData['startDate'],
-          endDate: this.externalData['endDate']
-        };
-        this.form.get('original_value').setValue(VoiroUtility.rateCalcForGoal({ rate: val['originalRate'], ...data }));
-        this.form.get('value').setValue(Number(VoiroUtility.rateCalcForGoal({ rate: val['rate'], ...data }).toFixed(this.decimalPlaces)));
-      }
-      if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
-        this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
-      }
-    });
+    if(this.formConfiguration?.[0]?.meta?.enableFlipkartLogics) {
+      this.doFlipkartRateLogics()
+    } else {
+      this.discountSubscription = combineLatest([
+        this.form.get('rate').valueChanges.pipe(),
+        this.form.get('quantity').valueChanges.pipe(),
+        this.form.get('originalRate').valueChanges.pipe()
+      ]).pipe(debounceTime(500)).subscribe(change => {
+        let val = { rate: parseFloat(this.form.get('rate').value), quantity: parseInt(this.form.get('quantity').value), originalRate: parseFloat(this.form.get('originalRate').value)};
+  
+        if (val['rate'] || val['quantity'] || val['quantity'] === 0 || val['rate'] === 0) {
+          let data = {
+            quantity: val['quantity'],
+            revenueType: this.selectedRateCard['revenueTypeDict'],
+            startDate: this.externalData['startDate'],
+            endDate: this.externalData['endDate']
+          };
+          this.form.get('original_value').setValue(VoiroUtility.rateCalcForGoal({ rate: val['originalRate'], ...data }));
+          this.form.get('value').setValue(Number(VoiroUtility.rateCalcForGoal({ rate: val['rate'], ...data }).toFixed(this.decimalPlaces)));
+        }
+        if (val['originalRate'] && (val['rate'] || val['rate'] === 0)) {
+          this.discount = ((val['originalRate'] - val['rate']) / val['originalRate']) * 100;
+        }
+      });
+    }
     setTimeout(() => {
       this.setFormValues();
     }, 1000);
@@ -188,6 +209,9 @@ export class WizardRateDetailsComponent implements OnInit {
     if (!changedFieldsArr) {
       changedFieldsArr = [];
     }
+    if(Object.keys(event.rateCard).length && event.rateCard.id) {
+      event.rateCard = event.rateCard.id;
+    }
     changedFieldsArr = changedFieldsArr.concat(Object.keys(event));
     Object.assign(data, event);
     sessionStorage.setItem("wizardProcessed", JSON.stringify(data));
@@ -217,6 +241,49 @@ export class WizardRateDetailsComponent implements OnInit {
         }
       }
     }
+  }
+
+  doFlipkartRateLogics() {
+    if(this.externalData?.ticket_status == "Completed" || this.externalData?.disable_fields_on_successful_neo_push) {
+      this.rateCardTreeDisabled = true;
+    } else {
+      this.rateCardTreeDisabled = false;
+    }
+    this.form.get('lineItemDateRange').valueChanges.subscribe(change => {
+      setTimeout(() => { //control becomes dirty after some time on value change, so added a settimeout
+        if(this.form.get('lineItemDateRange').touched) {
+          this.setLineItemName(change);
+        }
+      },);
+    })
+    this.discountSubscription = combineLatest([
+      this.form.get('rate').valueChanges.pipe(),
+      this.form.get('original_value').valueChanges.pipe(),
+      this.form.get('originalRate').valueChanges.pipe()
+    ]).pipe(debounceTime(500)).subscribe(change => { 
+      this.setQuantityandValueForFlipkart()
+    })
+  }
+
+  setQuantityandValueForFlipkart() {
+    let val = { originalRate: parseFloat(this.form.get('originalRate').value), original_value: parseFloat(this.form.get('original_value').value)};
+    const numberofDays = differenceInDays(new Date(this.form.get('lineItemDateRange')?.value?.[1]), new Date(this.form.get('lineItemDateRange')?.value?.[0]))
+    const unitCostDivider = this.selectedRateCard?.['revenueTypeDict']?.unitCostDivider
+
+    const quantityEquationMap = {
+      "CPM": (val['original_value'] / val['originalRate']) * unitCostDivider,
+      "CPC": val['original_value'] / val['originalRate'],
+      "vCPM": (val['original_value'] / val['originalRate'])  * unitCostDivider,
+      "CPT": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
+      "CPTS": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
+      "CPD": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
+      "SOV%": val['original_value'] / val['originalRate'] * 1000,
+      "defaultEquation": (val['original_value'] / val['originalRate']) * unitCostDivider,
+    }
+
+    this.form.get('quantity').setValue(Math.floor(quantityEquationMap[this.selectedRateCard?.['revenueTypeDict']?.name] 
+        || quantityEquationMap['defaultEquation']))
+    this.form.get('value').setValue(val['rate'] * val['quantity']);
   }
 
   ngOnDestroy() {

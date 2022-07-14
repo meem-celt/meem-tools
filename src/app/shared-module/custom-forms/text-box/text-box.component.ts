@@ -346,11 +346,18 @@ export class TextBoxComponent implements AfterViewInit {
 
   setDisableBasedOnOtherFields() {
     if(this.fields && this.fields.metaData && this.fields.metaData['disableBasedOnOtherFieldValues']) {
-      const lookUpKey = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
-      const lookUpValue = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
-      if(this.form && this.form.controls && this.form.controls.hasOwnProperty(lookUpKey)) {
-        this.form.controls[lookUpKey].valueChanges.subscribe((value) => { 
-              if(value && value.hasOwnProperty('name') && value['name'] === lookUpValue) {
+      let lookUpKey = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpKey'];
+      let lookUpValue = this.fields.metaData['disableBasedOnOtherFieldValues']['lookUpValue'];
+
+      lookUpKey =  Array.isArray(lookUpKey)? lookUpKey: [lookUpKey];
+      lookUpValue = Array.isArray(lookUpValue)? lookUpValue: [lookUpValue];
+      let isDisabled: boolean = false;
+
+      lookUpKey.forEach((key, index) => {
+        if(this.form && this.form.controls && this.form.controls.hasOwnProperty(key)) {
+          this.form.controls[key].valueChanges.subscribe((value) => { 
+              value = value.hasOwnProperty('name')? value['name']: value;
+              if(value === lookUpValue[index]) {
                 this.form.controls[this.fields.key].reset();
                 if(this.fields.metaData['disableBasedOnOtherFieldValues']['value']) {
                   const value = this.fields.metaData['disableBasedOnOtherFieldValues']['value'];
@@ -358,12 +365,16 @@ export class TextBoxComponent implements AfterViewInit {
                 }
                 if(this.fields.metaData['disableBasedOnOtherFieldValues']['disableOnUpdate']) {
                   this.form.controls[this.fields.key].disable();
+                  isDisabled = true;
                 } 
               } else {
-                this.form.controls[this.fields.key].enable();
+                if(!isDisabled) {
+                  this.form.controls[this.fields.key].enable();
+                }
               }
-        });
-      }
+          });
+        }
+      })
     }
   }
 } 
