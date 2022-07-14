@@ -1,13 +1,10 @@
 import { Component, HostListener } from '@angular/core';
-import { Router, NavigationStart, NavigationEnd, ActivatedRoute } from '@angular/router';
+import { Router, NavigationEnd } from '@angular/router';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { BasicComponent } from './search-module/basic/basic.component';
 import { DataShareService } from './_services/dataShare.service';
 import { MessagingService } from './_services/messaging.service';
-import { BreadcrumbService } from './_services/breadcrumb.service';
-import { ErrorHandlingService } from './_services/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
-import { PrefrencesService } from 'src/app/_services/preferences.service';
 
 @Component({
   selector: 'app-root',
@@ -15,23 +12,8 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   styleUrls: ['./app.component.scss']
 })
 export class AppComponent {
-  title = 'voiro-frontend';
   loaded: boolean = false;
   isLoginPage: boolean;
-  message;
-  addButtonToggle = false;
-  editButtonToggle = false;
-  paneKey: string;
-  editID: number;
-  navigationUrl;
-  editName;
-  addActionButtonToggle = false;
-  editActionButtonToggle = false;
-  isActionItemPane = false;
-  parentEntityId;
-  isConfigDisabled = false;
-  errorMessage;
-  historyButtonToggle = false;
   commonSidePaneToggle = false;
   paneData: any;
   expandSidePane: boolean;
@@ -39,29 +21,9 @@ export class AppComponent {
   constructor(private router: Router,
     private modalService: BsModalService,
     private dataShare: DataShareService,
-    private messagingService: MessagingService,
-    private breadcrumbService: BreadcrumbService,
-    private route: ActivatedRoute,
-    private errorsHandling : ErrorHandlingService,
-    private preferences: PrefrencesService) {
-    if (localStorage.getItem('/cosmetix/global/')) {
-      localStorage.removeItem('/cosmetix/global/');
-      this.preferences.getPreferences().subscribe();
-    }
+    private messagingService: MessagingService) {
     this.router.events.forEach((event:any) => {
-      if (event instanceof NavigationStart) {
-        if(this.router.navigated) {
-          this.errorsHandling.clear();
-        }
-        if (this.commonSidePaneToggle) {
-          this.dataShare.toggleCommonSidePaneState({ 'isOpened': false });
-        }
-      }
       if (event instanceof NavigationEnd) {
-        if (event.id === 1 && event.url === event.urlAfterRedirects) {
-          let crumbs = JSON.parse(localStorage.getItem('breadcrumbs'));
-          this.breadcrumbService.setArray(crumbs);
-        }
         if(event['url'] === '/') {
           this.router.navigateByUrl('core');
         }
@@ -70,13 +32,6 @@ export class AppComponent {
         } else {
           this.isLoginPage = false;
           this.callFCMService();
-        }
-        if (event['url'].includes('/tickets') || event['url'].includes('/revenueDrilldown')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #181A27, #181A27)';
-        } else if (event['url'].includes('/dashboard')) {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #1A1C2A, #1A1C2A)';
-        } else {
-          document.getElementsByTagName('body')[0].style.backgroundImage = 'radial-gradient(circle at 100% 100%, #2B2E43, #181A27)';
         }
 
         setTimeout(() => {
@@ -109,56 +64,22 @@ export class AppComponent {
         this.commonSidePaneToggle = result['isOpened'];
       }
     });
-    this.openTabUsingQueryParams();
   }
 
   getPaneClass(paneType) {
     return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
   }
 
-  setOverflowStyle(result) {
-    if (result['isOpened']) {
-      document.querySelector("body").style.overflow = "hidden";
-    } else {
-      document.querySelector("body").style.overflow = "auto";
-    }
-  }
-
-  openTabUsingQueryParams() {
-    this.route.queryParams.subscribe(params => {
-      // create side pane open
-      if (params.hasOwnProperty('createRightPane') && params['createRightPane'] !== null) {
-        setTimeout(() => {
-          this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.FORMPANE, 'data': { 'key': params['createRightPane'], 'id': params['editId'] } });
-        }, 500);
-      }
-      // open datatable tab
-      if (params['dtTabName']) {
-        setTimeout(() => {
-          this.dataShare.setTabReload({ dtTabName: params['dtTabName'], fromQuery: true });
-        }, 500);
-      }
-      // set side nav active
-      if (params['navTabName']) {
-        setTimeout(() => {
-          this.dataShare.setNavTabReload(params['navTabName']);
-        }, 500);
-      }
-    });
-  }
-
   callFCMService() {
     this.messagingService.requestPermission();
     this.messagingService.receiveMessage();
-    this.message = this.messagingService.currentMessage;
   }
-
 
   @HostListener('window:keydown', ['$event'])
   onKeyPress(event: KeyboardEvent) {
     if ((event.ctrlKey || event.metaKey) && event.key == "/" && !this.isLoginPage) {
-      if (this.modalService.getModalsCount() > 0) {
-        this.modalService.hide(55);
+      if (this.modalService.getModalsCount() > 0 || this.commonSidePaneToggle) {
+        return;
       }
       setTimeout(() => {
         this.modalService.show(BasicComponent, {id: 55, class: 'modal-lg modal-dialog-centered rounded' });

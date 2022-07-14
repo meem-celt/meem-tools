@@ -1,0 +1,55 @@
+<div class="bulk-edit-modal bw-color">
+    <ng-container *ngIf="loaded; else notLoaded">
+        <div class="header">
+            <h4 class="sbh-14 d-color pull-left">Bulk Edit</h4>
+            <button type="button" class="close ml-auto" aria-label="Close" (click)="closeModal()">
+                <span class="icon2-cross cove-gray-color ic-12"></span>
+            </button>
+        </div>
+    
+        <div class="row m-0 overflow-y-hidden" style="height: calc(100% - 65px)">
+            <div class="col-5 p-0 h-100 border-right">
+                <app-pane-tabs [tabs]="tabs" (changeTab)="handleTabChange($event)"></app-pane-tabs>
+    
+                <div [ngSwitch]="activeTab['controlType']" [style.height]="'calc(100% - 119px)'"
+                    class="overflow-x-hidden w-100 pt-3 pb-2">
+                    <div class="col-7 px-4" *ngSwitchCase="'basicDetailsComponent'">
+                        <app-common-form [formName]="formGroup" [submit]="submit" [loaderPosition]="25"
+                            [reset]="reset" (formConfig)="getFormConfig($event)" (isFormValid)="setValidation($event)" 
+                            (processedValues)="saveProcessedData($event)"></app-common-form>
+                    </div>
+                    <ng-container *ngSwitchCase="'targetingComponent'">
+                        <span *ngIf="multiAdserver">Multi Adserver bulk edit is not available</span>
+                        <span *ngIf="fixed">This type of goal does not have targeting</span>
+                        <app-targeting *ngIf="!multiAdserver && !fixed" [submitTrigger]="submit" [mini]="true"
+                            (processedTargetingDataChange)="saveProcessedData($event)" [preset]="preset"
+                            [presetShowDropDown]="true" [targetingData]="targetingData" [loaderPosition]="25"
+                            [insideWizard]="'true'" (formLoad)="setValidation($event)" [isReset]="reset"></app-targeting>
+                    </ng-container>
+                </div>
+    
+                <footer class="row m-0 footer border-top w-100">
+                    <div class="d-flex justify-content-end py-3 mx-4 w-100">
+                        <button type="submit" [disabled]="!isFormValid || !selectedRows.length || submitBtnDisabled" (click)="submit = submit+1;"
+                            class="btn btn-primary btn-lg btn-block">Update</button>
+                    </div>
+                </footer>
+            </div>
+    
+            <div class="col-7 p-0 h-100">
+                <div class="m-4">
+                    <h6 class="position-absolute">
+                        {{ selectedRows.length + ' ' + bulkEditConfig.entityName + (selectedRows.length > 1 ? 's' : '') + ' Selected' }}
+                    </h6>
+                    <app-tabs [pageName]="bulkEditConfig.datatableTabUIElement" [darkBackground]="false" [minHeight]="'305px'"
+                        [defaultSelectAll]="defaultSelectAll" [datatableFilterParams]="datatableFilterParams"
+                        [tableUniqueId]="tableUniqueId" (selectedRows)="onRowSelection($event)" [limit]="8">
+                    </app-tabs>
+                </div>
+            </div>
+        </div>
+    </ng-container>
+    <ng-template #notLoaded>
+        <app-skelton-loader mClass="h-100" backgroundAnimationColor="#E5E7EF"></app-skelton-loader>
+    </ng-template>
+</div>

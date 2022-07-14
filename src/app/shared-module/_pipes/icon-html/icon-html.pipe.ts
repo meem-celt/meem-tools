@@ -124,6 +124,10 @@ export class IconHtmlPipe implements PipeTransform {
             `
         break;
 
+      case "CANCELLED":
+          html = '';
+          break; 
+          
       case 'Ad':
       case 'Vast Redirect Creative':
       case 'Image Creative':

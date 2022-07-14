@@ -4,12 +4,8 @@
     <div class="sbh-10 d-color text-uppercase op5 mt-2">{{ contextName | clientNameConvention | async }}  | {{ data.id }}</div>
 </div>
 
-<div class="pane-tabs mt-3">
-    <div class="mx-4 mt-4 t-14 pb-2 l-color d-flex justify-content-start">
-        <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="tab=1;reportIDPreShow=undefined">Generate Report</span>
-        <span class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''" (click)="tab=2;markReportsRead();">Reports History</span>
-    </div>
-</div>
+<app-pane-tabs [tabs]="['Generate Report', 'Reports History']" [activeTabIndex]="tab - 1"
+    (changeTab)="tab = $event + 1; tab == 1 ? reportIDPreShow = undefined : markReportsRead()"></app-pane-tabs>
 
 <div class="px-4" *ngIf="tab === 1" style="overflow-y: scroll; overflow-x: hidden; height: calc(100% - 180px);">
     <app-report-form (submitted)="submitReport($event)" [id]="reportIDPreShow" [parameters]="parameters"></app-report-form>

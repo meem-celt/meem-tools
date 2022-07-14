@@ -3,8 +3,7 @@ import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-ticket-summary-pane',
-  templateUrl: './ticket-summary-pane.component.html',
-  styleUrls: ['./ticket-summary-pane.component.scss']
+  templateUrl: './ticket-summary-pane.component.html'
 })
 export class TicketSummaryPaneComponent implements OnChanges {
   @Output() openEditPane = new EventEmitter<any>();
