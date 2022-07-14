@@ -465,7 +465,7 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
               || (typeof value === "number" && !this.checkIsPreviousSame(field['key'], value))
               || (typeof value === "string" && !this.checkIsPreviousSame(field['key'], value))
               || (field['controlType'] === InputFieldConfig.radio && !this.checkIsPreviousSame(field['key'], value))
-              || (field['controlType'] === InputFieldConfig.dashboardDropdown && !this.checkIsPreviousSame(field['key'], value['id'])))) 
+              || (field['controlType'] === InputFieldConfig.dashboardDropdown && !this.checkIsPreviousSame(field['key'], (value['id'] || value['label']))))) 
               || (typeof value === "boolean" && !this.checkIsPreviousSame(field['key'], value))) {
               const currentLevel = this.formFieldOrderingState.filter(el => el.key === field['key']);
               if (currentLevel.length > 0) {
