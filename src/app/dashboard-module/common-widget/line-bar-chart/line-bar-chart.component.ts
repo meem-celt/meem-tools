@@ -535,7 +535,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
           });
         }
       }
-      if (this.trailing && index > 0) {
+      if (this.type == 'Bar' && this.trailing && index > 0) {
         if (index == 1) {
           Object.assign(series.itemStyle, {
             color: this.colors[0],
