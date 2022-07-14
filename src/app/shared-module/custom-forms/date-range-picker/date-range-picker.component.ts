@@ -73,6 +73,12 @@ export class DateRangePickerComponent implements AfterViewInit {
     if (this.fields["metaData"]["left120"]) {
       this.bsConfig.containerClass += ' datepicker-left-120';
     }
+    if (this.fields["metaData"]["left160"]) {
+      this.bsConfig.containerClass += ' datepicker-left-160';
+    }
+    if (this.fields["metaData"]["left180"]) {
+      this.bsConfig.containerClass += ' datepicker-left-180';
+    }
     if (this.fields["metaData"]["maxDate"]) {
       switch (this.fields["metaData"]["maxDate"]) {
         case "today":
