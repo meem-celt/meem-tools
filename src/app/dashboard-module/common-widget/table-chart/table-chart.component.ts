@@ -209,7 +209,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
       this.datatableConfig.meta.downloadFields.map((field: any) => field.name == 'time_dimension' ? time_dimension : field.name),
       ...this.tableValue.map((row: any) => {
         let output = [];
-        this.datatableConfig.meta.downloadFields.forEach((field: any) => output.push(this.formatDownloadData(row[field.key], field.type)));
+        this.datatableConfig.meta.downloadFields.forEach((field: any) => output.push(this.formatDownloadData(row[field.key == 'time_dimension' ? this.timely : field.key], field?.type)));
         return output;
       })
     ].map(e => e.join(",")).join("\n");
