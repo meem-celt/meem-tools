@@ -33,7 +33,7 @@ export class RevenueReconWidget {
       this.loaded = false;
       let index = currentValue.findIndex(filter => filter?.field == 'date_range');
       let dateParam = currentValue.splice(index, 1);
-      this.updateDateParam(dateParam?.['value']);
+      this.updateDateParam(dateParam[0]?.['value']);
       this.params['report_parameters']['dimension_filters'] = [];
       if (currentValue.length > 0) {
         let filter = { "filters": currentValue };
