@@ -19,37 +19,33 @@ export class RevenueReconWrapperComponent implements OnInit {
   filterKeys = [];
   data: any;
   prevFilters: any;
-  widgetFilters: {};
   formFilters: any;
   dataTableId: number;
-  internalFilter: boolean = false;
   initialLoad = false;
-
+  dimensions: any;
+  dimensionFilters = [];
   constructor(private dataShare: DataShareService, private service: ApiService) { }
 
   ngOnInit(): void {
     this.dataShare.getGlobalFilter().subscribe(filters => {
-      this.internalFilter = false;
       let filter = {};
       if (Object.keys(filters).length > 0) {
         this.initialLoad = true;
         Object.entries(filters).forEach(([key, value]: any) => {
           if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
-            this.updateParams(value);
-            this.widgetFilters[key] = value;
+            filter['date_range'] = value;
           } else if (!value) {
             delete filters[key];
           } else {
             this.filterKeys.find(ele => {
               if (ele.key == key) {
-                filter[ele['filterKey']] = value.map(val => val[ele.filter]).join(',');
+                filter[key] = value.map(val => val[ele.filter]);
               }
             });
           }
         });
       }
-      this.formFilters = Object.assign({}, filter);
-      this.widgetFilters = { ...this.widgetFilters, ...this.formFilters };
+      Object.keys(filter).length > 0 ? this.updateParams(filter) : true;
     });
 
     if (this.componentName) {
@@ -64,8 +60,27 @@ export class RevenueReconWrapperComponent implements OnInit {
   }
 
   updateParams(value) {
-    this.params['report_parameters']['date_range']['start_date'] = value;
-    this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(value)), "yyyy-MM-dd");
+    if (value && this.params) {
+      this.dimensions = null;
+      this.dimensionFilters = [];
+      let dimension_filter = this.params['report_parameters']['dimension_filters'][0]['filters'] = [];
+      Object.entries(value).forEach(([key, val]: any) => {
+        if (key && val) {
+          if (key == 'date_range') {
+            this.params['report_parameters']['date_range']['start_date'] = val;
+            this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(val)), "yyyy-MM-dd");
+            dimension_filter.push({ field: 'date_range', value: val });
+          } else {
+            let dimension = { include: true, operator_string: "in" };
+            dimension['field'] = key;
+            dimension['value'] = val;
+            dimension_filter.push(dimension);
+          }
+        }
+      });
+      setTimeout(() => { this.dimensions = this.params; }, 200);
+      this.dimensionFilters = dimension_filter;
+    }
   }
 
   filterSearchTextData(event: any) {
@@ -85,6 +100,7 @@ export class RevenueReconWrapperComponent implements OnInit {
           params['report_parameters']['date_range']['start_date'] = start_date;
           params['report_parameters']['date_range']['end_date'] = end_date;
           this.params = params;
+          this.dimensions = params
         }
         if (result[0].meta.hasOwnProperty('filterKeys')) {
           this.filterKeys = result[0].meta['filterKeys'];

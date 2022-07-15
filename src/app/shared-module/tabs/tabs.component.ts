@@ -54,6 +54,7 @@ export class TabsComponent implements OnInit, OnChanges {
   @Input() public filterKeys;
   @Input() tableUniqueId: string = '0';
   @Input() rowIndicator: boolean;
+  @Input() programatic: boolean = false;
   isReset = false;
   isUpdate = 0;
   isAction = true;
@@ -209,11 +210,11 @@ export class TabsComponent implements OnInit, OnChanges {
       this.getTabContainerWidth();
     }
 
-    if (changes.loopValue?.currentValue && !changes.loopValue.firstChange) {
+    if (changes?.loopValue?.currentValue && !changes.loopValue.firstChange) {
       this.getData(this.pageName);
     }
 
-    if (changes.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) {
+    if ((changes?.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) || (changes.externalParams.currentValue  && !changes.loopValue.firstChange)) {
       this.loaded = false;
       this.getTabCount();
     }
@@ -589,7 +590,7 @@ export class TabsComponent implements OnInit, OnChanges {
         this.rowCount[element.name] = result.results.length;
         this.getRowCount(element.name, element.countEndPoint);
       });
-    } else {
+    } else if(!this.programatic){
       this.service.getTabCount(url).subscribe(result => {
         if (totalTabs === index + 1) {
           this.loaded = true;
