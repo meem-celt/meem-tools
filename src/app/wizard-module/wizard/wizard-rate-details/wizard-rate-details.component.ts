@@ -266,10 +266,11 @@ export class WizardRateDetailsComponent implements OnInit {
   }
 
   setQuantityandValueForFlipkart() {
-    let val = { originalRate: parseFloat(this.form.get('originalRate').value), original_value: parseFloat(this.form.get('original_value').value)};
-    const numberofDays = differenceInDays(new Date(this.form.get('lineItemDateRange')?.value?.[1]), new Date(this.form.get('lineItemDateRange')?.value?.[0]))
-    const unitCostDivider = this.selectedRateCard?.['revenueTypeDict']?.unitCostDivider
+    let val = { rate: parseFloat(this.form.get('rate').value), originalRate: parseFloat(this.form.get('originalRate').value), original_value: parseFloat(this.form.get('original_value').value)};
+    const numberofDays = differenceInDays(new Date(this.form.get('lineItemDateRange')?.value?.[1]), new Date(this.form.get('lineItemDateRange')?.value?.[0])) + 1 || 1
+    const unitCostDivider = this.selectedRateCard?.['revenueTypeDict']?.unitCostDivider || 1;
 
+    const percentageRevenueTypes = ['CPT', 'CPTS', 'CPD', 'SOV%'];
     const quantityEquationMap = {
       "CPM": (val['original_value'] / val['originalRate']) * unitCostDivider,
       "CPC": val['original_value'] / val['originalRate'],
@@ -277,13 +278,19 @@ export class WizardRateDetailsComponent implements OnInit {
       "CPT": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "CPTS": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "CPD": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
-      "SOV%": val['original_value'] / val['originalRate'] * 1000,
+      "SOV%": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
       "defaultEquation": (val['original_value'] / val['originalRate']) * unitCostDivider,
     }
 
-    this.form.get('quantity').setValue(Math.floor(quantityEquationMap[this.selectedRateCard?.['revenueTypeDict']?.name] 
-        || quantityEquationMap['defaultEquation']))
-    this.form.get('value').setValue(val['rate'] * val['quantity']);
+    const quantity = Math.floor(quantityEquationMap[this.selectedRateCard?.['revenueTypeDict']?.name] || quantityEquationMap['defaultEquation']);
+    this.form.get('quantity').setValue(quantity)
+    
+    if(percentageRevenueTypes.includes(this.selectedRateCard?.['revenueTypeDict']?.name)) {
+      const netBudget = val['original_value'] - (val['original_value'] * ((val['originalRate'] - val['rate']) / val['originalRate']))
+      this.form.get('value').setValue(netBudget);
+    } else {
+      this.form.get('value').setValue((val['rate'] * quantity) / unitCostDivider);
+    }
   }
 
   ngOnDestroy() {
