@@ -226,7 +226,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
-    if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
+    if (changes?.datatableFilterParams?.currentValue) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       
       // Show a column if a particular filter is set. 
