@@ -207,6 +207,12 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   }
 
   ngOnChanges(changes: SimpleChanges) {
+    if (changes?.externalParams?.currentValue) {
+      if (changes.externalParams.currentValue?.report_parameters) {
+        this.datas = [];
+        changes.externalParams.firstChange ? this.tableConfig() : this.fetch(0);
+      }
+    }
     if (changes.dataTableId && changes.dataTableId.currentValue !== undefined) {
       this.tableConfig();
       this.resetTable();
