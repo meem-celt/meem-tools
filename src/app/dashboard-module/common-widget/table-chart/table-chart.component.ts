@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnInit, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
+import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
@@ -8,10 +9,8 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
 import { environment } from 'src/environments/environment';
-import { format } from 'date-fns/esm';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Utility } from 'src/app/_helper/utils';
-import { StringDecoder } from 'string_decoder';
 
 @Component({
   selector: 'dashboard-table-chart',
@@ -510,7 +509,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     });
   }
 
-  archive(id: StringDecoder, url: string) {
+  archive(id: string, url: string) {
     this.service.archiveDatatableEndActionsRow(url, id).subscribe((result) => {
       this.dataShare.closeDialogBox();
       this.utilService.setToast(this.datatableConfig.footerTitle + ' archived successfully', 'success');
