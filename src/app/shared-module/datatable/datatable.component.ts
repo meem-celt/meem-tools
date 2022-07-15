@@ -701,11 +701,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.page = 1;
       }
       this.rows = [];
-      if (Object.keys(this.externalDatatableFilterParams).length > 0 ) {
+      if (this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0 ) {
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
       // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
-      let fields = ((Object.keys(this.externalDatatableFilterParams).length > 0) ? this.externalDatatableFilterParams  : (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
+      let fields = ((this.externalDatatableFilterParams && Object.keys(this.externalDatatableFilterParams).length > 0) ? this.externalDatatableFilterParams  : (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
       fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
       if (this.dataAPI) {
         this.dataAPI.unsubscribe();
