@@ -214,7 +214,7 @@ export class TabsComponent implements OnInit, OnChanges {
       this.getData(this.pageName);
     }
 
-    if ((changes?.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) || (changes.externalParams.currentValue  && !changes.loopValue.firstChange)) {
+    if ((changes?.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) || (changes?.externalParams.currentValue  && !changes.externalParams.firstChange)) {
       this.loaded = false;
       this.getTabCount();
     }

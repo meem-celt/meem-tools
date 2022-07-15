@@ -226,7 +226,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     if (changes.filters && changes.filters.currentValue) {
       this.filters = changes.filters.currentValue;
     }
-    if (changes.datatableFilterParams && changes.datatableFilterParams.currentValue !== undefined) {
+    if (changes?.datatableFilterParams?.currentValue) {
       this.externalDatatableFilterParams = changes.datatableFilterParams.currentValue;
       
       // Show a column if a particular filter is set. 
@@ -701,11 +701,11 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         this.page = 1;
       }
       this.rows = [];
-      if (this.externalDatatableFilterParams) {
+      if (Object.keys(this.externalDatatableFilterParams).length > 0 ) {
         this.tableApiURL = DatatableUrlReform.urlReform(this.dataURL) + this.service.toQueryParams(this.externalDatatableFilterParams);
       }
       // If fields do not need to be passed to the table API URL, set detachFields true in Datatable Meta Config. 
-      let fields = (this.externalDatatableFilterParams || (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
+      let fields = ((Object.keys(this.externalDatatableFilterParams).length > 0) ? this.externalDatatableFilterParams  : (this.dTMeta && this.dTMeta['type'] && this.dTMeta['type'].includes('detachFields'))) ? '' : '&fields=' + this.columns.map(el => el.dataKey.split('.').join("__")).join();
       fields = this.hiddenFields ? fields + ',' + this.hiddenFields : fields;
       if (this.dataAPI) {
         this.dataAPI.unsubscribe();
@@ -751,7 +751,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
             delete this.filters['programmaticPartner'];
           }
 
-          if (this.externalDatatableFilterParams['inventory_type']) {
+          if (this.externalDatatableFilterParams && this.externalDatatableFilterParams['inventory_type']) {
             this.filters['inventory_type'] = this.externalDatatableFilterParams['inventory_type'];
           } else {
             delete this.filters['inventory_type'];
