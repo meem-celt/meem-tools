@@ -50,7 +50,12 @@
                 </div>
             </div>
 
-            <div *ngIf="errorMessage && !successMessage" class="mt-2 alert alert-danger text-center">
+            <div *ngIf="errorMessage && getTypeof(errorMessage) === 'Array' && !successMessage" class="mt-2 pl-0 pr-0 alert alert-danger">
+                <ul class="mb-0">
+                    <li *ngFor="let msg of errorMessage">{{msg}}</li>
+                </ul>
+            </div>
+            <div *ngIf="errorMessage && getTypeof(errorMessage) === 'string' && !successMessage" class="mt-2 alert alert-danger text-center">
                 {{ errorMessage }}
             </div>
             <div *ngIf="!errorMessage && successMessage" class="mt-2 alert alert-success text-center">

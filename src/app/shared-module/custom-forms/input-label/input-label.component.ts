@@ -15,11 +15,14 @@ export class InputLabelComponent implements AfterViewInit {
   @Input() darkTheme: boolean;
   data = {};
   showLabel = true;
+  infoPopup: any;
+  showPopup: boolean = false;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
 
   ngAfterViewInit(): void {
     this.setLabel();
+    this.setInfoPopup()
     this.cdr.detectChanges();
   }
 
@@ -91,5 +94,9 @@ export class InputLabelComponent implements AfterViewInit {
       return this.fields.metaData.labelTooltip;
     }
     return null;
+  }
+
+  setInfoPopup() {
+    this.infoPopup = this.fields?.metaData?.infoPopup? this.fields?.metaData?.infoPopup: '';
   }
 }

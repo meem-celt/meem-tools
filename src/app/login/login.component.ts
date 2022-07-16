@@ -151,7 +151,9 @@ export class LoginComponent implements OnInit {
         label: 'new password',
         type: 'password',
         order: 1,
-        required: true
+        required: true,
+        metaData: {"infoPopup": {"heading": "Password must not", 
+          "infoList": ['Be same as last 3 passwords','Consist any part of information from user name']}}
       }),
       new TextboxField({
         key: 're_password',
@@ -229,7 +231,7 @@ export class LoginComponent implements OnInit {
           if (error.hasOwnProperty('error')) {
             if (typeof error.error === "object") {
               if (error.error.hasOwnProperty('non_field_errors') && Array.isArray(error.error.non_field_errors)) {
-                this.errorMessage = error.error.non_field_errors.join("\r\n");
+                this.errorMessage = error.error.non_field_errors;
               }
             } else {
               this.errorMessage = error.error.toString();
@@ -356,5 +358,9 @@ export class LoginComponent implements OnInit {
   getClientBase() {
     this.client = this.startUpService.startupData;
     this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
+  }
+
+  getTypeof(variable: any) {
+    return (Array.isArray(variable)? 'Array': typeof variable);
   }
 }
