@@ -97,7 +97,7 @@
         <dashboard-table-chart *ngSwitchCase="'Table'" [cardData]="cardData" (downloadable)="emitFunction('downloadable', $event)"
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [expanded]="expanded" [params]="params" [download]="download"
-            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" 
+            [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel" [searchValue]="searchValue" [subFilter]="subFilter"
             [recheck]="recheck" (searchable)="emitFunction('searchable', $event)"></dashboard-table-chart>
         <dashboard-progress-chart *ngSwitchCase="'Progress'" [cardData]="cardData" 
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 

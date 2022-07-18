@@ -7,6 +7,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
   styleUrls: ['./chart-cell.component.scss']
 })
 export class ChartCellComponent implements OnInit {
+  @Input() subFilter: any;
   @Input() row: Array<any>;
   @Input() config: any;
   @Input() recheck: number;

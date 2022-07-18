@@ -66,7 +66,10 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   ngOnChanges(changes: SimpleChanges): void {
     if (changes.expanded) {
       this.expanded = changes.expanded.currentValue;
-      this.height = ((this.expanded ? 7 : this.cardData.height) * 108) - 20 - 100 - (this.cardData?.chart_meta?.message ? 50 : 0) - (this.multi ? 75 : 0);
+      this.height = ((this.expanded ? 7 : this.cardData.height) * 108) - 20 - 100;
+      this.height -= this.cardData?.chart_meta?.message ? 50 : 0;
+      this.height -= this.multi ? 75 : 0;
+      this.height -= this.cardData?.sub_filter_form && this.cardData.chart_meta?.formBottom ? 50 : 0;
       if (!changes.expanded.firstChange) {
         this.getColumnsLength();
         this.resultArrived = false;
@@ -80,7 +83,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     }
     if (changes.paramsChanged && this.params.report_parameters) {
       this.tableValue = [];
-      this.getData();
+      this.getDataTableConfigurations(true);
     }
     if (changes.download && !changes.download.firstChange) {
       this.downloadFile();
@@ -97,17 +100,34 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    if (this.cardData.chart_meta?.datatable) {
-      this.apiService.getDataTableConfigurations(this.cardData.chart_meta.datatable).subscribe(result => {
-        this.datatableConfig = result.results[0];
-        this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
-        this.rowAction = this.datatableConfig?.rowAction;
-        this.searchFields = this.datatableConfig?.meta?.searchFields;
-        this.downloadable.emit(!!this.datatableConfig.meta?.downloadFields);
-        this.searchable.emit(!!this.datatableConfig.meta?.searchFields);
-        this.getColumnsLength();
-        this.cdr.detectChanges();
-      });
+    this.getDataTableConfigurations();
+  }
+
+  getDataTableConfigurations(getData = false) {
+    let datatable = this.cardData.chart_meta?.datatable;
+    if (datatable) {
+      if (!getData || this.subFilter?.dimension) {
+        if (this.subFilter?.dimension) {
+          datatable = this.subFilter.dimension.label + ' - ' + datatable;
+        }
+        this.apiService.getDataTableConfigurations(datatable).subscribe(result => {
+          if (result.results[0]) {
+            this.datatableConfig = result.results[0];
+            this.columns = this.datatableConfig.columns.sort((a: any, b: any) => a.orderingNumber >= b.orderingNumber ? 1 : -1);
+            this.rowAction = this.datatableConfig?.rowAction;
+            this.searchFields = this.datatableConfig?.meta?.searchFields;
+            this.downloadable.emit(!!this.datatableConfig.meta?.downloadFields);
+            this.searchable.emit(!!this.datatableConfig.meta?.searchFields);
+            this.getColumnsLength();
+            this.cdr.detectChanges();
+            if (getData) {
+              this.getData();
+            }
+          }
+        });
+      } else if (getData) {
+        this.getData();
+      }
     }
   }
 
