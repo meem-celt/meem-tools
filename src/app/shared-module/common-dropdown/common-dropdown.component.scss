@@ -26,7 +26,7 @@ li{
 }
 
 .sub-dropdown-left {
-    left: -140px !important;
+    left: ((var(--sub-dropdown-left))) !important;
     top: -24px !important;
 }
 

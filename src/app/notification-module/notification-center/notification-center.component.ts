@@ -48,10 +48,10 @@ export class NotificationCenterComponent implements OnInit {
     this.getTabsConfig();
   }
 
-  setDrodDownItems(meta) {
+  setDropDownItems(meta) {
     const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab', 'dropDownItemCenterTabForPauseNotification');
     dropdownData().then(res => {
-      this.dropDownItems = res;
+      this.dropDownItems = res['dropDownData'];
     });
   }
 
@@ -64,7 +64,7 @@ export class NotificationCenterComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
-        this.setDrodDownItems(res[0].meta);
+        this.setDropDownItems(res[0].meta);
       }
     });
   }
@@ -84,7 +84,7 @@ export class NotificationCenterComponent implements OnInit {
       const drodpdownAction = async () => this.notificationService.actionOnDropdownSelect($event);
       drodpdownAction().then(res => {
          if(Boolean(res)) {
-          this.setDrodDownItems(this.currentTabMeta);
+          this.setDropDownItems(this.currentTabMeta);
           this.dataShare.setPauseNotification(true);
          }
       });
