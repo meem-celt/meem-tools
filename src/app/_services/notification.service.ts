@@ -1,7 +1,7 @@
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { addDays, addHours, toDate } from 'date-fns';
+import { addDays, addHours, format, toDate } from 'date-fns';
 import { ApiService } from './api.service';
 import { UtilsService } from './utils.service';
 
@@ -46,8 +46,8 @@ export class NotificationService {
   }
 
   getWeekend(date, difference: number) {
-    const lastday = date.getDate() - (date.getDay() - 1) + difference;
-    return new Date(date.setDate(lastday));
+    const lastDay = date.getDate() - (date.getDay() - 1) + difference;
+    return new Date(date.setDate(lastDay));
   }
 
   async setWeeklyData(formData) {
@@ -177,21 +177,45 @@ export class NotificationService {
 
   }
 
+  setPauseNotificationHTML(value) {
+    let html = '';
+    if (value) {
+      html = `<div class="d-flex flex-row pl-4 py-2 bmc-color" style="min-height: 60px;">
+                  <span class="icon3-info notifications ic-20 cg-color"></span>
+                  <div class="d-flex flex-column">
+                  <div class="sbh-12 fw-400 pww-color">DND Mode</div>
+                  <div class="sbh-10 fw-400 pww-color text-wrap">Notifications paused until ${format(new Date(value), "dd MMM ' ''").concat(format(new Date(value), 'yy')).concat(format(new Date(value), ' hh:mm aa'))} </div></div>
+              </div>`;
+    }
+    return html;
+  }
+
+  setNotificationDataInDropDown(subDropDownData, htmlDropDown) {
+    const findIndex = subDropDownData.findIndex(el => el.type === 'innerHTML');
+    findIndex > -1 ? subDropDownData[findIndex] = htmlDropDown : subDropDownData.unshift(htmlDropDown);
+  }
+
   async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
-    let dropdownData = {};
+    let dropDownData = {};
+    let isPauseNotification = false;
     await this.service.getPauseOrDNDNotification('paused').toPromise().then(res => {
       if (res?.value?.value && (typeof (res.value.value) === 'object' && Object.keys(res.value.value).length !== 0)) {
         if (res?.value?.value['startTime']) {
-          dropdownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
+          isPauseNotification = true;
+          dropDownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
+          const endTime = new Date(res.value.value['endTime']);
+          const pauseNotificationValue = new Date(endTime).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+          const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(pauseNotificationValue) };
+          let subDropDownData = !pauseSidePaneType.includes('CenterTab') && (dropDownData?.['mainDropdown']?.[0]?.['subOptions']) ? dropDownData['mainDropdown'][0]['subOptions'] : (dropDownData?.['mainDropdown']?.[1]?.['subOptions']) ? dropDownData['mainDropdown'][1]['subOptions'] : [];
+          this.setNotificationDataInDropDown(subDropDownData, htmlDropDown);
         } else {
-          dropdownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
+          dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
         }
       } else {
-        dropdownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
+        dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
       }
-      return dropdownData;
     });
-    return dropdownData;
+    return { dropDownData: dropDownData, isPauseNotification: isPauseNotification };
   }
 
   async setPauseNotificationText() {

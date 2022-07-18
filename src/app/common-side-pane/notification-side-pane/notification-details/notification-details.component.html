@@ -34,9 +34,9 @@
         </div>
     </div>
     <div *ngIf="notificationsData.length > 0 && getFilterCount(notificationsData) > 0"
-        id="{{ isNotificationCenter ? 'horizontol-notifications-scroll' : 'notifications-scroll' }}"
+        id="{{ isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll' }}"
         class="mt-4 mr-1 px-0" (scroll)="scroll()"
-        [ngClass]="isNotificationCenter ? 'horizontol-notifications-scroll' : 'notifications-scroll'">
+        [ngClass]="isNotificationCenter ? 'horizontal-notifications-scroll' : 'notifications-scroll'">
         <div *ngFor="let notification of notificationsData;let i=index">
             <div class="d-flex flex-row align-items-center sbh-10 light-gray mb-1 ts6 text-uppercase pl-4"
                 *ngIf="getLatestNotificationIndex(notification,i)">

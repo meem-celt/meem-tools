@@ -148,7 +148,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
 
   @HostListener('scroll')
   scroll() {
-    let obj = this.isNotificationCenter ? document.getElementById('horizontol-notifications-scroll') : document.getElementById('notifications-scroll');
+    let obj = this.isNotificationCenter ? document.getElementById('horizontal-notifications-scroll') : document.getElementById('notifications-scroll');
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
       if (!this.scrollLoader)
