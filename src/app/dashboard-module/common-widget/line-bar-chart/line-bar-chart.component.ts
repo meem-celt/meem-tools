@@ -250,7 +250,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       this.barSeries['label'] = {
         show: true,
         position: [5, '36.5%'],
-        color: '#000',
+        color: '#FFF',
         fontWeight: 'bold',
         formatter: (value: any) => {
           return value.value + ' ' + (this.formatValues ? this.maxValue.symbol : '');
