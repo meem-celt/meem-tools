@@ -38,7 +38,7 @@ export class NotificationSidePaneComponent implements OnInit {
     this.getTabsConfig();
   }
 
-  setDrodDownItems(meta) {
+  setDropDownItems(meta) {
     const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemSidePane', 'dropDownItemSidePaneForPauseNotification');
     dropdownData().then(res => {
       this.dropDownItems = res;
@@ -55,7 +55,7 @@ export class NotificationSidePaneComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
-        this.setDrodDownItems(res[0].meta);
+        this.setDropDownItems(res[0].meta);
       }
     });
   }
@@ -68,10 +68,10 @@ export class NotificationSidePaneComponent implements OnInit {
 
   onDropdownSelect($event) {
     if ($event) {
-      const drodpdownAction = async () => this.notificationService.actionOnDropdownSelect($event);
-      drodpdownAction().then(res => {
+      const dropDownAction = async () => this.notificationService.actionOnDropdownSelect($event);
+      dropDownAction().then(res => {
          if(Boolean(res)) {
-          this.setDrodDownItems(this.currentTabMeta);
+          this.setDropDownItems(this.currentTabMeta);
           this.dataShare.setPauseNotification(true);
          }
       });
