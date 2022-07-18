@@ -40,6 +40,7 @@ export class LoginComponent implements OnInit {
   mfaEnabled: boolean = false;
   mfaOTPPage: boolean = false;
   submitButtonDisabled: boolean = false;
+  passwordValidators: any = {};
   
 
   uidb36: string;
@@ -57,6 +58,7 @@ export class LoginComponent implements OnInit {
   } 
 
   ngOnInit() {
+    this.getClientBase();
     this.route.firstChild.params.subscribe(
       (params: any) => {
         if (params.hasOwnProperty('uidb36') && params.hasOwnProperty('key')) {
@@ -68,7 +70,6 @@ export class LoginComponent implements OnInit {
           this.createLoginForm();
         }
     });
-    this.getClientBase();
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/core';
     document.documentElement.style.setProperty('--backgroundImageHeight', "100%");
   }
@@ -153,7 +154,8 @@ export class LoginComponent implements OnInit {
         order: 1,
         required: true,
         metaData: {"infoPopup": {"heading": "Password must not", 
-          "infoList": ['Be same as last 3 passwords','Consist any part of information from user name']}}
+          "infoList": [`Be same as last ${this.passwordValidators.max_password_history_limit} passwords`,
+            `Consist any part of information from user name`]}}
       }),
       new TextboxField({
         key: 're_password',
@@ -358,6 +360,7 @@ export class LoginComponent implements OnInit {
   getClientBase() {
     this.client = this.startUpService.startupData;
     this.mfaEnabled = this.client ? this.client['enable_two_factor_authentication'] : false;
+    this.passwordValidators = this.client ? this.client['auth_password_validators']: {};
   }
 
   getTypeof(variable: any) {
