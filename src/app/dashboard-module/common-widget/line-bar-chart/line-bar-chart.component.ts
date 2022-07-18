@@ -5,7 +5,7 @@ import { Utility } from 'src/app/_helper/utils';
 import { addDays, addMonths, addYears, differenceInDays, differenceInMonths, differenceInYears, format, isSameMonth } from 'date-fns/esm';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { Subscription } from 'rxjs';
+import { forkJoin, Observable, Subscription } from 'rxjs';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
@@ -21,6 +21,7 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
   @Output() metricsEvent = new EventEmitter<any>();
   @Input() cardData: any;
   @Input() type: string;
+  @Input() subFilter: any;
   @Input() params: any;
   @Input() paramsChanged: number;
   @Input() filtersMixpanel: any;
@@ -368,18 +369,66 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params).subscribe(result => {
+    let api: Observable<any>;
+    if (this.cardData.chart_meta?.timeGraph) {
+      let apiArray: Array<Observable<any>> = [];
+      let params1 = JSON.parse(JSON.stringify(this.params));
+      let params2 = JSON.parse(JSON.stringify(this.params));
+      if (this.cardData.chart_meta.timeGraph == 'Year') {
+        params1['report_parameters']['date_range']['start_date'] = new Date(this.subFilter['compareYear1']).getFullYear() + '-01-01';
+        params1['report_parameters']['date_range']['end_date'] = new Date(this.subFilter['compareYear1']).getFullYear() + '-12-31';
+        params2['report_parameters']['date_range']['start_date'] = new Date(this.subFilter['compareYear2']).getFullYear() + '-01-01';
+        params2['report_parameters']['date_range']['end_date'] = new Date(this.subFilter['compareYear2']).getFullYear() + '-12-31';
+      }
+      apiArray.push(this.apiService.postBaseURL(this.cardData.dataURL.data.url, params1));
+      apiArray.push(this.apiService.postBaseURL(this.cardData.dataURL.data.url, params2));
+      api = forkJoin(apiArray);
+    } else {
+      api = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params);
+    }
+    this.dataSubscription = api.subscribe(result => {
+      this.overallData = [];
+      if (this.cardData.chart_meta?.timeGraph) {
+        let timeDimension = this.cardData.chart_meta.timeGraph.toLowerCase();
+        result[0].forEach((row: any) => {
+          let newRow = {};
+          newRow[this.dimension] = row[this.dimension];
+          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
+          let index = result[1].findIndex(el => el[this.dimension] == row[this.dimension]);
+          if (index > -1) {
+            newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = result[1][index][this.params['report_parameters'].metrics[0] + '__sum'];
+            result[1].splice(index, 1);
+          } else {
+            newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = 0;
+          }
+          this.overallData.push(newRow);
+        });
+        result[1].forEach((row: any) => {
+          let newRow = {};
+          newRow[this.dimension] = row[this.dimension];
+          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = 0;
+          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
+          this.overallData.push(newRow);
+        });
+        this.overallData.sort((a, b) => (a[this.dimension] > b[this.dimension]) ? 1 : -1);
+      } else {
+        this.overallData = [...result];
+      }
       this.chartMetrics = [];
       if (this.cardData.chart_meta?.metrics) {
         this.cardData.chart_meta.metrics.forEach((element: any) => {
-          this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], isPercentage: element['isPercentage'] });
+          this.chartMetrics.push({ 
+            key: (element.key ? element.key : (this.params['report_parameters']?.metrics[0] + '__sum__' + element.name.toLowerCase())), 
+            name: (this.cardData.chart_meta?.timeGraph ? new Date(this.subFilter['compare' + element.name]).getFullYear() : element.name), 
+            chart: element['chart'], 
+            isPercentage: element['isPercentage'] 
+          });
         });
       } else {
         this.cardData.metrics.forEach((element: any) => {
           this.chartMetrics.push({ key: element.key, name: element.name, chart: element['chart'], suffix: true, isPercentage: element['isPercentage'] });
         });
       }
-      this.overallData = [...result];
       if (this.dimensionAxis && !this.cardData?.chart_meta?.hideOthers) {
         let deleteIndex = [];
         this.overallData.forEach((el, index) => {
@@ -410,9 +459,15 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       this.metricsEvent.emit(this.chartMetrics);
       let allArray = [];
       result.forEach((row: any) => {
-        this.cardData.metrics.forEach((element: any) => {
-          allArray.push(row[element.key + '__sum']);
-        });
+        if (this.cardData.chart_meta?.metrics) {
+          this.cardData.metrics.forEach((element: any) => {
+            allArray.push(row[element.key ? element.key : (this.params['report_parameters']?.metrics[0] + '__sum__' + element.name.toLowerCase())]);
+          });
+        } else {
+          this.cardData.metrics.forEach((element: any) => {
+            allArray.push(row[element.key]);
+          });
+        }
       });
       this.maxValue = Math.max.apply(null, allArray);
       this.maxValue = NumberFormat.nFormatter(this.maxValue, this.decimalsFormat, this.currencyFormat);
