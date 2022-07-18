@@ -141,7 +141,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     return this.array;
   }
 
-  setCustomDataByUrl() {    
+  setCustomDataByUrl() {   
     if(this.meta?.['setCustomDataByUrl']) {
       const url = this.meta['setCustomDataByUrl']['url'];
       const lookUpKey = this.meta['setCustomDataByUrl']['lookUpKey'];
@@ -149,7 +149,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
       if(url) {
         this.api.getBaseURL(url).subscribe(res => {
            if(res && res[lookUpKey] && (typeof(res[lookUpKey]) === 'object' && Object.keys(res[lookUpKey]).length !== 0)) {
-            this.form.setControl(this.fields.key, this.setExistingValues(res[lookUpKey]));
+            this.form.setControl(this.fields.key, this.setExistingValues(Object.values(res[lookUpKey].value)));
            } else if(defaultValue){
              this.form.setControl(this.fields.key, this.setExistingValues(defaultValue));
            }

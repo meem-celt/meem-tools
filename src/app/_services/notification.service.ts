@@ -50,17 +50,21 @@ export class NotificationService {
     return new Date(date.setDate(lastDay));
   }
 
-  async setWeeklyData(formData) {
+  async setWeeklyData(formData, isCustom = false) {
     let dayOfWeekMapping = {};
     await this.service.getWeekDays().toPromise().then(async result => {
       if (result) {
-        await result.forEach(el => {
-          dayOfWeekMapping[(el.name).toLowerCase()] = {
-            "day": el.name,
-            "is_active": formData['option'] === 'Week Days' && (el['name'].toLowerCase() !== 'saturday' && el.name.toLowerCase() !== 'sunday') ? false : true,
-            "startTime": formData?.startTime ? formData.startTime : "",
-            "endTime": formData?.endTime ? formData.endTime : ""
-          };
+        await result.forEach((el,index) => {
+          if(isCustom) {
+            dayOfWeekMapping[(el.name).toLowerCase()] = formData[index];
+          } else {
+            dayOfWeekMapping[(el.name).toLowerCase()] = {
+              "day": el.name,
+              "is_active": formData['option'] === 'Week Days' && (el['name'].toLowerCase() !== 'saturday' && el.name.toLowerCase() !== 'sunday') ? false : true,
+              "startTime": formData?.startTime ? formData.startTime : "",
+              "endTime": formData?.endTime ? formData.endTime : ""
+            };
+          }
         });
       }
     });
@@ -78,6 +82,8 @@ export class NotificationService {
           break;
 
         case ('Custom'):
+          let getCustomWeeklyData = async () => await this.setWeeklyData(formData['value'], true);
+          weekData = getCustomWeeklyData();
           break;
       }
       return weekData;
@@ -99,12 +105,13 @@ export class NotificationService {
         data = { "startTime": new Date(this.getWeekend(new Date(), 6).setHours(0, 0, 0)), "endTime": new Date(this.getWeekend(new Date(), 6).setHours(24, 0, 0)) };
         break
 
-      case ("Untill Tomorrow"):
+      case ("Until Tomorrow"):
         data = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
         break;
 
       case ('Custom'):
         if (formData?.date) {
+          data = formData
           const hr = Number(formData.time.slice(0, formData.time.indexOf(':')));
           const min = Number(formData.time.slice(formData.time.indexOf(':') + 1, formData.time.indexOf(' ')));
           if (!isNaN(hr) && !isNaN(min)) {
@@ -125,14 +132,15 @@ export class NotificationService {
 
   async setPostData(data, isDropDownActionDone?, formData?) {
     if (data?.notificationType) {
-      let getPostData = this.setPostDataForNotification(data.value ? data.value : data.name ? data.name : '', formData);
+      let getPostData = this.setPostDataForNotification(data?.value ? data.value : data?.name ? data.name : '', formData);
       await getPostData.then(async res => {
+        data['value'] = data?.['value'] ? data['value'] : {};
         let finalPostData = { "value": { value: res ? res : {} } };
         finalPostData["value"]["option"] = formData?.['option'] ? formData['option'] : data.name;
-        // data['value']['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        data['value']['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
         await this.service.setPauseOrDNDNotification(data.notificationType, finalPostData).toPromise().then(res => {
-          if (data?.['succesMessage']) {
-            this.utilsService.setToasterHTML('warning', data['succesMessage'], 'Dismiss');
+          if (data?.['successMessage']) {
+            this.utilsService.setToasterHTML('warning', data['successMessage'], 'Dismiss');
           }
           isDropDownActionDone = true;
           return isDropDownActionDone;
@@ -146,7 +154,7 @@ export class NotificationService {
     let isDropDownActionDone;
     if (data) {
       switch (data.type) {
-        case ("setDataByAPIServie"):
+        case ("setDataByAPIService"):
           let isApiExecuted = async () => await this.setPostData(data, isDropDownActionDone);
           isDropDownActionDone = isApiExecuted();
           break;
