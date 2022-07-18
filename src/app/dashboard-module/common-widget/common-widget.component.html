@@ -71,17 +71,17 @@
             (loadedEvent)="emitFunction('initialLoad', $event)" (resultsArrivedEvent)="emitFunction('resultArrived', $event)" 
             (emptyEvent)="emitFunction('resultEmpty', $event)" [params]="params" [paramsChanged]="paramsChanged" 
             [filtersMixpanel]="filtersMixpanel"></dashboard-scorecard-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" 
+        <dashboard-line-bar-chart *ngSwitchCase="'Line'" [cardData]="cardData" [subFilter]="subFilter"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" 
+        <dashboard-line-bar-chart *ngSwitchCase="'Bar'" [cardData]="cardData" [subFilter]="subFilter"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
             [paramsChanged]="paramsChanged" [filtersMixpanel]="filtersMixpanel"></dashboard-line-bar-chart>
-        <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" 
+        <dashboard-line-bar-chart *ngSwitchCase="'Combine'" [cardData]="cardData" [subFilter]="subFilter"
             (loadedEvent)="emitFunction('initialLoad', $event)" [download]="download" (downloadable)="emitFunction('downloadable', $event)"
             (resultsArrivedEvent)="emitFunction('resultArrived', $event)" (emptyEvent)="emitFunction('resultEmpty', $event)" 
             [type]="chartType" (metricsEvent)="chartMetrics = $event" [expanded]="expanded" [params]="params"
