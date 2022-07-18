@@ -115,8 +115,7 @@ export class NotificationService {
           const hr = Number(formData.time.slice(0, formData.time.indexOf(':')));
           const min = Number(formData.time.slice(formData.time.indexOf(':') + 1, formData.time.indexOf(' ')));
           if (!isNaN(hr) && !isNaN(min)) {
-            data = { "startTime": new Date().toISOString(), 'endTime': new Date(new Date(formData.date).setHours(formData.time.includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && formData.time.includes('AM') ? 0 : hr, min, 0)).toISOString() };
-            data['formData'] = formData;        
+            data = { "startTime": new Date().toISOString(), 'endTime': new Date(new Date(formData.date).setHours(formData.time.includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && formData.time.includes('AM') ? 0 : hr, min, 0)).toISOString() };     
           }
         }
         break;
@@ -138,7 +137,8 @@ export class NotificationService {
         data['value'] = data?.['value'] ? data['value'] : {};
         let finalPostData = { "value": { value: res ? res : {} } };
         finalPostData["value"]["option"] = formData?.['option'] ? formData['option'] : data.name;
-        data['value']['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        finalPostData['value']['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        formData ? finalPostData["value"]["formData"] = formData  : '';
         await this.service.setPauseOrDNDNotification(data.notificationType, finalPostData).toPromise().then(res => {
           if (data?.['successMessage']) {
             this.utilsService.setToasterHTML('warning', data['successMessage'], 'Dismiss');
@@ -166,7 +166,7 @@ export class NotificationService {
             notificationData().then(res => {
               if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
                 if(data?.formData?.options) {
-                  data.formData.options['formExternalData'] =  data?.notificationType === 'paused' ? res.value.formData : res;
+                  data.formData.options['formExternalData'] =  res?.formData ? res.formData : {};
                 }
               }
               this.utilsService.showDialogBox(data.formData).subscribe(formData => {
