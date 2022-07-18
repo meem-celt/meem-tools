@@ -1,8 +1,10 @@
 <div [ngSwitch]="config.columnType">
-    <span *ngSwitchCase="'rawText'" class="text-nowrap d-inline-block w-100" appEllipses [recheck]="recheck">{{ row[config.dataKey] }}</span>
+    <span *ngSwitchCase="'rawText'" class="text-nowrap d-inline-block w-100" appEllipses [recheck]="recheck">
+        {{ row[config.meta?.dataKey ? config.dataKey.replace('{0}', subFilter[config.meta.dataKey]['value']) : config.dataKey] }}
+    </span>
     <span *ngSwitchCase="'number'" class="d-inline-block w-100" placement="left"
-        tooltip="{{ row[config.dataKey] | formatNumberCommas : {'type':'number'} }}">
-        {{ row[config.dataKey] | numberFormat: decimalsFormat : currencyFormat }}</span>
+        tooltip="{{ row[config.meta?.dataKey ? config.dataKey.replace('{0}', subFilter[config.meta.dataKey]['value']) : config.dataKey] | formatNumberCommas : {'type':'number'} }}">
+        {{ row[config.meta?.dataKey ? config.dataKey.replace('{0}', subFilter[config.meta.dataKey]['value']) : config.dataKey] | numberFormat: decimalsFormat : currencyFormat }}</span>
     <span *ngSwitchCase="'percentage'" class="d-inline-block w-100" placement="left"
         tooltip="{{ row[config.dataKey] | formatNumberCommas : {'type':'percentage'} }}">
         {{ row[config.dataKey] ? row[config.dataKey].toFixed(2) : 0 }}%</span>
