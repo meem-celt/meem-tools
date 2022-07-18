@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnInit, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { forkJoin, Observable, Subscription } from 'rxjs';
 import { format } from 'date-fns/esm';
 import { ApiService } from 'src/app/_services/api.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -24,6 +24,7 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   @Output() resultsArrivedEvent = new EventEmitter<any>();
   @Output() emptyEvent = new EventEmitter<any>();
   @Input() cardData: any;
+  @Input() subFilter: any;
   @Input() params: any;
   @Input() paramsChanged: number;
   @Input() filtersMixpanel: any;
@@ -114,18 +115,58 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
     this.resultArrived = false;
     this.resultsArrivedEvent.emit(false);
     this.startTime = new Date().getTime();
-    let params = {
-      report_parameters: {}
-    };
-    Object.assign(params.report_parameters, this.params.report_parameters);
     if (this.dataSubscription) {
       this.dataSubscription.unsubscribe();
     }
-    this.dataSubscription = this.apiService.postBaseURL(this.cardData.dataURL.data.url, params).subscribe(result => {
-      this.tableValue = [...result];
+    let api: Observable<any>;
+    if (this.cardData.chart_meta?.timeGraph) {
+      let apiArray: Array<Observable<any>> = [];
+      let params1 = JSON.parse(JSON.stringify(this.params));
+      let params2 = JSON.parse(JSON.stringify(this.params));
+      if (this.cardData.chart_meta.timeGraph == 'Year') {
+        params1['report_parameters']['date_range']['start_date'] = new Date(this.subFilter['compareYear1']).getFullYear() + '-01-01';
+        params1['report_parameters']['date_range']['end_date'] = new Date(this.subFilter['compareYear1']).getFullYear() + '-12-31';
+        params2['report_parameters']['date_range']['start_date'] = new Date(this.subFilter['compareYear2']).getFullYear() + '-01-01';
+        params2['report_parameters']['date_range']['end_date'] = new Date(this.subFilter['compareYear2']).getFullYear() + '-12-31';
+      }
+      apiArray.push(this.apiService.postBaseURL(this.cardData.dataURL.data.url, params1));
+      apiArray.push(this.apiService.postBaseURL(this.cardData.dataURL.data.url, params2));
+      api = forkJoin(apiArray);
+    } else {
+      api = this.apiService.postBaseURL(this.cardData.dataURL.data.url, this.params);
+    }
+    this.dataSubscription = api.subscribe(result => {
+      this.tableValue = [];
+      if (this.cardData.chart_meta?.timeGraph) {
+        let dimension = this.params.report_parameters.dimensions[0];
+        let timeDimension = this.cardData.chart_meta.timeGraph.toLowerCase();
+        result[0].forEach((row: any) => {
+          let newRow = {};
+          newRow[dimension] = row[dimension];
+          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
+          let index = result[1].findIndex(el => el[dimension] == row[dimension]);
+          if (index > -1) {
+            newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = result[1][index][this.params['report_parameters'].metrics[0] + '__sum'];
+            result[1].splice(index, 1);
+          } else {
+            newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = 0;
+          }
+          this.tableValue.push(newRow);
+        });
+        result[1].forEach((row: any) => {
+          let newRow = {};
+          newRow[dimension] = row[dimension];
+          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = 0;
+          newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
+          this.tableValue.push(newRow);
+        });
+        this.tableValue.sort((a, b) => (a[dimension] > b[dimension]) ? 1 : -1);
+      } else {
+        this.tableValue = [...result];
+      }
       this.timely = this.params.report_parameters.time_dimension;
       if (!this.timely) {
-        let dimension = this.cardData.dimension.replaceAll('.', '__');
+        let dimension = this.cardData.dimension;
         dimension = dimension.includes(',') ? dimension.split(',')[0] : dimension;
         let nullValue = this.tableValue.findIndex((el: any) => el[dimension] == null);
         if (nullValue > -1) {

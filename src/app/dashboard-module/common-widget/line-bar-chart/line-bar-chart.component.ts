@@ -458,14 +458,14 @@ export class LineBarChartComponent implements OnInit, OnChanges, OnDestroy {
       }
       this.metricsEvent.emit(this.chartMetrics);
       let allArray = [];
-      result.forEach((row: any) => {
+      this.overallData.forEach((row: any) => {
         if (this.cardData.chart_meta?.metrics) {
-          this.cardData.metrics.forEach((element: any) => {
+          this.cardData.chart_meta.metrics.forEach((element: any) => {
             allArray.push(row[element.key ? element.key : (this.params['report_parameters']?.metrics[0] + '__sum__' + element.name.toLowerCase())]);
           });
         } else {
           this.cardData.metrics.forEach((element: any) => {
-            allArray.push(row[element.key]);
+            allArray.push(row[element.key + '__sum']);
           });
         }
       });
