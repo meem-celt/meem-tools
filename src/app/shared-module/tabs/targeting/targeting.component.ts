@@ -41,7 +41,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isSimulationTargeting: Boolean;
   @Input() isDisableClickOnTargeting = false;
   @Input() mini = false;
-  @Input() currentTab: any;
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -130,11 +129,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   }
 
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes?.currentTab?.currentValue?.meta?.preset) {
-      this.preset = this.currentTab.meta.preset;
-    }
-    
+  ngOnChanges(changes: SimpleChanges) {    
     if (changes.targetingData) {
       if (this.adServer && !this.preset) {
         this.preset = `targeting_${this.targetingType}_${this.adServer}`;
@@ -213,7 +208,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
         break;
         case 'lineItemTargetingBulkEditPreset':
         case 'LineItemTargetingPreset':
-        case 'LineItemTargetingPresetFlipkart':
           this.targetingDataChange.emit(
             TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations, true));
           this.processedTargetingDataChange.emit(

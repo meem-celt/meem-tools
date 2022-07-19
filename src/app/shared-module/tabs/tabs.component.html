@@ -42,7 +42,7 @@
         [currentTab]="currentTab" [simulationData]="simulationData" [isTabInSidePane]="isTabInSidePane" 
         [tableUniqueId]="tableUniqueId" [defaultSelectAll]="defaultSelectAll"> 
     </app-datatable>
-    <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" [currentTab]="currentTab"
+    <app-targeting *ngSwitchCase="'targetingComponent'" [targetingData]="displayData" 
     (targetingDataChange)="displayDataChangeDetech($event)" [preset]="preset"  [isReset]="isReset" [isUpdate]="isUpdate" (formLoad)="onFormLoad($event)"
     (disableUpdate)="isTargetingButtonDisabled = $event" [targetingType] = "targetingType"  [adServer] = "adServer"
     [isSimulationTargeting]="isSimulationTargeting">
