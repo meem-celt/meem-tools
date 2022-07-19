@@ -132,6 +132,9 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   getData() {
+    if (this.subFilter?.dimension && this.cardData.chart_meta?.extraParams) {
+      this.params.report_parameters.dimensions.push(this.subFilter.dimension.value.split('__')[0] + this.cardData.chart_meta.extraParams);
+    }
     this.resultArrived = false;
     this.resultsArrivedEvent.emit(false);
     this.startTime = new Date().getTime();

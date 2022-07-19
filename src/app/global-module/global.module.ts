@@ -11,9 +11,9 @@ import { ErrorHandlerComponent } from './error-handler/error-handler.component';
 import { DialogComponent } from './dialog-box/dialog.component';
 import { BreadcrumbComponent } from './breadcrumb/breadcrumb.component';
 import { ChangeProfileModalComponent } from './header/change-profile-modal/change-profile-modal.component';
-import { HeaderComponent } from './header/header.component';
 import { FooterComponent } from './footer/footer.component';
 import { SearchComponent } from './search/search.component';
+import { HeaderComponent } from './header/header.component';
 
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
@@ -40,10 +40,10 @@ import { ImageCropperModule } from 'ngx-image-cropper';
     DialogComponent,
     ChangeProfileModalComponent,
     HeaderComponent,
-    BreadcrumbComponent,
     FooterComponent,
     SearchComponent,
-    TexthighlightPipe
+    TexthighlightPipe,
+    BreadcrumbComponent
   ],
   imports: [
     CommonModule,
@@ -61,15 +61,18 @@ import { ImageCropperModule } from 'ngx-image-cropper';
   ],
   exports: [
     AnalyticsComponent,
-    BreadcrumbComponent,
     HeaderComponent,
-    FooterComponent
+    FooterComponent,
+    SnackbarComponent,
+    ErrorHandlerComponent,
+    DialogComponent,
+    BreadcrumbComponent,
   ],
   providers: [
     MixpanelService,
     ErrorHandlingService,
-    BreadcrumbService,
-    TexthighlightPipe
+    TexthighlightPipe,
+    BreadcrumbService
   ]
 })
 export class GlobalModule { }
