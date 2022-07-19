@@ -40,7 +40,9 @@ export class NotificationCenterComponent implements OnInit {
       this.searchText = searchTextValue.target.value;
     });
     this.dataShare.getPauseNotification().subscribe(res => {
-      this.setDropDownItems(this.currentTabMeta);
+      if(res) {
+        this.setDropDownItems(this.currentTabMeta);
+      }
     });
   }
 

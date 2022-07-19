@@ -33,7 +33,9 @@ export class NotificationSidePaneComponent implements OnInit {
     private notificationService: NotificationService,
     private dataShare: DataShareService) {
       this.dataShare.getPauseNotification().subscribe(res => {
-        this.setDropDownItems(this.currentTabMeta);
+        if(res) {
+          this.setDropDownItems(this.currentTabMeta);
+        }
       });
   }
 
