@@ -208,6 +208,14 @@ export class NotificationService {
     findIndex > -1 ? subDropDownData[findIndex] = htmlDropDown : subDropDownData.unshift(htmlDropDown);
   }
 
+  resumeNotifications() {
+    let resumeNotification = {
+      "type":"setDataByAPIService",
+      "notificationType":"paused"
+    }
+    this.actionOnDropdownSelect(resumeNotification);
+  }
+
   async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
     let dropDownData = {};
     let isPauseNotification = false;
@@ -217,10 +225,16 @@ export class NotificationService {
           isPauseNotification = true;
           dropDownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
           const endTime = new Date(res.value.value['endTime']);
-          const pauseNotificationValue = new Date(endTime).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
-          const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(pauseNotificationValue) };
-          let subDropDownData = !pauseSidePaneType.includes('CenterTab') && (dropDownData?.['mainDropdown']?.[0]?.['subOptions']) ? dropDownData['mainDropdown'][0]['subOptions'] : (dropDownData?.['mainDropdown']?.[1]?.['subOptions']) ? dropDownData['mainDropdown'][1]['subOptions'] : [];
-          this.setNotificationDataInDropDown(subDropDownData, htmlDropDown);
+          if (new Date().getTime() - new Date(endTime).getTime() < 0) { 
+            const pauseNotificationValue = new Date(endTime).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+            const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(pauseNotificationValue) };
+            let subDropDownData = !pauseSidePaneType.includes('CenterTab') && (dropDownData?.['mainDropdown']?.[0]?.['subOptions']) ? dropDownData['mainDropdown'][0]['subOptions'] : (dropDownData?.['mainDropdown']?.[1]?.['subOptions']) ? dropDownData['mainDropdown'][1]['subOptions'] : [];
+            this.setNotificationDataInDropDown(subDropDownData, htmlDropDown);
+          } else {
+            // Resume notifications, if pause notification time has passed
+            this.resumeNotifications();
+            dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
+          }
         } else {
           dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
         }
@@ -236,8 +250,13 @@ export class NotificationService {
     await this.service.getPauseOrDNDNotification('paused').toPromise().then(res => {
       if (res?.value?.value && (typeof (res.value.value) === 'object' && res.value.value?.['endTime'])) {
         let endTime = new Date(res.value.value['endTime']);
-        pauseNotificationValue = new Date(endTime).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
-        return pauseNotificationValue;
+        if (new Date().getTime() - new Date(endTime).getTime() < 0) {
+          pauseNotificationValue = new Date(endTime).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+          return pauseNotificationValue;
+        } else {
+          // Resume notifications, if pause notification time has passed
+          this.resumeNotifications();
+        }
       }
     });
     return pauseNotificationValue;

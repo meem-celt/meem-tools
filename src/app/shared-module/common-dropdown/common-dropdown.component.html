@@ -21,8 +21,9 @@
                     [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
                     <span *ngFor="let subConfig of config.subOptions" (click)="setDropdownValue(subConfig)">
                         <li role="menuitem" *ngIf="!subConfig.subOptions" class="cursor px-0">
-                            <span *ngIf="!subConfig.innerHTML" class="dropdown-item sbh-12 fw-400 wsp-color text-capitalize px-4 py-2">{{
-                                subConfig.name }}</span>
+                            <span *ngIf="!subConfig.innerHTML" class="dropdown-item sbh-12 fw-400 wsp-color text-capitalize px-4 py-2">
+                                <span [ngClass]="subConfig.cssClass ? subConfig.cssClass : ''">{{
+                                subConfig.name }}</span></span>
                             <span *ngIf="subConfig.innerHTML" [innerHTML]="subConfig.innerHTML"></span>
                         </li>
                         <!-- level 3 -->
