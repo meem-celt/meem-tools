@@ -23,6 +23,7 @@ export class NotificationSidePaneComponent implements OnInit {
     "slider_width" : "12px",
     "slider_height" : "12px"
   }
+  currentTabMeta;
   constructor(private service: ApiService,
     private notificationService: NotificationService) {
   }
@@ -34,12 +35,13 @@ export class NotificationSidePaneComponent implements OnInit {
   getTabsConfig() {
     this.service.getTabConfiguration(this.ui_element).subscribe(res => {
       if (res && res[0]) {
-          this.loaded = true;
-          const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
-          this.tabs = data['tabs'];
-          this.currentTab = data['currentTab'];
-          this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
-          this.count = data['count'];
+        this.loaded = true;
+        this.currentTabMeta = res[0]?.meta ? res[0].meta : {};
+        const data = this.notificationService.setTabsData(res, this.tabs, this.currentTab, this.clickThroughUrlConfigs, this.count);
+        this.tabs = data['tabs'];
+        this.currentTab = data['currentTab'];
+        this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
+        this.count = data['count'];
       }
     });
   }

@@ -10,7 +10,7 @@
             </div>
         </div>
     </div>
-    <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)" [vertical]="true" ></app-pane-tabs>
+    <app-pane-tabs class="mt-2" [tabs]="tabs" [count]="count" (changeTab)="getCurrentTab($event)" [position]="'vertical'" ></app-pane-tabs>
     <app-notification-details [tab]="currentTab" [clickThroughUrlConfigs]="clickThroughUrlConfigs" [isShowUnread]="isShowUnread" *ngIf="currentTab">
     </app-notification-details>
 </div>

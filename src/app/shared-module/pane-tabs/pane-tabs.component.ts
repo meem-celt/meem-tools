@@ -13,7 +13,7 @@ export class PaneTabsComponent implements OnChanges {
   @Input() reset: any;
   @Input() darkMode: boolean;
   @Input() small: boolean;
-  @Input() vertical: boolean = false;
+  @Input() position: string;
   activeTabIndex = 0;
 
   @ViewChild('paneTab', { read: ElementRef }) public paneTab: ElementRef<any>;
