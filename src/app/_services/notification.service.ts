@@ -3,6 +3,7 @@ import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { addDays, addHours, format, toDate } from 'date-fns';
 import { ApiService } from './api.service';
+import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
 
 @Injectable({
@@ -12,7 +13,8 @@ import { UtilsService } from './utils.service';
 export class NotificationService {
   constructor(private service: ApiService,
     private router: Router,
-    private utilsService: UtilsService) { }
+    private utilsService: UtilsService,
+    private dataShare:DataShareService) { }
 
   setTabsData(result, tabs, currentTab, clickThroughUrlConfigs, count) {
     tabs = result[0]?.tab ? result[0].tab.filter(el => el.displayName) : [];
@@ -130,7 +132,7 @@ export class NotificationService {
     return data
   }
 
-  async setPostData(data, isDropDownActionDone?, formData?) {
+  async setPostData(data, formData?) {
     if (data?.notificationType) {
       let getPostData = this.setPostDataForNotification(data?.value ? data.value : data?.name ? data.name : '', formData);
       await getPostData.then(async res => {
@@ -143,21 +145,17 @@ export class NotificationService {
           if (data?.['successMessage']) {
             this.utilsService.setToasterHTML('warning', data['successMessage'], 'Dismiss');
           }
-          isDropDownActionDone = true;
-          return isDropDownActionDone;
+          this.dataShare.setPauseNotification(true);
         });
       });
     }
-    return isDropDownActionDone;
   }
 
   async actionOnDropdownSelect(data) {
-    let isDropDownActionDone;
     if (data) {
       switch (data.type) {
         case ("setDataByAPIService"):
-          let isApiExecuted = async () => await this.setPostData(data, isDropDownActionDone);
-          isDropDownActionDone = isApiExecuted();
+          this.setPostData(data);
           break;
 
         case ("dialogForm"):
@@ -171,8 +169,7 @@ export class NotificationService {
               }
               this.utilsService.showDialogBox(data.formData).subscribe(formData => {
                 if (formData) {
-                  let isApiExecuted = async () => await this.setPostData(data, isDropDownActionDone, formData);
-                  isDropDownActionDone = isApiExecuted();
+                  this.setPostData(data, formData);
                 }
               });
             });
@@ -189,7 +186,6 @@ export class NotificationService {
           break;
 
       }
-      return isDropDownActionDone;
     }
 
   }

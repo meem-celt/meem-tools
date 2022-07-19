@@ -32,6 +32,9 @@ export class NotificationSidePaneComponent implements OnInit {
   constructor(private service: ApiService,
     private notificationService: NotificationService,
     private dataShare: DataShareService) {
+      this.dataShare.getPauseNotification().subscribe(res => {
+        this.setDropDownItems(this.currentTabMeta);
+      });
   }
 
   ngOnInit(): void {
@@ -69,13 +72,7 @@ export class NotificationSidePaneComponent implements OnInit {
 
   onDropdownSelect($event) {
     if ($event) {
-      const dropDownAction = async () => this.notificationService.actionOnDropdownSelect($event);
-      dropDownAction().then(res => {
-         if(Boolean(res)) {
-          this.setDropDownItems(this.currentTabMeta);
-          this.dataShare.setPauseNotification(true);
-         }
-      });
+      this.notificationService.actionOnDropdownSelect($event);
     }
   }
 

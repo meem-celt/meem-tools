@@ -39,6 +39,9 @@ export class NotificationCenterComponent implements OnInit {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
     });
+    this.dataShare.getPauseNotification().subscribe(res => {
+      this.setDropDownItems(this.currentTabMeta);
+    });
   }
 
   ngOnInit(): void {
@@ -82,14 +85,7 @@ export class NotificationCenterComponent implements OnInit {
 
   onDropdownSelect($event) {
     if ($event) {
-      const dropDownAction = async () => this.notificationService.actionOnDropdownSelect($event);
-      dropDownAction().then(res => {
-        console.log(res)
-         if(Boolean(res)) {
-          this.setDropDownItems(this.currentTabMeta);
-          this.dataShare.setPauseNotification(true);
-         }
-      });
+      this.notificationService.actionOnDropdownSelect($event);
     }
   }
 
