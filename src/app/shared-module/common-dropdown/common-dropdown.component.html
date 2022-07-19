@@ -17,7 +17,7 @@
                 *ngIf="config.subOptions">
                 <a dropdownToggle class="dropdown-item cursor sbh-12 fw-400 wsp-color text-capitalize py-2"
                     (click)="false">{{ config.name }}</a>
-                <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu py-0" role="menu"
+                <ul *dropdownMenu class="dropdown-menu sub-dropdown-menu py-0 sub-dropdown-left-level" role="menu"
                     [ngClass]="dropDownPlacement ? 'sub-dropdown-' + dropDownPlacement : ''">
                     <span *ngFor="let subConfig of config.subOptions" (click)="setDropdownValue(subConfig)">
                         <li role="menuitem" *ngIf="!subConfig.subOptions" class="cursor px-0">

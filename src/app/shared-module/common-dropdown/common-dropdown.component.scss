@@ -26,8 +26,12 @@ li{
 }
 
 .sub-dropdown-left {
-    left: ((var(--sub-dropdown-left))) !important;
+    left: -140px !important;
     top: -24px !important;
+}
+
+.sub-dropdown-left-level {
+    left: ((var(--sub-dropdown-left))) !important;
 }
 
 .sub-dropdown-right {

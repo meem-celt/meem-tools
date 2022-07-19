@@ -52,6 +52,7 @@ export class NotificationCenterComponent implements OnInit {
     const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemCenterTab', 'dropDownItemCenterTabForPauseNotification');
     dropdownData().then(res => {
       this.dropDownItems = res['dropDownData'];
+      this.styleCSS['top'] = res['isPauseNotification'] ? '-110px' : '-160px';
     });
   }
 
@@ -81,8 +82,9 @@ export class NotificationCenterComponent implements OnInit {
 
   onDropdownSelect($event) {
     if ($event) {
-      const drodpdownAction = async () => this.notificationService.actionOnDropdownSelect($event);
-      drodpdownAction().then(res => {
+      const dropDownAction = async () => this.notificationService.actionOnDropdownSelect($event);
+      dropDownAction().then(res => {
+        console.log(res)
          if(Boolean(res)) {
           this.setDropDownItems(this.currentTabMeta);
           this.dataShare.setPauseNotification(true);
