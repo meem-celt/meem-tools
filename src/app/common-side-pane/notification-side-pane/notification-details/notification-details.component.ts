@@ -1,54 +1,64 @@
-import { Component, HostListener, Input, OnInit, SimpleChanges } from '@angular/core';
+import { Component, HostListener, Input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
 import { Subject } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { debounceTime } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
+import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-notification-details',
   templateUrl: './notification-details.component.html',
   styleUrls: ['./notification-details.component.scss']
 })
-export class NotificationDetailsComponent implements OnInit {
+export class NotificationDetailsComponent implements OnInit, OnChanges {
   @Input() tab;
   @Input() clickThroughUrlConfigs: {};
   @Input() isShowUnread: false;
+  @Input() searchText: string = "";
+  @Input() isNotificationCenter: false;
   notificationDetailDataFetch = false;
   private subject: Subject<any> = new Subject();
-  searchText: string = "";
   scrollLoader = false;
   showActionButton = {};
   params = {};
   notificationsData = [];
   startHistory = 0;
   placeholder = '';
+  tabUrl;
   constructor(private dataShare: DataShareService,
     private router: Router,
-    private api: ApiService) { }
+    private api: ApiService,
+    private notificationService: NotificationService) { }
 
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
-      this.resetParams();
-      this.params['search'] = this.searchText;
-      this.reloadNotificationsData();
+      this.filterDataBySearchText();
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes && changes.tab && changes.tab.currentValue !== undefined) {
-      this.searchText = '';
+      this.tabUrl = this.tab?.meta?.['url'] ? this.tab.meta['url'] : '';
+      this.searchText = this.isNotificationCenter ? this.searchText : '';
       this.resetParams();
       this.reloadNotificationsData();
       this.placeholder = this.tab?.meta?.placeholder ? this.tab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
     }
 
     if (changes && changes.isShowUnread && changes.isShowUnread.currentValue !== undefined && !changes.isShowUnread.firstChange) {
-      this.resetParams();
-      this.params['search'] = this.searchText;
-      this.reloadNotificationsData();
+      this.filterDataBySearchText();
     }
+
+    if (changes && changes.searchText && changes.searchText.currentValue !== undefined) {
+      this.filterDataBySearchText();
+    }
+  }
+
+  filterDataBySearchText() {
+    this.resetParams();
+    this.reloadNotificationsData();
   }
 
   resetParams() {
@@ -63,8 +73,7 @@ export class NotificationDetailsComponent implements OnInit {
     this.params = {
       'start': 0,
       'depth': 1,
-      'fields': 'id,is_read,content_type,created_date,content_object,push_notification__parsed_message,object_data',
-      'search': ''
+      'search': this.searchText
     };
     this.params['user'] = userProfileDetails?.['id'] ? userProfileDetails['id'] : '';
   }
@@ -78,28 +87,53 @@ export class NotificationDetailsComponent implements OnInit {
     this.params = this.tab?.meta?.extraParams ? { ...this.params, ...this.tab.meta.extraParams } : this.params;
   }
 
+  unsetLoader() {
+    this.scrollLoader = false;
+    this.notificationDetailDataFetch = true;
+    this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
+  }
+
   getData() {
     if (this.startHistory !== null) {
       this.scrollLoader = true;
-      this.api.getNotificationsByContent(this.api.toQueryParams(this.params)).subscribe(result => {
-        if (result && result.results && result.results.length > 0) {
-          this.notificationsData = this.notificationsData.concat(result['results']);
-          this.startHistory += result['results'].length;
-          this.notificationsData.forEach((notification, index) => {
-            notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
-            this.showActionButton[index] = false;
-          });
-        } else {
-          this.startHistory = null;
-        }
-        this.notificationDetailDataFetch = true;
-        this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
-        this.scrollLoader = false;
-      }, err => {
-        this.scrollLoader = false;
-        this.notificationDetailDataFetch = true;
-        this.dataShare.setLoaderState({ loading: false, loaderPosition: 80 });
-      });
+      if (this.tabUrl) {
+        const url = this.tabUrl + this.api.toQueryParams(this.params);
+        this.api.getBaseURL(url).subscribe(result => {
+          if (result && result.results && result.results.length > 0) {
+            this.notificationsData = this.notificationsData.concat(result['results']);
+            this.startHistory += result['results'].length;
+            this.notificationsData.forEach((notification, index) => {
+              notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
+              this.showActionButton[index] = false;
+            });
+          } else {
+            this.startHistory = null;
+          }
+          this.unsetLoader();
+        }, err => {
+          this.unsetLoader();
+        });
+      } else {
+        this.unsetLoader();
+      }
+    }
+  }
+ 
+  getTimeDifference(date) {
+    return (new Date().toDateString() === new Date(date).toDateString());
+  }
+
+  getLatestNotificationIndex(notification, i) {
+    if (i === 0 && notification?.created_date && this.getTimeDifference(notification.created_date)) {
+      return true;
+    }
+  }
+
+  getOlderNotificationIndex(notification, i) {
+    if (notification?.created_date && !this.getTimeDifference(notification.created_date)) {
+      if (i === 0 || (this.notificationsData[i - 1]?.created_date && this.getTimeDifference(this.notificationsData[i - 1].created_date))) {
+        return true;
+      }
     }
   }
 
@@ -114,7 +148,7 @@ export class NotificationDetailsComponent implements OnInit {
 
   @HostListener('scroll')
   scroll() {
-    let obj = document.getElementById('notifications-scroll');
+    let obj = this.isNotificationCenter ? document.getElementById('horizontal-notifications-scroll') : document.getElementById('notifications-scroll');
     if (Math.round(obj.scrollTop) === (obj.scrollHeight - obj.offsetHeight) && this.startHistory !== null) {
       this.params['start'] = this.startHistory;
       if (!this.scrollLoader)
@@ -141,18 +175,13 @@ export class NotificationDetailsComponent implements OnInit {
   }
 
   navigateToDetailPage(notification) {
-    if (notification?.push_notification?.content_type?.model && notification?.object_data?.id && this.clickThroughUrlConfigs[notification.push_notification.content_type.model]
-      && notification?.object_data?.id && !isNaN(Number(notification.object_data.id))) {
-      return this.clickThroughUrlConfigs[notification.push_notification.content_type.model] + notification.object_data.id;
-    } else {
-      return 'javascript:;'
-    }
+    if (notification?.push_notification?.content_type?.model && notification?.object_data?.id) {
+      return this.notificationService.setURLToDetailPage(this.clickThroughUrlConfigs, notification.push_notification.content_type.model, notification.object_data.id);
+    } 
   }
 
-  setMarkAsReadOnNav(notification, index) {
-    if (notification && this.navigateToDetailPage(notification) && this.navigateToDetailPage(notification) !== 'javascript:;') {
-      this.markAsRead(index);
-    }
+  setMarkAsReadOnNav(notification) {
+     this.notificationService.setMArkAsReadBeforeNavigation(this.navigateToDetailPage(notification), notification, 'id');
   }
 
 }

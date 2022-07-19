@@ -1,12 +1,15 @@
 
 import { Injectable } from '@angular/core';
+import { Router } from '@angular/router';
+import { ApiService } from './api.service';
 
 @Injectable({
   providedIn: 'root'
 })
 
 export class NotificationService {
-  constructor() { }
+  constructor(private service: ApiService,
+    private router: Router) { }
 
   setTabsData(result, tabs, currentTab, clickThroughUrlConfigs, count) {
     tabs = result[0]?.tab ? result[0].tab.filter(el => el.displayName) : [];
@@ -16,7 +19,28 @@ export class NotificationService {
     }
     clickThroughUrlConfigs = result[0].meta?.['clickThroughUrl'] ? result[0].meta['clickThroughUrl'] : {};
     count = [];
-    return {tabs : tabs, currentTab: currentTab, count : count, clickThroughUrlConfigs : clickThroughUrlConfigs};
+    return { tabs: tabs, currentTab: currentTab, count: count, clickThroughUrlConfigs: clickThroughUrlConfigs };
+  }
+
+  setURLToDetailPage(clickThroughUrlConfig, content_type, content_id) {
+    if (content_type && clickThroughUrlConfig[content_type] && content_id && !isNaN(Number(content_id))) {
+      return clickThroughUrlConfig[content_type] + content_id;
+    } else {
+      return 'javascript:;'
+    }
+  }
+
+  setMArkAsReadBeforeNavigation(url, notification, key) {
+    if (url && url !== 'javascript:;' && notification?.[key]) {
+      this.service.markNotificationAsRead(notification[key], { 'is_read': true }).subscribe(res => {
+        if (res) {
+          this.router.navigateByUrl(url);
+        }
+      }, err => {
+        this.router.navigateByUrl(url);
+      });
+    }
+    
   }
 
 }

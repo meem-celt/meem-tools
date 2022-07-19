@@ -1,7 +1,11 @@
-<div class="row m-0 pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small }" *ngIf="!vertical">
+<div class="row m-0 pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small }" *ngIf="!position">
     <span *ngTemplateOutlet="main"></span>
 </div>
-<div class="my-0 px-4 flex-row pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small}" *ngIf="vertical">
+<div class="col m-0 p-0 pane-tabs-horizontal d-flex flex-column w-100" *ngIf="position === 'horizontal'">
+    <span *ngTemplateOutlet="main"></span>
+</div>
+<div class="my-0 px-4 flex-row pane-tabs d-flex w-100" [ngClass]="{ 'dark': darkMode, 'small': small}"
+    *ngIf="position === 'vertical'">
     <div class="pt-4 pl-1 pr-3 text-center cursor" (click)="scrollLeft()"
         [style.display]="!isOverflown() ? 'none' : 'block'" [ngClass]="leftScrollEnds ? 'op5 cursor-disabled' : 'op1'">
         <i class="icon2-chevron-left cg-color"></i>
@@ -17,10 +21,13 @@
 
 <ng-template #main>
     <div *ngFor="let paneTab of tabs; let i = index" (click)="i !== activeTabIndex && change(i)"
-        [ngClass]="(i === activeTabIndex ? 'activeTab': 'sg-color') + (i !== activeTabIndex ? ' cursor' : '') + (small ? '' : ' ts6') + (vertical ? ' mr-3 text-nowrap' : ' ml-4')">
+        [ngClass]="position !== 'horizontal' ? (i === activeTabIndex ? 'activeTab': 'sg-color') + (i !== activeTabIndex ? ' cursor' : '') + (small ? '' : ' ts6') + (position === 'vertical' ? ' mr-3 text-nowrap' : ' ml-4') : 
+        (i === activeTabIndex ? 'bow-color': 'd-color') + (i !== activeTabIndex ? ' cursor' : '') + ' sbh-14 fw-400 d-flex flex-row justify-content-between align-items-center'">
         {{ paneTab?.displayName ? paneTab.displayName : paneTab }} {{ count?.length ? ('(' + count[i] + ')') : '' }}
         <span *ngIf="isValid?.length" [ngClass]="isValid[i] ? 'icon2-check blgr-color' : 'icon2-fail bwn-color'"
             class="ml-1 text-center pww-color ic-12"></span>
         <span *ngIf="icons?.length" [innerHTML]="icons[i]"></span>
+        <span [ngClass]="i === activeTabIndex ? 'd-block': 'd-none'" class="icon2-chevron-right ic-10 d-color mr-3 op-5"
+            *ngIf="position === 'horizontal'"></span>
     </div>
 </ng-template>

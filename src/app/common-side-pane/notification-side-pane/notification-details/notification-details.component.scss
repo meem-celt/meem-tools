@@ -39,11 +39,15 @@
 
 .comment {
     border: 1px solid $mischka-color !important;
-    color: $wizard-summary-pane-bg-color;
 }
 
 .notifications-scroll {
     height: calc(100vh - 175px);
+    overflow-y: scroll;
+}
+
+.horizontal-notifications-scroll {
+    max-height: 600px;
     overflow-y: scroll;
 }
 
@@ -56,4 +60,12 @@
 .action-button {
     top: 50%;
     left: 30%;
+}
+
+hr {
+    color: $pale-white-background-color;
+}
+
+.notification-empty-state {
+    min-height: 700px;
 }
