@@ -156,8 +156,8 @@ export class CommonSidePaneComponent implements OnInit {
     });
   }
 
-  getPaneClass(paneType) {
-    return (paneType == DatatableConfig.REVENUEPANE || paneType == DatatableConfig.HISTORYPANE);
+  getPaneClass(paneType: string) {
+    return [DatatableConfig.REVENUEPANE, DatatableConfig.HISTORYPANE, DatatableConfig.NOTIFICATIONSPANE].includes(paneType);
   }
 
   close() {
