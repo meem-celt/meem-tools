@@ -38,5 +38,3 @@
 <div class="side-pane" [ngClass]="{ 'side-pane-open': commonSidePaneToggle, 'side-pane-close': !commonSidePaneToggle, 'revenue-pane': expandSidePane }">
     <app-common-side-pane [expandSidePane]="expandSidePane" *ngIf="commonSidePaneToggle" [paneData]="paneData"></app-common-side-pane>
 </div>
-
-<app-notification-popup *ngIf="!isLoginPage"></app-notification-popup>

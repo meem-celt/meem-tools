@@ -8,7 +8,6 @@ import { BreadcrumbService } from './_services/breadcrumb.service';
 import { ErrorHandlingService } from './_services/error-handling.service';
 import { DatatableConfig } from './_config/datatable.config';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
-import { NotificationShare } from './_services/notitificationShare.service';
 
 @Component({
   selector: 'app-root',
