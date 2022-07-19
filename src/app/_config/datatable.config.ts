@@ -46,5 +46,5 @@ export namespace DatatableConfig {
     export const REPORT: string = 'report';
     export const CREATIVES_REPOSITORY: string = 'creativesRepository';
     export const CREATIVES_REPOSITORY_DETAIL: string = 'creativesRepositoryDetail';
-    export const NOTIFICATIONSPANE = 'notificationsPane'
+    export const NOTIFICATIONSPANE = 'notificationsPane';
 }
