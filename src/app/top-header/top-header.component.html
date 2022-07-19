@@ -29,8 +29,8 @@
                     <li *ngIf="permission=='edit' || permission=='admin'">
                         <app-create-button [permission]="permission"></app-create-button>
                     </li>
-                    <li>
-                        <a tooltip="Notifications" placement="bottom"  class="cursor pr-0 pl-4 ml-1" container="body" (click)="openNotificationsPane();" *appPageComponentAction="'notificationsPane'">
+                    <li *appPageComponentAction="'notificationsPane'">
+                        <a tooltip="Notifications" placement="bottom"  class="cursor pr-0 pl-4 ml-1" container="body" (click)="openNotificationsPane();">
                             <span class="icon3-bell notifications ic-20 cg-color pl-4"><span [ngClass]="notificationRead ? '': 'badge-round'"></span></span>
                         </a>
                     </li>
