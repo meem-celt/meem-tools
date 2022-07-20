@@ -968,6 +968,10 @@ export class ApiService {
     return this.http.patch<any>(this.config.pushNotification + 'message/' + id + '/', params, { headers: this.headers });
   }
 
+  markAllNotificationAsRead(params): Observable<any> {
+    return this.http.post<any>(this.config.pushNotification + 'message/' + 'mark_all_as_read/', params, { headers: this.headers });
+  }
+
   getNotificationsCount(params): Observable<any> {
     return this.http.get<any>(this.config.pushNotification + 'message/count/?' + params, { headers: this.headers });
   }

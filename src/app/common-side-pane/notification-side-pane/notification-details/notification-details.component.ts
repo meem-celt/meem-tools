@@ -157,13 +157,20 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   }
 
   reloadNotificationsData() {
-    this.notificationDetailDataFetch = false
+    this.notificationDetailDataFetch = false;
     this.getData();
   }
 
   markAsRead(notificationIndex?: number) {
-    if (!notificationIndex.toString()) {
-      this.reloadNotificationsData();
+    if (!notificationIndex) {
+      let params = {'push_notification__content_type' : this.params['push_notification__content_type'] ? this.params['push_notification__content_type'] : '', user : this.params['user'] ? this.params['user'] : ''};
+      this.notificationDetailDataFetch = false;
+      this.scrollLoader = true;
+      this.api.markAllNotificationAsRead(params).subscribe(res => {
+        this.reloadNotificationsData();
+      }, err => {
+        this.unsetLoader;
+      });
     } else if (this.notificationsData?.[notificationIndex]?.['id']) {
       this.api.markNotificationAsRead(this.notificationsData[notificationIndex]['id'], { 'is_read': true }).subscribe(res => {
         if (res) {
@@ -182,6 +189,10 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
 
   setMarkAsReadOnNav(notification) {
      this.notificationService.setMArkAsReadBeforeNavigation(this.navigateToDetailPage(notification), notification, 'id');
+  }
+
+  markAllNotificationAsRead() {
+
   }
 
 }
