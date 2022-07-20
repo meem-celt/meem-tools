@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
-import { Subscription } from 'rxjs';
+import { forkJoin, Observable, Subscription } from 'rxjs';
 import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -19,6 +19,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @HostBinding('style.min-width') minWidth: any;
   @HostBinding('style.max-width') maxWidth: any;
   @Output() expandEvent = new EventEmitter<any>();
+  @Output() outputData = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
@@ -51,8 +52,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     private service: ApiService,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService,
-    private dataShare: DataShareService,
-    private router: Router
+    private dataShare: DataShareService
     ) { }
 
   ngOnInit() {
@@ -179,13 +179,28 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   getMetaData() {
     this.startTime = new Date().getTime();
-    this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params).subscribe(res => {
-      this.data = res;
+    let api: Observable<any>;
+    if (Array.isArray(this.config.url)) {
+      let apiArray: Array<Observable<any>> = [];
+      this.config.url.forEach(url => {
+        apiArray.push(this.service.getMetaData(url.entity, this.entityId, url.params));
+      });
+      api = forkJoin(apiArray);
+    } else {
+      api = this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params);
+    }
+    api.subscribe(res => {
+      if (Array.isArray(res)) {
+        this.data = Object.assign({}, ...res);
+      } else {
+        this.data = res;
+      }
+      this.outputData.emit(this.data);
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
-      this.setData()
+      this.setData();
       this.endTime = new Date().getTime();
       this.mixpanelWidgetEvent('Metadata');
-    })
+    });
   }
 
   setMetaGridMode() {
