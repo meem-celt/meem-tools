@@ -133,7 +133,10 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
 
   getData() {
     if (this.subFilter?.dimension && this.cardData.chart_meta?.extraParams) {
-      this.params.report_parameters.dimensions.push(this.subFilter.dimension.value.split('__')[0] + this.cardData.chart_meta.extraParams);
+      let extraParams = this.subFilter.dimension.value.split('__')[0] + '__' + this.cardData.chart_meta.extraParams;
+      if (!this.params.report_parameters.dimensions.includes(extraParams)) {
+        this.params.report_parameters.dimensions.push(extraParams);
+      }
     }
     this.resultArrived = false;
     this.resultsArrivedEvent.emit(false);
@@ -165,7 +168,9 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         let timeDimension = this.cardData.chart_meta.timeGraph.toLowerCase();
         result[0].forEach((row: any) => {
           let newRow = {};
-          newRow[dimension] = row[dimension];
+          this.params.report_parameters.dimensions.forEach(dimensionName => {
+            newRow[dimensionName] = row[dimensionName];
+          });
           newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
           let index = result[1].findIndex(el => el[dimension] == row[dimension]);
           if (index > -1) {
@@ -178,7 +183,9 @@ export class TableChartComponent implements OnChanges, OnInit, OnDestroy {
         });
         result[1].forEach((row: any) => {
           let newRow = {};
-          newRow[dimension] = row[dimension];
+          this.params.report_parameters.dimensions.forEach(dimensionName => {
+            newRow[dimensionName] = row[dimensionName];
+          });
           newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '1'] = 0;
           newRow[this.params['report_parameters'].metrics[0] + '__sum__' + timeDimension + '2'] = row[this.params['report_parameters'].metrics[0] + '__sum'];
           this.tableValue.push(newRow);
