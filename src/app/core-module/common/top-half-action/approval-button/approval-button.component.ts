@@ -252,7 +252,7 @@ export class ApprovalButtonComponent implements OnInit {
 
   checkErrors(res: any, status: number, messageFunction?: Function, fromPushToAdserver: boolean = false) {
     if(fromPushToAdserver) {
-      this.api.getBaseURL(`/core/campaign/${this.pageId}/get_failed_job_tracker_data/`).subscribe(error  => {
+      this.api.getBaseURL(`/core/${this.context}/${this.pageId}/get_failed_job_tracker_data/`).subscribe(error  => {
         this.utilService.setErrors(error);
         this.errorHandlingService.open();
       });
