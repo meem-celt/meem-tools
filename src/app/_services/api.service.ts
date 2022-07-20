@@ -829,11 +829,11 @@ export class ApiService {
   }
 
   registerDevice(data) {
-    return this.http.post<any>(this.config.notifications + 'register/', data, { headers: this.headers })
+    return this.http.post<any>(this.config.pushNotification + 'register/', data, { headers: this.headers })
   }
   
   deregisterDevice(data) {
-    return this.http.post<any>(this.config.notifications + 'deregister/', data, { headers: this.headers })
+    return this.http.post<any>(this.config.pushNotification + 'deregister/', data, { headers: this.headers })
   }
 
   getPushStatus(context, id) {
@@ -993,6 +993,10 @@ export class ApiService {
 
   markNotificationAsRead(id, params): Observable<any> {
     return this.http.patch<any>(this.config.pushNotification + 'message/' + id + '/', params, { headers: this.headers });
+  }
+
+  markAllNotificationAsRead(params): Observable<any> {
+    return this.http.post<any>(this.config.pushNotification + 'message/' + 'mark_all_as_read/', params, { headers: this.headers });
   }
 
   getNotificationsCount(params): Observable<any> {
