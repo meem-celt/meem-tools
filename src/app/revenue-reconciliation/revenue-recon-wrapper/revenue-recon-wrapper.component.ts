@@ -34,7 +34,7 @@ export class RevenueReconWrapperComponent implements OnInit {
         Object.entries(filters).forEach(([key, value]: any) => {
           if (key == 'month' && this.params['report_parameters'].hasOwnProperty('date_range')) {
             filter['date_range'] = value;
-          } else if (!value) {
+          } else if (!value || (Array.isArray(value) && value.length==0)) {
             delete filters[key];
           } else {
             this.filterKeys.find(ele => {
@@ -63,23 +63,25 @@ export class RevenueReconWrapperComponent implements OnInit {
     if (value && this.params) {
       this.dimensions = null;
       this.dimensionFilters = [];
-      let dimension_filter = this.params['report_parameters']['dimension_filters'][0]['filters'] = [];
-      Object.entries(value).forEach(([key, val]: any) => {
-        if (key && val) {
-          if (key == 'date_range') {
-            this.params['report_parameters']['date_range']['start_date'] = val;
-            this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(val)), "yyyy-MM-dd");
-            dimension_filter.push({ field: 'date_range', value: val });
-          } else {
-            let dimension = { include: true, operator_string: "in" };
-            dimension['field'] = key;
-            dimension['value'] = val;
-            dimension_filter.push(dimension);
+      if (this.params?.['report_parameters']?.['dimension_filters']) {
+        let dimension_filter = this.params['report_parameters']['dimension_filters'][0]['filters'] = [];
+        Object.entries(value).forEach(([key, val]: any) => {
+          if (key && val) {
+            if (key == 'date_range') {
+              this.params['report_parameters']['date_range']['start_date'] = val;
+              this.params['report_parameters']['date_range']['end_date'] = format(endOfMonth(new Date(val)), "yyyy-MM-dd");
+              dimension_filter.push({ field: 'date_range', value: val });
+            } else {
+              let dimension = { include: true, operator_string: "in" };
+              dimension['field'] = key;
+              dimension['value'] = val;
+              dimension_filter.push(dimension);
+            }
           }
-        }
-      });
-      setTimeout(() => { this.dimensions = this.params; }, 200);
-      this.dimensionFilters = dimension_filter;
+        });
+        setTimeout(() => { this.dimensions = this.params; }, 200);
+        this.dimensionFilters = dimension_filter;
+      }
     }
   }
 
