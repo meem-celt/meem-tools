@@ -136,12 +136,15 @@ export class NotificationService {
     if (data?.notificationType) {
       let getPostData = this.setPostDataForNotification(data?.value ? data.value : data?.name ? data.name : '', formData);
       await getPostData.then(async res => {
-        data['value'] = data?.['value'] ? data['value'] : {};
-        let finalPostData = { "value": { value: res ? res : {} } };
-        finalPostData["value"]["option"] = formData?.['option'] ? formData['option'] : data.name;
-        finalPostData['value']['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        formData ? finalPostData["value"]["formData"] = formData  : '';
-        await this.service.setPauseOrDNDNotification(data.notificationType, finalPostData).toPromise().then(res => {
+        let finalPostData = {};
+        if(res) {
+          finalPostData['value'] = res;
+          finalPostData["option"] = formData?.['option'] ? formData['option'] : data.name;
+          finalPostData['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
+          formData ? finalPostData["formData"] = formData  : '';
+        }
+        finalPostData['type'] = data.notificationType ? (data.notificationType).toUpperCase() : '';
+        await this.service.setPauseOrDNDNotification(finalPostData).toPromise().then(res => {
           if (data?.['successMessage']) {
             this.utilsService.setToasterHTML('warning', data['successMessage'], 'Dismiss');
           }
@@ -160,7 +163,7 @@ export class NotificationService {
 
         case ("dialogForm"):
           if (data.formData) {
-            let notificationData = async () => await this.getNotificationData(data?.notificationType === 'dnd' ? 'dnd' : 'paused');
+            let notificationData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser(data?.notificationType === 'DND' ? 'DND' : 'PAUSED');
             notificationData().then(res => {
               if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
                 if(data?.formData?.options) {
@@ -209,65 +212,78 @@ export class NotificationService {
   }
 
   resumeNotifications() {
-    let resumeNotification = {
-      "type":"setDataByAPIService",
-      "notificationType":"paused"
-    }
-    this.actionOnDropdownSelect(resumeNotification);
+    // let resumeNotification = {
+    //   "type":"setDataByAPIService",
+    //   "notificationType":"paused"
+    // }
+    // this.actionOnDropdownSelect(resumeNotification);
   }
 
   async setDropDownData(meta, sidePaneType, pauseSidePaneType) {
     let dropDownData = {};
     let isPauseNotification = false;
-    await this.service.getPauseOrDNDNotification('paused').toPromise().then(res => {
-      if (res?.value?.value && (typeof (res.value.value) === 'object' && Object.keys(res.value.value).length !== 0)) {
-        if (res?.value?.value['startTime']) {
-          isPauseNotification = true;
-          dropDownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
-          const endTime = new Date(res.value.value['endTime']);
-          if (new Date().getTime() - new Date(endTime).getTime() < 0) { 
-            const pauseNotificationValue = new Date(endTime).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
-            const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(pauseNotificationValue) };
-            let subDropDownData = !pauseSidePaneType.includes('CenterTab') && (dropDownData?.['mainDropdown']?.[0]?.['subOptions']) ? dropDownData['mainDropdown'][0]['subOptions'] : (dropDownData?.['mainDropdown']?.[1]?.['subOptions']) ? dropDownData['mainDropdown'][1]['subOptions'] : [];
-            this.setNotificationDataInDropDown(subDropDownData, htmlDropDown);
-          } else {
-            // Resume notifications, if pause notification time has passed
-            this.resumeNotifications();
-            dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
-          }
-        } else {
-          dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
-        }
+    const pauseOrDNDData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser();
+    await pauseOrDNDData().then(async res => {
+      if (res) {
+        isPauseNotification = true;
+        dropDownData = meta?.[pauseSidePaneType] ? meta[pauseSidePaneType] : {};
+        const pauseNotificationValue = res;
+        const htmlDropDown = { 'type': 'innerHTML', 'innerHTML': this.setPauseNotificationHTML(pauseNotificationValue) };
+        let subDropDownData = !pauseSidePaneType.includes('CenterTab') && (dropDownData?.['mainDropdown']?.[0]?.['subOptions']) ? dropDownData['mainDropdown'][0]['subOptions'] : (dropDownData?.['mainDropdown']?.[1]?.['subOptions']) ? dropDownData['mainDropdown'][1]['subOptions'] : [];
+        this.setNotificationDataInDropDown(subDropDownData, htmlDropDown);
       } else {
+        // Resume notifications, if pause notification time has passed
+        this.resumeNotifications();
         dropDownData = meta?.[sidePaneType] ? meta[sidePaneType] : {};
       }
     });
     return { dropDownData: dropDownData, isPauseNotification: isPauseNotification };
   }
 
-  async setPauseNotificationText() {
-    let pauseNotificationValue;
-    await this.service.getPauseOrDNDNotification('paused').toPromise().then(res => {
-      if (res?.value?.value && (typeof (res.value.value) === 'object' && res.value.value?.['endTime'])) {
-        let endTime = new Date(res.value.value['endTime']);
-        if (new Date().getTime() - new Date(endTime).getTime() < 0) {
-          pauseNotificationValue = new Date(endTime).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
-          return pauseNotificationValue;
-        } else {
-          // Resume notifications, if pause notification time has passed
-          this.resumeNotifications();
-        }
-      }
-    });
-    return pauseNotificationValue;
+  checkIfTimeHasPassed(time) {
+    if (new Date().getTime() - new Date(time).getTime() < 0) {
+      return new Date(time).toLocaleString("en-US", { timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone });
+    }
   }
 
-  async getNotificationData(type) {
-    let notificationValue;
-    await this.service.getPauseOrDNDNotification(type).toPromise().then(res => {
-      notificationValue = res['value'] ? res['value'] : {};
-      return notificationValue;
+  setData(type, preference) {
+    let endTimeText;
+    if (type === 'PAUSED' && preference?.value?.['endTime']) {
+      endTimeText = this.checkIfTimeHasPassed(preference.value['endTime']);
+    } else if(type === 'DND' && preference.value && (typeof(preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
+      const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
+      if(preference.value?.[currentWeekDay]?.['endTime']) {
+        endTimeText = this.checkIfTimeHasPassed(preference.value[currentWeekDay].endTime);
+      }
+    }
+    return endTimeText;
+  }
+
+  async getIfPauseOrDNDNotificationEnabledByUser(type?) {
+    const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    let params = {'user' : userProfileDetails?.['id'] ? userProfileDetails['id'] : ''};
+    let pauseOrDNDNotificationData;
+    await this.service.getPauseOrDNDNotification(this.service.toQueryParams(params)).toPromise().then(res => {
+      if(res?.results && res.results.length > 0) {
+        if(type) {
+          const findIndex = res.results.findIndex(el => el.type === type);
+          if(findIndex > -1 && res.results[findIndex]?.preference) {
+            pauseOrDNDNotificationData = res.results[findIndex].preference;
+          }
+        } else {
+          const preferenceData = res.results.filter(el => el.preference && (typeof(el.preference) === 'object' && Object.keys(el.preference).length !== 0));
+          switch(preferenceData.length) {
+            case(1) : 
+              pauseOrDNDNotificationData = this.setData(preferenceData[0].type, preferenceData[0].preference);
+            case(2) :
+            preferenceData.forEach(el => {
+              pauseOrDNDNotificationData = this.setData(el.type, el.preference);
+            }); 
+          }
+        }
+      }
+      return pauseOrDNDNotificationData;
     });
-    return notificationValue;
+    return pauseOrDNDNotificationData;
   }
 }

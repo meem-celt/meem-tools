@@ -972,12 +972,12 @@ export class ApiService {
     return this.http.get<any>(this.config.pushNotification + 'message/count/?' + params, { headers: this.headers });
   }
 
-  getPauseOrDNDNotification(type): Observable<any> {
-    return this.http.get<any>(this.config.preferences + 'push_notification__' + type + '_notification_config/', { headers: this.headers });
+  getPauseOrDNDNotification(params): Observable<any> {
+    return this.http.get<any>(this.config.pushNotification + 'preference/?fields=preference,type,user&' + params, { headers: this.headers });
   }
 
-  setPauseOrDNDNotification(type, data): Observable<any> {
-    return this.http.patch<any>(this.config.preferences + 'push_notification__' + type + '_notification_config/', data, { headers: this.headers });
+  setPauseOrDNDNotification(data): Observable<any> {
+    return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
   }
 
 }
