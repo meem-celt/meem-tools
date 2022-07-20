@@ -37,6 +37,7 @@ export class FormatCurrencyPipe implements PipeTransform {
           return this.currencyPrefix.concat(' ', number.toString(), ' ', suffix[1] ? suffix[1] : '');
         }
       } else {
+        console.log(this.currencyPrefix, 'a');
         if (number == '' && number !== 0) {
           return this.currencyPrefix.concat(' ', "");
         } else {
