@@ -3,6 +3,7 @@ import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { ApiService } from 'src/app/_services/api.service';
 ​
 @Component({
   selector: 'app-cell',
@@ -46,6 +47,7 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
   constructor(private cdref: ChangeDetectorRef,
     private preferences: PrefrencesService,
     private renderer: Renderer2,
+    private service: ApiService,
     private dataShare: DataShareService,
     private util: UtilsService
     ) { }
@@ -363,6 +365,26 @@ export class CellComponent implements OnInit, AfterViewChecked, OnChanges {
     if (this.rowIndex >= 0 && this.changedData) {
       let data = this.changedData[this.rowIndex];
       this.dataShare.toggleDebugLog({ 'isOpened': true, 'data': data });
+    }
+  }
+
+  handleToggleEvent() {
+    const toggleConfig = this.cellColumn?.meta?.toggleConfig;
+
+    if(toggleConfig) {
+      const url = toggleConfig.url + this.changedData[this.rowIndex]['id'] + '/';
+      const params = {[toggleConfig.field] : !this.changedData[this.rowIndex][toggleConfig.field]};
+
+      this.service.datatableToggleAPI(url, params).subscribe(result => {
+        this.changedData[this.rowIndex][toggleConfig.field] = result?.[toggleConfig.field];
+        const nameField = toggleConfig.successMsg.match(/{{(.*)}}/).pop(); //Getting name field from successMsg
+
+        if (result?.[toggleConfig.field]) {
+          this.util.setToast(toggleConfig.successMsg.replace('{{'+nameField+'}}', result[nameField]), 'succcess');
+        } else {
+          this.util.setToast(toggleConfig.errorMsg.replace('{{'+nameField+'}}', result[nameField]), 'success');
+        }
+      });
     }
   }
 
