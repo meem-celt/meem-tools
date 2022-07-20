@@ -463,7 +463,7 @@ export class ApiService {
   }
 
   getDashboardMetrics(params, filters?: any): Observable<any> {
-    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?' +this.toQueryParams(filters), params, { headers: this.headers })
+    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?line_item__is_deleted=false&' +this.toQueryParams(filters), params, { headers: this.headers })
   }
 
   getFillRateMetrics(params): Observable<any> {
