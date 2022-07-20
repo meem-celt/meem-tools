@@ -86,7 +86,7 @@ export class DiscountCalculatorComponent implements AfterContentInit {
       lookUpKey.forEach((key, index) => {
         if(this.form && this.form.controls && this.form.controls.hasOwnProperty(key)) {
           this.form.controls[key].valueChanges.subscribe((value) => { 
-                value = value.hasOwnProperty('name')? value['name']: value;
+                value = value && value.hasOwnProperty('name')? value['name']: value;
                 if(value === lookUpValue[index]) {
                   this.form.controls[this.fields.key].reset();
                   if(this.fields.metaData['disableBasedOnOtherFieldValues']['value']) {

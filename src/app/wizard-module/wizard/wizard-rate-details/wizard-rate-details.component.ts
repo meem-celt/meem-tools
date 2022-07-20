@@ -6,6 +6,7 @@ import { debounceTime } from 'rxjs/operators';
 import { Subscription, combineLatest } from 'rxjs';
 import { VoiroUtility } from 'src/app/_utility/voiro.utility';
 import { differenceInDays, format } from 'date-fns';
+import { FlipkartService } from 'src/app/_services/flipkart.service';
 
 @Component({
   selector: 'wizard-rate-details',
@@ -42,8 +43,12 @@ export class WizardRateDetailsComponent implements OnInit {
   treeLoaded = false;
   rateCardTreeDisabled: boolean = false;
 
-  constructor(private dataShare: DataShareService, private service: ApiService,
-    private cdr: ChangeDetectorRef) { }
+  constructor(
+    private dataShare: DataShareService,
+    private service: ApiService,
+    private cdr: ChangeDetectorRef,
+    private flipkartService: FlipkartService
+    ) { }
 
   ngOnInit(): void {
     this.dataShare.setLoaderState({ loading: true, loaderPosition: 40 });
@@ -116,26 +121,35 @@ export class WizardRateDetailsComponent implements OnInit {
     this.searchString = ev.target.value;
   }
 
-  setLineItemName(change) {
-    let data = JSON.parse(sessionStorage.getItem("wizard"));
-    let processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
-    let lineItemName = (this.externalData?.category?.short_form? this.externalData.category.short_form + '_' :  '') 
-                          + (this.externalData?.brand?.name?  this.externalData.brand.name + '_' : '')
-                          + (change?.[0]? format(change[0], 'MMMd') + '_' : '')
-                          + (change?.[1]? format(change[1], 'MMMd') : '')
-
-    lineItemName = lineItemName.endsWith('_')? lineItemName.slice(0, -1): lineItemName;
-    sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, {'name': lineItemName})));
-    sessionStorage.setItem("wizardProcessed", JSON.stringify(Object.assign(processedData, {'name': lineItemName})));
-  }
-
   outputFormGroup(event: FormGroup) {
     this.form = event;
     if (this.discountSubscription) {
       this.discountSubscription.unsubscribe();
     }
     if(this.formConfig?.meta?.enableFlipkartLogics) {
-      this.doFlipkartRateLogics()
+      const meta = this.formConfig.meta;
+      this.rateCardTreeDisabled = this.flipkartService.isRateCardTreeDisabled(this.externalData)
+
+      if(meta.lineItemNameFields?.length) {
+        meta.lineItemNameFields?.forEach(control => {
+          this.form.get(control)?.valueChanges.subscribe(change => {
+            setTimeout(() => {
+              if(this.form.get(control).touched) {
+                this.flipkartService.setLineItemName(this.form, this.externalData, change);
+              }
+            },);
+          })
+        })
+      }
+
+      if(meta.rateCalculationFields?.length) {
+        meta.rateCalculationFields?.forEach(control => {
+          this.form.get(control)?.valueChanges.subscribe(res => {
+            this.flipkartService.setQuantityandValueForFlipkart(this.form, this.selectedRateCard)
+          })
+        })
+      }
+
     } else {
       this.discountSubscription = combineLatest([
         this.form.get('rate').valueChanges.pipe(),
@@ -239,56 +253,6 @@ export class WizardRateDetailsComponent implements OnInit {
           });
         }
       }
-    }
-  }
-
-  doFlipkartRateLogics() {
-    if(this.externalData?.ticket_status == "Completed" || this.externalData?.disable_fields_on_successful_neo_push) {
-      this.rateCardTreeDisabled = true;
-    } else {
-      this.rateCardTreeDisabled = false;
-    }
-    this.form.get('lineItemDateRange').valueChanges.subscribe(change => {
-      setTimeout(() => { //control becomes dirty after some time on value change, so added a settimeout
-        if(this.form.get('lineItemDateRange').touched) {
-          this.setLineItemName(change);
-        }
-      },);
-    })
-    this.discountSubscription = combineLatest([
-      this.form.get('rate').valueChanges.pipe(),
-      this.form.get('original_value').valueChanges.pipe(),
-      this.form.get('originalRate').valueChanges.pipe()
-    ]).pipe(debounceTime(500)).subscribe(change => { 
-      this.setQuantityandValueForFlipkart()
-    })
-  }
-
-  setQuantityandValueForFlipkart() {
-    let val = { rate: parseFloat(this.form.get('rate').value), originalRate: parseFloat(this.form.get('originalRate').value), original_value: parseFloat(this.form.get('original_value').value)};
-    const numberofDays = differenceInDays(new Date(this.form.get('lineItemDateRange')?.value?.[1]), new Date(this.form.get('lineItemDateRange')?.value?.[0])) + 1 || 1
-    const unitCostDivider = this.selectedRateCard?.['revenueTypeDict']?.unitCostDivider || 1;
-
-    const percentageRevenueTypes = ['CPT', 'CPTS', 'CPD', 'SOV%'];
-    const quantityEquationMap = {
-      "CPM": (val['original_value'] / val['originalRate']) * unitCostDivider,
-      "CPC": val['original_value'] / val['originalRate'],
-      "vCPM": (val['original_value'] / val['originalRate'])  * unitCostDivider,
-      "CPT": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
-      "CPTS": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
-      "CPD": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
-      "SOV%": (val['original_value'] * 100) / (val['originalRate'] * numberofDays),
-      "defaultEquation": (val['original_value'] / val['originalRate']) * unitCostDivider,
-    }
-
-    const quantity = Math.floor(quantityEquationMap[this.selectedRateCard?.['revenueTypeDict']?.name] || quantityEquationMap['defaultEquation']);
-    this.form.get('quantity').setValue(quantity)
-    
-    if(percentageRevenueTypes.includes(this.selectedRateCard?.['revenueTypeDict']?.name)) {
-      const netBudget = val['original_value'] - (val['original_value'] * ((val['originalRate'] - val['rate']) / val['originalRate']))
-      this.form.get('value').setValue(netBudget);
-    } else {
-      this.form.get('value').setValue((val['rate'] * quantity) / unitCostDivider);
     }
   }
 

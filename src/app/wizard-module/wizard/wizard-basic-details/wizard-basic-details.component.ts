@@ -1,5 +1,6 @@
 import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
 import { format } from 'date-fns';
+import { FlipkartService } from 'src/app/_services/flipkart.service';
 @Component({
   selector: 'wizard-basic-details',
   templateUrl: './wizard-basic-details.component.html'
@@ -20,7 +21,9 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   externalData: any;
   formConfiguration: any;
 
-  constructor() { }
+  constructor(
+    private flipkartService: FlipkartService
+  ) { }
 
   ngOnInit(): void {
     this.loadForm();
@@ -43,27 +46,20 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
     this.outputFormListener.emit(event)
     if(this.formConfiguration?.meta?.enableFlipkartLogics) {
       let form = event;
-      ['brand', 'category'].forEach(control => {
-        form.get(control).valueChanges.subscribe(res => {
-          setTimeout(() => { //control becomes dirty after some time on value change, so added a settimeout
-            if(form.get(control).dirty) {
-              this.setLineItemName(form);
-            }
-          },);
+      const meta = this.formConfiguration.meta
+
+      if(meta.lineItemNameFields?.length) {
+        meta.lineItemNameFields?.forEach(control => {
+          form.get(control).valueChanges.subscribe(res => {
+            setTimeout(() => {
+              if(form.get(control).dirty) {
+                this.flipkartService.setLineItemName(form, this.externalData);
+              }
+            },);
+          })
         })
-      })
+      }
     }
-  }
-
-  setLineItemName(form) {
-    const data = JSON.parse(sessionStorage.getItem("wizard"));
-    let lineItemName = (form.get('category')?.value?.short_form? form.get('category').value.short_form + '_' :  '') 
-                          + (form.get('brand')?.value?.name?  form.get('brand').value.name + '_' : '')
-                          + (data?.startDate? format(new Date(data.startDate), 'MMMd') + '_' : '')
-                          + (data?.endDate? format(new Date(data.endDate), 'MMMd') : '')
-
-    lineItemName = lineItemName.endsWith('_')? lineItemName.slice(0, -1): lineItemName;
-    form.get('name').setValue(lineItemName);
   }
 
   submitForm(event) {
