@@ -161,7 +161,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
     this.getData();
   }
 
-  markAsRead(notificationIndex?: number) {
+  markAsRead(notificationIndex) {
     if (typeof(notificationIndex) == 'string') {
       let params = {'push_notification__content_type' : this.params['push_notification__content_type'] ? this.params['push_notification__content_type'] : '', user : this.params['user'] ? this.params['user'] : ''};
       this.notificationDetailDataFetch = false;
@@ -171,7 +171,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       }, err => {
         this.unsetLoader;
       });
-    } else if (this.notificationsData?.[notificationIndex]?.['id']) {
+    } else if (typeof(notificationIndex) == 'number' && this.notificationsData?.[notificationIndex]?.['id']) {
       this.api.markNotificationAsRead(this.notificationsData[notificationIndex]['id'], { 'is_read': true }).subscribe(res => {
         if (res) {
           this.notificationsData[notificationIndex].is_read = true;
