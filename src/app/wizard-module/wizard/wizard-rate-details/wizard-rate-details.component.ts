@@ -21,7 +21,7 @@ export class WizardRateDetailsComponent implements OnInit {
   @Input() formName: string;
   @Input() duplicateData: boolean;
   @Input() loaderPosition: number;
-  fields: any;
+  formConfig: any;
   form: FormGroup;
   expandAll: boolean = false;
   collapseAll: boolean = false;
@@ -40,7 +40,6 @@ export class WizardRateDetailsComponent implements OnInit {
   newFormName: string;
   discount: number;
   treeLoaded = false;
-  formConfiguration: any;
   rateCardTreeDisabled: boolean = false;
 
   constructor(private dataShare: DataShareService, private service: ApiService,
@@ -92,7 +91,7 @@ export class WizardRateDetailsComponent implements OnInit {
   addActualRateExchangeInformation(rateId: any) {
     const lead = JSON.parse(sessionStorage.getItem('wizard'))['lead'];
     this.service.getLead(lead['id'].toString().concat("/getExchangeRate"), { 'rateId': rateId['rateCard']['id'] }).subscribe(result => {
-      this.fields.fields.forEach((field: any) => {
+      this.formConfig.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
             field['metaData'] = {};
@@ -102,7 +101,7 @@ export class WizardRateDetailsComponent implements OnInit {
         }
       });
     }, (error) => {
-      this.fields.fields.forEach((field: any) => {
+      this.formConfig.fields.forEach((field: any) => {
         if (field.key === "originalRate") {
           if (!field['metaData']) {
             field['meta'] = {};
@@ -135,7 +134,7 @@ export class WizardRateDetailsComponent implements OnInit {
     if (this.discountSubscription) {
       this.discountSubscription.unsubscribe();
     }
-    if(this.formConfiguration?.[0]?.meta?.enableFlipkartLogics) {
+    if(this.formConfig?.meta?.enableFlipkartLogics) {
       this.doFlipkartRateLogics()
     } else {
       this.discountSubscription = combineLatest([
@@ -218,16 +217,16 @@ export class WizardRateDetailsComponent implements OnInit {
     sessionStorage.setItem("fieldsProcessed", JSON.stringify(changedFieldsArr));
   }
 
-  formConfig(fields: any) {
-    this.fields = fields;
-    if (fields?.meta?.decimalPlaces) {
-      this.decimalPlaces = fields.meta['decimalPlaces'];
+  formConfiguration(formConfig: any) {
+    this.formConfig = formConfig;
+    if (formConfig?.meta?.decimalPlaces) {
+      this.decimalPlaces = formConfig.meta['decimalPlaces'];
     }
   }
 
   setBillableMetric() {
-    if(this.fields?.fields && Array.isArray(this.fields.fields)) {
-      const billableMetricField = this.fields.fields.filter(el => el.key === 'billable_metric');
+    if(this.formConfig?.fields && Array.isArray(this.formConfig.fields)) {
+      const billableMetricField = this.formConfig.fields.filter(el => el.key === 'billable_metric');
       if(this.selectedRateCard?.['path'] && billableMetricField?.[0]?.metaData && !this.form['isEditForm']) {
         const value = billableMetricField[0].metaData['subLookUp']['value'];
         const url = billableMetricField[0].metaData['subLookUp']['fieldUrl'];

@@ -41,7 +41,7 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
 
   outputFormGroup(event) {
     this.outputFormListener.emit(event)
-    if(this.formConfiguration?.[0]?.meta?.enableFlipkartLogics) {
+    if(this.formConfiguration?.meta?.enableFlipkartLogics) {
       let form = event;
       ['brand', 'category'].forEach(control => {
         form.get(control).valueChanges.subscribe(res => {
