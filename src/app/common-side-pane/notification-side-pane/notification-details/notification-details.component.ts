@@ -191,8 +191,4 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
      this.notificationService.setMArkAsReadBeforeNavigation(this.navigateToDetailPage(notification), notification, 'id');
   }
 
-  markAllNotificationAsRead() {
-
-  }
-
 }
