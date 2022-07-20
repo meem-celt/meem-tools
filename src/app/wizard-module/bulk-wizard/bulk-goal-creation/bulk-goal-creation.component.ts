@@ -7,7 +7,9 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
 import { BulkService } from '../../_service/bulkprocess.service';
 import { BulkWizardValidationService } from '../../_service/validation.service';
-
+import { FormArray, FormBuilder, FormGroup } from '@angular/forms';
+import * as uuid from 'uuid';
+import { TargetingUtlity } from 'src/app/shared-module/tabs/targeting/targeting.utility';
 @Component({
   selector: 'bulk-wizard-goal-creation',
   templateUrl: './bulk-goal-creation.component.html',
@@ -35,7 +37,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   bulkOperationType: string;
   existingBulkOperationURL: string;
   title: string;
-
+  arrayGroup: FormGroup;
   adServer = undefined;
   selectedGoalIndex = undefined;
   existing = undefined;
@@ -44,9 +46,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   allLineItemMeta: any;
   mappingConfigForLineItemMetaGoalTemplate = {};
-
+  targetFormValues = [];
   goalDefaultDFP = [];
-
   validation: BulkWizardValidationService;
   validationReady = false;
   isAutoCreate = false;
@@ -54,12 +55,16 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   resetGoal = 0;
   existingEntityBulkOperationType = "";
   adMetricData = [];
-
+  targetingFormValid = [];
+  targetingLineItems = 0;
+  currentGoalIndex = 0;
+  dataLoaded = false;
   constructor(private api: ApiService,
     private utilService: UtilsService,
     private fieldCS: FieldControlService,
     private mixpanelService: MixpanelService,
-    private dataShare: DataShareService) { 
+    private dataShare: DataShareService,
+    private fb: FormBuilder) { 
       this.dataShare.setLoaderState({ loading: true });
       this.validation = new BulkWizardValidationService(this.fieldCS, this.api, this.dataShare);
     }
@@ -182,10 +187,132 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       this.loadData();
     });
   }
+  
+  loadToFormControllerArray(processedFields, formArrayName) {
+    let TargetingFormGroup = this.fieldCS.toFormGroup([]);
+    TargetingFormGroup.addControl(formArrayName, this.fb.array([]));
+    if (formArrayName === 'keyValueTargeting') {
+      let keyValueForm = this.fb.group({
+        keyValueTargeting: this.fb.array([TargetingFormGroup.get(formArrayName)['controls'][0]])
+      });
+      processedFields.forEach((keyValueSection, index) => {
+        if (index === 0) {
+          keyValueSection.forEach((element) => {
+            (<FormArray>keyValueForm.controls['keyValueTargeting']).push(this.fieldCS.toFormGroup(element));
+          });
+          const array = keyValueForm.get('keyValueTargeting') as FormArray;
+          array.removeAt(0);
+        } else {
+          const id = uuid.v4();
+          keyValueForm.addControl(id, this.fb.array([TargetingFormGroup.get(formArrayName)['controls'][0]]));
+          keyValueSection.forEach(element => {
+            (<FormArray>keyValueForm.controls[id]).push(this.fieldCS.toFormGroup(element));
+          });
+          const array = keyValueForm.get(id) as FormArray;
+          array.removeAt(0);
+        }
+      });
+    } else {
+      TargetingFormGroup.addControl(formArrayName, this.fb.array([]));
+      processedFields.forEach(element => {
+        (<FormArray>TargetingFormGroup.controls[formArrayName]).push(this.fieldCS.toFormGroup(element));
+      });
+      if (processedFields.length === 0) {
+        (<FormArray>TargetingFormGroup.controls[formArrayName]).push(this.arrayGroup);
+      }
+    }
+    return TargetingFormGroup;
+  }
+
+   validateLineItemTargets(lineItems) {
+    lineItems.map(lineItem => {
+      if (lineItem?.goals?.length > 0) {
+        lineItem.goals.map(async goal => {
+          let promises = [];
+          Object.keys(goal.targetingJSON).map(key => {
+            promises.push(this.api.getFormGroupConfiguration(key).toPromise());
+          })
+         await this.mergePromises(goal,promises);
+        })
+      }
+    })
+  }
+
+  async mergePromises(goal, promises) {
+    Promise.all(promises).then(result => {
+      if (result.length > 0) {
+        result.map(configs => {
+          if (configs?.results.length > 0) {
+            let TargetingFormGroup = this.fieldCS.toFormGroup([]);
+            let formConfig = configs?.results[0];
+            let formFields = this.processFormData(goal.targetingJSON, formConfig.fields, formConfig.form[0].name);
+            let formValid = false;
+            if (formConfig?.meta?.showIsRequired) {
+              formFields.map(fields => {
+                (Array.isArray(fields.value) && fields.value.length > 0) || (!Array.isArray(fields.value) && fields.value) ? formValid = true : true;
+              })
+            } else {
+              formValid = true;
+            }
+            if (formConfig && formConfig.isArray) {
+              if (formFields) {
+                this.arrayGroup = this.fieldCS.toFormGroup(formConfig.fields);
+              }
+              if (!TargetingFormGroup.controls[formConfig.form[0].name]) {
+                TargetingFormGroup = this.loadToFormControllerArray(TargetingUtlity.processFormArrayData(formConfig, formConfig.fields, formConfig.form[0].name, goal.targetingJSON), formConfig.form[0].name);
+              }
+            } else {
+              TargetingFormGroup = this.fieldCS.toExistingGroup(TargetingFormGroup, formFields);
+            }
+            if(!TargetingFormGroup.valid || !formValid){
+              this.targetingFormValid.push(goal.id);
+            } 
+          }
+        });
+        this.currentGoalIndex++
+        if(this.currentGoalIndex==this.targetingLineItems){
+          this.updateWizard();
+        }
+      }
+    });
+  }
+
+  updateWizard() {
+    if (this.dataLoaded && this.targetingFormValid.length > 0) {
+      let wizard = JSON.parse(sessionStorage.getItem("wizard"));
+      let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
+      let lineItems = wizard.lineItems;
+      if (lineItems.length > 0) {
+        lineItems.forEach(lineItem => {
+          lineItem.goals.forEach(goal => {
+            if (this.targetingFormValid.includes(goal.id)) {
+              goal.formValidationStatus[1] = false;
+            }
+          })
+        })
+        wizardProcessed.lineItems = wizard.lineItems = lineItems;
+        sessionStorage.setItem("wizard", JSON.stringify(wizard));
+        sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
+        this.loadData();
+      }
+    }
+  }
+
+  processFormData(data, fields, preset_code: string) {
+    fields.forEach(field => {
+      if (data && data[preset_code]) {
+        const key = field['metaData'] && field['metaData']['replaceKeyWith'] ? field['metaData']['replaceKeyWith'] : field.key;
+        field.value = data[preset_code][key];
+      }
+    });
+    return fields;
+  }
 
   firstLoad(result, leadType, data, processedData) {
     if (this.allLineItemMeta && this.validationReady) {
-      this.processData(result['raw']).then(output => {
+      result['raw'].map(lineItem => this.targetingLineItems += lineItem?.goals?.length);
+      this.validateLineItemTargets(result['raw']);
+      this.processData(result['raw']).then(async output => {
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));
       });
       this.processData(result['processed'], true).then(output => {
@@ -241,6 +368,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   }
 
   loadData() {
+    this.dataLoaded = true;
     const data = JSON.parse(sessionStorage.getItem("wizard"));
     const processedData = JSON.parse(sessionStorage.getItem("wizardProcessed"));
 
@@ -317,7 +445,11 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
   checkAllStatus() {
     let allGoals = [].concat.apply([], this.data.map(el => el.goals));
     let status = [...new Set(allGoals.map(el => el.formValidationStatus))];
-    if ((status.length === 1 && status[0].toString().toLowerCase() === 'completed') || allGoals.length === 0 || this.changeTabFlag === -1) {
+    let validStatus = true;
+    if (Array.isArray(status)) {
+      status.forEach(state => { Array.isArray(state) && state.includes(false) ? validStatus = false : true });
+    }
+    if (validStatus || allGoals.length === 0 || this.changeTabFlag === -1) {
       this.tabNotmoved.emit(1 + this.changeTabFlag);
       this.valueUpdated.emit(true);
     } else {
@@ -389,14 +521,14 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         delete lineItemData['id'];
       }
       await entityData.forEach(el => {
-        Object.assign(el, {'lineItem': data[j]['id']} );
+        Object.assign(el, { 'lineItem': data[j]['id'] });
         if (entityData.length === 1 && !el['is_pushed_to_adserver']) {
-          if (el && el.hasOwnProperty('server') && Number.isInteger(el['server']['id']) && 
-              lineItemData && lineItemData.hasOwnProperty('server') && 
-              ((lineItemData['server'] && lineItemData['server']['id'] && 
-                Number.isInteger(el['server']['id']) === Number.isInteger(lineItemData['server']['id'])) 
-              ) || !lineItemData['server'])
-          el = Object.assign(lineItemData, el);
+          if (el && el.hasOwnProperty('server') && Number.isInteger(el['server']['id']) &&
+            lineItemData && lineItemData.hasOwnProperty('server') &&
+            ((lineItemData['server'] && lineItemData['server']['id'] &&
+              Number.isInteger(el['server']['id']) === Number.isInteger(lineItemData['server']['id']))
+            ) || !lineItemData['server'])
+            el = Object.assign(lineItemData, el);
         }
         temp.push(this.validation.formValidataion(el, processed, this.getExtraFields(el)));
       });

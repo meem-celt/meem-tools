@@ -20,12 +20,12 @@ export class CardComponent {
   }
 
   get checkAllStatus() {
-    let validStatus = false;
+    let validStatus = true;
     if (this.data && this.data.hasOwnProperty('goals') && this.revenueTypes) {
       let allGoals = [].concat.apply([], this.data.goals);
       let status = [...new Set(allGoals.map(el => el.formValidationStatus))];
       if (Array.isArray(status)) {
-        validStatus = Array.isArray(status[0]) ? status[0].includes(false) ? false : true : status[0];
+        status.forEach(state => { Array.isArray(state) && state.includes(false) ? validStatus = false : true });
       } else {
         validStatus = status ? true : false;
       }
