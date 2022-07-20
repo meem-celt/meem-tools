@@ -58,8 +58,7 @@ export class ApprovalButtonComponent implements OnInit {
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
     private utilService: UtilsService,
-    private mixpanelService: MixpanelService,
-    private errorHandlingService: ErrorHandlingService
+    private mixpanelService: MixpanelService
   ) {
     this.excludedRoutes.forEach(route => {
       if (router.url.includes(route)) {
@@ -252,10 +251,7 @@ export class ApprovalButtonComponent implements OnInit {
 
   checkErrors(res: any, status: number, messageFunction?: Function, fromPushToAdserver: boolean = false) {
     if(fromPushToAdserver) {
-      this.api.getBaseURL(`/core/${this.context}/${this.pageId}/get_failed_job_tracker_data/`).subscribe(error  => {
-        this.utilService.setErrors(error);
-        this.errorHandlingService.open();
-      });
+      this.utilService.showErrorsOnPushToAdserver(this.context, this.pageId);
     } else if(res && ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0))) {
       this.utilService.setErrors(res)
     }
