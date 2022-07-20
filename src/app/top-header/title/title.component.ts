@@ -1,6 +1,6 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input } from '@angular/core';
+import { ChangeDetectorRef, Component, Input } from '@angular/core';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { NavigationStart, Router } from '@angular/router';
+import { NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { MixpanelService } from '../../_services/mixpanel.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -10,7 +10,7 @@ import { PageComponentActionsService } from 'src/app/_services/pageConfig.servic
   templateUrl: './title.component.html',
   styleUrls: ['./title.component.scss']
 })
-export class TitleComponent implements AfterViewInit {
+export class TitleComponent {
   pageDetailsLoaded = false;
   pageDetails;
   @Input() sticky;
@@ -64,18 +64,6 @@ export class TitleComponent implements AfterViewInit {
     });
   }
 
-  ngAfterViewInit(): void {
-    let timer = setInterval(() => {
-      let element = <HTMLInputElement>(document.getElementById('topHeader'));
-      if (element) {
-        clearInterval(timer);
-        let width = (element.clientWidth - 350) + 'px';
-        document.documentElement.style.setProperty('--topHeader', width);
-        this.cdr.detectChanges();
-      }
-    }, 500);
-  }
-
   setPageDetailsData(data) {
     this.pageDetails = data;
     if (this.pageDetails.page || this.pageDetails.title) {
@@ -93,6 +81,14 @@ export class TitleComponent implements AfterViewInit {
         }
       }
     });
+    setTimeout(() => {
+      let element = <HTMLInputElement>(document.getElementById('topHeader'));
+      if (element) {
+        let width = (element.clientWidth - 400) + 'px';
+        document.documentElement.style.setProperty('--topHeader', width);
+        this.cdr.detectChanges();
+      }
+    }, 250);
     this.cdr.detectChanges();
   }
 
