@@ -26,6 +26,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   startHistory = 0;
   placeholder = '';
   tabUrl;
+  isMarkASReadDisabled = true;
   constructor(private dataShare: DataShareService,
     private router: Router,
     private api: ApiService,
@@ -106,6 +107,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
               notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
               this.showActionButton[index] = false;
             });
+            this.isMarkASReadDisabled = this.notificationsData.findIndex(el => !el.is_read) > -1 ? false : true;
           } else {
             this.startHistory = null;
           }
@@ -167,6 +169,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.notificationDetailDataFetch = false;
       this.scrollLoader = true;
       this.api.markAllNotificationAsRead(params).subscribe(res => {
+        this.resetParams();
         this.reloadNotificationsData();
       }, err => {
         this.unsetLoader;
