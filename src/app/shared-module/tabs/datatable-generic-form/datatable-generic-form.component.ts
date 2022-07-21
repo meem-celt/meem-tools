@@ -66,7 +66,6 @@ export class DatatableGenericFormComponent implements OnInit, OnChanges, AfterVi
 
   ngOnInit(): void {
     this.formLoad.emit(false);
-    this.getActivePreset();
   }
 
   ngOnChanges(changes: SimpleChanges) {
