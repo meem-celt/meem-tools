@@ -25,7 +25,8 @@
         'maximumFractionDigits': (cellValue &&
         cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>
     <span *ngIf="cellColumn.columnType==='currencyWithoutNumberFormatInUSD'" tooltip="{{ cellValue | formatNumberCommas : {'type':'currency', 'currency': currency, 'maximumFractionDigits': (cellValue &&
-        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body" [ngClass]="endAction ? 'end-date' : ''">{{
+        cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}" placement="top" container="body"
+        [ngClass]="endAction ? 'end-date' : ''">{{
         cellValue | formatNumber: "":{'style':'currency', 'currency': currency,
         'maximumFractionDigits': (cellValue &&
         cellValue % 1 !== 0 ? maximumFractionDigits : 0)} }}</span>

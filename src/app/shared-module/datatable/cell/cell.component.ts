@@ -4,7 +4,6 @@ import { Utility } from 'src/app/_helper/utils';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { ApiService } from 'src/app/_services/api.service';
-​
 @Component({
   selector: 'app-cell',
   templateUrl: './cell.component.html',
