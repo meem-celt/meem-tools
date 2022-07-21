@@ -8,7 +8,7 @@
             <input class="material-text-field rounded-top-right rounded-bottom-right" type="text"
                 placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
         </div>
-        <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead()"
+        <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead('all')"
             [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
     </div>
     <div class="d-flex flex-row justify-content-start alig-items-center mt-n4" *ngIf="isNotificationCenter">

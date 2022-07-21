@@ -26,6 +26,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   startHistory = 0;
   placeholder = '';
   tabUrl;
+  isMarkASReadDisabled = true;
   constructor(private dataShare: DataShareService,
     private router: Router,
     private api: ApiService,
@@ -106,6 +107,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
               notification['background_color'] = notification?.['logo'] ? '' : this.dataShare.getRandomColor();
               this.showActionButton[index] = false;
             });
+            this.isMarkASReadDisabled = this.notificationsData.findIndex(el => !el.is_read) > -1 ? false : true;
           } else {
             this.startHistory = null;
           }
@@ -157,14 +159,25 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   }
 
   reloadNotificationsData() {
-    this.notificationDetailDataFetch = false
+    this.notificationDetailDataFetch = false;
     this.getData();
   }
 
-  markAsRead(notificationIndex?: number) {
-    if (!notificationIndex.toString()) {
-      this.reloadNotificationsData();
-    } else if (this.notificationsData?.[notificationIndex]?.['id']) {
+  markAsRead(notificationIndex) {
+    if (typeof(notificationIndex) == 'string') {
+      let params = { user : this.params['user'] ? this.params['user'] : ''};
+      if(this.params?.['push_notification__content_type']) {
+        params['push_notification__content_type'] = this.params['push_notification__content_type'];
+      }
+      this.notificationDetailDataFetch = false;
+      this.scrollLoader = true;
+      this.api.markAllNotificationAsRead(params).subscribe(res => {
+        this.resetParams();
+        this.reloadNotificationsData();
+      }, err => {
+        this.unsetLoader;
+      });
+    } else if (typeof(notificationIndex) == 'number' && this.notificationsData?.[notificationIndex]?.['id']) {
       this.api.markNotificationAsRead(this.notificationsData[notificationIndex]['id'], { 'is_read': true }).subscribe(res => {
         if (res) {
           this.notificationsData[notificationIndex].is_read = true;
