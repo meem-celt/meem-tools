@@ -8,22 +8,22 @@
         </div>
     </div>
     <div class="pl-0" [ngClass]="expanded || cardData.card_type_name == 'A3H' ? 'col-10' : 'col-9'">
-        <div *ngIf="resultArrived && !resultEmpty && cardData && tabs?.length" class="d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
+        <div class="d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
             <div class="d-flex align-items-center bdw-color py-3 calculatedValues">
                 <div *ngFor="let value of calculatedValues" class="d-flex flex-column pr-5">
                     <span class="sbh-12 sb-color text-uppercase pb-1">{{ value.name }}</span>
                     <span class="sbh-24 pww-color" [tooltip]="!value.format ? (value.value | formatNumberCommas : {'type':'number'}) : ''">
-                        {{ value.format ? (value.format == 'percentage' ? (value.value.tofixed(2) + '%') : value.value) : (value.value | numberFormat: decimalsFormat : currencyFormat) }}
+                        {{ value.format ? (value.format == 'percentage' ? (value.value.toFixed(2) + '%') : value.value) : (value.value | numberFormat: decimalsFormat : currencyFormat) }}
                     </span>
                 </div>
             </div>
-            <dashboard-table-chart [cardData]="cardData" [multi]="true" [expanded]="expanded" [download]="download" 
+            <dashboard-table-chart *ngIf="resultArrived && !resultEmpty && cardData && tabs?.length" [cardData]="cardData" [multi]="true" [expanded]="expanded" [download]="download" 
                 [searchValue]="searchValue" [tableValue]="tableValue" [datatableConfig]="datatableConfig"
                 [recheck]="recheck"></dashboard-table-chart>
-        </div>
-        <div *ngIf="!resultArrived || (resultArrived && resultEmpty)" class="h-100 justify-content-center align-items-center">
-            <dashboard-loader *ngIf="!resultArrived"></dashboard-loader>
-            <dashboard-empty *ngIf="resultArrived && resultEmpty"></dashboard-empty>
+            <ng-container *ngIf="!resultArrived || (resultArrived && resultEmpty)">
+                <dashboard-loader *ngIf="!resultArrived" class="flex-grow-1"></dashboard-loader>
+                <dashboard-empty *ngIf="resultArrived && resultEmpty" class="flex-grow-1"></dashboard-empty>
+            </ng-container>
         </div>
     </div>
 </div>

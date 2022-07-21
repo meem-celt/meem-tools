@@ -190,43 +190,43 @@ export class MultiTableChartComponent implements OnChanges, OnInit, OnDestroy {
           });
           this.tableValue = [...tableValue];
         }
-        this.calculatedValues = [];
-        if (this.activeTab.meta?.calculatedValues) {
-          this.activeTab.meta.calculatedValues.forEach((calculation: any) => {
-            let calculatedValue = {
-              name: calculation.name,
-              value: 0,
-              format: calculation?.format
-            }
-            if (calculation.type == 'sum') {
-              calculatedValue['value'] = this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0);
-              this.calculatedValues.push(calculatedValue);
-            } else if (calculation.type == 'average') {
-              calculatedValue['value'] = this.tableValue.length ? Number((this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0) / this.tableValue.length).toFixed(2)) : 0;
-              this.calculatedValues.push(calculatedValue);
-            } else if (calculation.type == 'api') {
-              let apiParams = {
-                report_parameters: {}
-              };
-              Object.assign(apiParams.report_parameters, params.report_parameters);
-              apiParams.report_parameters['dimensions'] = [];
-              this.apiService.postBaseURL(this.cardData.dataURL.data.url, apiParams).subscribe(result => {
-                calculatedValue['value'] = result?.[0]?.[calculation.key] ? result[0][calculation.key] : 0;
-                this.calculatedValues.push(calculatedValue);
-                this.cdr.detectChanges();
-              })
-            } else if (calculation.type == 'preference') {
-              this.preference.getPreferences().subscribe(result => {
-                calculatedValue['value'] = result.filter(el => el['name'] == calculation.key)[0]['value'];
-                this.calculatedValues.push(calculatedValue);
-                this.cdr.detectChanges();
-              });
-            }
-          });
-        }
         this.resultsArrived(false);
       } else {
         this.resultsArrived(true);
+      }
+      this.calculatedValues = [];
+      if (this.activeTab.meta?.calculatedValues) {
+        this.activeTab.meta.calculatedValues.forEach((calculation: any) => {
+          let calculatedValue = {
+            name: calculation.name,
+            value: 0,
+            format: calculation?.format
+          };
+          if (calculation.type == 'sum') {
+            calculatedValue['value'] = this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0);
+            this.calculatedValues.push(calculatedValue);
+          } else if (calculation.type == 'average') {
+            calculatedValue['value'] = this.tableValue.length ? Number((this.tableValue.map((row: any) => row[calculation.key]).reduce((a: number, b: number) => a + b, 0) / this.tableValue.length).toFixed(2)) : 0;
+            this.calculatedValues.push(calculatedValue);
+          } else if (calculation.type == 'api') {
+            let apiParams = {
+              report_parameters: {}
+            };
+            Object.assign(apiParams.report_parameters, params.report_parameters);
+            apiParams.report_parameters['dimensions'] = [];
+            this.apiService.postBaseURL(this.cardData.dataURL.data.url, apiParams).subscribe(result => {
+              calculatedValue['value'] = result?.[0]?.[calculation.key] ? result[0][calculation.key] : 0;
+              this.calculatedValues.push(calculatedValue);
+              this.cdr.detectChanges();
+            })
+          } else if (calculation.type == 'preference') {
+            this.preference.getPreferences().subscribe(result => {
+              calculatedValue['value'] = result.filter(el => el['name'] == calculation.key)[0]['value'];
+              this.calculatedValues.push(calculatedValue);
+              this.cdr.detectChanges();
+            });
+          }
+        });
       }
     }, error => {
       this.resultsArrived(true);
