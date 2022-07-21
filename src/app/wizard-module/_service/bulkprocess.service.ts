@@ -2,6 +2,7 @@ import { Utility } from "src/app/_helper/utils";
 import { ApiService } from "src/app/_services/api.service";
 import { DataShareService } from "src/app/_services/dataShare.service";
 import { MixpanelService } from "src/app/_services/mixpanel.service";
+import { UtilsService } from "src/app/_services/utils.service";
 
 export class BulkService {
     config: any;
@@ -12,6 +13,7 @@ export class BulkService {
 
     constructor(private apiService: ApiService,
        private dataShare: DataShareService,
+       private utilService: UtilsService,
        private mixpanelService: MixpanelService) { }
 
     process(data, rawData, path) {
@@ -162,6 +164,10 @@ export class BulkService {
                 return await this.apiService.putFormDataBaseURL(url, newSubmitFormData['id'], newSubmitFormData).toPromise().then(result => {
                     return { 'status': true, 'result': result, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': '' };
                 }, error => {
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0) {
+                        let firstError = Object.entries(error.error);
+                        firstError.length>0 ? this.utilService.setToast(firstError[0][0] + ' : ' + firstError[0][1] , 'error') : true;
+                    } 
                     return { 'status': false, 'result': error, type: 'Update', id: newSubmitFormData['id'], 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             }

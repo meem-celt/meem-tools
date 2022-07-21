@@ -271,31 +271,46 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
         });
         this.currentGoalIndex++
         if(this.currentGoalIndex==this.targetingLineItems){
-          this.updateWizard();
+          if (this.dataLoaded) {
+            this.updateWizard();
+          } else {
+            let timer = setInterval(() => {
+              if (this.dataLoaded) {
+                clearInterval(timer);
+                this.updateWizard();
+              }
+            }, 200);
+          }
         }
       }
     });
   }
 
   updateWizard() {
-    if (this.dataLoaded && this.targetingFormValid.length > 0) {
+    if (this.targetingFormValid.length > 0) {
       let wizard = JSON.parse(sessionStorage.getItem("wizard"));
       let wizardProcessed = JSON.parse(sessionStorage.getItem("wizardProcessed"));
       let lineItems = wizard.lineItems;
-      if (lineItems.length > 0) {
-        lineItems.forEach(lineItem => {
-          lineItem.goals.forEach(goal => {
-            if (this.targetingFormValid.includes(goal.id)) {
-              goal.formValidationStatus[1] = false;
-            }
-          })
-        })
-        wizardProcessed.lineItems = wizard.lineItems = lineItems;
+      let processedData = wizardProcessed.lineItems;
+      if (lineItems.length > 0 && processedData.length > 0) {
+        wizardProcessed.lineItems = this.updateWizardStatus(lineItems);
+        wizard.lineItems =  this.updateWizardStatus(lineItems);
         sessionStorage.setItem("wizard", JSON.stringify(wizard));
         sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));
         this.loadData();
       }
     }
+  }
+
+  updateWizardStatus(data) {
+    data.forEach(lineItem => {
+      lineItem.goals.forEach(goal => {
+        if (this.targetingFormValid.includes(goal.id)) {
+          goal.formValidationStatus[1] = false;
+        }
+      })
+    })
+    return data;
   }
 
   processFormData(data, fields, preset_code: string) {
@@ -603,7 +618,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
             let goalMapData = {};
             if (revenueTypeCheck && currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
-              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
+              let bulkService = new BulkService(this.api, this.dataShare, this.utilService, this.mixpanelService);
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);
