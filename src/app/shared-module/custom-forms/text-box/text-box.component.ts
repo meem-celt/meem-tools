@@ -20,6 +20,8 @@ export class TextBoxComponent implements AfterViewInit {
   decimalPlaces = 2;
   numberPattern = "/\d+/g";
   disabled = false;
+  initialLookUp = false;
+
   constructor(private cdr: ChangeDetectorRef, private service: ApiService,
     private dataShare: DataShareService,
     private route: Router, private utilsService: UtilsService) {
@@ -79,6 +81,7 @@ export class TextBoxComponent implements AfterViewInit {
     }
     this.setValueOnRouteMatch();
     this.setValueBasedOnKeysValue();
+    this.setValueIfFieldHasLookUp();
     this.checkIfAlreadyExistWithinParentEntiy();
     this.setDisableBasedOnOtherFields();
     this.cdr.detectChanges();
@@ -341,6 +344,46 @@ export class TextBoxComponent implements AfterViewInit {
             });
         }
       }
+    }
+  }
+
+  setValueIfFieldHasLookUp() {
+    if (this.form.controls[this.fields.metaData['lookUp'] && this.fields.metaData['lookUp']['lookUpKey']]) {
+      if (this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value) {
+        this.lookUpValueChanger(this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value, true);
+      }
+      this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].valueChanges.subscribe((value) => {
+        this.lookUpValueChanger(value);
+      });
+    }
+  }
+
+  lookUpValueChanger(value, initialLoad = false) {
+    if (!value) {
+      this.setValuesForLookUp(null, this.fields.metaData['lookUp']);
+    } else {
+      if (!this.initialLookUp && this.form.controls[this.fields.key].value && initialLoad) {
+        this.initialLookUp = true;
+      } else if (value) {
+        this.initialLookUp = true;
+        this.setValuesForLookUp(value, this.fields.metaData['lookUp']);
+      }
+    }
+  }
+
+  setValuesForLookUp(value, lookUp) {
+    if (value && ((value.hasOwnProperty('id') && value.id) || Number.isInteger(value))) {
+      if (Number.isInteger(value)) {
+        value = { 'id': value };
+      }
+      let param = {};
+      param[lookUp['param']] = value.id;
+      this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(data => {
+        const dataKey = lookUp.hasOwnProperty('dataKey') ? lookUp['dataKey'] : this.fields.key;
+        if (data && data.results && data.results[0] && data.results[0][dataKey]) {
+          this.form.controls[this.fields.key].setValue(data.results[0][dataKey]);
+        }
+      });
     }
   }
 
