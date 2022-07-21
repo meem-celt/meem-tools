@@ -9,7 +9,7 @@
                 placeholder="{{placeholder}}" (keyup)="onKeyUp($event)" [(ngModel)]="searchText">
         </div>
         <div class="ml-4 pl-1 pb-color sbh-12 cursor" (click)="markAsRead('all')"
-            [ngClass]="notificationsData.length === 0 ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
+            [ngClass]="notificationsData.length === 0 || isMarkASReadDisabled ? 'op5 cursor-disabled' : 'op1'">Mark all as read</div>
     </div>
     <div class="d-flex flex-row justify-content-start alig-items-center mt-n4" *ngIf="isNotificationCenter">
         <div class="sg-color pt-1 sbh-12 fw-400 pt-0 mr-2 text-nowrap">Show all unread</div>
