@@ -165,7 +165,10 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
 
   markAsRead(notificationIndex) {
     if (typeof(notificationIndex) == 'string') {
-      let params = {'push_notification__content_type' : this.params['push_notification__content_type'] ? this.params['push_notification__content_type'] : '', user : this.params['user'] ? this.params['user'] : ''};
+      let params = { user : this.params['user'] ? this.params['user'] : ''};
+      if(this.params?.['push_notification__content_type']) {
+        params['push_notification__content_type'] = this.params['push_notification__content_type'];
+      }
       this.notificationDetailDataFetch = false;
       this.scrollLoader = true;
       this.api.markAllNotificationAsRead(params).subscribe(res => {
