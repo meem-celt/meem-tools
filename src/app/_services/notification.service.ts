@@ -2,6 +2,7 @@
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { addDays, addHours, format, toDate } from 'date-fns';
+import { Utility } from '../_helper/utils';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
@@ -47,6 +48,15 @@ export class NotificationService {
     }
   }
 
+  setTimeStringToDateFormat(formData, type) {
+    const hr = Number(formData[type].slice(0, formData[type].indexOf(':')));
+    const min = Number(formData[type].slice(formData[type].indexOf(':') + 1, formData[type].indexOf(' ')));
+    const date = formData.date ? new Date(formData.date) : new Date();
+    if (!isNaN(hr) && !isNaN(min)) {
+      return new Date(date.setHours(formData[type].includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && formData[type].includes('AM') ? 0 : hr, min, 0));  
+    }
+  }
+
   getWeekend(date, difference: number) {
     const lastDay = date.getDate() - (date.getDay() - 1) + difference;
     return new Date(date.setDate(lastDay));
@@ -63,8 +73,8 @@ export class NotificationService {
             dayOfWeekMapping[(el.name).toLowerCase()] = {
               "day": el.name,
               "is_active": formData['option'] === 'Week Days' && (el['name'].toLowerCase() !== 'saturday' && el.name.toLowerCase() !== 'sunday') ? false : true,
-              "startTime": formData?.startTime ? formData.startTime : "",
-              "endTime": formData?.endTime ? formData.endTime : ""
+              "startTime": formData?.startTime && this.setTimeStringToDateFormat(formData,'startTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'startTime')).split('T')[1] : "",
+              "endTime": formData?.endTime && this.setTimeStringToDateFormat(formData,'endTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData,'endTime')).split('T')[1] : ""
             };
           }
         });
@@ -114,11 +124,8 @@ export class NotificationService {
       case ('Custom'):
         if (formData?.date) {
           data = formData
-          const hr = Number(formData.time.slice(0, formData.time.indexOf(':')));
-          const min = Number(formData.time.slice(formData.time.indexOf(':') + 1, formData.time.indexOf(' ')));
-          if (!isNaN(hr) && !isNaN(min)) {
-            data = { "startTime": new Date().toISOString(), 'endTime': new Date(new Date(formData.date).setHours(formData.time.includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && formData.time.includes('AM') ? 0 : hr, min, 0)).toISOString() };     
-          }
+          data['startTime'] = new Date();
+          data['endTime'] = this.setTimeStringToDateFormat(formData, 'time');
         }
         break;
 
@@ -139,9 +146,13 @@ export class NotificationService {
         let finalPostData = {};
         if(res) {
           finalPostData['value'] = res;
-          finalPostData["option"] = formData?.['option'] ? formData['option'] : data.name;
+          finalPostData['option'] = formData?.['option'] ? formData['option'] : data.name;
           finalPostData['timeZone'] = Intl.DateTimeFormat().resolvedOptions().timeZone;
-          formData ? finalPostData["formData"] = formData  : '';
+          formData ? finalPostData['formData'] = formData  : '';
+          if(finalPostData['value']?.startTime && finalPostData['value']?.endTime) {
+            finalPostData['value'].startTime = Utility.toISOLocal(finalPostData['value'].startTime);
+            finalPostData['value'].endTime = Utility.toISOLocal(finalPostData['value'].endTime);
+          }
         }
         finalPostData['type'] = data.notificationType ? (data.notificationType).toUpperCase() : '';
         await this.service.setPauseOrDNDNotification(finalPostData).toPromise().then(res => {
@@ -163,7 +174,7 @@ export class NotificationService {
 
         case ("dialogForm"):
           if (data.formData) {
-            let notificationData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser(data?.notificationType === 'DND' ? 'DND' : 'PAUSED');
+            let notificationData = async () => await this.getIfPauseOrDNDNotificationEnabledByUser(data?.notificationType === 'dnd' ? 'DND' : 'PAUSED');
             notificationData().then(res => {
               if (res?.value && (typeof (res.value) === 'object' && Object.keys(res.value).length !== 0)) {
                 if(data?.formData?.options) {
@@ -198,7 +209,7 @@ export class NotificationService {
     if (value) {
       html = `<div class="d-flex flex-row pl-4 py-2 bmc-color" style="min-height: 60px;">
                   <span class="icon3-info notifications ic-20 cg-color"></span>
-                  <div class="d-flex flex-column">
+                  <div class="d-flex flex-column ml-2">
                   <div class="sbh-12 fw-400 pww-color">DND Mode</div>
                   <div class="sbh-10 fw-400 pww-color text-wrap">Notifications paused until ${format(new Date(value), "dd MMM ' ''").concat(format(new Date(value), 'yy')).concat(format(new Date(value), ' hh:mm aa'))} </div></div>
               </div>`;
