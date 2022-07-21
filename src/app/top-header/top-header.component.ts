@@ -144,7 +144,7 @@ export class TopHeaderComponent implements OnInit {
 
   getNotificationsCount() {
     const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    let params = {'user' : userProfileDetails?.['id'] ? userProfileDetails['id'] : '' };
+    let params = {'user' : userProfileDetails?.['id'] ? userProfileDetails['id'] : '', 'is_read' : false };
     this.api.getNotificationsCount(this.api.toQueryParams(params)).subscribe(res => {
       if(res && !isNaN(res) && res > 0) {
         this.notificationRead = false;
