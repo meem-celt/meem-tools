@@ -244,7 +244,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         const mataDataAPI = checkForLeadType['value'][leadType];
         this.activeWizardTab.meta = mataDataAPI ? this.activeWizardTab['meta'][mataDataAPI] : this.activeWizardTab['meta'][checkForLeadType['value']['default']];
       }
-      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService);
+      let bulkService = new BulkService(this.service, this.dataShare, this.utilService, this.mixpanelService);
       bulkService.mixpanelTitle = this.mixpanelTitle;
       bulkService.activityStartTime = this.activityStartTime;
       bulkService.processData(this.activeWizardTab.meta, data, rawData);

@@ -45,6 +45,8 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   wizardData = {};
   isFirstTimeChangeForExistingObject = true;
   currentIndex: number;
+  isValid = [true,true];
+  formValidationStatus = [];
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
   }
@@ -226,18 +228,16 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
 
   statusUpdate(event) {
     if (!this.selectedGoalDelete) {
-      if (this.tab === 1) {
-        Object.assign(this.getDataAdserver(), { 'formValidationStatus': event ? 'completed' : 'pending completion' });
-      }
+      let formStatus = this.getDataAdserver().formValidationStatus;
+      formStatus[this.tab === 1 ? 0 : 1] = event
+      this.isValid = formStatus;
+      Object.assign(this.getDataAdserver(), { 'formValidationStatus': formStatus });
     }
   }
 
   submitForm(event) {
     let flag = true;
     if (!this.selectedGoalDelete) {
-      if (this.tab === 1) {
-        Object.assign(event, { 'formValidationStatus': this.form ? this.form.valid ? 'completed' : 'pending completion' : 'pending completion' });
-      }
       Object.assign(this.getDataAdserver(), event);
     } else {
       setTimeout(() => {
