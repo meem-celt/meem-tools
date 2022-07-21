@@ -15,12 +15,6 @@ export class GoalStatusComponent implements OnChanges {
   }
 
   get goalStatus() {
-    let status;
-    if (Array.isArray(this.status['formValidationStatus'])) {
-      status = this.status['formValidationStatus'].includes(false) ? false : true;
-    } else {
-      status = this.status['formValidationStatus'] ? true : false;
-    }
-    return status;
+    return !this.status['formValidationStatus'].includes(false);
   }
 }
