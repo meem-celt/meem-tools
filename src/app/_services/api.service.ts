@@ -463,7 +463,7 @@ export class ApiService {
   }
 
   getDashboardMetrics(params, filters?: any): Observable<any> {
-    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?' +this.toQueryParams(filters), params, { headers: this.headers })
+    return this.http.post<any>(this.config.salesMonthlyMetrics + 'metrics/' + '?line_item__is_deleted=false&' +this.toQueryParams(filters), params, { headers: this.headers })
   }
 
   getFillRateMetrics(params): Observable<any> {
@@ -588,12 +588,8 @@ export class ApiService {
     return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/', params, { headers: this.headers });
   }
 
-  getProgrammaticPartner() {
-    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name&', { headers: this.headers })
-  }
-
   getProgrammaticPartners(): Observable<any> {
-    return this.http.get<any>(this.config.core + '/programmatic_partner/?fields=id,name', { headers: this.headers });
+    return this.http.get<any>(this.config.adservers + '/programmatic_template_partner/?fields=id,name', { headers: this.headers });
   }
 
   getProgrammaticDeliveryDataMetrics(params, filters = {}): Observable<any> {
@@ -617,7 +613,7 @@ export class ApiService {
   }
 
   getProgrammaticDeliveryDataMetricsForDataTable(params, offset, filters, limit): Observable<any> {
-    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?formatCurrency=true&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
+    return this.http.post<any>(this.config.core + '/programmatic_delivery_data/metrics/?partner__is_active=true&formatCurrency=false&' + 'length=' + limit + '&start=' + offset + '&' + this.toQueryParams(filters), params, { headers: this.headers });
   }
 
   getLIneItemsByLeadId(id, fields) {
@@ -969,4 +965,9 @@ export class ApiService {
     return this.http.post<any>(this.config.voodoo + 'forecasting/' + id + '/cancel_forecast/', { headers: this.headers });
   }
 
+  toggleProgrammaticPartnerStatus(data) {
+    let id = data['id'];
+    let params = {"is_active" : !data["is_active"]};
+    return this.http.patch<any>(this.config.adservers + 'programmatic_template_partner/' + id + '/', params, { headers: this.headers });
+  }
 }
