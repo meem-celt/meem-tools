@@ -13,3 +13,26 @@ label {
     color: $pale-white-background-color;
   }
 }
+
+.infopopup {
+  position: absolute;
+  left: 17px;
+  top: -30px;
+  width: max-content;
+  background-color: #11131E;
+  padding: 15px;
+  border-radius: 6px;
+  font-family: "Roboto", sans-serif;
+  line-height: 18px;
+  color: #fff;
+}
+
+.infopopup:after{
+  content: '';
+  position: absolute;
+  border: 10px solid transparent;
+  border-top: 10px solid #11131E;
+  top: 25px;
+  left: -16px;
+  transform: rotate(90deg);
+}
