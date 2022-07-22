@@ -293,7 +293,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
       let lineItems = wizard.lineItems;
       let processedData = wizardProcessed.lineItems;
       if (lineItems.length > 0 && processedData.length > 0) {
-        wizardProcessed.lineItems = this.updateWizardStatus(lineItems);
+        wizardProcessed.lineItems = this.updateWizardStatus(processedData);
         wizard.lineItems =  this.updateWizardStatus(lineItems);
         sessionStorage.setItem("wizard", JSON.stringify(wizard));
         sessionStorage.setItem("wizardProcessed", JSON.stringify(wizardProcessed));

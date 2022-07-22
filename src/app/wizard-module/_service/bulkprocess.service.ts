@@ -158,6 +158,10 @@ export class BulkService {
                 return await this.apiService.postBaseURL(url, newSubmitFormData).toPromise().then(result => {
                     return { 'status': true, 'result': result, type: 'Create', id: result['id'], 'errorMessage': '' };
                 }, error => {
+                    if (typeof error.error === 'object' && Object.keys(error.error).length > 0) {
+                        let firstError = Object.entries(error.error);
+                        firstError.length > 0 ? this.utilService.setToast(firstError[0][0] + ' : ' + firstError[0][1], 'error') : true;
+                    }
                     return { 'status': false, 'result': error, type: 'Create', id: '', 'errorMessage': error.error ? error.error.toString() : '' };
                 });
             } else {
