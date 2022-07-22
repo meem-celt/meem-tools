@@ -63,8 +63,8 @@ export class NotificationService {
     return new Date(date.setDate(lastDay));
   }
 
- setDataForEachDay(el, formData) {
-  let is_active = !formData?.['startTime'] || !formData?.['endTime'] ? false : formData['option'] === 'Week Days' && (el['name'].toLowerCase() !== 'saturday' && el.name.toLowerCase() !== 'sunday') && formData?.startTime && formData?.endTime? false : formData['is_active'];
+ setDataForEachDay(el, formData, isCustom) {
+  let is_active = !formData?.['startTime'] || !formData?.['endTime'] ? false : (formData['option'] === 'Week Days' && (el['name'].toLowerCase() !== 'saturday' && el.name.toLowerCase() !== 'sunday')) || (formData?.startTime && formData?.endTime && !formData?.is_active && isCustom) ? false : true;
   let eachDayData = {
     "day": el.name,
     "is_active": is_active,
@@ -80,7 +80,7 @@ export class NotificationService {
       if (result) {
         await result.forEach((el, index) => {
           el.name = el.name === 'THU' ? 'THURSDAY' : el.name,
-          dayOfWeekMapping[(el.name).toLowerCase()] = isCustom ? this.setDataForEachDay(el, formData[index]) : this.setDataForEachDay(el, formData);
+          dayOfWeekMapping[(el.name).toLowerCase()] = isCustom ? this.setDataForEachDay(el, formData[index], isCustom) : this.setDataForEachDay(el, formData, isCustom);
           if(isCustom && formData[index]) {
             formData[index]["is_active"]  = !formData[index]?.['startTime'] || !formData[index]?.['endTime'] ? false : formData[index]["is_active"];
             formData[index]["startTime"]  =  formData[index]?.["is_active"]  && formData[index]?.startTime && formData[index]?.endTime ? formData[index].startTime : '';
