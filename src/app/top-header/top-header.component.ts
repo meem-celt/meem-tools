@@ -262,8 +262,8 @@ export class TopHeaderComponent implements OnInit {
   isPauseNotificationsEnabled() {
     const getPauseNotificationValue = async() => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser();
     getPauseNotificationValue().then(value => {
-      this.isPauseNotification = value ? true : false;
-      this.pauseNotificationValue = value;       
+      this.isPauseNotification = value.length > 0 ? true : false;
+      this.pauseNotificationValue = value.map(el => ' ' + el.dateTimeText + ' (' + el.type  + ')').join(',');       
     });
   }
 
