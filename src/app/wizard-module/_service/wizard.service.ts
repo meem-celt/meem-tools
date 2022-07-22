@@ -112,11 +112,6 @@ export class WizardService {
                 }
             });
         }
-        if (wizardData?.meta?.removeOnSubmit) {
-            wizardData['meta']['removeOnSubmit'].forEach((key: string) => {
-                delete formData[key];
-            });
-        }
         if (id && !duplicateData && wizardData?.meta?.removeOnEdit) {
             wizardData['meta']['removeOnEdit'].forEach((key: string) => {
                 delete formData[key];
