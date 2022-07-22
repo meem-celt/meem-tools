@@ -6,7 +6,7 @@
         <input
             [ngClass]="{'discount-mode-styles' : !fields.metaData['discountMode'],'error':  form.get(fields.key).touched && form.get(fields.key)?.errors }"
             [type]="'number'" class="form-control input-field discount-field"
-            [disabled]="!fields.metaData['discountMode']" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}"
+            [disabled]="!fields.metaData['discountMode'] || disabled" [(ngModel)]="discount" [ngModelOptions]="{'standalone': true}"
             (input)="handleDiscountChange($event)" tooltip="{{ tooltipDiscount | formatNumberCommas : {'type':'percentage'} }}"/>
         <div [ngClass]="{'pl-0':!fields.metaData['discountMode'] ,'error-button': form.get(fields.key).touched && form.get(fields.key)?.errors }" class="input-group-append h-40"
             tooltip="{{ tooltipDiscount | formatNumberCommas : {'type':'percentage'} }}">%
