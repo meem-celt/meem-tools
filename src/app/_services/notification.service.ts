@@ -278,7 +278,7 @@ export class NotificationService {
       startTimeText = this.getLocalTimeZone(new Date());
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
       if (!this.checkIfTimeHasPassed(new Date(), preference.value['endTime'])) {
-        this.resumeNotifications('paused');
+        this.resumeNotifications('PAUSED');
       }
     } else if (type === 'DND' && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
