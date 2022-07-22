@@ -123,9 +123,9 @@ export class TextBoxComponent extends ParentComponent implements AfterViewInit {
       if (this.fields.metaData['checkForExistingValueParent']) {
         if (!this.fields.metaData['parentInLocalStorage'] && this.form.controls[this.fields.metaData['checkForExistingValueParent']]) {
           const parentEntity = this.fields.metaData['checkForExistingValueParent'];
-          this.form.controls[parentEntity].valueChanges.subscribe(res => {
+          this.form.controls[parentEntity].valueChanges.pipe(debounceTime(100)).subscribe(res => {
             if (res && this.form.controls[this.fields.key].value) {
-              if (this.form.controls[parentEntity].touched) {
+              if (this.form.controls[parentEntity].dirty) {
                 this.checkForValueAndSetErrors(this.form.controls[this.fields.key].value);
               }
             }
