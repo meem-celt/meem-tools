@@ -246,10 +246,13 @@ export class ApprovalButtonComponent implements OnInit {
     }
   }
 
-  checkErrors(res: any, status: number, messageFunction?: Function) {
-    if (res && ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0))) {
+  checkErrors(res: any, status: number, messageFunction?: Function, fromPushToAdserver: boolean = false) {
+    if(fromPushToAdserver) {
+      this.utilService.showErrorsOnPushToAdserver(this.context, this.pageId);
+    } else if(res && ((res['errors'] && res['errors'].length > 0) || (res['warnings'] && res['warnings'].length > 0))) {
       this.utilService.setErrors(res)
     }
+
     if (res && status && ![401, 403].includes(status) && res['message']) {
       this.utilService.setToast(res['message'], 'error');
     } else {
@@ -329,7 +332,7 @@ export class ApprovalButtonComponent implements OnInit {
           if (err['error']['warnings']) {
             delete err['error']['warnings'];
           }
-          this.checkErrors(err['error'], err['status'], () => { });
+          this.checkErrors(err['error'], err['status'], () => { }, true);
           this.utilService.setToast('This ' + this.context + ' cannot be pushed to Adserver because it contains errors', 'error');
           this.mixpanelWidgetEvent('push', (this.context === 'proposal' ? 'Proposal' : 'Campaign'), false, this.utilService.errorToList(err['error']));
         } 
