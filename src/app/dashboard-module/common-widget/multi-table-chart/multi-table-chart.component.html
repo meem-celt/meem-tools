@@ -9,7 +9,7 @@
     </div>
     <div class="pl-0" [ngClass]="expanded || cardData.card_type_name == 'A3H' ? 'col-10' : 'col-9'">
         <div class="d-flex flex-column h-100 w-100 w-color bdr-color t-12 position-relative">
-            <div class="d-flex align-items-center bdw-color py-3 calculatedValues">
+            <div *ngIf="resultArrived" class="d-flex align-items-center bdw-color py-3 calculatedValues">
                 <div *ngFor="let value of calculatedValues" class="d-flex flex-column pr-5">
                     <span class="sbh-12 sb-color text-uppercase pb-1">{{ value.name }}</span>
                     <span class="sbh-24 pww-color" [tooltip]="!value.format ? (value.value | formatNumberCommas : {'type':'number'}) : ''">

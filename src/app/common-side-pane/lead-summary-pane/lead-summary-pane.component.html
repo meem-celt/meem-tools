@@ -14,7 +14,7 @@
         </div>
     </div>
 
-    <app-pane-tabs [tabs]="tabs" (changeTab)="tab = tabs[$event]"></app-pane-tabs>
+    <app-pane-tabs [tabs]="tabs" (changeTab)="tab = tabs[$event]" [activeTabIndex]="activeTabIndex"></app-pane-tabs>
     <app-lead-pane *ngIf="tab == leadTab" [leadId]="id" [leadName]="name" [isPackage]="isPackage" 
         (edit)="openEditPaneTrigger()"></app-lead-pane>
     <app-approval-tab *ngIf="tab == 'Approvals'" [leadId]="id"></app-approval-tab>

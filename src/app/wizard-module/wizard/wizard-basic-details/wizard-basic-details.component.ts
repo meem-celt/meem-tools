@@ -1,5 +1,6 @@
 import { Component, OnInit, OnChanges, Input, EventEmitter, Output, SimpleChanges } from '@angular/core';
-
+import { format } from 'date-fns';
+import { FlipkartService } from 'src/app/_services/flipkart.service';
 @Component({
   selector: 'wizard-basic-details',
   templateUrl: './wizard-basic-details.component.html'
@@ -18,8 +19,11 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   @Input() summary: boolean;
   @Input() reset: number;
   externalData: any;
+  formConfiguration: any;
 
-  constructor() { }
+  constructor(
+    private flipkartService: FlipkartService
+  ) { }
 
   ngOnInit(): void {
     this.loadForm();
@@ -36,6 +40,26 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
 
   loadForm() {
     this.externalData = JSON.parse(sessionStorage.getItem("wizard"));
+  }
+
+  outputFormGroup(event) {
+    this.outputFormListener.emit(event)
+    if(this.formConfiguration?.meta?.enableFlipkartLogics) {
+      let form = event;
+      const meta = this.formConfiguration.meta
+
+      if(meta.lineItemNameFields?.length) {
+        meta.lineItemNameFields?.forEach(control => {
+          form.get(control).valueChanges.subscribe(res => {
+            setTimeout(() => {
+              if(form.get(control).dirty) {
+                this.flipkartService.setLineItemName(form, this.externalData);
+              }
+            },);
+          })
+        })
+      }
+    }
   }
 
   submitForm(event) {

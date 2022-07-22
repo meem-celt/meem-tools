@@ -3,6 +3,6 @@
         [id]="id" [submit]="submit" (processedValues)="saveProcessedData($event)"
         (values)="submitForm($event)" (isFormValid)="isFormValid.emit($event)" [reset]="reset"
         [acceptExternalData]="true" [sessionStorageDelete]="true" [loaderPosition]="loaderPosition"
-        (outputFormGroup)="outputFormListener.emit($event)"
+        (outputFormGroup)="outputFormGroup($event)" (formConfig)="formConfiguration = $event"
         [submitWithoutErrorField]="submitWithoutErrorField"></app-common-form>
 </div>

@@ -22,6 +22,7 @@ export class LeadSummaryPaneComponent implements OnInit {
   tabs: string[] = [];
   leadTab: string;
   permission: string;
+  activeTabIndex = 0;
   
   constructor(private service: ApiService, private clientNameService: ClientNameConventionService,
     private utilsService: UtilsService) { }
@@ -47,15 +48,10 @@ export class LeadSummaryPaneComponent implements OnInit {
         if (!this.tab) {
           this.tab = conventionName + ' Summary';
         }
+        this.setApprovals();
       });
-    }
-    if (!this.isPackage) {
-      if (this.utilsService.isPageComponentActions('submitForApprovals')) {
-        this.tabs.push('Approvals');
-        if (!this.showLeadSummary && !this.tab) {
-          this.tab = 'Approvals';
-        }
-      }
+    } else {
+      this.setApprovals();
     }
     this.service.getLead(this.id, { fields: 'name' }).subscribe(res => {
       if (res) {
@@ -63,6 +59,18 @@ export class LeadSummaryPaneComponent implements OnInit {
         this.loaded = true;
       }
     });
+  }
+
+  setApprovals() {
+    if (!this.isPackage) {
+      if (this.utilsService.isPageComponentActions('submitForApprovals')) {
+        this.tabs.push('Approvals');
+        if (!this.showLeadSummary && !this.tab) {
+          this.tab = 'Approvals';
+          this.activeTabIndex = 1;
+        }
+      }
+    }
   }
 
   closeNav() {

@@ -21,6 +21,7 @@ export class RateCardTreeComponent implements OnInit {
   @Input() rateCardId: number;
   @Input() rateCardJourney: number;
   @Input() initialLoad: boolean;
+  @Input() disabled: boolean = false;
   treeState: ITreeState;
   level = 0;
   parent = 0;
