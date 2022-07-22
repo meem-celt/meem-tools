@@ -31,7 +31,6 @@ export class AnalyticsComponent {
   currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
   cacheResetInterval: any;
   commonSidePaneToggle = false;
-  currentDomain = (window.location.hostname).includes('voiro.com') ? (window.location.hostname).replace('.voiro.com', '') : window.location.hostname;
 
   constructor(
     private mixpanelService: MixpanelService,
