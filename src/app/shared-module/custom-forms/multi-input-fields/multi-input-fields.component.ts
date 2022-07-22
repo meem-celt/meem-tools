@@ -4,6 +4,7 @@ import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -38,7 +39,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router,
     private dataShare: DataShareService,
-    private fb: FormBuilder) { }
+    private fb: FormBuilder,
+    private notificationService: NotificationService) { }
 
   ngAfterViewInit() {
     this.getFormGroup();
@@ -141,20 +143,17 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     return this.array;
   }
 
-  setCustomDataByUrl() {   
-    if(this.meta?.['setCustomDataByUrl']) {
+  setCustomDataByUrl() {
+    if (this.meta?.['setCustomDataByUrl']) {
       const url = this.meta['setCustomDataByUrl']['url'];
       const lookUpKey = this.meta['setCustomDataByUrl']['lookUpKey'];
-      const defaultValue = this.meta['setCustomDataByUrl']['defaultValue'];
-      if(url) {
-        this.api.getBaseURL(url).subscribe(res => {
-           if(res && res[lookUpKey] && (typeof(res[lookUpKey]) === 'object' && Object.keys(res[lookUpKey]).length !== 0)) {
-            this.form.setControl(this.fields.key, this.setExistingValues(Object.values(res[lookUpKey].value)));
-           } else if(defaultValue){
-             this.form.setControl(this.fields.key, this.setExistingValues(defaultValue));
-           }
-        });
-      }
+      if (url)
+        if (this.meta['setCustomDataByUrl']['setCustomDNDData']) {
+          const getData = async () => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser('DND', this.meta['setCustomDataByUrl']);
+          getData().then(res => {
+            this.form.setControl(this.fields.key, this.setExistingValues(res));
+          });
+        }
     }
   }
 

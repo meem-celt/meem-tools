@@ -63,21 +63,27 @@ export class NotificationService {
     return new Date(date.setDate(lastDay));
   }
 
+ setDataForEachDay(el, formData) {
+  let is_active = !formData?.['startTime'] || !formData?.['endTime'] ? false : formData['option'] === 'Week Days' && (el['name'].toLowerCase() !== 'saturday' && el.name.toLowerCase() !== 'sunday') && formData?.startTime && formData?.endTime? false : formData['is_active'];
+  let eachDayData = {
+    "day": el.name,
+    "is_active": is_active,
+    "startTime": is_active && formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'startTime')).split('T')[1] : "",
+    "endTime": is_active && formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'endTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'endTime')).split('T')[1] : ""
+  };
+  return eachDayData;
+ }
+
   async setWeeklyData(formData, isCustom = false) {
     let dayOfWeekMapping = {};
     await this.service.getWeekDays().toPromise().then(async result => {
       if (result) {
         await result.forEach((el, index) => {
-          if (isCustom) {
-            !formData[index]?.['startTime'] || !formData[index]?.['endTime'] ? (formData[index]['is_active'] = false, formData[index]['startTime'] = '', formData[index]['endTime'] = '') : '';
-            dayOfWeekMapping[(el.name).toLowerCase()] = formData[index];
-          } else {
-            dayOfWeekMapping[(el.name).toLowerCase()] = {
-              "day": el.name,
-              "is_active": formData['option'] === 'Week Days' && (el['name'].toLowerCase() !== 'saturday' && el.name.toLowerCase() !== 'sunday') ? false : true,
-              "startTime": formData?.startTime && this.setTimeStringToDateFormat(formData, 'startTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'startTime')).split('T')[1] : "",
-              "endTime": formData?.endTime && this.setTimeStringToDateFormat(formData, 'endTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'endTime')).split('T')[1] : ""
-            };
+          dayOfWeekMapping[(el.name).toLowerCase()] = isCustom ? this.setDataForEachDay(el, formData[index]) : this.setDataForEachDay(el, formData);
+          if(isCustom && formData[index]) {
+            formData[index]["is_active"]  = !formData[index]?.['startTime'] || !formData[index]?.['endTime'] ? false : formData[index]["is_active"];
+            formData[index]["startTime"]  =  formData[index]?.["is_active"]  && formData[index]?.startTime && formData[index]?.endTime ? formData[index].startTime : '';
+            formData[index]["endTime"]  =  formData[index]?.["is_active"]  && formData[index]?.startTime && formData[index]?.endTime ? formData[index].endTime : '';
           }
         });
       }
@@ -230,11 +236,8 @@ export class NotificationService {
     findIndex > -1 ? subDropDownData[findIndex] = htmlDropDown : subDropDownData.unshift(htmlDropDown);
   }
 
-  resumeNotifications() {
-    let resumeNotification = {
-      "type": "setDataByAPIService",
-      "notificationType": "paused"
-    }
+  resumeNotifications(type) {
+    const resumeNotification = { "type": type };
     this.service.setPauseOrDNDNotification(resumeNotification).subscribe(res => { });
   }
 
@@ -274,7 +277,7 @@ export class NotificationService {
       startTimeText = this.getLocalTimeZone(new Date());
       endTimeText = this.getLocalTimeZone(preference.value['endTime']);
       if (!this.checkIfTimeHasPassed(new Date(), preference.value['endTime'])) {
-        this.resumeNotifications();
+        this.resumeNotifications('paused');
       }
     } else if (type === 'DND' && preference.value && (typeof (preference.value) === 'object' && Object.keys(preference.value).length !== 0)) {
       const currentWeekDay = (format(new Date(), 'EEEE')).toLowerCase();
@@ -296,7 +299,7 @@ export class NotificationService {
     };
   }
 
-  async getIfPauseOrDNDNotificationEnabledByUser(type?) {
+  async getIfPauseOrDNDNotificationEnabledByUser(type?, getDNDCustomDataMeta?) {
     const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     let params = { 'user': userProfileDetails?.['id'] ? userProfileDetails['id'] : '' };
     let pauseOrDNDNotificationData;
@@ -306,6 +309,9 @@ export class NotificationService {
           const findIndex = res.results.findIndex(el => el.type === type);
           if (findIndex > -1 && res.results[findIndex]?.preference) {
             pauseOrDNDNotificationData = res.results[findIndex].preference;
+            if(getDNDCustomDataMeta &&  getDNDCustomDataMeta['defaultValue']) {
+              pauseOrDNDNotificationData = pauseOrDNDNotificationData?.option === 'Custom' && pauseOrDNDNotificationData?.formData?.value ? pauseOrDNDNotificationData.formData.value : getDNDCustomDataMeta['defaultValue'];
+            }
           }
         } else {
           let preferenceData = res.results.filter(el => el.preference && (typeof (el.preference) === 'object' && Object.keys(el.preference).length !== 0));
