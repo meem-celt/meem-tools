@@ -75,7 +75,7 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
     this.buttonCSS = this.fields?.metaData?.['buttonCSS'] ? this.fields.metaData['buttonCSS'] : this.buttonCSS;
     this.className = this.fields?.metaData?.['className'] ? this.fields.metaData['className'] : this.className;
     const labelByFormKey = this.fields?.metaData?.['lableByFormKey'] ? this.fields.metaData['lableByFormKey'] : '';
-    this.extraLabel = labelByFormKey && this.form?.controls?.[labelByFormKey].value ? this.form.controls[labelByFormKey].value : ''; 
+    this.extraLabel = labelByFormKey && this.form?.controls?.[labelByFormKey]?.value ? this.form.controls[labelByFormKey].value : ''; 
     document.documentElement.style.setProperty(`--switch_width`, this.buttonCSS?.['switch_width'] ? this.buttonCSS['switch_width'] : '32px');
     document.documentElement.style.setProperty(`--switch_height`, this.buttonCSS?.['switch_height'] ? this.buttonCSS['switch_height'] : '18px');
     document.documentElement.style.setProperty(`--slider_width`, this.buttonCSS?.['slider_width'] ? this.buttonCSS['slider_width'] : '10px');

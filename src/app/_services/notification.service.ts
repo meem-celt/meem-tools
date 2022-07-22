@@ -79,6 +79,7 @@ export class NotificationService {
     await this.service.getWeekDays().toPromise().then(async result => {
       if (result) {
         await result.forEach((el, index) => {
+          el.name = el.name === 'THU' ? 'THURSDAY' : el.name,
           dayOfWeekMapping[(el.name).toLowerCase()] = isCustom ? this.setDataForEachDay(el, formData[index]) : this.setDataForEachDay(el, formData);
           if(isCustom && formData[index]) {
             formData[index]["is_active"]  = !formData[index]?.['startTime'] || !formData[index]?.['endTime'] ? false : formData[index]["is_active"];
