@@ -69,6 +69,7 @@ export class NotificationService {
       if (result) {
         await result.forEach((el, index) => {
           if (isCustom) {
+            !formData[index]?.['startTime'] || !formData[index]?.['endTime'] ? (formData[index]['is_active'] = false, formData[index]['startTime'] = '', formData[index]['endTime'] = '') : '';
             dayOfWeekMapping[(el.name).toLowerCase()] = formData[index];
           } else {
             dayOfWeekMapping[(el.name).toLowerCase()] = {
@@ -164,7 +165,6 @@ export class NotificationService {
               const time = (format(new Date(endTime), "hh:mm aaaaa'M'")).toUpperCase();
               text = isToday(endTime) ? time + ' today' : isTomorrow(endTime) ? time + ' tomorrow' : Utility.dateTimeFormatting([endTime]);
             }
-            console.log(data)
             this.utilsService.setToasterHTML('warning', data['successMessage'] + text, 'Dismiss');
           }
           this.dataShare.setPauseNotification(true);
