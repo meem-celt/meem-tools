@@ -41,7 +41,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isSimulationTargeting: Boolean;
   @Input() isDisableClickOnTargeting = false;
   @Input() mini = false;
-  formGroupValid: boolean = false;
+  formGroupInValid: boolean = true;
   activePresetType: any = [];
   allFormConfigurations: any = {};
   form: FormGroup;
@@ -234,7 +234,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
       this.formReloaded = true;
-      this.formGroupValid ? true : this.formLoad.emit(true);
+      this.formGroupInValid? this.formLoad.emit(false): this.formLoad.emit(true);
     }, 2000);
   }
 
@@ -519,11 +519,12 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           }
           break;
         case (this.insideWizard):
-          this.formGroupValid = true;
           if (isFormValid) {
             this.formLoad.emit(true);
+            this.formGroupInValid = false;
           } else {
             this.formLoad.emit(false);
+            this.formGroupInValid = true;
           }
           break;
       }
