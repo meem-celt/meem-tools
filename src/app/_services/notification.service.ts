@@ -1,7 +1,8 @@
 
 import { Injectable } from '@angular/core';
 import { Router } from '@angular/router';
-import { addDays, addHours, format, toDate } from 'date-fns';
+import { addDays, addHours, format, isToday, toDate } from 'date-fns';
+import { isTomorrow } from 'date-fns/esm';
 import { Utility } from '../_helper/utils';
 import { ApiService } from './api.service';
 import { DataShareService } from './dataShare.service';
@@ -118,7 +119,7 @@ export class NotificationService {
         break
 
       case ("Until Tomorrow"):
-        data = { "startTime": new Date(), "endTime": new Date(addDays(toDate(new Date()), 1).setHours(24, 0, 0)) };
+        data = { "startTime": new Date(), "endTime": addHours(toDate(new Date()), 24) };
         break;
 
       case ('Custom'):
@@ -157,7 +158,14 @@ export class NotificationService {
         finalPostData['type'] = data.notificationType ? (data.notificationType).toUpperCase() : '';
         await this.service.setPauseOrDNDNotification(finalPostData).toPromise().then(res => {
           if (data?.['successMessage']) {
-            this.utilsService.setToasterHTML('warning', data['successMessage'], 'Dismiss');
+            let text = ''
+            if(finalPostData?.['value']?.['endTime']) {
+              const endTime = new Date(finalPostData['value']['endTime']);
+              const time = (format(new Date(endTime), "hh:mm aaaaa'M'")).toUpperCase();
+              text = isToday(endTime) ? time + ' today' : isTomorrow(endTime) ? time + ' tomorrow' : Utility.dateTimeFormatting([endTime]);
+            }
+            console.log(data)
+            this.utilsService.setToasterHTML('warning', data['successMessage'] + text, 'Dismiss');
           }
           this.dataShare.setPauseNotification(true);
         });
@@ -284,7 +292,7 @@ export class NotificationService {
     return {
       time: new Date(time),
       type: preferenceData.type,
-      dateTimeText: time ? format(new Date(time), "dd MMM ' ''").concat(format(new Date(time), 'yy')).concat(format(new Date(time), ' hh:mm aa')) : ''
+      dateTimeText: time ? Utility.dateTimeFormatting([new Date(time)]) : ''
     };
   }
 
