@@ -147,7 +147,8 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     this.checkForErrors();
-    this.authService.logout();
+    localStorage.removeItem('currentUser');
+    sessionStorage.clear();
     this.router.navigateByUrl('/');
   }
 

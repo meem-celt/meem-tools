@@ -24,7 +24,6 @@ export class TabsComponent implements OnInit, OnChanges {
   @Output() outputData = new EventEmitter<any>();
   @Output() selectedRows = new EventEmitter<any>();
   @Output() changeActiveTab = new EventEmitter<any>();
-  @Output() reloadComponent = new EventEmitter<any>();
   @Output() searchText = new EventEmitter<any>();
   @Output() filterParams = new EventEmitter<any>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
@@ -109,18 +108,14 @@ export class TabsComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService) {
-      this.documentReloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+      this.reloadTabCountSubscription = this.dataShare.getPageReload().subscribe(result => {
         if (result) {
           this.loaded = false;
           this.getTabCount();
           setTimeout(() => {
             this.loaded = true;
           }, 1500);
-        }
-      });
-      this.reloadTabCountSubscription = this.dataShare.getToggleReloadTabCount().subscribe(result => {
-        if (result) {
-          this.getTabCount();
+          this.isAction = true;
         }
       });
 
@@ -131,12 +126,6 @@ export class TabsComponent implements OnInit, OnChanges {
           } else {
             this.loadTabFromSubscription(result);
           }
-        }
-      });
-
-      this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
-        if(result) {
-         this.isAction = true;
         }
       });
       this.entityTabSubscription = this.dataShare.getEntityTab().subscribe(tab => {
@@ -608,11 +597,6 @@ export class TabsComponent implements OnInit, OnChanges {
       }
     }
   }
-
-  displayDataChangeDetech(event) {
-    this.displayDataChange.emit(event);
-  }
-
 
   formAction(action) {
     if (action === 'reset') {

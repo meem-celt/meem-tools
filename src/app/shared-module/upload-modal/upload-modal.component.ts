@@ -213,7 +213,7 @@ export class UploadModalComponent {
       this.closedFromPane = false;
       this.uploadOverallFormLength = 0;
       this.dataShare.setUploadModal({ 'isOpened': false, 'formGroupName': this.formGroupName });
-      this.dataShare.setDocumentsTab(true);
+      this.dataShare.setPageReload(true);
       this.editMode = false;
     }
     this.navigateId = '';

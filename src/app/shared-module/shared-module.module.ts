@@ -123,9 +123,9 @@ import { YearRangePickerComponent } from './custom-forms/year-range-picker/year-
 import { MultiInputFieldsComponent } from './custom-forms/multi-input-fields/multi-input-fields.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
-import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
-import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
-import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
+import { TopHalfActionComponent } from './top-half-action/top-half-action.component';
+import { TopHalfButtonComponent } from './top-half-action/top-half-button/top-half-button.component';
+import { ApprovalButtonComponent } from './top-half-action/approval-button/approval-button.component';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';

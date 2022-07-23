@@ -31,7 +31,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
   @Output() public expandTable = new EventEmitter<Boolean>();
   @Output() public rowCount = new EventEmitter<number>();
   @Output() public outputData = new EventEmitter<any>();
-  @Output() public reloadComponent = new EventEmitter<any>();
   @Output() public searchText = new EventEmitter<any>();
   @Output() public filterParams = new EventEmitter<any>();
   @Output() public dropDownActionEmitter = new EventEmitter<{}>();
@@ -156,8 +155,8 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
     private formUtilService: FormUtilService
   ) {
     this.dataTableHeight = this.minHeight ? document.documentElement.style.getPropertyValue('--minHeight') : document.documentElement.style.getPropertyValue('--height');
-    this.reloadSubscription = this.dataShare.getToggleReloadDatatable().subscribe(result => {
-      if (result === true || (result && result['reload'] && result['tableUniqueId'] == this.tableUniqueId)) {
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
+      if (result === true || result?.tableUniqueId === this.tableUniqueId) {
         this.tableConfig();
         this.resetTable();
         this.cdr.detectChanges();

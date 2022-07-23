@@ -1,6 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef, OnInit, Output, EventEmitter, HostBinding } from '@angular/core';
 import { forkJoin, Observable, Subscription } from 'rxjs';
-import { Router } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -20,6 +19,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   @HostBinding('style.max-width') maxWidth: any;
   @Output() expandEvent = new EventEmitter<any>();
   @Output() outputData = new EventEmitter<any>();
+  @Output() loaded = new EventEmitter<any>();
   @Input() data: any; //Pass the data if you have it in the component level
   @Input() entityId: any; //Pass the entityId and add the url in component config if data is not available in component level
   @Input() componentName: string = '';
@@ -69,7 +69,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
         }
       });
     }
-    this.metaReloadSubscription = this.dataShare.getCommonMetaReload().subscribe(result => {
+    this.metaReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result) {
         this.metaDataLoaded = false;
         this.getMetaData();
@@ -108,7 +108,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     this.count = this.data_dict.length;
     this.metaCountDisplay = this.isExpanded? this.data_dict.length: this.maxMetaCount;
     this.metaDataLoaded = true;
-    this.dataShare.setLoaderState({ loading: false })
+    this.loaded.emit(true);
     this.cdr.detectChanges();
   }
 
@@ -144,18 +144,14 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
   }
 
   handleButtonAPI(buttonFunc) {
-    this.service[buttonFunc](this.entityId)
-      .subscribe(
-        result => {
-          this.dataShare.setCommonMetaReload(true);
-        },
-        (error: any) => {
-          this.utilService.setToast(error.error, "error");
-        },
-        () => {
-          this.dataShare.closeDialogBox();
-        }
-      )
+    this.service[buttonFunc](this.entityId).subscribe(result => {
+      this.metaDataLoaded = false;
+      this.getMetaData();
+    }, (error: any) => {
+      this.utilService.setToast(error.error, "error");
+    }, () => {
+      this.dataShare.closeDialogBox();
+    });
   }
 
   expandView(event?: any) {
@@ -211,9 +207,7 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
       this.itemsInOneFlow = this.metaDataConfig.templateRows;
       this.renderBy = 'rows';
       this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
-
     } else {
-      this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 })
       this.metaDataConfig.mode = this.metaDataConfig.mode || 'light';
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
       this.gridContainerClass = this.metaDataConfig.mode + ' mt-3';
