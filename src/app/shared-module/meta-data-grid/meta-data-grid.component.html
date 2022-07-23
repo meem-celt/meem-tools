@@ -17,7 +17,7 @@
             <div *ngIf="data.value && data.pipe === 'approvers' && metaDataConfig.isDetailPage" class="t-12 width-fit-content" [ngClass]="divItemClass"><a class="cursor"
                 (click)="toggleApprovalPane()"><span arrayExpand>{{ data.value }}</span></a></div>
             <div *ngIf="data.value && data.pipe === 'icons'" class="d-flex flex-row mb-1 t-12" [ngClass]="divItemClass">
-              <span *ngIf="data.value.length">
+              <span *ngIf="data.value.length" class="d-flex">
                 <ng-container *ngFor="let iconInfo of data.config.icons; let i = index">
                   <a *ngIf="data.value[i]" [routerLink]="iconInfo.url + data.value[i]">
                     <span tooltip="{{iconInfo['tooltip']}}" placement="top" container="body"
