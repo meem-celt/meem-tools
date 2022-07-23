@@ -1,17 +1,12 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ApiService } from '../../_services/api.service';
-import { FormGroup } from '@angular/forms';
-import { BaseInputField } from '../../shared-module/custom-forms/base-input-field';
-import { BreadcrumbService } from '../../_services/breadcrumb.service';
-import { FieldControlService } from '../../shared-module/custom-forms/_service/field-control.service';
-import { DataShareService } from '../../_services/dataShare.service';
-import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { Utility } from 'src/app/_helper/utils';
-import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { Subscription } from 'rxjs';
+import { ApiService } from 'src/app/_services/api.service';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
+import { DatatableConfig } from 'src/app/_config/datatable.config';
+import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
 
 @Component({
   selector: 'app-ticket-detail',
@@ -23,124 +18,37 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   }
 })
 export class TicketDetailComponent implements OnInit, OnDestroy {
-  routeSub: Subscription;
-  dataSubscription: Subscription;
-  reloadSubscription: Subscription;
-
   id: number;
   end = 4;
   page: string;
   ticketDetails: any;
   loaded: boolean = false;
-  metaDataLoaded: boolean = false;
-  metaData: any;
   entityData: any;
-  editObject: any;
-  fields = 'ticket_creation_date,expected_due_date,type,reporter,assignees,team,status,object_id,content_type_id,content_type_name,content_type,current_user_permission&depth=1';
   isFormValid = false;
-  ticketDetailForm: FormGroup = this.fieldCS.toFormGroup([]);
-  dropdownField: BaseInputField<any>[];
   metaDataConfig = {
     templateRows: 3,
     isDetailPage: true
   };
-  reloadTimelineSummary: Boolean = false;
-
-  //Mixpanel
-	startTime: number;
-	endTime: number;
+  submit = 0;
+  reset = 0;
+  routeSub: Subscription;
 
   constructor(private route: ActivatedRoute,
     private router: Router,
     private service: ApiService,
-    private fieldCS: FieldControlService,
     private dataShare: DataShareService,
     private changeDetector: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
-    private utilService: UtilsService,
-    private mixpanelService: MixpanelService) { }
+    private utilService: UtilsService) { }
 
   ngOnInit() {
     this.page = DatatableConfig.TICKET_DETAILS;
-    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result) {
-        this.getTicketData();
-        this.getDataDictsForMeta();
-        this.ticketDetailForm.controls['assignees-page-dropdown'].reset();
-        this.getEditObject();
-      }
-    });
     this.routeSub = this.route.params.subscribe(params => {
       this.id = params['id'];
-      localStorage.setItem('ticketId', this.id.toString());
-      this.getTicketData();
     });
-    document.documentElement.style.setProperty('--cards-columns-count', '4');
-    this.getForm();
-    this.getEditObject();
   }
 
-  getEditObject() {
-    this.service.getTicket(this.id).subscribe(result => {
-      this.editObject = result;
-      this.ticketDetailForm.controls['assignees'].setValue(this.editObject['assignees']);
-      this.ticketDetailForm.controls['status'].setValue(this.editObject['status']);
-      this.formChangeListener();
-    })
-  }
-
-  getForm() {
-    this.service.getFormGroupConfiguration(this.page).subscribe(result => {
-      this.dropdownField = result.results[0].fields;
-      this.ticketDetailForm = this.fieldCS.toFormGroup(this.dropdownField);
-    })
-  }
-
-  formChangeListener() {
-    if (this.ticketDetailForm) {
-      this.ticketDetailForm.statusChanges.subscribe(res => {
-        if (res === 'VALID' && !this.ticketDetailForm.errors) {
-          this.isFormValid = true;
-        } else {
-          this.isFormValid = false;
-        }
-      });
-    }
-  }
-
-  patchTicket(data) {
-    this.dataShare.setLoaderState({ loading: true });
-    this.service.patchBaseURL('core/ticket/', this.id, data).subscribe(result => {
-      if (result) {
-        this.utilService.setToast('Ticket has been updated.','success');
-      }
-      this.isFormValid = false;
-      this.getTicketData();
-      this.reloadTimelineSummary = true;
-      this.dataShare.setLoaderState({ loading: false });
-    },err => {
-      this.utilService.setToast('Ticket has not been updated.','failure');
-      this.dataShare.setLoaderState({ loading: false });
-    })
-  }
-
-  getValuesForSubmission(data) {
-    Object.keys(data).forEach(key => {
-      if (typeof data[key] === 'object' && !Array.isArray(data[key]) && data[key]) {
-        data[key] = data[key]['id'];
-      }
-      if (Array.isArray(data[key]) && data[key].length > 0) {
-        if (key === 'assignees') {
-          data[key] = data[key].map(el => el.id);
-        } else {
-          data[key] = [data[key][0]['id']]
-        }
-      }
-    })
-    return data;
-  }
-
-  getParams(type) {
+  getParams(type: string) {
     switch(type) {
       case 'campaign':
         return 'id,name,lead&depth=2';
@@ -153,83 +61,55 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  getTicketData() {
-    this.dataSubscription = this.service.getBaseURL(`core/ticket/${this.id}/?fields=${this.fields}`).subscribe(result => {
-      this.ticketDetails = result;
-      this.loaded = true;
-      this.reloadTimelineSummary = false;
-      this.changeDetector.detectChanges();
-      if (this.ticketDetails) {
-        this.getDataDictsForMeta();
-        // BE issue - ask to redo to avoid this
-        if (this.ticketDetails['content_type']['model'] === 'lineitem') {
-          this.ticketDetails['content_type']['model'] = 'lineItem';
+  getBaseData(result: any) {
+    this.reset++;
+    this.ticketDetails = result;
+    this.loaded = true;
+    if (this.ticketDetails) {
+      // BE issue - ask to redo to avoid this
+      if (this.ticketDetails['content_type']['model'] === 'lineitem') {
+        this.ticketDetails['content_type']['model'] = 'lineItem';
+      }
+      let params = this.getParams(this.ticketDetails['content_type']['model']);
+      this.service.getBaseURL(`core/${this.ticketDetails['content_type']['model']}/${this.ticketDetails['object_id']}/?fields=${params}`).subscribe(result => {
+        if (result['lead']) {
+          this.entityData = result['lead'];
+        } else {
+          this.entityData = result;
         }
-        let params = this.getParams(this.ticketDetails['content_type']['model']);
-        this.service.getBaseURL(`core/${this.ticketDetails['content_type']['model']}/${this.ticketDetails['object_id']}/?fields=${params}`).subscribe(result => {
-          if (result['lead']) {
-            this.entityData = result['lead'];
-          } else {
-            this.entityData = result;
-          }
-          (this.ticketDetails?.current_user_permission) ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
-          this.ticketDetails['name'] = this.entityData['name'];
-          this.ticketDetails['id'] = this.id;
-          this.dataShare.setStickyHeaderTitle({
-            'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
-            'filterKey': 'id'
-          });
-          this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
-        })
-      } else {
-        this.getDataDictsForMeta();
+        this.ticketDetails?.current_user_permission ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
+        this.ticketDetails['name'] = this.entityData['name'];
         this.dataShare.setStickyHeaderTitle({
           'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
           'filterKey': 'id'
         });
-      }
-    });
-  }
-
-  getDataDictsForMeta() {
-    this.startTime = new Date().getTime();
-    this.service.getTicketMetadata(this.id).subscribe(result => {
-      this.metaData = result;
-      this.metaDataLoaded = true;
-      this.endTime = new Date().getTime();
-      this.mixpanelWidgetEvent();
-    })
-  }
-
-  submit() {    
-    let changedFields = [];
-    Object.keys(this.ticketDetailForm.getRawValue()).forEach(element => {
-      if (this.ticketDetailForm.controls[element].touched || this.ticketDetailForm.controls[element].dirty) {
-        changedFields.push(this.dropdownField.find(el => el.key === element));
-      } else if (this.ticketDetailForm.controls[element].disabled) {
-        changedFields.push(this.dropdownField.find(el => el.key === element));
-      }
-    });
-    let values = this.fieldCS.toValues(changedFields, this.ticketDetailForm.getRawValue());
-    if(values && Object.keys(values).length > 0) {
-      this.patchTicket(values);
+        this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
+        this.changeDetector.detectChanges();
+      })
+    } else {
+      this.dataShare.setStickyHeaderTitle({
+        'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
+        'filterKey': 'id'
+      });
     }
   }
 
-
-  getTitleCase(string) {
-    return Utility.getTitleCase(string);
+  submitForm(data: any) {
+    this.dataShare.setLoaderState({ loading: true });
+    this.service.patchBaseURL('core/ticket/', this.id, data).subscribe(result => {
+      if (result) {
+        this.utilService.setToast('Ticket has been updated.','success');
+      }
+      this.isFormValid = false;
+      this.dataShare.setPageReload(true);
+      this.dataShare.setLoaderState({ loading: false });
+    }, err => {
+      this.utilService.setToast('Ticket has not been updated.','failure');
+      this.dataShare.setLoaderState({ loading: false });
+    });
   }
-
-	// Function for Mixpanel Tracking
-	mixpanelWidgetEvent() {
-		this.mixpanelService.widgetUpdated('Metadata', false, this.startTime, this.endTime);
-	}
 
   ngOnDestroy() {
     this.routeSub.unsubscribe();
-    this.dataSubscription.unsubscribe();
-    this.reloadSubscription.unsubscribe();
-    localStorage.removeItem('ticketId');
   }
 }

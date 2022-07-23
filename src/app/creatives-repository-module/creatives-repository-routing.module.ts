@@ -5,9 +5,9 @@ import { CreativesRepositoryDetailComponent } from './creatives-repository-detai
 import { CreativesRepositoryComponent } from './creatives-repository.component';
 
 const routes: Routes = [
-  {path: 'creativesRepository', component: CreativesRepositoryComponent },
-  {path: 'creativesRepositoryDetail/:id', component: CreativesRepositoryDetailComponent, canActivate: [AuthGuard] },
-  {path: '**', redirectTo: 'login'}
+  { path: 'creativesRepository', component: CreativesRepositoryComponent, canActivate: [AuthGuard] },
+  { path: 'creativesRepositoryDetail/:id', component: CreativesRepositoryDetailComponent, canActivate: [AuthGuard] },
+  { path: '**', redirectTo: 'login' }
 ];
 
 @NgModule({

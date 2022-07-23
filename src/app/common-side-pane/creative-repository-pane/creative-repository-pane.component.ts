@@ -86,7 +86,7 @@ export class CreativeRepositoryPaneComponent implements OnInit {
     this.service.deleteCreative(this.creativeId).subscribe(result => {
       this.dataShare.closeDialogBox();
       this.closeNav();
-      this.dataShare.toggleReloadDatatable(true);
+      this.dataShare.setPageReload(true);
       this.util.setToast('Creative deleted successfully.', 'success');
     }, error => {
       this.dataShare.closeDialogBox();
