@@ -1,17 +1,16 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { Utility } from 'src/app/_helper/utils';
 import { Subscription } from 'rxjs';
 
 @Component({
     selector: 'app-campaign-detail',
     templateUrl: './campaign-detail.component.html',
     styleUrls: ['./campaign-detail.component.scss'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     animations: [titleLoadingAnimation],
     host: {
         class: 'd-flex container-fluid'
@@ -29,27 +28,18 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     metaData: any;
     page = DatatableConfig.CAMPAIGN_DETAIL;
     loaded = false;
-    metaDataLoaded = false;
-    Utility = Utility;
-    adServer;
-    campaignTargetingData;
-    targetingType = "campaign";
-    isTargeting = true;
     metaDataConfig = {
         templateRows: 3,
         isDetailPage: true,
         mixPanelExpanded: false
     };
     routeSubscription: Subscription;
-    dataSubscription: Subscription;
-    reloadSubscription: Subscription;
     
     // Mixpanel
     startTime: number;
     endTime: number;
 
     constructor(private route: ActivatedRoute,
-        private service: ApiService,
         private router: Router,
         private dataShare: DataShareService,
         private breadcrumbService: BreadcrumbService) {
@@ -58,12 +48,6 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
     ngOnInit() {
         this.routeSubscription = this.route.params.subscribe(params => {
             this.id = params['id'];
-        });
-
-        this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-            if (result) {
-                this.dataShare.setCommonMetaReload(true);
-            }
         });
     }
 
@@ -82,7 +66,5 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         this.routeSubscription.unsubscribe();
-        this.dataSubscription.unsubscribe();
-        this.reloadSubscription.unsubscribe();
     }
 }

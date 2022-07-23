@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { BreadcrumbService } from '../../_services/breadcrumb.service';
-import { DataShareService } from '../../_services/dataShare.service';
 import { Router } from '@angular/router';
+import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 
@@ -18,6 +18,7 @@ export class LeadSummaryComponent implements OnInit {
   hide = false;
   page: string;
   title = "Lead List & Summary";
+  
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private clientNameConventionService: ClientNameConventionService,

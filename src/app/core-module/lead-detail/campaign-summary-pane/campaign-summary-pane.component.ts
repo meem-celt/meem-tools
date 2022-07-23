@@ -1,9 +1,8 @@
-import { Component, Input, SimpleChanges, OnChanges } from '@angular/core';
+import { Component, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { ApiService } from '../../../_services/api.service'
-
+import { ApiService } from 'src/app/_services/api.service'
 
 @Component({
   selector: 'app-campaign-summary-pane',
@@ -15,7 +14,6 @@ import { ApiService } from '../../../_services/api.service'
 export class CampaignSummaryPaneComponent implements OnChanges {
   @Input() id: number;
   @Input() param: string;
-
   data: any;
   count=0;
   filters: {} = {};
@@ -23,14 +21,14 @@ export class CampaignSummaryPaneComponent implements OnChanges {
   searchText: string="";
   searchInput = false;
   searchShowable: boolean =  true;
-  private subject: Subject<any> = new Subject();
+  subject: Subject<any> = new Subject();
   loaded = false;
-  constructor(private service: ApiService) { }
+
+  constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
   
   ngOnInit() {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue.target.value;
-      // this.searchFilter(searchTextValue);
     });
   }
 
@@ -52,6 +50,7 @@ export class CampaignSummaryPaneComponent implements OnChanges {
       this.data = result.results;
       this.loaded = true;
       this.count = this.data.length;
+      this.cdr.detectChanges();
     });
   }
 

@@ -31,7 +31,8 @@
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
     </div>
     <div class="d-flex w-100 h-100 meta-delivery-comp">
-      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="goalId" [componentName]="'GoalDetailComponent'" [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)"></app-meta-data-grid>
+      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="goalId" [componentName]="'GoalDetailComponent'" 
+        [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
       <app-goal-delivery-status *ngIf="!expandMetaData" [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"
         (expandEvent)="onExpandDeliveryStatus($event)">
       </app-goal-delivery-status>
@@ -42,7 +43,7 @@
       [displayData]="goalTargeingData" [adServer]="adServer" [targetingType]="'goal'"
       (displayDataChange)="valueChangeDetect($event)" (isSummaryPaneHidden)="expandTableView = $event"></app-tabs>
     <app-targeting-summary *ngIf="isTargeting && !expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
-      style="margin-top: 52px;" [header]="'Goal Targeting Summary'" [summaryData]="goalSummary" [preset]="'targeting_goal_' + adServer" 
+      style="margin-top: 52px;" [header]="'Goal Targeting Summary'" [summaryData]="goalTargeingData" [preset]="'targeting_goal_' + adServer" 
       setRelativeHeight></app-targeting-summary>
     <div *ngIf="isTargeting === false" class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px">
       This goal type does not contain targeting

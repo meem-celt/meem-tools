@@ -1,26 +1,24 @@
-import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { Subscription } from 'rxjs';
-import { Utility } from 'src/app/_helper/utils';
 
 @Component({
   selector: 'app-goal-detail',
   templateUrl: './goal-detail.component.html',
   styleUrls: ['./goal-detail.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
     class:'d-flex container-fluid'
  } 
 })
 export class GoalDetailComponent implements OnInit {
+  @ViewChild('title', { static: false }) title: ElementRef;
   goalDetails;
-  metaData = [];
-  count;
   expandDeliveryStatus = false;
   goalId;
   campainId;
@@ -33,7 +31,6 @@ export class GoalDetailComponent implements OnInit {
   page = 'goalTargeting';
   goalTargeingData;
   expandMetaData = false;
-  goalSummary;
   adServer;
   isTargeting;
   metaDataConfig = {
@@ -41,57 +38,20 @@ export class GoalDetailComponent implements OnInit {
     isDetailPage: true,
     mixPanelExpanded: false
   };
-  @ViewChild('title', { static: false }) title: ElementRef;
   loaded = false;
-  metaDataLoaded = false;
-  dataSubscription: Subscription;
   routeSubscription: Subscription;
-  pageReloadSubscription: Subscription;
-  reloadSubscription: Subscription;
-  tabLoadSubscription: Subscription;
-  Utility = Utility;
   
   // Mixpanel
   startTime: number;
   endTime: number;
 
-  constructor(private service: ApiService, private route: ActivatedRoute, private router: Router,
-    private dataShare: DataShareService, private changeDetector: ChangeDetectorRef, 
-    private breadcrumbService: BreadcrumbService, private pageConfig : PageComponentActionsService) { }
+  constructor(private route: ActivatedRoute, private router: Router, private dataShare: DataShareService, 
+    private cdr: ChangeDetectorRef, private breadcrumbService: BreadcrumbService, 
+    private pageConfig : PageComponentActionsService) { }
 
   ngOnInit() {
     this.routeSubscription = this.route.params.subscribe(params => {
       this.goalId = params['id'];
-
-      if (this.goalId) {
-        this.getGoalDetailsData();
-        this.getGoalTargetingData();
-        this.getSummaryData();
-      }
-    });
-    this.pageReloadSubscription = this.dataShare.getPageReload().subscribe(result => {
-      if (result && this.goalId) {
-        this.loaded = false;
-        this.metaDataLoaded = false;
-        this.getGoalDetailsData();
-        this.getGoalTargetingData();
-        this.getSummaryData();
-        this.dataShare.toggleReloadDatatable(true);
-        this.dataShare.toggleReloadTabCount(true);
-      }
-    });
-    this.tabLoadSubscription = this.dataShare.getTabChanged().subscribe(result => {
-      if (result) {
-        this.getGoalTargetingData();
-      }
-    });
-    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
-      if (result && this.goalId) {
-        this.loaded = false;
-        this.metaDataLoaded = false;
-        this.getGoalDetailsData();
-        this.getSummaryData();
-      }
     });
   }
 
@@ -103,87 +63,59 @@ export class GoalDetailComponent implements OnInit {
     this.expand = !this.expand;
   }
 
-  getGoalDetailsData() {
-    this.dataSubscription = this.service.getGoalDeliveryDataById(this.goalId)
-      .subscribe((result: any) => {
-        this.goalDetails = result;
-        this.campainId = result.campaign.id;
-        this.getData();
-      });
-  }
-
-  getData() {
-    const params = {"fields": "id,name,goalOptions,widget_data,campaign,object_state,content_type_id,content_type_name,server,current_user_permission", "depth": 3}
-    this.service.getGoal(this.goalId, params).subscribe(result => {
-      this.leadData = result;
-      this.leadData?.current_user_permission ? this.dataShare.setPermission(this.leadData.current_user_permission) : '';
-      this.loaded = true;
-      this.leadOptionsCount = result['goalOptions'].length;
-      this.changeDetector.detectChanges();
-      this.adServer = result['server']['name'];
-        this.pageConfig.getPageComponentActions().subscribe(result => {
-          if (this.adServer) {
-            const isDisableTargeting = result.findIndex(el => el.name === (this.adServer.toLowerCase()).concat('GoalDisableTargeting'));
-            if (isDisableTargeting > -1) {
-              this.isTargeting = false;
-            } else {
-              this.isTargeting = true;
-            }
-          } else {
-            this.isTargeting = true;
-          }
-        }, () => {
+  getBaseData(result: any) {
+    this.leadData = result;
+    this.leadData?.current_user_permission ? this.dataShare.setPermission(this.leadData.current_user_permission) : '';
+    this.loaded = true;
+    this.leadOptionsCount = result['goalOptions'].length;
+    this.adServer = result['server']['name'];
+    this.campainId = result.campaign.id;
+    this.goalDetails = {
+      'id': result['id'],
+      'name': result['name'],
+    };
+    this.goalTargeingData = result['targetingJSON'];
+    this.pageConfig.getPageComponentActions().subscribe(result => {
+      if (this.adServer) {
+        const isDisableTargeting = result.findIndex(el => el.name === (this.adServer.toLowerCase()).concat('GoalDisableTargeting'));
+        if (isDisableTargeting > -1) {
           this.isTargeting = false;
+        } else {
+          this.isTargeting = true;
+        }
+      } else {
+        this.isTargeting = true;
+      }
+    }, () => {
+      this.isTargeting = false;
+    }, () => {
+      this.cdr.detectChanges();
+    });
+    if (this.leadData) {
+      setTimeout(() => {
+        this.goalDetails['leadData'] = this.leadData;
+        this.goalDetails['content_type_id'] = this.leadData['content_type_id'];
+        this.goalDetails['content_type_name'] = this.leadData['content_type_name']
+        this.dataShare.setStickyHeaderTitle({ 
+          'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,'widgetStatus' : this.goalDetails.leadData.widget_data,
+          'filterKey': 'lineItem__campaignadtarget'
         });
-      if (this.leadData) {
-        setTimeout(() => {
-          this.goalDetails['leadData'] = this.leadData;
-          this.goalDetails['content_type_id'] = this.leadData['content_type_id'];
-          this.goalDetails['content_type_name'] = this.leadData['content_type_name']
-          this.dataShare.setStickyHeaderTitle({ 
-            'page': 'summary', 'icon': 'icon2-goals', 'data': this.goalDetails, 'id': this.goalId,'widgetStatus' : this.goalDetails.leadData.widget_data,
-            'filterKey': 'lineItem__campaignadtarget'
-          });
-          this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url });
-        }, 300);
-      }
-    });
-  }
-
-  getGoalTargetingData() {
-   if(this.goalId) {
-    this.service.getGoalTargetingData(this.goalId).subscribe(result => {
-      this.goalTargeingData = result;
-    }, err => {
-      if(err) {
-        this.goalTargeingData = {};
-      }
-    });
-   }
+        this.breadcrumbService.addBreadcrumb({ type: 'Goal Detail', label: this.goalDetails.name, url: this.router.url });
+      }, 300);
+    }
   }
 
   onExpandMetadata(event) {
     this.expandMetaData = event;
   }
-
-  getSummaryData() {
-    this.service.getGoalTargetingData(this.goalId)
-      .subscribe((result: any) => {
-        if (result) {
-          this.goalSummary = result;
-        }
-      });
-  }
   
-  valueChangeDetect(event) {
+  valueChangeDetect(event: any) {
     if (event) {
-      this.getSummaryData();
+      this.goalTargeingData = event['targetingJSON'];
     }
   }
 
   ngOnDestroy() {
-    this.dataSubscription.unsubscribe();
-    this.tabLoadSubscription.unsubscribe();
-    this.reloadSubscription.unsubscribe();
+    this.routeSubscription.unsubscribe();
   }
 }

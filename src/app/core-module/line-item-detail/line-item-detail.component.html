@@ -15,7 +15,8 @@
     </div>
     
     <div class="d-flex w-100 meta-delivery-comp">
-      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'LineItemDetailComponent'" [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)"></app-meta-data-grid>
+      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'LineItemDetailComponent'" 
+        [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
       <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineItem'" (expandEvent)="onExpandDeliveryStatus($event)"
         [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
     </div>
