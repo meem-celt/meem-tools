@@ -14,7 +14,7 @@
               <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
                 (keyup)="onKeyUp($event)">
             </span>
-            <span *ngIf="searchShowable && searchText.length >= 0">
+            <span *ngIf="searchText.length >= 0">
               <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-search sg-color cursor ic-16 pl-0"></span></a>
             </span>
           </span>

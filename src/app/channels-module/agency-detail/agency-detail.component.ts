@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ApiService } from 'src/app/_services/api.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -39,13 +38,12 @@ export class AgencyDetailComponent implements OnInit, OnDestroy {
   startTime: number;
   endTime: number;
 
-  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService,
+  constructor(private route: ActivatedRoute, private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService, private router: Router, private mixpanelService: MixpanelService) { }
 
   ngOnInit() {
     this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getAgencySummary();
     });
   }
 
@@ -62,16 +60,6 @@ export class AgencyDetailComponent implements OnInit, OnDestroy {
       this.breadcrumbService.addBreadcrumb({ type: 'Agency Detail', label: this.agency.name, url: this.router.url });
     }
     this.agencyLoaded = true;
-  }
-
-  getAgencySummary() {
-    this.filters['object_state__key__in'] = '';
-    this.filters['lead__agency'] = this.id;
-    let url = '';
-    this.service.getCampaign(url).subscribe(result => {
-      this.agencySummaryData = result;
-      this.summaryLoaded = true;
-    });
   }
 
   toggleView(event) {

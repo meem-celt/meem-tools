@@ -1,6 +1,5 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
-import { Router, ActivatedRoute } from '@angular/router';
-import { ApiService } from 'src/app/_services/api.service';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
@@ -40,13 +39,12 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
   startTime: number;
   endTime: number;
 
-  constructor(private route: ActivatedRoute, private service: ApiService, private dataShare: DataShareService,
+  constructor(private route: ActivatedRoute, private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService, private router: Router, private mixpanelService: MixpanelService) { }
 
   ngOnInit() {
     this.routeSubscription = this.route.params.subscribe(params => {
       this.id = params['id'];
-      this.getBrandSummary();
     });
   }
 
@@ -63,16 +61,6 @@ export class BrandDetailComponent implements OnInit, OnDestroy {
       this.breadcrumbService.addBreadcrumb({ type: 'Brand Detail', label: this.brand.name, url: this.router.url });
     }
     this.brandLoaded = true;
-  }
-
-  getBrandSummary() {
-    this.filters['object_state__key__in'] = '';
-    this.filters['lead__brand'] = this.id;
-    let url='';
-    this.service.getCampaign(url,this.filters).subscribe(result => {
-      this.brandSummaryData = result;
-      this.summaryLoaded = true;
-    });
   }
 
   toggleView(event) {

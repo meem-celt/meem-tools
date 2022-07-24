@@ -1,52 +1,48 @@
-import { Component, Input, SimpleChanges, OnChanges, ChangeDetectorRef } from '@angular/core';
+import { Component, Input, SimpleChanges, OnInit, OnChanges, ChangeDetectorRef } from '@angular/core';
 import { Subject } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
 import { bottomHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { ApiService } from 'src/app/_services/api.service'
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-campaign-summary-pane',
   templateUrl: './campaign-summary-pane.component.html',
   styleUrls: ['./campaign-summary-pane.component.scss'],
   animations: [bottomHalfLoadingAnimation]
-
 })
-export class CampaignSummaryPaneComponent implements OnChanges {
+export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   @Input() id: number;
   @Input() param: string;
+  @Input() uiElement: string;
   data: any;
-  count=0;
-  filters: {} = {};
-  uiElement = 'campaignSummary';
-  searchText: string="";
+  count = 0;
+  filters = {};
+  searchText = '';
   searchInput = false;
-  searchShowable: boolean =  true;
-  subject: Subject<any> = new Subject();
+  subject: Subject<string> = new Subject();
   loaded = false;
 
   constructor(private service: ApiService, private cdr: ChangeDetectorRef) { }
   
-  ngOnInit() {
+  ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
-      this.searchText = searchTextValue.target.value;
+      this.searchText = searchTextValue;
     });
   }
 
-  ngOnChanges(changes: SimpleChanges) {
+  ngOnChanges(changes: SimpleChanges): void {
     if (changes.id && changes.id.currentValue !== undefined) {
-      this.getData(changes.id.currentValue)
+      this.getData(changes.id.currentValue);
     }
   }
 
-  getData(id) {
-    // this.filters['status'] = 'Live,Completed,Paused';
-    this.filters['lead'] = id;
+  getData(id: number) {
+    this.filters[this.param] = id;
     this.filters['fields'] = 'id,name,object_state';
-    // Reset all data
     this.data = [];
     this.count = 0;
     let url = '';
-    this.service.getCampaign(url,this.filters).subscribe(result => {
+    this.service.getCampaign(url, this.filters).subscribe(result => {
       this.data = result.results;
       this.loaded = true;
       this.count = this.data.length;
@@ -54,27 +50,27 @@ export class CampaignSummaryPaneComponent implements OnChanges {
     });
   }
 
-  onKeyUp(searchTextValue: string) {
-    this.subject.next(searchTextValue)
+  onKeyUp(searchTextValue: any) {
+    this.subject.next(searchTextValue.target.value)
   }
 
-  getStateColor(data: [], type: string) {
+  getStateColor(data: Array<any>, type: string) {
     if (data.length > 0) {
-      if (data.find((code: any) => code.key === 'live')) {
+      if (data.find(code => code.key === 'live')) {
         if (type == 'fontColor') {
           return "#00a359";
         } else {
           return "#ddfaed";
         }
       }
-      else if (data.find((code: any) => code.key === 'paused')) {
+      else if (data.find(code => code.key === 'paused')) {
         if (type == 'fontColor') {
           return "#051bc8";
         } else {
           return "#e4e7ff";
         }
       }
-      else if (data.find((code: any) => code.key === 'completed')) {
+      else if (data.find(code => code.key === 'completed')) {
         if (type == 'fontColor') {
           return "#636681";
         } else {
@@ -84,21 +80,21 @@ export class CampaignSummaryPaneComponent implements OnChanges {
     }
   }
 
-  getStateBorder(data: []) {
+  getStateBorder(data: Array<any>) {
     if (data.length > 0) {
-      if (data.find((code: any) => code.key === 'at_risk')) {
+      if (data.find(code => code.key === 'at_risk')) {
         return 'solid 1px #ff5252';
       }
-      else if (data.find((code: any) => code.key === 'on_track')) {
+      else if (data.find(code => code.key === 'on_track')) {
         return 'solid 1px #1f2232';
       }
-      else if (data.find((code: any) => code.key === 'over_performing')) {
+      else if (data.find(code => code.key === 'over_performing')) {
         return 'solid 1px #ffd740';
       }
     }
   }
 
-  getObjectState(data: any) {
+  getObjectState(data: Array<any>) {
     if (data.length > 0) {
       let index = data.findIndex((obj: any) => obj.key === 'live' || obj.key === 'paused' || obj.key === 'completed');
       if (index > -1) {
@@ -107,7 +103,7 @@ export class CampaignSummaryPaneComponent implements OnChanges {
     }
   }
 
-  getFilterCount(filterData) {
+  getFilterCount(filterData: Array<any>) {
     const length = filterData[0] !== -1 ? filterData.length : 0;
     return length;
   }
