@@ -11,15 +11,15 @@
           <div class="t-14 ship-clove-color pl-1" *ngIf="data.brand && data.brand.name"> - {{ data.brand.name }}</div>
           <div class="d-flex align-items-center" *ngIf="data.leadOptions">
             <div class="py-1 px-2 ml-2 lead-options m-1 align-items-center"
-              *ngFor="let option of data.leadOptions | slice:0:end">{{ option.name }}</div>
+              *ngFor="let option of data.leadOptions | slice:0:optionsEnd">{{ option.name }}</div>
           </div>
-          <div class="dropdown" *ngIf="data.leadOptions && data.leadOptions.length - end > 0">
+          <div class="dropdown" *ngIf="data.leadOptions && data.optionsCount - optionsEnd > 0">
             <div class="btn btn-link text-10" (click)="expandView()" (clickOutside)="expand = false">
-              + {{data.leadOptions.length - end }} More
+              + {{data.optionsCount - optionsEnd }} More
             </div>
             <div class="dropdown-content p-2 d-flex flex-wrap justify-content-center align-items-center" *ngIf="expand">
               <div class="m-1 lead-options-2 py-1 px-2"
-                *ngFor="let option of data.leadOptions | slice: end:data.leadOptions.length">
+                *ngFor="let option of data.leadOptions | slice: optionsEnd:data.optionsCount">
                 {{ option.name }}</div>
             </div>
           </div>
@@ -29,20 +29,20 @@
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
     </div>
     <div class="d-flex w-100 meta-delivery-comp">
-      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'LeadDetailComponent'" 
+      <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'LeadDetailComponent'" 
         [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
       <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineItem__lead'"
-        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-3 col'"
-        (expandEvent)="onExpandDeliveryStatus($event)"></delivery-status>
+        [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ml-3 col'"
+        (expandEvent)="onExpandWidget($event)"></delivery-status>
     </div>
   </div>
 
   <div class="d-flex w-100 bottom-half" appBottomHalf>
-    <div  id="tabs" class="mt-3 px-0" *ngIf="data" [ngClass]="expandTableView || summaryPaneHidden? 'col-12': 'col-9'">
+    <div  id="tabs" class="mt-3 px-0" *ngIf="data" [ngClass]="expandTableView ? 'col-12': 'col-9'">
       <app-tabs [pageName]="page" [leadType]="data['leadType'] ? data['leadType']['name'] : ''" 
-        (expandTable)="toggleView($event)" (isSummaryPaneHidden)="hideSummaryPane($event)"></app-tabs>
+        (expandTable)="toggleView($event)" (isSummaryPaneHidden)="toggleView($event)"></app-tabs>
     </div>
-    <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView && !summaryPaneHidden && data">
+    <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView && data">
       <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" [param]="'lead'"
         [uiElement]="'campaignSummary'"> </app-campaign-summary-pane>
     </div>

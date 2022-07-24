@@ -1,51 +1,42 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
-import { bottomHalfLoadingAnimation, titleLoadingAnimation, topHalfLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
+import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { UtilsService } from 'src/app/_services/utils.service';
+import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
 
 @Component({
   selector: 'app-ticket-detail',
   templateUrl: './ticket-detail.component.html',
   styleUrls: ['./ticket-detail.component.scss'],
-  animations: [titleLoadingAnimation, topHalfLoadingAnimation, bottomHalfLoadingAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  animations: [titleLoadingAnimation],
   host: {
     class: 'd-flex container-fluid'
   }
 })
-export class TicketDetailComponent implements OnInit, OnDestroy {
-  id: number;
-  end = 4;
-  page: string;
-  ticketDetails: any;
-  loaded: boolean = false;
-  entityData: any;
+export class TicketDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
   isFormValid = false;
-  metaDataConfig = {
-    templateRows: 3,
-    isDetailPage: true
-  };
   submit = 0;
   reset = 0;
-  routeSub: Subscription;
 
-  constructor(private route: ActivatedRoute,
-    private router: Router,
+  constructor(route: ActivatedRoute,
+    router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
-    private changeDetector: ChangeDetectorRef,
+    private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
-    private utilService: UtilsService) { }
+    private utilService: UtilsService) { 
+    super(route, router);
+  }
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.page = DatatableConfig.TICKET_DETAILS;
-    this.routeSub = this.route.params.subscribe(params => {
-      this.id = params['id'];
-    });
+    super.ngOnInit();
   }
 
   getParams(type: string) {
@@ -63,35 +54,29 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
 
   getBaseData(result: any) {
     this.reset++;
-    this.ticketDetails = result;
+    let ticketDetails = result;
     this.loaded = true;
-    if (this.ticketDetails) {
-      // BE issue - ask to redo to avoid this
-      if (this.ticketDetails['content_type']['model'] === 'lineitem') {
-        this.ticketDetails['content_type']['model'] = 'lineItem';
+    // BE issue - ask to redo to avoid this
+    if (ticketDetails['content_type']['model'] === 'lineitem') {
+      ticketDetails['content_type']['model'] = 'lineItem';
+    }
+    let params = this.getParams(ticketDetails['content_type']['model']);
+    this.service.getBaseURL(`core/${ticketDetails['content_type']['model']}/${ticketDetails['object_id']}/?fields=${params}`).subscribe(entityResult => {
+      if (entityResult['lead']) {
+        this.data = entityResult['lead'];
+      } else {
+        this.data = entityResult;
       }
-      let params = this.getParams(this.ticketDetails['content_type']['model']);
-      this.service.getBaseURL(`core/${this.ticketDetails['content_type']['model']}/${this.ticketDetails['object_id']}/?fields=${params}`).subscribe(result => {
-        if (result['lead']) {
-          this.entityData = result['lead'];
-        } else {
-          this.entityData = result;
-        }
-        this.ticketDetails?.current_user_permission ? this.dataShare.setPermission(this.ticketDetails.current_user_permission) : '';
-        this.ticketDetails['name'] = this.entityData['name'];
+      ticketDetails?.current_user_permission ? this.dataShare.setPermission(ticketDetails.current_user_permission) : '';
+      ticketDetails['name'] = this.data['name'];
+      setTimeout(() => {
         this.dataShare.setStickyHeaderTitle({
-          'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
+          'page': 'summary', 'icon': 'icon3-ticket', 'data': ticketDetails, 'id': this.id,
           'filterKey': 'id'
         });
-        this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.entityData.name, url: this.router.url });
-        this.changeDetector.detectChanges();
-      })
-    } else {
-      this.dataShare.setStickyHeaderTitle({
-        'page': 'summary', 'icon': 'icon3-ticket', 'data': this.ticketDetails, 'id': this.id,
-        'filterKey': 'id'
-      });
-    }
+        this.breadcrumbService.addBreadcrumb({ type: 'Ticket Detail', label: this.data.name, url: this.router.url });
+      }, 300);
+    });
   }
 
   submitForm(data: any) {
@@ -109,7 +94,7 @@ export class TicketDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy() {
-    this.routeSub.unsubscribe();
+  ngOnDestroy(): void {
+    this.routeSubscription.unsubscribe();
   }
 }

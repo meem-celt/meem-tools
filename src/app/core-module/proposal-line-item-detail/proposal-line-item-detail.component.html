@@ -13,15 +13,15 @@
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>
     </div>
     <div class="d-flex w-100 meta-delivery-comp">
-      <app-meta-data-grid *ngIf="!expandDeliveryStatus" [entityId]="id" [componentName]="'ProposalLIDetailComponent'" 
+      <app-meta-data-grid *ngIf="!expandWidget" [entityId]="id" [componentName]="'ProposalLIDetailComponent'" 
         [metaDataConfig]="metaDataConfig" (expandEvent)="onExpandMetadata($event)" (outputData)="getBaseData($event)"></app-meta-data-grid>
-      <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal__proposalLineItem'" (expandEvent)="onExpandDeliveryStatus($event)"
-        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
+      <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'campaign__proposal__proposalLineItem'" (expandEvent)="onExpandWidget($event)"
+        [ngClass]="expandWidget? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
     </div>
   </div>
   <div class="d-flex w-100 bottom-half" appBottomHalf id="tabs">
     <app-tabs class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
-      (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="preset"></app-tabs>
+      (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="'proposalLineItemTargetingPreset'"></app-tabs>
     <app-targeting-summary *ngIf="!expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
       style="margin-top: 52px;" [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer" 
       setRelativeHeight></app-targeting-summary>

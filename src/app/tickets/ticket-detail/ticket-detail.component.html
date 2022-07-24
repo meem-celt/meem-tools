@@ -8,15 +8,15 @@
                             backgroundAnimationColor="#22263C">
                         </app-skelton-loader>
                         <div class="d-flex align-items-center text-nowrap pb-0 loadingAnim"
-                            *ngIf="entityData && ticketDetails && loaded">
-                            <div class="t-14 ship-clove-color" *ngIf="entityData.advertiser ">
-                                {{ entityData.advertiser.name }}
+                            *ngIf="data && loaded">
+                            <div class="t-14 ship-clove-color" *ngIf="data.advertiser ">
+                                {{ data.advertiser.name }}
                             </div>
-                            <div class="t-14 ship-clove-color pl-1" *ngIf="entityData.brand && entityData.brand.name"> -
-                                {{ entityData.brand.name }}</div>
-                            <div class="d-flex align-items-center" *ngIf="entityData.leadOptions">
+                            <div class="t-14 ship-clove-color pl-1" *ngIf="data.brand && data.brand.name"> -
+                                {{ data.brand.name }}</div>
+                            <div class="d-flex align-items-center" *ngIf="data.leadOptions">
                                 <div class="py-1 px-2 ml-2 lead-options-2 m-1 align-items-center"
-                                    *ngFor="let option of entityData.leadOptions | slice:0:end">{{ option.name }}</div>
+                                    *ngFor="let option of data.leadOptions | slice:0:optionsEnd">{{ option.name }}</div>
                             </div>
                         </div>
                     </div>

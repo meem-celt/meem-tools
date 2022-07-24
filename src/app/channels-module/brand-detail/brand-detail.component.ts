@@ -1,11 +1,10 @@
-import { Component, OnInit, OnDestroy, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { MixpanelService } from 'src/app/_services/mixpanel.service';
-import { Subscription } from 'rxjs';
+import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
 
 @Component({
   selector: 'app-brand-detail',
@@ -14,69 +13,38 @@ import { Subscription } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation]
 })
-export class BrandDetailComponent implements OnInit, OnDestroy {
-  @ViewChild('title', { static: false }) title: ElementRef;
-  id: string;
-  brand;
-  brandSummaryData;
-  page = DatatableConfig.BRAND;
-  expandTableView = false;
-  field = 'brand__id';
-  expandRevenue: boolean = false;
-  filters = {};
-  tagEnd = 3;
-  tagCount;
-  expand = false;
-  brandLoaded = false;
-  summaryLoaded = false;
-  routeSubscription: Subscription;
-  metaDataConfig = {
-    templateRows: 1,
-    isDetailPage: true
-  };
+export class BrandDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
+  constructor(route: ActivatedRoute, private dataShare: DataShareService,
+    private breadcrumbService: BreadcrumbService, router: Router) { 
+    super(route, router);
+  }
 
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
-  constructor(private route: ActivatedRoute, private dataShare: DataShareService,
-    private breadcrumbService: BreadcrumbService, private router: Router, private mixpanelService: MixpanelService) { }
-
-  ngOnInit() {
-    this.routeSubscription = this.route.params.subscribe(params => {
-      this.id = params['id'];
-    });
+  ngOnInit(): void {
+    this.metaDataConfig = {
+      templateRows: 1,
+      isDetailPage: true
+    };
+    this.page = DatatableConfig.BRAND;
+    super.ngOnInit();
   }
 
   getBaseData(result: any) {
-    this.brand = result;
-    if (this.brand.tags) {
-      this.tagCount = this.brand.tags.length;
+    this.data = result;
+    this.loaded = true;
+    if (this.data.tags) {
+      this.optionsCount = this.data.tags.length;
     }
-    if (!this.brand.logoImage) {
-      this.brand['background_color'] = this.dataShare.getRandomColor();
+    if (!this.data.logoImage) {
+      this.data['background_color'] = this.dataShare.getRandomColor();
     }
-    if (this.brand) {
-      this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.brand, 'name': 'Brand' });
-      this.breadcrumbService.addBreadcrumb({ type: 'Brand Detail', label: this.brand.name, url: this.router.url });
-    }
-    this.brandLoaded = true;
+    this.dataShare.setPermission(this.data.current_user_permission);
+    setTimeout(() => {
+      this.dataShare.setStickyHeaderTitle({ 'page': 'channel', 'data': this.data, 'name': 'Brand' });
+      this.breadcrumbService.addBreadcrumb({ type: 'Brand Detail', label: this.data.name, url: this.router.url });
+    }, 300);
   }
 
-  toggleView(event) {
-    this.expandTableView = event;
-  }
-
-  expandView() {
-    this.expand = !this.expand;
-  }
-  
-  // Function for Mixpanel Tracking
-  mixpanelWidgetEvent(title) {
-    this.mixpanelService.widgetUpdated(title, false, this.startTime, this.endTime);
-  }
-
-  ngOnDestroy() {
+  ngOnDestroy(): void {
     this.routeSubscription.unsubscribe();
   }
 }

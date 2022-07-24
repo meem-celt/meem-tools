@@ -1,8 +1,9 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
+import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
 
 @Component({
   selector: 'app-creatives-repository-detail',
@@ -13,42 +14,30 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
     class: 'd-flex container-fluid'
   }
 })
-export class CreativesRepositoryDetailComponent implements OnInit {
-  @ViewChild('title', { static: false }) title: ElementRef;
-  id: string;
-  page = DatatableConfig.CREATIVES_REPOSITORY_DETAIL;
-  expandTableView = false;
-  creative: any;
-  creativeLoaded = false;
-  expandMetaData = false;
-  metaDataConfig = {
-    templateRows: 3,
-    isDetailPage: true
-  };
-
-  // Mixpanel
-  startTime: number;
-  endTime: number;
-
+export class CreativesRepositoryDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
   constructor(
-    private route: ActivatedRoute,
+    route: ActivatedRoute,
     private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
-    private router: Router) { }
+    router: Router) { 
+    super(route, router);
+  }
 
-  ngOnInit() {
-    this.route.params.subscribe(params => {
-      this.id = params['id'];
-    });
+  ngOnInit(): void {
+    this.page = DatatableConfig.CREATIVES_REPOSITORY_DETAIL;
+    super.ngOnInit();
   }
 
   getBaseData(result: any) {
-    if (result) {
-      this.creative = result;
-      this.creativeLoaded = true;
-      this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.creative, 'name': 'Creative', 'id': this.id });
-      this.creative?.current_user_permission ? this.dataShare.setPermission(this.creative.current_user_permission) : '';
-      this.breadcrumbService.addBreadcrumb({ type: 'Creative Detail', label: this.creative.name, url: this.router.url });
-    }
+    this.data = result;
+    this.dataShare.setPermission(this.data.current_user_permission);
+    setTimeout(() => {
+      this.dataShare.setStickyHeaderTitle({ 'page': 'summary', 'icon': 'icon3-ads', 'data': this.data, 'name': 'Creative', 'id': this.id });
+      this.breadcrumbService.addBreadcrumb({ type: 'Creative Detail', label: this.data.name, url: this.router.url });
+    }, 300);
+  }
+
+  ngOnDestroy(): void {
+    this.routeSubscription.unsubscribe();
   }
 }
