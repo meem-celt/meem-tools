@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, ViewChild, ElementRef, ChangeDetectorRef, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsDatepickerConfig, BsDaterangepickerDirective } from 'ngx-bootstrap/datepicker';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import subDays from 'date-fns/subDays';
@@ -17,7 +17,7 @@ import { addDays, toDate } from 'date-fns';
 export class DateRangePickerComponent implements AfterViewInit {
   @Output() public isOpened = new EventEmitter<boolean>(false);
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   @Input() datepickerOpen: boolean = false;
 

@@ -1,5 +1,5 @@
 import { Component, Input, AfterViewInit, Output, EventEmitter } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -10,7 +10,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 })
 export class RadioComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   options: any[];
   disabled: boolean = false;
   vertical = false;

@@ -1,5 +1,5 @@
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { format } from 'date-fns';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
 import { SnackBarMessage } from 'src/app/_models/snackbar';
@@ -30,7 +30,7 @@ export class ActionItemPaneComponent implements OnInit {
   isRestrictToOne: boolean = false;
   restrictMsg: string;
   fields: any[] = [];
-  form: FormGroup;
+  form: UntypedFormGroup;
   isSave = false;
   isUpdate = false;
   formMeta = {};

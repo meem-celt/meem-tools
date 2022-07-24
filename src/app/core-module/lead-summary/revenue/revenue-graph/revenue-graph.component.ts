@@ -1,5 +1,5 @@
 import { Component, Input, OnChanges, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { addMonths, subMonths, parse, startOfMonth, eachMonthOfInterval, isSameMonth, endOfMonth, format, isSameYear, isBefore, isAfter } from 'date-fns';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { FieldControlService } from 'src/app/shared-module/custom-forms/_service/field-control.service';
@@ -23,7 +23,7 @@ export class RevenueGraphComponent implements OnChanges {
   dropDownOpen = false;
   loader = false;
   username = 'All';
-  dropDownForm: FormGroup;
+  dropDownForm: UntypedFormGroup;
   dropdownField: BaseInputField<any>[];
 
   data: RevenueGraphData[];
