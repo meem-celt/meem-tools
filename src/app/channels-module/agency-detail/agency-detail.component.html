@@ -26,10 +26,18 @@
         <!-- top half hover icons -->
         <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action> 
       </div>
-      <div class="row mx-0">
-        <div class="col-5 p-0" *ngIf="agencyMetaData && !expandRevenue">
-          <app-metadata [metaData]="agencyMetaData" [expandRevenue]="expandRevenue" [count]="count" [end]="end"
-            [metaLoaded]="agencyLoaded"></app-metadata>
+      <div class="row mx-0 channels-top-half" *ngIf="!expandTableView">
+        <div class="col-5 p-0" *ngIf="!expandRevenue">
+          <app-meta-data-grid [entityId]="id" [componentName]="'AgencyDetailComponent'" [metaDataConfig]="metaDataConfig" 
+            (outputData)="getBaseData($event)"></app-meta-data-grid>
+          <div class="row mx-0">
+            <div class="col p-0 mx-0 mt-3 performance d-flex flex-wrap rounded loadingAnim" [style.height.px]="'164'">
+              <button [disabled]="true" class="px-3 text-center rounded performance-button m-auto 'h-25">
+                <span class="icon2-performance m-auto"></span>
+                <span class="sbh-14 pl-2 text-white m-auto"> Performance Record</span>
+              </button>
+            </div>
+          </div>
         </div>
         <div class="col-7 p-0" [ngClass]="expandRevenue ? 'col-12' : 'col-7'">
             <app-channels-revenue [id]='id' [field]="field" [channelDimension] = 'field'
