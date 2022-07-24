@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
 import { CoreRoutingModule } from './core-routing.module';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { LeadSummaryComponent } from './lead-summary/lead-summary.component';
@@ -43,6 +44,7 @@ import { ProposalLineItemDetailComponent } from './proposal-line-item-detail/pro
     CommonModule,
     CoreRoutingModule,
     SharedModuleModule,
+    ReactiveFormsModule,
     TooltipModule.forRoot()
   ]
 })
