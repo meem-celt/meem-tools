@@ -300,6 +300,13 @@ export class NotificationService {
     };
   }
 
+  setWeeklyCustomDataDorDNDForm(getDNDCustomDataMeta, pauseOrDNDNotificationData) {
+    if(getDNDCustomDataMeta?.['defaultValue']) {
+      pauseOrDNDNotificationData = pauseOrDNDNotificationData?.option === 'Custom' && pauseOrDNDNotificationData?.formData?.value ? pauseOrDNDNotificationData.formData.value : getDNDCustomDataMeta['defaultValue'];
+    }
+    return pauseOrDNDNotificationData;
+  }
+
   async getIfPauseOrDNDNotificationEnabledByUser(type?, getDNDCustomDataMeta?) {
     const userProfileDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
     let params = { 'user': userProfileDetails?.['id'] ? userProfileDetails['id'] : '' };
@@ -310,9 +317,7 @@ export class NotificationService {
           const findIndex = res.results.findIndex(el => el.type === type);
           if (findIndex > -1 && res.results[findIndex]?.preference) {
             pauseOrDNDNotificationData = res.results[findIndex].preference;
-            if(getDNDCustomDataMeta &&  getDNDCustomDataMeta['defaultValue']) {
-              pauseOrDNDNotificationData = pauseOrDNDNotificationData?.option === 'Custom' && pauseOrDNDNotificationData?.formData?.value ? pauseOrDNDNotificationData.formData.value : getDNDCustomDataMeta['defaultValue'];
-            }
+            pauseOrDNDNotificationData = this.setWeeklyCustomDataDorDNDForm(getDNDCustomDataMeta, pauseOrDNDNotificationData);
           }
         } else {
           let preferenceData = res.results.filter(el => el.preference && (typeof (el.preference) === 'object' && Object.keys(el.preference).length !== 0));
@@ -321,6 +326,8 @@ export class NotificationService {
             return pauseOrDNDNotificationData;
           }
         }
+      } else {
+        pauseOrDNDNotificationData = this.setWeeklyCustomDataDorDNDForm(getDNDCustomDataMeta, pauseOrDNDNotificationData);
       }
       return pauseOrDNDNotificationData;
     });
