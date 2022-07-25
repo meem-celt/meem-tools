@@ -33,7 +33,7 @@ export class DatatableDocumentsGenericComponent implements AfterViewInit {
   permission: string;
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService, private cdr: ChangeDetectorRef) {
-    this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result) {
         this.documents = [];
         if (this.meta) {
