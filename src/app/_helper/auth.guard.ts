@@ -3,7 +3,6 @@ import { Router, CanActivate, ActivatedRouteSnapshot, RouterStateSnapshot } from
 import { map } from 'rxjs/operators';
 
 
-import { ApiService } from '../_services/api.service';
 import { AuthenticationService } from '../_services/authentication.service';
 import { PageComponentActionsService } from '../_services/pageConfig.service';
 import { Utility } from '../_helper/utils';
@@ -11,7 +10,6 @@ import { Utility } from '../_helper/utils';
 @Injectable({ providedIn: 'root' })
 export class AuthGuard implements CanActivate {
     constructor(
-        private api: ApiService,
         private router: Router,
         private authenticationService: AuthenticationService,
         private pageConfig: PageComponentActionsService
@@ -50,9 +48,7 @@ export class AuthGuard implements CanActivate {
         }
 
         // not logged in so redirect to login page with the return url
-        // console.log(state.url);
-        this.router.navigateByUrl('/login?' + this.api.toQueryParams({ returnUrl: state.url }));
-        // this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
+        this.router.navigate(['/login'], { queryParams: { returnUrl: state.url } });
         // window.location.reload();
         return false;
     }
