@@ -167,6 +167,7 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
 import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
+import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
 
 @NgModule({
   declarations: [
@@ -313,7 +314,8 @@ import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-
     DatatableToggleComponent,
     SpecificLoaderComponent,
     RightClickDropdownComponent,
-    CampaignSummaryPaneComponent
+    CampaignSummaryPaneComponent,
+    EntityOptionsComponent
   ],
   imports: [
     CommonModule,
@@ -391,7 +393,8 @@ import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-
     FormatNumberCommasPipe,
     SpecificLoaderComponent,
     RightClickDropdownComponent,
-    CampaignSummaryPaneComponent
+    CampaignSummaryPaneComponent,
+    EntityOptionsComponent
   ],
   providers: [
     FormatNumberPipe,

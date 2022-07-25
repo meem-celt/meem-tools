@@ -4,19 +4,19 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
     selector: 'app-campaign-detail',
     templateUrl: './campaign-detail.component.html',
-    styleUrls: ['./campaign-detail.component.scss'],
+    styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     animations: [titleLoadingAnimation],
     host: {
         class: 'd-flex container-fluid'
     }
 })
-export class CampaignDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
+export class CampaignDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
     constructor(route: ActivatedRoute,
         router: Router,
         private dataShare: DataShareService,

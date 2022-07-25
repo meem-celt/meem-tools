@@ -4,14 +4,14 @@ import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-detail-page',
-  template: ''
+  template: '',
+  styleUrls: ['./detail-page.component.scss']
 })
-export class detailPageComponent implements OnInit {
+export class DetailPageComponent implements OnInit {
   id: number;
   data: any;
   optionsCount: number;
   optionsEnd = 3;
-  expand = false;
   expandMetaData = false;
   expandWidget = false;
   expandTableView = false;
@@ -45,10 +45,6 @@ export class detailPageComponent implements OnInit {
 
   toggleView(event: boolean) {
     this.expandTableView = event;
-  }
-
-  expandView() {
-    this.expand = !this.expand;
   }
 
   valueChangeDetect(event: any) {

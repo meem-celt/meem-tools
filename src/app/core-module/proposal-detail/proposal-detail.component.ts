@@ -4,12 +4,12 @@ import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dat
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
     selector: 'app-proposal-detail',
     templateUrl: './proposal-detail.component.html',
-    styleUrls: ['./proposal-detail.component.scss'],
+    styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     animations: [titleLoadingAnimation],
     host: {
@@ -17,7 +17,7 @@ import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage
     }
 })
 
-export class ProposalDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
+export class ProposalDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
     constructor(route: ActivatedRoute,
         router: Router,
         private dataShare: DataShareService,

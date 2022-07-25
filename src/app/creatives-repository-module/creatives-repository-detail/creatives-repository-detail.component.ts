@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
   selector: 'app-creatives-repository-detail',
@@ -14,7 +14,7 @@ import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage
     class: 'd-flex container-fluid'
   }
 })
-export class CreativesRepositoryDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
+export class CreativesRepositoryDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
   constructor(
     route: ActivatedRoute,
     private dataShare: DataShareService,

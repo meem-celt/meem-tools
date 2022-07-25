@@ -22,7 +22,7 @@
   <div class="d-flex w-100 bottom-half" appBottomHalf id="tabs">
     <app-tabs class="pl-0" [pageName]="page" [ngClass]="expandTableView ? 'col-12' : 'col-9'" 
       (displayDataChange)="valueChangeDetect($event)" (expandTable)="toggleView($event)" [preset]="'proposalLineItemTargetingPreset'"></app-tabs>
-    <app-targeting-summary *ngIf="!expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
+    <app-targeting-summary *ngIf="!expandTableView" class="col-3 px-0 rounded overflow-y-auto overflow-x-hidden bw-color"
       style="margin-top: 52px;" [header]="'Proposal Line Item Targeting Summary'" [summaryData]="targetingData" [preset]="'targeting_goal_' + adServer" 
       setRelativeHeight></app-targeting-summary>
   </div>

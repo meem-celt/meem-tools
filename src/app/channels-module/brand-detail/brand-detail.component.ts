@@ -4,16 +4,16 @@ import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
-import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
   selector: 'app-brand-detail',
   templateUrl: './brand-detail.component.html',
-  styleUrls: ['./brand-detail.component.scss'],
+  styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation]
 })
-export class BrandDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
+export class BrandDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
   constructor(route: ActivatedRoute, private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService, router: Router) { 
     super(route, router);

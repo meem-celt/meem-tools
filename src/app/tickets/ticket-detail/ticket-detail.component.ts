@@ -6,7 +6,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { UtilsService } from 'src/app/_services/utils.service';
-import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
   selector: 'app-ticket-detail',
@@ -18,7 +18,7 @@ import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage
     class: 'd-flex container-fluid'
   }
 })
-export class TicketDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
+export class TicketDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
   isFormValid = false;
   submit = 0;
   reset = 0;

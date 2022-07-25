@@ -4,19 +4,19 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
-import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
   selector: 'app-goal-detail',
   templateUrl: './goal-detail.component.html',
-  styleUrls: ['./goal-detail.component.scss'],
+  styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
     class:'d-flex container-fluid'
  } 
 })
-export class GoalDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
+export class GoalDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
   constructor(route: ActivatedRoute, router: Router, private dataShare: DataShareService, 
     private cdr: ChangeDetectorRef, private breadcrumbService: BreadcrumbService, 
     private pageConfig : PageComponentActionsService) { 

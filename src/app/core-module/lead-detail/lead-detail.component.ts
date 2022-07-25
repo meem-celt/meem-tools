@@ -4,19 +4,19 @@ import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { titleLoadingAnimation } from 'src/app/shared-module/_shared-utility/dataLoadingAnimations';
-import { detailPageComponent } from 'src/app/shared-module/detailPage/detailPage.component';
+import { DetailPageComponent } from 'src/app/shared-module/detail-page/detail-page.component';
 
 @Component({
   selector: 'app-lead-detail',
   templateUrl: './lead-detail.component.html',
-  styleUrls: ['./lead-detail.component.scss'],
+  styleUrls: ['./../../shared-module/detail-page/detail-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   animations: [titleLoadingAnimation],
   host: {
     class: 'd-flex container-fluid'
   }
 })
-export class LeadDetailComponent extends detailPageComponent implements OnInit, OnDestroy {
+export class LeadDetailComponent extends DetailPageComponent implements OnInit, OnDestroy {
   constructor(route: ActivatedRoute,
     router: Router,
     private dataShare: DataShareService,
