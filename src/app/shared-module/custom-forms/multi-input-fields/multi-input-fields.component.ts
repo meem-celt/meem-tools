@@ -76,7 +76,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.title = result['results'][0].title ? result['results'][0].title : '';
         this.editButton = this.meta?.['editTitle'] ? this.meta['editTitle'] : '';
         this.style = this.meta?.style;
-        this.formFields = this.fieldCS.toExistingFormFieldObjects(this.formFields, result['results'][0]['fields']);
+        this.formFields = this.fieldCS.toExistingFormFieldObjects(this.fields, result['results'][0]['fields']);
         this.form.setControl(this.fields.key, new FormArray([]));
         this.array = this.form.get(this.fields.key) as FormArray;
         if (this.meta && this.meta.noLabel) {

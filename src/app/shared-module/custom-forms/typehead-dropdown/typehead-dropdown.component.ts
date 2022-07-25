@@ -107,7 +107,6 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
     if (this.fields.metaData && this.fields.metaData.disableByDefault) {
       this.fields.disabled = true;
     }
-
     this.cdr.detectChanges();
   }
 
