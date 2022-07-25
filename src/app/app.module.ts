@@ -66,7 +66,6 @@ import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
 import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
 import { NotificationService } from './_services/notification.service';
-import { NotificationModule } from './notification-module/notification.module';
 
 @NgModule({
   declarations: [
@@ -112,8 +111,7 @@ import { NotificationModule } from './notification-module/notification.module';
     LoaderModule,
     SimulationModule,
     CommonSidePaneModule,
-    GlobalModule,
-    NotificationModule
+    GlobalModule
   ],
   providers: [
     ApiService,
