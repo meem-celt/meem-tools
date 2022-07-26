@@ -170,7 +170,6 @@ export class FilterComponent implements OnChanges {
       this.filterApplied = true;
     }
     this.mixpanelService.setDataTableFilter(this.filterList);
-    console.log('reload2');
     this.reloadDatatable.emit(0);
 
     // Close All Filters
@@ -195,7 +194,6 @@ export class FilterComponent implements OnChanges {
     }
     this.form.controls[datatable_filter['field_config']['key']].reset();
     this.mixpanelService.setDataTableFilter(this.filterList);
-    console.log('reload3');
     this.reloadDatatable.emit(0);
     event.stopPropagation();
   }
@@ -214,7 +212,6 @@ export class FilterComponent implements OnChanges {
     this.form.reset();
     this.filterApplied = false;
     this.mixpanelService.setDataTableFilter(this.filterList);
-    console.log('reload4');
     this.reloadDatatable.emit(0);
   }
 

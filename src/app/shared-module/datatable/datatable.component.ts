@@ -243,7 +243,6 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
         if (this.externalParams) {
           this.datas = [];
         }
-        console.log('fetch1');
         this.fetch(0);
       }
     }
@@ -1137,7 +1136,7 @@ export class CommonDatatableComponent implements AfterViewInit, OnChanges, OnDes
       this.selectAllOnPage[this.page] = true;
 
     } else {
-      // // Unselect all
+      // Unselect all
       this.rows.map(user => {
         this.selected = this.selected.filter((selected) => selected.id !== user.id);
       });
