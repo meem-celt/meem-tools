@@ -17,18 +17,16 @@ export class TopHeaderComponent implements OnInit {
   sticky = false;
   date = new Date();
   dateString = this.date.getFullYear() + "-" + (this.date.getMonth() + 1) + '-' + this.date.getDate();
-  addToggle = false;
   title: string;
   @ViewChild('titleRef', { static: false }) titleRef: ElementRef;
   tooltip: HTMLElement;
   offset = 10;
   toolTipText: string;
-  reportPane = false;
   reportRead = true;
   icon;
   titleSubscription: any;
-  notificationRead = true;
   permission: string;
+  notificationRead = true;
   isPauseNotification = false;
   pauseNotificationValue;
 
@@ -42,7 +40,7 @@ export class TopHeaderComponent implements OnInit {
     private route: ActivatedRoute,
     private titleService: Title,
     private notificationService: NotificationService) {
-      router.events.forEach((event) => {
+      this.router.events.forEach((event) => {
         if (event instanceof NavigationStart) {
           this.icon = '';
           this.title = '';
@@ -259,21 +257,16 @@ export class TopHeaderComponent implements OnInit {
     });
   }
 
+  openPane(paneType: string) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': paneType });
+  }
+
   isPauseNotificationsEnabled() {
     const getPauseNotificationValue = async() => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser();
     getPauseNotificationValue().then(value => {
       this.isPauseNotification = value && value.length > 0 ? true : false;
       this.pauseNotificationValue = value  && Array.isArray(value) ? value.map(el => ' ' + el.dateTimeText + ' (' + el.type  + ')').join(',') : '';       
     });
-  }
-
-  openReportPane() {
-    document.querySelector("body").style.overflow = "hidden";
-    this.reportPane = !this.reportPane;
-  }
-
-  openNotificationsPane() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.NOTIFICATIONSPANE, });
   }
 
   ngOnDestroy() {
