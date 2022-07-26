@@ -250,12 +250,8 @@ export class TopHeaderComponent implements OnInit {
     });
   }
 
-  openReportPane() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': 'report' });
-  }
-
-  openNotificationsPane() {
-    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': DatatableConfig.NOTIFICATIONSPANE, });
+  openPane(paneType: string) {
+    this.dataShare.toggleCommonSidePaneState({ 'isOpened': true, 'paneType': paneType });
   }
 
   ngOnDestroy() {
