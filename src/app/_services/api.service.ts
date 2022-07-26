@@ -829,11 +829,11 @@ export class ApiService {
   }
 
   registerDevice(data) {
-    return this.http.post<any>(this.config.pushNotification + 'register/', data, { headers: this.headers })
+    return this.http.post<any>(this.config.pushNotification + 'register/', data, { headers: this.headers });
   }
   
   deregisterDevice(data) {
-    return this.http.post<any>(this.config.pushNotification + 'deregister/', data, { headers: this.headers })
+    return this.http.post<any>(this.config.pushNotification + 'deregister/', data, { headers: this.headers });
   }
 
   getPushStatus(context, id) {
