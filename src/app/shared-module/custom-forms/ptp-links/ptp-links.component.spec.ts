@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { PtpLinksComponent } from './ptp-links.component';
 
@@ -6,7 +6,7 @@ describe('PtpLinksComponent', () => {
   let component: PtpLinksComponent;
   let fixture: ComponentFixture<PtpLinksComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ PtpLinksComponent ]
     })

@@ -10,16 +10,11 @@ export class MessagingService {
   hasPermission: boolean = false;
 
   currentMessage = new BehaviorSubject(null);
-  constructor(private angularFireMessaging: AngularFireMessaging,
+  constructor(
+    private angularFireMessaging: AngularFireMessaging,
     private dataShare: DataShareService,
     private notificationShare: NotificationShare,
     private api: ApiService) {
-    this.angularFireMessaging.messages.subscribe(
-      (_messaging: AngularFireMessaging) => {
-        _messaging.onMessage = _messaging.onMessage.bind(_messaging);
-        _messaging.onTokenRefresh = _messaging.onTokenRefresh.bind(_messaging);
-      }
-    )
   }
   
   requestPermission() {

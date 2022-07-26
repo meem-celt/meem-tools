@@ -1,10 +1,5 @@
-<div class="pane-tabs mt-3 px-3" *ngIf="!selectGoal">
-    <div class="t-14 pb-2 l-color d-flex justify-content-start">
-        <span class="cursor" [ngClass]="tab===1 ? 'active': ''" (click)="showData(1);">Basic Details</span>
-        <span *ngIf="fixedAdServerID!==goalSelection.adserver" class="ml-4 cursor" [ngClass]="tab===2 ? 'active': ''"
-            (click)="showData(2);">Targeting</span>
-    </div>
-</div>
+<app-pane-tabs *ngIf="!selectGoal" (changeTab)="showData($event + 1)"
+    [tabs]="fixedAdServerID == goalSelection.adserver ? ['Basic Details'] : ['Basic Details', 'Targeting']"></app-pane-tabs>
 <div *ngIf="!hide &&!selectGoal" [ngSwitch]="tab" class="" style="height: calc(100% - 40px);">
     <div *ngSwitchCase="'1'" class="d-flex h-100 overflow-auto p-3">
         <div class="col-6 p-0 h-100">
@@ -12,6 +7,7 @@
                 [formName]="formName"
                 [externalData]="getDataAdserver()"
                 [submit]="submit"
+                [submitWithoutErrorField]="submitWithoutErrorField"
                 [acceptExternalData]="true"
                 [dataManagedExternal]="true"
                 (outputFormGroup)="listen($event)"

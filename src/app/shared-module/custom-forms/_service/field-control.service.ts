@@ -392,7 +392,7 @@ export class FieldControlService {
                   startDate.setMinutes('00');
                 }
                 if (!regex.test(value[endKey])) {
-                  endDate.setHours('11');
+                  endDate.setHours('23');
                   endDate.setMinutes('59');
                 }
               } else {
@@ -422,7 +422,7 @@ export class FieldControlService {
                     endDate.setHours(endHours);
                     endDate.setMinutes(endMins);
                   } else {
-                    endDate.setHours('11');
+                    endDate.setHours('23');
                     endDate.setMinutes('59');
                   }
                 }
@@ -463,9 +463,9 @@ export class FieldControlService {
     });
   }
 
-  setDisabledOnUpdate(formFields, flag) {
+  setDisabledOnUpdate(formFields, flag, permission) {
     formFields.forEach(field => {
-      if (flag && field.isDisabledOnUpdate) {
+      if (permission == 'view' || (flag && field.isDisabledOnUpdate)) {
         field['disabled'] = true;
       }
     });
@@ -517,6 +517,11 @@ export class FieldControlService {
     let values = {};
     formFields.forEach((field) => {
       switch (field['controlType']) {
+        case (InputFieldConfig.singleDatePicker):
+          if (field['key'] && formValue && formValue[field['key']]) {
+            values[field['key']] = format(new Date(formValue[field['key']]), "yyyy-MM-dd");
+          }
+          break;
         case (InputFieldConfig.datepickerRange):
         case (InputFieldConfig.monthRangePicker):
         case (InputFieldConfig.datepickerRangeWithTimepicker):

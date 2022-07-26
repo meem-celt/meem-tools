@@ -3,6 +3,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { CacheService } from './cache.service'
 import { Observable, of } from 'rxjs'
 import { switchMap } from 'rxjs/operators'
+import { environment } from 'src/environments/environment';
 
 export enum Verbs {
     GET = 'GET',
@@ -52,10 +53,12 @@ export class HttpClientService {
         }
 
         return this.http.request<T>(verb, options.url, apiBody).pipe(switchMap(response => {
-            this._cacheService.save({
-                key: options.url,
-                data: response
-            });
+            if (environment.cache) {
+                this._cacheService.save({
+                    key: options.url,
+                    data: response
+                });
+            }
             return of<T>(response);
         }));
     }

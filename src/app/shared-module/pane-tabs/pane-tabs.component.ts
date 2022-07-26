@@ -14,7 +14,9 @@ export class PaneTabsComponent implements OnChanges {
   @Input() darkMode: boolean;
   @Input() small: boolean;
   @Input() position: string;
-  activeTabIndex = 0;
+  @Input() vertical: boolean = false;
+  @Input() icons: Array<string>;
+  @Input() activeTabIndex = 0;
 
   @ViewChild('paneTab', { read: ElementRef }) public paneTab: ElementRef<any>;
   leftScrollEnds = false;
@@ -28,8 +30,8 @@ export class PaneTabsComponent implements OnChanges {
   }
 
   change(tab: number) {
-    this.activeTabIndex = tab;
-    this.changeTab.emit(tab);
+      this.activeTabIndex = tab;
+      this.changeTab.emit(tab);
   }
 
   scrollRight() {

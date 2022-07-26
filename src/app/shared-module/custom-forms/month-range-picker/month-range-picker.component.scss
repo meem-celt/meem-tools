@@ -18,6 +18,7 @@
 
 .input-group.horizontal {
     width: 120px;
+    flex-wrap: nowrap;
 }
 
 ::ng-deep .theme-default .bs-datepicker-head {

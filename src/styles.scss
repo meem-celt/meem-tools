@@ -1523,7 +1523,7 @@ a#all_table_next {
 
 				transform: translate(3px, 3.8076923077px) rotate(-45deg);
 				width: $md-checkmark-size;
-				height: $md-checkmark-size / 2;
+				height: calc($md-checkmark-size / 2);
 
 				border: $md-checkmark-width solid $md-checkmark-color;
 				border-top-style: none;
@@ -2128,9 +2128,9 @@ i.icon.negotiation {
 	height: 100%; /* 100% Full-height */
 	width: 30%; /* 0 width - change this with JavaScript */
 	position: fixed; /* Stay in place */
-	z-index: 1001; /* Stay on top */
+	z-index: 1051; /* Stay on top */
 	top: 0; /* Stay at the top */
-	right: -560px;
+	right: -576px;
 	background-color: #fff; /* Black*/
 	overflow-x: hidden; /* Disable horizontal scroll */
 	// padding-top: 60px; /* Place content 60px from the top */
@@ -2154,7 +2154,7 @@ i.icon.negotiation {
 
 .side-pane-close {
 	width: 0px;
-	right: -560px;
+	right: -576px;
 }
 
 .revenue-recon-side-pane-open {
@@ -3169,10 +3169,11 @@ td > .btn-default {
 	
 .modal-custom-width {
 	max-width: 720px !important;
+	z-index: 1052;
 }
 
-.creatives-modal-width, .bulk-edit-modal-width {
-	width: 84%;
+.popup-modal-width {
+	width: 87.5%;
 	max-width: none;
 }
 
@@ -3283,4 +3284,9 @@ td > .btn-default {
 
 .op0 {
 	opacity: 0;
+}
+
+.field-disabled {
+	background-color: $graywhite-color;
+	pointer-events: none;
 }

@@ -2,7 +2,7 @@
     <button *ngIf="!isDatatable" class="btn btn-link btn-md pr-3" (click)="close.emit()">
         Cancel
     </button>
-    <button class="btn btn-primary btn-md mr-3" [disabled]="disabled" (click)="submit.emit()">
+    <button class="btn btn-primary btn-md mr-3" (click)="submit.emit()">
         {{ (isDatatable || isEdit) ? 'Save' : 'Add' }}
     </button>
 </div>

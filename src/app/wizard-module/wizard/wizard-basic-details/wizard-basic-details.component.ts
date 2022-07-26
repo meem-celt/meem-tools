@@ -12,9 +12,11 @@ export class WizardBasicDetailsComponent implements OnInit, OnChanges {
   @Input() id: number;
   @Input() formName: string;
   @Input() submit: number;
+  @Input() submitWithoutErrorField: number;
   @Input() sessionStorageUpdate: number;
   @Input() loaderPosition: number;
   @Input() summary: boolean;
+  @Input() reset: number;
   externalData: any;
 
   constructor() { }

@@ -273,6 +273,18 @@ export class Utility {
         }, true) : (x === y);
   }
 
+  static arrayDeepEqual(x, y) {
+    if (Array.isArray(x) && Array.isArray(y) && x.length == y.length) {
+      let checkEqual = [];
+      for (let i = 0; i < x.length; i++) {
+        checkEqual.push(this.deepEqual(x[i], y[i]));
+      }
+      return !checkEqual.includes(false);
+    } else {
+      return false;
+    }
+  }
+
   
   static listFilterUsingParams(list, params) {
     return list.filter(function(item) {

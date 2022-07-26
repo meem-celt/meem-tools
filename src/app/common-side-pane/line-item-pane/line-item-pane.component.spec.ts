@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 
 import { LineItemPaneComponent } from './line-item-pane.component';
 
@@ -6,7 +6,7 @@ describe('LineItemPaneComponent', () => {
   let component: LineItemPaneComponent;
   let fixture: ComponentFixture<LineItemPaneComponent>;
 
-  beforeEach(async(() => {
+  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       declarations: [ LineItemPaneComponent ]
     })

@@ -66,11 +66,6 @@ export class TicketsComponent implements OnInit {
   };
   ticketsCreatedToday;
 
-  /* Variables for Tickets Pane */
-  ticketPaneToggle: boolean = false;
-  ticketClickId: string;
-  ticketClickName: string;
-
   /* Filter Handling */
   datatableFilterParams: any;
   expandTableView = false;
@@ -93,11 +88,6 @@ export class TicketsComponent implements OnInit {
     return this.service.getUserProfileDetails().toPromise().then(result => {
       return result.id;
     })
-  }
-
-  openEditPane() {
-    let id = this.ticketClickId;
-    this.dataShare.toggleEditPaneFromDTState({ 'isOpened': true, 'activeURL': this.router.url, id: id, 'key': 'editTicket' });
   }
 
   ngOnInit(): void {

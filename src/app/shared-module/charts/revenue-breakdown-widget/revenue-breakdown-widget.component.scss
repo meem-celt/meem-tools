@@ -51,7 +51,8 @@
                 background-color: $info_color;
             }
             .completed-bar,
-            .delivered-bar {
+            .delivered-bar,
+            .net_delivered-bar {
                 position: absolute;
                 height: 100%;
                 left: 0;

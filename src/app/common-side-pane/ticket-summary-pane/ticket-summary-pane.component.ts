@@ -1,10 +1,9 @@
-import { Component, Input, Output, EventEmitter, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
   selector: 'app-ticket-summary-pane',
-  templateUrl: './ticket-summary-pane.component.html',
-  styleUrls: ['./ticket-summary-pane.component.scss']
+  templateUrl: './ticket-summary-pane.component.html'
 })
 export class TicketSummaryPaneComponent implements OnChanges {
   @Output() openEditPane = new EventEmitter<any>();
@@ -17,8 +16,8 @@ export class TicketSummaryPaneComponent implements OnChanges {
   
   constructor(private service:ApiService) { }
 
-  ngOnChanges(changes) {
-    if (changes && changes.ticketId && changes.ticketId.currentValue !== undefined) {
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes?.ticketId?.currentValue) {
       this.ticketId = changes.ticketId.currentValue;
       localStorage.setItem('ticketId', this.ticketId.toString());
       this.getData();
