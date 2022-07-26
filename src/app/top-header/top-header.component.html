@@ -44,6 +44,3 @@
         <app-title [sticky]="sticky"></app-title>
     </div>
 </section>
-<div class="side-pane" [ngClass]="reportPane ? 'side-pane-open' : 'side-pane-close'">
-    <app-reports-download (closePane)="reportPane=$event;isNotificationRead();" *ngIf="reportPane"></app-reports-download>
-</div>
