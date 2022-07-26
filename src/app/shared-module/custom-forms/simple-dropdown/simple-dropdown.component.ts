@@ -80,8 +80,10 @@ export class SimpleDropdownComponent implements AfterViewInit {
   }
   
 
-  resetOptionsBytime(date) {
-    this.setValue('');
+  resetOptionsByTime(date, lookUpKey) {
+    if (this.form?.controls?.[lookUpKey]?.touched || this.form?.controls?.[lookUpKey]?.dirty) {
+      this.setValue('');
+    }
     if (this.fields.metaData['setCustomOptionsByTime']) {
       this.options = this.utilsService.setDropdownDataByTime(date, true);
     }
@@ -95,7 +97,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
         let date = new Date();
         if (new Date(res).toString() !== 'Invalid Date') {
           if (new Date().getMonth() === new Date(res).getMonth() && new Date().getDate() === new Date(res).getDate()) {
-            this.resetOptionsBytime(date);
+            this.resetOptionsByTime(date, lookUpKey);
           } else {
             this.options = this.utilsService.setDropdownDataByTime(date);
           }
@@ -105,7 +107,7 @@ export class SimpleDropdownComponent implements AfterViewInit {
             const min = Number(res.slice(res.indexOf(':') + 1, res.indexOf(' ')));
             if (!isNaN(hr) && !isNaN(min)) {
               date = new Date(new Date().setHours(res.includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && res.includes('AM') ? 0 : hr, min, 0));
-              this.resetOptionsBytime(date);
+              this.resetOptionsByTime(date, lookUpKey);
             } else {
               this.options = this.utilsService.setDropdownDataByTime(date);
             }
