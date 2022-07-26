@@ -48,7 +48,7 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
       this.placeholder = this.tab?.meta?.placeholder ? this.tab.meta.placeholder : 'Search for leads, line items, goals, campaigns';
     }
 
-    if (changes && changes.isShowUnread && changes.isShowUnread.currentValue !== undefined && !changes.isShowUnread.firstChange) {
+    if ((changes.isShowUnread?.currentValue && !changes.isShowUnread?.firstChange) || changes.searchText?.currentValue) {
       this.filterDataBySearchText();
     }
 
