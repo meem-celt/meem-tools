@@ -79,7 +79,6 @@ import { NotificationDetailsComponent } from './notification-side-pane/notificat
     DetailViewComponent, 
     CommentsComponent,
     CreativeRepositoryPaneComponent,
-    NotificationSidePaneComponent,
     PermissionsComponent,
     ReattributionComponent,
     FormPaneComponent,
@@ -99,6 +98,7 @@ import { NotificationDetailsComponent } from './notification-side-pane/notificat
     ReportsHistoryComponent,
     ReportFormComponent,
     ActionItemPaneComponent,
+    NotificationSidePaneComponent,
     NotificationDetailsComponent
   ],
   imports: [

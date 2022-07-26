@@ -309,8 +309,8 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
     BulkEditModalComponent,
     NgxOtpInputComponent,
     PatternDirective,
-    RightClickDropdownComponent,
     SpecificLoaderComponent,
+    RightClickDropdownComponent,
     DatatableToggleComponent
   ],
   imports: [
@@ -387,8 +387,8 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
     PaneTabsComponent,
     NgxOtpInputComponent,
     FormatNumberCommasPipe,
-    RightClickDropdownComponent,
     SpecificLoaderComponent,
+    RightClickDropdownComponent,
     DatatableToggleComponent
   ],
   providers: [

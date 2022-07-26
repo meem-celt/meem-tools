@@ -24,8 +24,8 @@ export class TopHeaderComponent implements OnInit {
   reportRead = true;
   icon;
   titleSubscription: any;
-  notificationRead = true;
   permission: string;
+  notificationRead = true;
   isPauseNotification = false;
 
   constructor(private dataShare: DataShareService,
