@@ -234,7 +234,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       this.dataShare.setLoaderState({ loading: false });
       this.loaded = true;
       this.formReloaded = true;
-      this.formGroupInValid? this.formLoad.emit(false): this.formLoad.emit(true);
+      this.formLoad.emit(!this.formGroupInValid);
     }, 2000);
   }
 
@@ -512,20 +512,11 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
     if (this.isShowTabRequired(formName)) {
       switch (this.insideWizard) {
         case (undefined):
-          if (isFormValid) {
-            this.disableUpdate.emit(false);
-          } else {
-            this.disableUpdate.emit(true);
-          }
+          this.disableUpdate.emit(!isFormValid);
           break;
         case (this.insideWizard):
-          if (isFormValid) {
-            this.formLoad.emit(true);
-            this.formGroupInValid = false;
-          } else {
-            this.formLoad.emit(false);
-            this.formGroupInValid = true;
-          }
+          this.formLoad.emit(isFormValid);
+          this.formGroupInValid = !isFormValid;
           break;
       }
     }
