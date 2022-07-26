@@ -29,12 +29,13 @@
                     <li *ngIf="permission=='edit' || permission=='admin'">
                         <app-create-button [permission]="permission"></app-create-button>
                     </li>
-                    <li>
-                        <a tooltip="{{ isPauseNotification ? 'Notifications paused untill ' + (pauseNotificationValue | date: 'dd MMM' ) + (pauseNotificationValue | date: ' yy') + (pauseNotificationValue | date: ' hh:mm aa') : 'Notifications'}}"
-                            placement="bottom" class="cursor pr-0 pl-4 ml-1" container="body" (click)="openNotificationsPane();"
-                            *appPageComponentAction="'notificationsPane'">
-                            <span class="icon3-bell notifications ic-20 cg-color pl-4"><span
-                                    [ngClass]="notificationRead ? '': 'badge-round'"></span></span>
+                    <li *appPageComponentAction="'notificationsPane'">
+                        <a tooltip="{{ isPauseNotification ? 'Notifications paused until ' + pauseNotificationValue : 'Notifications'}}"
+                            placement="bottom" container="body" class="cursor pr-0 pl-4 ml-1" container="body"
+                            (click)="openNotificationsPane();">
+                            <span class="notifications ic-20 cg-color pl-4"
+                                [ngClass]="isPauseNotification ? 'icon3-snooze' : 'icon3-bell'"><span
+                                    [ngClass]="!notificationRead && !isPauseNotification ? 'badge-round' : ''"></span></span>
                         </a>
                     </li>
                 </ul>
