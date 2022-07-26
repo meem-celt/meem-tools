@@ -1,4 +1,4 @@
-import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef, OnInit } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { UtilsService } from 'src/app/_services/utils.service';
 
@@ -7,7 +7,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
   templateUrl: './toggle-field.component.html',
   styleUrls: ['./toggle-field.component.scss']
 })
-export class ToggleFieldComponent implements AfterViewInit {
+export class ToggleFieldComponent implements OnInit, AfterViewInit {
   @Input() fields: any;
   @Input() form: FormGroup;
   @Input() isTargeting: boolean;
