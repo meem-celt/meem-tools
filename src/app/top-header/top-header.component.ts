@@ -71,12 +71,6 @@ export class TopHeaderComponent implements OnInit {
       this.isNotificationRead();
     });
 
-    this.notificationShare.getOverallNotifications().subscribe(value => {
-      if(value) {
-        this.notificationRead = false;
-      }
-    });
-
     this.dataShare.getPauseNotification().subscribe(res => {
         this.isPauseNotificationsEnabled();
     });

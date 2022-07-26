@@ -90,9 +90,6 @@ export class MessagingService {
       case 'campaignStatusTrigger':
         this.notificationShare.setCampaignPushNotification(data);
         break;
-      default:
-        this.notificationShare.setOverallNotification(data);
-        break;  
     }
   }
 }
