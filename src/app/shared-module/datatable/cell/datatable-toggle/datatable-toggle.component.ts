@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, Input, ViewChild, ElementRef, Output, EventEmitter, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'datatable-toggle',
@@ -10,23 +10,19 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
   width: number;
   active: boolean;
   isDisabled: boolean = false;
-  @Input() fields: any;
-  @Input() form: FormGroup;
   @Input() cellValue: boolean = false;
   @Input() className: string;
   @Input() buttonCSS: object = {};
   @Output() valueChanged = new EventEmitter<boolean>();
-
+  defaultButtonCSS = {"switch_width": "32px", "switch_height": "18px", "slider_width": "10px", "slider_height": "10px", };
+  
   @ViewChild('toggle') toggleRef: ElementRef;
-  extraLabel;
 
-  constructor(private cdr: ChangeDetectorRef) { }
+
+  constructor(private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) { }
 
   ngOnInit() {
-    if (this.fields?.key && this.form?.controls?.[this.fields.key].value) {
-      this.cellValue = this.form.controls[this.fields.key].value;
-      this.active = Boolean(this.cellValue);
-    }
     this.setStyleProperty();
   }
 
@@ -55,13 +51,7 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
   change(event) {
     event.stopPropagation();
     this.isDisabled = true;
-    if(this.fields) {
-      this.form.controls[this.fields.key].markAsDirty();
-      this.form.controls[this.fields.key].markAsTouched();
-      this.form.controls[this.fields.key].setValue(this.active);
-    } else {
-      this.valueChanged.emit(this.active);
-    }
+    this.valueChanged.emit(this.active);
     setTimeout(()=>{
       this.isDisabled = false;
     },500);
@@ -72,14 +62,7 @@ export class DatatableToggleComponent implements AfterViewInit,OnInit {
   }
 
   setStyleProperty() {
-    this.buttonCSS = this.fields?.metaData?.['buttonCSS'] ? this.fields.metaData['buttonCSS'] : this.buttonCSS;
-    this.className = this.fields?.metaData?.['className'] ? this.fields.metaData['className'] : this.className;
-    const labelByFormKey = this.fields?.metaData?.['lableByFormKey'] ? this.fields.metaData['lableByFormKey'] : '';
-    this.extraLabel = labelByFormKey && this.form?.controls?.[labelByFormKey]?.value ? this.form.controls[labelByFormKey].value : ''; 
-    document.documentElement.style.setProperty(`--switch_width`, this.buttonCSS?.['switch_width'] ? this.buttonCSS['switch_width'] : '32px');
-    document.documentElement.style.setProperty(`--switch_height`, this.buttonCSS?.['switch_height'] ? this.buttonCSS['switch_height'] : '18px');
-    document.documentElement.style.setProperty(`--slider_width`, this.buttonCSS?.['slider_width'] ? this.buttonCSS['slider_width'] : '10px');
-    document.documentElement.style.setProperty(`--slider_height`, this.buttonCSS?.['slider_height'] ? this.buttonCSS['slider_height'] : '10px');
+    this.utilsService.setToggleButtonCSS(this.buttonCSS, this.defaultButtonCSS);
   }
 
   get sliderProperty() {

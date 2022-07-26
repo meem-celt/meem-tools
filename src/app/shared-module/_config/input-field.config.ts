@@ -38,7 +38,6 @@ export namespace InputFieldConfig {
     export const dashboardMultiSelectDropdown = 'dashboardMultiSelectDropdown';
     export const yearRangePicker = 'yearRangePicker';
     export const multiInputFields = 'multiInputFields';
-    export const datatableToggle = 'datatableToggle';
     export const otp = 'otp';
     export const weekArray = [
         {

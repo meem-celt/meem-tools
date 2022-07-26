@@ -707,4 +707,11 @@ export class UtilsService {
     }
     return dropdownValues;
   }
+
+  setToggleButtonCSS(buttonCSS, defaultButtonCSS) {
+    document.documentElement.style.setProperty(`--switch_width`, buttonCSS?.['switch_width'] ? buttonCSS['switch_width'] : defaultButtonCSS['switch_width']);
+    document.documentElement.style.setProperty(`--switch_height`, buttonCSS?.['switch_height'] ? buttonCSS['switch_height'] : defaultButtonCSS['switch_height']);
+    document.documentElement.style.setProperty(`--slider_width`, buttonCSS?.['slider_width'] ? buttonCSS['slider_width'] : defaultButtonCSS['slider_width']);
+    document.documentElement.style.setProperty(`--slider_height`, buttonCSS?.['slider_height'] ? buttonCSS['slider_height'] : defaultButtonCSS['slider_height']);
+  }
 }
