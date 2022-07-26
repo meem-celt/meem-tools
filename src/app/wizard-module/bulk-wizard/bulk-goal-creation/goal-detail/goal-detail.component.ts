@@ -354,6 +354,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     this.swapTab = index;
     this.tab = index;
     this.submitWithoutErrorField += 1;
+    this.goalTemplateSubscription ? this.goalTemplateSubscription = null : true;
   }
 
   getFilteredGoalExistingORNot() {
