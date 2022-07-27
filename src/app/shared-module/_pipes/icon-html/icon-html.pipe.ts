@@ -136,11 +136,7 @@ export class IconHtmlPipe implements PipeTransform {
 
       case 'triple-dot':
         html = `
-            <div class="d-flex flex-column justify-content-between cursor ${customClasses ? customClasses : ''}" dropdownToggle>
-              <div class="oval bsg-color"></div>
-              <div class="oval bsg-color"></div>
-              <div class="oval bsg-color"></div>
-            </div> 
+            <div class="icon3-tripple-dots cursor ${customClasses ? customClasses : ''}" dropdownToggle></div> 
               `;
         break;        
         
