@@ -1,9 +1,9 @@
 @font-face {
   font-family: 'icomoon';  
   src:
-    url('../../assets/fonts/icomoon-3/icomoon.ttf?1w63gs') format('truetype'),
-    url('../../assets/fonts/icomoon-3/icomoon.woff?1w63gs') format('woff'),
-    url('../../assets/fonts/icomoon-3/icomoon.svg?1w63gs#icomoon') format('svg');
+    url('../../assets/fonts/icomoon-3/icomoon.ttf?agbeb4') format('truetype'),
+    url('../../assets/fonts/icomoon-3/icomoon.woff?agbeb4') format('woff'),
+    url('../../assets/fonts/icomoon-3/icomoon.svg?agbeb4#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -228,4 +228,12 @@
 .icon3-alert:before {
   content: "\e688";
   color: #f66;
+}
+.icon3-tripple-dots:before {
+  content: "\e900";
+  color: #6c7499;
+}
+.icon3-snooze:before {
+  content: "\e901";
+  color: #6c7499;
 }
