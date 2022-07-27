@@ -1,6 +1,6 @@
 import { Component, ViewChild, ElementRef, Output, Input, EventEmitter, OnChanges, SimpleChanges, HostListener, ChangeDetectorRef } from '@angular/core';
 import { ApiService } from '../../../_services/api.service';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { FieldControlService } from '../../custom-forms/_service/field-control.service';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { InputFieldConfig } from '../../_config/input-field.config';
@@ -30,7 +30,7 @@ export class FilterComponent implements OnChanges {
   key_mapping = [];
   appliedDataTableSubFilterKeySet = new Set()
   datatable_filters = [];
-  form: FormGroup;
+  form: UntypedFormGroup;
   isCloseable: boolean;
 
   constructor(private service: ApiService,

@@ -1,5 +1,5 @@
 import { Component, Input, ViewChild, ElementRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BsDaterangepickerDirective, BsDatepickerConfig, BsDatepickerViewMode } from 'ngx-bootstrap/datepicker';
 import { addDays, endOfMonth, startOfMonth, toDate } from 'date-fns';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -12,7 +12,7 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class MonthRangePickerComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() preselect: any;
   @Input() darkTheme = false;
   @Input() horizontalOrientation = false;

@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -11,8 +11,8 @@ import { ApiService } from 'src/app/_services/api.service';
 })
 export class DashboardMutliSelectDropdownComponent implements OnInit {
   @ViewChild('dropdownList') dropdownList: ElementRef;
+  @Input() form: UntypedFormGroup;
   @Input() fields: any;
-  @Input() form: FormGroup;
   isExpanded = false;
   data: any;
   allOptions = [];

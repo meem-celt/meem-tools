@@ -1,6 +1,6 @@
 import { Component, ChangeDetectorRef, Output, EventEmitter, Input, SimpleChanges } from '@angular/core';
 import { ChartType, ChartEvent } from 'ng-chartist';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { BaseInputField } from 'src/app/shared-module/custom-forms/base-input-field';
 import { toDate, format, differenceInCalendarDays, addDays, subDays } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
@@ -41,7 +41,7 @@ export class ProgrammaticBarChartComponent {
   /* Filter Form */
   dateRangeOpen = false;
   drilldownOpen = false;
-  filterForm: FormGroup;
+  filterForm: UntypedFormGroup;
   filterField: BaseInputField<any>[];
   selectedProgrammaticPartner = 'All';
   expand: boolean = false;
@@ -194,7 +194,7 @@ export class ProgrammaticBarChartComponent {
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'programmaticPartner',
         label: 'programmaticPartner',
-        url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+        url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
         placeHolder: `Search`,
         maxCheckAble: 1000,
         options: { 'id': 0, 'name': 'All' }
@@ -241,7 +241,7 @@ export class ProgrammaticBarChartComponent {
           new MultiSelectCheckboxDropdownSmallFieldSharedModule({
             key: 'programmaticPartner',
             label: 'programmaticPartner',
-            url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+            url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
             placeHolder: `Search`,
             maxCheckAble: 1000,
             options: { 'id': 0, 'name': 'All' }
@@ -387,7 +387,7 @@ export class ProgrammaticBarChartComponent {
       new MultiSelectCheckboxDropdownSmallFieldSharedModule({
         key: 'programmaticPartner',
         label: 'programmaticPartner',
-        url: `core/programmatic_partner/?fields=id,name&show_in_report=True&`,
+        url: `adservers/programmatic_template_partner/?fields=id,name&show_in_report=True&`,
         placeHolder: `Search`,
         maxCheckAble: 1000,
         options: { 'id': 0, 'name': 'All' }

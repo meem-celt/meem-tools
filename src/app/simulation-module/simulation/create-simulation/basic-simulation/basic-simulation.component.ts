@@ -1,5 +1,5 @@
 import { AfterViewInit, ChangeDetectorRef, Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { Route, Router } from '@angular/router';
 import { combineLatest, Subscription } from 'rxjs';
 import { debounceTime } from 'rxjs/operators';
@@ -26,7 +26,7 @@ export class BasicSimulationComponent implements OnInit, AfterViewInit, OnChange
   pageName;
   filterTitle = 'Direct';
   formFields: any[];
-  form: FormGroup;
+  form: UntypedFormGroup;
   initialLoad = false;
   formConfig: any;
   wizardData;

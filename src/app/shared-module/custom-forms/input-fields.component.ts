@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { startOfMonth } from 'date-fns';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -10,7 +10,7 @@ import { ApiService } from 'src/app/_services/api.service';
 export class InputFieldsComponent implements OnInit {
   @Output() valueChanges = new EventEmitter();
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() formName: string;
   @Input() rowForm: any;
   @Input() uploadFormGroup: string;

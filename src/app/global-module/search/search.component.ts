@@ -1,6 +1,6 @@
 import { Component, AfterViewInit, ViewChild, ElementRef, HostListener, Renderer2, ChangeDetectorRef, Inject } from '@angular/core';
 import { DOCUMENT } from '@angular/common';
-import { FormControl } from '@angular/forms';
+import { UntypedFormControl } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { BsModalService } from 'ngx-bootstrap/modal';
 import { ApiService } from 'src/app/_services/api.service';
@@ -17,7 +17,7 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class SearchComponent implements AfterViewInit {
 	@ViewChild('inputSearchField', { static: true }) inputSearchField: ElementRef;
-	searchInput = new FormControl();
+	searchInput = new UntypedFormControl();
 	toggle = false;
 	timeout: any = null;
 	searchModels = [];

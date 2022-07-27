@@ -1,5 +1,5 @@
 import { Component, OnInit, Input, ChangeDetectorRef, ChangeDetectionStrategy, ViewChild, ElementRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
@@ -9,9 +9,9 @@ import { ApiService } from 'src/app/_services/api.service';
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DashboardDropdownComponent implements OnInit {
-  @Input() fields: any;
-  @Input() form: FormGroup;
   @ViewChild('dropdownList') dropdownList: ElementRef;
+  @Input() form: UntypedFormGroup;
+  @Input() fields: any;
   isExpanded = false;
   options = [];
   selectedOption = {};

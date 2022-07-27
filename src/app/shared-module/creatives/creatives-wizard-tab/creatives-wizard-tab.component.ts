@@ -1,5 +1,5 @@
 import { Component, Input, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms'
+import { UntypedFormGroup } from '@angular/forms'
 import { Subscription } from 'rxjs';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 
@@ -27,7 +27,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
   hide = false;
   type: string;
   formSubscription: Subscription;
-  form: FormGroup;
+  form: UntypedFormGroup;
   nextTab = -1;
   formValid = false;
   previewValid = false;
@@ -107,7 +107,7 @@ export class CreativesWizardTabComponent implements OnChanges, OnDestroy {
     this.cdr.detectChanges();
   }
 
-  outputFormListener(event: FormGroup) {
+  outputFormListener(event: UntypedFormGroup) {
     if (this.formSubscription) {
       this.formSubscription.unsubscribe();
     }

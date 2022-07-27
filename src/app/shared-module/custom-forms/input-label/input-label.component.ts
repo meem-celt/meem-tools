@@ -1,5 +1,5 @@
 import { AfterViewInit, Component, Input, ChangeDetectorRef } from '@angular/core';
-import { FormGroup } from '@angular/forms';
+import { UntypedFormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 import { Utility } from 'src/app/_helper/utils';
 
@@ -10,7 +10,7 @@ import { Utility } from 'src/app/_helper/utils';
 })
 export class InputLabelComponent implements AfterViewInit {
   @Input() fields: any;
-  @Input() form: FormGroup;
+  @Input() form: UntypedFormGroup;
   @Input() horizontalOrientation: boolean;
   @Input() darkTheme: boolean;
   data = {};
