@@ -698,10 +698,11 @@ export class UtilsService {
     currentHour = currentMinute >= 30 ? currentHour + 1 : currentHour;
     isToday ? start.setHours(currentHour, currentMinute >= 30 ? 0 : 30, 0) : start.setHours(0, 0, 0); 
     while (start <= end) {
-      const time = {};
-      time['id'] = i++;
-      time['name'] = start.toLocaleString('en-US', {hour: '2-digit', minute: '2-digit'});
-      time['value'] = start.setMinutes(start.getMinutes() + 30);
+      const time = {
+        'id': i++,
+        'name': start.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        'value': start.setMinutes(start.getMinutes() + 30)
+      };
       dropdownValues.push(time);
     }
     return dropdownValues;
