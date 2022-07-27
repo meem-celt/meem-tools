@@ -2,7 +2,7 @@
   <div class="wrapper" *ngIf="errorTable && errorTable.length > 0 && !hide">
     <div class="cursor rounded-circle icon2-error" (click)="show = !show;updateTimeStamp();"
       [ngClass]="!show ? 'd-block' : 'd-none'">
-      <span class="ic-40 icon2-error"></span>
+      <img src="./assets/images/Errors.png" />
     </div>
     <div class="count-circle position-absolute rounded-circle sbh-14 pww-color bdc-color cursor count-circle-1"
       (click)="show = !show;updateTimeStamp()" [ngClass]="{'d-block': !show, 'd-none': show}">
