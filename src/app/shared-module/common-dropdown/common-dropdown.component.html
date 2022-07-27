@@ -1,6 +1,6 @@
 <div class="position-relative" id="{{icon}}" dropdown
     *ngIf="dropDownItems?.mainDropdown && dropDownItems.mainDropdown.length >= 1" (isOpenChange)="setStyle()">
-    <div [innerHTML]="icon | iconHtml : iconClass" *ngIf="icon" dropdownToggle></div>
+    <div [innerHTML]="icon | iconHtml : iconClass" *ngIf="icon" class="cursor" dropdownToggle></div>
     <div class="" id="dropdown-config" *dropdownMenu class="dropdown-menu dropdown-menu-main" role="menu"
         aria-labelledby="button-config">
         <span *ngFor="let config of dropDownItems.mainDropdown" (click)="setDropdownValue(config)">

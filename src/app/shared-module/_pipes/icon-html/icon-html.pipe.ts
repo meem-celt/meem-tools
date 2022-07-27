@@ -140,7 +140,7 @@ export class IconHtmlPipe implements PipeTransform {
 
       case 'triple-dot':
         html = `
-            <div class="icon3-tripple-dots ${customClasses ? customClasses : ''}" dropdownToggle></div> 
+            <div class="icon3-tripple-dots ${customClasses ? customClasses : ''}"></div> 
               `;
         break;        
         
