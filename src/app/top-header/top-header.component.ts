@@ -6,6 +6,7 @@ import { UtilsService } from 'src/app/_services/utils.service';
 import { NotificationShare } from 'src/app/_services/notitificationShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { format } from 'date-fns/esm';
+import { NotificationService } from '../_services/notification.service';
 
 @Component({
   selector: 'app-top-header',
@@ -20,6 +21,7 @@ export class TopHeaderComponent implements OnInit {
   permission: string;
   notificationRead = true;
   isPauseNotification = false;
+  pauseNotificationValue;
 
   constructor(private dataShare: DataShareService,
     private utilService: UtilsService,
@@ -27,7 +29,8 @@ export class TopHeaderComponent implements OnInit {
     private api: ApiService,
     private cdr: ChangeDetectorRef,
     private route: ActivatedRoute,
-    private titleService: Title) { }
+    private titleService: Title,
+    private notificationService: NotificationService) { }
 
   ngOnInit() {
     if (this.titleSubscription) {
@@ -51,15 +54,13 @@ export class TopHeaderComponent implements OnInit {
       this.isNotificationRead();
     });
 
-    this.notificationShare.getOverallNotifications().subscribe(value => {
-      if(value) {
-        this.notificationRead = false;
-      }
-      // code to be ingested
+    this.dataShare.getPauseNotification().subscribe(res => {
+        this.isPauseNotificationsEnabled();
     });
     
     this.isNotificationRead();
     this.getNotificationsCount();
+    this.isPauseNotificationsEnabled();
     this.route.queryParams.subscribe(params => {
       if (params['notificationType'] && params['notificationId'] && params['objId']) {
         if (params['notificationType'] === 'reportjob') {
@@ -155,6 +156,14 @@ export class TopHeaderComponent implements OnInit {
   @HostListener("window:scroll", [])
   onWindowScroll() {
     this.sticky = window.pageYOffset >= 20;
+  }
+
+  isPauseNotificationsEnabled() {
+    const getPauseNotificationValue = async() => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser();
+    getPauseNotificationValue().then(value => {
+      this.isPauseNotification = value && value.length > 0 ? true : false;
+      this.pauseNotificationValue = value  && Array.isArray(value) ? value.map(el => ' ' + el.dateTimeText + ' (' + el.type  + ')').join(',') : '';       
+    });
   }
 
   ngOnDestroy() {

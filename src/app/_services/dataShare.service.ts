@@ -54,6 +54,7 @@ export class DataShareService {
     private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
+    private isPauseNotification =  new BehaviorSubject<boolean>(false);
 
     getFilePreviewModalState() {
         return this.toggleFilePreviewModal.asObservable();
@@ -506,5 +507,13 @@ export class DataShareService {
 
     getRightClickEntityDetails() {
         return this.rightClickEntityDetails.asObservable();
+    }
+
+    setPauseNotification(state) {
+        this.isPauseNotification.next(state);
+    }
+
+    getPauseNotification() {
+        return this.isPauseNotification.asObservable();
     }
 }

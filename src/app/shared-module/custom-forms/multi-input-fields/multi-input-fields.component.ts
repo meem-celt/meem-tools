@@ -4,6 +4,7 @@ import { FieldControlService } from '../_service/field-control.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
+import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
   selector: 'app-multi-input-fields',
@@ -38,7 +39,8 @@ export class MultiInputFieldsComponent implements AfterViewInit {
   constructor(private fieldCS: FieldControlService, private api: ApiService,
     private cdr: ChangeDetectorRef, private router: Router,
     private dataShare: DataShareService,
-    private fb: UntypedFormBuilder) { }
+    private fb: UntypedFormBuilder,
+    private notificationService: NotificationService) { }
 
   ngAfterViewInit() {
     this.getFormGroup();
@@ -85,6 +87,7 @@ export class MultiInputFieldsComponent implements AfterViewInit {
         this.setValues();
         this.formLoaded = this.externalCall ? false : true;
         this.checkExternalCall();
+        this.setCustomDataByUrl();
       }
     });
   }
@@ -126,14 +129,32 @@ export class MultiInputFieldsComponent implements AfterViewInit {
     this.array = new UntypedFormArray([]);
     attributes.forEach(ele => {
       let obj = {};
-      obj[this.meta['lParam']] = ele[this.meta['lParam']];
-      obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      if (this.meta?.['lParam']) {
+        obj[this.meta['lParam']] = ele[this.meta['lParam']];
+        obj[this.meta['rParam']] = [ele[this.meta['rParam']]];
+      } else {
+        obj = ele;
+      }
       this.array.push(this.fb.group({
         ...obj
       })
       )
     })
     return this.array;
+  }
+
+  setCustomDataByUrl() {
+    if (this.meta?.['setCustomDataByUrl']) {
+      const url = this.meta['setCustomDataByUrl']['url'];
+      const lookUpKey = this.meta['setCustomDataByUrl']['lookUpKey'];
+      if (url)
+        if (this.meta['setCustomDataByUrl']['setCustomDNDData']) {
+          const getData = async () => await this.notificationService.getIfPauseOrDNDNotificationEnabledByUser('DND', this.meta['setCustomDataByUrl']);
+          getData().then(res => {
+            this.form.setControl(this.fields.key, this.setExistingValues(res));
+          });
+        }
+    }
   }
 
   deleteItem(index: number) {

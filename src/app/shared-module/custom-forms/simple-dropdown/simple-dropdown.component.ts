@@ -1,5 +1,6 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-simple-dropdown',
@@ -12,11 +13,15 @@ export class SimpleDropdownComponent implements AfterViewInit {
   options = [{ 'name': 'IS' }, { 'name': 'IS NOT' }];
   showValue: string = '';
   show = false;
-  constructor(private cdr: ChangeDetectorRef) { }
+  constructor(private cdr: ChangeDetectorRef,
+    private utilsService: UtilsService) { }
 
   ngAfterViewInit() {
-    if (this.fields.metaData['hasCustomOptions']) {
-      this.options = this.fields.metaData['customOptions'];
+    if (this.fields?.metaData?.['hasCustomOptions']) {
+      this.options = this.fields.metaData['customOptions'] ? this.fields.metaData['customOptions'] : [];
+      if(this.fields.metaData['setCustomOptionsByTime']) {
+        this.options = this.utilsService.setDropdownDataByTime(new Date());
+      }
       if (this.form['isEditForm']) {
         if (!this.form.controls[this.fields.key].value && this.fields.metaData['defaultOptionOnEdit']) {
           this.form.controls[this.fields.key].setValue(this.fields.metaData['defaultOptionOnEdit']);
@@ -33,6 +38,8 @@ export class SimpleDropdownComponent implements AfterViewInit {
     this.form.controls[this.fields.key].valueChanges.subscribe(val => {
       this.findValue(val);
     });
+    this.checkToSetCustomOptionsByDate();
+    this.setDisableBasedUponValue();
     this.cdr.detectChanges();
   }
 
@@ -70,5 +77,61 @@ export class SimpleDropdownComponent implements AfterViewInit {
       return true;
     }
     return false;
+  }
+  
+
+  resetOptionsByTime(date, lookUpKey) {
+    if (this.form?.controls?.[lookUpKey]?.touched || this.form?.controls?.[lookUpKey]?.dirty) {
+      this.setValue('');
+    }
+    if (this.fields.metaData['setCustomOptionsByTime']) {
+      this.options = this.utilsService.setDropdownDataByTime(date, true);
+    }
+  }
+   
+  checkToSetCustomOptionsByDate() {
+    // check if date selected is today and remove past time values from dropdown
+    if (this.fields?.metaData?.['setCustomOptionsByDate']?.['lookUpKey']) {
+      const lookUpKey = this.fields.metaData['setCustomOptionsByDate']['lookUpKey'];
+      this.form.controls[lookUpKey].valueChanges.subscribe(res => {
+        let date = new Date();
+        if (new Date(res).toString() !== 'Invalid Date') {
+          if (new Date().getMonth() === new Date(res).getMonth() && new Date().getDate() === new Date(res).getDate()) {
+            this.resetOptionsByTime(date, lookUpKey);
+          } else {
+            this.options = this.utilsService.setDropdownDataByTime(date);
+          }
+        } else {
+          if (res?.includes(':')) {
+            let hr = Number(res.slice(0, res.indexOf(':')));
+            const min = Number(res.slice(res.indexOf(':') + 1, res.indexOf(' ')));
+            if (!isNaN(hr) && !isNaN(min)) {
+              date = new Date(new Date().setHours(res.includes('PM') && hr !== 12 ? hr + 12 : hr === 12 && res.includes('AM') ? 0 : hr, min, 0));
+              this.resetOptionsByTime(date, lookUpKey);
+            } else {
+              this.options = this.utilsService.setDropdownDataByTime(date);
+            }
+          }
+        }
+      });
+    }
+  }
+
+  setDisableBasedUponValue() {
+    if (this.fields?.metaData?.['setDisableBasedUponValue']?.['lookUpKey']) {
+      const lookUpKey = this.fields.metaData['setDisableBasedUponValue']['lookUpKey'];
+      const disableField = this.fields.metaData['setDisableBasedUponValue']['disableField'];
+      if (this.form.controls[lookUpKey] && this.form.controls[disableField]) {
+        this.form.controls[lookUpKey].valueChanges.subscribe(res => {
+          if (res === this.fields.metaData['setDisableBasedUponValue']['value']) {
+            this.form.controls[disableField].disable();
+            this.fields.disabled = true;
+          } else {
+            this.form.controls[disableField].enable();
+            this.fields.disabled = false;
+          }
+        });
+      }
+    }
   }
 }

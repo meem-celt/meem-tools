@@ -58,8 +58,7 @@ import { NewsFeedPaneComponent } from './news-feed-pane/news-feed-pane.component
 import { ApiService } from '../_services/api.service';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
-import { NotificationDetailsComponent } from './notification-side-pane/notification-details/notification-details.component';
-
+import { NotificationModule } from '../notification-module/notification.module';
 @NgModule({
   declarations: [
     CommonSidePaneComponent,
@@ -99,8 +98,7 @@ import { NotificationDetailsComponent } from './notification-side-pane/notificat
     ReportFormComponent,
     ActionItemPaneComponent,
     NewsFeedPaneComponent,
-    NotificationSidePaneComponent,
-    NotificationDetailsComponent
+    NotificationSidePaneComponent
   ],
   imports: [
     CommonModule,
@@ -112,7 +110,8 @@ import { NotificationDetailsComponent } from './notification-side-pane/notificat
     AccordionModule.forRoot(),
     NgxFileDropModule,
     ModalModule.forRoot(),
-    DashboardModule
+    DashboardModule,
+    NotificationModule
   ],
   exports: [
     CommonSidePaneComponent

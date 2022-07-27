@@ -87,7 +87,7 @@ export class UtilsService {
     return timeout;
   }
 
-  setToast(msg: any, msgType: string, extraOptions?: any) {
+  setToast(msg: any, msgType: string, extraOptions?: any, closeButtonText = 'Close') {
     if(extraOptions?.checkForNonFieldErrors){
       if (msg?.error) {
         msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
@@ -97,7 +97,7 @@ export class UtilsService {
       msg: msg,
       action: [
         {
-          text: "Close",
+          text: closeButtonText,
           onClick: (snack: any) => {
             this.clearToast(snack.id);
           }
@@ -580,22 +580,22 @@ export class UtilsService {
     return obj;
   }
   
-  setToasterHTML(status, text , closeButtonText) {
+  setToasterHTML(status, text, closeButtonText) {
     let spinner = '';
-    switch(status) {
-      case('success'):
-           spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
-       break;
-       case('generating'):
-         spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
-       break;
-       case('warning'):
-         spinner = '<div class="icon3-info fs-16 text-primary" role="status"></div>';
-     break;
-       default:
-         break;
+    switch (status) {
+      case ('success'):
+        spinner = `<span class="icon2-ready" style="font-size: 14px;}"><span class="path1"></span><span class="path2"></span></span>`;
+        break;
+      case ('generating'):
+        spinner = '<div class="spinner-border text-primary" role="status"><span class="sr-only">Loading...</span></div>';
+        break;
+      case ('warning'):
+        spinner = '<div class="icon3-info sbh-20 text-primary" role="status"></div>';
+        break;
+      default:
+        break;
     }
-    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` });
+    this.setToast('', 'sucess', { html: spinner + `<span class="ml-2 d-color sbh-14">${text} &nbsp;&nbsp;</span>` }, closeButtonText);
   }
   
   isFileExtensionMatching(filename, extensions) {
@@ -651,6 +651,7 @@ export class UtilsService {
   }
 
   showDialogBox(metaInfo) {
+    let extraOptions = metaInfo?.options ? metaInfo.options : {};
     const SubscribeObservable = new Observable((observer) => {
       if (metaInfo) {
         this.dataShare.showDialogBox({
@@ -659,8 +660,11 @@ export class UtilsService {
           irreversible: metaInfo['irreversible'] ? true : false,
           isBackdropDisabled: metaInfo['isBackdropDisabled'] ? true : false,
           message: metaInfo['message'] ? metaInfo['message'] : '',
+          formName : metaInfo['formName'] ? metaInfo['formName'] : '',
+          ...extraOptions,
           actions: [
             {
+              isHidden : metaInfo['isDiscardButtonDisable'] ? metaInfo['isDiscardButtonDisable'] : false,
               text: metaInfo['discardText'] ? metaInfo['discardText'] : "No",
               class: metaInfo['discardClass'] ? metaInfo['discardClass'] : "btn btn-light btn-lg sbh-14 d-color mr-2",
               onClick: () => {
@@ -669,8 +673,10 @@ export class UtilsService {
             }, {
               text: metaInfo['submitText'] ? metaInfo['submitText'] : "Yes",
               class: metaInfo['submitClass'] ? metaInfo['submitClass'] : "btn btn-primary sbh-14 btn-lg",
-              onClick: () => {
-                observer.next(true);
+              closeable: metaInfo['closeable'] ? true : false,
+              submit: metaInfo['submit'] ? true : false,
+              onClick: ($event) => {
+                observer.next(metaInfo['submit'] ? $event : true);
               }
             }
           ]
@@ -714,5 +720,31 @@ export class UtilsService {
       this.setErrors(error);
       this.errorsHandling.open();
     });
+  }
+
+  setDropdownDataByTime(start, isToday?:Boolean) {
+    let dropdownValues = [];
+    let i = 0;
+    const end = new Date().setHours(24, 0, 0); //12 AM;
+    let currentHour = Number(start.toLocaleString('en-US', { hour: 'numeric', hour12: false }));
+    let currentMinute = Number(start.toLocaleString('en-US', { minute: 'numeric', hour12: false }));;
+    currentHour = currentMinute >= 30 ? currentHour + 1 : currentHour;
+    isToday ? start.setHours(currentHour, currentMinute >= 30 ? 0 : 30, 0) : start.setHours(0, 0, 0); 
+    while (start <= end) {
+      const time = {
+        'id': i++,
+        'name': start.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' }),
+        'value': start.setMinutes(start.getMinutes() + 30)
+      };
+      dropdownValues.push(time);
+    }
+    return dropdownValues;
+  }
+
+  setToggleButtonCSS(buttonCSS, defaultButtonCSS) {
+    document.documentElement.style.setProperty(`--switch_width`, buttonCSS?.['switch_width'] ? buttonCSS['switch_width'] : defaultButtonCSS['switch_width']);
+    document.documentElement.style.setProperty(`--switch_height`, buttonCSS?.['switch_height'] ? buttonCSS['switch_height'] : defaultButtonCSS['switch_height']);
+    document.documentElement.style.setProperty(`--slider_width`, buttonCSS?.['slider_width'] ? buttonCSS['slider_width'] : defaultButtonCSS['slider_width']);
+    document.documentElement.style.setProperty(`--slider_height`, buttonCSS?.['slider_height'] ? buttonCSS['slider_height'] : defaultButtonCSS['slider_height']);
   }
 }

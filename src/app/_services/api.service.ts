@@ -1003,4 +1003,12 @@ export class ApiService {
     return this.http.get<any>(this.config.pushNotification + 'message/count/?' + params, { headers: this.headers });
   }
 
+  getPauseOrDNDNotification(params): Observable<any> {
+    return this.http.get<any>(this.config.pushNotification + 'preference/?fields=preference,type,user&' + params, { headers: this.headers });
+  }
+
+  setPauseOrDNDNotification(data): Observable<any> {
+    return this.http.post<any>(this.config.pushNotification +  'preference/create_or_update/', data, { headers: this.headers });
+  }
+
 }

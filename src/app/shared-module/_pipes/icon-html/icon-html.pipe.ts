@@ -154,17 +154,16 @@ export class IconHtmlPipe implements PipeTransform {
             <span class="icon2-creatives  ${customClasses ? customClasses : ''}"></span>
             `;
         break;
+
+      case 'triple-dot':
+        html = `
+            <div class="icon3-tripple-dots ${customClasses ? customClasses : ''}"></div> 
+              `;
+        break;        
         
       default:
         html = `
-            <span class="${value} ${customClasses ? customClasses : ''} d-flex">
-              <span class="path1"></span>
-              <span class="path2"></span>
-              <span class="path3"></span>
-              <span class="path4"></span>
-              <span class="path5"></span>
-              <span class="path6"></span>
-            </span>
+            <div class="${value ? value : ''} ${customClasses ? customClasses : ''}"></div>
             `
         break;
     }

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, OnInit, Output } from '@angular/core';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { NotificationService } from 'src/app/_services/notification.service';
 
 @Component({
@@ -23,13 +24,30 @@ export class NotificationSidePaneComponent implements OnInit {
     "slider_width" : "12px",
     "slider_height" : "12px"
   }
+  showPauseNotification = false;
+  styleCSS = {"top" : "25px","left" : "-175px", "subDropdownLeft" : "-140px"};
+  dropDownItems = {};
   currentTabMeta;
   constructor(private service: ApiService,
-    private notificationService: NotificationService) {
+    private notificationService: NotificationService,
+    private dataShare: DataShareService) {
+      this.dataShare.getPauseNotification().subscribe(res => {
+        if(res) {
+          this.setDropDownItems(this.currentTabMeta);
+        }
+      });
   }
 
   ngOnInit(): void {
     this.getTabsConfig();
+  }
+
+  setDropDownItems(meta) {
+    const dropdownData = async () => this.notificationService.setDropDownData(meta, 'dropDownItemSidePane', 'dropDownItemSidePaneForPauseNotification');
+    dropdownData().then(res => {
+      this.dropDownItems = res['dropDownData'];
+      this.styleCSS['subDropdownLeft'] = res['isPauseNotification'] ? '-200px' : '-140px';
+    });
   }
 
   getTabsConfig() {
@@ -42,6 +60,7 @@ export class NotificationSidePaneComponent implements OnInit {
         this.currentTab = data['currentTab'];
         this.clickThroughUrlConfigs = data['clickThroughUrlConfigs'];
         this.count = data['count'];
+        this.setDropDownItems(res[0].meta);
       }
     });
   }
@@ -49,6 +68,12 @@ export class NotificationSidePaneComponent implements OnInit {
   getCurrentTab($event) {
     if (!isNaN($event)) {
       this.currentTab = this.tabs[$event];
+    }
+  }
+
+  onDropdownSelect($event) {
+    if ($event) {
+      this.notificationService.actionOnDropdownSelect($event);
     }
   }
 

@@ -168,6 +168,7 @@ import { PatternDirective } from './custom-forms/ngx-otp-input/pattern.directive
 import { SpecificLoaderComponent } from './specific-loader/specific-loader.component';
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
+import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
 
 @NgModule({
   declarations: [
@@ -314,7 +315,8 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
     PatternDirective,
     SpecificLoaderComponent,
     RightClickDropdownComponent,
-    DatatableToggleComponent
+    DatatableToggleComponent,
+    CommonDropdownComponent
   ],
   imports: [
     CommonModule,
@@ -392,7 +394,8 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
     FormatNumberCommasPipe,
     SpecificLoaderComponent,
     RightClickDropdownComponent,
-    DatatableToggleComponent
+    DatatableToggleComponent,
+    CommonDropdownComponent
   ],
   providers: [
     FormatNumberPipe,

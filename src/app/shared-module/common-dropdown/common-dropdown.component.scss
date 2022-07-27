@@ -1,0 +1,43 @@
+@import 'voiro-color';
+
+::ng-deep bs-dropdown-container {
+    z-index: 1060 !important;
+    box-shadow:  0px 2px 4px rgba(40, 41, 61, 0.04), 0px 8px 16px rgba(96, 97, 112, 0.16);
+}
+
+.dropdown-item {
+    li{
+        list-style-type: none;
+    }
+    &:hover {
+        background-color: $primary-blue !important;
+        color: white !important;
+    }
+}
+li{
+    list-style-type: none;
+}
+
+.dropdown-menu-main {
+   top: ((var(--dropdown-top))) !important;
+   right: ((var(--dropdown-right))) !important;
+   bottom: ((var(--dropdown-bottom))) !important;
+   left: ((var(--dropdown-left))) !important;
+}
+
+.sub-dropdown-left {
+    left: -140px !important;
+    top: -24px !important;
+}
+
+.sub-dropdown-left-level {
+    left: ((var(--sub-dropdown-left))) !important;
+}
+
+.sub-dropdown-right {
+    min-width: 245px !important;
+}
+
+.dropdown-divider {
+    border-color: $hawkes-blue !important;
+}

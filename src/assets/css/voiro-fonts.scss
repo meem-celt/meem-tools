@@ -119,6 +119,10 @@
 .option-white-color, .ow-color {
     color: $option-white !important;
 }
+
+.wizard-summary-pane-bg-color, .wsp-color {
+    color: $wizard-summary-pane-bg-color !important;
+}
  
 // background-color
 .background-dark-gray, .bd-color {
@@ -207,6 +211,10 @@
 
 .background-option-white-color, .bow-color {
     background-color: $option-white !important;
+}
+
+.background-martinique-color, .bmc-color {
+    background-color: $martinique-color !important;
 }
 
 .background-transparent-color, .btr-color {

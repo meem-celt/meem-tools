@@ -24,6 +24,7 @@ export class DialogComponent implements OnInit {
   enableMessage:boolean = false;
   enableIcon:boolean = false;
   initialLoad = false;
+  column:boolean = false;
 
   // Mixpanel
   activityStartTime = 0;
@@ -116,6 +117,7 @@ export class DialogComponent implements OnInit {
       if (this.formConfig.hasOwnProperty('meta') && this.formConfig['meta'] && this.formConfig['meta'].hasOwnProperty('dialog')) {
         this.enableIcon = this.formConfig['meta']['dialog'].hasOwnProperty('icon')?this.formConfig['meta']['dialog']['icon']:false;
         this.enableMessage = this.formConfig['meta']['dialog'].hasOwnProperty('message')?this.formConfig['meta']['dialog']['message']:false;
+        this.column = this.formConfig['meta']['dialog'].hasOwnProperty('column')?this.formConfig['meta']['dialog']['column']:false;
       }
     }
   }
