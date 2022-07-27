@@ -41,7 +41,6 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
         mixPanelExpanded: false
     };
     routeSubscription: Subscription;
-    dataSubscription: Subscription;
     reloadSubscription: Subscription;
     
     // Mixpanel
@@ -82,7 +81,6 @@ export class CampaignDetailComponent implements OnInit, OnDestroy {
 
     ngOnDestroy() {
         this.routeSubscription.unsubscribe();
-        this.dataSubscription.unsubscribe();
         this.reloadSubscription.unsubscribe();
     }
 }
