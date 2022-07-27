@@ -5,19 +5,22 @@ import { NotificationCenterComponent } from './notification-center/notification-
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { CommonSidePaneModule } from '../common-side-pane/common-side-pane.module';
+import { NotificationDetailsComponent } from './notification-details/notification-details.component';
 
 
 
 @NgModule({
-  declarations: [NotificationCenterComponent],
+  declarations: [NotificationCenterComponent, NotificationDetailsComponent],
   imports: [
     CommonModule,
     NotificationRoutingModule,
     SharedModuleModule,
     FormsModule,
     ReactiveFormsModule,
-    SharedModuleModule,
-    CommonSidePaneModule
+    SharedModuleModule
+  ],
+  exports: [
+    NotificationDetailsComponent
   ]
 })
 export class NotificationModule { }
