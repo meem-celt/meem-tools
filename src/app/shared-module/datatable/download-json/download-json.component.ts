@@ -225,7 +225,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   // Function for Mixpanel Tracking
-  mixPanelDataTableDownloadEvent(downloadSuccess: boolean) {
-    this.mixpanelService.dataTableDownload(this.downloadForm.value.file_name, downloadSuccess);
+  mixPanelDataTableDownloadEvent(success: boolean) {
+    this.mixpanelService.dataTableActions('Download', success);
   }
 }

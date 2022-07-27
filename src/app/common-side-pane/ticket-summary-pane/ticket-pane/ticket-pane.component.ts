@@ -1,28 +1,28 @@
-import { Component, Input } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
+import { Component, Input, OnInit } from '@angular/core';
 import { Utility } from 'src/app/_helper/utils';
-import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-ticket-pane',
   templateUrl: './ticket-pane.component.html',
   styleUrls: ['./ticket-pane.component.scss']
 })
-export class TicketPaneComponent{
-
-  @Input() ticketName;
+export class TicketPaneComponent implements OnInit {
   @Input() ticketId;
   @Input() status;
-  
-  count = 0;
-  metaCountDisplay = 6;
-  subTab = 0;
+  subTab: number;
+  tabs = [];
 
-  constructor(private service: ApiService, private dataShare:DataShareService, private router: Router) { }
+  constructor(private utilsService: UtilsService) { }
 
-  getTitleCase(string) {
-    return Utility.getTitleCase(string);
+  ngOnInit(): void {
+    if (this.utilsService.isPageComponentActions('ticketsTimeline')) {
+      this.tabs.push('Timeline');
+      this.subTab = 0;
+    }
   }
 
+  getTitleCase(string: string) {
+    return Utility.getTitleCase(string);
+  }
 }

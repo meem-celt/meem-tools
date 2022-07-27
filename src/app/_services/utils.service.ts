@@ -88,6 +88,11 @@ export class UtilsService {
   }
 
   setToast(msg: any, msgType: string, extraOptions?: any, closeButtonText = 'Close') {
+    if(extraOptions?.checkForNonFieldErrors){
+      if (msg?.error) {
+        msg = Object.keys(msg.error)[0] + ' ' + Object.values(msg.error)[0];
+      }
+    }
     this.dataShare.setSnackbar({action : 'add', data: {
       msg: msg,
       action: [
@@ -390,6 +395,15 @@ export class UtilsService {
     return isConfigDisabled;
   }
 
+  setDateTime(date, time) {
+    let newDate = new Date(date);
+    let hours = time.split(':')[0];
+    let mins = time.split(':')[1];
+    newDate.setHours(hours);
+    newDate.setMinutes(mins);
+    return newDate;
+  }
+
   getMetaDataConfigsFormat(configs:any,data:any): [any[], number] {
     let metaData = [],count=0;
     if (configs && data) {
@@ -405,7 +419,19 @@ export class UtilsService {
           configs.dataDict[key]['dependantKey']['value'] = this.getValueFromInfiniteDepth(configs.dataDict[key]['dependantKey']['key'], data);
         }
 
-        if (Array.isArray(configs.dataDict[key].key)) {
+        if (configs.dataDict[key].hasOwnProperty('range_keys')) {
+          metaValue = [];
+          let range_keys = Object.assign({}, configs.dataDict[key].range_keys);
+          if (range_keys.hasOwnProperty('start_date') && range_keys.hasOwnProperty('end_date') &&
+            range_keys.hasOwnProperty('start_time') && range_keys.hasOwnProperty('end_time') && Object.keys(data).length > 0) {
+            let startDate = this.getValueFromInfiniteDepth(range_keys['start_date'], data);
+            let startTime = this.getValueFromInfiniteDepth(range_keys['start_time'], data);
+            let endDate = this.getValueFromInfiniteDepth(range_keys['end_date'], data);
+            let endTime = this.getValueFromInfiniteDepth(range_keys['end_time'], data);
+            metaValue.push(this.setDateTime(startDate, startTime));
+            metaValue.push(this.setDateTime(endDate, endTime));
+          }
+        } else if (Array.isArray(configs.dataDict[key].key)) {
           metaValue = [];
           configs.dataDict[key].key.forEach((key: string) => {
             let value = this.getValueFromInfiniteDepth(key, data);
@@ -425,7 +451,7 @@ export class UtilsService {
         if (config?.iconsReform) {
           config['icons'] = [this.getDetailPageUrl(this.getValueFromInfiniteDepth(config.iconsReform, data), '', false)];
         }
-        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], config: config });
+        metaData.push({ name: key, value: metaValue, pos: configs.dataDict[key]['pos'], pipe: configs.dataDict[key]['pipe'], tooltipPos: configs.dataDict[key].hasOwnProperty('tooltipPos') ? configs.dataDict[key]['tooltipPos'] : 'left', config: config });
         count++;
       });
     }

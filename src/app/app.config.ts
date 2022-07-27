@@ -54,6 +54,7 @@ export class AppConfig {
 
     public readonly dealType = this.gethost() + 'core/dealType/';
     public readonly salesPersonMetric = this.gethost() + 'core/salesPersonMetrics/metrics/';
+    public readonly base_api = this.gethost() + 'core/base/';
     public readonly salesMonthlyMetrics = this.gethost() + 'core/salesMonthlyMetrics/';
     public readonly targeting = this.gethost() + 'targeting/targetingViewsetDFP/';
     public readonly fillRateMetric = this.gethost() + 'core/salesPersonMetrics/';

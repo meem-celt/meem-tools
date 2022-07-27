@@ -21,17 +21,13 @@
     </div>
 </div>
 
-<div class="pane-tabs mt-3 mx-4">
-    <div class="mt-4 t-14 pb-2 d-flex justify-content-start">
-        <span class="cursor ts6" [ngClass]="tab === 1 ? 'active': 'cove-gray-color'" (click)="tab = 1">Revenue Recon</span>
-        <span class="pl-5 cursor ts6" [ngClass]="tab === 2 ? 'active': 'cove-gray-color'" (click)="tab = 2">Recon History</span>
-    </div>
-</div>
+<app-pane-tabs [tabs]="['Revenue Recon', 'Recon History']" (changeTab)="tab = $event + 1"></app-pane-tabs>
 
-<div *ngIf="tab === 1" [ngClass]="{'recon-pane' : contextName === 'Lead' || contextName === 'Campaign', 'goal-pane1' : contextName === 'Goal' && !goalName, 'goal-pane2' : contextName === 'Goal' && goalName}">
+<div *ngIf="tab === 1" [ngClass]="contextName === 'Goal' ? 'overflow-y-scroll' : 'overflow-y-hidden'"
+    [style]="'height: calc(100vh - ' + (contextName === 'Goal' ? (goalName ? 250 : 190) : 110) + 'px);'">
     <app-revenue-recon [pageId]="id" [leadName]="leadNameClick ? leadNameClick : data.name" [contextName]="contextName" (cancelTrigger)="close()"></app-revenue-recon>
 </div>
 
-<div *ngIf="tab === 2" style="height: calc(100vh - 200px);overflow-y: scroll;">
+<div *ngIf="tab === 2" class="overflow-y-scroll" style="height: calc(100vh - 200px);">
     <app-recon-history [pageId]="id" [contextName]="contextName" [leadName]="data.name"></app-recon-history>
 </div>

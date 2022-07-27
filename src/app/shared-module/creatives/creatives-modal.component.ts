@@ -42,6 +42,7 @@ export class CreativesModalComponent {
   brand: string;
   dfpCompany = '';
   submit = 0;
+  submitWithoutErrorField = 0;
   functionName: string;
   functionParam: any;
   config: any;
@@ -118,6 +119,9 @@ export class CreativesModalComponent {
                         });
                       } else {
                         this.ngOnDestroy();
+                        if (!this.isDatatable) {
+                          this.dataShare.setLoaderState({ loading: false });
+                        }
                         this.utilService.setToast('Advertiser not mapped to DFP', 'error');
                       }
                     });
@@ -254,7 +258,25 @@ export class CreativesModalComponent {
     });
   }
 
+  isInvalidForm(): string|Boolean {
+    if (this.files?.length && this.files.filter(el => !el['isImport'] || el['isSelected'])?.length && !this.disabled) {
+      let submitFiles = this.files.filter(el => !el['isImport'] || el['isSelected']).map(el => !el['isValid'].includes(false));
+      if(submitFiles.includes(false)) {
+        return "Form is not valid."
+      } else {
+        return false;
+      }
+    } else {
+      return "No creatives selected or added.";
+    }
+  }
+
   handleFormSubmit() {
+    if(this.isInvalidForm()) {
+      this.utilService.setToast(this.isInvalidForm(), "error");
+      return
+    }
+
     this.disabled = true;
     if (!this.isDatatable) {
       this.dataShare.setLoaderState({ loading: true });
@@ -451,7 +473,11 @@ export class CreativesModalComponent {
       this.functionParam = functionParam;
     }
     if (this.files.length && this.files.filter(el => ((this.selectedTab == 'Creatives repository' || this.id) ? el['isImport'] : !el['isImport'])).length) {
-      this.submit++;
+      if(functionName == "handleFormSubmit") {
+        this.submit++;
+      } else {
+        this.submitWithoutErrorField++;
+      }
     } else {
       if (this.functionName) {
         if (this.functionParam !== undefined) {

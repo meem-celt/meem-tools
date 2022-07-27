@@ -28,12 +28,8 @@
     <app-targeting-summary *ngIf="isTargeting && !expandTableView" class="col-3 px-0 rounded scrollClass overflow-hidden"
       style="margin-top: 52px;" [header]="'Line Item Targeting Summary'" [summaryData]="lineItemDetails" [preset]="preset" 
       setRelativeHeight></app-targeting-summary>
-    <div *ngIf="!isTargeting" class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px">
+    <div *ngIf="isTargeting === false" class="text-center t-16 text-uppercase blue-haze-color w-100" style="margin-top: 200px">
       This line item type does not contain targeting
     </div>      
   </div>
-</div> 
-
-<div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-  <app-side-pane [formName]="'editLinearLineItem'" [id]="id" *ngIf="editButtonToggle" (closed)="reloadPage($event)" appPaneClose></app-side-pane>
 </div>

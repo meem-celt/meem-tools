@@ -3,7 +3,7 @@
         <input [id]="fields.key" [formControlName]="fields.key" [type]="'number'"
             class="form-control input-field discount-field text-left fixed-value"
             (input)="handlePercentageChange($event)" autocomplete="off"
-            [ngClass]="{ 'error' : form.get(fields.key)?.errors?.customError }" />
+            [ngClass]="{ 'error' : form.get(fields.key).touched && form.get(fields.key)?.errors }" />
         <div class="input-group-append h-40 fixed-value">
             %
         </div>

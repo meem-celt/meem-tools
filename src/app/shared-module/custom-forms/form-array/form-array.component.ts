@@ -13,6 +13,7 @@ export class FormArrayComponent implements AfterViewInit {
   @Input() arrayGroup: FormGroup;
   @Input() formArrayName: string;
   @Input() formFields: any;
+  @Input() mini: boolean;
   array: FormArray;
   formArray: FormArray;
   section = 1;

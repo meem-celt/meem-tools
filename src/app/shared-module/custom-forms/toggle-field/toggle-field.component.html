@@ -4,7 +4,7 @@
             <app-input-label [fields]="fields" [form]="form"></app-input-label>
         </div>
         <label #toggle class="switch">
-            <input type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" (change)="active=!active;change($event);" [ngClass]="{'error':form.get(fields.key)?.errors?.customError }">
+            <input type="checkbox" [attr.disabled]="isDisabled ? true : null" [checked]="active" (change)="active=!active;change($event);" [ngClass]="{'error':form.get(fields.key)?.errors }">
             <div class="slider round t-12">
             <span *ngIf="!fields?.metaData?.isLabelHidden">
                 <span class="on text-nowrap">{{ activeName }}</span><span class="off text-nowrap">{{ inActiveName }}</span>

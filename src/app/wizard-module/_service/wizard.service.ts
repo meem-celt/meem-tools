@@ -33,6 +33,9 @@ export class WizardService {
         this.duplicateData = duplicateData;
         this.wizardData = wizardData;
         this.createAnotherFunction = createAnotherFunction;
+        this.responseFromApi = null;
+        this.navigationId = null;
+        
         if (wizardData?.url) {
           this.dataShare.setLoaderState({ loading: true });
           let submitFormData: any;
@@ -190,6 +193,8 @@ export class WizardService {
                         }
                     }, (error) => {
                         isError = true;
+                        this.utilService.setToast(error,'error',{checkForNonFieldErrors:true});
+                        this.dataShare.setLoaderState({ loading: false });
                         if (this.apiCount == 1) {
                             this.mixpanelWidgetEvent(false, error.toString(), '', (duplicateData ? 'Duplicate' : (id ? 'Update' : 'Create')));
                         }

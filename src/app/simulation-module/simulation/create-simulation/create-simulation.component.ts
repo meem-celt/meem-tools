@@ -36,7 +36,7 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
   isTargetingHidden = false;
   isDisableClickOnTargeting = false;
   isOverallTargetingValid = false;
-  paneData: any;
+
   constructor(private dataShare: DataShareService,
     private breadcrumbService: BreadcrumbService,
     private router: Router,
@@ -128,9 +128,6 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
 
   isTargetingDataSubmit(event) {
     this.isTargetingSubmit = event;
-    setTimeout(res => {
-      this.isTargetingSubmit = false;
-    }, 500);
   }
 
   getUpdatedTargetingData($event) {
@@ -162,8 +159,10 @@ export class CreateSimulationComponent implements OnInit, AfterViewInit, OnDestr
     } else {
       this.buttonConfig = {};
       if (this.id && this.dimension && this.dimension['name']) {
-        this.buttonConfig['formName'] = 'editSimulation_' + this.dimension['name'];
-        this.page = this.dimension['name'] + 'SimulationDatatable';
+        let ad_server = this.simulationDetailsData?.['ad_server'] ? this.simulationDetailsData?.['ad_server'] : '';
+        ad_server = ad_server === 'GAM' ? 'DFP' : ad_server;
+        this.buttonConfig['formName'] = 'editSimulation_' + this.dimension['name'] + (ad_server ? '_' + ad_server : '');
+        this.page = this.dimension['name'] + 'SimulationDatatable' + (ad_server ? '_' + ad_server : '');
       } else {
         this.buttonConfig['formName'] = 'createInventorySimulation';
         this.page = DatatableConfig.CREATE_INVENTORY_SIMULATION_DATATABLE;

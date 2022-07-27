@@ -6,9 +6,6 @@ import { DialogModel } from "../_models/dialog.modal";
 @Injectable()
 export class DataShareService {
     private toggleCommonSidePane = new BehaviorSubject<{}>(null);
-    private toggleAdd = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditPane = new BehaviorSubject<{}>({ 'isOpened': false, 'activeURL': '' });
-    private toggleEditFromDTPane = new BehaviorSubject<{}>(null);
     private toggleUploadModal = new BehaviorSubject<{}>({ 'isOpened': false, 'formGroupName': null });
     private toggleFilePreviewModal = new BehaviorSubject<boolean>(false);
     private toggleIsPaneClosedable = new BehaviorSubject<boolean>(true);
@@ -57,9 +54,9 @@ export class DataShareService {
     private commonMetaReload = new Subject<boolean>();
     private rightClickDropdown = new Subject<boolean>();
     private historyPaneDetails = new BehaviorSubject<{}>({});
+    private permission = new BehaviorSubject<string>('');
     private multiInputAttributes = new BehaviorSubject<{}>({});
     private rightClickEntityDetails = new BehaviorSubject<{}>({});
-    private permission = new BehaviorSubject<string>('');
     private isPauseNotification =  new BehaviorSubject<boolean>(false);
 
     getFilePreviewModalState() {
@@ -140,24 +137,6 @@ export class DataShareService {
     getUploadDocsAfterCreate() {
         return this.uploadDocsAfterCreate.asObservable();
     }
-    toggleAddState(state) {
-        this.toggleAdd.next(state);
-    }
-    getToggleAddState() {
-        return this.toggleAdd.asObservable();
-    }
-    toggleEditPaneState(state) {
-        this.toggleEditPane.next(state);
-    }
-    getToggleEditPaneState() {
-        return this.toggleEditPane.asObservable();
-    }
-    toggleEditPaneFromDTState(state) {
-        this.toggleEditFromDTPane.next(state);
-    }
-    getToggleEditPaneFomDTState() {
-        return this.toggleEditFromDTPane.asObservable();
-    }
 
     toggleIsDirectiveClose(state) {
         this.toggleIsPaneClosedable.next(state);
@@ -209,6 +188,7 @@ export class DataShareService {
 
     toggleReloadDatatable(state) {
         this.reloadDatatable.next(state);
+        setTimeout(() => { this.reloadDatatable.next(false); }, 3000);
     }
 
     getToggleReloadDatatable() {
@@ -508,6 +488,21 @@ export class DataShareService {
     getReloadCreativePage() {
         return this.reloadCreativePage.asObservable();
     }
+    getCommonMetaReload() {
+        return this.commonMetaReload.asObservable();
+    }
+
+    setCommonMetaReload(state) {
+        this.commonMetaReload.next(state);
+    }
+    
+    setRightClickDropdown(state) {
+        this.rightClickDropdown.next(state);
+    }
+
+    getRightClickDropdown() {
+        return this.rightClickDropdown.asObservable();
+    }
 
     setHistoryPaneDetails(state) {
         this.historyPaneDetails.next(state);
@@ -531,22 +526,6 @@ export class DataShareService {
 
     getReadOnlyMultiInput() {
         return this.multiInputAttributes.asObservable();
-    }
-    
-    getCommonMetaReload() {
-        return this.commonMetaReload.asObservable();
-    }
-
-    setCommonMetaReload(state) {
-        this.commonMetaReload.next(state);
-    }
-    
-    setRightClickDropdown(state) {
-        this.rightClickDropdown.next(state);
-    }
-
-    getRightClickDropdown() {
-        return this.rightClickDropdown.asObservable();
     }
     
     setRightClickEntityDetails(state) {

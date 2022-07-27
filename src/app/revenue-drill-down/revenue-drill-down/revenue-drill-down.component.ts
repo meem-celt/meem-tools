@@ -1,9 +1,9 @@
 import { Component, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { DatatableConfig } from 'src/app/_config/datatable.config';
 import { ApiService } from 'src/app/_services/api.service';
 import { FormatCurrencyPipe } from 'src/app/_pipes/FormatCurreny/format-currency.pipe';
 import { DataShareService } from 'src/app/_services/dataShare.service';
-import { Router } from '@angular/router';
 import { PrefrencesService } from 'src/app/_services/preferences.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
@@ -20,20 +20,11 @@ export class RevenueDrillDownComponent implements OnInit {
   page = DatatableConfig.REVENUE_DRILLDOWN;
   summaryData;
   revenueReconciledHeader = {};
-  revenueReconciledData;
   pipelineData;
   datatableFilterParams = {};
-  revenueReconcilationToggle: boolean;
-  revenueReconcilationEditToggle: boolean;
-  editButtonToggle: boolean;
-  leadDetailInfo: any;
-  leadInfoAtGoalLevel: any;
-  contextualPageName: string;
-  reconEditTab;
-  reconTab;
   expandTableView = false;
   title = 'Revenue Drill-down';
-  paneData: any;
+
   /* Inputs for loop value on tabs */
   selectedPartners;
   useCurrencyFormat: boolean = true;

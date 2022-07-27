@@ -37,10 +37,8 @@ export class TicketTimelineComponent {
       this.getTicketTimeline();
     }
     if(changes && changes.reloadTimelineSummary && changes.reloadTimelineSummary.currentValue !== undefined) {
-      if(changes.reloadTimelineSummary.currentValue) {
         this.loaded = false;
         this.getTicketTimeline();
-      }
     }
   }
 

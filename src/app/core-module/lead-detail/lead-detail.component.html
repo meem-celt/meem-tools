@@ -34,7 +34,7 @@
       </app-meta-data-grid>
       <delivery-status *ngIf="!expandMetaData" [id]="id" [param]="'lineItem__lead'"
         (expandEvent)="onExpandDeliveryStatus($event)"
-        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-2 col'"></delivery-status>
+        [ngClass]="expandDeliveryStatus? 'col-12 px-0' : 'w-46 ml-3 col'"></delivery-status>
     </div>
   </div>
 
@@ -48,10 +48,5 @@
       <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" [param]="'leadID'">
       </app-campaign-summary-pane>
     </div>
-  </div>
-
-  <div class="side-pane" [ngClass]="editButtonToggle ? 'side-pane-open' : 'side-pane-close'">
-    <app-side-pane [formName]="'editLead'" [id]="id" [isConfigDisabled]="isConfigDisabled" [errorMessage]="errorMessage" *ngIf="editButtonToggle" (closed)="reloadPage($event)"
-      appPaneClose></app-side-pane>
   </div>
 </div>

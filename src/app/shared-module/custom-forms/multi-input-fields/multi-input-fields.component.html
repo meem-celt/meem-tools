@@ -11,7 +11,9 @@
             </div>
         </div>
     </div>
-    <button type="button" (click)="addItem()" class="btn btn-link p-0 shadow-none" [ngClass]="meta?.isAddButtonHidden ? 'd-none': 'd-block'">
+    <button>
+    <button *ngIf="!disabled" [disabled]="permission=='view'" type="button" (click)="addItem()"
+        class="btn btn-link p-0 shadow-none" [ngClass]="meta?.isAddButtonHidden ? 'd-none': 'd-block'">
         <span class="pb-color t-12"> + {{ buttonText }} </span>
     </button>
 </div>
