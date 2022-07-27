@@ -11,7 +11,7 @@
             </div>
         </div>
     </div>
-    <button type="button" (click)="addItem()" class="btn btn-link p-0 shadow-none" [style.display]="meta?.isAddButtonHidden ? 'none' : 'block'">
+    <button type="button" (click)="addItem()" class="btn btn-link p-0 shadow-none" [ngClass]="meta?.isAddButtonHidden ? 'd-none': 'd-block'">
         <span class="pb-color t-12"> + {{ buttonText }} </span>
     </button>
 </div>

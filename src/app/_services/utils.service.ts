@@ -691,13 +691,12 @@ export class UtilsService {
 
   setDropdownDataByTime(start, isToday?:Boolean) {
     let dropdownValues = [];
-    const end = new Date();
+    let i = 0;
+    const end = new Date().setHours(24, 0, 0); //12 AM;
     let currentHour = Number(start.toLocaleString('en-US', { hour: 'numeric', hour12: false }));
     let currentMinute = Number(start.toLocaleString('en-US', { minute: 'numeric', hour12: false }));;
     currentHour = currentMinute >= 30 ? currentHour + 1 : currentHour;
     isToday ? start.setHours(currentHour, currentMinute >= 30 ? 0 : 30, 0) : start.setHours(0, 0, 0); 
-    end.setHours(24, 0, 0); //12 AM
-    let i = 0;
     while (start <= end) {
       const time = {};
       time['id'] = i++;
