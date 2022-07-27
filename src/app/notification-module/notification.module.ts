@@ -13,7 +13,6 @@ import { NotificationDetailsComponent } from './notification-details/notificatio
   imports: [
     CommonModule,
     NotificationRoutingModule,
-    SharedModuleModule,
     FormsModule,
     ReactiveFormsModule,
     SharedModuleModule
