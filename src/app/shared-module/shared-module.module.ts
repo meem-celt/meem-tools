@@ -312,9 +312,9 @@ import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/data
     BulkEditModalComponent,
     NgxOtpInputComponent,
     PatternDirective,
-    DatatableToggleComponent,
     SpecificLoaderComponent,
-    RightClickDropdownComponent
+    RightClickDropdownComponent,
+    DatatableToggleComponent
   ],
   imports: [
     CommonModule,

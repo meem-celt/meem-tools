@@ -104,6 +104,7 @@ declare var firebaseConfig:any;
     NotificationShare,
     PageComponentActionsService,
     NgxOtpInputService,
+    NotificationService,
     StartupService,
     {
         // Provider for APP_INITIALIZER
@@ -111,8 +112,7 @@ declare var firebaseConfig:any;
         useFactory: startupServiceFactory,
         deps: [StartupService],
         multi: true
-    },
-    NotificationService
+    }
   ],
   bootstrap: [
     AppComponent

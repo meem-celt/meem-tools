@@ -23,3 +23,11 @@
     top: 14px;
     right: 7px;
 }
+
+.notifications {
+    border-left: 1.5px solid $martinique-color;
+    .badge-round {
+        top: 12px !important;
+        right: 0px;
+    }
+}

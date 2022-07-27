@@ -17,8 +17,8 @@ export class TopHeaderComponent implements OnInit {
   dateString = format(new Date(), "dd MMM '\''") + format(new Date(), "yy");
   reportRead = true;
   titleSubscription: any;
-  notificationRead = true;
   permission: string;
+  notificationRead = true;
   isPauseNotification = false;
 
   constructor(private dataShare: DataShareService,

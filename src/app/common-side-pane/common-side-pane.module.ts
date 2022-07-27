@@ -54,11 +54,11 @@ import { TicketSummaryPaneComponent } from './ticket-summary-pane/ticket-summary
 import { ActionItemPaneComponent } from './action-item-pane/action-item-pane.component';
 import { ActionItemsComponent } from './form-pane/action-items/action-items.component';
 import { NewsFeedPaneComponent } from './news-feed-pane/news-feed-pane.component';
-import { NotificationDetailsComponent } from './notification-side-pane/notification-details/notification-details.component';
 
 import { ApiService } from '../_services/api.service';
 import { FilterPipe } from '../_pipes/filter/filter.pipe';
 import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
+import { NotificationDetailsComponent } from './notification-side-pane/notification-details/notification-details.component';
 
 @NgModule({
   declarations: [
@@ -79,7 +79,6 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     DetailViewComponent, 
     CommentsComponent,
     CreativeRepositoryPaneComponent,
-    NotificationSidePaneComponent,
     PermissionsComponent,
     ReattributionComponent,
     FormPaneComponent,
@@ -100,6 +99,7 @@ import { IconHtmlPipe } from '../shared-module/_pipes/icon-html/icon-html.pipe';
     ReportFormComponent,
     ActionItemPaneComponent,
     NewsFeedPaneComponent,
+    NotificationSidePaneComponent,
     NotificationDetailsComponent
   ],
   imports: [
