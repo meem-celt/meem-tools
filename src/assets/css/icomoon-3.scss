@@ -1,9 +1,9 @@
 @font-face {
   font-family: 'icomoon';
   src:
-    url('../../assets/fonts/icomoon-3/icomoon.ttf?k4f5nl') format('truetype'),
-    url('../../assets/fonts/icomoon-3/icomoon.woff?k4f5nl') format('woff'),
-    url('../../assets/fonts/icomoon-3/icomoon.svg?k4f5nl#icomoon') format('svg');
+    url('../../assets/fonts/icomoon-3/icomoon.ttf?agbeb4') format('truetype'),
+    url('../../assets/fonts/icomoon-3/icomoon.woff?agbeb4') format('woff'),
+    url('../../assets/fonts/icomoon-3/icomoon.svg?agbeb4#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -24,15 +24,13 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-.icon3-tripple-dots:before {
-  content: "\e900";
-  color: #6c7499;
+.icon3-edit:before {
+  content: "\e738";
 }
-.icon3-snooze:before {
-  content: "\e901";
-  color: #6c7499;
+.icon3-info-2:before {
+  content: "\e737";
 }
-.icon3-News-Feed:before {
+.icon3-news-feed:before {
   content: "\e736";
   color: #8990ad;
 }
@@ -230,4 +228,12 @@
 .icon3-alert:before {
   content: "\e688";
   color: #f66;
+}
+.icon3-tripple-dots:before {
+  content: "\e900";
+  color: #6c7499;
+}
+.icon3-snooze:before {
+  content: "\e901";
+  color: #6c7499;
 }
