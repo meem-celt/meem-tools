@@ -10,6 +10,7 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ErrorHandlingService } from 'src/app/_services/error-handling.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
 import { FormUtilService } from 'src/app/_services/form-util.service';
+import { MessagingService } from 'src/app/_services/messaging.service';
 
 @Component({
   selector: 'app-header',
@@ -39,7 +40,8 @@ export class HeaderComponent implements OnInit {
     private modalService: BsModalService,
     private errorsHandling : ErrorHandlingService,
     private pageConfig: PageComponentActionsService,
-    private formUtilService: FormUtilService) {
+    private formUtilService: FormUtilService,
+    private messagingService: MessagingService) {
       this.dataShare.getNewOrgLogo().subscribe(result => {
         if (result) {
           this.getUserDetails();
@@ -129,6 +131,7 @@ export class HeaderComponent implements OnInit {
 
   logout() {
     this.checkForErrors();
+    this.messagingService.deregisterDeviceWithPhoenix();
     this.authService.logout();
     this.router.navigateByUrl('/');
   }
