@@ -19,7 +19,7 @@ export class PaneTabsComponent implements OnChanges {
   @Input() activeTabIndex = 0;
 
   @ViewChild('paneTab', { read: ElementRef }) public paneTab: ElementRef<any>;
-  leftScrollEnds = false;
+  leftScrollEnds = true;
   rightScrollEnds = false;
 
   constructor() { }
@@ -35,20 +35,18 @@ export class PaneTabsComponent implements OnChanges {
   }
 
   scrollRight() {
-    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft + 150), behavior: 'smooth' });
-    if (this.paneTab.nativeElement.offsetWidth + this.paneTab.nativeElement.scrollLeft >= this.paneTab.nativeElement.scrollWidth) {
+    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft + 100), behavior: 'smooth' });
+    this.leftScrollEnds = false;
+    if (this.paneTab.nativeElement.offsetWidth + (this.paneTab.nativeElement.scrollLeft + 100) >= this.paneTab.nativeElement.scrollWidth) {
       this.rightScrollEnds = true;
-    } else {
-      this.leftScrollEnds = false;
     }
   }
 
   scrollLeft() {
-    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft - 150), behavior: 'smooth' });
-    if (this.paneTab.nativeElement.scrollLeft === 0) {
+    this.paneTab.nativeElement.scrollTo({ left: (this.paneTab.nativeElement.scrollLeft - 100), behavior: 'smooth' });
+    this.rightScrollEnds = false;
+    if ((this.paneTab.nativeElement.scrollLeft -100) <= 0) {
       this.leftScrollEnds = true;
-    } else {
-      this.rightScrollEnds = false;
     }
   }
 
