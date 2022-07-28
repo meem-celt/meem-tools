@@ -5,6 +5,7 @@
             <app-tabs 
                 (outputData)="activeGoalData=$event;"
                 (changeActiveTab)="activeDTTabData=$event;loadData();"
+                (tabs)="isNewGoalsExists($event)"
                 [pageName]="pageName + '_' + bulkOperationType"
                 [externalData]="data"
                 [minHeight]="height"

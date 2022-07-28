@@ -28,6 +28,7 @@ export class TabsComponent implements OnInit, OnChanges {
   @Output() searchText = new EventEmitter<any>();
   @Output() filterParams = new EventEmitter<any>();
   @Output() dropDownActionEmitter = new EventEmitter<{}>();
+  @Output() tabs = new EventEmitter<{}>();
   @Input() id;
   @Input() public pageName;
   @Input() public displayData: any;
@@ -362,6 +363,7 @@ export class TabsComponent implements OnInit, OnChanges {
   getData(page_name) {
     if (page_name) {
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        this.tabs.emit(result);
         if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
           this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
         }

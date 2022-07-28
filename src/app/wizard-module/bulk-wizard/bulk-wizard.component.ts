@@ -51,13 +51,16 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   isCentPercentComplete = false;
   activityStartTime: number;
   mixpanelTitle: string;
-
+  bulkSuccess: boolean = false;
   constructor(private modalService: BsModalService,
     private router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
     private mixpanelService: MixpanelService,
     private utilService: UtilsService) {
+    this.dataShare.getBulkUploadCompltedStatus().subscribe(result => {
+      this.bulkSuccess = result ? true : false;
+    });
   }
 
   ngOnInit(): void {
@@ -142,8 +145,8 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
   }
 
   handleTabChanged(jump) {
+    let wizard = JSON.parse(sessionStorage.getItem('wizard'));
     if (this.jump == 1) {
-      let wizard = JSON.parse(sessionStorage.getItem('wizard'));
       let process = false;
       if (wizard?.lineItems && wizard.lineItems.length > 0) {
         wizard.lineItems.forEach(lineItem => {
@@ -158,16 +161,31 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         this.utilService.setToast(`No ${this.wizardTitle} added`, 'error');
       }
     } else {
+      if (jump == -1 && wizard?.lineItems && wizard.lineItems.length > 0) {
+        wizard.lineItems.forEach(lineItem => {
+          if (lineItem?.goals && lineItem.goals.length > 0) {
+            lineItem?.goals.forEach(goal => {
+              delete goal?.bulkcreationstatus;
+              delete goal?.targetingJSON?.errors;
+            });
+          }
+        })
+        sessionStorage.setItem('wizard', JSON.stringify(wizard));
+      }
       this.switchTab(jump);
     }
   }
 
   switchTab(jump) {
     this.changeTabFlag = jump;
-    this.isProcessing = true;  
     this.submit += 1;
     this.jump += jump;
-    
+    if (this.jump == this.wizardTabs.length - 1) {
+      this.isProcessing = false;
+      this.isCentPercentComplete = false;
+    } else {
+      this.isProcessing = true;
+    }
     setTimeout(() => {
       this.changeTabFlag = 0;
     }, 1500);
@@ -244,7 +262,7 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
         const mataDataAPI = checkForLeadType['value'][leadType];
         this.activeWizardTab.meta = mataDataAPI ? this.activeWizardTab['meta'][mataDataAPI] : this.activeWizardTab['meta'][checkForLeadType['value']['default']];
       }
-      let bulkService = new BulkService(this.service, this.dataShare, this.utilService, this.mixpanelService);
+      let bulkService = new BulkService(this.service, this.dataShare, this.mixpanelService);
       bulkService.mixpanelTitle = this.mixpanelTitle;
       bulkService.activityStartTime = this.activityStartTime;
       bulkService.processData(this.activeWizardTab.meta, data, rawData);

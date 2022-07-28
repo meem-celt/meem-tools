@@ -45,10 +45,9 @@ export class GoalListingComponent implements OnChanges {
   ngOnChanges(changes: SimpleChanges) {
     if (changes.data && changes.data.currentValue && JSON.stringify(changes.data.previousValue) !== JSON.stringify(changes.data.currentValue)) {
       this.data = changes.data.currentValue;
-      Object.keys(this.goalSelected).forEach(key => {
-        this.goalSelected[key] = undefined;
-      });
+      this.goalSelected = {};
       this.existing = this.data[this.bulkNode].filter(el => el.hasOwnProperty('id')).length > 0;
+      this.setFirstExistingGoalPreselected();
     }
     if (changes.adServerFilters && changes.adServerFilters.currentValue) {
       this.getAdServerList(changes.adServerFilters.currentValue);
@@ -350,7 +349,7 @@ export class GoalListingComponent implements OnChanges {
     sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
     Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
     this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
-    this.dataShare.setLoaderState({ loading: true });
+    // this.dataShare.setLoaderState({ loading: true });
   }
 
   getDeleteData(processed, server) {
