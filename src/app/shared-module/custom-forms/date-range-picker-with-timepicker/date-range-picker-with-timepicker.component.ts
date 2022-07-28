@@ -101,8 +101,8 @@ export class DateRangePickerWithTimepickerComponent implements AfterViewInit {
     document.getElementsByClassName('modal-date-picker')[0].parentElement.style.zIndex = '1053';
   }
   
-  hideModel(){
-    this.modalRef.hide();
+  hideModel() {
+    this.modalRef ? this.modalRef.hide() : true;
   }
 
   getHeight() {
