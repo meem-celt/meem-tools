@@ -5,9 +5,9 @@
         </div>
         <div class="d-flex flex-row w-50 justify-content-end alig-items-center mt-1">
             <div class="sgt-color pt-1 sbh-12 fw-400 pt-0 mr-2 text-nowrap">Show all unread</div>
-            <datatable-toggle class="mr-4" [cellValue]="isShowUnread" (valueChanged)="isShowUnread=$event" [buttonCSS]="toggleButtonCSS"></datatable-toggle>
-            <app-common-dropdown [dropDownItems]="dropDownItems" [icon]="'triple-dot'" [iconClass]="'ic-10 d-color mr-3 mt-1'" [styleCSS]="styleCSS" [dropDownPlacement]="'left'" (dropdownSelect)="onDropdownSelect($event)"></app-common-dropdown>
-            <div class="cursor mt-0" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-14"></span>
+            <datatable-toggle class="mr-3" [cellValue]="isShowUnread" (valueChanged)="isShowUnread=$event" [buttonCSS]="toggleButtonCSS"></datatable-toggle>
+            <app-common-dropdown [dropDownItems]="dropDownItems" [icon]="'triple-dot'" [iconClass]="'ic-24 d-color mr-3'" [styleCSS]="styleCSS" [dropDownPlacement]="'left'" (dropdownSelect)="onDropdownSelect($event)"></app-common-dropdown>
+            <div class="cursor mt-1" (click)="closeNav()"><span class="icon2-cross fs-16 cove-gray-color ic-16"></span>
             </div>
         </div>
     </div>

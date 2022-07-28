@@ -70,6 +70,9 @@ export class NotificationService {
       eachDayData["startTime"] = this.setLocalStringTime(formData, 'startTime');
       eachDayData["endTime"] = this.setLocalStringTime(formData, 'endTime');
     } else {
+      if(formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') > this.setTimeStringToDateFormat(formData, 'endTime')) {
+        return;
+      }
       eachDayData["startTime"] = is_active && formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'startTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'startTime')).split('T')[1] : "",
       eachDayData["endTime"] = is_active && formData?.startTime && formData?.endTime && this.setTimeStringToDateFormat(formData, 'endTime') ? Utility.toISOLocal(this.setTimeStringToDateFormat(formData, 'endTime')).split('T')[1] : ""
     }

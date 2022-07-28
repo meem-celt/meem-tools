@@ -27,6 +27,12 @@ export class NotificationDetailsComponent implements OnInit, OnChanges {
   placeholder = '';
   tabUrl;
   isMarkASReadDisabled = true;
+  toggleButtonCSS = {
+    "switch_width" : "40px",
+    "switch_height" : "20px",
+    "slider_width" : "12px",
+    "slider_height" : "12px"
+  }
   constructor(private dataShare: DataShareService,
     private router: Router,
     private api: ApiService,

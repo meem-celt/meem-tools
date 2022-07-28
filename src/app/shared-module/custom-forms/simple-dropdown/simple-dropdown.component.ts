@@ -1,7 +1,7 @@
 import { Component, Input, AfterViewInit, ChangeDetectorRef } from '@angular/core';
 import { UntypedFormGroup } from '@angular/forms';
 import { UtilsService } from 'src/app/_services/utils.service';
-
+import { debounceTime } from 'rxjs/operators';
 @Component({
   selector: 'app-simple-dropdown',
   templateUrl: './simple-dropdown.component.html',
@@ -93,7 +93,9 @@ export class SimpleDropdownComponent implements AfterViewInit {
     // check if date selected is today and remove past time values from dropdown
     if (this.fields?.metaData?.['setCustomOptionsByDate']?.['lookUpKey']) {
       const lookUpKey = this.fields.metaData['setCustomOptionsByDate']['lookUpKey'];
-      this.form.controls[lookUpKey].valueChanges.subscribe(res => {
+      this.form.controls[lookUpKey].valueChanges
+      .pipe(debounceTime(500))
+      .subscribe(res => {
         let date = new Date();
         if (new Date(res).toString() !== 'Invalid Date') {
           if (new Date().getMonth() === new Date(res).getMonth() && new Date().getDate() === new Date(res).getDate()) {
