@@ -225,8 +225,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
    validateLineItemTargets(lineItems) {
     lineItems.map(lineItem => {
-      if (lineItem?.goals?.length > 0) {
-        lineItem.goals.map(async goal => {
+      if (lineItem?.goals?.length > 0 || lineItem?.proposal_line_item?.length > 0) {
+        let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
+        lineItem[key].map(async goal => {
           let promises = [];
           Object.keys(goal.targetingJSON).map(key => {
             promises.push(this.api.getFormGroupConfiguration(key).toPromise());
@@ -303,7 +304,8 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   updateWizardStatus(data) {
     data.forEach(lineItem => {
-      lineItem.goals.forEach(goal => {
+      let key = lineItem?.goals ? 'goals': 'proposal_line_item';
+      lineItem?.[key].forEach(goal => {
         if (this.targetingFormValid.includes(goal.id)) {
           goal.formValidationStatus[1] = false;
         }
@@ -324,7 +326,9 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
 
   firstLoad(result, leadType, data, processedData) {
     if (this.allLineItemMeta && this.validationReady) {
-      result['raw'].map(lineItem => this.targetingLineItems += lineItem?.goals?.length);
+      result['raw'].map(lineItem => {
+        let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
+        this.targetingLineItems += lineItem?.[key]?.length});
       this.validateLineItemTargets(result['raw']);
       this.processData(result['raw']).then(async output => {
         sessionStorage.setItem("wizard", JSON.stringify(Object.assign(data, { "lineItems": output })));

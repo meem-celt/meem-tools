@@ -150,7 +150,8 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
       let process = false;
       if (wizard?.lineItems && wizard.lineItems.length > 0) {
         wizard.lineItems.forEach(lineItem => {
-          if (lineItem?.goals && lineItem.goals.length > 0) {
+          let key = lineItem?.goals ? 'goal' : 'proposal_line_item';
+          if (lineItem?.[key] && lineItem[key].length > 0) {
             process = true;
           }
         })
@@ -163,8 +164,9 @@ export class BulkWizardComponent implements OnInit, OnDestroy {
     } else {
       if (jump == -1 && wizard?.lineItems && wizard.lineItems.length > 0) {
         wizard.lineItems.forEach(lineItem => {
-          if (lineItem?.goals && lineItem.goals.length > 0) {
-            lineItem?.goals.forEach(goal => {
+          let key = lineItem?.goals ? 'goal' : 'proposal_line_item';
+          if (lineItem?.[key] && lineItem[key].length > 0) {
+            lineItem[key].forEach(goal => {
               delete goal?.bulkcreationstatus;
               delete goal?.targetingJSON?.errors;
             });
