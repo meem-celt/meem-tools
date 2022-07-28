@@ -349,7 +349,6 @@ export class GoalListingComponent implements OnChanges {
     sessionStorage.setItem("adServer", JSON.stringify({ server: adserver}));
     Object.assign(this.goalSelected, {[adserver]: {'index': index, 'existing': this.existing}});
     this.goalChangeOutput.emit({adserver: adserver, index: index, existing: this.existing});
-    // this.dataShare.setLoaderState({ loading: true });
   }
 
   getDeleteData(processed, server) {
