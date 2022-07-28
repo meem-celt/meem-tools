@@ -258,7 +258,7 @@ export class NotificationService {
     let html = '';
     if (value) {
       html = `<div class="d-flex flex-row pl-4 py-2 bmc-color" style="min-height: 60px;">
-                  <span class="icon3-info notifications ic-20 cg-color"></span>
+                  <span class="icon3-snooze ic-20 cg-color mt-1"></span>
                   <div class="d-flex flex-column ml-2">
                   <div class="sbh-12 fw-400 pww-color">DND Mode</div>
                   <div class="sbh-10 fw-400 pww-color text-wrap">Notifications paused until ${value.map(el => ' ' + el.dateTimeText + ' (' + el.type + ')').join(',')} </div></div>
