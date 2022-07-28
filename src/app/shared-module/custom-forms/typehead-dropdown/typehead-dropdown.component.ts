@@ -333,8 +333,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
         let name = this.form.controls[this.fields.metaData['lookUp']['lookUpKey']] && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value && this.form.controls[this.fields.metaData['lookUp']['lookUpKey']].value['name'];
         if (name) {
           this.fields.disabled = false;
-          let fields = url.includes('/?')?'&fields=id,name&':'/?fields=id,name&'
-          url = url + name + fields;
+          url += url.includes('/?') ?  name + '&' :  name + '/?fields=id,name&';
         }
         else {
           this.fields.disabled = true;
@@ -663,7 +662,7 @@ export class TypeheadDropdownComponent extends ParentComponent implements AfterV
       return this.valueDropDown[this.fields.custome_display_key].charAt(0).toUpperCase() + this.valueDropDown[this.fields.custome_display_key].slice(1);
     } else if (this.valueDropDown && this.fields.metaData && this.fields.metaData['customNameField'] && this.valueDropDown.hasOwnProperty(this.fields.metaData['customNameField']) && this.valueDropDown[this.fields.metaData['customNameField']]) {
       return this.valueDropDown[this.fields.metaData['customNameField']].charAt(0).toUpperCase() + this.valueDropDown[this.fields.metaData['customNameField']].slice(1);
-    } else if (this.valueDropDown && this.fields?.metaData?.appendField) {
+    } else if (this.valueDropDown && this.fields?.metaData?.appendField && this.valueDropDown[this.fields.metaData.appendField['field']] && this.valueDropDown['name']) {
       return this.valueDropDown[this.fields.metaData.appendField['field']] + ' - ' + this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);
     } else if (this.valueDropDown && this.valueDropDown['name']) {
       return this.valueDropDown['name'].charAt(0).toUpperCase() + this.valueDropDown['name'].slice(1);

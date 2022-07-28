@@ -324,6 +324,7 @@ export class FormPaneComponent implements OnInit {
       let patchData;
       let customFields = Object.assign({},values['customFields']);
       delete values['customFields'];
+      values = this.formMeta.hasOwnProperty('combineFields') ? this.fieldCS.combineFieldsIntoSingleField(this.formMeta, this.fields, values) : values;
       patchData = this.fieldCS.toFormDataFromJSON(values);
       patchData.append('customFields', JSON.stringify(customFields));
       if (this.formMeta && this.formMeta['isExtraParams']) {
