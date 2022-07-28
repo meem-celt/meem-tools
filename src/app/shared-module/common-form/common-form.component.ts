@@ -96,29 +96,29 @@ export class CommonFormComponent implements OnChanges, OnDestroy {
           }
         }
         let processedValue;
-        if (this.id) {
-          let changedFields = [];
-          let disabledfields = [];
-          Object.keys(this.form.getRawValue()).forEach(element => {
-            if (this.form.controls[element].touched || this.form.controls[element].dirty) {
-              changedFields.push(this.fields.find(el => el.key === element));
-            } else if (this.form.controls[element].disabled) {
-              disabledfields.push(element);
-              changedFields.push(this.fields.find(el => el.key === element));
-            }
-          });
-          disabledfields.forEach((element, index) => {
-            const findIndex = changedFields.findIndex(el => el.key === element);
-            const meta = changedFields[findIndex]['metaData'];
-            const metaDisabled = ['disabledOnUpdate', 'lookUp', 'disabled'];
-            if (!metaDisabled.some(el => meta.hasOwnProperty(el))) {
-              changedFields.splice(findIndex, 1);
-            }
-          });
-          processedValue = this.fieldCS.toValues(changedFields, this.form.getRawValue());
-        } else {
+        // if (this.id) {
+        //   let changedFields = [];
+        //   let disabledfields = [];
+        //   Object.keys(this.form.getRawValue()).forEach(element => {
+        //     if (this.form.controls[element].touched || this.form.controls[element].dirty) {
+        //       changedFields.push(this.fields.find(el => el.key === element));
+        //     } else if (this.form.controls[element].disabled) {
+        //       disabledfields.push(element);
+        //       changedFields.push(this.fields.find(el => el.key === element));
+        //     }
+        //   });
+        //   disabledfields.forEach((element, index) => {
+        //     const findIndex = changedFields.findIndex(el => el.key === element);
+        //     const meta = changedFields[findIndex]['metaData'];
+        //     const metaDisabled = ['disabledOnUpdate', 'lookUp', 'disabled'];
+        //     if (!metaDisabled.some(el => meta.hasOwnProperty(el))) {
+        //       changedFields.splice(findIndex, 1);
+        //     }
+        //   });
+        //   processedValue = this.fieldCS.toValues(changedFields, this.form.getRawValue());
+        // } else {
           processedValue = this.fieldCS.toValues(this.fields, this.form.getRawValue());
-        }
+        // }
 
         let value = this.fieldCS.toValuesExceptional(this.fields, this.form.getRawValue());
         value = this.fieldCS.setCustomFieldsData(value, this.form.getRawValue(), this.customFields);
