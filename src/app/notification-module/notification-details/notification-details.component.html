@@ -14,7 +14,7 @@
     <div class="d-flex flex-row justify-content-start alig-items-center mt-n4" *ngIf="isNotificationCenter">
         <div class="sg-color pt-1 sbh-12 fw-400 pt-0 mr-2 text-nowrap">Show all unread</div>
         <datatable-toggle class="mr-4" [cellValue]="isShowUnread"
-            (valueChanged)="isShowUnread=$event;filterDataBySearchText()"></datatable-toggle>
+            (valueChanged)="isShowUnread=$event;filterDataBySearchText()" [buttonCSS]="toggleButtonCSS"></datatable-toggle>
     </div>
 </div>
 <div *ngIf="!notificationDetailDataFetch && scrollLoader"
