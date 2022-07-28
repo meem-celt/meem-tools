@@ -12,8 +12,7 @@ import * as uuid from 'uuid';
 import { TargetingUtlity } from 'src/app/shared-module/tabs/targeting/targeting.utility';
 @Component({
   selector: 'bulk-wizard-goal-creation',
-  templateUrl: './bulk-goal-creation.component.html',
-  styleUrls: ['./bulk-goal-creation.component.scss']
+  templateUrl: './bulk-goal-creation.component.html'
 })
 export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
@@ -618,7 +617,7 @@ export class BulkGoalCreationComponent implements AfterViewInit, OnChanges, OnIn
             currentLineItemMeta = Utility.renameKeyWithNewName(extraFields, currentLineItemMeta);
             let goalMapData = {};
             if (revenueTypeCheck && currentLineItemMeta && currentLineItemMeta.hasOwnProperty('revenueType') && currentLineItemMeta['revenueType'] && currentLineItemMeta['revenueType'].hasOwnProperty('id')) {
-              let bulkService = new BulkService(this.api, this.dataShare, this.utilService, this.mixpanelService);
+              let bulkService = new BulkService(this.api, this.dataShare, this.mixpanelService);
               goalMapData = bulkService.getCampaignType(currentLineItemMeta['revenueType']['id'], this.bulkOperationType, this.goalDefaultDFP, this.leadType);
             }
             let rawData = Object.assign({}, ad_server_defaults, currentLineItemMeta, goalMapData);

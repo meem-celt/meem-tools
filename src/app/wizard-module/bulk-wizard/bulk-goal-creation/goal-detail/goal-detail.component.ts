@@ -47,6 +47,7 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
   currentIndex: number;
   isValid = [true,true];
   formValidationStatus = [];
+  reset: number = 0;
   constructor(private api: ApiService, private dataShare: DataShareService) {
     this.getAdServerList();
   }
@@ -173,6 +174,11 @@ export class GoalDetailComponent implements AfterViewInit, OnChanges, OnDestroy 
     }
     if (changes.selectedGoalDelete && changes.selectedGoalDelete.currentValue) {
       this.selectedGoalDelete = changes.selectedGoalDelete.currentValue;
+    }
+    if (changes?.goalIndex?.currentValue && changes?.goalIndex?.currentValue !== changes?.goalIndex?.previousValue) {
+      this.showData(1);
+      this.reset++;
+      this.submitForm(true);
     }
     if (this.adserverSelection && this.goalIndex >= 0) {
       if ((this.goalSelection.adserver === null || this.goalSelection.adserver === undefined)

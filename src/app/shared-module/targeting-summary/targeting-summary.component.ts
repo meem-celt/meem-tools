@@ -39,6 +39,7 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             this.displayNameMap[tab.meta.displayNameKey] = tab.displayName;
           }
         });
+        this.displayNameMap['errors'] = 'Errors';
         this.getSummaryPaneData(this.summaryData !== undefined ? this.summaryData : {});
       }
       this.loaded = true;
@@ -569,6 +570,14 @@ export class TargetingSummaryComponent implements OnInit, OnChanges {
             </div>`;
           }
         });
+      }
+      if (presetName == 'errors') {
+        let presetErrors = '';
+        for (const [key, value] of Object.entries(presetDetails)) {
+          presetErrors += `<div class="d-flex my-3"><div class="sbh-10 ts6 text-uppercase danger-color targeting-sub-title">${key}</div>
+                  <div class="t-12 ${this.darkMode ? 'w-color' : 'd-color'} op8 overflow-auto">${value}</div></div>`
+        }
+        tableContructBody = presetErrors;
       }
     }
     else if (included && (excluded == false)) {
