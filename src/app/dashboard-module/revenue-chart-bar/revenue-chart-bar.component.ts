@@ -58,7 +58,7 @@ export class RevenueChartBarComponent implements OnInit {
   drilldownOpen = false;
   filterForm: FormGroup;
   filterField: BaseInputField<any>[];
-
+  allFilterId =[];
   selectedDimension = this.dimensionFilterOptions[0];
   selectedDrilldown = '';
 
@@ -325,7 +325,7 @@ export class RevenueChartBarComponent implements OnInit {
 
   updateFilterField(newFilter) {
     if (newFilter === 'sales_person') {
-      newFilter = 'salesPerson';
+      newFilter = 'salesPerson/getJuniors';
     }
   
     let currentYearValue = this.filterForm.controls['year-bar'].value;
@@ -416,16 +416,38 @@ export class RevenueChartBarComponent implements OnInit {
         }
       ]
     } else {
-      dimensionFilters.push(nullFilter);
-      this.defaultParams.report_parameters.dimension_filters = [
-        {
-          'filters': dimensionFilters,
-        }
-      ]
-    }
+      if (this.selectedDimension.value === 'sales_person') {
+          let filter = {
+            'field': this.selectedDimension.value,
+            'value': this.allFilterId,
+            'operator_string': 'in',
+            'include': true
+          }
+          dimensionFilters.push(filter);
+       
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+            'operator_string': 'or'
+          }
+        ]
+      } else {
 
+        dimensionFilters.push(nullFilter);
+        this.defaultParams.report_parameters.dimension_filters = [
+          {
+            'filters': dimensionFilters,
+          }
+        ]
+      }
+    }
     this.changeDateRange();
   }
+  selectAll(arr) {
+    arr.forEach(element => {
+      this.allFilterId.push(element.salesPersonId);
+    });
+  };
 
   async getData(params, passedYear) {
     this.startTime = new Date().getTime();

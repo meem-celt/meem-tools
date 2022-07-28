@@ -1,4 +1,4 @@
-import { Component, Input, SimpleChanges, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, Input, SimpleChanges, AfterViewInit, ChangeDetectorRef, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { ApiService } from 'src/app/_services/api.service';
 
@@ -13,6 +13,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
   @Input() form: FormGroup;
   @ViewChild('scrollMe') private myScrollContainer: ElementRef;
   @ViewChild('name') private inputField: ElementRef;
+  @Output() selectAll= new EventEmitter();
 
   data: any;
   options: any[] = [];
@@ -74,6 +75,7 @@ export class MultiSelectCheckboxDropdownSmallComponent implements AfterViewInit 
       });
     } else {
       this.service.getTypeHeadSearch(this.fields.url + 'limit=10&start=' + this.offset).subscribe((result) => {
+        this.selectAll.emit(result.results);
         if (this.offset === 0) {
           this.options = [];
           this.options.push.apply(this.options, [...result.results]);
