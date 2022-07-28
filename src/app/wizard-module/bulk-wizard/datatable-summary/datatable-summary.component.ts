@@ -20,7 +20,6 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   activeGoalData: any;
   activeDTTabData: any;
   bulkOperationType: string;
-  initialLoad = true;
   componentName: string = '';
   existsNewGoals: boolean = false;
   tabs: any;
@@ -103,13 +102,6 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
           this.data = data;
           break;
       }
-    }
-
-    if (this.initialLoad && this.data.length == 0) {
-      setTimeout(() => {
-        this.dataShare.setTabReload('New ' + this.bulkOperationType);
-      }, 500);
-      this.initialLoad = false;
     }
   }
 
