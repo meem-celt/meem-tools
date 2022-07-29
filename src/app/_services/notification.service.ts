@@ -38,15 +38,32 @@ export class NotificationService {
   }
 
   setMArkAsReadBeforeNavigation(url, notification, key) {
-    if (url && url !== 'javascript:;' && notification?.[key]) {
-      this.service.markNotificationAsRead(notification[key], { 'is_read': true }).subscribe(res => {
-        if (res) {
-          this.router.navigateByUrl(url);
+    if(notification?.push_notification?.is_bulk && notification?.push_notification?.context_json) {
+      const JSONData = notification.push_notification.context_json;
+      let ids = JSONData.ids ? JSONData.ids : [];
+      this.service.getWidgetTabConfigurations(JSONData.condition).subscribe(config => {
+        if(config) {
+          config.results[0]['metaFilters'] = {
+            'url' : 'core/lead/?id__in=9056, 9057, 9058, 9059, 9060, 9061&'
+          }
+          this.utilsService.addEntityTab(config.results[0]);
+          let obj = {
+            'tabConfig' : config.results[0],
+            'url' : config.results[0]?.meta?.['url'] ? config.results[0].meta['url'] : 'core',
+          }
+          this.router.navigate(['core'], { state: { entityTabData: obj } });  
         }
-      }, err => {
-        this.router.navigateByUrl(url);
       });
     }
+    // if (url && url !== 'javascript:;' && notification?.[key]) {
+    //   this.service.markNotificationAsRead(notification[key], { 'is_read': true }).subscribe(res => {
+    //     if (res) {
+    //       this.router.navigateByUrl(url);
+    //     }
+    //   }, err => {
+    //     this.router.navigateByUrl(url);
+    //   });
+    // }
   }
 
   setTimeStringToDateFormat(formData, type) {

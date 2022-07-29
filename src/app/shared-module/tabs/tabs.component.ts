@@ -101,6 +101,7 @@ export class TabsComponent implements OnInit, OnChanges {
   currentTab: any;
   loadFromSubscription: string;
   title: string;
+  entityTabDataOnNavigation;
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -153,6 +154,12 @@ export class TabsComponent implements OnInit, OnChanges {
           this.removeEntityTab();
         }
       });
+
+      if (this.router && this.router.getCurrentNavigation()) {
+        if (this.router.getCurrentNavigation().extras && this.router.getCurrentNavigation().extras.state) {
+          this.entityTabDataOnNavigation = this.router.getCurrentNavigation().extras.state;
+        }
+      }
       
       router.events.pipe(
         filter(event => event instanceof NavigationEnd)  
@@ -250,27 +257,30 @@ export class TabsComponent implements OnInit, OnChanges {
     this.changeActiveTab.emit(activeTab);
     switch (activeTab.controlType) {
       case 'datatable':
-        if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('programmatic')) {
+        if (activeTab['metaFilters']?.['type'] && activeTab['metaFilters']['type'].includes('programmatic')) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint,
             name: activeTab.name
           }
-        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['type'].includes('tickets-lead')) {
+        } else if (activeTab['metaFilters']?.['type'] && activeTab['metaFilters']['type'].includes('tickets-lead')) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint,
             name: activeTab.name
           }
-        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['appendUserId']) {
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']?.['appendUserId']) {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = {
             ...this.customConfig,
             url: activeTab.countEndPoint + this.userId,
             name: activeTab.name
           }
+        } else if (activeTab['metaFilters'] && activeTab['metaFilters']['url']) {
+          this.activeConfig = activeTab.dataConfig;
+          this.customConfig = activeTab['metaFilters'];
         } else {
           this.activeConfig = activeTab.dataConfig;
           this.customConfig = null;
@@ -362,6 +372,9 @@ export class TabsComponent implements OnInit, OnChanges {
   getData(page_name) {
     if (page_name) {
       this.service.getTabConfiguration(page_name).subscribe((result: any) => {
+        if(this.entityTabDataOnNavigation) {
+           result[0].tab.unshift(this.entityTabDataOnNavigation.entityTabData.tabConfig);
+        }
         if (Array.isArray(result) && result.length > 0 && result[0]['meta'] && result[0]['meta']['tabsAdditionalCheck']) {
           this.getUpdatedTabConfigAfterChecks(result[0]['meta']['tabsAdditionalCheck']);
         }
