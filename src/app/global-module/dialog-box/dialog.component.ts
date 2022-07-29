@@ -71,6 +71,10 @@ export class DialogComponent implements OnInit {
   }
 
   actionClick(action) {
+    if(!this.formValid && action.submit) {
+        this.submit++;
+        return;
+    }
     this.closeable(action.closeable);
 
     if (action.submit) {

@@ -5,6 +5,7 @@ import { NotificationCenterComponent } from './notification-center/notification-
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { SharedModuleModule } from '../shared-module/shared-module.module';
 import { NotificationDetailsComponent } from './notification-details/notification-details.component';
+import { TooltipModule } from 'ngx-bootstrap/tooltip';
 
 
 
@@ -15,7 +16,8 @@ import { NotificationDetailsComponent } from './notification-details/notificatio
     NotificationRoutingModule,
     FormsModule,
     ReactiveFormsModule,
-    SharedModuleModule
+    SharedModuleModule,
+    TooltipModule.forRoot(),
   ],
   exports: [
     NotificationDetailsComponent
