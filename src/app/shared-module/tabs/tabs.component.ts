@@ -18,6 +18,16 @@ import { filter } from 'rxjs/operators';
   animations: [bottomHalfLoadingAnimation]
 })
 export class TabsComponent implements OnInit, OnChanges {
+  @Output() expandTable = new EventEmitter<Boolean>();
+  @Output() displayDataChange = new EventEmitter<any>();
+  @Output() isSummaryPaneHidden = new EventEmitter<Boolean>();
+  @Output() outputData = new EventEmitter<any>();
+  @Output() selectedRows = new EventEmitter<any>();
+  @Output() changeActiveTab = new EventEmitter<any>();
+  @Output() reloadComponent = new EventEmitter<any>();
+  @Output() searchText = new EventEmitter<any>();
+  @Output() filterParams = new EventEmitter<any>();
+  @Output() dropDownActionEmitter = new EventEmitter<{}>();
   @Input() id;
   @Input() public pageName;
   @Input() public displayData: any;
@@ -43,16 +53,8 @@ export class TabsComponent implements OnInit, OnChanges {
   @Input() defaultSelectAll: boolean = false;
   @Input() public filterKeys;
   @Input() tableUniqueId: string = '0';
-  @Output() public expandTable = new EventEmitter<Boolean>();
-  @Output() public displayDataChange = new EventEmitter<any>();
-  @Output() public isSummaryPaneHidden = new EventEmitter<Boolean>();
-  @Output() public outputData = new EventEmitter<any>();
-  @Output() public selectedRows = new EventEmitter<any>();
-  @Output() public changeActiveTab = new EventEmitter<any>();
-  @Output() public reloadComponent = new EventEmitter<any>();
-  @Output() public searchText = new EventEmitter<any>();
-  @Output() public filterParams = new EventEmitter<any>();
-  @Output() public dropDownActionEmitter = new EventEmitter<{}>();
+  @Input() rowIndicator: boolean;
+  @Input() programatic: boolean = false;
   isReset = false;
   isUpdate = 0;
   isAction = true;
@@ -208,11 +210,11 @@ export class TabsComponent implements OnInit, OnChanges {
       this.getTabContainerWidth();
     }
 
-    if (changes.loopValue?.currentValue && !changes.loopValue.firstChange) {
+    if (changes?.loopValue?.currentValue && !changes.loopValue.firstChange) {
       this.getData(this.pageName);
     }
 
-    if (changes.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) {
+    if ((changes?.datatableFilterParams?.currentValue && !changes.datatableFilterParams.firstChange) || (changes?.externalParams?.currentValue  && !changes?.externalParams?.firstChange)) {
       this.loaded = false;
       this.getTabCount();
     }
@@ -511,9 +513,8 @@ export class TabsComponent implements OnInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name", "partner_id"],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
+            "metrics": ["impressions", "inventory", "raw_revenue", "translated_revenue"],
             "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)",
               "revenue_trend": "data.apply(lambda row: get_revenue_trade_marker(datetime.date.today() + relativedelta(days=-1), 'revenue', row.partner_id), axis=1)"
             },
             "meta_in_response": "True"
@@ -547,10 +548,7 @@ export class TabsComponent implements OnInit, OnChanges {
               "end_date": this.externalDatatableFilterParams['date__range'] ? this.externalDatatableFilterParams['date__range'].split(',')[1] : format(endOfMonth(new Date()), 'yyyy-MM-dd')
             },
             "dimensions": ["partner__name"],
-            "metrics": ["impressions", "inventory", "revenue_in_dollars", "revenue"],
-            "calculated_metrics": {
-              "fill_rate": "data.apply(lambda row: min(1, row.impressions__sum/row.inventory__sum) * 100 if row.inventory__sum > 0 else 0, axis = 1)"
-            },
+            "metrics": ["impressions", "inventory", "raw_revenue", "translated_revenue"],
             "meta_in_response": "True"
           }
         }
@@ -588,7 +586,7 @@ export class TabsComponent implements OnInit, OnChanges {
         this.rowCount[element.name] = result.results.length;
         this.getRowCount(element.name, element.countEndPoint);
       });
-    } else {
+    } else if(!this.programatic){
       this.service.getTabCount(url).subscribe(result => {
         if (totalTabs === index + 1) {
           this.loaded = true;

@@ -167,6 +167,14 @@ export class DownloadJSONComponent implements OnChanges {
             result += row + '\n';
           }
           this.downloadFile(result);
+        } else if (this.externalParams) {
+          this.externalParams['report_parameters']['download'] = true;
+          this.service.postBaseUrlCSV(this.downloadUrl, this.externalParams).subscribe((result) => {
+              this.downloadFile(result);
+            }, error => {
+              this.createForm();
+            })
+          this.cancel();
         } else {
           if (this.urlId) {
             // get param from url 
@@ -225,7 +233,7 @@ export class DownloadJSONComponent implements OnChanges {
   }
 
   // Function for Mixpanel Tracking
-  mixPanelDataTableDownloadEvent(downloadSuccess: boolean) {
-    this.mixpanelService.dataTableDownload(this.downloadForm.value.file_name, downloadSuccess);
+  mixPanelDataTableDownloadEvent(success: boolean) {
+    this.mixpanelService.dataTableActions('Download', success);
   }
 }

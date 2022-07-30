@@ -1,12 +1,7 @@
-<div class="ml-4" *ngIf="contextualHistoryData && loaded">
-  <div class="pane-tabs my-4 mx-n4" *ngIf="disablePane">
-    <div class="mt-4 t-14 pb-2 d-flex justify-content-start mx-4">
-      <span class="cursor ts6" [ngClass]="tab===1 ? 'active': 'cove-gray-color'" (click)="tab=1">Push
-        History</span>
-    </div>
-  </div>
-  <div *ngIf="tab === 1">
+<ng-container *ngIf="contextualHistoryData && loaded">
+  <app-pane-tabs *ngIf="disablePane" [tabs]="['Push History']" (changeTab)="tab = $event + 1"></app-pane-tabs>
+  <div class="ml-4" *ngIf="tab === 1">
     <app-contextual-level-push-history [id]="historyData.id" [name]="historyData.name" [type]="historyData.type" [data]="historyData.data?historyData.data:historyData"
       (switchToDebulgLogEvent)="switchToDebulgLogEvent.emit($event)"></app-contextual-level-push-history>
   </div>
-</div>
+</ng-container>

@@ -34,7 +34,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   next = 0;
   urlId: any;
   activeUrl: any;
-  width = "max-width: 80%;";
+  width: string;
   leftColWidth: string = '';
   subject: Subject<any> = new Subject();
   dropDownOpen = false;
@@ -220,7 +220,7 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
   }
 
   overrideWidth() {
-    if (this.fields && this.fields.metaData && this.fields.metaData['width']) {
+    if (this.fields?.metaData?.width && typeof this.fields.metaData.width == 'string') {
       this.width = this.fields.metaData['width'];
     }
   }
@@ -235,11 +235,12 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
     if (this.valueDropDown && Array.isArray(this.valueDropDown) && this.textArea.nativeElement) {
       const textareaWidth = (this.textArea.nativeElement.clientWidth - (8 * 10) - 10);
       this.valueDropDown.forEach(el => {
-        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => el.name).join("").length * 6) + 54;
+        let width = (this.textareaTags.length * 31) + (this.textareaTags.map(el => (el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name)).join("").length * 6) + 54;
         const index = this.textareaTags.findIndex(v => v.id === el.id);
         if (index == -1) {
-          if (el.hasOwnProperty("name")) {
-            const nameLength = (el.name.length * 4);
+          let name = el?.[this.fields?.['custome_display_key']] ? el[this.fields['custome_display_key']] : el.name
+          if (name) {
+            const nameLength = (name.length * 4);
             width += nameLength;
             if (textareaWidth > width) {
               this.textareaTags.push(el);
@@ -304,8 +305,16 @@ export class MultiSelectTypeheadDropDownComponent extends ParentComponent implem
       param[lookUp['param']] = value.id;
       this.service.getBaseURL(lookUp['url'].toString().concat(this.service.toQueryParams(param))).subscribe(result => {
         if (result && result.hasOwnProperty('results') && result['results'].length > 0) {
-          const lookupKey = lookUp.hasOwnProperty('lookUpKeyValueField') ? lookUp['lookUpKeyValueField'] : this.fields.key;
-          const value = result['results'][0][lookupKey];
+          let value: any;
+          if (lookUp?.customName && lookUp?.customId) {
+            value = [];
+            result.results.map(ele => { 
+              ele[lookUp.customName] && ele[lookUp.customId] ? value.push({ name: ele[lookUp.customName], id: ele[lookUp.customId] })  : true;
+            })
+          } else {
+            const lookupKey = lookUp.hasOwnProperty('lookUpKeyValueField') ? lookUp['lookUpKeyValueField'] : this.fields.key;
+            value = result['results'][0][lookupKey];
+          }
           if (Array.isArray(value)) {
             this.form.controls[this.fields.key].setValue(value);
           } else {

@@ -6,6 +6,7 @@ import { ApiService } from 'src/app/_services/api.service';
 import { TypeheadDropdownField } from 'src/app/shared-module/custom-forms/typehead-dropdown/typehead-dropdown-field';
 import { UtilsService } from 'src/app/_services/utils.service';
 import { MixpanelService } from 'src/app/_services/mixpanel.service';
+import { format } from 'date-fns';
 
 @Component({
   selector: 'app-report-form',
@@ -17,7 +18,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
   @Output() public name = new EventEmitter<string>();
   @Input() parameters;
   @Input() id;
-
+  disabled: boolean = false;
   reportTypeForm: FormGroup = this.fieldCS.toFormGroup([]);
   dropdownField: BaseInputField<any>[];
 
@@ -96,9 +97,13 @@ export class ReportFormComponent implements OnInit, OnChanges {
       result.results.forEach(fieldConfig => {
         this.reportGenerationURL = fieldConfig.url;
         this.reportGenerationView = fieldConfig.view_name;
+        values = this.setParentValue(fieldConfig.fields,name,values);
         if (values !== null) {
           let formFields = this.fieldCS.populateValuesToFormFields(fieldConfig.fields, values);
-          formFields = this.fieldCS.setDisabledState(formFields, true);
+          if (this.disabled) {
+            formFields = this.fieldCS.setDisabledState(formFields, true);
+            this.disabled = false;
+          }
           this.reportFields = this.fieldCS.toFormFieldObjects(formFields);
         } else {
           this.reportFields = this.fieldCS.toFormFieldObjects(fieldConfig.fields);
@@ -106,6 +111,29 @@ export class ReportFormComponent implements OnInit, OnChanges {
         this.reportFilterForm = this.fieldCS.toExistingGroup(this.reportFilterForm, this.reportFields);
       });
     });
+  }
+
+  setParentValue(fields, parentVal, values) {
+    values = values ? values : {};
+    fields.forEach(field => {
+      if (field?.metaData?.setParentValue) {
+        if (field?.metaData?.format) {
+          let formatValue = '';
+          field.metaData.format.forEach(struct => {
+            switch (struct) {
+              case 'value': formatValue += parentVal+' ';
+                break;
+              case 'timeStamp': formatValue += format(new Date(), 'ddMMMyy_HH:mm:ss');
+                break;
+            }
+          });
+          values[field.key] = formatValue;
+        } else {
+          values[field.key] = parentVal;
+        }
+      }
+    });
+    return values;
   }
 
   showInformation(id) {
@@ -123,6 +151,7 @@ export class ReportFormComponent implements OnInit, OnChanges {
       ];
       this.reportTypeForm = this.fieldCS.toFormGroup(this.dropdownField);
       this.formChangeListener();
+      this.disabled = true;
       this.swtichReport(result['report_name']['name'], result['parameters']);
     });
   }

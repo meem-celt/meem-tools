@@ -3,6 +3,7 @@ import { BsModalService } from 'ngx-bootstrap/modal';
 import { BulkWizardComponent } from './../wizard-module/bulk-wizard/bulk-wizard.component';
 import { WizardComponent } from './../wizard-module/wizard/wizard.component';
 import { CreativesModalComponent } from '../shared-module/creatives/creatives-modal.component';
+import { BulkEditModalComponent } from '../shared-module/bulk-edit-modal/bulk-edit-modal.component';
 import { DataShareService } from './dataShare.service';
 import { UtilsService } from './utils.service';
 import { DOC_UPLOAD, GENERIC_DOC_UPLOAD } from '../shared-module/upload-modal/uploadConstants';
@@ -47,7 +48,7 @@ export class FormUtilService {
 
         if (config.meta) {
             if (config.meta['checkFormType']) {
-                await this.setFormType(config).then(res => {
+                await this.setFormType(config, id).then(res => {
                     config = res;
                 });
             }
@@ -98,8 +99,14 @@ export class FormUtilService {
                 break;
             case 'creativesModal':
                 this.modalService.show(CreativesModalComponent, {
-                  id: 12, class: 'modal-dialog-centered modal-md creatives-modal-width',
+                  id: 12, class: 'modal-dialog-centered modal-md popup-modal-width',
                   ignoreBackdropClick: true, keyboard: false, initialState: { name: config.key, ...editData, ...configDisabled, ...extraOptions }
+                });
+                break;
+            case 'bulkEditModal':
+                this.modalService.show(BulkEditModalComponent, {
+                  id: 12, class: 'modal-dialog-centered modal-md popup-modal-width',
+                  ignoreBackdropClick: true, keyboard: false, initialState: { ...extraOptions }
                 });
                 break;
             case 'sidePane':
@@ -128,7 +135,7 @@ export class FormUtilService {
                 this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': DOC_UPLOAD[config.formName] });
                 break;
             case 'isGenericComponent':
-                this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true });
+                this.dataShare.setUploadModal({ 'isOpened': true, 'formGroupName': GENERIC_DOC_UPLOAD[config.formName], 'isGenericComponent': true, 'isScreenShotComponent' : config.meta?.['isScreenShotComponent'] ? config.meta['isScreenShotComponent'] : false });
                 break;
             case 'link':
                 window.open(config.redirectionURL, '_blank');
@@ -185,9 +192,9 @@ export class FormUtilService {
         });
     }
 
-    async setFormType(buttonConfig: any) {
+    async setFormType(buttonConfig: any, objectId?: any) {
         const route = this.router.url.split('/');
-        const id = route[route.length - 1];
+        const id = objectId || route[route.length - 1];
         const param = buttonConfig['meta']['checkFormType']['param'];
         const url = buttonConfig['meta']['checkFormType']['url'] + 'id=' + id + '&fields=' + param + '&';
         let typeConfig = buttonConfig;
