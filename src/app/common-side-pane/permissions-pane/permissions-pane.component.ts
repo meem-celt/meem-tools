@@ -5,11 +5,11 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
-  selector: 'app-permissions',
-  templateUrl: './permissions.component.html',
-  styleUrls: ['./permissions.component.scss']
+  selector: 'app-permissions-pane',
+  templateUrl: './permissions-pane.component.html',
+  styleUrls: ['./permissions-pane.component.scss']
 })
-export class PermissionsComponent implements OnInit {
+export class PermissionsPaneComponent implements OnInit {
   @Input() data: any;
   expandSidePane: boolean = false;
   @Output() public closePane = new EventEmitter<boolean>();

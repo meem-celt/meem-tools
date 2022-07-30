@@ -1,13 +1,12 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
 import { ClientNameConventionService } from 'src/app/_services/clientNameConvention.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
-  selector: 'app-lead-summary-pane',
-  templateUrl: './lead-summary-pane.component.html'
+  selector: 'app-lead-pane',
+  templateUrl: './lead-pane.component.html'
 })
-export class LeadSummaryPaneComponent implements OnInit {
+export class LeadPaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<any>();
   @Output() closePane = new EventEmitter<boolean>();
   @Input() isEdit: boolean;
@@ -23,11 +22,9 @@ export class LeadSummaryPaneComponent implements OnInit {
   leadTab: string;
   permission: string;
   
-  constructor(private service: ApiService, private clientNameService: ClientNameConventionService,
-    private utilsService: UtilsService) { }
+  constructor(private clientNameService: ClientNameConventionService, private utilsService: UtilsService) { }
 
   ngOnInit(): void {
-    this.permission = this.data.permission;
     this.id = this.data.id;
     this.isPackage = this.data.isPackage;
     this.tab = this.data?.tab;
@@ -57,19 +54,11 @@ export class LeadSummaryPaneComponent implements OnInit {
         }
       }
     }
-    this.service.getLead(this.id, { fields: 'name' }).subscribe(res => {
-      if (res) {
-        this.name = res.name;
-        this.loaded = true;
-      }
-    });
   }
 
-  closeNav() {
-    this.closePane.emit(false);
-  }
-
-  openEditPaneTrigger() {
-    this.openEditPane.emit({ permission: this.permission });
+  getBaseData(result: any) {
+    this.name = result.name;
+    this.permission = result.current_user_permission;
+    this.loaded = true;
   }
 }

@@ -5,11 +5,11 @@ import { DataShareService } from 'src/app/_services/dataShare.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
-  selector: 'app-reattribution',
-  templateUrl: './reattribution.component.html',
-  styleUrls: ['./reattribution.component.scss']
+  selector: 'app-reattribution-pane',
+  templateUrl: './reattribution-pane.component.html',
+  styleUrls: ['./reattribution-pane.component.scss']
 })
-export class ReattributionComponent {
+export class ReattributionPaneComponent {
   @Input() data: any;
   @Input() expandSidePane: boolean = false;
   @Output() public closePane = new EventEmitter<boolean>();

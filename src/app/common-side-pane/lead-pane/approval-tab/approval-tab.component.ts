@@ -1,4 +1,4 @@
-import { Component, OnInit, Input } from '@angular/core';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { ApiService } from 'src/app/_services/api.service';
 import { ReconReportsTimeConversion } from 'src/app/_utility/ReconReportsTimeConversion';
 import { DataShareService } from 'src/app/_services/dataShare.service';
@@ -11,7 +11,8 @@ import { MixpanelService } from 'src/app/_services/mixpanel.service';
   styleUrls: ['./approval-tab.component.scss']
 })
 export class ApprovalTabComponent implements OnInit {
-  @Input() leadId;
+  @Output() outputData = new EventEmitter<any>();
+  @Input() id: number;
   approvalTable: Array<{}>;
   isApprovalStateOpen = {};
   approvalData;
@@ -28,39 +29,35 @@ export class ApprovalTabComponent implements OnInit {
   buttonConfig: any;
   approverAction;
   permission: string;
-  constructor(private apiService: ApiService,
+  isLeadApproving = false;
+
+  constructor(private service: ApiService,
     private dataShare: DataShareService,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService) { }
 
-  isLeadApproving = false;
-
   ngOnInit(): void {
     this.approvalTable = [];
-    this.apiService.getUserProfileDetails().subscribe(result => {
-      if (result && result.username) {
-        this.currentUserUsername = result.username;
-        this.getApprovalStatus(this.leadId);
-      }
-    }, () => {
-      this.getApprovalStatus(this.leadId);
+    let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
+    this.currentUserUsername = userDetails.userName;
+    this.service.getLead(this.id, { fields: 'name,current_user_permission,approvals_dict' }).subscribe(result => {
+      this.permission = result['current_user_permission'];
+      this.approverArr = result['approvals_dict'];
+      this.getApprovalStatus(result);
     });
     this.getTabConfig();
-    this.dataShare.getPermission().subscribe(permission=>{
-      permission ? this.permission = permission : '';
-    })
   }
 
   getTabConfig() {
-    this.apiService.getWidgetTabConfigurations('approvalTab').subscribe(element => {
+    this.service.getWidgetTabConfigurations('approvalTab').subscribe(element => {
       if (element && element.results && element.results.length > 0 && element.results[0].meta) {
        this.buttonConfig =  element.results[0].meta;
       }
     });
   }
 
-  getApprovalStatus(leadId) {
-    this.apiService.getApprovalStatusByLead(leadId).subscribe(res => {
+  getApprovalStatus(result?: any) {
+    this.service.getApprovalStatusByLead(this.id).subscribe(res => {
       if (res) {
         this.approvalData = res;
         this.initialLoad = true;
@@ -104,10 +101,8 @@ export class ApprovalTabComponent implements OnInit {
           this.approvalTable.push(group);
         });
       }
-    });
-    this.apiService.getLead(this.leadId, { fields: 'approvals_dict' }).subscribe(res => {
-      if (res && res['approvals_dict']) {
-        this.approverArr = res['approvals_dict'];
+      if (result) {
+        this.outputData.emit(result);
       }
     });
   }
@@ -133,13 +128,13 @@ export class ApprovalTabComponent implements OnInit {
         }
 
         this.isLeadApproving = true;
-        this.apiService.setApprovalStatus(this.leadId, data).subscribe(res => {
+        this.service.setApprovalStatus(this.id, data).subscribe(res => {
           if (res) {
             this.approvalTable = [];
             this.initialLoad = false;
             this.isLeadApproving = false;
             this.dataShare.closeDialogBox();
-            this.getApprovalStatus(this.leadId);
+            this.getApprovalStatus();
             this.dataShare.setPageReload(true);
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been ' + (this.approverAction === 'Approve' ? 'approved' : 'rejected') + ' successfully','success');
             this.mixpanelWidgetEvent(true, ['NA']);
@@ -156,7 +151,7 @@ export class ApprovalTabComponent implements OnInit {
     } else {
       if(this.approverAction === 'Revoke') {
         this.isLeadApproving = true;
-        this.apiService.revokeLeadApprovals(this.leadId).subscribe(res => {
+        this.service.revokeLeadApprovals(this.id).subscribe(res => {
           if(res) {
             this.initialLoad = false;
             this.isLeadApproving = false;
@@ -164,7 +159,7 @@ export class ApprovalTabComponent implements OnInit {
             this.dataShare.closeDialogBox();
             this.utilService.setToast(this.utilService.setClientNameConvention(this.typeName) + ' has been revoked', 'success');
             this.dataShare.setPageReload(true);
-            this.getApprovalStatus(this.leadId);
+            this.getApprovalStatus();
             this.dataShare.setApprovalRequiredStatus(true);
             this.mixpanelWidgetEvent(true, ['NA']);
           }
@@ -180,16 +175,18 @@ export class ApprovalTabComponent implements OnInit {
     }
   }
 
-  openConfirmModal(group, buttonName) {
-    let enableComments: boolean= false,form: any;
+  openConfirmModal(group: string, buttonName: string, event?: any) {
+    let enableComments = false, form: any;
     switch (buttonName) {
       case ('Approve'):
+        event.preventDefault();
         this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Approve';
         this.title = 'Approval';
         this.approverAction = 'Approve';
         break;
       case ('Reject'):
+        event.preventDefault();
         this.confirmModalText = 'Are you sure you want to reject ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Reject';
         this.title = 'Rejection';
@@ -235,6 +232,6 @@ export class ApprovalTabComponent implements OnInit {
 
   // Function for Mixpanel Tracking
   mixpanelWidgetEvent(success: boolean, error: string[]) {
-    this.mixpanelService.approvalEvent(this.approverAction, success, error, this.leadId.toString());
+    this.mixpanelService.approvalEvent(this.approverAction, success, error, this.id.toString());
   }
 }

@@ -1,10 +1,4 @@
-<div class="position-absolute w-100 h-100 pane-spinner" *ngIf="!loadLineItems">
-    <div class="d-flex text-center align-items-center flex-column">
-        <span class="spinner-border text-primary align-middle"></span>
-        <span class="p-3 t-12 ts6 d-color ">Fetching Line Items Details</span>
-    </div>
-</div>
-<ng-container *ngIf="lineItemData && lineItemData.length > 0 && loadLineItems">
+<ng-container *ngIf="lineItemData && lineItemData.length > 0">
     <div *ngFor="let lineItem of lineItemData">
         <a (click)="!isPackage && navigate(lineItem.id)">
             <div class="mt-4 pl-2 line-item rounded cursor">
@@ -25,6 +19,6 @@
     </div>
     <div class="text-center shb-14 text-uppercase blue-haze-color my-4">End of the List</div>
 </ng-container>
-<div class="text-uppercase text-center my-4 blue-haze-color" *ngIf="lineItemData.length === 0 && loadLineItems">
+<div class="text-uppercase text-center my-4 blue-haze-color" *ngIf="lineItemData && lineItemData.length === 0">
     No Line Items Available
 </div>

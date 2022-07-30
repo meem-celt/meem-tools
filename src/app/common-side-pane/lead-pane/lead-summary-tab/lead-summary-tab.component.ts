@@ -1,54 +1,40 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
-import { ApiService } from 'src/app/_services/api.service';
-import { format } from 'date-fns';
 import { Router } from '@angular/router';
+import { format } from 'date-fns';
+import { ApiService } from 'src/app/_services/api.service';
 
 @Component({
-  selector: 'app-lead-pane',
-  templateUrl: './lead-pane.component.html',
-  styleUrls: ['./lead-pane.component.scss']
+  selector: 'app-lead-summary-tab',
+  templateUrl: './lead-summary-tab.component.html',
+  styleUrls: ['./lead-summary-tab.component.scss']
 })
-export class LeadPaneComponent implements OnInit {
+export class LeadSummaryTabComponent implements OnInit {
   @Output() edit = new EventEmitter<boolean>();
-  @Input() leadName: string;
-  @Input() leadId: string;
+  @Output() outputData = new EventEmitter<any>();
+  @Input() id: string;
   @Input() isPackage = false;
-  contextName = 'Lead';
   leadDetails: any;
-  data_dict = [];
   lineItemCount = 0;
   lineItemsData = [];
-  loadLineItems = false;
-  leadFormLoaded = false;
-  loaded = false;
   fields = 'id,name,value,startDate,endDate,discount,rate,quantity,display_value,currency';
+  allLoaded = [false, false];
 
   constructor(private service: ApiService, private router: Router) { }
 
   ngOnInit(): void {
-    this.getData();
     this.getLineItems();
   }
 
-  getData() {
-    if (this.isPackage) {
-      this.contextName = 'Package';
-    } else {
-      this.service.getLeadCaptionData(this.leadId).subscribe(result => {
-        if (result) {
-          this.leadDetails = result;
-          this.leadFormLoaded = true;
-          this.loaded = this.loadLineItems ? true : false;
-        }
-      });
-    }
+  getBaseData(result: any) {
+    this.leadDetails = result;
+    this.allLoaded[0] = true;
+    this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
   }
 
   getLineItems() {
     this.lineItemCount = 0;
     this.lineItemsData = [];
-    this.loadLineItems = false;
-    const params = { 'fields' : this.fields, 'lead': this.leadId };
+    const params = { 'fields' : this.fields, 'lead': this.id };
     this.service.getLineItemCore(this.service.toQueryParams(params)).subscribe(res => {
       if (res && res.results) {
         if (res.results.length > 0) {
@@ -66,19 +52,16 @@ export class LeadPaneComponent implements OnInit {
             ]
             this.lineItemsData.push(data);
           });
-          this.loadLineItems = true;
-          this.loaded = this.leadFormLoaded ? true : false;
+          this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
         } else {
           this.lineItemCount = res.results.length;
-          this.loadLineItems = true;
-          this.loaded = this.leadFormLoaded ? true : false;
+          this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
         }
       } else {
-        this.loaded = this.leadFormLoaded ? true : false;
+        this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
       }
     }, () => {
-      this.loadLineItems = true;
-      this.loaded = this.leadFormLoaded ? true : false;
+      this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
     });
   }
 
@@ -86,7 +69,7 @@ export class LeadPaneComponent implements OnInit {
     if (this.isPackage) {
       this.edit.emit(false);
     } else {
-      this.router.navigate(['/core/leadDetail/', this.leadId]);
+      this.router.navigate(['/core/leadDetail/', this.id]);
     }
   }
 }

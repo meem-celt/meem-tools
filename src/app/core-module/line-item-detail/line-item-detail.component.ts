@@ -36,7 +36,7 @@ export class LineItemDetailComponent extends DetailPageComponent implements OnIn
   getBaseData(result: any) {
     this.data = result;
     this.loaded = true;
-    this.targetingData = this.data?.lineItemDetails;
+    this.targetingData = this.data?.targetingJSON;
     this.dataShare.setPermission(this.data.current_user_permission);
     setTimeout(() => {
       this.dataShare.setStickyHeaderTitle({

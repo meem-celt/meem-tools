@@ -1,29 +1,27 @@
 import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
-import { DataShareService } from 'src/app/_services/dataShare.service';
 import { Router } from '@angular/router';
+import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
 import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
-  selector: 'app-creative-repository-pane',
-  templateUrl: './creative-repository-pane.component.html',
-  styleUrls: ['./creative-repository-pane.component.scss']
+  selector: 'app-creative-pane',
+  templateUrl: './creative-pane.component.html',
+  styleUrls: ['./creative-pane.component.scss']
 })
-export class CreativeRepositoryPaneComponent implements OnInit {
+export class CreativePaneComponent implements OnInit {
   @Output() openEditPane = new EventEmitter<any>();
   @Output() closePane = new EventEmitter<boolean>();
-  @Input() creativeId: string;
-  contextName = '';
+  @Input() data: any;
+  id: number;
   loaded = false;
-  name: string = '';
-  status: string = '';
-  tabs = ['Basic Details'];
-  metaData: any;
-  fileUrl: string = '';
-  showPreview: boolean = false;
-  isVideo: boolean = false;
-  isImage: boolean = false
-  creative: any;  
+  name: string;
+  fileUrl: string;
+  showPreview = false;
+  isVideo = false;
+  isImage = false;
+  creative: any;
+  permission: string;
   
   constructor(
     private dataShare: DataShareService, 
@@ -33,30 +31,20 @@ export class CreativeRepositoryPaneComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.dataShare.setLoaderState({ loading: true, loaderPosition: 85 });
-    this.service.getCreative(this.creativeId, {}).subscribe(res => {
-      if (res) {
-        this.creative = res;
-        this.name = res.name;
-        this.isVideo = res.type?.key == "video"? true: false;
-        this.isImage = res.type?.key == "image"? true: false;
-        if (res.file?.file) {
-          this.fileUrl = res.file?.file
-          this.showPreview = true;
-        }
-        this.loaded = true;
-        this.dataShare.setLoaderState({ loading: false });
-      }
-    });
+    this.id = this.data.id;
   }
-
-  openEditPaneTrigger() {
-    this.openEditPane.emit(false);
-  }
-
-  navigateToDetailPage() {
-    this.router.navigate(['/creatives/creativesRepositoryDetail', this.creativeId]);
-    this.closeNav();
+  
+  getBaseData(result: any) {
+    this.creative = result;
+    this.name = this.creative.name;
+    this.isVideo = this.creative.type?.key === 'video';
+    this.isImage = this.creative.type?.key === 'image';
+    if (this.creative.file?.file) {
+      this.fileUrl = this.creative.file?.file
+      this.showPreview = true;
+    }
+    this.permission = this.creative.current_user_permission;
+    this.loaded = true;
   }
 
   openDeleteModal() {
@@ -83,7 +71,11 @@ export class CreativeRepositoryPaneComponent implements OnInit {
   }
 
   deleteCreative() {
-    this.service.deleteCreative(this.creativeId).subscribe(result => {
+    if (this.permission !== 'edit' && this.permission !== 'admin') {
+      this.util.setToast('You do not have permission to delete this creative.', 'error');
+      return;
+    }
+    this.service.deleteCreative(this.id).subscribe(result => {
       this.dataShare.closeDialogBox();
       this.closeNav();
       this.dataShare.setPageReload(true);
@@ -94,7 +86,19 @@ export class CreativeRepositoryPaneComponent implements OnInit {
     });
   }
 
-  closeNav() {
+  editPane() {
+    if (this.permission !== 'edit' && this.permission !== 'admin') {
+      this.util.setToast('You do not have permission to edit this creative.', 'error');
+      return;
+    }
+    this.openEditPane.emit({ permission: this.permission });
+  }
+
+  closeNav(doRedirection = false) {
     this.closePane.emit(false);
+    
+    if (doRedirection) {
+      this.router.navigate(['/creatives/creativesRepositoryDetail', this.id]);
+    }
   }
 }

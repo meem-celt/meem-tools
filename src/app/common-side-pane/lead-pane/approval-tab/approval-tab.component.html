@@ -32,11 +32,11 @@
             <div class="col-4 px-0 d-flex flex-row justify-content-end pr-2 align-items-center">
               <button type="button"
                 class="approval-button px-3 py-1 rounded sbh-14 title-case pull-right ml-5 hover-state text-nowrap"
-                (click)="openConfirmModal(element.name, 'Approve')" [disabled]="permission=='view'"
+                (click)="openConfirmModal(element.name, 'Approve', $event)" [disabled]="permission=='view'"
                 *ngIf="!element.isApproved && element.isCurrentUser">Approve</button>
               <button type="button"
                 class="reject-button ml-3 px-3 py-1 rounded sbh-14 title-case pull-right ml-1 reject-hover-state text-nowrap"
-                (click)="openConfirmModal(element.name, 'Reject')" *ngIf="!element.isRejected && element.isCurrentUser"
+                (click)="openConfirmModal(element.name, 'Reject', $event)" *ngIf="!element.isRejected && element.isCurrentUser"
                 [disabled]="element.isRejected || permission=='view'" [ngClass]="element.isRejected ? 'op5 cursor-disabled' : 'op1'">Reject</button>
               <span class="float-right pull-right mx-2">
                 <span [ngClass]="isApprovalStateOpen[i] ? 'icon2-chevron-up' : 'icon2-chevron-down'"></span>
