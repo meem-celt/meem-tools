@@ -19,6 +19,8 @@ import { PageComponentActionsService } from './_services/pageConfig.service';
 import { MessagingService } from './_services/messaging.service';
 import { NotificationShare } from './_services/notitificationShare.service';
 import { FieldControlService } from './shared-module/custom-forms/_service/field-control.service';
+import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
+import { StartupService } from './_services/startUp.service';
 
 // Component for root app
 import { AppRoutingModule } from './app-routing.module';
@@ -50,8 +52,6 @@ import { ChangeHistoryButtonComponent } from './top-header/change-history-button
 import { LoaderModule } from './loader/loader.module';
 import { CommonSidePaneModule } from './common-side-pane/common-side-pane.module';
 import { CommentButtonComponent } from './top-header/comment-button/comment-button.component';
-import { NgxOtpInputService } from './shared-module/custom-forms/ngx-otp-input/ngx-otp-input.service';
-import { StartupService } from './_services/startUp.service';
 import { ChartistModule } from 'ng-chartist';
 import { environment } from 'src/environments/environment';
 
