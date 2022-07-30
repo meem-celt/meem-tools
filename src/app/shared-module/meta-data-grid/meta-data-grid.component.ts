@@ -178,18 +178,28 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     let api: Observable<any>;
     if (Array.isArray(this.config.url)) {
       let apiArray: Array<Observable<any>> = [];
-      this.config.url.forEach(url => {
+      this.config.url.forEach((url: any) => {
         apiArray.push(this.service.getMetaData(url.entity, this.entityId, url.params));
       });
       api = forkJoin(apiArray);
     } else {
       api = this.service.getMetaData(this.config.url.entity, this.entityId, this.config.url.params);
     }
-    api.subscribe(res => {
-      if (Array.isArray(res)) {
-        this.data = Object.assign({}, ...res);
+    api.subscribe(result => {
+      this.data = {};
+      if (Array.isArray(result)) {
+        result.forEach(res => {
+          if (res) {
+            Object.keys(res).forEach(key => {
+              if (!this.data[key] && this.data[key] !== 0) {
+                this.data[key] = res[key];
+              }
+            });
+          }
+        });
+        this.data = Object.assign({}, ...result);
       } else {
-        this.data = res;
+        this.data = result;
       }
       this.outputData.emit(this.data);
       [this.data_dict, this.count] = this.utilService.getMetaDataConfigsFormat(JSON.parse(JSON.stringify(this.config)), this.data);
