@@ -1,5 +1,7 @@
 import { Component, OnChanges, Input, Output, EventEmitter } from '@angular/core';
-import { NgxFileDropEntry, FileSystemFileEntry, FileSystemDirectoryEntry } from 'ngx-file-drop';
+import { NgxFileDropEntry, FileSystemFileEntry } from 'ngx-file-drop';
+import { PrefrencesService } from 'src/app/_services/preferences.service';
+import { UtilsService } from 'src/app/_services/utils.service';
 
 @Component({
   selector: 'app-upload-component',
@@ -7,28 +9,39 @@ import { NgxFileDropEntry, FileSystemFileEntry, FileSystemDirectoryEntry } from 
   styleUrls: ['./upload-component.component.scss']
 })
 export class UploadComponent implements OnChanges {
-  public files: NgxFileDropEntry[] = [];
-  public filesArray = [];
-  public activeIndex = -1;
-
+  @Output() fileUploaded = new EventEmitter<any>();
+  @Output() currentFileIndex = new EventEmitter<number>();
+  @Output() fileRemoved = new EventEmitter<number>();
+  @Output() deleteFile = new EventEmitter<number>();
   @Input() editMode: boolean; 
   @Input() form: any;
   @Input() initFileIndex: number;
   @Input() inputFilesArray: any;
-  @Input() copiedFiles;
+  @Input() copiedFiles: any;
+  files: NgxFileDropEntry[] = [];
+  filesArray = [];
+  activeIndex = -1;
+  acceptedFileFormats: string;
 
-  // Emitter is called whenever there is a change in the files array.
-  @Output() public fileUploaded = new EventEmitter<any>();
-  @Output() public currentFileIndex = new EventEmitter<number>();
-  @Output() public fileRemoved = new EventEmitter<number>();
-  @Output() public deleteFile = new EventEmitter<number>();
-
-  constructor() { }
+  constructor(private preferences: PrefrencesService, private utilService: UtilsService) { 
+    this.preferences.getPreferences().subscribe(preferences => {
+      if (preferences) {
+        const fileExtensionsAllowedForUpload = preferences[preferences.findIndex(x => x['name'] === "file_extensions_allowed_for_upload")]['value'];
+        if (fileExtensionsAllowedForUpload && fileExtensionsAllowedForUpload['global_extensions']) {
+          this.acceptedFileFormats = '.';
+          fileExtensionsAllowedForUpload['global_extensions'].forEach((extension: string) => {
+            this.acceptedFileFormats += extension + ',.';
+          });
+          this.acceptedFileFormats.slice(0, -2);
+        }
+      }
+    });
+  }
 
   dropped(files: NgxFileDropEntry[]) {
     this.files = files;
     for (const droppedFile of files) {
-      if (droppedFile.fileEntry.isFile) {
+      if (droppedFile.fileEntry.isFile && this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(','))) {
         const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
         fileEntry.file((file: File) => {
 
@@ -46,8 +59,7 @@ export class UploadComponent implements OnChanges {
           this.fileUploaded.emit(file);
         });
       } else {
-        // It was a directory (empty directories are added, otherwise only files)
-        const fileEntry = droppedFile.fileEntry as FileSystemDirectoryEntry;
+        this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
       }
     }
   }

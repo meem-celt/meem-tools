@@ -22,7 +22,7 @@ export class CreativesPreviewComponent implements OnInit {
   form: UntypedFormGroup;
   submit = 0;
 
-  constructor(private util: UtilsService, private fileSizePipe: FileSizePipe, private service: ApiService) { }
+  constructor(private utilService: UtilsService, private fileSizePipe: FileSizePipe, private service: ApiService) { }
 
   ngOnInit(): void {
     this.acceptedFileFormats = '.';
@@ -56,7 +56,7 @@ export class CreativesPreviewComponent implements OnInit {
 
   dropped(files: NgxFileDropEntry[]) {
     let droppedFile = files[0];
-    if (droppedFile?.fileEntry?.isFile) {
+    if (droppedFile?.fileEntry?.isFile && this.utilService.isFileAllowed(droppedFile.fileEntry.name, this.acceptedFileFormats.split(','))) {
       const fileEntry = droppedFile.fileEntry as FileSystemFileEntry;
       fileEntry.file((file: File) => {
         const reader = new FileReader();
@@ -66,20 +66,22 @@ export class CreativesPreviewComponent implements OnInit {
         }
         this.handleFileUpload(file);
       });
+    } else {
+      this.utilService.setToast('Allowed file types are ' + this.acceptedFileFormats.replace(/,/g, ', '), 'error');
     }
   }
 
   handleFileUpload(file: any) {
     let type: any;
     for (let key in this.creativeFileFormats) {
-      if (this.util.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {
+      if (this.utilService.isFileExtensionMatching(file?.name, this.creativeFileFormats[key])) {
         type = this.creativeTypes?.filter((type: any) => type?.key == key)[0];
         break;
       }
     }
 
     if (file.size > this.maxUploadSize && this.maxUploadSize) {
-      this.util.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
+      this.utilService.setToast(`Creative cannot be uploaded as the file size is greater than the limit of ${this.fileSizePipe.transform(this.maxUploadSize)}`, 'error');
       return;
     }
 
