@@ -4,7 +4,7 @@
 <div class="d-flex flex-row" *ngIf="revenueDataLoaded && count >= 3">
   <div class="row d-flex flex-row outer-rectangle mr-0 pr-0 py-0" [ngClass]="expand ? 'col-2' : 'col-3'"
     [ngStyle]="{'padding-left': expand ? '0px' : '15px'}">
-    <div class="rectangle d-flex flex-column overall">
+    <div class="rectangle d-flex flex-column overall justify-content-end">
       <div class="d-flex pw-color text-nowrap text-12 mb-2 t-12">
         {{channelRevenueData.overall | formatNumber: "":{'suffix':true, 'suffixForm': 'short', 'maximumFractionDigits':2} }}
       </div>
@@ -12,7 +12,7 @@
         REVENUE - FY {{currentYear -2 }} - {{currentYear - 1}}
       </div>
     </div>
-    <div class="rectangle d-flex flex-column yearly-reveneue">
+    <div class="rectangle d-flex flex-column yearly-reveneue justify-content-end">
       <div class="d-flex pw-color text-nowrap  text-12 mb-2 t-12">
         {{channelRevenueData.current_year | formatNumber: "":{'suffix':true, 'suffixForm': 'short',
         'maximumFractionDigits': 2} }}
@@ -21,7 +21,7 @@
         REVENUE - {{currentYear }} (YTD)
       </div>
     </div>
-    <div class="rectangle d-flex flex-column revenue">
+    <div class="rectangle d-flex flex-column revenue justify-content-end">
       <div class="d-flex pw-color text-nowrap text-12 mb-2 t-12">
         {{channelRevenueData.current_month | formatNumber: "":{'suffix':true, 'suffixForm': 'short',
         'maximumFractionDigits': 2} }}

@@ -101,7 +101,7 @@ export class DialogComponent implements OnInit {
       this.api.postBaseURL(url, param).subscribe(result => {
         this.mixpanelWidgetEvent(true, 'NA', result.id);
         this.utilService.setToast(this.formConfig.success_snackbar.message, 'success');
-        this.dataShareService.toggleReloadDatatable(true);
+        this.dataShareService.setPageReload(true);
         this.closeAndDestroy();
         if (this.formConfig.meta['redirectionUrl']) {
           this.router.navigate([this.formConfig.meta['redirectionUrl'], result.id]);

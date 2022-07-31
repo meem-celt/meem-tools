@@ -114,7 +114,6 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
 import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
-import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
@@ -125,9 +124,9 @@ import { FinancialYearPickerComponent } from './custom-forms/financial-year-pick
 import { MultiInputFieldsComponent } from './custom-forms/multi-input-fields/multi-input-fields.component';
 import { FormatTimePipe } from '../_pipes/formatTime/format-time.pipe';
 
-import { TopHalfActionComponent } from '../core-module/common/top-half-action/top-half-action.component';
-import { TopHalfButtonComponent } from '../core-module/common/top-half-action/top-half-button/top-half-button.component';
-import { ApprovalButtonComponent } from '../core-module/common/top-half-action/approval-button/approval-button.component';
+import { TopHalfActionComponent } from './top-half-action/top-half-action.component';
+import { TopHalfButtonComponent } from './top-half-action/top-half-button/top-half-button.component';
+import { ApprovalButtonComponent } from './top-half-action/approval-button/approval-button.component';
 
 import { MultiStepProgressbarComponent } from './datatable/cell/multi-step-progressbar/multi-step-progressbar.component';
 import { ContentTreeWrapperComponent } from './custom-forms/content-tree-wrapper/content-tree-wrapper.component';
@@ -169,6 +168,8 @@ import { SpecificLoaderComponent } from './specific-loader/specific-loader.compo
 import { RightClickDropdownComponent } from './right-click-dropdown/right-click-dropdown.component';
 import { DatatableToggleComponent } from './datatable/cell/datatable-toggle/datatable-toggle.component';
 import { CommonDropdownComponent } from './common-dropdown/common-dropdown.component';
+import { CampaignSummaryPaneComponent } from '../shared-module/campaign-summary-pane/campaign-summary-pane.component';
+import { EntityOptionsComponent } from '../shared-module/entity-options/entity-options.component';
 
 @NgModule({
   declarations: [
@@ -269,7 +270,6 @@ import { CommonDropdownComponent } from './common-dropdown/common-dropdown.compo
     ClientNameConventionPipe,
     InputLabelComponent,
     ErrorStateComponent,
-    TicketTimelineComponent,
     CheckboxComponent,
     PercentageCalculatorComponent,
     DashboardDropdownComponent,
@@ -316,7 +316,9 @@ import { CommonDropdownComponent } from './common-dropdown/common-dropdown.compo
     SpecificLoaderComponent,
     RightClickDropdownComponent,
     DatatableToggleComponent,
-    CommonDropdownComponent
+    CommonDropdownComponent,
+    CampaignSummaryPaneComponent,
+    EntityOptionsComponent
   ],
   imports: [
     CommonModule,
@@ -376,7 +378,6 @@ import { CommonDropdownComponent } from './common-dropdown/common-dropdown.compo
     DictToArrayPipe,
     StatusHTMLPipe,
     ClientNameConventionPipe,
-    TicketTimelineComponent,
     FormatTimePipe,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
@@ -395,7 +396,9 @@ import { CommonDropdownComponent } from './common-dropdown/common-dropdown.compo
     SpecificLoaderComponent,
     RightClickDropdownComponent,
     DatatableToggleComponent,
-    CommonDropdownComponent
+    CommonDropdownComponent,
+    CampaignSummaryPaneComponent,
+    EntityOptionsComponent
   ],
   providers: [
     FormatNumberPipe,

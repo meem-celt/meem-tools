@@ -95,7 +95,7 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
       }
     });
 
-    this.reloadSubscription = this.dataShare.getReloadTargeting().subscribe(result => {
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result && this.router && this.router.url && (this.router.url.split('/').includes('goalDetail')
         || this.router.url.split('/').includes('lineItemDetail'))) {
         this.loaded = false;
@@ -669,37 +669,6 @@ export class TargetingComponent implements OnInit, OnChanges, OnDestroy {
           this.disableUpdate.emit(false);
           this.setToast('Proposal LineItem targeting has not been updated', 'error');
         });
-      } else if (this.targetingType === 'ad') {
-        this.disableUpdate.emit(true);
-        let submissionData = TargetingUtlity.getSubmissionDataForAdTargeting(this.targetingId, this.activePresetType, this.allFormConfigurations,
-          this.form, this.formValues, this.insideWizard, this.service);
-        this.service.setAdTargetingData(submissionData['targetingJSON'], this.targetingId).subscribe(result => {
-          if (result) {
-            this.disableUpdate.emit(false);
-            this.targetingDataChange.emit(true);
-            this.setToast('Ad targeting has been updated', 'success');
-          }
-        }, err => {
-          this.disableUpdate.emit(false);
-          this.setToast('Ad targeting has not been updated', 'error');
-        });
-      } else if (this.targetingType === 'campaign') {
-        this.disableUpdate.emit(true);
-        this.service.getCheckboxOptions('vpOverrideOptions').subscribe(result => {
-          if (result) {
-            let submissionData = TargetingUtlity.getSubmissionDataForCampaignTargeting(this.form.value, result.results);
-            this.service.patchCampaign(submissionData, this.targetingId).subscribe(response => {
-              if (response) {
-                this.disableUpdate.emit(false);
-                this.targetingDataChange.emit(true);
-                this.setToast('Campaign targeting has been updated', 'success');
-              }
-            }, err => {
-              this.disableUpdate.emit(false);
-              this.setToast('Campaign targeting has not been updated', 'error');
-            })
-          }
-        })
       } else {
         let submissionData = TargetingUtlity.getSubmissionDataForLineItemTargeting(this.form, this.allFormConfigurations);
         if (submissionData && submissionData['targetingJSON'] && this.targetingData.id) {

@@ -38,6 +38,7 @@ export class RevenueComponent {
   ngAfterViewInit() {
     setTimeout(res => {
       this.loaded = true;
+      this.cdr.detectChanges();
     }, 500);
   }
     

@@ -18,7 +18,7 @@ export class JwtInterceptor implements HttpInterceptor {
 
     intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
 
-        if (this.authenticationService.currentUserValue) {
+        if (localStorage.getItem('currentUser') && JSON.parse(localStorage.getItem('currentUser'))) {
             request = this.addAuthenticationToken(request);
         }
 
@@ -31,7 +31,7 @@ export class JwtInterceptor implements HttpInterceptor {
     }
 
     addAuthenticationToken(request) {
-        const currentUser = this.authenticationService.currentUserValue;
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
         if (currentUser && currentUser.access_token) {
             request = request.clone({
                 setHeaders: {
@@ -45,8 +45,9 @@ export class JwtInterceptor implements HttpInterceptor {
     getRefreshToken() {
         let data = {};
         data['grant_type'] = 'refresh_token';
-        if (this.authenticationService.currentUserValue && this.authenticationService.currentUserValue.refresh_token) {
-            data['refresh_token'] = this.authenticationService.currentUserValue.refresh_token;
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (currentUser && currentUser.refresh_token) {
+            data['refresh_token'] = currentUser.refresh_token;
         }
         data['client_id'] = environment.test_user.client_id;
         return data;
@@ -65,7 +66,8 @@ export class JwtInterceptor implements HttpInterceptor {
                         return next.handle(this.addAuthenticationToken(request));
                     }),
                     catchError((e) => {
-                        this.authenticationService.logout();
+                        localStorage.removeItem('currentUser');
+                        sessionStorage.clear();
                         if (!this.router.url.includes('/login')) {
                             this.router.navigateByUrl("/login");
                         }
@@ -79,17 +81,20 @@ export class JwtInterceptor implements HttpInterceptor {
                     )
                 );
             } else {
-                this.authenticationService.logout();
+                localStorage.removeItem('currentUser');
+                sessionStorage.clear();
             }
         } else {
             return this.refreshTokenSubject.pipe(
                 filter(token => token != null),
                 take(1),
                 switchMap(jwt => {
-                    if (this.authenticationService.getAuthToken()) {
+                    const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+                    if (currentUser.access_token) {
                         return next.handle(this.addAuthenticationToken(request));
                     } else {
-                        this.authenticationService.logout();
+                        localStorage.removeItem('currentUser');
+                        sessionStorage.clear();
                     }
                 }));
         }

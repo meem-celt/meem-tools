@@ -40,7 +40,7 @@ export class DatatableDocumentsComponent implements OnInit, OnDestroy {
 
   constructor(private service: ApiService, private route: ActivatedRoute, private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService, private utilsService: UtilsService, private router: Router) {
-    this.reloadSubscription = this.dataShare.getDocumentsTab().subscribe(result => {
+    this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
       if (result) {
         this.disabledConfig();
         this.getDocuments();

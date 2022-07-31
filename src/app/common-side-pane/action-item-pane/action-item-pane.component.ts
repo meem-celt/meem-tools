@@ -278,7 +278,7 @@ export class ActionItemPaneComponent implements OnInit {
       if (this.id) {
         this.api.patchFormDataBaseURL(this.formSubmitUrl, this.id, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
-          this.dataShare.toggleReloadDatatable(true);
+          this.dataShare.setPageReload(true);
           this.saved = true;
           this.close();
           this.reset();
@@ -295,7 +295,7 @@ export class ActionItemPaneComponent implements OnInit {
         this.api.postFormDataBaseURL(this.formSubmitUrl, patchData).subscribe((result) => {
           this.showSnackBar(this.successSnackbarMessage);
           if (this.isSavePressed) {
-            this.dataShare.toggleReloadDatatable(true);
+            this.dataShare.setPageReload(true);
             this.saved = true;
             this.isSavePressed = false;
           } else {
@@ -304,7 +304,7 @@ export class ActionItemPaneComponent implements OnInit {
           this.reset();
           this.disabled = false;
           this.dataShare.setLoaderState({ loading: false });
-          this.dataShare.toggleReloadDatatable(true);
+          this.dataShare.setPageReload(true);
           this.cdr.detectChanges();
         }, (error) => {
           this.utilService.setErrors(error, this.title);
