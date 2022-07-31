@@ -73,8 +73,8 @@ export class HeaderComponent implements OnInit {
     });
   }
 
-  getSwitchIcon() {
-    return document.getElementById('switch').matches(':hover') ? './assets/icons/SwitchWhite.svg': './assets/icons/Switch.svg'
+  switchToOldUI() {
+    window.open(this.config.baseUrl, "_blank");
   }
 
   getCreateButtonConfig() {

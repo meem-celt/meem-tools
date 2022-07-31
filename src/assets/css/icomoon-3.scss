@@ -1,9 +1,9 @@
 @font-face {
-  font-family: 'icomoon';  
+  font-family: 'icomoon';
   src:
-    url('../../assets/fonts/icomoon-3/icomoon.ttf?1w63gs') format('truetype'),
-    url('../../assets/fonts/icomoon-3/icomoon.woff?1w63gs') format('woff'),
-    url('../../assets/fonts/icomoon-3/icomoon.svg?1w63gs#icomoon') format('svg');
+    url('../../assets/fonts/icomoon-3/icomoon.ttf?dq4g9') format('truetype'),
+    url('../../assets/fonts/icomoon-3/icomoon.woff?dq4g9') format('woff'),
+    url('../../assets/fonts/icomoon-3/icomoon.svg?dq4g9#icomoon') format('svg');
   font-weight: normal;
   font-style: normal;
   font-display: block;
@@ -24,6 +24,14 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
+.icon3-triple-icon:before {
+  content: "\e740";
+  color: #6c7499;
+}
+.icon3-snooze:before {
+  content: "\e739";
+  color: #6c7499;
+}
 .icon3-edit:before {
   content: "\e738";
 }

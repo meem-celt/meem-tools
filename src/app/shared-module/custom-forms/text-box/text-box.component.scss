@@ -45,6 +45,33 @@ label {
     }
 }
 
+.input-group-append {
+    padding: 0.7rem 0.75rem;
+    background-color: transparent;
+    border: solid 1px $slate-gray;
+    border-left: unset;
+    border-bottom-right-radius: 6px;
+    border-top-right-radius: 6px;
+}
+
+.field-focus ~ .input-group-append {
+  border: solid 2px $primary-blue;
+  border-left: unset;
+}
+
+.field-focus-error ~.input-group-append {
+    border-color: $danger_color !important;
+    border-width: 2px !important;
+}
+
+.error ~.input-group-append {
+    border-color: $danger_color !important;
+}
+
+.password-append {
+    border-right: unset !important;
+}
+
 /* Chrome, Safari, Edge, Opera */
 input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
