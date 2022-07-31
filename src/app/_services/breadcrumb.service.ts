@@ -4,10 +4,9 @@ import { Injectable } from "@angular/core";
 import { DataShareService } from "./dataShare.service";
 
 @Injectable()
-
-@Injectable()
 export class BreadcrumbService {
     titleData: any;
+    breadcrumbStates = new BehaviorSubject<Breadcrumb[]>([]);
 
     constructor(private dataShare: DataShareService) {
         this.dataShare.getStickyHeaderTitle().subscribe(result => {
@@ -16,7 +15,6 @@ export class BreadcrumbService {
             }
         });
      }
-    private breadcrumbStates = new BehaviorSubject<Breadcrumb[]>([]);
 
     addBreadcrumb(breadcrumb) {
         let breadcrumbArray = this.breadcrumbStates.getValue() ? this.breadcrumbStates.getValue() : [];

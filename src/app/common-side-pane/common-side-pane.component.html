@@ -1,7 +1,7 @@
 <div class="h-100" style="overflow: hidden;" [ngSwitch]="paneType" backdrop (clickBackDrop)="confirmOnClose?dialogToClose():close()">
     <app-revenue-reconcilation-pane *ngSwitchCase="DatatableConfig.REVENUEPANE" [parameters]="paneData" (closePane)="close()"></app-revenue-reconcilation-pane>
     <app-history-pane *ngSwitchCase="DatatableConfig.HISTORYPANE" [expandSidePane]="expandSidePane"  (closePane)="close()"></app-history-pane>
-    <app-creative-pane *ngSwitchCase="DatatableConfig.CREATIVES_REPOSITORY" [id]="id" (openEditPane)="openEditPane($event)" (closePane)="close()"></app-creative-pane>
+    <app-creative-pane *ngSwitchCase="DatatableConfig.CREATIVES_REPOSITORY" [data]="paneData" (openEditPane)="openEditPane($event)" (closePane)="close()"></app-creative-pane>
     <app-ticket-pane *ngSwitchCase="DatatableConfig.TICKETPANE" [data]="paneData" (openEditPane)="openEditPane($event)" (closePane)="close()"></app-ticket-pane>
     <app-reattribution-pane *ngSwitchCase="DatatableConfig.REATTRIBUTE" [expandSidePane]="expandSidePane" [data]="paneData" (closePane)="close()"></app-reattribution-pane>
     <app-permissions-pane *ngSwitchCase="DatatableConfig.PERMISSIONS" [data]="paneData" (closePane)="close()"></app-permissions-pane>

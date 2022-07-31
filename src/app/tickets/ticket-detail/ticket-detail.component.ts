@@ -1,4 +1,4 @@
-import { Component, ChangeDetectorRef, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/app/_services/api.service';
 import { BreadcrumbService } from 'src/app/_services/breadcrumb.service';
@@ -27,7 +27,6 @@ export class TicketDetailComponent extends DetailPageComponent implements OnInit
     router: Router,
     private service: ApiService,
     private dataShare: DataShareService,
-    private cdr: ChangeDetectorRef,
     private breadcrumbService: BreadcrumbService,
     private utilService: UtilsService) { 
     super(route, router);

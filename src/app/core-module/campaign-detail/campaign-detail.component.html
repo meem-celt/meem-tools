@@ -2,8 +2,7 @@
     <div class="top-half p-0 w-100" *ngIf="!expandTableView">
         <div class="caption d-flex w-100" @title>
             <div class="col-6 pl-0 h-100">
-                <app-entity-options [advertiser]="data?.lead?.advertiser?.name ? data?.lead?.advertiser?.name : data?.deal?.advertiser?.name" 
-                    [brand]="data?.lead?.brand?.name ? data?.lead?.brand?.name : data?.deal?.brand?.name" 
+                <app-entity-options [advertiser]="data?.deal?.advertiser?.name" [brand]="data?.deal?.brand?.name" 
                     [options]="data?.campaignOptions" [loaded]="loaded"></app-entity-options>
             </div>
             <!-- top half hover icons -->

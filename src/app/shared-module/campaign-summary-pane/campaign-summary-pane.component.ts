@@ -13,7 +13,6 @@ import { ApiService } from 'src/app/_services/api.service';
 export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   @Input() id: number;
   @Input() param: string;
-  @Input() uiElement: string;
   data: any;
   count = 0;
   filters = {};
@@ -27,6 +26,7 @@ export class CampaignSummaryPaneComponent implements OnInit, OnChanges {
   ngOnInit(): void {
     this.subject.pipe(debounceTime(500)).subscribe(searchTextValue => {
       this.searchText = searchTextValue;
+      this.cdr.detectChanges();
     });
   }
 

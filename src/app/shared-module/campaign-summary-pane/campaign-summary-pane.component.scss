@@ -33,9 +33,9 @@
 }
 
 .top-header {
-  height: 56px;
-  padding: 20px 16px 8px 16px;
-  border-bottom: solid 1px $solitude ;
+    height: 56px;
+    padding: 20px 16px 8px 16px;
+    border-bottom: solid 1px $solitude ;
 }
 
 #result_panel {
@@ -69,6 +69,13 @@
 }
 
 .campaign-pane{
-  height: 85.5%;
-  margin-top: 1%
+    height: 85.5%;
+    margin-top: 1%
+}
+
+.search-cross {
+    position: absolute;
+    font-size: 10px;
+    right: 5px;
+    top: 6px;
 }

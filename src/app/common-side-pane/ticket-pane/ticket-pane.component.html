@@ -17,17 +17,19 @@
                 <span class="status-badge">{{ status }}</span>
             </div>
             <app-meta-data-grid [entityId]="id" [componentName]="'TicketPaneSummary'" (outputData)="getBaseData($event)"></app-meta-data-grid>
+        </div>
+        <div class="mt-2">
             <app-pane-tabs [tabs]="tabs" (changeTab)="subTab = $event" [small]="true"></app-pane-tabs>
-            <div *ngIf="subTab === 0" style="height: calc(100vh - 450px); padding: 4px 0;">
+            <div *ngIf="subTab === 0" class="ml-1" style="height: calc(100vh - 450px); padding: 4px 0;">
                 <app-ticket-timeline [id]="id" [showHeader]="false"></app-ticket-timeline>
             </div>
-            <footer>
-                <a [routerLink]="['/tickets/ticketDetail/', id]">
-                    <button type="button" class="btn btn-block btn-link">View in Detail</button>
-                </a>
-            </footer>
         </div>
     </div>
+    <footer class="px-4">
+        <a [routerLink]="['/tickets/ticketDetail/', id]">
+            <button type="button" class="btn btn-block btn-link">View in Detail</button>
+        </a>
+    </footer>
 </div>
 <div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
     <div class="d-flex text-center align-items-center flex-column">

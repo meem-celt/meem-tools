@@ -21,8 +21,9 @@ export class AdvertiserDetailComponent extends DetailPageComponent implements On
 
   ngOnInit(): void {
     this.metaDataConfig = {
-      templateRows: 1,
-      isDetailPage: true
+      templateColumns: 3,
+      isDetailPage: true,
+      column: true
     };
     this.page = DatatableConfig.ADVERTISER;
     super.ngOnInit();

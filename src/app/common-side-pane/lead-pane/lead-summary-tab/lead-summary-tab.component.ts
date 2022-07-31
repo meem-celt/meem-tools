@@ -52,15 +52,19 @@ export class LeadSummaryTabComponent implements OnInit {
             ]
             this.lineItemsData.push(data);
           });
+          this.allLoaded[1] = true;
           this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
         } else {
           this.lineItemCount = res.results.length;
+          this.allLoaded[1] = true;
           this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
         }
       } else {
+        this.allLoaded[1] = true;
         this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
       }
     }, () => {
+      this.allLoaded[1] = true;
       this.allLoaded.includes(false) ? true : this.outputData.emit(this.leadDetails);
     });
   }

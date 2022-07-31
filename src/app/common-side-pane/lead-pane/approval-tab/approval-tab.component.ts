@@ -39,7 +39,7 @@ export class ApprovalTabComponent implements OnInit {
   ngOnInit(): void {
     this.approvalTable = [];
     let userDetails = JSON.parse(localStorage.getItem('userProfileDetails'));
-    this.currentUserUsername = userDetails.userName;
+    this.currentUserUsername = userDetails.username;
     this.service.getLead(this.id, { fields: 'name,current_user_permission,approvals_dict' }).subscribe(result => {
       this.permission = result['current_user_permission'];
       this.approverArr = result['approvals_dict'];
@@ -179,14 +179,12 @@ export class ApprovalTabComponent implements OnInit {
     let enableComments = false, form: any;
     switch (buttonName) {
       case ('Approve'):
-        event.preventDefault();
         this.confirmModalText = 'Are you sure you want to approve ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Approve';
         this.title = 'Approval';
         this.approverAction = 'Approve';
         break;
       case ('Reject'):
-        event.preventDefault();
         this.confirmModalText = 'Are you sure you want to reject ' + this.utilService.setClientNameConvention(this.typeName) + ' and its corresponding line items?';
         this.submitText = 'Reject';
         this.title = 'Rejection';
@@ -228,6 +226,7 @@ export class ApprovalTabComponent implements OnInit {
         }
       ]
     });
+    event.preventDefault();
   }
 
   // Function for Mixpanel Tracking

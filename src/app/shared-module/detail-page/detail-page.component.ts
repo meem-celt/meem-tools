@@ -22,7 +22,7 @@ export class DetailPageComponent implements OnInit {
   preset: string;
   adServer: string;
   routeSubscription: Subscription;
-  metaDataConfig = {
+  metaDataConfig: any = {
     templateRows: 3,
     isDetailPage: true
   };

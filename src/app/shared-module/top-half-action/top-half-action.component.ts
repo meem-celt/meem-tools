@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { PageComponentActionsService } from 'src/app/_services/pageConfig.service';
@@ -24,12 +24,14 @@ export class TopHalfActionComponent implements OnInit {
   currentPageDetails: any;
   user_allowed_to_reattribute: boolean = false;
   permission: string;
+
   constructor(
     private router: Router,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
     private formUtilService: FormUtilService,
     private mixpanelService: MixpanelService,
+    private cdr: ChangeDetectorRef,
     private api: ApiService
   ) { }
 
@@ -59,6 +61,7 @@ export class TopHalfActionComponent implements OnInit {
         
             this.icons[index]['disabled'] = disabled;
           });
+          this.cdr.detectChanges();
         }
       }
     });

@@ -3,22 +3,19 @@
   <div class="row d-flex justify-content-between top-header m-0 loadingAnim">
     <div class="sbh-14 pt-1 pb-1 d-color ml-1">Campaigns ({{ getFilterCount(data | filter:searchText) }})</div>
     <div class="col text-right" *ngIf="data.length > 0">
-      <div class="row">
-        <div class="col float-right px-0">
-          <app-filter [filters]="filters" [uiElement]="uiElement" (reloadDatatable)="getData(id)"></app-filter>
-        </div>
-        <div [ngClass]="searchInput ? 'col-10' : 'col-2'" class="float-right">
-          <span clickOutside (clickOutside)="searchText.length === 0 ? searchInput = false : searchInput = true"
-            class="d-inline-flex pl-0">
-            <span>
-              <input class="material-text-field" *ngIf="searchInput" type="text" placeholder="Search"
-                (keyup)="onKeyUp($event)">
-            </span>
-            <span *ngIf="searchText.length >= 0">
-              <a href="Javascript:;" (click)="searchInput = !searchInput;searchText=''"> <span class="icon2-search sg-color cursor ic-16 pl-0"></span></a>
-            </span>
+      <div class="row d-flex flex-row-reverse">
+        <span (clickOutside)="searchInput = searchText.length !== 0" class="d-inline-flex pl-0">
+          <span class="pt-1 pr-1">
+            <a href="Javascript:;" (click)="searchInput = true">
+              <span class="icon2-search ic-16 pl-0 sg-color"></span>
+            </a>
           </span>
-        </div>
+          <span *ngIf="searchInput" class="pl-0">
+            <span *ngIf="searchText.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
+              (click)="searchText = ''; searchInput = false"></span>
+            <input class="material-text-field" type="text" placeholder="Search" (keyup)="onKeyUp($event)" />
+          </span>
+        </span>
       </div>
     </div>
   </div>

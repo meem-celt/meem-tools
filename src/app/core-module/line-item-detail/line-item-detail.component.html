@@ -3,7 +3,7 @@
     <div class="sbh-24 w-color d-flex justify-content-between w-100 caption" @title>
       <div class="col-6 pl-0 h-100">
         <app-entity-options [advertiser]="data?.lead?.advertiser?.name" [brand]="data?.lead?.brand?.name" 
-          [options]="data?.lineItemOption.name ? [{ 'name': data?.lineItemOption?.name }] : []" [loaded]="loaded"></app-entity-options>
+          [options]="data?.lineItemOption?.name ? [{ 'name': data.lineItemOption.name }] : []" [loaded]="loaded"></app-entity-options>
       </div>
       <!-- top half hover icons -->
       <app-top-half-action class="col-6 px-0 mx-0"></app-top-half-action>

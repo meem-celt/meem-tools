@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { DataShareService } from 'src/app/_services/dataShare.service';
 import { ApiService } from 'src/app/_services/api.service';
@@ -58,6 +58,7 @@ export class ApprovalButtonComponent implements OnInit {
     private pageConfig: PageComponentActionsService,
     private preferences: PrefrencesService,
     private utilService: UtilsService,
+    private cdr: ChangeDetectorRef,
     private mixpanelService: MixpanelService
   ) {
     this.excludedRoutes.forEach(route => {
@@ -144,6 +145,7 @@ export class ApprovalButtonComponent implements OnInit {
     } else {
       this.setSubmitText('Submit To OMS', 'Submit');
     }
+    this.cdr.detectChanges();
   }
 
   setSubmitForApproval() {
@@ -173,6 +175,7 @@ export class ApprovalButtonComponent implements OnInit {
   setSubmitText(name: string, value: string) {
     this.buttonGroup = [{ name: this.utilService.setClientNameConvention(name), value: value }];
     this.loaded = true;
+    this.cdr.detectChanges();
   }
 
   async setSubmitOms() {
@@ -189,6 +192,7 @@ export class ApprovalButtonComponent implements OnInit {
         this.buttonGroup.splice(this.buttonGroup.findIndex(el => el.value == 'Submit To OMS'), 1);
       }
     }
+    this.cdr.detectChanges();
   }
 
   submitApprovalForLead() {

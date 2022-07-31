@@ -76,10 +76,8 @@ export class TabsComponent implements OnInit, OnChanges {
   supportingDocsUrl = '';
 
   documentsGenericMeta;
-  documentReloadSubscription;
   tabReloadSubscription;
   reloadSubscription;
-  reloadTabCountSubscription;
   enableSearch: boolean = false;
   /* For Dynamic Tab */
   dynamicTabData = [];
@@ -100,6 +98,7 @@ export class TabsComponent implements OnInit, OnChanges {
   currentTab: any;
   loadFromSubscription: string;
   title: string;
+  
   constructor(private service: ApiService,
     private dataShare: DataShareService,
     private pageConfig: PageComponentActionsService,
@@ -108,7 +107,7 @@ export class TabsComponent implements OnInit, OnChanges {
     private cdr: ChangeDetectorRef,
     private utilService: UtilsService,
     private mixpanelService: MixpanelService) {
-      this.reloadTabCountSubscription = this.dataShare.getPageReload().subscribe(result => {
+      this.reloadSubscription = this.dataShare.getPageReload().subscribe(result => {
         if (result) {
           this.loaded = false;
           this.getTabCount();
@@ -764,10 +763,8 @@ export class TabsComponent implements OnInit, OnChanges {
   }
 
   ngOnDestroy() {
-    this.documentReloadSubscription.unsubscribe();
     this.tabReloadSubscription.unsubscribe();
     this.reloadSubscription.unsubscribe();
     this.entityTabSubscription.unsubscribe();
-    this.reloadTabCountSubscription.unsubscribe();
   }
 }

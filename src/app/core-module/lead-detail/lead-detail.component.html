@@ -23,8 +23,8 @@
         (expandTable)="toggleView($event)" (isSummaryPaneHidden)="toggleView($event)"></app-tabs>
     </div>
     <div class="col-3 mx-0 mt-3 pr-0 scrollClass rounded" *ngIf="!expandTableView && data">
-      <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" [param]="'lead'"
-        [uiElement]="'campaignSummary'"> </app-campaign-summary-pane>
+      <app-campaign-summary-pane setRelativeHeight style="display:block;margin-top: 30px" [id]="id" 
+        [param]="'lead'"></app-campaign-summary-pane>
     </div>
   </div>
 </div>

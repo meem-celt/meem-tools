@@ -21,8 +21,9 @@ export class BrandDetailComponent extends DetailPageComponent implements OnInit,
 
   ngOnInit(): void {
     this.metaDataConfig = {
-      templateRows: 1,
-      isDetailPage: true
+      templateColumns: 3,
+      isDetailPage: true,
+      column: true
     };
     this.page = DatatableConfig.BRAND;
     super.ngOnInit();

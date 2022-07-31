@@ -27,7 +27,6 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
     'templateColumns': 2,
     'mode': 'light',
     'isDetailPage': false,
-    'showPerformanceRecordSection': false,
     'templateRows': 2,
     'mixPanelExpanded': false,
   };
@@ -211,12 +210,22 @@ export class MetaDataGridComponent implements OnInit, OnChanges {
 
   setMetaGridMode() {
     if (this.metaDataConfig?.isDetailPage) {
-      this.gridContainerClass = 'dark detailPage d-flex flex-column flex-wrap';
       this.divItemClass = 'w-color';
-      this.maxMetaCount = 12;
-      this.itemsInOneFlow = this.metaDataConfig.templateRows;
-      this.renderBy = 'rows';
-      this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
+      if (this.metaDataConfig?.column) {
+        this.gridContainerClass = 'dark detailPage d-flex flex-wrap';
+        this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;
+        this.renderBy = 'columns';
+        this.detailPageGridItemWidth = 'calc((100%/' + this.metaDataConfig.templateColumns + ') - 2px)';
+        this.itemsInOneFlow = this.metaDataConfig.templateColumns;
+        this.maxMetaCount = this.metaDataConfig.templateColumns;
+      } else {
+        this.gridContainerClass = 'dark detailPage d-flex flex-wrap flex-column';
+        this.itemsInOneFlow = this.metaDataConfig.templateRows;
+        this.renderBy = 'rows';
+        this.detailPageGridItemWidth = 'calc((100%/4) - 2px)';
+        this.itemsInOneFlow = this.metaDataConfig.templateRows;
+        this.maxMetaCount = 12;
+      }
     } else {
       this.metaDataConfig.mode = this.metaDataConfig.mode || 'light';
       this.metaDataConfig.templateColumns = this.metaDataConfig.templateColumns || 2;

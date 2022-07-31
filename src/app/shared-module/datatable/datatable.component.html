@@ -43,12 +43,12 @@
         </span>
         <span (clickOutside)="searchClickOutside()" class="d-inline-flex mb-2">
             <span *ngIf="searchShowable">
-                <a href="Javascript:;" (click)="searchInput = !searchInput;enableSearch.emit(searchInput)"> <span
+                <a href="Javascript:;" (click)="searchInput = true; enableSearch.emit(searchInput)"> <span
                         class="icon2-search ic-16 pl-0" [ngClass]="searchInput ? 'w-color' : 'sg-color'"></span></a>
             </span>
             <span *ngIf="searchInput" class="pl-0">
                 <span *ngIf="searchValue.length > 0" class="icon2-cross ic-8 l-color search-cross cursor"
-                    (click)="filters['search']='';fetch(0);searchValue='';searchText.emit(' ')"></span>
+                    (click)="filters['search'] = ''; fetch(0); searchValue = ''; searchText.emit(' ')"></span>
                 <input class="material-text-field" type="text" placeholder="Search"
                     [ngClass]="darkBackground ? 'pw-color' : 'd-color'" (ngModelChange)="onValueChanges($event)"
                     [(ngModel)]="searchValue" appPrefixFocus>

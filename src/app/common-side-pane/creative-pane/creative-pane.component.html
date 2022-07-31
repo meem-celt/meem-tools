@@ -33,3 +33,9 @@
         </a>
     </footer>
 </div>
+<div *ngIf="!loaded" class="position-absolute w-100 h-100 pane-spinner">
+    <div class="d-flex text-center align-items-center flex-column">
+        <span class="spinner-border text-primary align-middle"></span>
+        <span class="p-3 t-12 ts6 d-color ">Fetching Creative Details</span>
+    </div>
+</div>

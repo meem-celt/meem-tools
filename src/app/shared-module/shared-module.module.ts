@@ -114,7 +114,6 @@ import { DummyTabComponent } from './tabs/dummy-tab/dummy-tab.component';
 import { DatatableGenericFormComponent } from './tabs/datatable-generic-form/datatable-generic-form.component';
 import { InputLabelComponent } from './custom-forms/input-label/input-label.component';
 import { ErrorStateComponent } from './custom-forms/error-state/error-state.component';
-import { TicketTimelineComponent } from '../tickets/ticket-timeline/ticket-timeline.component';
 import { CheckboxComponent } from './custom-forms/checkbox/checkbox.component';
 import { PercentageCalculatorComponent } from './custom-forms/percentage-calculator/percentage-calculator.component';
 import { DashboardDropdownComponent } from './custom-forms/dashboard-dropdown/dashboard-dropdown.component';
@@ -269,7 +268,6 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
     ClientNameConventionPipe,
     InputLabelComponent,
     ErrorStateComponent,
-    TicketTimelineComponent,
     CheckboxComponent,
     PercentageCalculatorComponent,
     DashboardDropdownComponent,
@@ -375,7 +373,6 @@ import { EntityOptionsComponent } from '../shared-module/entity-options/entity-o
     DictToArrayPipe,
     StatusHTMLPipe,
     ClientNameConventionPipe,
-    TicketTimelineComponent,
     FormatTimePipe,
     NotificationsPermissionsComponent,
     MetaDataGridComponent,
