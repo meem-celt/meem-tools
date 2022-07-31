@@ -16,7 +16,7 @@ const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage(function (payload) {
   // Customize notification here
-  if (payload?.data?.title) {
+  if (payload?.data?.title && !payload.notification) {
     var notificationTitle = payload.data.title;
     var notificationOptions = {
       body: payload.data.message,
