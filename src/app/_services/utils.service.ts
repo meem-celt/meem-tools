@@ -7,7 +7,7 @@ import { PageComponentActionsService } from './pageConfig.service';
 import { VoiroUtility } from '../_utility/voiro.utility';
 import { ErrorHandlingService } from './error-handling.service';
 import { environment } from 'src/environments/environment';
-import { differenceInCalendarDays, addDays, toDate } from 'date-fns';
+import { differenceInCalendarDays, addDays, toDate, differenceInMinutes } from 'date-fns';
 import { Observable } from 'rxjs';
 import { AppConfig } from '../app.config';
 
@@ -734,20 +734,21 @@ export class UtilsService {
        let currentMinute = Number(start.toLocaleString('en-US', { minute: 'numeric', hour12: false }));
        currentHour = currentMinute >= 30 ? currentHour + 1 : currentHour;
        isToday ? start.setHours(currentHour, currentMinute >= 30 ? 0 : 30, 0) : start.setHours(0, 0, 0);
-       const startDate = start.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' });
+       let startDate = start.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' });
+       startDate = startDate === '12:00 AM' && isToday ? '11:59 PM' : startDate;
        let index = dropdownValues.findIndex(el => el.name === startDate);
        if(index > 0) {
           dropdownValues = dropdownValues.splice(index, dropdownValues.length - 1);
        }
     } else {
       let i = 0;
-      const end = new Date().setHours(24, 0, 0); //12 AM;
+      const end = new Date().setHours(23, 59, 59); //12 AM;
       start.setHours(0, 0, 0); 
       while (start <= end) {
         const time = {
           'id': i++,
           'name': start.toLocaleString('en-US', { hour: '2-digit', minute: '2-digit' }),
-          'value': start.setMinutes(start.getMinutes() + 30)
+          'value': differenceInMinutes(new Date(end), new Date(start)) === 29 ? start.setMinutes(start.getMinutes() + 29) : start.setMinutes(start.getMinutes() + 30)
         };
         dropdownValues.push(time);
       }
