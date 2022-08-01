@@ -177,7 +177,8 @@ export class BulkService {
 
     updateGoalData(value, condition, error = false) {
         this.rawData.lineItems.forEach(lineItem => {
-            lineItem.goals.forEach(goal => {
+            let key = lineItem?.goals ? 'goals' : 'proposal_line_item';
+            lineItem?.[key].forEach(goal => {
                 if (goal.name == condition && error) {
                     goal['targetingJSON']['errors'] = value;
                 } else if (goal.name == condition) {
