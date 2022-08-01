@@ -32,7 +32,7 @@
               {{ data.value }}
             </div>
           </ng-container>
-          <ng-container *ngIf="!data.value">
+          <ng-container *ngIf="!data.value && data.value !== 0">
             <div *ngIf="data.pipe !== 'button'" class="t-12 text-nowrap" [ngClass]="divItemClass">-</div>
             <div *ngIf="data.pipe === 'button'" class="t-12 text-nowrap" [ngClass]="divItemClass">
               <a class="btn-link cursor t-12" (click)="handleButtonClick(data)">{{ data.config.buttonText }}</a>
