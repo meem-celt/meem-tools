@@ -14,8 +14,8 @@ export class AuthenticationService {
     login(data: any) {
         const startTime = new Date().getTime();
         return this.http.post<any>(this.config.login, data).pipe(map(user => {
-            this.initialSubscribe();
             this.assignUser(startTime, user);
+            this.initialSubscribe();
         }));
     }
 
@@ -26,8 +26,8 @@ export class AuthenticationService {
     loginMFAStep2(data: any) {
         const startTime = new Date().getTime();
         return this.http.post<any>(this.config.mfaLoginStep2, data).pipe(map(user => {
-            this.initialSubscribe();
             this.assignUser(startTime, user);
+            this.initialSubscribe();
         }));
     }
 
@@ -39,7 +39,7 @@ export class AuthenticationService {
     }
 
     initialSubscribe() {
-        this.preferences.getPreferences();
+        this.preferences.getPreferences().subscribe();
         this.pageConfig.getPagePermissions().subscribe();
         this.pageConfig.getPageComponentActions().subscribe();
         sessionStorage.clear();
