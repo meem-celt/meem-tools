@@ -9,6 +9,7 @@ export class DatatableSummaryComponent implements OnChanges, AfterViewInit {
   @Output() valueUpdated = new EventEmitter<boolean>();
   @Output() isValid = new EventEmitter<boolean>();
   @Output() centPercentage = new EventEmitter<boolean>();
+  @Input() isProcessing: boolean;
   @Input() pageName: any;
   @Input() submit: any;
   @Input() meta: any;
